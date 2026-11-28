@@ -105,8 +105,14 @@ class BexioContactPayload
         $ids = [];
         // Provider country names and name_short are not authoritative ISO mappings.
         foreach ($this->client->countries($tenant) as $row) {
-            if (! is_string($row['iso3166_alpha2'] ?? null)
-                || strtoupper(trim($row['iso3166_alpha2'])) !== $code) {
+            // The live catalog and published reference use different ISO key spellings.
+            $iso = $row['iso_3166_alpha2'] ?? $row['iso3166_alpha2'] ?? null;
+            if (isset($row['iso_3166_alpha2'], $row['iso3166_alpha2'])
+                && (! is_string($row['iso_3166_alpha2']) || ! is_string($row['iso3166_alpha2'])
+                    || strtoupper(trim($row['iso_3166_alpha2'])) !== strtoupper(trim($row['iso3166_alpha2'])))) {
+                throw new \RuntimeException('Conflicting provider country ISO codes', 422);
+            }
+            if (! is_string($iso) || strtoupper(trim($iso)) !== $code) {
                 continue;
             }
             $id = $row['id'] ?? null;

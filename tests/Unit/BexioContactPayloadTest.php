@@ -193,6 +193,21 @@ class BexioContactPayloadTest extends TestCase
         }
     }
 
+    public function test_live_country_iso_spelling_is_supported_but_conflicting_aliases_are_rejected(): void
+    {
+        Http::swap(new Factory);
+        Http::preventStrayRequests();
+        Http::fakeSequence()->push([['id' => 91, 'iso_3166_alpha2' => 'CH', 'name_short' => 'not-used']])
+            ->push([['id' => 91, 'iso_3166_alpha2' => 'CH', 'iso3166_alpha2' => 'DE']]);
+        $this->assertSame(91, $this->build()['country_id']);
+        try {
+            $this->build();
+            $this->fail('Conflicting ISO fields accepted');
+        } catch (\RuntimeException $error) {
+            $this->assertSame(422, $error->getCode());
+        }
+    }
+
     public function test_invalid_country_lookup_is_not_sent_to_provider(): void
     {
         foreach ([['active' => false], ['tenant_id' => 18], ['code' => 'CHE']] as $changes) {
