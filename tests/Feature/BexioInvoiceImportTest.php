@@ -12,6 +12,7 @@ use App\ClubUnio\Services\BexioInvoiceActionService;
 use App\ClubUnio\Services\BexioInvoiceImportClient;
 use App\ClubUnio\Services\BexioInvoiceImportService;
 use App\ClubUnio\Services\BexioInvoiceTransferService;
+use App\ClubUnio\Services\BexioOidcClient;
 use App\ClubUnio\Services\BexioReconciliationService;
 use App\ClubUnio\Services\BexioSandboxFixtureService;
 use App\ClubUnio\Services\CreditNoteService;
@@ -23,6 +24,7 @@ use App\ClubUnio\Services\InvoiceWorkflowService;
 use App\ClubUnio\Services\MemberAccessService;
 use App\ClubUnio\Services\ModulePermissionService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
@@ -56,7 +58,11 @@ class BexioInvoiceImportTest extends TestCase
 
     private bool $listIdsOnly = false;
 
-    private bool $expiredToken = false;
+    private int $refreshStatus = 200;
+
+    private string $configurationFingerprint = 'fixture-fingerprint';
+
+    private ?\Closure $duringRefresh = null;
 
     protected function setUp(): void
     {
@@ -94,12 +100,23 @@ SQL);
         $this->hash = hash('sha256', 'fixture-fingerprint'."\0".$this->connectedAt);
         $this->mock(BexioConnectionService::class, function ($m) {
             $m->shouldReceive('connection')->andReturnUsing(fn () => ['fingerprint' => 'fixture-fingerprint',
-                'connected_at' => $this->connectedAt, 'access_token' => 'synthetic-token', 'expires_at' => $this->expiredToken ? 0 : time() + 3600]);
+                'connected_at' => $this->connectedAt, 'access_token' => 'synthetic-token', 'expires_at' => time() + 3600]);
             $m->shouldReceive('configuration')->andReturn(['fingerprint' => 'fixture-fingerprint']);
             $m->shouldReceive('accessToken')->andReturn('synthetic-token');
         });
         Http::preventStrayRequests();
         Http::fake(function ($request) {
+            if ($request->url() === BexioOidcClient::TOKEN_ENDPOINT) {
+                $this->assertSame(1, $this->db->transactionLevel(), 'Only shared OAuth refresh owns its credential transaction');
+                $this->assertSame('POST', $request->method());
+                $this->assertSame('refresh_token', $request['grant_type']);
+                if ($this->duringRefresh) {
+                    ($this->duringRefresh)();
+                }
+
+                return Http::response(['access_token' => 'refreshed-fixture-token', 'refresh_token' => 'rotated-fixture-refresh',
+                    'token_type' => 'Bearer', 'expires_in' => 3600], $this->refreshStatus);
+            }
             $this->assertSame(0, $this->db->transactionLevel(), 'Provider GET must never run in the import transaction');
             $this->assertSame('GET', $request->method());
             $path = parse_url($request->url(), PHP_URL_PATH);
@@ -556,15 +573,88 @@ SQL);
         $this->assertSame(1, Invoice::count());
     }
 
-    public function test_expired_token_records_attention_without_entering_locking_refresh_path(): void
+    private function useRealTokenRefresh(bool $expired): void
+    {
+        config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32))]);
+        $this->db->statement('CREATE TABLE clubora.tenant_settings (id INTEGER PRIMARY KEY, tenant_id INTEGER, area TEXT, key TEXT,
+            encrypted_value TEXT, label TEXT, value_type TEXT, is_secret INTEGER, enabled INTEGER, created_at TEXT, updated_at TEXT)');
+        $this->db->table('clubora.tenant_settings')->insert(['tenant_id' => 1, 'area' => 'bexio',
+            'key' => BexioConnectionService::CONNECTION_KEY, 'encrypted_value' => Crypt::encryptString(json_encode([
+                'fingerprint' => 'fixture-fingerprint', 'connected_at' => $this->connectedAt, 'connected_by' => 1,
+                'access_token' => 'cached-fixture-token', 'refresh_token' => 'fixture-refresh', 'expires_at' => $expired ? 0 : time() + 3600,
+            ], JSON_THROW_ON_ERROR))]);
+        $service = \Mockery::mock(BexioConnectionService::class)->makePartial();
+        $service->shouldReceive('configuration')->andReturnUsing(fn () => ['id' => 'fixture-client', 'secret' => 'fixture-client-secret',
+            'fingerprint' => $this->configurationFingerprint]);
+        $this->app->instance(BexioConnectionService::class, $service);
+    }
+
+    public function test_valid_cached_token_uses_shared_service_without_oauth_http(): void
     {
         $this->remote(10);
-        $this->expiredToken = true;
+        $this->useRealTokenRefresh(false);
+        $this->assertSame('completed', $this->runImport()['state']);
+        $invoice = Invoice::firstOrFail();
+        $this->assertSame('%PDF-1.7 synthetic', app(BexioInvoiceImportService::class)->pdf($this->actor, $this->tenant, $invoice->id));
+        Http::assertNotSent(fn ($request) => $request->url() === BexioOidcClient::TOKEN_ENDPOINT);
+        Http::assertSent(fn ($request) => $request->hasHeader('Authorization', 'Bearer cached-fixture-token'));
+    }
+
+    public function test_expired_tokens_refresh_for_import_and_pdf_without_holding_data_get_locks(): void
+    {
+        $this->remote(10);
+        $this->useRealTokenRefresh(true);
+        $this->assertSame('completed', $this->runImport()['state']);
+        $service = app(BexioConnectionService::class);
+        $connection = $service->connection($this->tenant);
+        $this->assertSame('rotated-fixture-refresh', $connection['refresh_token']);
+        $this->assertSame($this->hash, app(BexioSandboxFixtureService::class)->connectionHash($this->tenant));
+        $connection['expires_at'] = 0;
+        $this->db->table('clubora.tenant_settings')->update(['encrypted_value' => Crypt::encryptString(json_encode($connection, JSON_THROW_ON_ERROR))]);
+        $this->assertSame('%PDF-1.7 synthetic', app(BexioInvoiceImportService::class)->pdf($this->actor, $this->tenant, Invoice::firstOrFail()->id));
+        $this->assertCount(2, Http::recorded(fn ($request) => $request->url() === BexioOidcClient::TOKEN_ENDPOINT));
+        Http::assertSent(fn ($request) => $request->method() === 'GET' && $request->hasHeader('Authorization', 'Bearer refreshed-fixture-token'));
+    }
+
+    public function test_failed_shared_refresh_persists_attention_without_data_get_or_cursor_advance(): void
+    {
+        $this->remote(10);
+        $this->useRealTokenRefresh(true);
+        $this->refreshStatus = 400;
+        $result = $this->runImport();
+        $this->assertSame('attention', $result['state']);
+        $this->assertSame(0, $result['cursor']);
+        $this->assertSame(0, Invoice::count());
+        $this->assertSame(0, $this->db->transactionLevel());
+        Http::assertSentCount(1);
+        Http::assertNotSent(fn ($request) => $request->method() === 'GET');
+        $this->assertSame('fixture-refresh', app(BexioConnectionService::class)->connection($this->tenant)['refresh_token']);
+    }
+
+    public function test_configuration_changed_during_refresh_blocks_data_get(): void
+    {
+        $this->remote(10);
+        $this->useRealTokenRefresh(true);
+        $this->duringRefresh = function () {
+            $this->configurationFingerprint = 'changed-fixture-configuration';
+        };
+        $this->assertSame('attention', $this->runImport()['state']);
+        $this->assertSame(0, Invoice::count());
+        Http::assertSentCount(1);
+        Http::assertNotSent(fn ($request) => $request->method() === 'GET');
+    }
+
+    public function test_connection_hash_changed_by_token_preparation_blocks_data_get(): void
+    {
+        $this->remote(10);
         $this->mock(BexioConnectionService::class, function ($m) {
-            $m->shouldReceive('connection')->andReturn(['fingerprint' => 'fixture-fingerprint',
-                'connected_at' => $this->connectedAt, 'access_token' => 'synthetic-token', 'expires_at' => 0]);
+            $m->shouldReceive('connection')->andReturnUsing(fn () => ['fingerprint' => 'fixture-fingerprint', 'connected_at' => $this->connectedAt]);
             $m->shouldReceive('configuration')->andReturn(['fingerprint' => 'fixture-fingerprint']);
-            $m->shouldReceive('accessToken')->never();
+            $m->shouldReceive('accessToken')->once()->andReturnUsing(function () {
+                $this->connectedAt = '2026-11-28T18:00:00Z';
+
+                return 'synthetic-token';
+            });
         });
         $result = $this->runImport();
         $this->assertSame('attention', $result['state']);

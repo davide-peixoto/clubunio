@@ -50,12 +50,16 @@ id_asc, page size 1..100 and 1..5 pages per invocation (defaults 10 and 2).
 Details/PDF use /2.0/kb_invoice/{id} and /pdf; contacts use /2.0/contact/{id},
 including archived contacts; currency is verified through /3.0/currencies/{id}.
 The importer client exposes no business POST/PATCH/PUT/DELETE method.
-The client deliberately does NOT invoke the shared OAuth accessToken() method,
-because that method can perform refresh HTTP while holding its own tenant lock.
-It requires a fresh stored access token matching the current client configuration;
-expired/missing tokens persist run attention without HTTP. Parent credential
-maintenance must prepare fresh authorization separately, outside import execution.
-No credential refresh or token changes are performed by this importer.
+The client uses the existing BexioConnectionService::accessToken() method for normal
+automatic credential renewal. Its own transactionLevel=0 guard requires token
+preparation outside every import/mirror transaction. Fingerprint and exact connection
+hash are checked before and after token preparation; rotation must preserve both.
+The shared OAuth service's existing short credential transaction and bounded HTTP
+refresh lock are explicitly accepted exceptions, not extended to data GETs. No OAuth
+redesign is introduced. Expiry alone does NOT require manual reauthorization; failed
+refresh persists run attention without invoice changes or cursor advancement. PDF
+reads use the same safe renewal. Genuine credential revocation/configuration changes
+still require operator attention through existing connection management.
 
 This is resumable incremental work, NOT a timestamp-delta API: the documented
 GET list has no updated-since filter. At end-of-list the next invocation starts a
@@ -74,6 +78,9 @@ All data request timeouts are capped to the remaining elapsed budget (45 seconds
 by default); deadline/aggregate-size failure discards the whole current page without
 advancing its cursor. Each fetched page is additionally capped at 16 MB serialized
 details/contact/currency content. Previously committed pages remain intact.
+The shared credential refresh retains its own 5-second connect/20-second request
+timeouts; it can overrun the remaining import budget by that bounded in-flight
+refresh duration. The deadline is rechecked afterwards before any data GET or apply.
 PostgreSQL apply transactions set local lock_timeout and statement_timeout to the
 remaining budget before acquiring the tenant lock; these settings reset at commit.
 
@@ -191,9 +198,11 @@ status/amount attention, writer guards and imported/native PDF access boundaries
 Focused ERPNext/accounting-provider/cash/tax regressions are included in verification.
 Additional regressions cover transaction-free HTTP, cursor-version conflicts,
 actor revocation after fetch, one identifier preload per page, elapsed/aggregate
-size limits, ordinary parent PDF scope, explicit profile restrictions, expired-token
-attention without locking refresh, and preserved-native balance/PDF conflicts.
-Verified locally: 40 tests / 594 assertions in focused fake/SQLite suites, PHP
+size limits, ordinary parent PDF scope, explicit profile restrictions, cached tokens,
+real shared-service refresh with fake HTTP for import/PDF, failed refresh and
+configuration/connection changes during token preparation, and preserved-native
+balance/PDF conflicts.
+Verified locally: 44 tests / 649 assertions in focused fake/SQLite suites, PHP
 syntax and diff whitespace checks,
 and 3075 DE/EN translation keys. All HTTP calls in the tests were faked. The
 worktree uses the existing ignored vendor directory through a junction and a

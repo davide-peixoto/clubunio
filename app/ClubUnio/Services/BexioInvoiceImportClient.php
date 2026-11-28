@@ -8,22 +8,25 @@ use Illuminate\Support\Facades\Http;
 
 class BexioInvoiceImportClient
 {
-    private function token(Tenant $tenant): string
+    private function token(Tenant $tenant, string $hash): string
     {
         abort_unless(DB::connection('clubunio')->transactionLevel() === 0, 409);
-        // The shared refresh method performs HTTP under its tenant lock. This read-only
-        // client deliberately requires a fresh token instead of invoking that path.
         $service = app(BexioConnectionService::class);
         $connection = $service->connection($tenant);
-        $configuration = $service->configuration($tenant);
-        if (! is_string($connection['access_token'] ?? null) || $connection['access_token'] === ''
-            || strlen($connection['access_token']) > 32000 || ($connection['expires_at'] ?? 0) <= time() + 60
-            || ! is_string($connection['fingerprint'] ?? null)
-            || ! hash_equals($configuration['fingerprint'], $connection['fingerprint'])) {
-            throw new \RuntimeException('Fresh Bexio authorization required', 401);
-        }
+        $fingerprint = $service->configuration($tenant)['fingerprint'];
+        abort_unless(is_string($connection['fingerprint'] ?? null)
+            && hash_equals($fingerprint, $connection['fingerprint']), 409);
+        $this->assertConnection($tenant, $hash);
+        // Only the existing credential refresh may briefly hold its own tenant lock.
+        // Invoice/contact/currency/PDF reads never run inside that transaction.
+        $token = $service->accessToken($tenant);
+        $this->assertConnection($tenant, $hash);
+        $current = $service->connection($tenant);
+        abort_unless(is_string($current['fingerprint'] ?? null)
+            && hash_equals($fingerprint, $current['fingerprint'])
+            && hash_equals($fingerprint, $service->configuration($tenant)['fingerprint']), 409);
 
-        return $connection['access_token'];
+        return $token;
     }
 
     public function assertConnection(Tenant $tenant, string $hash): void
@@ -47,7 +50,7 @@ class BexioInvoiceImportClient
     {
         $this->remaining($deadline);
         $this->assertConnection($tenant, $hash);
-        $token = $this->token($tenant);
+        $token = $this->token($tenant, $hash);
         $this->assertConnection($tenant, $hash);
         $remaining = $this->remaining($deadline);
         $response = Http::withToken($token)->acceptJson()->connectTimeout(min(5.0, $remaining))->timeout($remaining)
@@ -115,7 +118,7 @@ class BexioInvoiceImportClient
     {
         // PDF responses are larger than ordinary JSON, but remain strictly bounded.
         $this->assertConnection($tenant, $hash);
-        $token = $this->token($tenant);
+        $token = $this->token($tenant, $hash);
         $this->assertConnection($tenant, $hash);
         $response = Http::withToken($token)->acceptJson()->connectTimeout(5)->timeout(25)->withoutRedirecting()
             ->get('https://api.bexio.com/2.0/kb_invoice/'.self::id($id).'/pdf');
