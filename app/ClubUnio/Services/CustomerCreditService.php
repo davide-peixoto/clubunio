@@ -71,6 +71,7 @@ class CustomerCreditService
 
     public function allocate(Account $actor, Tenant $tenant, int $creditId, int $revision, int $invoiceId): CustomerCredit
     {
+        app(BexioInvoiceImportService::class)->assertWritable($tenant, $invoiceId);
         $this->authorize($actor, $tenant, 'sync');
         $credit = CustomerCredit::where('tenant_id', $tenant->id)->findOrFail($creditId);
         abort_if($credit->allocations()->count() >= 50, 409, __('Mehr als 50 Verrechnungen erfordern eine gesonderte Prüfung.'));

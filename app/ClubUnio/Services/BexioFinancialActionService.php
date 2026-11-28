@@ -68,6 +68,9 @@ class BexioFinancialActionService
 
     public function execute(Account $actor, Tenant $tenant, string $kind, int $objectId, string $operation): void
     {
+        if ($kind === 'invoice') {
+            app(BexioInvoiceImportService::class)->assertWritable($tenant, $objectId);
+        }
         app(ModulePermissionService::class)->authorize($actor, $tenant, match ($kind) {
             'invoice' => 'invoices', 'expense' => 'expenses', default => abort(403),
         }, 'approve');

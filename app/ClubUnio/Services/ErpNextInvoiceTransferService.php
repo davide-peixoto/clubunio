@@ -21,6 +21,7 @@ class ErpNextInvoiceTransferService
 
     public function transfer(Account $actor, Tenant $tenant, int $id, int $revision): object
     {
+        app(BexioInvoiceImportService::class)->assertWritable($tenant, $id);
         app(ModulePermissionService::class)->authorize($actor, $tenant, 'invoices', 'send');
         DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $revision) {
             $this->lockAndAuthorize($actor, $tenant, 'send');

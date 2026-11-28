@@ -48,6 +48,9 @@ class BexioDispatchTrialService
 
     private function snapshot(Account $actor, Tenant $tenant, string $type, int $id, bool $lock = true, ?array $attachments = null, ?int $sandboxRecipientId = null): array
     {
+        if ($type === 'invoice') {
+            app(BexioInvoiceImportService::class)->assertWritable($tenant, $id);
+        }
         $this->authorizeDocument($actor, $tenant, $type, 'send');
         $class = match ($type) {
             'invoice' => Invoice::class, 'expense' => Expense::class, default => abort(422)

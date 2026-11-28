@@ -44,6 +44,7 @@ class InvoiceWorkflowService
     {
         return app(ModulePermissionService::class)->allows($actor, $tenant, 'invoices', $function) && (int) $invoice->tenant_id === (int) $tenant->id
             && $invoice->active && ! $invoice->legacy_id && ! $invoice->bexio_invoice_id
+            && ! app(BexioInvoiceImportService::class)->providerOwned($tenant, $invoice->id)
             && $invoice->workflowStatus?->code === 'draft';
     }
 
@@ -85,6 +86,7 @@ class InvoiceWorkflowService
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             app(ModulePermissionService::class)->authorize($actor, $tenant, 'invoices', $function);
             $invoice = Invoice::where('tenant_id', $tenant->id)->lockForUpdate()->findOrFail($id);
+            app(BexioInvoiceImportService::class)->assertWritable($tenant, $id);
             if ((int) $invoice->revision !== $revision) {
                 throw ValidationException::withMessages(['revision' => __('Rechnung wurde geändert. Bitte neu laden.')]);
             }

@@ -53,6 +53,9 @@ class BexioReconciliationService
 
     public function document(Account $actor, Tenant $tenant, string $type, int $id, bool $lock = false)
     {
+        if ($type === 'invoice') {
+            app(BexioInvoiceImportService::class)->assertWritable($tenant, $id);
+        }
         $this->authorize($actor, $tenant);
         app(ModulePermissionService::class)->authorize($actor, $tenant, match ($type) {
             'invoice' => 'invoices', 'expense' => 'expenses', default => abort(403),
