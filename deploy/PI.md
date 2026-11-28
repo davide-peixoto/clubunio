@@ -1,10 +1,13 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
-## Vorbereiteter Bexio-Ausbau (28.11.2026)
+## Bexio-Ausbau auf DEV (29.11.2026)
 
-Noch nicht auf DEV aktiviert. Beide additiven Migrationen und Runtime-Rechte
-muessen VOR dem Kontakt-Capture vorhanden sein; externe Worker bleiben zuerst
-deaktiviert. Kein Refresh oder blindes Checkout.
+Aktiv: `20261128-clubunio-bexio-members-v1`, vorher alignment-v1.
+41 Laufzeitdateien nach Hashabgleich, beide Migrationen mit minimalen Runtime-
+Rechten, zwoelf zurueckgerollte PostgreSQL-Fachpruefungen, HTTPS und Scheduler
+geprueft. Kontakt-/Importworker fuer die bestaetigte Bexio-Sandbox aktiv.
+Bestehende Sandbox-Rechnungen mit Zuordnungskonflikten bleiben in Pruefung;
+keine blinde Uebernahme. Stage/PROD unveraendert, kein Datenrefresh.
 [Owner-DDL, Testfreigabe und Rueckweg](CLUBUNIO-BEXIO-MEMBER-INVOICES.md).
 
 ## Gemeinsamer Releaseabgleich (26.11.2026)

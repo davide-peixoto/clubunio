@@ -1,5 +1,19 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Bexio-DEV-Abnahme und Auslieferung (29.11.2026)
+
+- [x] Bestehenden Pi-Release mit 41 Dateihashes vor/nach Auslieferung abgeglichen.
+- [x] DEV verschluesselt gesichert, beide Migrationen als Owner ausgefuehrt.
+- [x] Zwoelf native PostgreSQL-Pruefungen ohne externe Effekte zurueckgerollt.
+- [x] Live-Sandbox-Identitaet, Benutzer und Laendermapping geprueft/korrigiert.
+- [x] Kontakt-/Importworker aktiviert, begrenzten Nur-Lese-Import ausgefuehrt.
+- [x] Health 200, Login/Bexio-Seite 302, Rechnungs-API ohne Token 401.
+- [ ] Bestehende Sandbox-Kontakt-/Mitgliederkonflikte fachlich zuordnen.
+- [ ] Echten Kontakt-POST in kontrolliertem Sandbox-Test und Geraete-/Browser-
+  Abnahme abschliessen; keine Stage-/PROD-Aktivierung aus dieser DEV-Freigabe.
+
+[Release, Migration, Rueckweg und Grenzen](CLUBUNIO-BEXIO-MEMBER-INVOICES.md).
+
 ## Kommunikations-Regressionspruefung (28.11.2026)
 
 Drei veraltete KI-/Sprachtesterwartungen an die bereits freigegebene Trennung

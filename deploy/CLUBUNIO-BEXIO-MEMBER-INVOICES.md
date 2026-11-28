@@ -1,9 +1,58 @@
 # Member contacts and invoice history
 
-Implementation: 28.11.2026. Local code and isolated tests only. No deployment,
-live migration, refresh, real Bexio business write, email or payment. DEV, Stage
-and PROD remain unchanged. PostgreSQL/provider and device/browser acceptance
-remain prerequisites for a live release.
+Implementation: 28.11.2026. DEV backend deployed 29.11.2026; Stage/PROD unchanged.
+No source data refresh, real email, bank payment or Bexio business POST was sent
+by this rollout. Native App archive needs the new mobile build/device acceptance.
+
+## DEV release evidence (29.11.2026)
+
+Active Pi release: `/var/www/svs-laravel/releases/20261128-clubunio-bexio-members-v1`.
+Previous release: `20261126-clubunio-alignment-v1`. Runtime payload source is
+69a4670ac8cdbd9757618cbcac05a4f003cfb922, preserving the active Pi base and mapping
+only approved clubora-qualified source references to clubunio. All 41 baseline
+and final hashes match. No dependency/asset build or unrelated source replacement.
+
+Encrypted DEV backup and migration SQL/journal are root-private on the VPS at
+`/root/clubunio-releases/bexio-member-dev-20261128`. Full dump decode/pg_restore
+readability checked before DDL. Both migrations committed with existing runtime
+role isolation retained. Twelve native PostgreSQL checks passed as the application
+runtime, including cross-tenant FK rejection, capture rollback, protected metadata/
+PDF reads, seasonal history and DE/EN escaping. All fixture rows rolled back.
+
+Live company_profile confirms SVS Api Test. Existing BEXIO_USER_ID matched the
+authenticated /3.0/users/me; only that parameter's disabled flag was enabled.
+Missing BEXIO_OWNER_ID was initialized from the same verified user and audited.
+No role/permission or OAuth scope was changed. Live countries expose
+iso_3166_alpha2 whereas the published sample uses iso3166_alpha2: the mapper now
+accepts both exact ISO fields, rejects conflicting aliases and ignores name_short.
+
+All six feature .env values and the matching existing configuration cache are
+set only in the new DEV release. Other private settings and composer.lock remain
+from the active base. Existing clubora-scheduler.timer already runs DEV's
+schedule:run each minute; no shared scheduler or Stage/PROD service changed.
+Contact capture/writes/automatic handling and read-only invoice import are enabled.
+
+A bounded live provider-GET-only import processed its first ten invoices and the
+existing scheduler processed the continuation. At evidence capture 18 source
+invoices required review: 13 member_ambiguous, four native_member_conflict and
+one contact_identity_conflict. No mistaken assignment or duplicate native invoice
+was created. These are existing Sandbox/imported member identity conflicts, not
+transport/page failures. Review them under Bexio-Abgleich; do not clear or reassign
+IDs blindly. Positive real contact create/update POST and authenticated browser/
+device acceptance remain open for controlled testing.
+
+HTTPS /up=200; /login and /bexio-reconciliation without session=302; mobile
+/api/mobile/v1/clubs/4/invoices without token=401 (tenant IDs, not slugs).
+The complete local regression group now passes 244 tests / 3996 assertions;
+26 explicit live-DB cases skipped. Translation check: 3075 DE/EN keys.
+[Sanitized runtime/hash evidence](evidence/bexio-member-dev-20261129.json).
+
+Operational helpers added: package-bexio-member-dev.mjs, backup-bexio-member-dev.sh,
+prepare-bexio-member-dev.php/.sh, configure-bexio-member-dev.php,
+activate-bexio-member-dev.sh, inspect-bexio-member-dev.php and
+run-dev-bexio-invoice-import.php. These are pinned one-time DEV tools; do not run
+the activation against another environment. Native acceptance helper:
+check-dev-bexio-member-invoices.php. No secrets or private configuration in Git.
 
 ## Contact ownership and mutation
 

@@ -1,5 +1,22 @@
 # ClubUnio migration work packages
 
+## Bexio member/invoice DEV rollout (29.11.2026)
+
+Both 2026_11_28 migrations applied transactionally to clubunio_dev as postgres;
+runtime gets only SELECT/INSERT/UPDATE and sequence usage on the new tables.
+Encrypted full DEV dump decoded and pg_restore-readable before DDL. Existing
+tenant/member rows were not refreshed or reassigned. Native rollback checks
+verify tenant FKs, durable capture, ownership/PDF guards and seasonal history.
+
+DEV-only setting adjustment: existing BEXIO_USER_ID matched to authenticated
+sandbox user and its inactive parameter flag enabled; missing BEXIO_OWNER_ID
+created from that SAME verified user, encrypted and audited. No role grant.
+Live country response uses iso_3166_alpha2; support both this and the documented
+iso3166_alpha2, rejecting conflicts and never guessing from a country name.
+Source mapping retains clubunio on the Pi; snapshots, Stage and PROD unchanged.
+Sandbox invoice assignments that conflict with imported IDs are retained as
+attention, not overwritten. See CLUBUNIO-BEXIO-MEMBER-INVOICES.md and evidence.
+
 ## Communication regression follow-up (28.11.2026)
 
 Test-only correction for independent UI/chat language policies and provider-bound
