@@ -8,6 +8,7 @@ use App\ClubUnio\Resources\ExpenseResource;
 use App\ClubUnio\Resources\InvoiceResource;
 use App\ClubUnio\Resources\ProfileUi;
 use App\ClubUnio\Services\BackofficeReadContext;
+use App\ClubUnio\Services\BexioInvoiceImportWorkService;
 use App\ClubUnio\Services\BexioReconciliationService;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -18,13 +19,14 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class BexioReconciliation extends Page implements HasTable
 {
-    use LocalizedTitle;
     use InteractsWithTable;
+    use LocalizedTitle;
 
     protected string $view = 'clubunio.bexio-reconciliation';
 
@@ -33,6 +35,43 @@ class BexioReconciliation extends Page implements HasTable
     public string $type = 'invoice';
 
     public string $search = '';
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('import')->label(trans('bexio_invoice_import.import'))
+                ->icon('heroicon-o-arrow-down-tray')->visible(fn () => $this->importAvailable())
+                ->requiresConfirmation()->modalDescription(trans('bexio_invoice_import.confirm'))
+                ->action(fn () => $this->requestInvoiceImport()),
+        ];
+    }
+
+    protected function importAvailable(): bool
+    {
+        $actor = Filament::auth()->user();
+        $tenant = Filament::getTenant();
+
+        return $actor && $tenant && app(BexioInvoiceImportWorkService::class)->available($actor, $tenant);
+    }
+
+    public function requestInvoiceImport(): void
+    {
+        abort_unless(static::canAccess() && $this->importAvailable(), 403);
+        $id = app(BexioInvoiceImportWorkService::class)->request(Filament::auth()->user(), Filament::getTenant());
+        Notification::make()->title(trans('bexio_invoice_import.queued'))
+            ->body(trans('bexio_invoice_import.queued_reference', ['id' => $id]))->success()->send();
+    }
+
+    protected function importAttention(): ?LengthAwarePaginator
+    {
+        if (! $this->importAvailable()) {
+            return null;
+        }
+
+        return app(BexioInvoiceImportWorkService::class)->attention(
+            Filament::auth()->user(), Filament::getTenant(), max(1, (int) $this->getPage('importPage')),
+        )->setPageName('importPage');
+    }
 
     public static function getNavigationGroup(): ?string
     {
@@ -153,6 +192,9 @@ class BexioReconciliation extends Page implements HasTable
         $checks = DB::connection('clubunio')->table('clubora.bexio_checks')->where('tenant_id', $tenant->id)
             ->whereIn('object_type', $visibleTypes)->orderByDesc('id')->limit(30)->get();
 
-        return compact('tenant', 'checks', 'field', 'sandbox', 'documentTypes') + ['enabled' => app(BexioReconciliationService::class)->enabled($tenant)];
+        return compact('tenant', 'checks', 'field', 'sandbox', 'documentTypes') + [
+            'enabled' => app(BexioReconciliationService::class)->enabled($tenant),
+            'importAttention' => $this->importAttention(),
+        ];
     }
 }

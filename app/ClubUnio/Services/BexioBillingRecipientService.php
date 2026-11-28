@@ -45,15 +45,11 @@ class BexioBillingRecipientService
 
     public function resolve(Member $member): int
     {
-        $identity = $this->identity($member);
-        if ($identity['field'] === 'email') {
-            return $this->contactId($member->bexio_contact_id);
-        }
-        if (! $member->billing_bexio_identity_hash || ! hash_equals($member->billing_bexio_identity_hash, $this->identityHash($member))) {
-            $this->invalid(__('Bexio-Zuordnung des Rechnungsempfängers fehlt oder ist veraltet. Im Mitgliederdossier neu bestätigen.'));
-        }
+        $this->identity($member);
+        app(BexioContactSyncService::class)->assertReady($member);
 
-        return $this->contactId($member->billing_bexio_contact_id);
+        // Parents are delivery addresses, never a replacement for the member's contact.
+        return $this->contactId($member->bexio_contact_id);
     }
 
     private function contactId(mixed $value): int

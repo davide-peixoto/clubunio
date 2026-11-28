@@ -4,12 +4,20 @@ use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Expense;
 use App\ClubUnio\Models\Invoice;
 use App\ClubUnio\Models\Tenant;
+use App\ClubUnio\Services\BexioContactSyncService;
+use App\ClubUnio\Services\BexioInvoiceImportWorkService;
 use App\ClubUnio\Services\BexioReconciliationService;
+use App\ClubUnio\Services\CampaignMailQueue;
+use App\ClubUnio\Services\CampaignOperations;
+use App\ClubUnio\Services\KeycloakAccountLinks;
+use App\ClubUnio\Services\MemberCampaignService;
+use App\ClubUnio\Services\PlatformAdministrationService;
 use App\ClubUnio\Services\TeamPlanningImporter;
 use App\ClubUnio\Services\TeamPlanningService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Facades\Validator;
 
 require __DIR__.'/clubunio-console.php';
 
@@ -20,7 +28,7 @@ Artisan::command('clubunio:keycloak-test-invite {tenant} {account} {--first-name
     $account = Account::findOrFail($this->argument('account'));
     $email = (string) $account->username;
     abort_unless(preg_match('/\Akeycloak-qa-[a-z0-9-]+@example\.invalid\z/', $email), 403);
-    $code = app(\App\ClubUnio\Services\KeycloakAccountLinks::class)->invite(
+    $code = app(KeycloakAccountLinks::class)->invite(
         $tenant, $account, $email, $this->option('first-name'), $this->option('last-name'),
     );
     $this->line(rtrim(config('clubunio-verein-oidc.origin'), '/').'/vereinslogin/oidc/invitation');
@@ -28,13 +36,13 @@ Artisan::command('clubunio:keycloak-test-invite {tenant} {account} {--first-name
 });
 
 Artisan::command('clubunio:platform-bootstrap {username}', function () {
-    app(\App\ClubUnio\Services\PlatformAdministrationService::class)->bootstrap($this->argument('username'));
+    app(PlatformAdministrationService::class)->bootstrap($this->argument('username'));
     $this->info('Initial platform administrator verified. No club permissions changed.');
 });
 
 Artisan::command('clubunio:platform-grant {username} {--actor=} {--reason=}', function () {
-    $service = app(\App\ClubUnio\Services\PlatformAdministrationService::class);
-    $data = \Illuminate\Support\Facades\Validator::make([
+    $service = app(PlatformAdministrationService::class);
+    $data = Validator::make([
         'username' => mb_strtolower(trim($this->argument('username'))),
         'actor' => mb_strtolower(trim((string) $this->option('actor'))),
         'reason' => $this->option('reason'),
@@ -71,17 +79,41 @@ Artisan::command('clubunio:planning-reminders', function () {
     }
 });
 Schedule::command('clubunio:planning-reminders')->everyFiveMinutes()->withoutOverlapping();
+Artisan::command('clubunio:bexio-contacts {--limit=10}', function () {
+    $count = 0;
+    $limit = max(1, min(25, (int) $this->option('limit')));
+    $deadline = microtime(true) + 45;
+    while ($count < $limit && microtime(true) < $deadline && app(BexioContactSyncService::class)->runOne()) {
+        $count++;
+    }
+    $this->info(trans('bexio_contacts.processed', ['count' => $count]));
+});
+Schedule::command('clubunio:bexio-contacts')->everyMinute()->withoutOverlapping();
+Artisan::command('clubunio:bexio-invoice-import-work {--limit=2}', function () {
+    $count = 0;
+    $limit = max(1, min(5, (int) $this->option('limit')));
+    $deadline = microtime(true) + 45;
+    while ($count < $limit && microtime(true) < $deadline && app(BexioInvoiceImportWorkService::class)->runOne()) {
+        $count++;
+    }
+    $this->info(trans('bexio_invoice_work.processed', ['count' => $count]));
+});
+Schedule::command('clubunio:bexio-invoice-import-work')->everyMinute()->withoutOverlapping();
+Artisan::command('clubunio:bexio-invoice-import-refresh', function () {
+    $this->info(trans('bexio_invoice_work.processed', ['count' => app(BexioInvoiceImportWorkService::class)->scheduleRefreshes()]));
+});
+Schedule::command('clubunio:bexio-invoice-import-refresh')->everyFifteenMinutes()->withoutOverlapping();
 Artisan::command('clubunio:campaign-work', function () {
-    $this->info(app(\App\ClubUnio\Services\CampaignOperations::class)->runOne() ? 'Test dispatch processed.' : 'No due test dispatch.');
+    $this->info(app(CampaignOperations::class)->runOne() ? 'Test dispatch processed.' : 'No due test dispatch.');
 });
 Schedule::command('clubunio:campaign-work')->everyMinute()->withoutOverlapping();
 Artisan::command('clubunio:campaign-reminders', function () {
-    $this->info((string) app(\App\ClubUnio\Services\CampaignOperations::class)->automaticReminders());
+    $this->info((string) app(CampaignOperations::class)->automaticReminders());
 });
 Schedule::command('clubunio:campaign-reminders')->hourly()->withoutOverlapping();
-if (\App\ClubUnio\Services\MemberCampaignService::devTestMode()) {
+if (MemberCampaignService::devTestMode()) {
     Artisan::command('clubunio:campaign-dev-test-mail', function () {
-        $processed = app(\App\ClubUnio\Services\CampaignMailQueue::class)->runOne();
+        $processed = app(CampaignMailQueue::class)->runOne();
         $this->info($processed ? 'DEV test message processed in memory.' : 'No due DEV test message.');
     });
     Schedule::command('clubunio:campaign-dev-test-mail')->everyMinute()->withoutOverlapping();

@@ -7,6 +7,7 @@ use App\ClubUnio\Models\Tenant;
 use App\ClubUnio\Pages\Synchronisation;
 use App\ClubUnio\Services\BackofficeReadContext;
 use App\ClubUnio\Services\ModulePermissionService;
+use App\ClubUnio\Services\ReactUi;
 use App\ClubUnio\Services\StatusStyleService;
 use App\ClubUnio\Services\SyncWorkService;
 use Filament\Facades\Filament;
@@ -31,6 +32,7 @@ class SynchronisationTableTest extends TestCase
     {
         parent::setUp();
         Http::preventStrayRequests();
+        $this->mock(ReactUi::class)->shouldReceive('enabled')->andReturnFalse();
         Filament::setCurrentPanel(Filament::getPanel('clubunio'));
         $actor = (new Account)->forceFill(['id' => 12, 'active' => true, 'display_name' => 'Sync fixture']);
         $this->actingAs($actor, 'clubunio');

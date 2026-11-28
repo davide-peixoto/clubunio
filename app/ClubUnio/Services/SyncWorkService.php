@@ -4,6 +4,7 @@ namespace App\ClubUnio\Services;
 
 use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Tenant;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -15,10 +16,12 @@ class SyncWorkService
     public const BEXIO_OPERATIONS = [
         'invoice_transfer', 'invoice_action', 'invoice_status', 'expense_status',
         'invoice_sync', 'expense_sync', 'catalog', 'dispatch_result', 'invoice_result',
-        'finance_result', 'sponsor_run_billing',
+        'finance_result', 'sponsor_run_billing', 'member_contact', 'invoice_import',
     ];
 
     public const LABELS = [
+        'member_contact' => 'bexio_contacts.operation',
+        'invoice_import' => 'bexio_invoice_work.operation',
         'social_insights' => 'social_insights.sync',
         'invoice_transfer' => 'Bexio · Rechnung übertragen',
         'invoice_action' => 'Bexio · Rechnung freigeben oder stornieren',
@@ -37,6 +40,7 @@ class SyncWorkService
     ];
 
     public const ERRORS = [
+        'invoice_import_attention' => 'bexio_invoice_work.attention',
         'status_401' => 'Anmeldung der Verbindung prüfen',
         'status_403' => 'Berechtigung oder Verbindung prüfen',
         'status_404' => 'Quelldatensatz nicht gefunden',
@@ -81,7 +85,15 @@ class SyncWorkService
             $hash = null;
             if (in_array($operation, self::BEXIO_OPERATIONS, true)) {
                 AccountingProvider::require($tenant, AccountingProvider::BEXIO);
-                $hash = app(BexioSandboxFixtureService::class)->optionalConnectionHash($tenant);
+                try {
+                    $hash = app(BexioSandboxFixtureService::class)->optionalConnectionHash($tenant);
+                } catch (DecryptException|\JsonException $error) {
+                    if ($operation !== 'member_contact') {
+                        throw $error;
+                    }
+                    // Keep the local mutation and its repairable work item; never write with an unbound connection.
+                    $hash = null;
+                }
             }
             $key = hash('sha256', $operation.':'.$objectId.':'.$hash.':'.$json);
             $row = $this->table()->where('tenant_id', $tenant->id)->where('deduplication_key', $key)->first();
@@ -133,6 +145,30 @@ class SyncWorkService
         abort_unless($id, 404);
 
         return $this->execute($actor, $tenant, (int) $id);
+    }
+
+    public function runContact(Account $actor, Tenant $tenant, int $id): bool
+    {
+        abort_unless($this->table()->where('tenant_id', $tenant->id)->where('operation', 'member_contact')->where('id', $id)->exists(), 404);
+        try {
+            return (bool) $this->execute($actor, $tenant, $id);
+        } catch (\Throwable $error) {
+            // Preflight failures occur before execute's lease/handler try block.
+            $changed = $this->table()->where('tenant_id', $tenant->id)->where('id', $id)->where('state', 'pending')
+                ->update(['state' => 'attention', 'error_code' => 'operation_failed',
+                    'revision' => DB::connection('clubunio')->raw('revision + 1'), 'updated_at' => now()]);
+            if ($changed) {
+                $this->event($id, $actor, 'attention', 'operation_failed');
+            }
+            throw $error;
+        }
+    }
+
+    public function runInvoiceImport(Account $actor, Tenant $tenant, int $id): array
+    {
+        abort_unless($this->table()->where('tenant_id', $tenant->id)->where('operation', 'invoice_import')->where('id', $id)->exists(), 404);
+
+        return $this->execute($actor, $tenant, $id);
     }
 
     private function execute(?Account $actor, Tenant $tenant, int $id, ?int $revision = null): mixed
@@ -188,6 +224,8 @@ class SyncWorkService
     private function handle(?Account $actor, Tenant $tenant, object $row, array $payload): mixed
     {
         return match ($row->operation) {
+            'member_contact' => app(BexioContactSyncService::class)->process($actor, $tenant, $row, $payload),
+            'invoice_import' => app(BexioInvoiceImportWorkService::class)->process($actor, $tenant, $row),
             'social_insights' => app(SocialInsightsService::class)->import($actor, $tenant, $row->object_id, (int) ($payload['revision'] ?? 0)),
             'azure_upload' => app(DocumentUploadService::class)->process($actor, $tenant, $row->object_id),
             'sponsor_run_billing' => $this->sponsorBilling($actor, $tenant, $row, $payload),
@@ -205,17 +243,20 @@ class SyncWorkService
         };
     }
 
-    private function sfvSchedule(Account $actor,Tenant $tenant,array $payload):int
+    private function sfvSchedule(Account $actor, Tenant $tenant, array $payload): int
     {
-        $count=app(SfvPlanningService::class)->refreshNow($actor,$tenant,$payload);
+        $count = app(SfvPlanningService::class)->refreshNow($actor, $tenant, $payload);
         // Stored sync work (including retries/workers) must update planning without a browser session.
         // API refresh retains its separately scoped source-only contract.
-        if(!request()->is('api/*') && app(ModulePermissionService::class)->allows($actor,$tenant,'competitions','sync')){
-            $result=app(SfvReconcileService::class)->reconcile($actor,$tenant,$payload['from'],$payload['to']);$result['fetched']=$count;
-            request()->attributes->set(SfvReconcileService::class.':'.$tenant->id,$result);
+        if (! request()->is('api/*') && app(ModulePermissionService::class)->allows($actor, $tenant, 'competitions', 'sync')) {
+            $result = app(SfvReconcileService::class)->reconcile($actor, $tenant, $payload['from'], $payload['to']);
+            $result['fetched'] = $count;
+            request()->attributes->set(SfvReconcileService::class.':'.$tenant->id, $result);
         }
+
         return $count;
     }
+
     private function syncDocument(Account $actor, Tenant $tenant, string $kind, int $id): int
     {
         $service = app(BexioReconciliationService::class);
@@ -270,6 +311,9 @@ class SyncWorkService
 
     private function outcome(object $row, mixed $result): ?string
     {
+        if ($row->operation === 'invoice_import') {
+            return ($result['state'] ?? '') === 'attention' ? 'invoice_import_attention' : null;
+        }
         if ($row->operation === 'sponsor_run_billing') {
             return str_ends_with($result->state, '_uncertain') || $result->operation_token ? 'provider_unconfirmed' : null;
         }
@@ -305,6 +349,7 @@ class SyncWorkService
             $row = $this->table()->where('tenant_id', $tenant->id)->where('id', $id)->lockForUpdate()->first();
             abort_unless($row && (int) $row->revision === $revision, 409);
             abort_unless(in_array($row->state, ['attention', 'pending'], true), 409);
+            abort_if($row->operation === 'member_contact', 409, trans('bexio_contacts.unresolved'));
             if ($row->operation === 'azure_upload') {
                 app(DocumentUploadService::class)->table()->where('tenant_id', $tenant->id)->where('id', $row->object_id)->where('state', 'pending')->update(['state' => 'cancelled']);
             }

@@ -2,48 +2,97 @@
 
 namespace Tests\Feature;
 
+use App\ClubUnio\Mobile\ChatAccess;
+use App\ClubUnio\Mobile\ChatControls;
+use App\ClubUnio\Mobile\ChatPreferences;
+use App\ClubUnio\Mobile\ChatPushPublications;
 use App\ClubUnio\Mobile\ChatService;
+use App\ClubUnio\Mobile\ClamAvScanner;
+use App\ClubUnio\Mobile\InvoiceNotifications;
+use App\ClubUnio\Mobile\MalwareScanner;
+use App\ClubUnio\Mobile\MobileAccess;
+use App\ClubUnio\Mobile\MobileNotificationService;
+use App\ClubUnio\Mobile\MobilePlanningData;
+use App\ClubUnio\Mobile\MobilePlanningInvitationsData;
+use App\ClubUnio\Mobile\MobilePushFcm;
+use App\ClubUnio\Mobile\MobilePushOutbox;
+use App\ClubUnio\Mobile\MobilePushReady;
+use App\ClubUnio\Mobile\MobilePushRegistry;
+use App\ClubUnio\Mobile\MobilePushSquad;
+use App\ClubUnio\Mobile\MobileReadContext;
+use App\ClubUnio\Mobile\MobileSeasonScope;
 use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Tenant;
+use App\ClubUnio\Services\BexioInvoiceImportService;
+use App\ClubUnio\Services\BexioReconciliationService;
+use App\ClubUnio\Services\ExpenseService;
+use App\ClubUnio\Services\MobileModuleSettings;
+use App\ClubUnio\Services\TeamPlanningService;
+use Carbon\CarbonImmutable;
+use Illuminate\Cache\ArrayStore;
+use Illuminate\Cache\RateLimiter;
+use Illuminate\Cache\Repository;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\Grammars\PostgresGrammar;
 use Illuminate\Database\Query\Grammars\SQLiteGrammar;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Tests\TestCase;
 
 class MobileCommunicationTest extends TestCase
 {
     private $db;
+
     private Tenant $tenant;
+
     private Account $admin;
+
     private Account $player;
+
     private Account $parent;
+
     private Account $trainer;
+
     private int $team;
 
     protected function setUp(): void
     {
         parent::setUp();
         // These legacy communication fixtures deliberately exercise all five implemented locales.
-        config(['clubunio-languages.enabled'=>['de'=>'Deutsch','en'=>'English','fr'=>'Français','it'=>'Italiano','pt'=>'Português'], 'clubunio-languages.default'=>'de']);
+        config(['clubunio-languages.enabled' => ['de' => 'Deutsch', 'en' => 'English', 'fr' => 'Français', 'it' => 'Italiano', 'pt' => 'Português'], 'clubunio-languages.default' => 'de']);
         config(['database.default' => 'clubunio', 'database.connections.clubunio' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => ''],
             'clubunio-mobile.enabled' => true, 'clubunio-mobile.native_planning_enabled' => true, 'clubunio-mobile.ai.enabled' => false, 'cache.default' => 'array', 'hashing.bcrypt.rounds' => 4]);
         DB::purge('clubunio');
-        $this->app->instance(\Illuminate\Cache\RateLimiter::class, new \Illuminate\Cache\RateLimiter(new \Illuminate\Cache\Repository(new \Illuminate\Cache\ArrayStore)));
-        \Illuminate\Support\Facades\RateLimiter::clearResolvedInstance(\Illuminate\Cache\RateLimiter::class);
+        $this->app->instance(RateLimiter::class, new RateLimiter(new Repository(new ArrayStore)));
+        \Illuminate\Support\Facades\RateLimiter::clearResolvedInstance(RateLimiter::class);
         $this->db = DB::connection('clubunio');
         $this->db->statement("ATTACH DATABASE ':memory:' AS clubora");
         // Dialect adaptation only: execute the existing MemberAccessService, not a fake policy.
-        $this->db->setQueryGrammar(new class($this->db) extends SQLiteGrammar {
-            public function wrap($value, $prefixAlias = false) {
+        $this->db->setQueryGrammar(new class($this->db) extends SQLiteGrammar
+        {
+            public function wrap($value, $prefixAlias = false)
+            {
                 $wrapped = parent::wrap($value, $prefixAlias);
+
                 return preg_replace('/"clubora"\."([^"]+)"\.\*/', '"$1".*', $wrapped);
             }
-            public function compileWheres($query) {
-                return str_replace(["birth_date + interval '18 years' > CAST(? AS date)",'source.id::text'], ["date(birth_date, '+18 years') > date(?)",'CAST(source.id AS text)'], parent::compileWheres($query));
+
+            public function compileWheres($query)
+            {
+                $sql = preg_replace('/((?:"[a-z_]+"\.)*"birth_date"|birth_date) \+ interval \'18 years\'/', "date($1, '+18 years')", parent::compileWheres($query));
+
+                return str_replace(['CAST(? AS date)', 'source.id::text'], ['date(?)', 'CAST(source.id AS text)'], $sql);
             }
-            protected function compileLock(\Illuminate\Database\Query\Builder $query, $value) {
-                return '/* '.(new \Illuminate\Database\Query\Grammars\PostgresGrammar($query->getConnection()))->compileSelect(
+
+            protected function compileLock(Builder $query, $value)
+            {
+                return '/* '.(new PostgresGrammar($query->getConnection()))->compileSelect(
                     $query->getConnection()->query()->selectRaw('1')->lock($value)).' */';
             }
         });
@@ -73,18 +122,18 @@ CREATE TABLE clubora.bexio_checks (id integer PRIMARY KEY AUTOINCREMENT, tenant_
 CREATE TABLE clubora.bexio_balances (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, object_type text, object_id integer, remote_status text, remote_id text);
 SQL);
         foreach (['2026_11_02_000082_mobile_communication.php', '2026_11_02_000083_mobile_chat_controls.php', '2026_11_04_001100_chat_experience.php'] as $migration) {
-        $source = file_get_contents(database_path('clubunio/'.$migration));
-        preg_match("/<<<'SQL'\n(.*?)\nSQL/s", str_replace("\r\n", "\n", $source), $match);
-        $sql = preg_replace('/REVOKE ALL.*?FROM PUBLIC;/s', '', $match[1]);
-        $sql = str_replace('id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY', 'id integer PRIMARY KEY AUTOINCREMENT', $sql);
-        $sql = str_replace(['timestamptz', 'jsonb', 'uuid', 'DEFAULT now()'], ['text', 'text', 'text', 'DEFAULT CURRENT_TIMESTAMP'], $sql);
-        $sql = preg_replace('/REFERENCES clubora\./', 'REFERENCES ', $sql);
-        $sql = preg_replace('/CREATE INDEX (\w+) ON clubora\.(\w+)/', 'CREATE INDEX clubora.$1 ON $2', $sql);
-        $this->db->unprepared($sql);
+            $source = file_get_contents(database_path('clubunio/'.$migration));
+            preg_match("/<<<'SQL'\n(.*?)\nSQL/s", str_replace("\r\n", "\n", $source), $match);
+            $sql = preg_replace('/REVOKE ALL.*?FROM PUBLIC;/s', '', $match[1]);
+            $sql = str_replace('id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY', 'id integer PRIMARY KEY AUTOINCREMENT', $sql);
+            $sql = str_replace(['timestamptz', 'jsonb', 'uuid', 'DEFAULT now()'], ['text', 'text', 'text', 'DEFAULT CURRENT_TIMESTAMP'], $sql);
+            $sql = preg_replace('/REFERENCES clubora\./', 'REFERENCES ', $sql);
+            $sql = preg_replace('/CREATE INDEX (\w+) ON clubora\.(\w+)/', 'CREATE INDEX clubora.$1 ON $2', $sql);
+            $this->db->unprepared($sql);
         }
         $this->db->statement('ALTER TABLE clubora.chat_messages ADD COLUMN reply_to_message_id integer');
         $this->tenant = Tenant::create(['slug' => 'mobile-test', 'name' => 'Mobile fixture']);
-        foreach (\App\ClubUnio\Services\MobileModuleSettings::MODULES as $key => $name) {
+        foreach (MobileModuleSettings::MODULES as $key => $name) {
             $this->db->table('clubora.mobile_module_options')->insert(['tenant_id' => $this->tenant->id, 'key' => $key, 'name' => $name]);
         }
         $this->admin = $this->account('admin');
@@ -99,7 +148,7 @@ SQL);
         $season = $this->db->table('clubora.seasons')->insertGetId(['tenant_id' => $this->tenant->id, 'name' => 'Current fixture',
             'starts_on' => now('Europe/Zurich')->subMonth()->toDateString(), 'ends_on' => now('Europe/Zurich')->addMonths(2)->toDateString()]);
         $this->db->table('clubora.tenant_settings')->insert(['tenant_id' => $this->tenant->id, 'area' => 'general', 'key' => 'SaisonID',
-            'encrypted_value' => \Illuminate\Support\Facades\Crypt::encryptString((string) $season)]);
+            'encrypted_value' => Crypt::encryptString((string) $season)]);
         $team = $this->db->table('clubora.teams')->insertGetId(['tenant_id' => $this->tenant->id, 'name' => 'Junioren']);
         $this->team = $this->db->table('clubora.team_seasons')->insertGetId(['tenant_id' => $this->tenant->id, 'team_id' => $team, 'season_id' => $season, 'label' => 'Junioren 26/27']);
         $this->db->table('clubora.team_players')->insert(['tenant_id' => $this->tenant->id, 'team_season_id' => $this->team, 'member_id' => $child]);
@@ -170,14 +219,17 @@ SQL);
             $this->db->statement('ALTER TABLE clubora.invoices ADD COLUMN '.$column);
         }
         $this->db->statement('ALTER TABLE clubora.invoice_statuses ADD COLUMN active boolean DEFAULT 1');
+        $this->db->statement('ALTER TABLE clubora.bexio_balances ADD COLUMN remaining_cents integer');
         $this->db->statement('ALTER TABLE clubora.teams ADD COLUMN laundry_allowance numeric DEFAULT 25');
-        $this->db->unprepared('CREATE TABLE clubora.invoice_lines (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, invoice_id integer, net_amount numeric, active boolean DEFAULT 1);
+        $this->db->unprepared('CREATE TABLE clubora.invoice_line_statuses (id integer PRIMARY KEY, tenant_id integer, code text, name text);
+CREATE TABLE clubora.invoice_lines (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, invoice_id integer, status_id integer DEFAULT 1, net_amount numeric, active boolean DEFAULT 1);
 CREATE TABLE clubora.expenses (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, member_id integer, season_id integer, team_season_id integer, active boolean DEFAULT 1, revision integer DEFAULT 1, bank_account_id integer, status_id integer, round_id integer, notes text);
 CREATE TABLE clubora.expense_statuses (id integer PRIMARY KEY, tenant_id integer, code text, name text, active boolean DEFAULT 1);
 CREATE TABLE clubora.expense_rounds (id integer PRIMARY KEY, tenant_id integer, code text, name text, active boolean DEFAULT 1);
 CREATE TABLE clubora.expense_types (id integer PRIMARY KEY, tenant_id integer, name text, active boolean DEFAULT 1, receipt_required boolean, amount_source text);
 CREATE TABLE clubora.game_types (id integer PRIMARY KEY, tenant_id integer, code text, name text, active boolean DEFAULT 1);
 CREATE TABLE clubora.banks (id integer PRIMARY KEY, tenant_id integer, name text, active boolean DEFAULT 1);');
+        $this->db->table('clubora.invoice_line_statuses')->insert(['id' => 1, 'tenant_id' => $this->tenant->id, 'code' => 'O', 'name' => 'Open']);
     }
 
     public function test_financial_lists_totals_lookups_and_personal_permissions_use_configured_season(): void
@@ -195,21 +247,196 @@ CREATE TABLE clubora.banks (id integer PRIMARY KEY, tenant_id integer, name text
             $this->db->table('clubora.expenses')->insert(['tenant_id' => $this->tenant->id, 'member_id' => $member, 'season_id' => $selected]);
             $ids[] = $id;
         }
-        $this->withToken($this->token($this->parent))->getJson($this->url('invoices?limit=1&season_id='.$old.'&all_seasons=1'))
-            ->assertOk()->assertJsonPath('data.total', 1)->assertJsonPath('data.rows.0.id', $ids[0])->assertJsonPath('data.rows.0.total_cents', 10005);
+        $this->withToken($this->token($this->parent))->getJson($this->url('invoices?limit=1'))
+            ->assertOk()->assertJsonPath('data.total', 2)->assertJsonPath('data.rows.0.id', $ids[1])->assertJsonPath('data.rows.0.total_cents', 20000);
         $this->getJson($this->url('invoices/options'))->assertOk()->assertJsonCount(1, 'data.members')
             ->assertJsonPath('data.members.0.id', $child)->assertJsonPath('data.seasons.0.id', $season);
         $this->getJson($this->url('invoices?member_id='.$other))->assertOk()->assertJsonPath('data.total', 0);
         $this->withToken($this->token($this->admin))->getJson($this->url('invoices?limit=1'))
-            ->assertOk()->assertJsonPath('data.total', 2)->assertJsonCount(1, 'data.rows');
+            ->assertOk()->assertJsonPath('data.total', 4)->assertJsonCount(1, 'data.rows');
         $this->getJson($this->url('expenses?limit=1&season_id='.$old))->assertOk()->assertJsonPath('data.total', 2)->assertJsonCount(1, 'data.rows');
-        $expenses = app(\App\ClubUnio\Services\ExpenseService::class)->visible($this->admin, $this->tenant);
+        $expenses = app(ExpenseService::class)->visible($this->admin, $this->tenant);
         $this->assertSame(2, $expenses->count());
         $this->assertSame(0, (clone $expenses)->where('season_id', $old)->count());
         $this->getJson($this->url('invoices?limit=101'))->assertUnprocessable();
         $this->getJson('/api/mobile/v1/clubs/999999/invoices')->assertNotFound();
-        $this->app->instance('request', \Illuminate\Http\Request::create('/invoices'));
-        $this->assertSame(4, app(\App\ClubUnio\Services\ExpenseService::class)->visible($this->admin, $this->tenant)->count());
+        $this->app->instance('request', Request::create('/invoices'));
+        $this->assertSame(4, app(ExpenseService::class)->visible($this->admin, $this->tenant)->count());
+    }
+
+    private function invoiceHistoryFixture(): array
+    {
+        $this->financeSchema();
+        $child = (int) $this->db->table('clubora.account_member_links')->where('account_id', $this->parent->id)->value('member_id');
+        $season = (int) $this->db->table('clubora.team_seasons')->where('id', $this->team)->value('season_id');
+        $old = $this->db->table('clubora.seasons')->insertGetId(['tenant_id' => $this->tenant->id, 'name' => 'Archive', 'active' => false]);
+        $this->db->table('clubora.invoice_statuses')->insert(['id' => 1, 'tenant_id' => $this->tenant->id, 'code' => 'O', 'name' => 'Open']);
+        foreach ([2 => 'B', 3 => 'T', 4 => 'U'] as $id => $code) {
+            $this->db->table('clubora.invoice_line_statuses')->insert(['id' => $id, 'tenant_id' => $this->tenant->id, 'code' => $code, 'name' => $code]);
+        }
+
+        return [$child, $season, $old];
+    }
+
+    private function historyInvoice(int $member, ?int $season, int $lineStatus = 1, array $attributes = [], ?int $remaining = null): int
+    {
+        $id = $this->db->table('clubora.invoices')->insertGetId(array_merge([
+            'tenant_id' => $this->tenant->id, 'member_id' => $member, 'season_id' => $season, 'status_id' => 1,
+            'bexio_invoice_id' => 98765,
+        ], $attributes));
+        $this->db->table('clubora.invoice_lines')->insert(['tenant_id' => $this->tenant->id, 'invoice_id' => $id, 'status_id' => $lineStatus, 'net_amount' => 12.50]);
+        if ($remaining !== null) {
+            $this->db->table('clubora.bexio_balances')->insert(['tenant_id' => $this->tenant->id, 'object_type' => 'invoice', 'object_id' => $id, 'remaining_cents' => $remaining]);
+        }
+
+        return $id;
+    }
+
+    public function test_invoice_default_includes_outstanding_all_seasons_and_respects_authoritative_balances(): void
+    {
+        [$child, $season, $old] = $this->invoiceHistoryFixture();
+        $expected = [
+            $this->historyInvoice($child, $season, 2),
+            $this->historyInvoice($child, $old),
+            $this->historyInvoice($child, $old, 3),
+            $this->historyInvoice($child, $old, 4),
+            $this->historyInvoice($child, null),
+            $this->historyInvoice($child, $old, 2, [], 50),
+        ];
+        $this->historyInvoice($child, $old, 2);
+        $this->historyInvoice($child, $old, 1, [], 0);
+        $this->historyInvoice($child, $old, 1, [], -50);
+        $this->historyInvoice($child, $old, 1, ['active' => false]);
+        $inactiveLine = $this->historyInvoice($child, $old);
+        $this->db->table('clubora.invoice_lines')->where('invoice_id', $inactiveLine)->update(['active' => false]);
+        $this->db->table('clubora.invoice_workflow_statuses')->insert(['id' => 99, 'tenant_id' => $this->tenant->id, 'code' => 'draft', 'name' => 'Draft']);
+        $this->historyInvoice($child, $old, 1, ['workflow_status_id' => 99]);
+        $other = $this->member('Unrelated', '1980-01-01');
+        $this->historyInvoice($other, $old);
+        $this->historyInvoice($child, $old, 1, ['tenant_id' => 999]);
+        $rows = $this->withToken($this->token($this->parent))->getJson($this->url('invoices'))
+            ->assertOk()->assertJsonPath('data.total', count($expected))->json('data.rows');
+        $this->assertSame(array_reverse($expected), array_column($rows, 'id'));
+        $this->assertSame(['id', 'member_id', 'season_id', 'status_id', 'status', 'total_cents', 'currency', 'has_pdf',
+            'document_nr', 'issued_on', 'due_on', 'remaining_cents'], array_keys($rows[0]));
+        $this->assertSame(1250, $rows[0]['total_cents']);
+        $this->assertSame(50, $rows[0]['remaining_cents']);
+        $this->assertNull($rows[0]['document_nr']);
+        $this->assertTrue($rows[0]['has_pdf']);
+    }
+
+    public function test_invoice_optional_source_metadata_is_batched_and_negative_balance_is_not_exposed_as_remaining(): void
+    {
+        [$child, $season, $old] = $this->invoiceHistoryFixture();
+        $id = $this->historyInvoice($child, $old, 1, [], -50);
+        $this->mock(BexioInvoiceImportService::class, function ($mock) use ($id) {
+            $mock->shouldReceive('listMetadata')->once()->withArgs(fn ($tenant, $ids) => $tenant->id === $this->tenant->id && $ids === [$id])
+                ->andReturn(collect([$id => (object) ['document_nr' => 'RE-SYNTHETIC', 'issued_on' => '2026-11-01', 'due_on' => '2026-11-30']]));
+        });
+        $this->withToken($this->token($this->parent))->getJson($this->url('invoices').'?history=1')
+            ->assertOk()->assertJsonPath('data.rows.0.document_nr', 'RE-SYNTHETIC')
+            ->assertJsonPath('data.rows.0.issued_on', '2026-11-01')->assertJsonPath('data.rows.0.due_on', '2026-11-30')
+            ->assertJsonPath('data.rows.0.remaining_cents', null);
+    }
+
+    public function test_invoice_archive_is_explicit_paginated_filterable_and_keeps_existing_pdf_ids(): void
+    {
+        [$child, $season, $old] = $this->invoiceHistoryFixture();
+        $current = $this->historyInvoice($child, $season, 2);
+        $ids = [];
+        for ($i = 0; $i < 25; $i++) {
+            $ids[] = $this->historyInvoice($child, $old, 2);
+        }
+        $this->withToken($this->token($this->player))->getJson($this->url('invoices'))
+            ->assertOk()->assertJsonPath('data.total', 1)->assertJsonPath('data.rows.0.id', $current);
+        $this->db->enableQueryLog();
+        $this->getJson($this->url('invoices?history=1'))->assertOk()->assertJsonPath('data.total', 26)->assertJsonCount(20, 'data.rows');
+        $queries = collect($this->db->getQueryLog())->pluck('query');
+        $this->db->disableQueryLog();
+        $this->assertTrue($queries->contains(fn ($sql) => str_contains($sql, 'limit 20') && str_contains($sql, 'active_lines_sum_net_amount')));
+        $this->assertFalse($queries->contains(fn ($sql) => str_contains($sql, 'open_amount')));
+        $rows = $this->getJson($this->url('invoices?history=1&start=20&limit=100'))->assertOk()
+            ->assertJsonPath('data.total', 26)->assertJsonCount(6, 'data.rows')->json('data.rows');
+        $this->assertSame($current, $rows[5]['id']);
+        $this->getJson($this->url('invoices?history=0&season_id='.$old))->assertOk()->assertJsonPath('data.total', 0);
+        $this->getJson($this->url('invoices?history=1&season_id='.$old.'&member_id='.$child.'&status_id=1&limit=1'))
+            ->assertOk()->assertJsonPath('data.total', 25)->assertJsonPath('data.rows.0.id', end($ids));
+        $invoice = app(MobileAccess::class)->invoice($this->player, $this->tenant, $ids[0]);
+        $this->assertSame($ids[0], (int) $invoice->id);
+        $this->assertSame(98765, (int) $invoice->bexio_invoice_id);
+        $this->getJson($this->url('invoices?history=1&season_id=999999'))->assertOk()->assertJsonPath('data.total', 0);
+    }
+
+    public function test_invoice_options_match_history_visibility_without_disclosing_other_members_seasons(): void
+    {
+        [$child, $season, $old] = $this->invoiceHistoryFixture();
+        $this->historyInvoice($child, $season);
+        $this->historyInvoice($child, $old, 2);
+        $private = $this->db->table('clubora.seasons')->insertGetId(['tenant_id' => $this->tenant->id, 'name' => 'Unrelated archive']);
+        $this->historyInvoice($this->member('Unrelated', '1980-01-01'), $private);
+        $this->withToken($this->token($this->parent))->getJson($this->url('invoices/options'))
+            ->assertOk()->assertJsonCount(1, 'data.seasons')->assertJsonPath('data.seasons.0.id', $season);
+        $this->getJson($this->url('invoices/options?history=1'))->assertOk()->assertJsonCount(2, 'data.seasons')
+            ->assertJsonPath('data.seasons.1.id', $old)->assertJsonCount(1, 'data.members')->assertJsonPath('data.members.0.id', $child);
+        $this->getJson($this->url('invoices/options?history=1&search=Unrelated'))->assertOk()->assertJsonCount(0, 'data.members');
+    }
+
+    public function test_invoice_trainer_and_technical_lead_archive_never_inherits_roster_financial_access(): void
+    {
+        [$child, $season, $old] = $this->invoiceHistoryFixture();
+        $this->historyInvoice($child, $old);
+        $coach = (int) $this->db->table('clubora.account_member_links')->where('account_id', $this->trainer->id)->value('member_id');
+        $own = $this->historyInvoice($coach, $old, 2);
+        $this->db->table('clubora.technical_leads')->insert(['tenant_id' => $this->tenant->id, 'team_season_id' => $this->team, 'member_id' => $coach]);
+        foreach (['trainer', 'technical_lead'] as $role) {
+            $this->db->table('clubora.tenant_accounts')->where('account_id', $this->trainer->id)->update(['role' => $role]);
+            $this->withToken($this->token($this->trainer))->getJson($this->url('invoices?history=1'))
+                ->assertOk()->assertJsonPath('data.total', 1)->assertJsonPath('data.rows.0.id', $own);
+            $this->getJson($this->url('invoices?history=1&member_id='.$child))->assertOk()->assertJsonPath('data.total', 0);
+            $this->getJson($this->url('invoices/options?history=1'))->assertOk()->assertJsonCount(1, 'data.members')
+                ->assertJsonPath('data.members.0.id', $coach);
+        }
+    }
+
+    public function test_invoice_archive_never_assigns_parent_invoices_to_child_by_matching_email(): void
+    {
+        [$child, $season, $old] = $this->invoiceHistoryFixture();
+        $this->db->statement('ALTER TABLE clubora.members ADD COLUMN email text');
+        $this->db->statement('ALTER TABLE clubora.members ADD COLUMN mother_email text');
+        $parentMember = $this->member('Parent contact', '1980-01-01');
+        $this->db->table('clubora.members')->where('id', $parentMember)->update(['email' => 'same@example.test']);
+        $this->db->table('clubora.members')->where('id', $child)->update(['mother_email' => 'same@example.test']);
+        $own = $this->historyInvoice($child, $old, 2);
+        $this->historyInvoice($parentMember, $old);
+        $this->withToken($this->token($this->parent))->getJson($this->url('invoices?history=1'))
+            ->assertOk()->assertJsonPath('data.total', 1)->assertJsonPath('data.rows.0.id', $own)
+            ->assertJsonPath('data.rows.0.member_id', $child);
+        $this->getJson($this->url('invoices?history=1&member_id='.$parentMember))->assertOk()->assertJsonPath('data.total', 0);
+        $this->db->table('clubora.account_member_links')->where('account_id', $this->parent->id)->update(['state' => 'revoked']);
+        $this->getJson($this->url('invoices?history=1'))->assertForbidden();
+    }
+
+    public function test_invoice_missing_current_season_still_shows_open_but_not_paid_history_by_default(): void
+    {
+        [$child, $season, $old] = $this->invoiceHistoryFixture();
+        $open = $this->historyInvoice($child, $old);
+        $this->historyInvoice($child, $season, 2);
+        $this->db->table('clubora.tenant_settings')->where('key', 'SaisonID')->delete();
+        $this->withToken($this->token($this->parent))->getJson($this->url('invoices'))->assertOk()
+            ->assertJsonPath('data.total', 1)->assertJsonPath('data.rows.0.id', $open);
+        $this->getJson($this->url('invoices?history=1'))->assertOk()->assertJsonPath('data.total', 2);
+    }
+
+    public function test_invoice_history_filters_validate_in_both_enabled_languages(): void
+    {
+        $this->invoiceHistoryFixture();
+        $this->withToken($this->token($this->parent));
+        foreach (['de', 'en'] as $locale) {
+            foreach (['history=all', 'season_id=0', 'season_id=abc', 'start=-1', 'start=100001', 'limit=101', 'limit=0'] as $query) {
+                $this->withHeader('Accept-Language', $locale)->getJson($this->url('invoices?'.$query))->assertUnprocessable();
+            }
+            $this->getJson($this->url('invoices/options?history=all'))->assertUnprocessable();
+        }
     }
 
     public function test_expense_options_only_offer_own_staff_teams_in_parameter_season(): void

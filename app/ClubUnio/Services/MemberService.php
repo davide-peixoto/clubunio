@@ -158,6 +158,7 @@ class MemberService
             if (! $member->exists || $member->isDirty()) {
                 $member->save();
                 $this->audit($actor, $tenant, $member, $before, $member->only(self::FIELDS));
+                app(BexioContactSyncService::class)->remember($actor, $tenant, $member, $before);
             }
 
             return $member;

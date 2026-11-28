@@ -5,6 +5,8 @@ namespace App\ClubUnio\Pages;
 use App\ClubUnio\Models\SyncWorkItem;
 use App\ClubUnio\Resources\ExpenseResource;
 use App\ClubUnio\Resources\InvoiceResource;
+use App\ClubUnio\Resources\MemberResource;
+use App\ClubUnio\Resources\ProfileUi;
 use App\ClubUnio\Services\BackofficeReadContext;
 use App\ClubUnio\Services\StatusAppearance;
 use App\ClubUnio\Services\SyncWorkService;
@@ -28,13 +30,13 @@ use Livewire\Attributes\Locked;
 
 class Synchronisation extends Page implements HasTable
 {
-    use LocalizedTitle;
     use InteractsWithTable {
         handleTableFilterUpdates as protected handleNativeTableFilterUpdates;
         updatedTableSearch as protected updatedNativeTableSearch;
         updatedTableSort as protected updatedNativeTableSort;
         updatedTableRecordsPerPage as protected updatedNativeTableRecordsPerPage;
     }
+    use LocalizedTitle;
 
     private ?Collection $stateCounts = null;
 
@@ -154,6 +156,10 @@ class Synchronisation extends Page implements HasTable
             ], layout: FiltersLayout::AboveContent)
             ->deferFilters(false)
             ->recordActions([
+                Action::make('memberContact')->label(fn () => trans('bexio_contacts.open_member'))->icon('heroicon-o-user')
+                    ->visible(fn (SyncWorkItem $record): bool => $record->operation === 'member_contact'
+                        && ProfileUi::allows('members', 'view'))
+                    ->url(fn (SyncWorkItem $record): string => MemberResource::getUrl('view', ['record' => $record->object_id])),
                 Action::make('history')->label('Verlauf')->icon('heroicon-o-clock')
                     ->action(fn (SyncWorkItem $record) => $this->showHistory($record->id)),
                 Action::make('view')->label('Rechnung öffnen')->icon('heroicon-o-document-text')
@@ -172,7 +178,7 @@ class Synchronisation extends Page implements HasTable
                     ->modalDescription(__('Diesen Auftrag mit den bestehenden Zuordnungen erneut prüfen beziehungsweise ausführen? Unklare Bexio-Anlagen werden nur abgeglichen.'))
                     ->action(fn (SyncWorkItem $record) => $this->retry($record->id, $this->reviewedRevision($record, 'sync'))),
                 Action::make('closeItem')->label('Manuell abschliessen')->icon('heroicon-o-check')->color('gray')
-                    ->visible(fn (SyncWorkItem $record): bool => in_array($record->state, ['pending', 'attention'], true))
+                    ->visible(fn (SyncWorkItem $record): bool => $record->operation !== 'member_contact' && in_array($record->state, ['pending', 'attention'], true))
                     ->modalDescription(__('Auftrag mit Begründung abschliessen? Ein offener Dokumentupload wird damit verworfen, aber verschlüsselt aufbewahrt. Dies bestätigt keine erfolgreiche Synchronisation.'))
                     ->schema([Textarea::make('note')->label('Begründung')->required()->minLength(5)->maxLength(1000)])
                     ->mountUsing(function (SyncWorkItem $record, ?Schema $schema): void {

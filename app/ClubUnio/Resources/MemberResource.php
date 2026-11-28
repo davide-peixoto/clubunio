@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Model;
 class MemberResource extends Resource
 {
     use LocalizedLabels;
+
     protected static ?string $model = Member::class;
 
     protected static ?string $modelLabel = 'Mitglied';
@@ -204,7 +205,6 @@ class MemberResource extends Resource
             CreateAction::make()->label('Mitglied erfassen')->slideOver()
                 ->using(fn (array $data, $livewire) => FormMutation::run($livewire, fn () => app(MemberService::class)->create(Filament::auth()->user(), Filament::getTenant(), $data))),
         ])->recordActions([
-            BexioBillingRecipientAction::make()->iconButton()->tooltip(__('Bexio-Rechnungsempfänger')),
             ViewAction::make()->iconButton()->tooltip(__('Mitgliederdossier'))->url(fn (Member $record) => static::getUrl('view', ['record' => $record])),
             EditAction::make()->slideOver()->iconButton()->tooltip(__('Mitglied bearbeiten'))
                 ->mutateRecordDataUsing(fn (array $data, Member $record) => array_merge($data, ['_version' => MemberService::version($record)]))

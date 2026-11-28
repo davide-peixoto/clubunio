@@ -1,5 +1,12 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Vorbereiteter Bexio-Ausbau (28.11.2026)
+
+Noch nicht auf DEV aktiviert. Beide additiven Migrationen und Runtime-Rechte
+muessen VOR dem Kontakt-Capture vorhanden sein; externe Worker bleiben zuerst
+deaktiviert. Kein Refresh oder blindes Checkout.
+[Owner-DDL, Testfreigabe und Rueckweg](CLUBUNIO-BEXIO-MEMBER-INVOICES.md).
+
 ## Gemeinsamer Releaseabgleich (26.11.2026)
 
 DEV aktiv: 20261126-clubunio-alignment-v1. Gemeinsame React-, Dashboard-,

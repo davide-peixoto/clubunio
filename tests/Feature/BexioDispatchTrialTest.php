@@ -57,7 +57,7 @@ class BexioDispatchTrialTest extends TestCase
         }
         $country = $this->insert('countries', ['code' => 'CH', 'name' => 'Schweiz']);
         $recipient = $this->insert('billing_recipients', ['code' => 'self', 'name' => 'Mitglied', 'email_field' => 'email']);
-        $member = $this->insert('members', ['first_name' => 'Test', 'last_name' => 'Only', 'bexio_contact_id' => 123, 'billing_recipient_id' => $recipient, 'country_id' => $country, 'street' => 'Teststrasse', 'house_number' => '1', 'postal_code' => '4450', 'city' => 'Sissach']);
+        $member = $this->insert('members', ['first_name' => 'Test', 'last_name' => 'Only', 'email' => 'member@example.invalid', 'bexio_contact_id' => 123, 'billing_recipient_id' => $recipient, 'country_id' => $country, 'street' => 'Teststrasse', 'house_number' => '1', 'postal_code' => '4450', 'city' => 'Sissach']);
         $status = $this->insert('invoice_workflow_statuses', ['code' => 'released', 'name' => 'Freigegeben']);
         $this->invoice = $this->insert('invoices', ['member_id' => $member, 'workflow_status_id' => $status]);
         $this->insert('invoice_lines', ['invoice_id' => $this->invoice, 'description' => 'Beitrag', 'gross_amount' => '50.00', 'discount' => '5.00', 'net_amount' => '45.00']);
@@ -273,14 +273,14 @@ class BexioDispatchTrialTest extends TestCase
         $service->save($this->actor, $this->tenant, $member->id, ['version' => $service->version($member), 'contact_id' => $contact, 'confirmed' => true]);
     }
 
-    public function test_parent_mapping_changes_invoice_but_not_expense_contact(): void
+    public function test_legacy_parent_mapping_changes_neither_member_invoice_nor_expense_contact(): void
     {
         $member = $this->parentMember();
         $this->assignParent($member);
         $builder = app(BexioPayloadBuilder::class);
         $invoice = $builder->build($this->tenant, Invoice::findOrFail($this->invoice), [['description' => 'Test', 'net' => 4500, 'article' => null]], 4500);
         $expense = $builder->build($this->tenant, Expense::findOrFail($this->expense), [['description' => 'Test', 'net' => 1250, 'account' => 4000]], 1250);
-        $this->assertSame(456, $invoice['payload']['contact_id']);
+        $this->assertSame(123, $invoice['payload']['contact_id']);
         $this->assertSame(123, $expense['payload']['supplier_id']);
         $this->assertSame(123, (int) $member->fresh()->bexio_contact_id);
         $audit = $this->db->table('object_changes')->where('tenant_id', $this->tenant->id)->first();
@@ -288,21 +288,23 @@ class BexioDispatchTrialTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_parent_invoice_does_not_require_child_bexio_contact(): void
+    public function test_parent_email_does_not_bypass_required_member_bexio_contact(): void
     {
         $member = $this->parentMember();
         $member->forceFill(['bexio_contact_id' => null])->save();
         $this->assignParent($member->fresh());
-        $this->assertGreaterThan(0, $this->service->preview($this->actor, $this->tenant, 'invoice', $this->invoice));
+        $this->expectException(ValidationException::class);
+        $this->service->preview($this->actor, $this->tenant, 'invoice', $this->invoice);
     }
 
-    public function test_changed_parent_identity_blocks_preview(): void
+    public function test_changed_parent_email_does_not_reassign_invoice_to_parent_contact(): void
     {
         $member = $this->parentMember();
         $this->assignParent($member);
         $member->forceFill(['mother_email' => 'changed@example.invalid'])->save();
-        $this->expectException(ValidationException::class);
-        $this->service->preview($this->actor, $this->tenant, 'invoice', $this->invoice);
+        $this->assertGreaterThan(0, $this->service->preview($this->actor, $this->tenant, 'invoice', $this->invoice));
+        $this->assertSame(123, app(BexioBillingRecipientService::class)->resolve($member->fresh()));
+        $this->assertSame('changed@example.invalid', app(BexioBillingRecipientService::class)->identity($member->fresh())['email']);
     }
 
     public function test_mapping_change_invalidates_confirmation(): void
@@ -331,25 +333,22 @@ class BexioDispatchTrialTest extends TestCase
         $this->assignParent($member);
     }
 
-    public function test_mapping_can_be_removed_and_then_blocks_parent_invoice(): void
+    public function test_removing_legacy_parent_mapping_does_not_remove_member_invoice_contact(): void
     {
         $member = $this->parentMember();
         $this->assignParent($member);
         $service = app(BexioBillingRecipientService::class);
         $service->save($this->actor, $this->tenant, $member->id, ['version' => $service->version($member->fresh()), 'contact_id' => null, 'confirmed' => true]);
         $this->assertNull($member->fresh()->billing_bexio_contact_id);
-        $this->expectException(ValidationException::class);
-        $this->service->preview($this->actor, $this->tenant, 'invoice', $this->invoice);
+        $this->assertGreaterThan(0, $this->service->preview($this->actor, $this->tenant, 'invoice', $this->invoice));
     }
 
-    public function test_mapping_web_action_saves_explicitly_confirmed_contact(): void
+    public function test_member_dossier_offers_sync_instead_of_parent_contact_mapping(): void
     {
-        $member = $this->parentMember();
-        Livewire::test(ViewMember::class, ['record' => $member->id])
-            ->mountAction('bexioBillingRecipient')
-            ->setActionData(['contact_id' => 456, 'confirmed' => true])
-            ->callMountedAction()->assertHasNoActionErrors();
-        $this->assertSame(456, (int) $member->fresh()->billing_bexio_contact_id);
+        $actions = (new \ReflectionMethod(ViewMember::class, 'getHeaderActions'))->invoke(new ViewMember);
+        $names = array_map(fn ($action) => $action->getName(), $actions);
+        $this->assertContains('bexioMemberContact', $names);
+        $this->assertNotContains('bexioBillingRecipient', $names);
         Http::assertNothingSent();
     }
 

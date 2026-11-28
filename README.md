@@ -1,5 +1,12 @@
 # ClubUnio
 
+## Bexio: Mitgliederkontakte und Rechnungshistorie (28.11.2026)
+
+Kontaktmutationen mit Warteschlange, schreibgeschuetzte Rechnungsspiegel und
+App-Archiv lokal umgesetzt. Noch kein Live-Deployment; Migration und Aktivierung
+sind getrennte Abnahmeschritte.
+[Stand, Migration und Rueckweg](deploy/CLUBUNIO-BEXIO-MEMBER-INVOICES.md).
+
 ## Gemeinsamer Releaseabgleich (26.11.2026)
 
 React-/Dashboard-/Assistentenstand auf DEV, Stage und PROD nachgefuehrt.

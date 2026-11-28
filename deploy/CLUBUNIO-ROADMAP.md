@@ -1,5 +1,18 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Bexio-Kontakte und Rechnungshistorie (28.11.2026)
+
+- [x] Mitglied als Kontaktinhaber; Elternauswahl nur fuer Rechnungs-E-Mail.
+- [x] Dauerhafte Kontaktauftraege, unklare Ergebnisse ohne Doppel-POST klaeren.
+- [x] Verbindungsgebundene Rechnungsspiegel, native Links erhalten, Restbetraege.
+- [x] Web-Quellansicht/Attention-Liste und App-Archiv mit bestehenden Rechten.
+- [x] Additive Migrationen, Offline-Owner-DDL und Rueckweg vorbereitet.
+- [ ] PostgreSQL-/Provider-Abnahme und Aktivierung je Zielinstanz.
+- [ ] Angemeldete Browser- und native Geraeteabnahme des neuen Gesamtstands.
+
+Kein Live-Abzug, Deployment oder echter Versand in diesem Entwicklungsschritt.
+[Migrationsablauf und Grenzen](CLUBUNIO-BEXIO-MEMBER-INVOICES.md).
+
 ## Releaseabgleich DEV/Stage/PROD (26.11.2026)
 
 Gemeinsamen React-/Dashboard-/Assistentenstand nachgefuehrt, Sicherheits- und

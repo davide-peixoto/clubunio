@@ -18,8 +18,10 @@ expected hash in the SyncWork payload, never recalculate it during retry.
 The sixth argument is the elapsed budget in seconds (1..120, default 45).
 Only an active administrator of that exact tenant with invoices.sync can run it;
 accounting_provider must be bexio. Provider none/default performs no remote calls.
-No scheduler, route, command, SyncWork handler or automatic activation is added here.
-Parent integration can use operation invoice_import, object ID 0.
+The coordinating BexioInvoiceImportWorkService uses operation invoice_import
+with object ID tenant.id; it adds the confirmed Web action, journal handler and
+bounded scheduled commands. Automatic activation still defaults off. Deployment,
+owner DDL and test gates are in CLUBUNIO-BEXIO-MEMBER-INVOICES.md.
 
 Return array:
 

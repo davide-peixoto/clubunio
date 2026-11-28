@@ -1,5 +1,16 @@
 # ClubUnio migration work packages
 
+## Member contacts and invoice mirrors (28.11.2026)
+
+Two additive migrations prepared: encrypted contact operations and
+connection-bound invoice import cursor/run/ownership metadata. Member/contact
+identity remains based on legacy ID/member number, not remapped native IDs.
+Historical invoices have no inferred season. Existing native links and parent
+access remain unchanged; no automatic contact mass synchronization on import.
+Owner-role DDL and a non-destructive rollback are documented; PostgreSQL/provider
+acceptance and per-instance activation are still pending. No live data refreshed.
+[Migration, verification and rollback](CLUBUNIO-BEXIO-MEMBER-INVOICES.md).
+
 ## Google Drive Backup am 26.11.2026
 
 Zusätzliches verschlüsseltes Offsite-Ziel aktiv; vollständige Wiederherstellung von DEV, Stage, PROD und Keycloak direkt aus Google Drive bestanden. Keine Anwendungs-/Datenmigration. OAuth-Produktionsfreigabe und frische Autorisierung für dauerhaften Betrieb noch offen; Details im [Sicherheitsrelease](CLUBUNIO-SECURITY-RELEASE-20261125.md).

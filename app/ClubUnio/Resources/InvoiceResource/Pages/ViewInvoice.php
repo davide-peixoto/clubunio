@@ -4,12 +4,14 @@ namespace App\ClubUnio\Resources\InvoiceResource\Pages;
 
 use App\ClubUnio\Models\InvoiceCategory;
 use App\ClubUnio\Resources\BexioRecordActions;
+use App\ClubUnio\Resources\Concerns\HasModuleOverview;
 use App\ClubUnio\Resources\ErpNextDocumentActions;
 use App\ClubUnio\Resources\FinancialAdjustmentActions;
 use App\ClubUnio\Resources\FormMutation;
 use App\ClubUnio\Resources\InvoiceResource;
 use App\ClubUnio\Services\AccountingProvider;
 use App\ClubUnio\Services\BexioConnectionService;
+use App\ClubUnio\Services\BexioInvoiceImportWorkService;
 use App\ClubUnio\Services\BexioInvoiceTransferService;
 use App\ClubUnio\Services\ErpNextInvoiceTransferService;
 use App\ClubUnio\Services\InvoiceWorkflowService;
@@ -23,12 +25,55 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class ViewInvoice extends ViewRecord
 {
-    use \App\ClubUnio\Resources\Concerns\HasModuleOverview;
+    use HasModuleOverview;
 
     protected static string $resource = InvoiceResource::class;
+
+    private bool $importSourceResolved = false;
+
+    private ?bool $resolvedProviderOwned = null;
+
+    private ?object $resolvedImportSource = null;
+
+    protected function importSource(): ?object
+    {
+        if (! $this->importSourceResolved) {
+            $this->importSourceResolved = true;
+            try {
+                $this->resolvedImportSource = app(BexioInvoiceImportWorkService::class)->source(
+                    Filament::auth()->user(), Filament::getTenant(), $this->getRecord()->id,
+                );
+            } catch (HttpExceptionInterface $exception) {
+                if (! in_array($exception->getStatusCode(), [403, 404], true)) {
+                    throw $exception;
+                }
+            }
+        }
+
+        return $this->resolvedImportSource;
+    }
+
+    protected function locallyEditable(): bool
+    {
+        if ($this->resolvedProviderOwned === null) {
+            try {
+                $this->resolvedProviderOwned = app(BexioInvoiceImportWorkService::class)->providerOwned(
+                    Filament::auth()->user(), Filament::getTenant(), $this->getRecord()->id,
+                );
+            } catch (HttpExceptionInterface $exception) {
+                if (! in_array($exception->getStatusCode(), [403, 404], true)) {
+                    throw $exception;
+                }
+                $this->resolvedProviderOwned = true;
+            }
+        }
+
+        return ! $this->resolvedProviderOwned;
+    }
 
     protected function getHeaderActions(): array
     {
@@ -42,7 +87,18 @@ class ViewInvoice extends ViewRecord
         };
         $revision = fn () => TextInput::make('revision')->label('Version')->readOnly()->required();
 
-        return [
+        $actions = [
+            Action::make('document')->label(trans('bexio_invoice_import.source'))
+                ->icon('heroicon-o-document-text')->slideOver()->modalWidth('5xl')
+                ->visible(fn () => (bool) ($this->importSource()?->provider_owned ?? false))
+                ->modalSubmitAction(false)->modalCancelActionLabel(trans('bexio_invoice_import.close'))
+                ->modalContent(function () use ($actor, $tenant) {
+                    // Reauthorize on opening; cached visibility is never an access grant.
+                    $source = app(BexioInvoiceImportWorkService::class)->source($actor(), $tenant(), $this->getRecord()->id);
+                    abort_unless($source?->provider_owned, 404);
+
+                    return view('clubunio.invoices.import-source', ['source' => $source]);
+                }),
             ...ErpNextDocumentActions::invoice(fn () => $this->getRecord()),
             BexioRecordActions::status('invoice'),
             BexioRecordActions::invoice('issue'),
@@ -116,6 +172,16 @@ class ViewInvoice extends ViewRecord
                 ->schema([$revision(), Textarea::make('reason')->label('Begründung')->required()->minLength(3)->maxLength(1000)])
                 ->action(fn (array $data) => $mutate('cancel', $data)),
         ];
+
+        foreach ($actions as $action) {
+            if (in_array($action->getName(), ['exportErpNext', 'sendBexio', 'bexio_issue', 'bexio_cancel',
+                'createCredit', 'createRefund', 'archive', 'restore', 'editHeader', 'release', 'cancel'], true)) {
+                // Keep existing visibility/permissions and additionally block provider-owned mutations.
+                $action->hidden(fn () => ! $this->locallyEditable());
+            }
+        }
+
+        return $actions;
     }
 
     public function getTitle(): string

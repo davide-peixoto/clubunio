@@ -19,6 +19,38 @@
 </div>
 @endif
 {{ $this->table }}
+@if($importAttention !== null)
+<x-filament::section :heading="trans('bexio_invoice_import.attention')">
+    <div class="overflow-x-auto">
+        <table class="cu-admin-journal w-full text-left text-sm" aria-label="{{ trans('bexio_invoice_import.attention') }}">
+            <thead><tr>
+                <th scope="col">{{ trans('bexio_invoice_import.import_id') }}</th>
+                <th scope="col">{{ trans('bexio_invoice_import.document_nr') }}</th>
+                <th scope="col">{{ trans('bexio_invoice_import.attention_reason') }}</th>
+            </tr></thead>
+            <tbody>
+            @forelse($importAttention as $importRow)
+                @php
+                    $attentionCode = (string) ($importRow->attention_code ?? '');
+                    $attentionKey = 'bexio_invoice_import.codes.'.$attentionCode;
+                @endphp
+                <tr wire:key="bexio-import-attention-{{ $importRow->id }}">
+                    <td>{{ $importRow->id }}</td>
+                    <td class="break-all">{{ $importRow->document_nr ?? trans('bexio_invoice_import.not_available') }}</td>
+                    <td class="break-all">
+                        {{ \Illuminate\Support\Facades\Lang::has($attentionKey) ? trans($attentionKey) : trans('bexio_invoice_import.review_required') }}
+                        @if($attentionCode !== '')<small><code>{{ $attentionCode }}</code></small>@endif
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="3">{{ trans('bexio_invoice_import.no_attention') }}</td></tr>
+            @endforelse
+            </tbody>
+        </table>
+    </div>
+    <x-filament::pagination :paginator="$importAttention" />
+</x-filament::section>
+@endif
 <x-filament::section heading="{{ __('Letzte Prüfungen (max. 30)') }}">
 <div class="overflow-x-auto"><table class="cu-admin-journal w-full text-left text-sm"><thead><tr><th>{{ __('Zeit') }}</th><th>{{ __('Dokument') }}</th><th>{{ __('Bexio') }}</th><th>{{ __('Ergebnis') }}</th><th>{{ __('Übernahme') }}</th></tr></thead><tbody>
 @forelse($checks as $check)<tr><td class="whitespace-nowrap">{{ \Carbon\CarbonImmutable::parse($check->created_at)->setTimezone('Europe/Zurich')->format('d.m.Y H:i') }}</td><td>{{ $check->object_type === 'invoice' ? __('Rechnung') : __('Spesen') }} #{{ $check->object_id }}</td><td>{{ $check->remote_status ?? '–' }}</td><td>{{ $check->message }}<small class="block">{{ ['ready'=>__('Bereit'),'applied'=>__('Übernommen'),'unchanged'=>__('Unverändert'),'failed'=>__('Fehler')][$check->state] ?? $check->state }}</small></td><td>
