@@ -42,10 +42,13 @@ class BexioInvoiceImportService
     public function pdf(Account $actor, Tenant $tenant, int $invoiceId): string
     {
         $invoice = app(InvoiceAccessService::class)->visible($actor, $tenant)->findOrFail($invoiceId);
-        app(ModulePermissionService::class)->authorize($actor, $tenant, 'invoices', 'download');
+        if (app(ModulePermissionService::class)->isProfile($actor, $tenant)) {
+            app(ModulePermissionService::class)->authorize($actor, $tenant, 'invoices', 'download');
+        }
         $row = $this->metadata($tenant, $invoiceId);
         abort_unless($row && $row->provider_owned && $row->state === 'mirrored'
-            && (int) $row->member_id === (int) $invoice->member_id, 409);
+            && (int) $row->member_id === (int) $invoice->member_id
+            && $row->remote_id === (string) $invoice->bexio_invoice_id, 409);
 
         return $this->client->pdf($tenant, $row->connection_hash, $row->remote_id);
     }
@@ -57,9 +60,12 @@ class BexioInvoiceImportService
         $this->client->assertConnection($tenant, $hash);
     }
 
-    public function run(Account $actor, Tenant $tenant, string $connectionHash, int $pageSize = 50, int $maxPages = 2): array
+    public function run(Account $actor, Tenant $tenant, string $connectionHash, int $pageSize = 10, int $maxPages = 2, int $maxSeconds = 45): array
     {
-        abort_unless($pageSize >= 1 && $pageSize <= 100 && $maxPages >= 1 && $maxPages <= 5, 422);
+        abort_unless($pageSize >= 1 && $pageSize <= 100 && $maxPages >= 1 && $maxPages <= 5 && $maxSeconds >= 1 && $maxSeconds <= 120, 422);
+        // An enclosing transaction would also hold its locks during remote reads.
+        abort_unless(DB::connection('clubunio')->transactionLevel() === 0, 409);
+        $deadline = microtime(true) + $maxSeconds;
         $this->authorize($actor, $tenant, $connectionHash);
         $run = $this->table('_runs')->insertGetId(['tenant_id' => $tenant->id, 'actor_id' => $actor->id,
             'connection_hash' => $connectionHash, 'state' => 'running', 'created_at' => now(), 'updated_at' => now()]);
@@ -67,30 +73,64 @@ class BexioInvoiceImportService
             'preserved' => 0, 'attention' => 0, 'attention_total' => 0, 'pages' => 0, 'complete' => false, 'error_code' => null];
         try {
             for ($page = 0; $page < $maxPages; $page++) {
-                $result = DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $connectionHash, $pageSize, $run) {
+                $this->authorize($actor, $tenant, $connectionHash);
+                $snapshot = $this->table('_cursors')->where('tenant_id', $tenant->id)->where('connection_hash', $connectionHash)->first();
+                $offset = (int) ($snapshot?->offset ?? 0);
+                $rows = $this->client->invoices($tenant, $connectionHash, $offset, $pageSize, $deadline);
+                $contacts = $currencies = $batch = [];
+                $bytes = 0;
+                foreach ($rows as $row) {
+                    $id = BexioInvoiceImportClient::id($row['id']);
+                    $detail = $this->client->invoice($tenant, $connectionHash, $id, $deadline);
+                    $contactId = BexioInvoiceImportClient::id($detail['contact_id'] ?? null);
+                    $currencyId = BexioInvoiceImportClient::id($detail['currency_id'] ?? null);
+                    $contacts[$contactId] ??= $this->client->contact($tenant, $connectionHash, $contactId, $deadline);
+                    $currencies[$currencyId] ??= $this->client->currency($tenant, $connectionHash, $currencyId, $deadline);
+                    $item = [$detail, $contacts[$contactId], $currencies[$currencyId]];
+                    $bytes += strlen(json_encode($item, JSON_THROW_ON_ERROR));
+                    if ($bytes > 16_000_000) {
+                        throw new \RuntimeException('Import batch too large');
+                    }
+                    $batch[] = $item;
+                }
+                $this->authorize($actor, $tenant, $connectionHash);
+                $result = DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $connectionHash, $pageSize, $run, $snapshot, $offset, $batch, $rows, $deadline) {
+                    $milliseconds = (int) floor(($deadline - microtime(true)) * 1000);
+                    if ($milliseconds <= 0) {
+                        throw new \RuntimeException('Import deadline exceeded');
+                    }
+                    $db = DB::connection('clubunio');
+                    if ($db->getDriverName() === 'pgsql') {
+                        $db->selectOne("SELECT set_config('lock_timeout', ?, true), set_config('statement_timeout', ?, true)",
+                            [$milliseconds.'ms', $milliseconds.'ms']);
+                    }
                     Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
                     $this->authorize($actor, $tenant, $connectionHash);
+                    if (microtime(true) >= $deadline) {
+                        throw new \RuntimeException('Import deadline exceeded');
+                    }
                     $cursorQuery = $this->table('_cursors')->where('tenant_id', $tenant->id)->where('connection_hash', $connectionHash);
                     $cursor = $cursorQuery->first();
-                    $offset = (int) ($cursor?->offset ?? 0);
+                    abort_unless($cursor?->id === $snapshot?->id && (int) ($cursor?->offset ?? 0) === $offset
+                        && (int) ($cursor?->version ?? 0) === (int) ($snapshot?->version ?? 0), 409);
                     $counts = ['imported' => 0, 'updated' => 0, 'preserved' => 0, 'attention' => 0];
-                    $rows = $this->client->invoices($tenant, $connectionHash, $offset, $pageSize);
-                    $contacts = $currencies = [];
-                    foreach ($rows as $row) {
-                        $id = BexioInvoiceImportClient::id($row['id']);
-                        $detail = $this->client->invoice($tenant, $connectionHash, $id);
-                        $contactId = BexioInvoiceImportClient::id($detail['contact_id'] ?? null);
-                        $currencyId = BexioInvoiceImportClient::id($detail['currency_id'] ?? null);
-                        $contacts[$contactId] ??= $this->client->contact($tenant, $connectionHash, $contactId);
-                        $currencies[$currencyId] ??= $this->client->currency($tenant, $connectionHash, $currencyId);
-                        $outcome = $this->mirror($tenant, $connectionHash, $run, $detail, $contacts[$contactId], $currencies[$currencyId]);
+                    $members = $this->memberIndex($tenant);
+                    foreach ($batch as [$detail, $contact, $currency]) {
+                        if (microtime(true) >= $deadline) {
+                            throw new \RuntimeException('Import deadline exceeded');
+                        }
+                        $outcome = $this->mirror($tenant, $connectionHash, $run, $detail, $contact, $currency, $members);
                         $counts[$outcome]++;
                     }
                     $this->authorize($actor, $tenant, $connectionHash);
+                    if (microtime(true) >= $deadline) {
+                        throw new \RuntimeException('Import deadline exceeded');
+                    }
                     $complete = count($rows) < $pageSize;
                     $next = $complete ? 0 : $offset + count($rows);
                     $this->table('_cursors')->updateOrInsert(['tenant_id' => $tenant->id, 'connection_hash' => $connectionHash],
-                        ['offset' => $next, 'updated_at' => now(), 'created_at' => $cursor?->created_at ?? now()]);
+                        ['offset' => $next, 'version' => (int) ($cursor?->version ?? 0) + 1,
+                            'updated_at' => now(), 'created_at' => $cursor?->created_at ?? now()]);
 
                     return $counts + ['cursor' => $next, 'complete' => $complete];
                 });
@@ -134,21 +174,36 @@ class BexioInvoiceImportService
         return $number === '' ? null : $number;
     }
 
-    private function member(Tenant $tenant, array $contact): array
+    private function memberIndex(Tenant $tenant): array
+    {
+        $index = ['contacts' => [], 'numbers' => []];
+        // Preload once per page, after acquiring the commit lock; retain archived duplicates.
+        foreach (Member::where('tenant_id', $tenant->id)->get(['id', 'legacy_id', 'member_number', 'bexio_contact_id', 'archived_at']) as $member) {
+            if ($contact = $this->number($member->bexio_contact_id)) {
+                $index['contacts'][$contact][$member->id] = $member;
+            }
+            foreach ([$member->legacy_id, $member->member_number] as $value) {
+                if ($number = $this->number($value)) {
+                    $index['numbers'][$number][$member->id] = $member;
+                }
+            }
+        }
+
+        return $index;
+    }
+
+    private function member(array $index, array $contact): array
     {
         $number = $this->number($contact['nr'] ?? null);
         if ($number === null) {
             return [null, 'contact_number_invalid'];
         }
         $contactId = (string) $contact['id'];
-        // Scan identifiers only: archived members still participate in ambiguity detection.
-        $candidates = Member::where('tenant_id', $tenant->id)->get(['id', 'legacy_id', 'member_number', 'bexio_contact_id', 'archived_at'])
-            ->filter(fn ($m) => $this->number($m->bexio_contact_id) === $contactId
-                || $this->number($m->legacy_id) === $number || $this->number($m->member_number) === $number)->values();
-        if ($candidates->count() !== 1) {
-            return [null, $candidates->isEmpty() ? 'member_unmatched' : 'member_ambiguous'];
+        $candidates = ($index['contacts'][$contactId] ?? []) + ($index['numbers'][$number] ?? []);
+        if (count($candidates) !== 1) {
+            return [null, $candidates === [] ? 'member_unmatched' : 'member_ambiguous'];
         }
-        $member = $candidates->first();
+        $member = reset($candidates);
         if (($this->number($member->legacy_id) !== $number && $this->number($member->member_number) !== $number)
             || ($member->bexio_contact_id && $this->number($member->bexio_contact_id) !== $contactId)) {
             return [null, 'contact_identity_conflict'];
@@ -157,7 +212,7 @@ class BexioInvoiceImportService
         return [$member, null];
     }
 
-    private function mirror(Tenant $tenant, string $hash, int $run, array $data, array $contact, array $currency): string
+    private function mirror(Tenant $tenant, string $hash, int $run, array $data, array $contact, array $currency, array $members): string
     {
         $identity = ['tenant_id' => $tenant->id, 'connection_hash' => $hash, 'remote_id' => (string) $data['id']];
         $old = $this->table('s')->where($identity)->first();
@@ -166,7 +221,7 @@ class BexioInvoiceImportService
             'document_nr' => mb_substr((string) ($data['document_nr'] ?? ''), 0, 255),
             'remote_status' => (string) ($data['kb_item_status_id'] ?? ''),
             'observed_at' => now(), 'updated_at' => now(), 'created_at' => $old?->created_at ?? now()];
-        [$member, $attention] = $this->member($tenant, $contact);
+        [$member, $attention] = $this->member($members, $contact);
         $currencyCode = $currency['name'] ?? '';
         $balance = [];
         if (! $attention) {
@@ -231,6 +286,7 @@ class BexioInvoiceImportService
             return 'attention';
         }
         if ($invoice && ! $old?->provider_owned) {
+            $this->balance($tenant, $invoice, $data, $metadata['remote_status'], $balance);
             $this->table('s')->updateOrInsert($identity, $metadata + ['state' => 'preserved', 'attention_code' => null,
                 'invoice_id' => $invoice->id, 'member_id' => $invoice->member_id, 'provider_owned' => false]);
 
@@ -253,12 +309,18 @@ class BexioInvoiceImportService
             'description' => (string) (($data['title'] ?? '') ?: $data['document_nr']),
             'gross_amount' => $decimal, 'discount' => '0.00', 'net_amount' => $decimal, 'status_id' => $lineStatus,
             'active' => true, 'contribution' => false])->save();
-        DB::connection('clubunio')->table('clubora.bexio_balances')->updateOrInsert(
-            ['tenant_id' => $tenant->id, 'object_type' => 'invoice', 'object_id' => $invoice->id],
-            $balance + ['remote_id' => (string) $data['id'], 'remote_status' => $metadata['remote_status'], 'observed_at' => now()]);
+        $this->balance($tenant, $invoice, $data, $metadata['remote_status'], $balance);
         $this->table('s')->updateOrInsert($identity, $metadata + ['state' => 'mirrored', 'attention_code' => null,
             'invoice_id' => $invoice->id, 'member_id' => $member->id, 'provider_owned' => true]);
 
         return $created ? 'imported' : 'updated';
+    }
+
+    private function balance(Tenant $tenant, Invoice $invoice, array $data, string $status, array $balance): void
+    {
+        DB::connection('clubunio')->table('clubora.bexio_balances')->updateOrInsert(
+            ['tenant_id' => $tenant->id, 'object_type' => 'invoice', 'object_id' => $invoice->id],
+            $balance + ['remote_id' => (string) $data['id'], 'remote_status' => $status, 'observed_at' => now(),
+                'cash_received_cents' => null, 'cash_excess_cents' => null]);
     }
 }

@@ -8,13 +8,14 @@ Apply the additive migration only through the parent's reviewed migration proces
 
 ```php
 $hash = app(BexioSandboxFixtureService::class)->connectionHash($tenant);
-$result = app(BexioInvoiceImportService::class)->run($actor, $tenant, $hash, 50, 2);
+$result = app(BexioInvoiceImportService::class)->run($actor, $tenant, $hash, 10, 2, 45);
 ```
 
 This uses the existing connection identity helper only, NOT sandbox fixture
 validation. The hash combines connection fingerprint and authorization time;
 token rotation preserves it, new authorization invalidates it. Persist the
 expected hash in the SyncWork payload, never recalculate it during retry.
+The sixth argument is the elapsed budget in seconds (1..120, default 45).
 Only an active administrator of that exact tenant with invoices.sync can run it;
 accounting_provider must be bexio. Provider none/default performs no remote calls.
 No scheduler, route, command, SyncWork handler or automatic activation is added here.
@@ -45,11 +46,16 @@ create an import run. Run summary stores no access tokens or provider error bodi
 The official [Bexio API documentation](https://docs.bexio.com/) was checked for
 invoice list/detail/PDF, contact detail and currency detail. Invoice list supports
 GET /2.0/kb_invoice with order_by, offset and limit. This implementation uses
-id_asc, page size 1..100 and 1..5 pages per invocation (defaults 50 and 2).
+id_asc, page size 1..100 and 1..5 pages per invocation (defaults 10 and 2).
 Details/PDF use /2.0/kb_invoice/{id} and /pdf; contacts use /2.0/contact/{id},
 including archived contacts; currency is verified through /3.0/currencies/{id}.
 The importer client exposes no business POST/PATCH/PUT/DELETE method.
-The existing OAuth service may refresh authorization; this is not a business write.
+The client deliberately does NOT invoke the shared OAuth accessToken() method,
+because that method can perform refresh HTTP while holding its own tenant lock.
+It requires a fresh stored access token matching the current client configuration;
+expired/missing tokens persist run attention without HTTP. Parent credential
+maintenance must prepare fresh authorization separately, outside import execution.
+No credential refresh or token changes are performed by this importer.
 
 This is resumable incremental work, NOT a timestamp-delta API: the documented
 GET list has no updated-since filter. At end-of-list the next invocation starts a
@@ -58,7 +64,18 @@ attention rows. Changes/deletions to the remote list during a sweep can shift
 offsets; the next sweep repairs omissions. No deletion is inferred from absence.
 There are no per-row immediate HTTP retries. Provider failure/401/429 leaves the
 page retryable. Each JSON response, position count and PDF is size bounded.
-Tenant row locks serialize page commits with connection/provider changes.
+Data GETs fetch the entire bounded page OUTSIDE transactions. Only then does a
+short tenant lock revalidate actor/connection and compare cursor row identity,
+offset and version before atomically applying the page and advancing the cursor.
+The version prevents an offset reset-to-zero race from accepting stale work.
+Member identifier maps (including archived members) load once per page under the
+commit lock, not once per invoice. Enclosing transactions are rejected before HTTP.
+All data request timeouts are capped to the remaining elapsed budget (45 seconds
+by default); deadline/aggregate-size failure discards the whole current page without
+advancing its cursor. Each fetched page is additionally capped at 16 MB serialized
+details/contact/currency content. Previously committed pages remain intact.
+PostgreSQL apply transactions set local lock_timeout and statement_timeout to the
+remaining budget before acquiring the tenant lock; these settings reset at commit.
 
 ## Identity And Reconciliation
 
@@ -85,7 +102,14 @@ Machine attention codes (parent UI must provide DE/EN translation keys):
 Native/legacy invoices already linked by bexio_invoice_id or dispatch remote ID
 are NEVER duplicated or overwritten. Exact connection evidence in an existing
 dispatch permits state=preserved; missing evidence is attention with the native
-invoice ID retained. These rows remain provider_owned=false. A different connection
+invoice ID retained. These rows remain provider_owned=false. Verified preserved
+links refresh observational bexio_balances from the authoritative provider without
+changing native invoice fields, status_id, revision, member or financial lines.
+Therefore native invoice status/lines are NOT claimed to be refreshed by import;
+metadata.remote_status and bexio_balances carry the fresh provider observation.
+Unverified/attention links do not update balances. Payment-list-only cash evidence
+is cleared rather than retaining stale cash_received/cash_excess figures.
+A different connection
 with a reused remote ID cannot take over an earlier mirror or duplicate it.
 
 ## Financial And UI Contract
@@ -99,6 +123,9 @@ member/tenant access rules.
 The native line is ONE total-bearing summary line named from source title or
 document number, not a reconstructed tax posting. Original positions are retained
 in metadata.positions as JSON, including original text and provider decimals.
+Existing native-line views show ONLY that summary, not the original positions.
+Parent UI must add a separate read-only source section to expose original positions,
+requiring metadata.state=mirrored and matching native member before displaying it.
 tax_mode=exempt is a local no-recalculation representation, NOT a source tax claim;
 cash rounding is off. UI should show provider metadata/PDF for source tax detail,
 not interpret this representation as evidence for creating credits/refunds.
@@ -118,13 +145,19 @@ Public helpers:
 $metadata = $service->metadata($tenant, $invoiceId); // object|null
 $owned = $service->providerOwned($tenant, $invoiceId); // bool
 $service->assertWritable($tenant, $invoiceId); // 403 if provider-owned
-$bytes = $service->pdf($actor, $tenant, $invoiceId); // visible + download permission
+$bytes = $service->pdf($actor, $tenant, $invoiceId); // native visibility, profile-only download restriction
 ```
 
 InvoicePdfService also handles importer-owned PDFs directly after its existing
 InvoiceAccessService and profile download checks. It requires mirrored state,
 matching local member/remote ID and the exact original connection. Unrelated native
 documents still use the unchanged sandbox guard. Metadata does not grant access.
+Attention metadata blocks PDFs for preserved/native links as well as owned mirrors;
+neither may fall through to the old PDF reader after a contact/member conflict.
+Both preserved and mirrored metadata require matching member/remote ID and exact
+connection before any provider read. Ordinary member/parent access is governed by
+native InvoiceAccessService, not a backoffice invoices.download grant; explicit
+profile accounts still require download permission exactly as InvoicePdfService.
 The extra metadata lookup adds queries to the existing native PDF path; the old
 opt-in InvoicePdfPerformanceTest <=3-query expectation needs parent review/update.
 
@@ -148,7 +181,12 @@ and resumption, number-vs-PK identity, duplicate contacts and number ties, forei
 tenant exclusion, native preservation, connection changes, none provider, currency/
 status/amount attention, writer guards and imported/native PDF access boundaries.
 Focused ERPNext/accounting-provider/cash/tax regressions are included in verification.
-Verified locally: 27 tests / 322 assertions, PHP syntax and diff whitespace checks,
+Additional regressions cover transaction-free HTTP, cursor-version conflicts,
+actor revocation after fetch, one identifier preload per page, elapsed/aggregate
+size limits, ordinary parent PDF scope, explicit profile restrictions, expired-token
+attention without locking refresh, and preserved-native balance/PDF conflicts.
+Verified locally: 37 tests / 559 assertions in focused fake/SQLite suites, PHP
+syntax and diff whitespace checks,
 and 3075 DE/EN translation keys. All HTTP calls in the tests were faked. The
 worktree uses the existing ignored vendor directory through a junction and a
 synthetic test APP_KEY; no .env or private files were copied.

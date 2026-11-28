@@ -23,6 +23,7 @@ return new class extends Migration
             $t->bigInteger('tenant_id');
             $t->string('connection_hash', 64);
             $t->unsignedBigInteger('offset')->default(0);
+            $t->unsignedBigInteger('version')->default(0);
             $t->timestampsTz();
             $t->unique(['tenant_id', 'connection_hash'], 'bexio_invoice_cursor_identity');
         });

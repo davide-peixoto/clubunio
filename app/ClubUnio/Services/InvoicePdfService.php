@@ -64,6 +64,12 @@ class InvoicePdfService
     private function readBexio(Tenant $tenant, Invoice $invoice): string
     {
         $import = app(BexioInvoiceImportService::class)->metadata($tenant, $invoice->id);
+        if ($import) {
+            abort_unless(in_array($import->state, ['mirrored', 'preserved'], true)
+                && (string) $invoice->bexio_invoice_id === $import->remote_id
+                && (int) $invoice->member_id === (int) $import->member_id, 409);
+            app(BexioInvoiceImportClient::class)->assertConnection($tenant, $import->connection_hash);
+        }
         if ($import?->provider_owned) {
             abort_unless($import->state === 'mirrored' && (string) $invoice->bexio_invoice_id === $import->remote_id
                 && (int) $invoice->member_id === (int) $import->member_id, 409);

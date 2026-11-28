@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Invoice;
+use App\ClubUnio\Models\Member;
 use App\ClubUnio\Models\Tenant;
 use App\ClubUnio\Services\BexioConnectionService;
 use App\ClubUnio\Services\BexioFinancialActionService;
@@ -19,6 +20,8 @@ use App\ClubUnio\Services\ErpNextInvoiceTransferService;
 use App\ClubUnio\Services\InvoiceAccessService;
 use App\ClubUnio\Services\InvoicePdfService;
 use App\ClubUnio\Services\InvoiceWorkflowService;
+use App\ClubUnio\Services\MemberAccessService;
+use App\ClubUnio\Services\ModulePermissionService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -49,6 +52,12 @@ class BexioInvoiceImportTest extends TestCase
 
     private string $currency = 'CHF';
 
+    private ?\Closure $duringRead = null;
+
+    private bool $listIdsOnly = false;
+
+    private bool $expiredToken = false;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -66,8 +75,9 @@ CREATE TABLE clubora.invoices (id INTEGER PRIMARY KEY, tenant_id INTEGER, member
 CREATE TABLE clubora.invoice_lines (id INTEGER PRIMARY KEY, tenant_id INTEGER, invoice_id INTEGER, description TEXT, gross_amount NUMERIC, discount NUMERIC, net_amount NUMERIC, status_id INTEGER, active INTEGER, contribution INTEGER, created_at TEXT, updated_at TEXT);
 CREATE TABLE clubora.invoice_statuses (id INTEGER PRIMARY KEY, tenant_id INTEGER, code TEXT, active INTEGER, position_code TEXT);
 CREATE TABLE clubora.invoice_line_statuses (id INTEGER PRIMARY KEY, tenant_id INTEGER, code TEXT, active INTEGER);
+CREATE TABLE clubora.invoice_workflow_statuses (id INTEGER PRIMARY KEY, code TEXT);
 CREATE TABLE clubora.bexio_sandbox_dispatches (id INTEGER PRIMARY KEY, tenant_id INTEGER, kind TEXT, invoice_id INTEGER, remote_id TEXT, connection_hash TEXT);
-CREATE TABLE clubora.bexio_balances (id INTEGER PRIMARY KEY, tenant_id INTEGER, object_type TEXT, object_id INTEGER, remote_id TEXT, remote_status TEXT, total_cents INTEGER, paid_cents INTEGER, credit_cents INTEGER, remaining_cents INTEGER, overpaid_cents INTEGER, observed_at TEXT);
+CREATE TABLE clubora.bexio_balances (id INTEGER PRIMARY KEY, tenant_id INTEGER, object_type TEXT, object_id INTEGER, remote_id TEXT, remote_status TEXT, total_cents INTEGER, paid_cents INTEGER, credit_cents INTEGER, remaining_cents INTEGER, overpaid_cents INTEGER, observed_at TEXT, cash_received_cents INTEGER, cash_excess_cents INTEGER);
 SQL);
         (require base_path('database/clubunio/2026_11_28_020000_bexio_invoice_import.php'))->up();
         $this->db->table('clubora.tenants')->insert([['id' => 1, 'name' => 'Synthetic', 'accounting_provider' => 'bexio'], ['id' => 2, 'name' => 'Other', 'accounting_provider' => 'bexio']]);
@@ -83,13 +93,19 @@ SQL);
         $this->actor = Account::findOrFail(1);
         $this->hash = hash('sha256', 'fixture-fingerprint'."\0".$this->connectedAt);
         $this->mock(BexioConnectionService::class, function ($m) {
-            $m->shouldReceive('connection')->andReturnUsing(fn () => ['fingerprint' => 'fixture-fingerprint', 'connected_at' => $this->connectedAt]);
+            $m->shouldReceive('connection')->andReturnUsing(fn () => ['fingerprint' => 'fixture-fingerprint',
+                'connected_at' => $this->connectedAt, 'access_token' => 'synthetic-token', 'expires_at' => $this->expiredToken ? 0 : time() + 3600]);
+            $m->shouldReceive('configuration')->andReturn(['fingerprint' => 'fixture-fingerprint']);
             $m->shouldReceive('accessToken')->andReturn('synthetic-token');
         });
         Http::preventStrayRequests();
         Http::fake(function ($request) {
+            $this->assertSame(0, $this->db->transactionLevel(), 'Provider GET must never run in the import transaction');
             $this->assertSame('GET', $request->method());
             $path = parse_url($request->url(), PHP_URL_PATH);
+            if ($this->duringRead) {
+                ($this->duringRead)($path);
+            }
             if ($this->switchDuringRead) {
                 $this->connectedAt = '2026-11-28T15:00:00Z';
             }
@@ -97,7 +113,9 @@ SQL);
                 parse_str(parse_url($request->url(), PHP_URL_QUERY) ?? '', $query);
                 $this->assertSame('id_asc', $query['order_by']);
 
-                return Http::response(array_values(array_slice($this->invoices, (int) $query['offset'], (int) $query['limit'], true)));
+                $rows = array_values(array_slice($this->invoices, (int) $query['offset'], (int) $query['limit'], true));
+
+                return Http::response($this->listIdsOnly ? array_map(fn ($row) => ['id' => $row['id']], $rows) : $rows);
             }
             if (preg_match('#^/2.0/kb_invoice/(\d+)(/pdf)?$#', $path, $match)) {
                 if ((int) $match[1] === $this->failure) {
@@ -226,6 +244,13 @@ SQL);
         $this->assertSame(1, $result['preserved']);
         $this->assertFalse(app(BexioInvoiceImportService::class)->providerOwned($this->tenant, $invoice->id));
         $this->assertSame(0, $this->db->table('clubora.invoice_lines')->count());
+        $this->assertSame(10000, (int) $this->db->table('clubora.bexio_balances')->where('object_id', $invoice->id)->value('remaining_cents'));
+        $this->remote(10, ['kb_item_status_id' => 16, 'total_received_payments' => '25.000000', 'total_remaining_payments' => '75.000000']);
+        $this->runImport();
+        $this->assertSame(7500, (int) $this->db->table('clubora.bexio_balances')->where('object_id', $invoice->id)->value('remaining_cents'));
+        $this->assertSame(8, (int) $invoice->fresh()->revision);
+        $this->assertNull($invoice->fresh()->status_id);
+        $this->assertSame(0, $this->db->table('clubora.invoice_lines')->count());
     }
 
     public function test_connection_changes_roll_back_and_none_provider_makes_no_calls(): void
@@ -285,6 +310,7 @@ SQL);
                 $this->assertSame(403, $e->getStatusCode());
             }
         }
+        $this->db->table('clubora.invoices')->where('id', $invoice->id)->update(['bexio_invoice_id' => '10']);
         $this->mock(InvoiceAccessService::class, fn ($m) => $m->shouldReceive('visible')->andReturnUsing(fn () => Invoice::where('tenant_id', 1)));
         $this->assertSame('%PDF-1.7 synthetic', app(BexioInvoiceImportService::class)->pdf($this->actor, $this->tenant, $invoice->id));
         $this->connectedAt = '2026-11-28T18:00:00Z';
@@ -388,5 +414,186 @@ SQL);
         }
         Http::assertNothingSent();
         $this->assertSame(0, $this->db->table('clubora.bexio_invoice_import_runs')->count());
+    }
+
+    public function test_cursor_version_conflict_discards_fetched_page_even_if_offset_is_unchanged(): void
+    {
+        $this->remote(10);
+        $this->db->table('clubora.bexio_invoice_import_cursors')->insert(['tenant_id' => 1,
+            'connection_hash' => $this->hash, 'offset' => 0, 'version' => 1]);
+        $this->duringRead = function ($path) {
+            if ($path === '/3.0/currencies/1') {
+                $this->db->table('clubora.bexio_invoice_import_cursors')->update(['version' => 3]);
+            }
+        };
+        $result = $this->runImport();
+        $this->assertSame('attention', $result['state']);
+        $this->assertSame(0, $result['pages']);
+        $this->assertSame(0, Invoice::count());
+        $this->assertSame(3, (int) $this->db->table('clubora.bexio_invoice_import_cursors')->value('version'));
+    }
+
+    public function test_actor_revocation_after_remote_reads_prevents_page_apply(): void
+    {
+        $this->remote(10);
+        $this->duringRead = function ($path) {
+            if ($path === '/3.0/currencies/1') {
+                $this->db->table('clubora.tenant_accounts')->update(['role' => 'member']);
+            }
+        };
+        $result = $this->runImport();
+        $this->assertSame('attention', $result['state']);
+        $this->assertSame(0, Invoice::count());
+        $this->assertSame(0, $this->db->table('clubora.bexio_invoice_import_cursors')->count());
+    }
+
+    public function test_member_identifier_query_runs_once_per_page_inside_apply_not_per_invoice(): void
+    {
+        $this->remote(10);
+        $this->remote(11);
+        $this->db->enableQueryLog();
+        $this->db->flushQueryLog();
+        $this->assertSame(2, $this->runImport()['imported']);
+        $queries = array_filter($this->db->getQueryLog(), fn ($q) => str_contains($q['query'], 'from "clubora"."members"'));
+        $this->db->disableQueryLog();
+        $this->assertCount(1, $queries);
+    }
+
+    public function test_elapsed_deadline_discards_incomplete_page_without_advancing_cursor(): void
+    {
+        $this->remote(10);
+        $this->duringRead = function ($path) {
+            if ($path === '/2.0/kb_invoice/10') {
+                usleep(1_050_000);
+            }
+        };
+        $result = app(BexioInvoiceImportService::class)->run($this->actor, $this->tenant, $this->hash, 10, 2, 1);
+        $this->assertSame('attention', $result['state']);
+        $this->assertSame(0, $result['cursor']);
+        $this->assertSame(0, Invoice::count());
+        $this->assertSame(0, $this->db->table('clubora.bexio_invoice_import_cursors')->count());
+        Http::assertSentCount(2);
+    }
+
+    public function test_parent_pdf_uses_native_member_visibility_without_backoffice_download_grant(): void
+    {
+        $this->remote(10);
+        $this->runImport();
+        $invoice = Invoice::firstOrFail();
+        $this->db->statement('ALTER TABLE clubora.tenant_accounts ADD COLUMN portal_enabled INTEGER');
+        $this->db->statement('CREATE TABLE clubora.account_member_links (account_id INTEGER, tenant_id INTEGER, member_id INTEGER, kind TEXT, state TEXT)');
+        $this->db->table('clubora.accounts')->insert([['id' => 2, 'active' => 1], ['id' => 3, 'active' => 1]]);
+        $this->db->table('clubora.tenant_accounts')->insert([
+            ['account_id' => 2, 'tenant_id' => 1, 'role' => 'member', 'portal_enabled' => 1],
+            ['account_id' => 3, 'tenant_id' => 1, 'role' => 'member', 'portal_enabled' => 1],
+        ]);
+        $this->db->table('clubora.account_member_links')->insert(['account_id' => 2, 'tenant_id' => 1,
+            'member_id' => 101, 'kind' => 'parent', 'state' => 'approved']);
+        // The member-access contract supplies the approved child scope; its age rules use PostgreSQL intervals.
+        $this->mock(MemberAccessService::class, function ($m) {
+            $m->shouldReceive('canEnter')->andReturnTrue();
+            $m->shouldReceive('visibleMembers')->andReturnUsing(fn ($actor, $tenant) => Member::where('tenant_id', $tenant->id)
+                ->whereIn('id', $this->db->table('clubora.account_member_links')->where('tenant_id', $tenant->id)
+                    ->where('account_id', $actor->id)->where('kind', 'parent')->where('state', 'approved')->select('member_id')));
+        });
+        $parent = Account::findOrFail(2);
+        $this->assertFalse(app(ModulePermissionService::class)->allows($parent, $this->tenant, 'invoices', 'download'));
+        $this->assertSame('%PDF-1.7 synthetic', app(BexioInvoiceImportService::class)->pdf($parent, $this->tenant, $invoice->id));
+        $this->assertSame(200, app(InvoicePdfService::class)->open($parent, $this->tenant, $invoice->id, true)->getStatusCode());
+        $count = count(Http::recorded());
+        try {
+            app(BexioInvoiceImportService::class)->pdf(Account::findOrFail(3), $this->tenant, $invoice->id);
+            $this->fail('Unlinked member opened child invoice');
+        } catch (ModelNotFoundException) {
+            $this->addToAssertionCount(1);
+        }
+        $this->assertCount($count, Http::recorded());
+    }
+
+    public function test_aggregate_page_size_failure_never_commits_partial_mirrors(): void
+    {
+        $this->listIdsOnly = true;
+        foreach ([10, 11, 12] as $id) {
+            $this->remote($id, ['positions' => [['text' => str_repeat('x', 5_500_000)]]]);
+        }
+        $result = $this->runImport();
+        $this->assertSame('attention', $result['state']);
+        $this->assertSame(0, $result['cursor']);
+        $this->assertSame(0, Invoice::count());
+        $this->assertSame(0, $this->db->table('clubora.bexio_invoice_import_cursors')->count());
+    }
+
+    public function test_enclosing_transaction_is_rejected_before_http(): void
+    {
+        $this->db->beginTransaction();
+        try {
+            $this->runImport();
+            $this->fail('Import accepted an enclosing transaction');
+        } catch (HttpException $e) {
+            $this->assertSame(409, $e->getStatusCode());
+        } finally {
+            $this->db->rollBack();
+        }
+        Http::assertNothingSent();
+    }
+
+    public function test_native_preserved_invoice_attention_blocks_pdf_before_any_fallback_get(): void
+    {
+        $this->remote(10);
+        $invoice = new Invoice;
+        $invoice->forceFill(['tenant_id' => 1, 'member_id' => 101, 'bexio_invoice_id' => '10'])->save();
+        $this->db->table('clubora.bexio_sandbox_dispatches')->insert(['tenant_id' => 1, 'kind' => 'invoice',
+            'invoice_id' => $invoice->id, 'remote_id' => '10', 'connection_hash' => $this->hash]);
+        $this->assertSame(1, $this->runImport()['preserved']);
+        $this->contacts[5]['nr'] = '999';
+        $this->assertSame('attention', $this->runImport()['state']);
+        $this->assertFalse(app(BexioInvoiceImportService::class)->providerOwned($this->tenant, $invoice->id));
+        $count = count(Http::recorded());
+        $this->mock(BexioSandboxFixtureService::class, fn ($m) => $m->makePartial()->shouldReceive('guardPdf')->never());
+        $response = app(InvoicePdfService::class)->open($this->actor, $this->tenant, $invoice->id, true);
+        $this->assertSame(503, $response->getStatusCode());
+        $this->assertCount($count, Http::recorded());
+        $this->assertSame(1, Invoice::count());
+    }
+
+    public function test_expired_token_records_attention_without_entering_locking_refresh_path(): void
+    {
+        $this->remote(10);
+        $this->expiredToken = true;
+        $this->mock(BexioConnectionService::class, function ($m) {
+            $m->shouldReceive('connection')->andReturn(['fingerprint' => 'fixture-fingerprint',
+                'connected_at' => $this->connectedAt, 'access_token' => 'synthetic-token', 'expires_at' => 0]);
+            $m->shouldReceive('configuration')->andReturn(['fingerprint' => 'fixture-fingerprint']);
+            $m->shouldReceive('accessToken')->never();
+        });
+        $result = $this->runImport();
+        $this->assertSame('attention', $result['state']);
+        $this->assertSame(0, $result['cursor']);
+        Http::assertNothingSent();
+    }
+
+    public function test_profile_still_needs_explicit_download_permission_for_import_pdf(): void
+    {
+        $this->remote(10);
+        $this->runImport();
+        $this->db->unprepared(<<<'SQL'
+ALTER TABLE clubora.tenant_accounts ADD COLUMN access_profile_id INTEGER;
+CREATE TABLE clubora.account_roles (code TEXT, active INTEGER);
+CREATE TABLE clubora.access_profiles (id INTEGER, tenant_id INTEGER, active INTEGER, permissions TEXT);
+SQL);
+        $this->db->table('clubora.accounts')->insert(['id' => 2, 'active' => 1]);
+        $this->db->table('clubora.account_roles')->insert(['code' => 'profile', 'active' => 1]);
+        $this->db->table('clubora.access_profiles')->insert(['id' => 1, 'tenant_id' => 1, 'active' => 1,
+            'permissions' => json_encode(['invoices.view'])]);
+        $this->db->table('clubora.tenant_accounts')->insert(['account_id' => 2, 'tenant_id' => 1,
+            'role' => 'profile', 'access_profile_id' => 1]);
+        $count = count(Http::recorded());
+        try {
+            app(BexioInvoiceImportService::class)->pdf(Account::findOrFail(2), $this->tenant, Invoice::firstOrFail()->id);
+            $this->fail('Profile without download permission opened PDF');
+        } catch (HttpException $e) {
+            $this->assertSame(403, $e->getStatusCode());
+        }
+        $this->assertCount($count, Http::recorded());
     }
 }

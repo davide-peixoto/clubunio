@@ -3,10 +3,29 @@
 namespace App\ClubUnio\Services;
 
 use App\ClubUnio\Models\Tenant;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 class BexioInvoiceImportClient
 {
+    private function token(Tenant $tenant): string
+    {
+        abort_unless(DB::connection('clubunio')->transactionLevel() === 0, 409);
+        // The shared refresh method performs HTTP under its tenant lock. This read-only
+        // client deliberately requires a fresh token instead of invoking that path.
+        $service = app(BexioConnectionService::class);
+        $connection = $service->connection($tenant);
+        $configuration = $service->configuration($tenant);
+        if (! is_string($connection['access_token'] ?? null) || $connection['access_token'] === ''
+            || strlen($connection['access_token']) > 32000 || ($connection['expires_at'] ?? 0) <= time() + 60
+            || ! is_string($connection['fingerprint'] ?? null)
+            || ! hash_equals($configuration['fingerprint'], $connection['fingerprint'])) {
+            throw new \RuntimeException('Fresh Bexio authorization required', 401);
+        }
+
+        return $connection['access_token'];
+    }
+
     public function assertConnection(Tenant $tenant, string $hash): void
     {
         AccountingProvider::require($tenant, AccountingProvider::BEXIO);
@@ -14,14 +33,27 @@ class BexioInvoiceImportClient
             && hash_equals(app(BexioSandboxFixtureService::class)->connectionHash($tenant), $hash), 409);
     }
 
-    private function get(Tenant $tenant, string $hash, string $path, array $query = []): array
+    private function remaining(?float $deadline): float
     {
+        $remaining = $deadline === null ? 25.0 : min(25.0, $deadline - microtime(true));
+        if ($remaining <= 0) {
+            throw new \RuntimeException('Import deadline exceeded');
+        }
+
+        return $remaining;
+    }
+
+    private function get(Tenant $tenant, string $hash, string $path, array $query = [], ?float $deadline = null): array
+    {
+        $this->remaining($deadline);
         $this->assertConnection($tenant, $hash);
-        $token = app(BexioConnectionService::class)->accessToken($tenant);
+        $token = $this->token($tenant);
         $this->assertConnection($tenant, $hash);
-        $response = Http::withToken($token)->acceptJson()->connectTimeout(5)->timeout(25)
+        $remaining = $this->remaining($deadline);
+        $response = Http::withToken($token)->acceptJson()->connectTimeout(min(5.0, $remaining))->timeout($remaining)
             ->withoutRedirecting()->get('https://api.bexio.com/'.$path, $query);
         $this->assertConnection($tenant, $hash);
+        $this->remaining($deadline);
         if (! $response->successful() || strlen($response->body()) > 8_000_000 || ! is_array($response->json())) {
             throw new \RuntimeException('Bexio invoice import read failed', $response->successful() ? 502 : $response->status());
         }
@@ -29,10 +61,10 @@ class BexioInvoiceImportClient
         return $response->json();
     }
 
-    public function invoices(Tenant $tenant, string $hash, int $offset, int $limit): array
+    public function invoices(Tenant $tenant, string $hash, int $offset, int $limit, ?float $deadline = null): array
     {
         abort_unless($offset >= 0 && $limit >= 1 && $limit <= 100, 422);
-        $rows = $this->get($tenant, $hash, '2.0/kb_invoice', ['order_by' => 'id_asc', 'offset' => $offset, 'limit' => $limit]);
+        $rows = $this->get($tenant, $hash, '2.0/kb_invoice', ['order_by' => 'id_asc', 'offset' => $offset, 'limit' => $limit], $deadline);
         if (! array_is_list($rows) || count($rows) > $limit) {
             throw new \RuntimeException('Invalid invoice page', 502);
         }
@@ -48,9 +80,9 @@ class BexioInvoiceImportClient
         return $rows;
     }
 
-    public function invoice(Tenant $tenant, string $hash, string $id): array
+    public function invoice(Tenant $tenant, string $hash, string $id, ?float $deadline = null): array
     {
-        $row = $this->get($tenant, $hash, '2.0/kb_invoice/'.self::id($id));
+        $row = $this->get($tenant, $hash, '2.0/kb_invoice/'.self::id($id), [], $deadline);
         if (self::id($row['id'] ?? null) !== $id || ! is_array($row['positions'] ?? null)
             || ! array_is_list($row['positions']) || count($row['positions']) > 2000) {
             throw new \RuntimeException('Invalid invoice detail', 502);
@@ -59,9 +91,9 @@ class BexioInvoiceImportClient
         return $row;
     }
 
-    public function contact(Tenant $tenant, string $hash, string $id): array
+    public function contact(Tenant $tenant, string $hash, string $id, ?float $deadline = null): array
     {
-        $row = $this->get($tenant, $hash, '2.0/contact/'.self::id($id), ['show_archived' => true]);
+        $row = $this->get($tenant, $hash, '2.0/contact/'.self::id($id), ['show_archived' => true], $deadline);
         if (self::id($row['id'] ?? null) !== $id) {
             throw new \RuntimeException('Invalid contact detail', 502);
         }
@@ -69,9 +101,9 @@ class BexioInvoiceImportClient
         return $row;
     }
 
-    public function currency(Tenant $tenant, string $hash, string $id): array
+    public function currency(Tenant $tenant, string $hash, string $id, ?float $deadline = null): array
     {
-        $row = $this->get($tenant, $hash, '3.0/currencies/'.self::id($id));
+        $row = $this->get($tenant, $hash, '3.0/currencies/'.self::id($id), [], $deadline);
         if (self::id($row['id'] ?? null) !== $id) {
             throw new \RuntimeException('Invalid currency detail', 502);
         }
@@ -83,7 +115,7 @@ class BexioInvoiceImportClient
     {
         // PDF responses are larger than ordinary JSON, but remain strictly bounded.
         $this->assertConnection($tenant, $hash);
-        $token = app(BexioConnectionService::class)->accessToken($tenant);
+        $token = $this->token($tenant);
         $this->assertConnection($tenant, $hash);
         $response = Http::withToken($token)->acceptJson()->connectTimeout(5)->timeout(25)->withoutRedirecting()
             ->get('https://api.bexio.com/2.0/kb_invoice/'.self::id($id).'/pdf');
