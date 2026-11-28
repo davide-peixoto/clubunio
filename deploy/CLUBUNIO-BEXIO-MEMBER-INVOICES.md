@@ -116,9 +116,10 @@ resume. Deleting local evidence is not a reversal of a real Bexio transaction.
 - Contact/import/queue/UI/member approval/permission/provider/tax regression:
   152 passed, 1364 assertions; 25 live-database opt-in tests intentionally skipped.
 - Invoice and existing financial-list MobileCommunication tests: 10 passed,
-  126 assertions. Complete communication suite: 83 passed, three known failures
-  outside this package (AI provider-cache switch and two independent chat-language
-  policy expectations). Those policies were not weakened or changed here.
+  126 assertions. The three previously recorded communication failures were
+  outdated expectations; the follow-up aligns tests to provider-scoped caching
+  and independent UI/chat catalogs. Runtime permissions/policies are unchanged.
+  See CLUBUNIO-CHAT-TRANSLATION-LANGUAGES.md for the regression follow-up.
 - Flutter invoice/repository/localization/directory tests repeated by integrator:
   31 passed. Agent's expanded suite including tenant navigation: 42 passed.
   Scoped analysis clean; five-language catalog audit clean, debug APK built.

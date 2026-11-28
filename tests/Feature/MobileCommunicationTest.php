@@ -1564,25 +1564,46 @@ created_at text,finished_at text,UNIQUE(tenant_id,message_id));');
         Http::assertSentCount(1);
     }
 
-    public function test_ai_cache_budget_and_provider_switch_do_not_change_chat_messages(): void
+    public function test_ai_cache_and_budget_are_provider_scoped_without_changing_chat_messages(): void
     {
-        config(['clubunio-mobile.ai.enabled' => true, 'clubunio-mobile.ai.openai.key' => 'synthetic-test-key']);
+        config(['clubunio-mobile.ai.enabled' => true, 'clubunio-mobile.ai.openai.key' => 'synthetic-test-key',
+            'clubunio-mobile.ai.translation_provider' => 'openai', 'clubunio-mobile.ai.writing_provider' => 'openai',
+            'clubunio-mobile.ai.azure_reservation_microusd' => 0]);
         Http::fake(['api.openai.com/*' => Http::response(['status' => 'completed', 'output' => [['content' => [['type' => 'output_text', 'text' => 'Olá equipa']]]],
-            'usage' => ['input_tokens' => 100, 'output_tokens' => 30]])]);
+            'usage' => ['input_tokens' => 100, 'output_tokens' => 30]]),
+            'api.cognitive.microsofttranslator.com/*' => Http::response([
+                ['translations' => [['text' => 'Azure synthetic translation']]],
+            ]),
+        ]);
+        Http::preventStrayRequests();
         $chat = $this->teamChat($this->parent);
         $token = $this->token($this->parent);
         $this->withToken($token)->postJson($this->url('chat-preferences'), ['revision' => 0, 'translation_enabled' => true, 'target_language' => 'pt-PT'])->assertOk();
         $row = $this->withToken($token)->postJson($this->url('chats/'.$chat.'/messages'), ['client_id' => (string) Str::uuid(), 'text' => 'Hallo Mannschaft'])->assertCreated()->json('data');
         $input = ['request_key' => (string) Str::uuid(), 'operation' => 'translate', 'language' => 'pt-PT', 'message_id' => $row['id'], 'consent' => true];
         $this->withToken($token)->postJson($this->url('ai'), $input)->assertOk()->assertJsonPath('data.text', 'Olá equipa')->assertJsonPath('data.cached', false);
-        config(['clubunio-mobile.ai.translation_provider' => 'azure_translator']);
         $this->withToken($token)->postJson($this->url('ai'), array_replace($input, ['request_key' => (string) Str::uuid()]))->assertOk()->assertJsonPath('data.cached', true);
+        config(['clubunio-mobile.ai.translation_provider' => 'azure_translator']);
+        $this->postJson($this->url('ai'), $input)->assertConflict();
+        $this->withToken($token)->postJson($this->url('ai'), array_replace($input, ['request_key' => (string) Str::uuid()]))->assertStatus(503);
+        $this->assertSame(1, $this->db->table('clubora.mobile_ai_work')->count());
         Http::assertSentCount(1);
+        config(['clubunio-mobile.ai.azure_reservation_microusd' => 25000,
+            'clubunio-mobile.ai.azure_translator.key' => 'synthetic-azure-key',
+            'clubunio-mobile.ai.azure_translator.region' => 'synthetic-region']);
+        $this->postJson($this->url('ai'), array_replace($input, ['request_key' => (string) Str::uuid()]))
+            ->assertOk()->assertJsonPath('data.cached', false)->assertJsonPath('data.text', 'Azure synthetic translation');
+        $this->postJson($this->url('ai'), array_replace($input, ['request_key' => (string) Str::uuid()]))
+            ->assertOk()->assertJsonPath('data.cached', true)->assertJsonPath('data.text', 'Azure synthetic translation');
+        $this->assertSame(['azure_translator', 'openai'], $this->db->table('clubora.mobile_ai_work')->orderBy('provider')->pluck('provider')->all());
+        Http::assertSentCount(2);
         $this->assertSame(1, $this->db->table('clubora.chat_messages')->count());
         $this->getJson($this->url('chats/'.$chat.'/messages'))->assertOk()->assertJsonPath('data.0.text', 'Hallo Mannschaft');
-        config(['clubunio-mobile.ai.monthly_limit_microusd' => 1]);
+        config(['clubunio-mobile.ai.monthly_limit_microusd' => 1, 'clubunio-mobile.ai.translation_provider' => 'openai']);
+        $this->postJson($this->url('ai'), array_replace($input, ['request_key' => (string) Str::uuid()]))
+            ->assertOk()->assertJsonPath('data.cached', true)->assertJsonPath('data.text', 'Olá equipa');
         $this->withToken($token)->postJson($this->url('ai'), ['request_key' => (string) Str::uuid(), 'operation' => 'correct', 'language' => 'de', 'text' => 'Draft', 'consent' => true])->assertStatus(429);
-        Http::assertSentCount(1);
+        Http::assertSentCount(2);
     }
 
     public function test_failed_paid_request_is_not_retried_and_revoked_content_is_not_translated(): void
@@ -1750,9 +1771,10 @@ created_at text,finished_at text,UNIQUE(tenant_id,message_id));');
         catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) { $this->assertSame(503, $e->getStatusCode()); }
     }
 
-    public function test_empty_central_language_policy_closes_preferences_and_chat_opt_in_without_rewriting_saved_rows(): void
+    public function test_empty_ui_and_chat_policies_close_opt_in_without_rewriting_saved_rows(): void
     {
-        config(['clubunio-languages.enabled'=>[],'clubunio-languages.default'=>'de']);
+        config(['clubunio-languages.enabled'=>[],'clubunio-languages.default'=>'de',
+            'clubunio-chat-translation.enabled'=>[],'clubunio-chat-translation.default'=>'de']);
         $token=$this->token($this->parent);
         $this->db->table('clubora.mobile_preferences')->insert(['account_id'=>$this->parent->id,'language'=>'fr']);
         $this->db->table('clubora.chat_preferences')->insert(['tenant_id'=>$this->tenant->id,'account_id'=>$this->parent->id,
@@ -1765,14 +1787,17 @@ created_at text,finished_at text,UNIQUE(tenant_id,message_id));');
         $this->postJson($this->url('chat-preferences'),['revision'=>3,'target_language'=>'en','translation_enabled'=>true])->assertUnprocessable();
         config(['clubunio-mobile.ai.enabled'=>true]);
         $this->postJson($this->url('ai'),['request_key'=>(string)Str::uuid(),'operation'=>'friendly','language'=>'en','text'=>'Synthetic draft','consent'=>true])->assertUnprocessable();
+        $this->postJson($this->url('ai'),['request_key'=>(string)Str::uuid(),'operation'=>'translate','language'=>'en','text'=>'Synthetic draft','consent'=>true])->assertUnprocessable();
         $this->assertSame('fr',$this->db->table('clubora.mobile_preferences')->where('account_id',$this->parent->id)->value('language'));
         $this->assertSame('en',$this->db->table('clubora.chat_preferences')->where('account_id',$this->parent->id)->value('target_language'));
         Http::assertNothingSent();
     }
 
-    public function test_portuguese_central_alias_is_saved_canonically_and_revoked_policy_never_inherits_consent(): void
+    public function test_portuguese_alias_and_independent_chat_revocation_never_inherit_consent(): void
     {
-        config(['clubunio-languages.enabled'=>['pt'=>'Português'],'clubunio-languages.default'=>'pt']);
+        config(['clubunio-languages.enabled'=>['pt'=>'Português'],'clubunio-languages.default'=>'pt',
+            'clubunio-chat-translation.enabled'=>['de','pt'],'clubunio-chat-translation.default'=>'de',
+            'clubunio-mobile.ai.translation_provider'=>'openai']);
         $token=$this->token($this->parent); $this->withToken($token);
         $this->postJson('/api/mobile/v1/preferences',['language'=>'pt'])->assertOk()->assertJsonPath('data.language','pt-PT')
             ->assertJsonPath('data.language_policy',['enabled'=>['pt-PT'],'default'=>'pt-PT']);
@@ -1781,10 +1806,34 @@ created_at text,finished_at text,UNIQUE(tenant_id,message_id));');
         $this->assertSame('pt-PT',$this->db->table('clubora.mobile_preferences')->where('account_id',$this->parent->id)->value('language'));
         $this->assertSame('pt-PT',$this->db->table('clubora.chat_preferences')->where('account_id',$this->parent->id)->value('target_language'));
         config(['clubunio-languages.enabled'=>['de'=>'Deutsch'],'clubunio-languages.default'=>'de']);
+        $this->getJson($this->url('chat-preferences'))->assertOk()->assertJsonPath('data.target_language','pt-PT')
+            ->assertJsonPath('data.translation_enabled',true)->assertJsonPath('data.language_fallback',false)->assertJsonPath('data.revision',1);
+        $this->postJson('/api/mobile/v1/preferences',['language'=>'pt-PT'])->assertUnprocessable();
+        config(['clubunio-chat-translation.enabled'=>['de']]);
         $this->getJson($this->url('chat-preferences'))->assertOk()->assertJsonPath('data.target_language','de')
             ->assertJsonPath('data.translation_enabled',false)->assertJsonPath('data.language_fallback',true)->assertJsonPath('data.revision',1);
         $this->postJson('/api/mobile/v1/preferences',['language'=>'pt-PT'])->assertUnprocessable();
         $this->postJson($this->url('chat-preferences'),['revision'=>1,'target_language'=>'pt-PT','translation_enabled'=>true])->assertUnprocessable();
+        $this->assertSame('pt-PT',$this->db->table('clubora.chat_preferences')->where('account_id',$this->parent->id)->value('target_language'));
+        Http::assertNothingSent();
+    }
+
+    public function test_empty_ui_catalog_does_not_disable_independently_enabled_chat_translation(): void
+    {
+        config(['clubunio-languages.enabled'=>[],'clubunio-languages.default'=>'de',
+            'clubunio-chat-translation.enabled'=>['en'],'clubunio-chat-translation.default'=>'en',
+            'clubunio-mobile.ai.translation_provider'=>'openai']);
+        $token=$this->token($this->parent);
+        $this->db->table('clubora.mobile_preferences')->insert(['account_id'=>$this->parent->id,'language'=>'fr']);
+        $this->db->table('clubora.chat_preferences')->insert(['tenant_id'=>$this->tenant->id,'account_id'=>$this->parent->id,
+            'target_language'=>'en','translation_enabled'=>true,'revision'=>3]);
+        $this->withToken($token)->getJson('/api/mobile/v1/context')->assertOk()->assertJsonPath('data.language',null);
+        $this->getJson($this->url('chat-preferences'))->assertOk()->assertJsonPath('data.target_language','en')
+            ->assertJsonPath('data.translation_enabled',true)->assertJsonPath('data.language_policy.enabled',['en']);
+        $this->postJson('/api/mobile/v1/preferences',['language'=>'en'])->assertUnprocessable();
+        $this->postJson($this->url('chat-preferences'),['revision'=>3,'target_language'=>'en','translation_enabled'=>true])
+            ->assertOk()->assertJsonPath('data.revision',4)->assertJsonPath('data.translation_enabled',true);
+        $this->assertSame('fr',$this->db->table('clubora.mobile_preferences')->where('account_id',$this->parent->id)->value('language'));
         Http::assertNothingSent();
     }
 

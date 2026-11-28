@@ -1,5 +1,12 @@
 # ClubUnio migration work packages
 
+## Communication regression follow-up (28.11.2026)
+
+Test-only correction for independent UI/chat language policies and provider-bound
+AI caches. No DDL, data, credential, consent or runtime migration. Existing
+member/invoice release acceptance gates remain unchanged. See
+CLUBUNIO-CHAT-TRANSLATION-LANGUAGES.md for synthetic verification.
+
 ## Member contacts and invoice mirrors (28.11.2026)
 
 Two additive migrations prepared: encrypted contact operations and

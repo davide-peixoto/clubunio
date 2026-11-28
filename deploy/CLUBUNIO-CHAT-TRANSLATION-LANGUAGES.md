@@ -2,6 +2,28 @@
 
 Stand: 23.11.2026.
 
+## Regressionstest-Abgleich (28.11.2026)
+
+Drei veraltete Erwartungen in MobileCommunicationTest korrigiert, keine
+Produktivlogik oder Berechtigung geaendert. UI- und Chatkatalog werden separat
+konfiguriert: Ein leerer UI-Katalog sperrt UI-Auswahl/Schreibassistenz, aber
+nicht eigenstaendig freigegebene Chatziele. Erst der Entzug im Chatkatalog
+sperrt dessen Ziel und deaktiviert die effektive Zustimmung ohne Umschreiben
+gespeicherter Werte. Ein leerer Chatkatalog bleibt vollstaendig geschlossen.
+
+KI-Ergebnisse sind an Provider/Modell/Kontext gebunden. Tests unterscheiden
+Cachetreffer beim gleichen Provider, fehlende Freigabe/Kostenkonfiguration
+beim Wechsel, einen separat konfigurierten synthetischen Azure-Adapter und
+den Rueckwechsel zu OpenAI. Alte Request-IDs koennen nicht neu gebunden werden;
+Kostenlimit und unveraenderter Originalchat werden weiterhin geprueft.
+Alle Providerantworten sind gefaked; kein kostenpflichtiger Aufruf und keine
+Konfigurationsaenderung auf DEV, Stage oder PROD. Kein Deployment erforderlich.
+
+Nachweis: MobileCommunicationTest (vollstaendig) sowie Feature-/Unit-Tests fuer
+ChatTranslationLanguages und MobileLanguagePolicyTest: 91 bestanden,
+2630 Assertions; ein PostgreSQL-Livetest ohne explizites Opt-in ausgelassen.
+DE/EN-Pruefung: 3075 Schluessel konsistent; git diff --check fehlerfrei.
+
 ## Freigaben
 
 Die bisherige DE/EN-Grenze entstand durch die gemeinsam verwendete

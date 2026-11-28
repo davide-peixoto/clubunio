@@ -1,5 +1,12 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Kommunikations-Regressionspruefung (28.11.2026)
+
+Drei veraltete KI-/Sprachtesterwartungen an die bereits freigegebene Trennung
+von UI/Chat-Sprachen und Provider-Caches angepasst, Gegenpruefungen ergaenzt.
+Keine Runtime-, Daten- oder Rechtemigration und kein Deployment.
+[Pruefregeln](CLUBUNIO-CHAT-TRANSLATION-LANGUAGES.md).
+
 ## Bexio-Kontakte und Rechnungshistorie (28.11.2026)
 
 - [x] Mitglied als Kontaktinhaber; Elternauswahl nur fuer Rechnungs-E-Mail.
