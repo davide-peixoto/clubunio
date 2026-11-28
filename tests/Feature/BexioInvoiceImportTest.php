@@ -596,4 +596,55 @@ SQL);
         }
         $this->assertCount($count, Http::recorded());
     }
+
+    public function test_list_metadata_is_one_bounded_owner_joined_query_without_http(): void
+    {
+        $this->remote(10);
+        $this->remote(11);
+        $this->runImport();
+        $ids = Invoice::orderBy('id')->pluck('id')->all();
+        $count = count(Http::recorded());
+        $this->db->enableQueryLog();
+        $this->db->flushQueryLog();
+        $metadata = app(BexioInvoiceImportService::class)->listMetadata($this->tenant, $ids);
+        $queries = array_filter($this->db->getQueryLog(), fn ($q) => str_contains($q['query'], 'from "clubora"."bexio_invoice_imports"'));
+        $this->db->disableQueryLog();
+        $this->assertCount(1, $queries);
+        $this->assertSame($ids, $metadata->keys()->all());
+        $this->assertSame('RE-10', $metadata[$ids[0]]->document_nr);
+        $this->assertSame('2020-01-01', $metadata[$ids[0]]->issued_on);
+        $this->assertFalse(property_exists($metadata[$ids[0]], 'positions'));
+        $this->assertTrue(app(BexioInvoiceImportService::class)->listMetadata(Tenant::findOrFail(2), $ids)->isEmpty());
+        $this->db->table('clubora.invoices')->where('id', $ids[0])->update(['member_id' => 999]);
+        $this->db->table('clubora.bexio_invoice_imports')->where('invoice_id', $ids[1])->update(['state' => 'attention']);
+        $this->assertTrue(app(BexioInvoiceImportService::class)->listMetadata($this->tenant, $ids)->isEmpty());
+        $this->assertCount($count, Http::recorded());
+    }
+
+    public function test_list_metadata_hides_old_connections_and_ambiguous_current_rows(): void
+    {
+        $this->remote(10);
+        $this->runImport();
+        $id = Invoice::firstOrFail()->id;
+        $count = count(Http::recorded());
+        $this->connectedAt = '2026-11-28T18:00:00Z';
+        $this->assertTrue(app(BexioInvoiceImportService::class)->listMetadata($this->tenant, [$id])->isEmpty());
+        $this->connectedAt = '2026-11-28T12:00:00Z';
+        $row = (array) $this->db->table('clubora.bexio_invoice_imports')->first();
+        unset($row['id']);
+        $row['remote_id'] = '99';
+        $this->db->table('clubora.bexio_invoice_imports')->insert($row);
+        $this->assertTrue(app(BexioInvoiceImportService::class)->listMetadata($this->tenant, [$id])->isEmpty());
+        $this->assertCount($count, Http::recorded());
+    }
+
+    public function test_list_metadata_is_empty_before_migration_and_rejects_oversized_batches(): void
+    {
+        $this->db->getSchemaBuilder()->drop('clubora.bexio_invoice_imports');
+        $this->assertTrue(app(BexioInvoiceImportService::class)->listMetadata($this->tenant, [1])->isEmpty());
+        $this->assertTrue(app(BexioInvoiceImportService::class)->listMetadata($this->tenant, [])->isEmpty());
+        Http::assertNothingSent();
+        $this->expectException(HttpException::class);
+        app(BexioInvoiceImportService::class)->listMetadata($this->tenant, range(1, 101));
+    }
 }

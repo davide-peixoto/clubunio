@@ -143,10 +143,18 @@ Public helpers:
 
 ```php
 $metadata = $service->metadata($tenant, $invoiceId); // object|null
+$byInvoiceId = $service->listMetadata($tenant, $nativeInvoiceIds); // Collection, max 100 input IDs
 $owned = $service->providerOwned($tenant, $invoiceId); // bool
 $service->assertWritable($tenant, $invoiceId); // 403 if provider-owned
 $bytes = $service->pdf($actor, $tenant, $invoiceId); // native visibility, profile-only download restriction
 ```
+
+listMetadata returns lightweight scalar fields only (not source positions) using
+one bounded import/native-invoice join, keyed by invoice_id. It requires the current
+connection, provider_owned=true, mirrored state, and matching native tenant/member/
+remote ID; ambiguous mirrored bindings are hidden. Missing migration, no IDs or no
+connection returns an empty Collection. It performs no HTTP or per-row lookups.
+Callers must still obtain invoice IDs from their actor-authorized native query.
 
 InvoicePdfService also handles importer-owned PDFs directly after its existing
 InvoiceAccessService and profile download checks. It requires mirrored state,
@@ -185,7 +193,7 @@ Additional regressions cover transaction-free HTTP, cursor-version conflicts,
 actor revocation after fetch, one identifier preload per page, elapsed/aggregate
 size limits, ordinary parent PDF scope, explicit profile restrictions, expired-token
 attention without locking refresh, and preserved-native balance/PDF conflicts.
-Verified locally: 37 tests / 559 assertions in focused fake/SQLite suites, PHP
+Verified locally: 40 tests / 594 assertions in focused fake/SQLite suites, PHP
 syntax and diff whitespace checks,
 and 3075 DE/EN translation keys. All HTTP calls in the tests were faked. The
 worktree uses the existing ignored vendor directory through a junction and a

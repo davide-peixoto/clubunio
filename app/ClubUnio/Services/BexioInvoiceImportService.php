@@ -7,6 +7,7 @@ use App\ClubUnio\Models\Invoice;
 use App\ClubUnio\Models\InvoiceLine;
 use App\ClubUnio\Models\Member;
 use App\ClubUnio\Models\Tenant;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -27,6 +28,41 @@ class BexioInvoiceImportService
 
         return $this->table('s')->where('tenant_id', $tenant->id)->where('invoice_id', $invoiceId)
             ->orderByDesc('provider_owned')->orderByDesc('id')->first();
+    }
+
+    public function listMetadata(Tenant $tenant, array $nativeInvoiceIds): Collection
+    {
+        abort_unless(count($nativeInvoiceIds) <= 100, 422);
+        $ids = [];
+        foreach ($nativeInvoiceIds as $id) {
+            abort_unless((is_int($id) && $id > 0)
+                || (is_string($id) && preg_match('/^[1-9][0-9]{0,18}$/D', $id)), 422);
+            $ids[(string) $id] = $id;
+        }
+        $db = DB::connection('clubunio');
+        if ($ids === [] || ! $db->getSchemaBuilder()->hasTable('clubora.bexio_invoice_imports')) {
+            return collect();
+        }
+        $hash = app(BexioSandboxFixtureService::class)->optionalConnectionHash($tenant);
+        if ($hash === null) {
+            return collect();
+        }
+
+        return $db->table('clubora.bexio_invoice_imports as imported')
+            ->join('clubora.invoices as native', function ($join) {
+                $join->on('native.tenant_id', '=', 'imported.tenant_id')->on('native.id', '=', 'imported.invoice_id')
+                    ->on('native.member_id', '=', 'imported.member_id')->on('native.bexio_invoice_id', '=', 'imported.remote_id');
+            })->where('imported.tenant_id', $tenant->id)->whereIn('imported.invoice_id', array_values($ids))
+            ->where('imported.connection_hash', $hash)->where('imported.provider_owned', true)->where('imported.state', 'mirrored')
+            ->whereNotExists(function ($query) {
+                $query->selectRaw('1')->from('clubora.bexio_invoice_imports as duplicate')
+                    ->whereColumn('duplicate.tenant_id', 'imported.tenant_id')->whereColumn('duplicate.invoice_id', 'imported.invoice_id')
+                    ->whereColumn('duplicate.connection_hash', 'imported.connection_hash')->whereColumn('duplicate.id', '<>', 'imported.id')
+                    ->where('duplicate.provider_owned', true)->where('duplicate.state', 'mirrored');
+            })->select(['imported.invoice_id', 'imported.member_id', 'imported.document_nr', 'imported.issued_on', 'imported.due_on',
+                'imported.remote_status', 'imported.currency', 'imported.total_cents', 'imported.paid_cents', 'imported.credit_cents',
+                'imported.remaining_cents', 'imported.overpaid_cents', 'imported.observed_at', 'imported.provider_owned', 'imported.state'])
+            ->limit(count($ids))->get()->keyBy('invoice_id');
     }
 
     public function providerOwned(Tenant $tenant, int $invoiceId): bool
