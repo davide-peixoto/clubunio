@@ -20,10 +20,12 @@ use App\ClubUnio\Services\MemberCampaignService;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -565,5 +567,103 @@ SQL);
         $this->table('members')->where('id', 1)->update(['archived_at' => '2026-11-30 12:00:00']);
         $this->reject(fn () => $this->billing->identity($this->member), ModelNotFoundException::class);
         $this->reject(fn () => $this->payload->build($this->tenant, $this->member), \RuntimeException::class);
+    }
+
+    private function activationLedger(string $state = 'migrated', ?int $selected = 10): void
+    {
+        require_once dirname(__DIR__, 2).'/deploy/check-representative-billing-activation.php';
+        $this->db->statement('CREATE TABLE clubora.representative_billing_migrations(id INTEGER PRIMARY KEY,tenant_id INTEGER,member_id INTEGER,state TEXT,selected_representative_id INTEGER)');
+        $this->table('representative_billing_migrations')->insert(['id' => 1, 'tenant_id' => 1, 'member_id' => 1,
+            'state' => $state, 'selected_representative_id' => $selected]);
+    }
+
+    public function test_activation_smoke_reads_all_active_rows_without_pii_or_side_effects(): void
+    {
+        $this->activationLedger();
+        $this->table('members')->insert(['id' => 2, 'tenant_id' => 1, 'billing_recipient_mode' => 'legacy']);
+        $this->table('representative_billing_migrations')->insert(['id' => 2, 'tenant_id' => 1, 'member_id' => 2,
+            'state' => 'review', 'selected_representative_id' => null]);
+        $this->table('members')->insert(['id' => 3, 'tenant_id' => 2, 'billing_recipient_mode' => 'legacy']);
+        $this->table('bexio_contact_operations')->insert(['tenant_id' => 1, 'member_id' => 1, 'state' => 'uncertain']);
+        $this->db->beforeExecuting(function ($sql): void {
+            $this->assertMatchesRegularExpression('/^select /i', $sql);
+        });
+        $report = \ClubUnioBillingActivationSmoke::inspect($this->db, 1);
+        $this->assertTrue($report['checks_passed']);
+        $this->assertSame(2, $report['counts']['active_members']);
+        $this->assertSame(1, $report['counts']['canonical_valid']);
+        $this->assertSame(1, $report['counts']['legacy_blocked']);
+        $this->assertSame(1, $report['counts']['review_blocked']);
+        $this->assertSame(1, $report['contact_operations']['uncertain']);
+        $this->assertFalse($report['external_delivery_approved']);
+        $this->assertFalse($report['remote_contact_checked']);
+        $this->assertStringNotContainsString('example.invalid', json_encode($report));
+        $this->assertStringNotContainsString('Guardian', json_encode($report));
+        $this->assertSame(0, $this->table('sync_work_items')->count());
+    }
+
+    public function test_activation_smoke_rejects_incomplete_apply_and_ledger_mismatch(): void
+    {
+        $this->activationLedger('migrated', 123);
+        $this->table('members')->insert(['id' => 2, 'tenant_id' => 1, 'billing_recipient_mode' => 'legacy']);
+        $report = \ClubUnioBillingActivationSmoke::inspect($this->db, 1);
+        $this->assertFalse($report['checks_passed']);
+        $this->assertSame(1, $report['counts']['ledger_mismatch']);
+        $this->assertSame(1, $report['counts']['legacy_without_review']);
+        $this->assertSame(2, $report['counts']['failures']);
+    }
+
+    public function test_activation_smoke_rejects_fresh_revocation_and_duplicate_ledger(): void
+    {
+        $this->activationLedger();
+        $this->table('member_representatives')->where('id', 10)->update(['state' => 'revoked']);
+        $report = \ClubUnioBillingActivationSmoke::inspect($this->db, 1);
+        $this->assertFalse($report['checks_passed']);
+        $this->assertSame(1, $report['counts']['invalid_canonical']);
+        $this->table('representative_billing_migrations')->insert(['id' => 2, 'tenant_id' => 1, 'member_id' => 1,
+            'state' => 'review', 'selected_representative_id' => null]);
+        $this->reject(fn () => \ClubUnioBillingActivationSmoke::inspect($this->db, 1), \LogicException::class);
+    }
+
+    public function test_activation_smoke_distinguishes_manually_resolved_review_from_legacy(): void
+    {
+        $this->activationLedger('review', null);
+        $report = \ClubUnioBillingActivationSmoke::inspect($this->db, 1);
+        $this->assertTrue($report['checks_passed']);
+        $this->assertSame(1, $report['counts']['review_manually_resolved']);
+        $this->assertSame(0, $report['counts']['review_blocked']);
+        $this->table('representative_billing_migrations')->where('id', 1)->update(['tenant_id' => 2]);
+        $this->reject(fn () => \ClubUnioBillingActivationSmoke::inspect($this->db, 1), \LogicException::class);
+    }
+
+    public function test_activation_smoke_fails_closed_without_ledger_schema_or_canonical_gate(): void
+    {
+        require_once dirname(__DIR__, 2).'/deploy/check-representative-billing-activation.php';
+        $this->reject(fn () => \ClubUnioBillingActivationSmoke::inspect($this->db, 1), QueryException::class);
+        config(['clubunio-representatives.enabled' => false]);
+        $this->reject(fn () => \ClubUnioBillingActivationSmoke::inspect($this->db, 1), \LogicException::class);
+    }
+
+    public function test_flag_toggle_and_identity_checks_do_not_enqueue_or_prove_remote_sync(): void
+    {
+        config(['clubunio-representatives.enabled' => false]);
+        $this->assertSame('legacy@example.invalid', $this->billing->identity($this->member)['email']);
+        config(['clubunio-representatives.enabled' => true]);
+        $this->assertSame('nominee@example.invalid', $this->billing->identity($this->member)['email']);
+        $this->assertArrayHasKey('billing_recipient_version', $this->billing->invoiceSnapshot($this->member));
+        $this->assertSame(91, $this->billing->resolve($this->member));
+        $this->assertSame(0, $this->table('sync_work_items')->count());
+        $this->assertSame(0, $this->table('bexio_contact_operations')->count());
+    }
+
+    public function test_standalone_smoke_outbound_guard_does_not_require_phpunit_assertion_methods(): void
+    {
+        require_once dirname(__DIR__, 2).'/deploy/check-representative-billing-activation.php';
+        Notification::fake();
+        \ClubUnioBillingActivationSmoke::assertNoOutgoing();
+        Queue::push(new \stdClass);
+        $this->reject(fn () => \ClubUnioBillingActivationSmoke::assertNoOutgoing(), \LogicException::class);
+        Queue::fake();
+        \ClubUnioBillingActivationSmoke::assertNoOutgoing();
     }
 }

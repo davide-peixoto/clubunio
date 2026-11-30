@@ -1,5 +1,19 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Rechnungsempfaenger und Vertretungen auf DEV (30.11.2026)
+
+36 gepruefte Laufzeitdateien plus zwei additive Rollen-Konstanten in der
+abweichenden DEV-Berechtigungsdienst-Variante. Keine bestehenden Methoden,
+Benutzerrechte oder MFA-Dateien ersetzt. Releasepfad unveraendert,
+Route-/Viewcache erneuert und PHP-FPM nach Quell-/Konfigurationswechsel geladen.
+Owner-DDL 020070 nach verschluesselter, offline vollstaendig gepruefter Sicherung;
+1369 von 2440 Mitgliedern eindeutig migriert, 1071 im Review; separates Verify
+ohne erneute Anlage oder weitere Datenwrites.
+Representatives dauerhaft nur fuer Mandant4 aktiviert; andere Flags unveraendert.
+DE/EN-Formular per HTTPS geprueft, angemeldete Chrome-Abnahme wegen DNS offen.
+Stage/PROD unveraendert. Sicherungen, Pins, Reviewgruende und Abnahmegrenzen:
+[Rechnungsempfaenger](CLUBUNIO-REPRESENTATIVE-BILLING.md).
+
 ## Vereinsausbau auf DEV (30.11.2026)
 
 Aktiver Releasepfad bleibt `20261128-clubunio-bexio-members-v1`.

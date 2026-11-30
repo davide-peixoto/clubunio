@@ -1,0 +1,11 @@
+--- DEV-before/app/ClubUnio/Mobile/MobileInvoiceController.php
++++ reviewed-after/app/ClubUnio/Mobile/MobileInvoiceController.php
+@@ -20,7 +20,7 @@
+         $access->enter($actor, $tenant);
+         $query = app(InvoiceAccessService::class)->visible($actor, $tenant);
+         if (! $access->admin($actor, $tenant)) {
+-            $query->whereIn('member_id', app(MemberAccessService::class)->represented($actor, $tenant)->select('clubunio.members.id'));
++            $query->whereIn('member_id', app(MemberAccessService::class)->represented($actor, $tenant, false, 'billing')->select('clubunio.members.id'));
+         }
+ 
+         return app(MobileSeasonScope::class)->invoices($query, $tenant, $history);

@@ -11,8 +11,8 @@ Daten und fremde parallele Aenderungen erhalten. Alle aktivierten UI-Sprachen
 | Paket | Umfang | Stand |
 | --- | --- | --- |
 | 1 | Gemeinsame Fachmodelle, Migrationen, MFA nach wirksamer Rolle | Lokale Policy getestet; Provider-Gate offen |
-| 2 | Gesetzliche Vertretungen und berechtigte Kontakte, mehrere Personen/Organisationen je Kind | Lokal implementiert, DEV deaktiviert; Adapter-/Rechte-/Empfaengergates offen |
-| 3 | Anmeldung U18 mit mindestens einer gesetzlichen Vertretung; verifiziertes Login und Kinderzugriff | Lokal implementiert, DEV deaktiviert; End-to-End-Abnahme offen |
+| 2 | Gesetzliche Vertretungen und berechtigte Kontakte, mehrere Personen/Organisationen je Kind | Backend DEV nur Mandant4 aktiv; vier Adapter abgeglichen, 1369 Billingzuordnungen und 1071 Review; Geraete-/Signierabnahme offen |
+| 3 | Anmeldung U18 mit mindestens einer gesetzlichen Vertretung; verifiziertes Login und Kinderzugriff | Backend DEV nur Mandant4 aktiv; DE/EN-Formular geprueft, persoenliche Login-Endstrecke offen |
 | 4 | Spesenfilter Person/Mannschaft in Web/API/App | Backend auf DEV, Flutter-Code getestet; neuer App-Build erforderlich |
 | 5 | Feste Vereinsgruppen plus eigene Gruppenchats in Web/App | Backend DEV nur Mandant4, Bild-Lebenszyklus/Rechte lokal getestet; native Push-Abnahme offen |
 | 6 | Veranstaltungen mit Mindestalter und mehreren exklusiven Mannschaften | Backend DEV nur Mandant4; Altbestand ohne neue Regeln unveraendert |

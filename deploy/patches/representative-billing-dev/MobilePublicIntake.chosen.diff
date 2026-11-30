@@ -1,0 +1,86 @@
+--- DEV-before/app/ClubUnio/Mobile/MobilePublicIntake.php
++++ reviewed-after/app/ClubUnio/Mobile/MobilePublicIntake.php
+@@ -19,11 +19,16 @@
+     private function choices(Tenant $tenant, bool $complete = false): array
+     {
+         $data = [];
++        $canonicalBilling = app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->enabled($tenant);
+         foreach (['Countries'=>'countries','Genders'=>'genders','BillingRecipients'=>'billing_recipients'] as $field=>$table) {
++            if ($canonicalBilling && $field === 'BillingRecipients') { $data[$field] = []; continue; }
+             $columns=['id','code','name']; if ($table==='countries') { $columns[]='iso3'; }
+             if ($complete && $table==='billing_recipients') { $columns[]='email_field'; }
+             $data[$field]=DB::connection('clubunio')->table('clubunio.'.$table)->where('tenant_id',$tenant->id)->where('active',true)->orderBy('id')->get($columns)->map(fn ($row)=>(array)$row)->all();
+         }
++        $data['RepresentativesEnabled'] = app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($tenant);
++        $data['RepresentativeRelations'] = app(\App\ClubUnio\Services\RepresentativeService::class)->relationOptions($tenant);
++        $data['CanonicalBillingEnabled'] = $canonicalBilling;
+         return $data;
+     }
+     private function authorize(Tenant $tenant, bool $family): void
+@@ -74,22 +79,41 @@
+         if (is_string($raw)) { abort_if(strlen($raw)>65536,413); try { $raw=json_decode($raw,true,16,JSON_THROW_ON_ERROR); } catch (\Throwable) { abort(422); } }
+         abort_unless(is_array($raw) && strlen(json_encode($raw,JSON_THROW_ON_ERROR))<=65536,422);
+         $complete = ($claim['complete'] ?? false) === true;
++        if ($complete) {
++            foreach (['HatVorverein' => 'BisherigerVereinVorhanden', 'VorvereinLandTyp' => 'BisherigerVereinLand',
++                'VorvereinName' => 'BisherigerVerein'] as $alias => $field) {
++                if (array_key_exists($alias, $raw)) {
++                    abort_if(array_key_exists($field, $raw), 422);
++                    $raw[$field] = $raw[$alias];
++                    unset($raw[$alias]);
++                }
++            }
++        }
+         abort_if(array_diff(array_keys($raw), array_keys(MobileRegistrationData::FIELDS + ($complete ? ['AHVNummer' => 'ahv'] : []))),422);
+-        foreach ($raw as $value) { abort_unless(is_null($value)||is_scalar($value),422); } ksort($raw);
++        foreach ($raw as $key => $value) {
++            if ($key === 'Representatives') {
++                abort_unless(app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($tenant)
++                    && is_array($value) && array_is_list($value) && count($value) <= 20, 422);
++            } else abort_unless(is_null($value)||is_scalar($value),422);
++        }
++        ksort($raw);
++        if ($password !== null && app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($tenant)) {
++            Validator::make($raw, ['Email' => 'required|email:rfc|max:254'])->validate();
++        }
+         $request->validate(['portrait'=>'nullable|file|max:5120|mimetypes:image/jpeg,image/png,image/webp',
+             'identity'=>'nullable|array|list|max:3','identity.*'=>'file|max:10240|mimetypes:application/pdf,image/jpeg,image/png,image/webp']);
+         if ($complete) {
+             $birth = Validator::make($raw, ['Geburtsdatum' => 'required|date_format:Y-m-d|before_or_equal:today'])->validate()['Geburtsdatum'];
+             $minor = \Carbon\CarbonImmutable::parse($birth, 'Europe/Zurich')->addYearsNoOverflow(18)->gt(now('Europe/Zurich')->startOfDay());
+             $required = array_fill_keys(['HausNr','Geburtsort','Mobile'], 'required|string');
+-            if ($minor) {
++            if ($minor && ! app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($tenant)) {
+                 $required += array_fill_keys(['Vater','Mutter','MobileVater','MobileMutter','EmailVater','EmailMutter'], 'required|string');
+             }
+             Validator::make($raw, $required + [
+                 'AHVNummer'=>['required','string','regex:/^756(?:[. ]?\d){10}$/D'],
+-                'HatVorverein'=>'required|in:J,N',
+-                'VorvereinLandTyp'=>'required_if:HatVorverein,J|nullable|in:I,A',
+-                'VorvereinName'=>'required_if:HatVorverein,J|nullable|string|max:255',
++                'BisherigerVereinVorhanden'=>'required|in:J,N',
++                'BisherigerVereinLand'=>'required_if:BisherigerVereinVorhanden,J|nullable|in:I,A',
++                'BisherigerVerein'=>'required_if:BisherigerVereinVorhanden,J|nullable|string|max:255',
+             ])->validate();
+             $request->validate(['portrait'=>'required', 'identity'=>'required|array|min:1']);
+         }
+@@ -133,8 +157,8 @@
+             abort_if($files&&!$this->canUpload($tenant),422);
+             $fields = $raw;
+             unset($fields['AHVNummer']);
+-            if (($fields['HatVorverein'] ?? null) === 'N') {
+-                unset($fields['VorvereinLandTyp'], $fields['VorvereinName']);
++            if (($fields['BisherigerVereinVorhanden'] ?? null) === 'N') {
++                unset($fields['BisherigerVereinLand'], $fields['BisherigerVerein']);
+             }
+             $values=app(MobileRegistrationCommands::class)->values($tenant,$fields);
+             $ahv = $complete ? preg_replace('/\D/', '', $raw['AHVNummer']) : null;
+@@ -160,7 +184,7 @@
+                 $identity = $request->duplicate();
+                 $identity->setJson(new \Symfony\Component\HttpFoundation\InputBag());
+                 $accountEmail = $registration->email;
+-                if ($complete && ! $accountEmail) {
++                if ($complete && ! $accountEmail && ! app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($tenant)) {
+                     $emailField = DB::connection('clubunio')->table('clubunio.billing_recipients')
+                         ->where('tenant_id', $tenant->id)->where('id', $values['billing_recipient_id'])->value('email_field');
+                     $accountEmail = $values[$emailField] ?? null;

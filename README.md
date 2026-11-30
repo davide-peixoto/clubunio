@@ -2,19 +2,22 @@
 
 ## Gesetzliche Vertretung als Rechnungsempfaenger (30.11.2026)
 
-Gemeinsame Auswahl fuer Wizard, Mitgliedermaske, Anmeldung und Annahme lokal
-ergaenzt; expliziter Kontakt statt fester Mutter-/Vater-Auswahl. Einmalige
-Bestandsmigration mit Vorschau, Konfliktpruefung und Dublettenschutz vorbereitet.
-Native DDL-QA bestanden, keine Live-Bestandskonvertierung oder Featureaktivierung.
+Gemeinsame Auswahl fuer Wizard, Mitgliedermaske, Anmeldung und Annahme auf DEV
+fuer SV Sissach aktiviert; expliziter Kontakt statt fester Mutter-/Vater-Auswahl.
+Gesicherte Bestandsmigration: 1369 eindeutige Zuordnungen uebernommen,
+1071 Faelle ohne erratene Zuordnung zur Pruefung protokolliert (257 aktuelle
+Mitglieder). Wiederholbarkeitspruefung ohne weitere Writes. Stage/PROD unveraendert.
 [Fachvertrag und Abnahme](deploy/CLUBUNIO-REPRESENTATIVE-BILLING.md).
 
 ## Vereinsausbau auf DEV (30.11.2026)
 
 Vertretungen/Anmeldung, rollenbezogene MFA, Spesenfilter, Vereinschats,
 Veranstaltungsregeln, Mannschaftsbeitraege, Mannschaftsmaterial ohne Lager und
-automatische Teamplanung. Sechs additive Migrationen und 159 Laufzeitdateien
-auf DEV; bestehende Mannschaften bleiben ohne Automatik-Opt-in. Vertretungen
-und neue MFA-Policy bleiben bis zu ihren separaten Abnahmegates deaktiviert.
+automatische Teamplanung. Grundpaket mit sechs additiven Migrationen und 159
+Laufzeitdateien auf DEV, Rechnungsempfaenger-DDL anschliessend ergaenzt;
+bestehende Mannschaften bleiben ohne Automatik-Opt-in. Vertretungen
+sind inzwischen im Rechnungsempfaenger-Folgepaket aktiviert; die neue MFA-Policy
+bleibt bis zu ihrer separaten Abnahme deaktiviert.
 Keine Stage-/PROD-Aenderung, App-Neubau und Geraeteabnahme noch erforderlich.
 [Pakete, Abnahme und Migrationsgrenzen](deploy/CLUBUNIO-CLUB-REQUIREMENTS-20261130.md).
 

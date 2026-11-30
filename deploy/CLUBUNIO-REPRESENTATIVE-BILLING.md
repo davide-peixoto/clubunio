@@ -1,5 +1,110 @@
 # Rechnungsempfaenger aus gesetzlichen Vertretungen
 
+## DEV-Auslieferung und Bestandsmigration
+
+30.11.2026 nach ausdruecklicher Ausfuehrungsfreigabe: auf DEV fuer SV Sissach
+(Mandant4) aktiviert. Stage/PROD und andere DEV-Mandanten unveraendert; kein
+Datenrefresh, keine echte Zahlung, kein Testversand und kein neuer App-Build.
+Dieser Abschnitt ersetzt den vorbereiteten/nicht aktiven Stand weiter unten;
+Fachvertrag und historische Testgrenzen bleiben nachvollziehbar erhalten.
+
+### Ergebnis
+
+- 2440 Mitglieder in 25 gebundenen Vorschauseiten vollstaendig geprueft.
+- 1369 eindeutige Zuordnungen: 884 selbst, 334 Mutter, 151 Vater.
+- 1071 Review ohne erfundene Kontaktdaten: 982 ungueltige/fehlende E-Mail,
+  59 fehlendes/ungueltiges Geburtsdatum, 25 minderjaehrige Eigenempfaenger,
+  drei fehlende explizite Empfaenger und zwei fehlende Namen.
+- Davon 257 aktuell gefuehrte Mitglieder nach dem bestehenden Status-/
+  Austritts-/Archivfilter: 187 E-Mail, 51 Geburtsdatum, 14 minderjaehrige
+  Eigenempfaenger, drei Auswahl, zwei Namen. Diese Faelle fachlich ergaenzen,
+  nicht durch Fallback oder Loeschen des Migrationsledgers umgehen.
+- Apply: 1369 veraenderte Auswahlen, 2440 Ledger; keine Konflikte. Separates
+  READ-ONLY-Verify: changed=0, ledger_created=0, identische 25 Seitenplaene.
+- Alle 485 kopierten Vertretungen ohne Loginadresse, login_enabled=false und
+  saemtliche right_*-Werte false. Keine neue Kinder-/Profilberechtigung.
+- Native Policy vor und nach Kopien bei simulierter Aktivierung: 2 -> 2
+  zulaessige Elternlinks, Verlust0; keine automatischen Legacy-Links betroffen.
+- Andere Mandanten: null kanonische Bestandskonvertierungen.
+
+### Auslieferung und Nachweise
+
+36 Laufzeitdateien aus 2c251535..d7319d19, vier davon mit einzeln geprueften
+DEV-Variantenpatches statt blindem HEAD-Ersatz. 15 bestehende Guardmethoden
+bytegleich. Zusaetzlich fehlten im aelteren DEV-ModulePermissionService die
+zwei bereits kanonischen oeffentlichen Rollen-Konstanten. Exakt diese beiden
+Deklarationen ergaenzt; alle vorhandenen Methoden und Rechte unveraendert.
+Die ersten Vorschauversuche verweigerten vor jedem Datenwrite; Diagnose nur
+Fehlerklasse/Dateiname/Zeile, keine PII/SQL/Secrets.
+
+Alle sechs abweichenden MFA-Dateien samt vorheriger Nichtexistenz erhalten.
+Neue Rollen-MFA-Policy bleibt aus. Route-/Viewcache neu, PHP-FPM nach Quell-
+und Cachekonfigurationswechsel geladen. Ausschliesslich die zwei eigenen
+Representatives-Envwerte dauerhaft true / 4; alle fremden Umgebungsbytes,
+Konfigurationswerte und bestehenden Dateieigenschaften erhalten.
+Bestehende Datenbankeigentuemer unveraendert: DEV-Datenbank userunio,
+Schema postgres; DDL ausschliesslich als lokaler postgres-Owner ausgefuehrt.
+
+- Source-Manifest: 3363f206003f8e99e507e6acc6a0b0be6ed00177daed374177804b8ef0211348.
+- DEV-DDL: 5e478089222015a8dfa7c18b623ad95759a48e83ada635b5ba5cc1a4ebc4be51;
+  identisch zur bestandenen nativen QA ausser exaktem Datenbankziel.
+- VPS: /root/clubunio-releases/representative-billing-db-20261130/preflight-6o1ewej8/.
+  Voller Custom-Dump verschluesselt, Entschluesselungshash, Verzeichnis und
+  vollstaendiges Offline-pg_restore-Lesen geprueft; kein Live-Restore.
+- DB-Abschluss: bde7c191f51c924959229d408b1fcd2523d0568a432719504a0dd188a107f3ba.
+- Pi: /root/clubunio-releases/representative-billing-code-20261130/ plus Manifest;
+  billing-complete.json: 8764b38793f5ecd4fdba2f4d700edeb0b9672d8108012b37af2e7fee8f269ce4.
+- Kompatibilitaet: /root/clubunio-releases/representative-billing-compatibility-20261130/.
+  Permissiondienst vorher 0444f386a2d48679390e9dbdba06736e7365a26b58d623b087414b50caf1ab2d,
+  nachher 20807e7810abe04077036beba0ce30976aefea817047e9a2e8ff722469bbf919.
+- Private, signierte Plaene und Apply-/Verifyberichte ausserhalb Webroot:
+  /root/clubunio-billing-migration-20261130/.
+- Aktivierung mit verschluesseltem Env-/Cache-Rueckweg:
+  /root/clubunio-releases/representative-billing-activation-20261130/preflight-i91ht2xb/.
+
+### Abnahme und offene Grenzen
+
+233 gezielte PHP-Tests / 2004 Assertions, acht DOM-Tests, vier Offline-Envtests
+und DE/EN-Katalogpruefung (3075 Keys) bestanden. Vier Adapter: zehn Tests /
+52 Assertions und 15 unveraenderte Guardmethoden. Kein Ersatz fuer persoenliche
+Anmeldung, Signatur- oder Geraete-Endstrecke durch die lokalen Fixtures.
+
+Nach Aktivierung oeffentliches Formular per HTTPS mit leerer eigener Sitzung
+in DE und EN: 200, neuer Pflicht-Dropdown, alte Lookupauswahl entfernt,
+korrekte Sprachbeschriftung; keine Anmeldung abgesendet und kein echtes Konto
+benutzt. Health200, Login302, neue PATCH-Route und Mobile-Kontext ohne Token401.
+Vollstaendige native READ-ONLY-Laufzeitpruefung nach Aktivierung bestanden:
+2440 Ledger und nichtarchivierte Mitglieder, 1369 canonical_valid,
+1071 legacy_blocked/review_blocked, invalid_canonical=0, ledger_mismatch=0,
+failures=0. Der Zaehler active_members meint in diesem Diagnosetool
+nichtarchiviert, nicht den strengeren fachlichen Status-/Austrittsfilter.
+Keine offenen Kontakt-/Transfer-/Invoiceaktionsjobs oder unsicheren
+Kontaktoperationen in dieser Momentaufnahme, kein HTTP/Mail/Push/Queueversuch.
+Aggregatbeleg: private native-smoke.json im Aktivierungs-Verzeichnis.
+Einzelne vorbereitete SELECTs ueber den vorhandenen Pi-/DB-Tunnel im separaten
+Lesetest median98.94ms; daher ist die Vollpruefung vieler frischer Identitaeten
+kein UI-Latenzbenchmark und braucht laenger. Keine Betriebs-/Treiberumstellung.
+Angemeldete Chrome-Abnahme weiterhin durch DNS_PROBE_FINISHED_NXDOMAIN fuer DEV
+blockiert, obwohl HTTPS per Konsole funktioniert. Keine Browserabnahme behaupten.
+App-Code ist bereits im eigenen Mobile-Repository, neuer nativer Build fehlt.
+
+Bewusste DEV-Testfreigabe MIT gesperrten Reviewfaellen: bei legacy bleibt die
+kanonische neue Rechnungs-/Kontakterstellung fail-closed.
+Beim Bearbeiten eines solchen Mitglieds die erforderliche neue Auswahl und
+fehlende Kontaktdaten ebenfalls fachlich vervollstaendigen. Keine generelle
+Finanz-/Produktivfreigabe daraus ableiten. Neue externe Bexio-Zustellung erst
+nach kontrolliertem Remote-Projektionsabgleich. Historische Rechnungen und
+deren Aktionen bleiben davon getrennt. Die bestehende Importwarteschlange lief
+weiter: Attention im Messfenster 356 -> 357, keine Kausalitaet zur Migration
+belegt. Keine Kontaktoperationen oder aktiven Kontakt-/Transferleases gemessen;
+akzeptierte Dispatches/Finanzaktionen unveraendert. Nichts davon blind erneut senden.
+
+Rueckweg: eigenes Feature fuer DEV wieder deaktivieren und nur anhand der
+privaten Metadaten-/Hashbelege Code/Cache zuruecknehmen. Additive DDL und bereits
+protokollierte Fachmigration NICHT durch down(), Ledgerloeschung oder pauschales
+DB-Restore rueckgaengig machen. Erst sichern und fachlich entscheiden; alte
+Empfaengerfelder und Original-Elterndaten sind erhalten.
+
 ## Fachvertrag
 
 30.11.2026: Benutzerfreigabe fuer ausdrueckliche Kontaktwahl und einmalige

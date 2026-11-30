@@ -2,8 +2,11 @@
 
 Gemeinsame Folgeintegration abgeschlossen: MemberService nominiert vor Remember,
 RepresentativeService verwendet den Shared-Contact-Hook, Invoice-Snapshot bindet
-die neue Version. Native DDL-QA separat erfolgreich; weiterhin keine DEV-
-Aktivierung, Bestandskonvertierung oder externen Sendungen.
+die neue Version. Inzwischen auf DEV/Mandant4 aktiviert und gesichert migriert:
+1369 kanonische Auswahlen, 1071 bewusst gesperrte Reviews. Vollstaendiger
+nativer READ-ONLY-Smoke ueber 2440 Mitglieder/Ledger bestanden, null ungueltige
+Auswahlen oder Ledgerabweichungen. Kein externer Versand oder Remoteabgleich.
+Stage/PROD unveraendert; nachfolgende Agenten-/Vorbereitungsnotizen historisch.
 [Aktueller Gesamtvertrag](CLUBUNIO-REPRESENTATIVE-BILLING.md).
 
 Stand: 30.11.2026. Finanzadapter lokal umgesetzt; keine externen Aufrufe,
@@ -239,3 +242,107 @@ Offen: komplette Parent-Save/Revoke-/Shared-Contact-Ende-zu-Ende-Abnahme sowie
 native PostgreSQL-/Provider-/Browserabnahme und das separate Finanzkampagnen-
 Gate. Kein Nachweis paralleler Providerwrites
 oder Freigabe fuer Migration/Deployment/externe Sendungen durch diesen Auftrag.
+
+## DEV-Aktivierung: Betriebsreview
+
+Die neue Benutzerfreigabe erlaubt Main die DEV-Auslieferung und Peirce die
+koordinierte einmalige Bestandsanwendung. Dieser Review fuehrt selbst KEINE
+Liveabfrage, Migration, Konfigurationsaenderung oder Provideraktion aus.
+Nur DEV/Mandant4; keine Ableitung fuer Stage/PROD oder allgemeine Zustellungen.
+
+- Erst additive DDL und freigegebenen, frischen Legacy-Plan vollstaendig anwenden;
+  danach `clubunio-representatives.enabled=true` und Mandantenliste `[4]`
+  durch Main aktivieren. Konfigurationscache/Workerprozess muessen denselben
+  neuen Code und Konfigurationsstand sehen. Kein blosses In-Process-Flag reicht.
+- Nicht aufgeloeste `review`-Ledger bleiben `legacy`. Finanz-`identity()`,
+  `invoiceSnapshot()` und Kontaktpayload verwerfen sie bei aktivem Flag;
+  kein Rueckfall auf alte Elternfelder. Das ist beabsichtigte Nichtverfuegbarkeit,
+  keine erfolgreiche Zustellmigration. Korrektur nur durch explizite Nominierung.
+- DDL, direkte Bestandsanwendung und Flagwechsel erzeugen KEINE Kontaktarbeit.
+  `runOne()` waehlt nur bereits vorhandene `pending/member_contact`-Arbeit.
+  Normale spaetere Member-/Vertretermutationen bleiben hinter bestehenden Hooks.
+- Alte Prepared-/Pending-Projektionen werden unter neuer kanonischer Projektion
+  verworfen. Der Migrationspfad erzeugt dafuer bewusst KEINEN Ersatzauftrag.
+  `writing`/`uncertain` werden davor mit Provider-GET reconciled; ein schon
+  laufender HTTP-Write ist durch Flagwechsel nicht rueckholbar. Bestehende
+  Sandboxworker koennen unabhaengig von diesem Smoke externe Arbeit ausfuehren.
+  Main muss deshalb vorher laufende/geleaste Arbeit und fremde Workerprozesse
+  inventarisieren und einen kontrollierten Stillstands-/Abgleichpunkt herstellen.
+
+**Separates Zustellgate:** Eine gueltige lokale Nominierung beweist NICHT, dass
+der bereits vorhandene Bexio-Mitgliedskontakt den neuen Zustellnamen/die neue
+Mailadresse traegt. `resolve()` validiert lokal und sperrt offene Kontaktarbeit,
+fordert aber keinen akzeptierten aktuellen kanonischen Remote-Projektionsstand.
+Der Invoice-Payload uebergibt weiterhin nur dessen Mitglieds-`contact_id`.
+Ohne gesonderten kontrolliert freigegebenen Kontaktsync/Remoteabgleich kann eine
+neue Rechnung sonst einen veralteten Providerkontakt verwenden. Deshalb keine
+neue externe Finanzzustellung nur wegen Apply/Flag/Smoke freigeben. Keine
+automatische Backfillqueue oder Provideranfrage durch die Migration einfuehren;
+Main entscheidet einen gesonderten Sync und dessen Abnahme. Historische
+Rechnungen bleiben unveraendert, Marketing-/Kampagnengate bleibt separat offen.
+
+Die Fail-closed-Aussage gilt fuer neue kanonische Identitaets-/Preview-/Transfer-
+und Kontaktpayloadpfade, NICHT als globale Sperre aller Finanzoperationen.
+`BexioInvoiceActionService`/`BexioFinancialActionService` arbeiten bei bereits
+akzeptierten Sandboxbelegen mit deren gespeicherter Dispatch-/Kontaktbindung;
+sie validieren dabei nicht erneut die heutige kanonische Nominierung. Status,
+Issue/Cancel und Buchungsabgleich historischer Belege sind deshalb separat zu
+inventarisieren, nicht durch einen erfolgreichen Review-Blocktest abgedeckt.
+Diese fremden Finanzaktionsdateien bleiben unveraendert; keine neue Zustell-
+oder Zahlungsfreigabe daraus ableiten.
+
+## Lesender Aktivierungs-Smoke
+
+Neu: `deploy/check-representative-billing-activation.php`. Main kann die
+gepruefte Datei separat auf DEV ausfuehren, nachdem Peirce Apply und Main
+Aktivierung bestaetigt haben, etwa aus einem geprueften privaten Artefakt:
+
+```sh
+php /root/check-representative-billing-activation.php /var/www/svs-laravel/releases/20261128-clubunio-bexio-members-v1
+```
+
+Kein Lauf durch diesen Agenten. Festes Ziel `https://dev.clubunio.ch`,
+`pgsql/clubunio_dev`, Laufzeitschema `clubunio`, Mandant4. Keine generischen
+Ziel-/Mandanten-/Flag-Overrides. Verwendet den vorhandenen Runtime-DB-Endpunkt
+(gegebenenfalls PgBouncer), keine umgeschriebenen Credentials/Hosteinstellungen.
+Vor Provider-Boot sind andere Treiber gesperrt; jede erlaubte Verbindung startet
+eine PostgreSQL-`REPEATABLE READ READ ONLY`-Transaktion. Nur SELECT im
+Anwendungspfad, lokale Statement-/Locktimeouts, Rollback auch bei Fehlern;
+keine persistenten oder fremden DB-Settings, kein `FOR UPDATE`. Laravel-HTTP
+wird verweigert, Mail/Queue/Notifications und Events abgefangen, Cache/Session
+nur im Prozess auf Array umgestellt. Keine Worker-/Payload-/Provider-/Apply-
+Methoden, keine Remotepruefung, kein Ledger-/Rechnungswrite, keine Dateiausgabe.
+
+Prueft alle aktiven Mitglieder und den gesamten Mandantenledger (je maximal
+10000, darueber Abbruch; leerer/doppelter Ledger ist Fehler). Frische kanonische
+Identitaet muss Parent-Identitaet, gewaehlter Rep-ID und Invoice-Snapshot
+entsprechen. Alle aktiven Legacy-Mitglieder muessen einen Reviewledger haben
+und sowohl Identitaet als auch Snapshot verweigern. Manueller gueltiger
+Reviewabschluss wird getrennt gezaehlt, nicht als weiterhin blockiert behandelt.
+Migrierte Auswahlabweichung, ungueltiger kanonischer Empfaenger und fehlendes
+Schema brechen den Erfolg ab. Archivierte Mitglieder werden nicht als aktive
+Zustellziele aufgeloest; Ledgerzugehoerigkeit wird trotzdem geprueft.
+
+Nur Aggregat-JSON, keine IDs ausser festem Mandant4, Namen, Adressen,
+SQL/Bindings oder Konfiguration. Queuezaehler fuer Kontakt-/Invoicearbeit und
+Prepared/Writing/Uncertain-Operationen sind eine konsistente Momentaufnahme,
+kein Nachweis workerweiter Ruhe oder Parallelitaet. Exit0 = lokale Checks
+bestanden (Review-Blockaden koennen dabei bewusst bestehen), Exit2 = fachlicher
+Befund, Exit1 = Guard/Schema/Laufzeitfehler. `remote_contact_checked=false` und
+`external_delivery_approved=false` bleiben immer ausdruecklich im Ergebnis.
+
+Lokale Regression: Tiny-SQLite-Fixtures fuer korrekte Migration, Legacy-Review,
+unvollstaendigen Apply, Auswahlabweichung, frischen Widerruf, doppelte/fehlende
+Ledger, Fremdmandant und manuell aufgeloesten Review. SELECT-only-Pruefung im
+Fixturelauf, keine HTTP/Mail/Queueeffekte; getrennte CLI-Guards scheitern vor
+Bootstrap am nicht freigegebenen lokalen Pfad/zusaetzlichen Argumenten.
+Das ist noch KEIN nativer Laufzeitnachweis auf DEV; diesen liefert erst Main
+mit dem gesondert gesicherten Aggregatbeleg nach Apply/Aktivierung.
+
+Aktueller gezielter Integrationslauf einschliesslich beider Parent-Suites und
+CLI-Guardtests: **109 Tests / 746 Assertions bestanden**. Scoped Syntax/Pint und
+Diff-Whitespacecheck bestanden. Keine Live-DB oder externen Dienste dabei benutzt.
+Direkte Koordinationsnachricht an Main wurde durch die Chat-Tools als
+Ancestor-Nachricht abgewiesen; Apply-/Worker-/Remote-Zustellgate daher im
+Agentenabschluss konkret an Main/Peirce zurueckgegeben, nicht als bestaetigte
+Abstimmung dargestellt.

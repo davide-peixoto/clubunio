@@ -4,17 +4,19 @@
 
 Die Benutzerentscheidung ist inzwischen gefallen: ausdruecklicher Dropdown aus
 gesetzlichen Vertretungen, Erwachsene/Firmen alternativ selbst. Lokal in Wizard,
-Mitgliedsmaske, Anmeldung und Annahme umgesetzt; einmalige Bestandsmigration mit
-Vorschau/Ledger vorbereitet und neue DDL isoliert nativ geprueft. Das fruehere
-Entscheidungsgate ist damit fachlich geklaert, NICHT das Auslieferungsgate.
-DEV bleibt ohne Aktivierung und ohne Bestandskonvertierung.
+Mitgliedsmaske, Anmeldung und Annahme umgesetzt und inzwischen auf DEV fuer
+Mandant4 aktiviert. Gesicherte Bestandsmigration: 1369 uebernommen, 1071 Review;
+keine erratenen Kontakte oder Loginrechte. Vier Adapter gezielt zusammengefuehrt.
+Stage/PROD unveraendert; persoenlicher Login, native Signatur-Endstrecke und
+neuer App-Build bleiben separat abzunehmen. Nachweise im folgenden Vertrag;
+die nachstehenden Implementierungs-/Preflightabschnitte sind historisch.
 [Aktueller Vertrag und Migrationsabnahme](CLUBUNIO-REPRESENTATIVE-BILLING.md).
 
 Stand: 30.11.2026. Lokale Implementierung, kein Release durch diesen Agenten.
 Keine Git-Aktionen, Live-Migration, externen Sendungen oder Stage-/PROD-Eingriffe.
 Gesamtintegration und DEV-Abnahme liegen beim Hauptagenten.
 
-## DEV-Preflight: Vier Adapter zurueckgestellt
+## Historischer DEV-Preflight: Vier Adapter zurueckgestellt
 
 Laut Hauptagent sind folgende Dateien ausdruecklich **DEFERRED** vom aktuellen
 DEV-Release. Der vollstaendige lokale Quellstand bleibt erhalten; dies ist keine

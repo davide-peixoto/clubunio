@@ -8,12 +8,20 @@
 - [x] Spesenfilter Person/Mannschaft, feste und eigene Gruppenchats auf DEV.
 - [x] Veranstaltungsalter/-Mannschaften und Beitragsmodell je Verein/Saison auf DEV.
 - [x] Mannschaftsmaterial ohne Lager und automatische Teamplanung auf DEV.
-- [x] DE/EN, Fach-/Vertragstests, native DDL-QA und sechs DEV-Migrationen.
+- [x] DE/EN, Fach-/Vertragstests, native DDL-QA und sieben DEV-Migrationen.
 - [ ] MFA-Providerfluss LoA1/LoA2 korrigieren und separat abnehmen; DEV-Policy aus.
 - [x] Kanonische Rechnungsempfaengerwahl in Wizard/Mitglied/Anmeldung/Annahme
-  lokal umgesetzt; einmalige Bestandsmigration und native DDL-QA vorbereitet.
-- [ ] Vertretungen: gepruefte Bestandsvorschau anwenden, private API,
-  native Zeilen-/Signierabnahme und vier abweichende DEV-Adapter fertig abgleichen.
+  auf DEV fuer Mandant4 aktiviert; DDL und Bestandsmigration gesichert ausgefuehrt.
+- [x] Vier abweichende DEV-Adapter gezielt zusammengefuehrt; vorhandene
+  Admin-/Identitaetsguards und Benutzerzuordnungen erhalten.
+- [x] 2440 Mitglieder geprueft: 1369 uebernommen, 1071 Review, kein Konflikt;
+  getrenntes Verify erzeugt keine weiteren Aenderungen oder Ledger.
+- [x] Vollstaendige native Empfaenger-/Snapshotpruefung nach Aktivierung:
+  1369 gueltig, 1071 erwartungsgemaess gesperrt, null Abweichungen/Versandversuche.
+- [ ] 1071 Bestands-Reviews fachlich klaeren, davon 257 aktuelle Mitglieder;
+  keine automatische Daten-/Rechtekorrektur aus dieser Migration ableiten.
+- [ ] Private API, native Signier-Endstrecke und realer persoenlicher
+  OIDC-/Vertreter-Login weiter separat abnehmen; keine echten Testsendungen.
 - [ ] Angemeldete Browserabnahme; Chrome konnte DEV beim Release nicht aufloesen.
 - [ ] App-Neubau, physisches Geraet und gezielt freigegebene Push-Abnahme.
 - [ ] Automatik: echte Filament-Roundtrips/Parallelitaet und Quellenkonflikte pruefen.

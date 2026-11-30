@@ -1,6 +1,15 @@
 # Sichere Legacy-Rechnungsempfaengermigration, 30.11.2026
 
-## Stand und Ownership
+## Aktueller DEV-Stand
+
+Nach ausdruecklicher Benutzerfreigabe durch den Hauptagenten auf DEV ausgefuehrt:
+020070 nach gepruefter verschluesselter Vollsicherung, 25 Vorschauseiten,
+1369 eindeutige Zuordnungen, 1071 Review, kein Konflikt. Getrenntes Verify ohne
+weitere Aenderungen, Vertreterfeature nur fuer Mandant4 aktiviert. Die 485
+uebernommenen Elternkontakte haben kein Login und keine right_*-Berechtigung.
+Stage/PROD unveraendert. [Serverbelege und verbleibende Abnahmegrenzen](CLUBUNIO-REPRESENTATIVE-BILLING.md).
+
+## Stand und Ownership der Implementierungsphase
 
 Eigener LegacyBillingRecipientMigrationService, Command und Tests implementiert.
 Keine DDL, kein Live-/DEV-Schreibzugriff und keine Featureaktivierung. Parent
