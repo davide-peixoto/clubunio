@@ -456,3 +456,5 @@ Rechnungs-/Meldungsabfragen auf DEV aktiviert; Gestaltung und Animationen erhalt
 JavaScript gzip 126 auf 66 KB, Kennzahlen 1592 auf 167 ms, Aufgabenzaehler
 bei 24 Aufgaben 1043 auf 127 ms. 59 Tests/757 Assertions, 41 DEV-Pruefungen.
 Keine Migration; Stage/PROD unveraendert. [Messung und Rueckweg](deploy/CLUBUNIO-REACT-PERFORMANCE.md).
+
+30.11.2026: Fehlende SV-Sissach-Kataloge von DEV auf Stage/PROD ergaenzt: je4 nutzbare Serien-Standardvorlagen und27 Teilflaechen H/K/T; bestehender Altbestand und Trainings-/Buchungszuordnungen erhalten. Zwei Kopien, Wiederholung, DE/EN und App-API geprueft; kein Schema-/Deltaeingriff. Details: deploy/CLUBUNIO-SVS-CATALOGS-20261130.md.

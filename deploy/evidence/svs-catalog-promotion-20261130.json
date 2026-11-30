@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-30",
+  "source": "ClubUnio DEV sv-sissach",
+  "default_families": 4,
+  "areas_per_tenant": 27,
+  "target_tenants": {
+    "stage": {
+      "sv_sissach_refresh": {
+        "areas": 27,
+        "usable_templates": 4
+      },
+      "sv_sissach": {
+        "areas": 27,
+        "usable_templates": 4
+      }
+    },
+    "prod": {
+      "sv_sissach": {
+        "usable_templates": 4,
+        "historical_templates_preserved": 8,
+        "areas": 27,
+        "total_templates": 12
+      }
+    }
+  },
+  "copies_tested": 2,
+  "repeat_writes": 0,
+  "existing_catalog_rows_preserved": true,
+  "business_data_preserved": true,
+  "prod_schema_and_delta_fingerprints_unchanged": true,
+  "mobile_pitch_controller_http": 200,
+  "languages": [
+    "de",
+    "en"
+  ],
+  "stale_preview_rejected": true,
+  "native_template_management": "Web only, same as DEV",
+  "outbound_actions": 0
+}
