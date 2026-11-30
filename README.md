@@ -5,8 +5,11 @@
 Gemeinsame Auswahl fuer Wizard, Mitgliedermaske, Anmeldung und Annahme auf DEV
 fuer SV Sissach aktiviert; expliziter Kontakt statt fester Mutter-/Vater-Auswahl.
 Gesicherte Bestandsmigration: 1369 eindeutige Zuordnungen uebernommen,
-1071 Faelle ohne erratene Zuordnung zur Pruefung protokolliert (257 aktuelle
-Mitglieder). Wiederholbarkeitspruefung ohne weitere Writes. Stage/PROD unveraendert.
+1071 urspruengliche Prueffaelle unveraenderlich protokolliert. DEV-Folgekorrektur:
+32 gepruefte Firmen auf Eigenempfaenger umgestellt; Verstorben beendet zentral
+die Mitgliedschaft. Noch 219 offene aktuelle Prueffaelle, ohne erratene Status
+oder Personendaten. Frische Vorschau ohne weitere Aenderungen. Stage/PROD
+unveraendert; deren spaeterer Migrationsablauf ist dokumentiert.
 [Fachvertrag und Abnahme](deploy/CLUBUNIO-REPRESENTATIVE-BILLING.md).
 
 ## Vereinsausbau auf DEV (30.11.2026)

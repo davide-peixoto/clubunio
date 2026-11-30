@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'remediation' => [
+        'description' => 'Reviewed status and company corrections with preview; no external delivery.',
+        'invalid_input' => 'Provide a valid status and an explicit, unique selection of company records.',
+        'invalid_status' => 'The selected status does not match the reviewed legacy deceased status.',
+        'invalid_company' => 'At least one company record no longer matches the reviewed correction scope.',
+        'conflict' => 'The preview or its sources changed. Review a new preview; never force a repeat.',
+        'unauthorized' => 'Current personal backoffice authority and member and catalog update rights are required.',
+    ],
     'label' => 'Invoice recipient',
     'choose' => 'Please select',
     'invalid_client_key' => 'The contact reference is invalid. Please enter the contact again.',

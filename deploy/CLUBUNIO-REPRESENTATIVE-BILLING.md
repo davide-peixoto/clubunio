@@ -15,7 +15,7 @@ Fachvertrag und historische Testgrenzen bleiben nachvollziehbar erhalten.
 - 1071 Review ohne erfundene Kontaktdaten: 982 ungueltige/fehlende E-Mail,
   59 fehlendes/ungueltiges Geburtsdatum, 25 minderjaehrige Eigenempfaenger,
   drei fehlende explizite Empfaenger und zwei fehlende Namen.
-- Davon 257 aktuell gefuehrte Mitglieder nach dem bestehenden Status-/
+- Davon urspruenglich 257 aktuell gefuehrte Datensaetze nach dem bestehenden Status-/
   Austritts-/Archivfilter: 187 E-Mail, 51 Geburtsdatum, 14 minderjaehrige
   Eigenempfaenger, drei Auswahl, zwei Namen. Diese Faelle fachlich ergaenzen,
   nicht durch Fallback oder Loeschen des Migrationsledgers umgehen.
@@ -105,7 +105,167 @@ protokollierte Fachmigration NICHT durch down(), Ledgerloeschung oder pauschales
 DB-Restore rueckgaengig machen. Erst sichern und fachlich entscheiden; alte
 Empfaengerfelder und Original-Elterndaten sind erhalten.
 
-## Fachvertrag
+## DEV-Folgekorrektur: Status und Firmen
+
+Benutzerfreigabe 30.11.2026: nur DEV ausfuehren, Stage/PROD ausschliesslich
+vorbereiten und dokumentieren. Keine fehlenden Status, Namen, E-Mails,
+Geburts- oder Austrittsdaten erraten. Keine externen Sendungen, Bankzahlungen,
+Kontaktsyncs oder Aenderungen an Login-/Profilzuordnungen.
+
+Der bisherige aktuelle Filter umfasst bei den Reviewfaellen 150 mit Status
+Mitglied, 88 Sponsor, neun Lieferant, sechs Verstorben und vier ohne Status.
+Nicht alle 257 sind deshalb aktuell aktive Vereinsmitglieder. Beim geprueften
+SVS-Lookup legacy_id=4 / code=legacy_4 / Verstorben fehlt ends_membership=true.
+Die Regel betrifft insgesamt 30 zugeordnete Datensaetze; sechs werden bisher
+noch als aktuell gezaehlt. Nur die zentrale Regel korrigieren, nicht individuelle
+Status-IDs, Austrittsdaten oder historische Datensaetze umschreiben.
+
+32 im privaten Audit explizit freigegebene Firmenfaelle haben Firma, gueltige
+eigene E-Mail, ausdruecklichen alten Eigenempfaenger und kein Geburtsdatum.
+Die kanonische Fachlogik erlaubt diesen Fall bereits. Der Legacy-Migrations-
+Selbstzweig wird entsprechend angeglichen; ein vorhandenes ungueltiges,
+zukuenftiges oder minderjaehriges Geburtsdatum bleibt unveraendert geschuetzt.
+Fuer die bestehenden Review-Ledger kein erneuter alter Apply: ausschliesslich
+die freigegebenen IDs kontrolliert auf self nominieren, Revision erhoehen und
+neuen Objekt-Auditnachweis schreiben. Alte Ledger bleiben unveraendert erhalten.
+
+BillingReviewRemediationService und clubunio:remediate-billing-reviews liefern
+Preview mit HMAC, frischer persoenlicher Office-/Adminberechtigung sowie
+Mitglieder- und Katalog-Schreibrecht. Apply bindet Status, Firma, Auswahl,
+Kontaktdaten, Quellen und Tag unter Sperren erneut; alles in einer Transaktion.
+Kein neuer HTTP-Endpunkt oder zusaetzlicher Tabellen-/Rechtezugriff. Nur
+ends_membership/Statuszeitstempel, die drei kanonischen Empfaengerfelder und
+PII-freie Objekt-Auditmetadaten schreiben. Kein save/remember/Observer-
+Workflow fuer externe Kontakte, keine Login- oder Benachrichtigungskaskade.
+Frische Vorschau nach erfolgreichem Lauf muss null weitere Aenderungen zeigen.
+
+### Ausgefuehrt und nativ geprueft (30.11.2026)
+
+- Verstorben: ends_membership=true, aktive Lookup-Auswahl bleibt erhalten.
+  30 Datensaetze tragen diesen Status; die sechs zuvor mitgezaehlten Faelle
+  entfallen jetzt im aktuellen Filter. Keine individuellen Status-/Austrittsdaten
+  geaendert. Vier bisher fehlende Status bleiben unveraendert leer.
+- Genau 32 freigegebene Firmen: self, keine Vertretung, Revision jeweils +1.
+  Eigene bereits vorhandene E-Mail und Firma benutzt; keine Geburtstage,
+  Namen, Adressen oder anderen Personendaten ergaenzt/veraendert.
+- Eine Transaktion: eine Statuskorrektur, 32 Nominierungen, 33 PII-freie
+  Objekt-Audits. Original-Ledger und deren Quellen bleiben unveraendert.
+  Keine Kontaktoperation, Login-/Profilzuordnung oder externe Zustellung angelegt.
+- Aktueller Filter gesamt: 988 -> 982. Historische Review-Kohorte darin:
+  257 -> 251; davon 32 inzwischen korrigiert, **219 weiterhin offen**.
+  Global 1401 kanonische Zuordnungen und 1039 legacy; die urspruenglichen
+  1071 Review-Ledger bleiben historisch erhalten und sind kein Offen-Zaehler.
+- Native READ-ONLY-Pruefung mit Runtime-Rolle: 32 frische Self-Identitaeten,
+  zwei Rechnungssnapshots und ein offener Legacyfall, der sowohl Identitaet
+  als auch Snapshot weiterhin verweigert. Frische CLI-Vorschau:
+  company_changes=0, status_change_needed=false; kein zweites Apply noetig.
+- Vorher-/Nachher-Hashes: alle Mitglieder ausser den drei erlaubten Billing-
+  Spalten identisch; alle nicht ausgewaehlten Mitglieder vollstaendig identisch.
+  Status bis auf erlaubte Regel/Zeitstempel, Ledger, Kontakte, Vertretungen,
+  Account-Kinderlinks, Rechnungen/-positionen, Kontaktoperationen und mobile
+  Inbox/Outbox unveraendert. Firmenmodus/-revision exakt wie vorher vorausberechnet.
+- Gesamte Syncqueue NICHT hashgleich: bestehender invoice_import lief weiter.
+  Separater Offline-Abgleich gegen die entschluesselte Vollsicherung zeigt
+  alle 49 Nicht-Importjobs bytegleich; Aenderungen betreffen nur invoice_import.
+  Kein Worker gestartet, gestoppt oder umgestellt, keine automatische Wiederholung.
+- Fuenf Laufzeitdateien samt Hashen auf DEV geprueft. Keine DDL, kein neuer
+  Schema-/Runtimegrant, keine Konfigurations-/Cache-/MFA-Aenderung.
+  HTTPS /up200 / Login302, oeffentliches Formular in DE/EN200 mit kanonischer
+  Pflichtauswahl geprueft; keine Anmeldung abgesendet. Keine erneute
+  angemeldete Browserabnahme behauptet.
+
+225 gezielte Featuretests / 1953 Assertions und DE/EN-Katalogpruefung bestanden.
+Die SQLite-Tests decken u.a. fehlende/ungenaue Quellen, widerrufene Rechte,
+Fremdmandanten, Planveraltung, spaeten Transaktionsfehler, Idempotenz und
+ausbleibende HTTP-/Mail-/Queueeffekte ab; sie ersetzen keine PG-Sperrenabnahme.
+Die begrenzte native DEV-Lesepruefung und Quellenhashes ergaenzen sie.
+
+Private Nachweise, keine Mitgliederlisten oder Zugangsdaten im Repository:
+
+- VPS: /root/clubunio-releases/billing-remediation-db-20261130/.
+  Verschluesselte Vollsicherung mit geprueftem Entschluesselungshash, TOC und
+  vollstaendigem Offline-Archivlesen; kein Live-Restore.
+  complete.json SHA256: 0c9f2e7be454c97aa28342ffbc4c5cc8cee36aa0a3bfe4b40a4f71805ea99369.
+  source-before.json: 7cf461b34b6737f0089e493b69c0b6f3922a84abc13c8a9f3bd6fabdcc8d51e7.
+  source-after.json: 742fda28a655bb320c00f5ee685cd1fc31c46226288c62e18020c4172dac481c.
+  queue-difference-proof.json haelt den gesonderten Importjob-Abgleich fest.
+- Pi: /root/clubunio-releases/billing-remediation-code-20261130/ plus Manifest
+  e849759bd67f2887f093f4627981c11d694007393ada3dc8da595ddd4d87559b.
+  Code-Abschluss: c7734452db59a2858cc1d04ca5d04685fe922d3be98602412a0767a44ea99060.
+  data-apply.json: aba90747481463218037ed0fa9ceac50df8f4aa3bbc0b621c3296d63f0d215d7.
+  data-verify-preview.json und data-readonly-smoke.json sind separat hinterlegt.
+  Rueckweg fuer genau diese fuenf Dateien samt POSIX-Metadaten gesichert;
+  keine Ruecknahme fremder Aenderungen oder kompletter DB-Restore.
+
+Werkzeuge: prepare-billing-review-remediation.py, deploy-billing-remediation-code.py,
+backup-billing-remediation-dev.py, check-billing-remediation-source-proof.sql und
+run-billing-review-remediation-dev.php. Die Installer/Pruefer sind bewusst an
+DEV gebunden, der letzte PHP-Pruefer kann ausschliesslich lesend verifizieren.
+
+## Stage und PROD: Verbindlicher Migrationsschritt, Noch Nicht Ausgefuehrt
+
+Diese Umgebungen bleiben in diesem Auftrag unveraendert. Keine DEV-Datenbank,
+Env-Datei, Zugangsdaten, Actor-/Tenant-/Status-/Member-IDs oder Root-Plaene
+kopieren. DEV-Installer und DEV-Pruefskripte absichtlich NICHT entsperren oder
+gegen Stage/PROD umbiegen. Spaetere Ausfuehrung braucht eigene Freigabe.
+
+1. Pro Umgebung Releasepfad, APP_URL, native Datenbank/Runtime-Rolle und
+   Mandant ermitteln. Den persoenlichen berechtigten Actor und echten
+   Verstorben-Lookup anhand gepruefter Legacy-ID, Code UND Bedeutung bestimmen.
+   Doppelte/abweichende Zuordnungen, aktivierter Wiedereintritt, unbekannter
+   Status oder widerspruechliche Firmenklassifikation: keine Vermutung, stoppen.
+2. Verschluesselte eigene Vollsicherung und Datei-/Konfigurationsrueckweg
+   erstellen; Entschluesselung, Archivverzeichnis und vollstaendiges Offline-
+   Lesen pruefen. Keine blinde Wiederherstellung oder Refresh vorhandener Daten.
+3. Vertreter-Grundschema 020010 und Rechnungsempfaenger-DDL 020070 samt jeweils
+   benoetigten Abhaengigkeiten, Migrationledger und minimalen Runtime-Rechten
+   geprueft bereitstellen. Vorhandene MFA-/OIDC-/API-/Berechtigungsvarianten
+   gezielt erhalten; insbesondere keine deaktivierten DEV-MFA-Flags uebernehmen.
+   Korrigierte Firmenregel und Korrekturdienst vor der Datenuebernahme ausliefern.
+4. Bei einem FRISCHEN Basisimport die Stammdatenregel Verstorben zwingend
+   kontrollieren: MemberDetailsImporter setzt bisher nur legacy_1 als Austritt
+   und legacy_2 als Wiedereintritt. Den Importer NICHT nochmals gegen bestehende
+   Daten starten. Verstorben nach dem Import im eigenen geprueften Schritt
+   ends_membership=true setzen; aktive Lookup-Auswahl selbst nicht deaktivieren.
+5. Wenn die Basisuebernahme noch nicht lief: vollstaendige, gebundene Vorschauen
+   des LegacyBillingRecipientMigrationService je max.100 erstellen und pruefen.
+   Die korrigierte Regel kann explizite, gueltige Firmen-Selbstempfaenger ohne
+   DOB direkt uebernehmen. Reviewfaelle unveraendert protokollieren. Kein
+   Mother/Father-/Login-/E-Mail-Fallback, keine zweite Zuordnung nach Etikett.
+6. Wenn alte Review-Ledger bereits bestehen: neu lesend ermitteln, welche
+   Firmenfaelle tatsaechlich alle Korrekturkriterien erfuellen. Private, explizit
+   freigegebene ID-Auswahl je max.100 verwenden, keine DEV-Liste uebertragen.
+   Vertreterfeature muss fuer diese Firmennominierungen im Zielmandanten bereits
+   geprueft aktiviert sein. Reine Statuskorrektur erlaubt eine leere Firmenliste.
+   Planhash aus GENAU dieser Vorschau fuer Apply verwenden:
+
+   ```text
+   php artisan clubunio:remediate-billing-reviews <tenant> <actor> <status-id> --members=<freigegebene-ids>
+   php artisan clubunio:remediate-billing-reviews <tenant> <actor> <status-id> --members=<dieselben-ids> --apply --plan-hash=<vorschau-hash>
+   ```
+
+7. Alte Review-Ledger und Quellen nicht loeschen/umschreiben, keine Revision
+   zuruecksetzen. Bei wiederholtem Legacy-Preview sind nachtraeglich fachlich
+   korrigierte Quellen kein Anlass, einen Konflikt zu uebergehen. Neue
+   Korrektur-Audits erklaeren die spaetere Nominierung. Review im alten Ledger
+   ist nicht automatisch noch offen: aktuellen Modus/Gueltigkeit mitpruefen.
+8. Nativ pruefen: Verstorben nicht mehr im aktuellen MemberAccess-Scope;
+   gewaehlte Firmen gueltige Self-Identitaet ohne DOB, alter Ledger und alle
+   persoenlichen Felder unveraendert. Fehlende Status unberuehrt, ebenso
+   Kontakte/Vertreter, Rechte/Links, Rechnungen und Anbieter-/Nachrichtenjobs.
+   Zweite frische Vorschau: null weitere Aenderungen. Keine teure N+1-
+   Vollpruefung aller Datensaetze als Ersatz fuer gezielte Quellen-/Scopebelege.
+9. DE/EN, HTTPS und persoenliche Web-/App-Endstrecke separat abnehmen, reale
+   Sendungen/Providerkontakt erst nach eigener Freigabe. Empfaengerkorrektur
+   ist keine Remote-Zustellfreigabe. Stand mit Zielumgebung, Counts, Hashes,
+   Backup-/Auditverweisen und offenen Faellen dokumentieren.
+
+Rueckweg: bei Fehler alles innerhalb des Korrektur-Apply zurueckrollen. Nach
+Commit ausschliesslich gepruefte Gegenkorrektur mit neuem Audit und monotoner
+Empfaengerrevision; nicht Ledger loeschen, Quellen erfinden oder eine alte
+Gesamtdatenbank ueber zwischenzeitliche Benutzerarbeit zurueckspielen.
+
+## Fachvertrag der Grundimplementierung
 
 30.11.2026: Benutzerfreigabe fuer ausdrueckliche Kontaktwahl und einmalige
 saubere Bestandsmigration. Lokale Folgeimplementierung der Vertreterpakete;

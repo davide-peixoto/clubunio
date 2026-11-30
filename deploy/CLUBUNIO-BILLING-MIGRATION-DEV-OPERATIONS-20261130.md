@@ -20,10 +20,56 @@ Billingkopien umgehen. Widerrufene/kanonische Links erhalten keinen Fallback.
 Tatsaechlicher Lauf: 25 Seiten / 2440 Mitglieder, 1369 Zuordnungen und 1071
 Review, null Konflikte. Separates Verify: changed=0 und ledger_created=0.
 Danach Vertreterfeature dauerhaft nur fuer Mandant4 aktiviert. DEV dient dem
-Fachtest mit bewusst gesperrten Reviewfaellen; davon 257 aktuelle Mitglieder.
+Fachtest mit bewusst gesperrten Reviewfaellen; urspruenglich 257 aktuell
+gefuehrte Datensaetze, nicht ausschliesslich Mitglieder mit Status Mitglied.
 Keine Freigabe fuer neue externe Bexio-Zustellung. Der Runner verweigert nach
 Aktivierung bewusst weitere Laeufe; fuer normale Tests keine Flags zuruecksetzen.
 [Auslieferung, Rueckweg und vollstaendige Messwerte](CLUBUNIO-REPRESENTATIVE-BILLING.md).
+
+## Ausgefuehrte DEV-Folgekorrektur: Status und Firmen
+
+30.11.2026, eigene Benutzerfreigabe und neue verschluesselte Vollsicherung:
+Status Verstorben beendet zentral die Mitgliedschaft. Genau 32 vorher
+einzeln freigegebene Firmen mit explizitem Eigenempfaenger, gueltiger eigener
+E-Mail und fehlendem DOB auf self nominiert, Revision +1. Keine fehlenden
+Status oder Personendaten ergaenzt. 33 getrennte Objekt-Audits; der alte
+Migrationsledger bleibt unveraendert. Kein zweiter initialer Migrationslauf.
+
+Fuenf Laufzeitdateien gezielt auf dem bestehenden DEV-Release installiert.
+Keine neue DDL oder Rechtevergabe; Representatives true / Mandant4 erhalten,
+Cache/Konfiguration und abweichende Auth-/MFA-Dateien nicht veraendert.
+Die alten Runner-Anforderungen unten beschreiben die initiale Migration,
+nicht eine Aufforderung, fuer diese Folgekorrektur Featureflags zurueckzusetzen.
+
+Neuer separater CLI-Ablauf: persoenlicher, frisch berechtigter Admin/Office-
+Actor, gepruefter Status und explizite Firmen-ID-Liste; Preview zuerst, Apply
+nur mit genau deren HMAC. Alle Quellen unter Sperren erneut validiert,
+Status und Firmen gemeinsam in einer Transaktion. Kein HTTP-Endpoint:
+
+```text
+php artisan clubunio:remediate-billing-reviews <tenant> <actor> <status-id> --members=<freigegebene-ids>
+php artisan clubunio:remediate-billing-reviews <tenant> <actor> <status-id> --members=<dieselben-ids> --apply --plan-hash=<vorschau-hash>
+```
+
+Nachweis: current_all 982, current_review_cohort 251, davon 32 korrigiert und
+219 offen; global 1039 legacy, 1071 urspruengliche Review-Ledger unveraendert.
+READ ONLY mit nativer Runtime-Rolle: 32 Self-Identitaeten, zwei Snapshots,
+Legacy-Identitaet und -Snapshot weiterhin gesperrt. Frische Preview zeigt
+company_changes=0, status_change_needed=false. Kein zweites Apply erforderlich.
+
+Quellenvergleich mit `check-billing-remediation-source-proof.sql`: unveraenderte
+Personen-/Fremddaten und exakte neue Billingwerte bestaetigt. Gesamter Queuehash
+abweichend wegen laufendem invoice_import; separater Offline-Abgleich gegen
+Vollsicherung zeigt alle 49 Nicht-Importjobs bytegleich. Queue-Unterschied
+ausdruecklich erhalten, keine Behauptung eines identischen Gesamtzustands.
+`run-billing-review-remediation-dev.php --verify` ist ein DEV-gebundener,
+root-exklusiver, rein lesender Nachpruefer; ausserhalb Webroot installieren.
+
+Stage/PROD wurden nicht angesprochen oder geaendert. Verbindliche spaetere
+Bestandsaufnahme, Sicherung, eigener Actor/IDs, Importreihenfolge, Preview,
+Nachpruefung und Rueckweg im
+[Stage-/PROD-Migrationsplan](CLUBUNIO-REPRESENTATIVE-BILLING.md#stage-und-prod-verbindlicher-migrationsschritt-noch-nicht-ausgefuehrt).
+Keine DEV-Plaene/IDs oder deaktivierten DEV-MFA-Flags in diese Umgebungen kopieren.
 
 ## Runner installieren
 
@@ -139,7 +185,7 @@ streng kanonisch. Fuer andere Bestaende mit automatischen Legacy-Links ist ein
 separater expliziter Access-Review/Cutover sachlich richtig, nicht aus einer
 Billingkopie ableiten. Hier kein solcher Umbau und keine Rechteausweitung.
 
-## Lokale Pruefungen
+## Historische Lokale Pruefungen der Erstmigration
 
 PHP-Lint und sichere lokale Runner-Verweigerung vor Bootstrap separat pruefen.
 Fachtests: `php artisan test --filter=LegacyBillingRecipientMigrationTest --compact`.

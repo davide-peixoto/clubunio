@@ -177,6 +177,7 @@ final class LegacyBillingRecipientMigrationService
         if ($email === null) return $this->review('invalid_email');
         if ($field === 'email') {
             $birth = (string) $member->birth_date;
+            if ($birth === '' && trim((string) $member->company) !== '') return ['action' => 'self', 'reason' => 'self', 'representative_id' => null];
             $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $birth);
             if (! $date || $date->format('Y-m-d') !== $birth || $birth > $today) return $this->review('invalid_birth_date');
             if (CarbonImmutable::parse($birth, 'Europe/Zurich')->addYearsNoOverflow(18)->toDateString() > $today) return $this->review('minor_self');

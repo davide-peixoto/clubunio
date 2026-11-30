@@ -18,8 +18,14 @@
   getrenntes Verify erzeugt keine weiteren Aenderungen oder Ledger.
 - [x] Vollstaendige native Empfaenger-/Snapshotpruefung nach Aktivierung:
   1369 gueltig, 1071 erwartungsgemaess gesperrt, null Abweichungen/Versandversuche.
-- [ ] 1071 Bestands-Reviews fachlich klaeren, davon 257 aktuelle Mitglieder;
-  keine automatische Daten-/Rechtekorrektur aus dieser Migration ableiten.
+- [x] DEV-Folgekorrektur: Verstorben beendet Mitgliedschaft; 32 explizit
+  freigegebene Firmen ohne DOB als Eigenempfaenger nominiert. Alte Ledger,
+  Personendaten und Berechtigungen erhalten; frische Vorschau ohne Aenderung.
+- [ ] Uebrige Bestands-Reviews fachlich klaeren: 1039 global noch legacy,
+  davon 219 im aktuellen Status-/Austrittsfilter. 1071 urspruengliche Review-
+  Ledger bleiben als Historie erhalten; kein Fallback und keine Daten erfinden.
+- [x] Eigener Migrationsablauf fuer Stage/PROD dokumentiert; dort keine
+  Ausfuehrung, keine DEV-IDs oder deaktivierten DEV-MFA-Einstellungen kopieren.
 - [ ] Private API, native Signier-Endstrecke und realer persoenlicher
   OIDC-/Vertreter-Login weiter separat abnehmen; keine echten Testsendungen.
 - [ ] Angemeldete Browserabnahme; Chrome konnte DEV beim Release nicht aufloesen.

@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'remediation' => [
+        'description' => 'Gepruefte Status- und Firmenkorrekturen mit Vorschau; kein externer Versand.',
+        'invalid_input' => 'Einen gueltigen Status und eine explizite, eindeutige Firmenauswahl angeben.',
+        'invalid_status' => 'Der ausgewaehlte Status entspricht nicht dem geprueften Legacy-Status Verstorben.',
+        'invalid_company' => 'Mindestens ein Firmenfall entspricht nicht mehr dem geprueften Korrekturumfang.',
+        'conflict' => 'Die Vorschau oder ihre Quellen haben sich geaendert. Neue Vorschau pruefen; nichts erneut erzwingen.',
+        'unauthorized' => 'Persoenliche aktuelle Geschaeftsstellenberechtigung und Schreibrecht fuer Mitglieder und Stammdaten erforderlich.',
+    ],
     'label' => 'Rechnungsempfaenger',
     'choose' => 'Bitte waehlen',
     'invalid_client_key' => 'Der Kontaktverweis ist ungueltig. Bitte den Kontakt erneut erfassen.',

@@ -171,6 +171,91 @@ SQL);
         self::assertSame('review', $this->db->table('clubora.representative_billing_migrations')->where('member_id', $minor)->value('state'));
     }
 
+    public function test_company_without_birth_date_requires_valid_explicit_self_and_migrates_idempotently(): void
+    {
+        $ids = [];
+        foreach ([null, '', '1990-01-01'] as $birth) {
+            $ids[] = $this->member(['company' => 'Synthetic Company', 'birth_date' => $birth, 'billing_recipient_id' => 1]);
+        }
+        $ids[] = $this->member(['company' => null, 'birth_date' => '1990-01-01', 'billing_recipient_id' => 1]);
+        $before = $this->table('members');
+        $plan = $this->preview();
+        self::assertSame(4, $plan['counts']['self']);
+        self::assertSame(['self'], array_values(array_unique(array_column($plan['rows'], 'reason'))));
+        self::assertSame($before, $this->table('members'));
+        $result = $this->apply($plan);
+        self::assertSame(4, $result['changed']); self::assertSame(4, $result['ledger_created']);
+        foreach ($ids as $id) {
+            $member = $this->db->table('clubora.members')->where('id', $id)->sole();
+            self::assertSame('self', $member->billing_recipient_mode);
+            self::assertNull($member->billing_representative_id);
+            self::assertSame(2, $member->billing_recipient_revision);
+        }
+        $ledger = $this->table('representative_billing_migrations'); $audit = $this->table('object_changes');
+        self::assertSame($plan['plan_hash'], $this->preview()['plan_hash']);
+        $repeat = $this->apply($plan);
+        self::assertSame(0, $repeat['changed']); self::assertSame(0, $repeat['ledger_created']);
+        self::assertSame(4, $repeat['counts']['already_migrated']);
+        self::assertSame($ledger, $this->table('representative_billing_migrations'));
+        self::assertSame($audit, $this->table('object_changes'));
+        self::assertSame([], $this->table('canonical_contacts')); self::assertSame([], $this->table('member_representatives'));
+        $this->noDelivery();
+    }
+
+    public function test_company_missing_birth_date_exception_never_bypasses_selection_identity_or_known_age_checks(): void
+    {
+        $cases = [
+            [['company' => null], 'invalid_birth_date'],
+            [['company' => '   '], 'missing_name'],
+            [['company' => "Invalid\nCompany"], 'missing_name'],
+            [['company' => str_repeat('x', 256)], 'missing_name'],
+            [['email' => null], 'invalid_email'],
+            [['email' => 'invalid'], 'invalid_email'],
+            [['billing_recipient_id' => null], 'missing_billing_recipient'],
+            [['billing_recipient_id' => 4], 'invalid_email_field'],
+            [['billing_recipient_id' => 5], 'missing_billing_recipient'],
+            [['billing_recipient_id' => 2, 'mother_email' => null], 'invalid_email'],
+            [['birth_date' => '2030-01-01'], 'invalid_birth_date'],
+            [['birth_date' => '2026-02-30'], 'invalid_birth_date'],
+            [['birth_date' => ' '], 'invalid_birth_date'],
+            [['birth_date' => '2008-12-01'], 'minor_self'],
+        ];
+        $expected = [];
+        foreach ($cases as [$extra, $reason]) {
+            $id = $this->member($extra + ['company' => 'Synthetic Company', 'birth_date' => null, 'billing_recipient_id' => 1]);
+            $expected[$id] = $reason;
+        }
+        $before = $this->table('members');
+        $plan = $this->preview();
+        self::assertSame(count($cases), $plan['counts']['review']);
+        foreach ($plan['rows'] as $row) {
+            self::assertSame('review', $row['action']);
+            self::assertSame($expected[$row['member_id']], $row['reason']);
+        }
+        $result = $this->apply($plan);
+        self::assertSame(0, $result['changed']);
+        self::assertSame($before, $this->table('members'));
+        self::assertSame([], $this->table('canonical_contacts')); self::assertSame([], $this->table('member_representatives'));
+        $this->noDelivery();
+    }
+
+    public function test_company_with_historical_missing_birth_date_review_ledger_is_not_remigrated(): void
+    {
+        $id = $this->member(['company' => 'Synthetic Company', 'birth_date' => null, 'billing_recipient_id' => 1]);
+        $source = $this->preview()['rows'][0]['source_hash'];
+        $this->db->table('clubora.representative_billing_migrations')->insert(['tenant_id' => 1, 'member_id' => $id,
+            'source_hash' => $source, 'state' => 'review', 'reason' => 'invalid_birth_date', 'selected_representative_id' => null,
+            'actor_id' => 1, 'revision' => 1, 'created_at' => '2026-11-30 10:00:00', 'updated_at' => '2026-11-30 10:00:00']);
+        $before = [$this->table('members'), $this->table('representative_billing_migrations'), $this->table('object_changes')];
+        $plan = $this->preview();
+        self::assertSame(1, $plan['counts']['ledger_review']);
+        self::assertSame('invalid_birth_date', $plan['rows'][0]['reason']);
+        $result = $this->apply($plan);
+        self::assertSame(0, $result['changed']); self::assertSame(0, $result['ledger_created']);
+        self::assertSame($before, [$this->table('members'), $this->table('representative_billing_migrations'), $this->table('object_changes')]);
+        $this->noDelivery();
+    }
+
     public function test_ambiguous_invalid_revoked_and_already_canonical_sources_record_review_only(): void
     {
         $expected = [];
