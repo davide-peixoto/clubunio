@@ -9,6 +9,7 @@ use App\ClubUnio\Models\FieldAvailability;
 use App\ClubUnio\Models\TeamSeason;
 use App\ClubUnio\Models\TrainingSlot;
 use App\ClubUnio\Services\WebsiteTeamData;
+use App\ClubUnio\Services\WebsiteOrganisationData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -61,6 +62,11 @@ final class WebsiteApiController
             $map = fn ($row) => ['id' => $row->id, 'team_season_id' => $row->team_season_id, 'team' => $row->teamSeason?->team?->name,
                 'weekday' => $row->weekday?->name, 'period' => $row->period?->name, 'starts_at' => $row->starts_at, 'ends_at' => $row->ends_at,
                 'field' => $row->field?->name, 'hall' => $row->hall, 'room' => $row->room?->name];
+        } elseif ($feed === 'organisation') {
+            abort_if(array_diff(array_keys($request->query()), ['page', 'per_page']), 422);
+            $organisation = app(WebsiteOrganisationData::class);
+            $query = $organisation->query($context->tenant);
+            $map = fn ($row) => $organisation->row($row);
         } else {
             $query = FieldAvailability::where('tenant_id', $tenant)->where('active', true)
                 ->whereHas('field', fn ($q) => $q->where('tenant_id', $tenant)->where('active', true))
