@@ -43,6 +43,14 @@ Sanitized manifests: [Stage](evidence/bexio-vps-20261130/stage.json),
 check-vps-bexio-member-invoices.php. Rollout tools are pinned to this exact package
 and reject unknown targets, concurrent source changes and existing rollout evidence.
 
+Git synchronization: Stage 4678eca6, PROD 7f89a049; each promotion preserves its
+previous environment history and the reviewed canonical source as parents. Native
+runtime variants are recorded rather than overwritten by a generic main merge.
+PROD retains its existing PhotoAvailable field plus both completed office-permission
+supporting files. RunCloud's two push hooks were paused only for the atomic ref
+update and restored to their prior active state afterward. No deployment replay or
+force-push. DEV/main and parallel unfinished API files were not changed.
+
 ## DEV release evidence (29.11.2026)
 
 Active Pi release: `/var/www/svs-laravel/releases/20261128-clubunio-bexio-members-v1`.
