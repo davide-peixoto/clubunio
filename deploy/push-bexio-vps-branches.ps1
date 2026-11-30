@@ -7,7 +7,8 @@ $credential = ConvertFrom-StringData ($credentialText -join "`n")
 if (-not $credential.password) { throw 'GitHub authorization missing' }
 $headers = @{ Authorization = "Bearer $($credential.password)"; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }
 $endpoint = 'https://api.github.com/repos/davide-peixoto/clubunio/hooks'
-$hooks = @(Invoke-RestMethod -Uri $endpoint -Headers $headers)
+$hooks = Invoke-RestMethod -Uri $endpoint -Headers $headers
+$hooks = @($hooks)
 if ($hooks.Count -ne 2 -or @($hooks | Where-Object { ([Uri]$_.config.url).Host -ne 'manage.runcloud.io' }).Count -ne 0) {
     throw 'Unexpected webhook inventory; no hook changed'
 }
@@ -34,7 +35,8 @@ try {
     }
     if ($restoreFailures.Count -ne 0) { throw ('Verify webhook restoration: ' + ($restoreFailures -join ',')) }
 }
-$after = @(Invoke-RestMethod -Uri $endpoint -Headers $headers)
+$after = Invoke-RestMethod -Uri $endpoint -Headers $headers
+$after = @($after)
 foreach ($hook in $hooks) {
     $current = @($after | Where-Object { $_.id -eq $hook.id })
     if ($current.Count -ne 1 -or $current[0].active -ne $hook.active) { throw 'Verify webhook restoration manually' }
