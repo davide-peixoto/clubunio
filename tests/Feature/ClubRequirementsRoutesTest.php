@@ -53,6 +53,7 @@ final class ClubRequirementsRoutesTest extends TestCase
             'group command' => ['POST', 'chat-groups/{chat}/{action}', ChatGroupController::class, 'command', 'clubunio.mobile.chat-groups.command'],
             'event registration' => ['POST', 'events/{event}/registrations', MobileEventEligibilityController::class, 'register', 'clubunio.mobile.event-eligibility.register'],
             'representatives index' => ['GET', 'members/{member}/representatives', MobileRepresentativesController::class, 'index', 'clubunio.mobile.representatives.index'],
+            'representative billing selection' => ['PATCH', 'members/{member}/billing-recipient', MobileRepresentativesController::class, 'billing', 'clubunio.mobile.representatives.billing'],
             'representatives create' => ['POST', 'members/{member}/representatives', MobileRepresentativesController::class, 'save', 'clubunio.mobile.representatives.create'],
             'representatives update' => ['PATCH', 'members/{member}/representatives/{representative}', MobileRepresentativesController::class, 'save', 'clubunio.mobile.representatives.update'],
             'material index' => ['GET', 'teams/{team}/materials', TeamMaterialController::class, 'index', 'clubunio.mobile.team-material.index'],

@@ -7,6 +7,7 @@ use App\ClubUnio\Models\Registration;
 use App\ClubUnio\Models\Tenant;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class RegistrationMessageService
 {
@@ -60,8 +61,26 @@ class RegistrationMessageService
         }
         $values = app(RegistrationDataService::class)->values($r);
         $db = DB::connection('clubunio');
-        $field = $db->table('clubora.billing_recipients')->where('tenant_id', $tenant->id)->where('id', $values['billing_recipient_id'] ?? null)->value('email_field') ?? 'email';
-        $to = trim((string) ($values[$field] ?? ''));
+        if (app(MemberBillingRecipientService::class)->enabled($tenant)) {
+            try {
+                if ($r->accepted_at) {
+                    $member = \App\ClubUnio\Models\Member::withoutGlobalScopes()->where('tenant_id', $tenant->id)->whereNull('archived_at')->find($r->member_id);
+                    if (! $member) return null;
+                    $to = app(MemberBillingRecipientService::class)->identity($member)['email'];
+                } else {
+                    $rows = app(RepresentativeService::class)->intake($tenant, $values);
+                    $selection = app(MemberBillingRecipientService::class)->validateIntake($tenant, $values, $rows);
+                    $to = $selection === 'self' ? $values['email'] : collect($rows)
+                        ->firstWhere('client_key', substr($selection, strlen('representative:')))['email'];
+                }
+            } catch (ValidationException) {
+                // An unavailable nomination holds delivery; never fall back to legacy/self email.
+                return null;
+            }
+        } else {
+            $field = $db->table('clubora.billing_recipients')->where('tenant_id', $tenant->id)->where('id', $values['billing_recipient_id'] ?? null)->value('email_field') ?? 'email';
+            $to = trim((string) ($values[$field] ?? ''));
+        }
         if (! filter_var($to, FILTER_VALIDATE_EMAIL)) {
             return null;
         }

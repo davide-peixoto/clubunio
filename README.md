@@ -1,5 +1,13 @@
 # ClubUnio
 
+## Gesetzliche Vertretung als Rechnungsempfaenger (30.11.2026)
+
+Gemeinsame Auswahl fuer Wizard, Mitgliedermaske, Anmeldung und Annahme lokal
+ergaenzt; expliziter Kontakt statt fester Mutter-/Vater-Auswahl. Einmalige
+Bestandsmigration mit Vorschau, Konfliktpruefung und Dublettenschutz vorbereitet.
+Native DDL-QA bestanden, keine Live-Bestandskonvertierung oder Featureaktivierung.
+[Fachvertrag und Abnahme](deploy/CLUBUNIO-REPRESENTATIVE-BILLING.md).
+
 ## Vereinsausbau auf DEV (30.11.2026)
 
 Vertretungen/Anmeldung, rollenbezogene MFA, Spesenfilter, Vereinschats,

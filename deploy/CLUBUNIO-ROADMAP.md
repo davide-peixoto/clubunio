@@ -10,7 +10,9 @@
 - [x] Mannschaftsmaterial ohne Lager und automatische Teamplanung auf DEV.
 - [x] DE/EN, Fach-/Vertragstests, native DDL-QA und sechs DEV-Migrationen.
 - [ ] MFA-Providerfluss LoA1/LoA2 korrigieren und separat abnehmen; DEV-Policy aus.
-- [ ] Vertretungen: kanonischen Rechnungsempfaenger entscheiden, private API,
+- [x] Kanonische Rechnungsempfaengerwahl in Wizard/Mitglied/Anmeldung/Annahme
+  lokal umgesetzt; einmalige Bestandsmigration und native DDL-QA vorbereitet.
+- [ ] Vertretungen: gepruefte Bestandsvorschau anwenden, private API,
   native Zeilen-/Signierabnahme und vier abweichende DEV-Adapter fertig abgleichen.
 - [ ] Angemeldete Browserabnahme; Chrome konnte DEV beim Release nicht aufloesen.
 - [ ] App-Neubau, physisches Geraet und gezielt freigegebene Push-Abnahme.
@@ -21,6 +23,7 @@ weiterhin ohne Opt-in. Keine realen Termine, Rechnungen oder Gruppen durch die
 Releasepruefung erzeugt; Stage/PROD und vorhandene Benutzerzuordnungen unveraendert.
 
 [Verbindlicher Paketplan](CLUBUNIO-CLUB-REQUIREMENTS-20261130.md).
+[Rechnungsempfaenger-Folgepaket](CLUBUNIO-REPRESENTATIVE-BILLING.md).
 
 ## Bexio-Code auf Stage und PROD (30.11.2026)
 

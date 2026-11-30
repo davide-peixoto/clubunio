@@ -116,7 +116,7 @@ Stage-/PROD-Branches oder unkontrolliertes Server-Checkout.
   verwendeten keine Quelldatensaetze. DEV wurde anschliessend separat wie
   unten dokumentiert migriert; kein Refresh und keine echten Testsendungen.
 
-Weitere Gates: Vertreter-Adapter/kanonischer Rechnungsempfaenger/private API,
+Weitere Gates: Vertreter-Adapter/gepruefte Bestandsmigration/private API,
 native Zeilen-/Signier-/Parallelabnahme, echte Provider-MFA, angemeldete
 Browserabnahme und native Geraete-/Pushpruefung. Automatik-Absagen sind lokal
 getestet; echte Filament-Roundtrips/Locks und Quellenkonfliktabnahme bleiben offen.
@@ -157,7 +157,10 @@ nicht deployt. Die aktuelle private DEV-Finanz-/Anmeldevariante nicht durch
 lokale Neuerungen ersetzen, bevor die Adaptergrenzen einzeln abgenommen sind.
 Der echte Keycloak-Providertest verlangte auch im optionalen Pfad Faktoreinrichtung;
 synthetische Testidentitaet wieder entfernt. Keine bestehende MFA abgeschwaecht.
-Offene Rechnungsempfaengerfrage nicht aus `right_billing` ableiten.
+Die Rechnungsempfaengerfrage ist inzwischen durch ausdrueckliche Kontaktwahl
+entschieden und lokal umgesetzt; bestehende Daten noch nicht konvertiert.
+Niemals eine Nominierung aus `right_billing` ableiten. Aktueller Folgeauftrag:
+[Rechnungsempfaenger und Bestandsmigration](CLUBUNIO-REPRESENTATIVE-BILLING.md).
 
 ### Versionsbelege und Rueckweg
 

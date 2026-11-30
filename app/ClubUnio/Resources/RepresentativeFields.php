@@ -4,7 +4,10 @@ namespace App\ClubUnio\Resources;
 
 use App\ClubUnio\Models\Tenant;
 use App\ClubUnio\Services\RepresentativeService;
+use App\ClubUnio\Services\MemberBillingRecipientService;
 use Filament\Forms\Components\{DatePicker, Hidden, Repeater, Select, TextInput, Toggle};
+use Filament\Schemas\Components\Utilities\Get;
+use Illuminate\Support\Str;
 
 final class RepresentativeFields
 {
@@ -23,6 +26,7 @@ final class RepresentativeFields
             Toggle::make('login_enabled')->label(trans('representatives.login_enabled'))->default(false),
             DatePicker::make('valid_from')->label(trans('representatives.valid_from')),
             DatePicker::make('valid_until')->label(trans('representatives.valid_until'))];
+        foreach ($fields as $field) $field->translateLabel(false);
         return $fields;
     }
 
@@ -32,12 +36,26 @@ final class RepresentativeFields
             Select::make('state')->label(trans('representatives.state'))->required()->default('approved')
                 ->options(collect(['pending','approved','revoked'])->mapWithKeys(fn ($key) => [$key => trans('representatives.'.$key)])->all())];
         foreach (RepresentativeService::RIGHTS as $right) $fields[] = Toggle::make('right_'.$right)->label(trans('representatives.'.$right))->default($right === 'view');
+        foreach ($fields as $field) $field->translateLabel(false);
         return $fields;
     }
 
     public static function intake(Tenant $tenant): Repeater
     {
-        return Repeater::make('representatives')->label(trans('representatives.title'))->schema(self::contact($tenant))
-            ->defaultItems(0)->maxItems(20)->addActionLabel(trans('representatives.add'))->columnSpanFull();
+        $fields = self::contact($tenant);
+        foreach ($fields as $field) $field->live(onBlur: true);
+        return Repeater::make('representatives')->label(trans('representatives.title'))
+            ->translateLabel(false)
+            ->schema([Hidden::make('client_key')->default(fn () => (string) Str::uuid())->rules(['uuid']), ...$fields])
+            ->live()->defaultItems(0)->maxItems(20)->addActionLabel(trans('representatives.add'))->columnSpanFull();
+    }
+
+    public static function intakeBilling(Tenant $tenant): Select
+    {
+        return Select::make('billing_recipient_key')->label(trans('billing_recipients.label'))
+            ->translateLabel(false)
+            ->placeholder(trans('billing_recipients.choose'))->required()->live()
+            ->options(fn (Get $get) => app(MemberBillingRecipientService::class)->intakeOptions($tenant,
+                $get('representatives') ?? [], $get('birth_date'), $get('company')));
     }
 }

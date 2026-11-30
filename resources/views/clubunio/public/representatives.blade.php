@@ -10,4 +10,4 @@
     </template>
     <button type="button" data-add-representative>{{ trans('representatives.add') }}</button>
 </fieldset>
-<script src="{{ asset('js/clubunio-representatives.js') }}?v=1" defer></script>
+<script src="{{ asset('js/clubunio-representatives.js') }}?v=2" defer></script>

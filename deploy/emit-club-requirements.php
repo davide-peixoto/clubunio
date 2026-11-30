@@ -2,7 +2,7 @@
 
 // Offline owner-DDL only. No environment, runtime bootstrap or database connection.
 $target = $argv[1] ?? '';
-if (PHP_SAPI !== 'cli' || ! in_array($target, ['clubunio_dev', 'clubunio_requirements_qa_20261130', 'clubunio_requirements_qa_20261130_v2'], true)) { exit(1); }
+if (PHP_SAPI !== 'cli' || ! in_array($target, ['clubunio_dev', 'clubunio_requirements_qa_20261130', 'clubunio_requirements_qa_20261130_v2', 'clubunio_billing_qa_20261130'], true)) { exit(1); }
 $verifyGrants = ($argv[3] ?? '') === '--verify-grants-only';
 if (count($argv) > 4 || (isset($argv[3]) && (! $verifyGrants || $target !== 'clubunio_requirements_qa_20261130_v2'))) { exit(1); }
 require dirname(__DIR__).'/vendor/autoload.php';
@@ -13,6 +13,7 @@ $packages = [
     'events' => '2026_11_30_020040_event_eligibility',
     'material' => '2026_11_30_020050_team_material',
     'automatic-planning' => '2026_11_30_020060_automatic_team_planning',
+    'representative-billing' => '2026_11_30_020070_representative_billing',
 ];
 $selected = explode(',', $argv[2] ?? '');
 if (! $selected || count($selected) !== count(array_unique($selected)) || array_diff($selected, array_keys($packages))) { exit(1); }

@@ -154,7 +154,7 @@ class RegistrationResource extends CatalogResource
                     'member_version' => $record->member ? MemberService::version($record->member) : null, 'member_type_id' => $record->member?->type_id,
                 ])
                 ->schema([
-                    Select::make('status_id')->label('Status')->required()->options(fn () => RegistrationStatus::where('tenant_id', Filament::getTenant()->id)
+                    Select::make('status_id')->label('Status')->required()->live()->options(fn () => RegistrationStatus::where('tenant_id', Filament::getTenant()->id)
                         ->where('active', true)->whereIn('workflow_key', ['review', 'trial', 'accepted', 'rejected', 'pool'])->orderBy('sort_order')->localizedPluck('name', 'id')),
                     Select::make('team_season_id')->label('Mannschaft / Saison')->searchable()->options(fn () => TeamSeason::where('tenant_id', Filament::getTenant()->id)
                         ->where('active', true)->whereHas('team', fn ($q) => $q->where('active', true))->orderBy('label')->pluck('label', 'id')),

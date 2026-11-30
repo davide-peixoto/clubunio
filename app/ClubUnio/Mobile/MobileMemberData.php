@@ -52,6 +52,8 @@ final class MobileMemberData
         $direct = !$teamRestricted && $this->direct($actor, $tenant) && ! $m->archived_at;
         $editable = ($direct || ($own && !$teamRestricted && $this->represented($actor, $tenant, $id, 'update')) || $trainer) && ! $m->archived_at;
         $fields = $editable ? array_keys(self::CONTACT) : [];
+        $canonicalBilling = app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->enabled($tenant);
+        if ($canonicalBilling) $fields = array_values(array_diff($fields, ['RechnungAn']));
         if (! $direct) { $fields = array_values(array_diff($fields, ['Homepage'])); }
         if ($trainer) { $fields = array_values(array_diff($fields, ['RechnungAn'])); }
         $features = explode(',', substr((string) request()->header('X-ClubUnio-Mobile-Features', ''), 0, 512));
@@ -79,7 +81,16 @@ final class MobileMemberData
             $dto[$key.'Text'] = $country?->name;
         }
         $recipient = !$trainer && $m->billing_recipient_id ? $this->table($tenant, 'billing_recipients')->where('id', $m->billing_recipient_id)->first() : null;
-        if (!$trainer) { $dto['RechnungAn'] = $recipient ? (string) $recipient->id : ''; $dto['RechnungAnText'] = $recipient?->name; }
+        if (!$trainer) {
+            $dto['RechnungAn'] = $canonicalBilling ? '' : ($recipient ? (string) $recipient->id : '');
+            $dto['RechnungAnText'] = $canonicalBilling
+                ? (app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->options($m)[app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->selection($m) ?? ''] ?? trans('billing_recipients.migration_review'))
+                : $recipient?->name;
+            if ($canonicalBilling && $dto['CanManageRepresentatives']) {
+                $dto['BillingRecipientKey'] = app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->selection($m);
+                $dto['BillingRecipientLabel'] = $dto['RechnungAnText'];
+            }
+        }
         $dto['Geschlecht'] = $m->gender_id ? $this->table($tenant, 'genders')->where('id', $m->gender_id)->value('name') : null;
         return $dto;
     }
@@ -92,7 +103,7 @@ final class MobileMemberData
         abort_unless(($trainer || (($mode === null || $mode === 'full') && ($this->direct($actor, $tenant) || $this->represented($actor, $tenant, $id, 'update')))) && ! $m->archived_at, 403);
         return ['Countries' => $this->table($tenant, 'countries')->where(fn ($q) => $q->where('active', true)->orWhereIn('id', array_filter([$m->country_id, $m->nationality_id])))
             ->orderBy('name')->orderBy('id')->get(['code', 'iso3', 'name'])->map(fn ($c) => ['ISO2' => $c->code, 'ISO3' => $c->iso3, 'Name' => $c->name])->all(),
-            'BillingRecipients' => $trainer ? [] : $this->table($tenant, 'billing_recipients')->where(fn ($q) => $q->where('active', true)->orWhere('id', $m->billing_recipient_id ?? -1))
+            'BillingRecipients' => $trainer || app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->enabled($tenant) ? [] : $this->table($tenant, 'billing_recipients')->where(fn ($q) => $q->where('active', true)->orWhere('id', $m->billing_recipient_id ?? -1))
                 ->orderBy('sort_order')->orderBy('id')->get(['id', 'name'])->map(fn ($r) => ['value' => (string) $r->id, 'label' => $r->name])->all()];
     }
 

@@ -18,7 +18,7 @@ class RegistrationDataService
 
     public const DETAILS = ['street', 'house_number', 'postal_code', 'country_id', 'nationality_id', 'gender_id',
         'mobile', 'phone_private', 'mother_name', 'mother_email', 'mother_mobile', 'father_name', 'father_email',
-        'father_mobile', 'billing_recipient_id', 'notes', 'birth_place', 'previous_club', 'previous_club_country_type', 'has_previous_club', 'representatives'];
+        'father_mobile', 'billing_recipient_id', 'billing_recipient_key', 'notes', 'birth_place', 'previous_club', 'previous_club_country_type', 'has_previous_club', 'representatives'];
 
     public function values(Registration $r): array
     {
@@ -86,8 +86,9 @@ class RegistrationDataService
             }
             $old = $id ? $this->values($r) : [];
             $values = array_replace($old, array_diff_key($input, ['revision' => true]));
+            $canonicalBilling = app(MemberBillingRecipientService::class)->enabled($tenant);
             $rules = ['first_name' => 'required|string|max:255', 'last_name' => 'required|string|max:255',
-                'email' => ($completeIntake ? 'nullable' : 'required').'|email:rfc|max:254',
+                'email' => ($completeIntake || $canonicalBilling ? 'nullable' : 'required').'|email:rfc|max:254',
                 'birth_date' => 'required|date_format:Y-m-d|before_or_equal:today',
                 'city' => 'required|string|max:255', 'street' => 'required|string|max:255', 'postal_code' => 'required|string|max:20',
                 'house_number' => ($completeIntake ? 'required' : 'nullable').'|string|max:20', 'notes' => 'nullable|string|max:10000',
@@ -109,12 +110,16 @@ class RegistrationDataService
                 $rules[$field] = 'nullable|email:rfc|max:254';
             }
             foreach (['country_id' => 'countries', 'nationality_id' => 'countries', 'gender_id' => 'genders', 'billing_recipient_id' => 'billing_recipients'] as $field => $table) {
+                if ($canonicalBilling && $field === 'billing_recipient_id') continue;
                 $rules[$field] = ['required', 'integer', Rule::exists('clubunio.clubora.'.$table, 'id')->where(fn ($q) => $q->where('tenant_id', $tenant->id)
                     ->where(fn ($q) => $q->where('active', true)->orWhere('id', $old[$field] ?? -1)))];
             }
             $valid = Validator::make($values, $rules)->validate();
             if (app(RepresentativeService::class)->enabled($tenant)) {
                 $valid['representatives'] = app(RepresentativeService::class)->intake($tenant, $values);
+            }
+            if ($canonicalBilling) {
+                $valid['billing_recipient_key'] = app(MemberBillingRecipientService::class)->validateIntake($tenant, $values, $valid['representatives']);
             }
             if (! app(RepresentativeService::class)->enabled($tenant) && $completeIntake && \Carbon\CarbonImmutable::parse($valid['birth_date'], 'Europe/Zurich')
                 ->addYearsNoOverflow(18)->gt(now('Europe/Zurich')->startOfDay())) {
@@ -124,12 +129,11 @@ class RegistrationDataService
             if ($completeIntake && $valid['has_previous_club'] === 'N') {
                 unset($valid['previous_club_country_type'], $valid['previous_club']);
             }
-            $emailField = DB::connection('clubunio')->table('clubora.billing_recipients')->where('tenant_id', $tenant->id)->where('id', $valid['billing_recipient_id'])->value('email_field');
-            if (app(RepresentativeService::class)->enabled($tenant)) {
-                app(RepresentativeService::class)->assertIntakeBilling($valid, $emailField);
-            }
-            if (empty($valid[$emailField])) {
-                throw ValidationException::withMessages([$emailField => __('Für den Rechnungsempfänger fehlt eine E-Mail-Adresse.')]);
+            if (! $canonicalBilling) {
+                $emailField = DB::connection('clubunio')->table('clubora.billing_recipients')->where('tenant_id', $tenant->id)->where('id', $valid['billing_recipient_id'])->value('email_field');
+                if (empty($valid[$emailField])) {
+                    throw ValidationException::withMessages([$emailField => __('Für den Rechnungsempfänger fehlt eine E-Mail-Adresse.')]);
+                }
             }
             $details = array_intersect_key($valid, array_flip(self::DETAILS));
             if (isset($old['ahv'])) {

@@ -51,8 +51,9 @@ class PublicWebController
             ->where('tenant_id', $tenant->id)->where('active', true)->pluck('email_field', 'id');
         $representativeRelations = app(\App\ClubUnio\Services\RepresentativeService::class)->relationOptions($tenant);
         $representativesEnabled = app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($tenant);
+        $canonicalBillingEnabled = app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->enabled($tenant);
 
-        return response()->view('clubunio.public.registration', compact('tenant', 'form', 'choices', 'billingEmailFields', 'representativeRelations', 'representativesEnabled'))->header('Cache-Control', 'private, no-store')->header('X-Robots-Tag', 'noindex, nofollow');
+        return response()->view('clubunio.public.registration', compact('tenant', 'form', 'choices', 'billingEmailFields', 'representativeRelations', 'representativesEnabled', 'canonicalBillingEnabled'))->header('Cache-Control', 'private, no-store')->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
     public function submit(Request $request, Tenant $tenant)

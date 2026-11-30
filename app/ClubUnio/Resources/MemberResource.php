@@ -9,6 +9,7 @@ use App\ClubUnio\Models\Member;
 use App\ClubUnio\Models\MemberStatus;
 use App\ClubUnio\Models\MemberType;
 use App\ClubUnio\Services\MemberService;
+use App\ClubUnio\Services\{MemberBillingRecipientService, RepresentativeService};
 use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -85,6 +86,29 @@ class MemberResource extends Resource
         $lookup = fn (string $field, string $label, string $model) => Select::make($field)->label($label)->searchable()
             ->options(fn (?Member $record) => static::lookupOptions($model, $record?->$field));
 
+        $canonical = app(RepresentativeService::class)->enabled(Filament::getTenant());
+        $familyFields = [];
+        foreach (['mother_name' => 'Name Mutter', 'father_name' => 'Name Vater', 'mother_email' => 'E-Mail Mutter',
+            'father_email' => 'E-Mail Vater', 'mother_mobile' => 'Mobile Mutter', 'father_mobile' => 'Mobile Vater'] as $field => $label) {
+            $input = TextInput::make($field)->label(__($label))->maxLength(str_ends_with($field, '_mobile') ? 50 : 255);
+            if (str_ends_with($field, '_email')) $input->email();
+            if (str_ends_with($field, '_mobile')) $input->tel();
+            $familyFields[] = $input->visible(! $canonical)->dehydrated(! $canonical);
+        }
+        $familyFields[] = $lookup('billing_recipient_id', 'Rechnung an', BillingRecipient::class)
+            ->required(fn (?Member $record) => ! $canonical && $record === null)->visible(! $canonical)->dehydrated(! $canonical);
+        if ($canonical) {
+            $familyFields[] = RepresentativeFields::intake(Filament::getTenant())->visible(fn (?Member $record) => $record === null);
+            $familyFields[] = Select::make('billing_recipient_key')->label(trans('billing_recipients.label'))->required()->searchable()->live()
+                ->helperText(trans('billing_recipients.help'))
+                ->options(fn (Get $get, ?Member $record) => $record
+                    ? app(MemberBillingRecipientService::class)->options($record)
+                    : app(MemberBillingRecipientService::class)->intakeOptions(Filament::getTenant(), $get('representatives') ?? [], $get('birth_date'), $get('company')))
+                ->afterStateHydrated(function (Select $component, ?Member $record) {
+                    if ($record) $component->state(app(MemberBillingRecipientService::class)->selection($record));
+                });
+        }
+
         return $schema->components([
             Hidden::make('_version'),
             Tabs::make('Mitglied')->columnSpanFull()->tabs([
@@ -92,7 +116,7 @@ class MemberResource extends Resource
                     TextInput::make('company')->label('Firma')->maxLength(255)->live(onBlur: true)->columnSpanFull(),
                     TextInput::make('first_name')->label('Vorname')->maxLength(255)->required(fn (Get $get) => blank($get('company'))),
                     TextInput::make('last_name')->label('Nachname')->maxLength(255)->required(fn (Get $get) => blank($get('company'))),
-                    DatePicker::make('birth_date')->label('Geburtsdatum')->maxDate(now()),
+                    DatePicker::make('birth_date')->label('Geburtsdatum')->maxDate(now())->live(),
                     $lookup('gender_id', 'Geschlecht', Gender::class),
                     $lookup('nationality_id', 'Nationalität', Country::class),
                     TextInput::make('pass_number')->label('Passnummer')->maxLength(30),
@@ -108,15 +132,7 @@ class MemberResource extends Resource
                     TextInput::make('phone_business')->label('Telefon Geschäft')->tel()->maxLength(50),
                     TextInput::make('website')->label('Webseite')->url()->maxLength(255),
                 ]),
-                Tab::make('Eltern & Rechnung')->columns(2)->schema([
-                    TextInput::make('mother_name')->label('Name Mutter')->maxLength(255),
-                    TextInput::make('father_name')->label('Name Vater')->maxLength(255),
-                    TextInput::make('mother_email')->label('E-Mail Mutter')->email()->maxLength(254),
-                    TextInput::make('father_email')->label('E-Mail Vater')->email()->maxLength(254),
-                    TextInput::make('mother_mobile')->label('Mobile Mutter')->tel()->maxLength(50),
-                    TextInput::make('father_mobile')->label('Mobile Vater')->tel()->maxLength(50),
-                    $lookup('billing_recipient_id', 'Rechnung an', BillingRecipient::class)->required(fn (?Member $record) => $record === null),
-                ]),
+                Tab::make($canonical ? trans('billing_recipients.title') : __('Eltern & Rechnung'))->columns(2)->schema($familyFields),
                 Tab::make('Mitgliedschaft')->columns(2)->schema([
                     $lookup('status_id', 'Status', MemberStatus::class)->required(fn (?Member $record) => $record === null),
                     $lookup('type_id', 'Mitgliederart', MemberType::class)->required(fn (?Member $record) => $record === null),
@@ -150,6 +166,11 @@ class MemberResource extends Resource
             $entries[] = IconEntry::make($field)->label($label)->boolean();
         }
 
+        $canonical = app(RepresentativeService::class)->enabled(Filament::getTenant());
+        if ($canonical) $entries[] = TextEntry::make('billing_recipient_key')->label(trans('billing_recipients.label'))
+            ->state(fn (Member $record) => app(MemberBillingRecipientService::class)->options($record)[app(MemberBillingRecipientService::class)->selection($record) ?? '']
+                ?? trans('billing_recipients.migration_review'));
+
         $byField = collect($entries)->keyBy(fn ($entry) => $entry->getName());
         $groups = [
             'Person' => ['member_number', 'company', 'first_name', 'last_name', 'birth_date', 'gender.name', 'nationality.name', 'pass_number'],
@@ -157,6 +178,10 @@ class MemberResource extends Resource
             'Eltern & Rechnung' => ['mother_name', 'mother_email', 'mother_mobile', 'father_name', 'father_email', 'father_mobile', 'billingRecipient.name'],
             'Mitgliedschaft' => ['status.name', 'type.name', 'exit_date', 'honorary', 'free_membership', 'supporter', 'sponsor', 'spots'],
         ];
+        if ($canonical) {
+            unset($groups['Eltern & Rechnung']);
+            $groups[trans('billing_recipients.title')] = ['billing_recipient_key'];
+        }
         $tabs = [];
         foreach ($groups as $label => $fields) {
             $tabs[] = Tab::make($label)->columns(['default' => 1, 'md' => 2])

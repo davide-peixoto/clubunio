@@ -15,7 +15,7 @@ final class MobileRegistrationData
         'MobileMutter' => 'mother_mobile', 'Vater' => 'father_name', 'EmailVater' => 'father_email', 'MobileVater' => 'father_mobile',
         'RechnungAn' => 'billing_recipient_id', 'Bemerkungen' => 'notes', 'Geburtsort' => 'birth_place', 'BisherigerVerein' => 'previous_club',
         'BisherigerVereinLand' => 'previous_club_country_type', 'BisherigerVereinVorhanden' => 'has_previous_club',
-        'Representatives' => 'representatives'];
+        'Representatives' => 'representatives', 'billing_recipient_key' => 'billing_recipient_key'];
     private function review(): RegistrationReviewService { return app(RegistrationReviewService::class); }
     private function table(Tenant $tenant, string $table) { return DB::connection('clubunio')->table('clubora.'.$table)->where('tenant_id', $tenant->id); }
     private function canUpload(Account $actor, Tenant $tenant): bool
@@ -72,6 +72,11 @@ final class MobileRegistrationData
         foreach (['Geschlecht', 'RechnungAn'] as $field) { $dto[$field] = isset($dto[$field]) ? (string) $dto[$field] : ''; }
         $dto['GeschlechtText'] = $this->table($tenant, 'genders')->where('id', $values['gender_id'] ?? null)->value('name');
         $dto['RechnungAnText'] = $this->table($tenant, 'billing_recipients')->where('id', $values['billing_recipient_id'] ?? null)->value('name');
+        $dto['CanonicalBillingEnabled'] = app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->enabled($tenant);
+        if ($dto['CanonicalBillingEnabled']) {
+            $dto['RechnungAn'] = '';
+            $dto['RechnungAnText'] = null;
+        }
         $dto += ['EingereichtAm' => $r->submitted_at?->toIso8601String(), 'GeprueftAm' => $r->reviewed_at?->toIso8601String(),
             'AkzeptiertAm' => $r->accepted_at?->toIso8601String(),
             'AbgelehntAm' => $r->rejected_at ? \Carbon\CarbonImmutable::parse($r->rejected_at)->toIso8601String() : null];
@@ -100,7 +105,11 @@ final class MobileRegistrationData
         $result = ['CanUpload' => $this->canUpload($actor, $tenant)];
         $result['RepresentativeRelations'] = app(\App\ClubUnio\Services\RepresentativeService::class)->relationOptions($tenant);
         $result['RepresentativesEnabled'] = app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($tenant);
+        $result['CanonicalBillingEnabled'] = app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->enabled($tenant);
+        if ($result['CanonicalBillingEnabled']) $result['IntakeBillingRecipients'] = app(\App\ClubUnio\Services\MemberBillingRecipientService::class)
+            ->intakeOptions($tenant, $retained['representatives'] ?? [], $retained['birth_date'] ?? null);
         foreach (['Statuses' => 'registration_statuses', 'Countries' => 'countries', 'Genders' => 'genders', 'BillingRecipients' => 'billing_recipients', 'MemberTypes' => 'member_types', 'DocumentTypes' => 'document_types'] as $key => $table) {
+            if ($result['CanonicalBillingEnabled'] && $key === 'BillingRecipients') { $result[$key] = []; continue; }
             $old = match ($table) { 'countries' => [$retained['country_id'] ?? null, $retained['nationality_id'] ?? null],
                 'genders' => [$retained['gender_id'] ?? null], 'billing_recipients' => [$retained['billing_recipient_id'] ?? null],
                 'registration_statuses' => [isset($r) ? $r->status_id : null], default => [] };

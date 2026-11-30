@@ -3,7 +3,7 @@
 namespace App\ClubUnio\Mobile;
 
 use App\ClubUnio\Models\{Member, MemberRepresentative};
-use App\ClubUnio\Services\RepresentativeService;
+use App\ClubUnio\Services\{MemberBillingRecipientService, RepresentativeService};
 use Illuminate\Http\Request;
 
 /** Route registration remains with the central integration owner. */
@@ -24,7 +24,10 @@ final class MobileRepresentativesController
         [, $tenant, $member] = $this->context($request);
         return response()->json(['data' => ['Representatives' => MemberRepresentative::where('tenant_id', $tenant->id)
             ->where('member_id', $member->id)->with(['contact', 'relationType'])->orderBy('id')->get()->toArray(),
-            'Relations' => app(RepresentativeService::class)->relationOptions($tenant), 'CanManage' => true]])
+            'Relations' => app(RepresentativeService::class)->relationOptions($tenant), 'CanManage' => true,
+            'BillingRecipient' => ['selection' => app(MemberBillingRecipientService::class)->selection($member),
+                'options' => app(MemberBillingRecipientService::class)->options($member),
+                'version' => app(MemberBillingRecipientService::class)->version($member)]]])
             ->header('Cache-Control', 'private, no-store');
     }
 
@@ -33,6 +36,14 @@ final class MobileRepresentativesController
         [$actor, $tenant, $member] = $this->context($request);
         $id = $request->route('representative');
         app(RepresentativeService::class)->save($actor, $tenant, $member, $id === null ? null : (int) $id, $request->all(),
+            fn () => app(MobileSessions::class)->authenticate($request));
+        return $this->index($request);
+    }
+
+    public function billing(Request $request)
+    {
+        [$actor, $tenant, $member] = $this->context($request);
+        app(MemberBillingRecipientService::class)->save($actor, $tenant, $member->id, $request->all(),
             fn () => app(MobileSessions::class)->authenticate($request));
         return $this->index($request);
     }

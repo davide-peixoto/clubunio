@@ -68,6 +68,11 @@ class Member extends Model
         return $this->belongsTo(BillingRecipient::class);
     }
 
+    public function billingRepresentative()
+    {
+        return $this->belongsTo(MemberRepresentative::class, 'billing_representative_id');
+    }
+
     public function familyMemberships()
     {
         return $this->hasMany(FamilyMember::class);

@@ -1,0 +1,355 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\ClubUnio\Models\{Account, Member, Registration, Tenant};
+use App\ClubUnio\Pages\GuidedCapture;
+use App\ClubUnio\Resources\{MemberResource, RegistrationFields};
+use App\ClubUnio\Services\RegistrationDataService;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
+use Filament\Facades\Filament;
+use Filament\Forms\Components\{Field, Repeater, Select};
+use Filament\Schemas\Components\Wizard;
+use Filament\Schemas\Concerns\InteractsWithSchemas;
+use Filament\Schemas\Contracts\HasSchemas;
+use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\{Crypt, Date, DB, Http, Mail};
+use Livewire\Component;
+use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Tests\TestCase;
+
+/** Only a schema host: production fields, options, hydration and validation stay real. */
+class RepresentativeBillingFormsHarness extends Component implements HasSchemas, HasActions
+{
+    use InteractsWithSchemas;
+    use InteractsWithActions;
+
+    public array $data = [];
+    public string $surface = 'member';
+    public Member|Registration|null $record = null;
+    public array $workspaceSnapshot = [];
+
+    public function mount(string $surface, Member|Registration|null $record = null, array $initial = []): void
+    {
+        $this->surface = $surface;
+        $this->record = $record;
+        $this->workspaceSnapshot = session()->get('clubunio_context.'.Filament::auth()->id(), []);
+        $this->form->fill($initial);
+    }
+
+    private function capture(): GuidedCapture
+    {
+        $page = new GuidedCapture;
+        $page->kind = 'member';
+        $page->data = $this->data;
+        $page->workspaceSnapshot = $this->workspaceSnapshot;
+        return $page;
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        $schema->statePath('data')->model($this->record ?? (in_array($this->surface, ['member', 'guided'], true) ? Member::class : Registration::class));
+        return match ($this->surface) {
+            'member' => MemberResource::form($schema),
+            'guided' => $this->capture()->form($schema),
+            'applicant' => $schema->components(RegistrationFields::applicant()),
+            'acceptance' => $schema->components(RegistrationFields::acceptance()),
+        };
+    }
+
+    public function captureFacts(): array { return $this->capture()->captureFacts(); }
+    public function validateForm(): void { $this->form->getState(); }
+    public function render(): string { return '<div>{{ $this->form }}</div>'; }
+}
+
+final class RepresentativeBillingFormsTest extends TestCase
+{
+    private Tenant $tenant;
+    private Account $office;
+    private $db;
+    private const FIRST = '2e7c49ba-f5de-4ea7-9e00-000000000001';
+    private const SECOND = '2e7c49ba-f5de-4ea7-9e00-000000000002';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Date::setTestNow(Date::parse('2026-11-30 12:00:00', 'Europe/Zurich'));
+        config(['app.key' => 'base64:'.base64_encode(random_bytes(32)), 'cache.default' => 'array', 'session.driver' => 'array',
+            'database.default' => 'clubunio', 'database.connections' => ['clubunio' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']],
+            'clubunio-representatives.enabled' => true, 'clubunio-representatives.tenant_ids' => [71],
+            'clubunio-languages.enabled' => ['de' => 'Deutsch', 'en' => 'English']]);
+        DB::purge('clubunio');
+        $this->db = DB::connection('clubunio');
+        $this->db->statement("ATTACH DATABASE ':memory:' AS clubora");
+        $this->db->setQueryGrammar(new class($this->db) extends \Illuminate\Database\Query\Grammars\SQLiteGrammar {
+            public function wrap($value, $prefixAlias = false)
+            {
+                $wrapped = parent::wrap($value, $prefixAlias);
+                return preg_replace('/"clubora"\."([^"]+)"\.\*/', '"$1".*', $wrapped);
+            }
+        });
+        $this->db->unprepared(<<<'SQL'
+CREATE TABLE clubora.tenants(id integer primary key,slug text,name text,created_at text,updated_at text);
+CREATE TABLE clubora.accounts(id integer primary key,username text,display_name text,active integer default 1,api_only integer default 0,created_at text,updated_at text);
+CREATE TABLE clubora.tenant_accounts(tenant_id integer,account_id integer,role text,portal_enabled integer default 1);
+CREATE TABLE clubora.members(id integer primary key,tenant_id integer,member_number integer,legacy_id integer,company text,first_name text,last_name text,email text,birth_date text,archived_at text,status_id integer,type_id integer,gender_id integer,country_id integer,nationality_id integer,billing_recipient_id integer,billing_recipient_mode text,billing_representative_id integer,created_at text,updated_at text);
+CREATE TABLE clubora.canonical_contacts(id integer primary key,tenant_id integer,kind text,name text,email text);
+CREATE TABLE clubora.member_representatives(id integer primary key,tenant_id integer,member_id integer,contact_id integer,relation_type_id integer,is_legal integer,state text,approved_by integer,approved_at text,valid_from text,valid_until text);
+CREATE TABLE clubora.representative_relation_types(id integer primary key,tenant_id integer,code text,name_de text,name_en text,active integer);
+CREATE TABLE clubora.registrations(id integer primary key,tenant_id integer,first_name text,last_name text,email text,city text,birth_date text,revision integer,applicant_encrypted text,created_at text,updated_at text);
+CREATE TABLE clubora.registration_statuses(id integer primary key,tenant_id integer,name text,workflow_key text,active integer);
+SQL);
+        foreach (['countries', 'genders', 'member_types', 'document_types', 'billing_recipients', 'member_statuses'] as $table) {
+            $this->db->statement('CREATE TABLE clubora.'.$table.'(id integer primary key,tenant_id integer,name text,code text,iso3 text,active integer,email_field text,ends_membership integer default 0)');
+            $this->db->table('clubora.'.$table)->insert(['id' => 1, 'tenant_id' => 71, 'name' => 'Synthetic '.$table, 'active' => 1, 'email_field' => 'email']);
+            $this->db->table('clubora.'.$table)->insert(['id' => 2, 'tenant_id' => 72, 'name' => 'Foreign '.$table, 'active' => 1, 'email_field' => 'email']);
+        }
+        $this->db->table('clubora.tenants')->insert([['id' => 71, 'slug' => 'forms', 'name' => 'Forms club'], ['id' => 72, 'slug' => 'foreign', 'name' => 'Foreign club']]);
+        $this->db->table('clubora.accounts')->insert(['id' => 1, 'username' => 'forms@example.invalid', 'display_name' => 'Forms office']);
+        $this->db->table('clubora.tenant_accounts')->insert(['tenant_id' => 71, 'account_id' => 1, 'role' => 'office']);
+        $this->db->table('clubora.members')->insert(['id' => 11, 'tenant_id' => 71, 'first_name' => 'Child', 'last_name' => 'Fixture', 'birth_date' => '2018-01-01',
+            'status_id' => 1, 'type_id' => 1, 'billing_recipient_id' => 1, 'billing_recipient_mode' => 'representative', 'billing_representative_id' => 101]);
+        $this->db->table('clubora.canonical_contacts')->insert([['id' => 91, 'tenant_id' => 71, 'kind' => 'person', 'name' => 'Stored guardian', 'email' => 'stored@example.invalid'],
+            ['id' => 92, 'tenant_id' => 72, 'kind' => 'person', 'name' => 'Foreign guardian', 'email' => 'foreign@example.invalid']]);
+        $this->db->table('clubora.representative_relation_types')->insert([['id' => 1, 'tenant_id' => 71, 'code' => 'guardian', 'name_de' => 'Vertretung', 'name_en' => 'Representative', 'active' => 1],
+            ['id' => 2, 'tenant_id' => 72, 'code' => 'foreign', 'name_de' => 'Fremd', 'name_en' => 'Foreign', 'active' => 1]]);
+        $this->db->table('clubora.member_representatives')->insert([['id' => 101, 'tenant_id' => 71, 'member_id' => 11, 'contact_id' => 91, 'relation_type_id' => 1, 'is_legal' => 1,
+            'state' => 'approved', 'approved_by' => 1, 'approved_at' => '2026-11-29 12:00:00'],
+            ['id' => 102, 'tenant_id' => 72, 'member_id' => 11, 'contact_id' => 92, 'relation_type_id' => 2, 'is_legal' => 1,
+                'state' => 'approved', 'approved_by' => 1, 'approved_at' => '2026-11-29 12:00:00']]);
+        $this->db->table('clubora.registration_statuses')->insert([['id' => 1, 'tenant_id' => 71, 'name' => 'Accept', 'workflow_key' => 'accepted', 'active' => 1],
+            ['id' => 2, 'tenant_id' => 71, 'name' => 'Reject', 'workflow_key' => 'rejected', 'active' => 1],
+            ['id' => 3, 'tenant_id' => 72, 'name' => 'Foreign accept', 'workflow_key' => 'accepted', 'active' => 1]]);
+        $this->tenant = Tenant::findOrFail(71); $this->office = Account::findOrFail(1);
+        Filament::setCurrentPanel(Filament::getPanel('clubunio'));
+        Filament::setTenant($this->tenant, isQuiet: true);
+        $this->actingAs($this->office, 'clubunio');
+        $snapshot = ['tenant' => 71, 'revision' => 'forms-snapshot'];
+        $this->withSession(['clubunio_context.1' => $snapshot]);
+        // Livewire's test broker skips web middleware, including StartSession. Attach
+        // the real array session before snapshot verification, not after hydration.
+        app()->rebinding('request', function ($app, $request) {
+            if (! $request->hasSession()) $request->setLaravelSession($app['session']->driver());
+        });
+        request()->setLaravelSession(session()->driver());
+        request()->setUserResolver(fn ($guard = null) => auth($guard)->user());
+        Http::preventStrayRequests(); Mail::fake();
+    }
+
+    protected function tearDown(): void
+    {
+        Date::setTestNow(); DB::purge('clubunio'); parent::tearDown();
+    }
+
+    public static function locales(): array { return ['German' => ['de'], 'English' => ['en']]; }
+    public static function surfaces(): array
+    {
+        $cases = [];
+        foreach (['member', 'guided', 'applicant', 'acceptance'] as $surface) {
+            foreach (['de', 'en'] as $locale) $cases[$surface.' '.$locale] = [$surface, $locale];
+        }
+        return $cases;
+    }
+    private function rows(): array
+    {
+        return [self::FIRST => ['client_key' => self::FIRST, 'kind' => 'person', 'name' => 'First guardian', 'email' => 'first@example.invalid', 'relation_type_id' => 1, 'is_legal' => true, 'login_enabled' => false],
+            self::SECOND => ['client_key' => self::SECOND, 'kind' => 'person', 'name' => 'Second guardian', 'email' => 'second@example.invalid', 'relation_type_id' => 1, 'is_legal' => true, 'login_enabled' => false]];
+    }
+    private function initial(): array
+    {
+        return ['first_name' => 'Synthetic', 'last_name' => 'Child', 'birth_date' => '2018-01-01', 'email' => null,
+            'street' => 'Test street', 'postal_code' => '4450', 'city' => 'Synthetic town',
+            'country_id' => 1, 'nationality_id' => 1, 'gender_id' => 1, 'status_id' => 1, 'type_id' => 1,
+            'representatives' => $this->rows(), 'billing_recipient_key' => null];
+    }
+    private function page(string $surface, Member|Registration|null $record = null, array $initial = [])
+    {
+        return Livewire::test(RepresentativeBillingFormsHarness::class, ['surface' => $surface, 'record' => $record, 'initial' => $initial]);
+    }
+    private function field($page, string $name): ?Field
+    {
+        return $page->instance()->getSchema('form')->getComponent(fn ($component) => $component instanceof Field && $component->getName() === $name, withHidden: true);
+    }
+    private function registration(?string $selection = 'representative:'.self::SECOND): Registration
+    {
+        $record = new Registration;
+        $record->forceFill(['tenant_id' => 71, 'first_name' => 'Applicant', 'last_name' => 'Fixture', 'birth_date' => '2018-01-01', 'revision' => 1,
+            'applicant_encrypted' => Crypt::encryptString(json_encode(['representatives' => array_values($this->rows()), 'billing_recipient_key' => $selection], JSON_THROW_ON_ERROR))])->save();
+        return $record;
+    }
+
+    #[DataProvider('locales')]
+    public function test_normal_member_create_form_uses_real_intake_options_and_never_autopicks(string $locale): void
+    {
+        app()->setLocale($locale);
+        $page = $this->page('member', initial: $this->initial());
+        $select = $this->field($page, 'billing_recipient_key');
+        $this->assertInstanceOf(Select::class, $select);
+        $this->assertTrue($select->isRequired());
+        $this->assertSame(trans('billing_recipients.label'), $select->getLabel());
+        $this->assertSame(['representative:'.self::FIRST => 'First guardian', 'representative:'.self::SECOND => 'Second guardian'], $select->getOptions());
+        $this->assertNull($select->getState());
+        $this->assertInstanceOf(Repeater::class, $this->field($page, 'representatives'));
+        $this->assertTrue($this->field($page, 'representatives')->isVisible());
+        $rowSchema = array_values($this->field($page, 'representatives')->getChildSchemas())[0];
+        $contactEmail = $rowSchema->getComponent(fn ($component) => $component instanceof Field && $component->getName() === 'email');
+        // English labels must not be translated again into the email.php catalogue array.
+        $this->assertInstanceOf(Field::class, $contactEmail);
+        $this->assertIsString($contactEmail->getLabel());
+        $this->assertSame(trans('representatives.email'), $contactEmail->getLabel());
+        foreach (['billing_recipient_id', 'mother_email', 'father_email'] as $name) {
+            $this->assertTrue($this->field($page, $name)->isHidden());
+            $this->assertFalse($this->field($page, $name)->isDehydrated());
+        }
+        $page->assertSee(trans('billing_recipients.label'))->assertSee(trans('representatives.add'));
+        $page->set('data.birth_date', '1980-01-01');
+        $this->assertArrayHasKey('self', $this->field($page, 'billing_recipient_key')->getOptions());
+        $this->assertNull($this->field($page, 'billing_recipient_key')->getState());
+        $page->set('data.birth_date', '2018-01-01')->set('data.representatives', [self::SECOND => $this->rows()[self::SECOND]]);
+        $this->assertCount(1, $this->field($page, 'billing_recipient_key')->getOptions());
+        $this->assertNull($this->field($page, 'billing_recipient_key')->getState());
+    }
+
+    #[DataProvider('locales')]
+    public function test_normal_member_edit_hydrates_saved_selection_and_reloads_current_tenant_options(string $locale): void
+    {
+        app()->setLocale($locale);
+        $member = Member::findOrFail(11);
+        $page = $this->page('member', $member, $member->getAttributes());
+        $select = $this->field($page, 'billing_recipient_key');
+        $this->assertSame('representative:101', $select->getState());
+        $this->assertSame(['representative:101' => 'Stored guardian ('.($locale === 'de' ? 'Vertretung' : 'Representative').')'], $select->getOptions());
+        $this->assertTrue($this->field($page, 'representatives')->isHidden());
+        $page->assertSee(trans('billing_recipients.label'))->assertDontSee('Foreign guardian');
+        $this->db->table('clubora.member_representatives')->where('id', 101)->update(['state' => 'revoked']);
+        $this->assertSame([], $select->getOptions());
+    }
+
+    #[DataProvider('locales')]
+    public function test_guided_member_second_step_contains_real_intake_billing_without_legacy_lookup(string $locale): void
+    {
+        app()->setLocale($locale);
+        $page = $this->page('guided', initial: $this->initial());
+        $wizard = $page->instance()->getSchema('form')->getComponent(fn ($component) => $component instanceof Wizard);
+        $steps = $wizard->getChildSchema()->getComponents();
+        $this->assertCount(3, $steps);
+        $second = $steps[1]->getChildSchema();
+        $this->assertNotNull($second->getComponent(fn ($component) => $component instanceof Repeater && $component->getName() === 'representatives'));
+        $select = $second->getComponent(fn ($component) => $component instanceof Select && $component->getName() === 'billing_recipient_key');
+        $this->assertSame(trans('billing_recipients.label'), $select->getLabel());
+        $this->assertNull($select->getState());
+        $this->assertCount(2, $select->getOptions());
+        $this->assertNull($this->field($page, 'billing_recipient_id'));
+        $this->assertNull($this->field($page, 'mother_email'));
+        $this->assertFalse($this->field($page, 'email')->isRequired());
+        $page->assertSee(trans('billing_recipients.choose'));
+    }
+
+    #[DataProvider('locales')]
+    public function test_real_guided_capture_mount_starts_without_automatic_billing_nomination(string $locale): void
+    {
+        app()->setLocale($locale);
+        $page = new GuidedCapture;
+        $page->kind = 'member';
+        $page->mount();
+        $this->assertNull($page->data['billing_recipient_key']);
+        $this->assertSame([], $page->data['representatives']);
+        $this->assertArrayNotHasKey('billing_recipient_id', $page->data);
+        $this->assertSame(1, (int) $page->data['status_id']);
+        $this->assertSame(1, (int) $page->data['type_id']);
+    }
+
+    #[DataProvider('locales')]
+    public function test_applicant_minor_can_validate_without_own_email_but_requires_explicit_billing_selection(string $locale): void
+    {
+        app()->setLocale($locale);
+        $page = $this->page('applicant', initial: $this->initial());
+        $this->assertFalse($this->field($page, 'email')->isRequired());
+        $this->assertNull($this->field($page, 'billing_recipient_id'));
+        $this->assertNull($this->field($page, 'mother_email'));
+        $this->assertNull($this->field($page, 'billing_recipient_key')->getState());
+        $page->call('validateForm')->assertHasErrors(['data.billing_recipient_key' => 'required']);
+        $page->set('data.billing_recipient_key', 'representative:'.self::SECOND)->call('validateForm')->assertHasNoErrors();
+        $this->assertNull($page->instance()->data['email']);
+        $page->assertSee(trans('billing_recipients.label'))->assertSee(trans('representatives.title'));
+    }
+
+    #[DataProvider('locales')]
+    public function test_acceptance_options_and_selection_come_from_encrypted_registration_not_live_form_rows(string $locale): void
+    {
+        app()->setLocale($locale);
+        $record = $this->registration();
+        $page = $this->page('acceptance', $record, ['status_id' => 1, 'representatives' => []]);
+        $select = $this->field($page, 'billing_recipient_key');
+        $this->assertTrue($select->isVisible());
+        $this->assertSame('representative:'.self::SECOND, $select->getState());
+        $this->assertSame(['representative:'.self::FIRST => 'First guardian', 'representative:'.self::SECOND => 'Second guardian'], $select->getOptions());
+        $this->assertSame(trans('billing_recipients.label'), $select->getLabel());
+        $page->assertSee(trans('billing_recipients.label'));
+        $page->set('data.status_id', 2);
+        $this->assertTrue($this->field($page, 'billing_recipient_key')->isHidden());
+        $page->set('data.status_id', 3);
+        $this->assertTrue($this->field($page, 'billing_recipient_key')->isHidden());
+        $unnominated = $this->page('acceptance', $this->registration(null), ['status_id' => 1]);
+        $this->assertNull($this->field($unnominated, 'billing_recipient_key')->getState());
+        $this->assertCount(2, $this->field($unnominated, 'billing_recipient_key')->getOptions());
+    }
+
+    #[DataProvider('locales')]
+    public function test_applicant_edit_keeps_the_encrypted_client_key_nomination_on_hydration(string $locale): void
+    {
+        app()->setLocale($locale);
+        $record = $this->registration();
+        $page = $this->page('applicant', $record, app(RegistrationDataService::class)->formValues($record));
+        $select = $this->field($page, 'billing_recipient_key');
+        $this->assertSame('representative:'.self::SECOND, $select->getState());
+        $this->assertSame(['representative:'.self::FIRST => 'First guardian', 'representative:'.self::SECOND => 'Second guardian'], $select->getOptions());
+        $this->assertSame(['First guardian', 'Second guardian'], array_column($this->field($page, 'representatives')->getState(), 'name'));
+    }
+
+    #[DataProvider('surfaces')]
+    public function test_disabled_canonical_flag_preserves_actual_legacy_schema(string $surface, string $locale): void
+    {
+        app()->setLocale($locale);
+        config(['clubunio-representatives.enabled' => false]);
+        $page = $this->page($surface, $surface === 'acceptance' ? $this->registration() : null, ['billing_recipient_id' => 1]);
+        $this->assertNull($this->field($page, 'billing_recipient_key'));
+        $this->assertNull($this->field($page, 'representatives'));
+        if ($surface !== 'acceptance') {
+            $this->assertTrue($this->field($page, 'billing_recipient_id')->isVisible());
+            $this->assertTrue($this->field($page, 'billing_recipient_id')->isRequired());
+            $this->assertTrue($this->field($page, 'email')->isRequired() || $surface === 'member');
+        }
+    }
+
+    public function test_feature_opt_in_is_recomputed_for_current_panel_tenant(): void
+    {
+        $this->assertNotNull($this->field($this->page('member'), 'billing_recipient_key'));
+        Filament::setTenant(Tenant::findOrFail(72), isQuiet: true);
+        foreach (['member', 'applicant', 'acceptance'] as $surface) {
+            $this->assertNull($this->field($this->page($surface), 'billing_recipient_key'));
+        }
+    }
+
+    public function test_resource_rights_and_guided_context_are_fresh_after_membership_or_tenant_change(): void
+    {
+        $this->assertTrue(MemberResource::canCreate());
+        $this->assertTrue(MemberResource::canEdit(Member::findOrFail(11)));
+        $foreign = new Member; $foreign->forceFill(['id' => 12, 'tenant_id' => 72]);
+        $this->assertFalse(MemberResource::canEdit($foreign));
+        $page = new GuidedCapture;
+        $page->kind = 'member'; $page->workspaceSnapshot = session()->get('clubunio_context.1');
+        $this->assertInstanceOf(Schema::class, $page->form(Schema::make(new RepresentativeBillingFormsHarness)));
+        session()->put('clubunio_context.1', ['tenant' => 71, 'revision' => 'changed']);
+        try { $page->form(Schema::make(new RepresentativeBillingFormsHarness)); $this->fail('Stale workspace snapshot accepted'); }
+        catch (HttpException $error) { $this->assertSame(419, $error->getStatusCode()); }
+        session()->put('clubunio_context.1', $page->workspaceSnapshot);
+        $this->db->table('clubora.tenant_accounts')->where('account_id', 1)->delete();
+        $this->assertFalse(MemberResource::canCreate());
+        try { $page->form(Schema::make(new RepresentativeBillingFormsHarness)); $this->fail('Revoked membership accepted'); }
+        catch (HttpException $error) { $this->assertSame(403, $error->getStatusCode()); }
+    }
+}

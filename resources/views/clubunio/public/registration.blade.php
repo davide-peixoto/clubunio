@@ -31,12 +31,24 @@
     @if($representativesEnabled ?? false)
         @include('clubunio.public.representatives')
     @endif
+    @if($canonicalBillingEnabled ?? false)
+        <fieldset><legend>{{ trans('billing_recipients.label') }}</legend>
+            <label>{{ trans('billing_recipients.label') }} *<select name="billing_recipient_key" required data-intake-billing
+                data-today="{{ now('Europe/Zurich')->toDateString() }}" data-self-label="{{ trans('billing_recipients.self') }}">
+                <option value="">{{ trans('billing_recipients.choose') }}</option>
+                @foreach(app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->intakeOptions($tenant, old('representatives', []), old('birth_date')) as $key => $label)
+                    <option value="{{ $key }}" @selected(old('billing_recipient_key') === $key)>{{ $label }}</option>
+                @endforeach
+            </select></label>
+        </fieldset>
+    @else
     <fieldset><legend>{{ __('Eltern und Rechnungsempfänger') }}</legend><div class="form-grid">
     @foreach(['mother_name'=>__('Name Mutter'),'mother_email'=>__('E-Mail Mutter'),'mother_mobile'=>__('Mobile Mutter'),'father_name'=>__('Name Vater'),'father_email'=>__('E-Mail Vater'),'father_mobile'=>__('Mobile Vater')] as $key=>$label)
         <label>{{ $label }}<input name="{{ $key }}" type="{{ str_contains($key,'email')?'email':'text' }}" value="{{ old($key) }}" maxlength="{{ str_contains($key,'mobile')?50:254 }}"></label>
     @endforeach
         <label>{{ __('Rechnungsempfänger *') }}<select name="billing_recipient_id" required><option value="">{{ __('Bitte wählen') }}</option>@foreach($choices['billing_recipient_id'] as $id=>$name)<option data-email-field="{{ $billingEmailFields[$id] ?? '' }}" value="{{ $id }}" @selected((string)old('billing_recipient_id')===(string)$id)>{{ $name }}</option>@endforeach</select></label>
     </div></fieldset>
+    @endif
     <fieldset><legend>{{ __('Vorverein') }}</legend><div class="form-grid">
         <label>{{ __('Bereits in einem Verein gespielt') }} *<select name="has_previous_club" required><option value="">{{ __('Bitte wählen') }}</option><option value="J" @selected(old('has_previous_club')==='J')>{{ __('Ja') }}</option><option value="N" @selected(old('has_previous_club')==='N')>{{ __('Nein') }}</option></select></label>
         <label data-previous-club>{{ __('Vorverein') }}<input name="previous_club" value="{{ old('previous_club') }}" maxlength="255"></label>
@@ -50,6 +62,6 @@
     <label class="consent"><input type="checkbox" name="consent" value="1" required @checked(old('consent'))>{{ trans('public-registration.consent') }}</label>
     <button type="submit">{{ trans('public-registration.submit') }}</button>
     </form>
-    <script src="{{ asset('js/clubunio-registration.js') }}?v=2" defer></script>
+    <script src="{{ asset('js/clubunio-registration.js') }}?v=3" defer></script>
 @endif
 @endsection

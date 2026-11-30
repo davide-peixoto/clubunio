@@ -19,13 +19,16 @@ final class MobilePublicIntake
     private function choices(Tenant $tenant, bool $complete = false): array
     {
         $data = [];
+        $canonicalBilling = app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->enabled($tenant);
         foreach (['Countries'=>'countries','Genders'=>'genders','BillingRecipients'=>'billing_recipients'] as $field=>$table) {
+            if ($canonicalBilling && $field === 'BillingRecipients') { $data[$field] = []; continue; }
             $columns=['id','code','name']; if ($table==='countries') { $columns[]='iso3'; }
             if ($complete && $table==='billing_recipients') { $columns[]='email_field'; }
             $data[$field]=DB::connection('clubunio')->table('clubora.'.$table)->where('tenant_id',$tenant->id)->where('active',true)->orderBy('id')->get($columns)->map(fn ($row)=>(array)$row)->all();
         }
         $data['RepresentativesEnabled'] = app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($tenant);
         $data['RepresentativeRelations'] = app(\App\ClubUnio\Services\RepresentativeService::class)->relationOptions($tenant);
+        $data['CanonicalBillingEnabled'] = $canonicalBilling;
         return $data;
     }
     private function authorize(Tenant $tenant, bool $family): void

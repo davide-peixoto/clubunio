@@ -1,5 +1,15 @@
 # Vertretungen: Grundpaket 2+3
 
+## Folgepaket Rechnungsempfaenger
+
+Die Benutzerentscheidung ist inzwischen gefallen: ausdruecklicher Dropdown aus
+gesetzlichen Vertretungen, Erwachsene/Firmen alternativ selbst. Lokal in Wizard,
+Mitgliedsmaske, Anmeldung und Annahme umgesetzt; einmalige Bestandsmigration mit
+Vorschau/Ledger vorbereitet und neue DDL isoliert nativ geprueft. Das fruehere
+Entscheidungsgate ist damit fachlich geklaert, NICHT das Auslieferungsgate.
+DEV bleibt ohne Aktivierung und ohne Bestandskonvertierung.
+[Aktueller Vertrag und Migrationsabnahme](CLUBUNIO-REPRESENTATIVE-BILLING.md).
+
 Stand: 30.11.2026. Lokale Implementierung, kein Release durch diesen Agenten.
 Keine Git-Aktionen, Live-Migration, externen Sendungen oder Stage-/PROD-Eingriffe.
 Gesamtintegration und DEV-Abnahme liegen beim Hauptagenten.
@@ -19,7 +29,7 @@ Anweisung, lokale Weiterentwicklungen zu entfernen oder blind nach DEV zu kopier
 
 Vertreterfeature bleibt fuer DEV **false als Betriebsgate**. Keine Aktivierung
 aus erfolgreichen lokalen Tests, DDL-QA oder EXPLAIN ableiten. Vor einer spaeteren
-Freigabe sind Rechnungsempfaengernominierung (Benutzerentscheidung ausstehend),
+Freigabe sind Rechnungsempfaengernominierung und gepruefte Bestandsuebernahme,
 Signaturabnahme und gezielter Vier-Dateien-Variantenmerge gemeinsam abzuschliessen.
 Lokaler Abschluss: RepresentativesTest mit **43 Tests / 270 Assertions** gruen,
 einschliesslich Feld-/Intake- und Signaturfaellen. Kein eigener Git-/Release-/

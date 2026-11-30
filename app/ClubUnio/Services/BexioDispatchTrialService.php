@@ -141,6 +141,7 @@ class BexioDispatchTrialService
         }
         $snapshot = ['version' => 4, 'type' => $type, 'document' => $document->getAttributes(), 'contact' => $member->bexio_contact_id,
             'billing_revision' => $type === 'invoice' ? $member->billing_bexio_revision : null, 'positions' => $positions, 'request' => $request, 'attachments' => $attachments];
+        if ($type === 'invoice') $snapshot += app(BexioBillingRecipientService::class)->invoiceSnapshot($member);
 
         return ['fingerprint' => hash('sha256', json_encode($snapshot, JSON_THROW_ON_ERROR)), 'total_cents' => $total, 'line_count' => count($positions),
             'attachment_count' => count($attachments['files'] ?? []), 'attachment_bytes' => $attachments['bytes'] ?? 0, '_attachments' => $attachments, '_request' => $request];

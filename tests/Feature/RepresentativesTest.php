@@ -31,7 +31,7 @@ final class RepresentativesTest extends TestCase
 CREATE TABLE clubora.tenants(id integer primary key,slug text,name text,created_at text,updated_at text);
 CREATE TABLE clubora.accounts(id integer primary key,username text,display_name text,password text,active integer default 1,api_only integer default 0,created_at text,updated_at text);
 CREATE TABLE clubora.tenant_accounts(tenant_id integer,account_id integer,role text,portal_enabled integer default 1);
-CREATE TABLE clubora.members(id integer primary key,tenant_id integer,member_number integer,company text,first_name text,last_name text,birth_date text,mother_email text,father_email text,status_id integer,exit_date text,archived_at text,created_at text,updated_at text);
+CREATE TABLE clubora.members(id integer primary key,tenant_id integer,member_number integer,company text,first_name text,last_name text,email text,birth_date text,mother_email text,father_email text,status_id integer,exit_date text,archived_at text,billing_recipient_mode text default 'legacy',billing_representative_id integer,billing_recipient_revision integer default 0,created_at text,updated_at text);
 CREATE TABLE clubora.member_statuses(id integer primary key,tenant_id integer,ends_membership integer,active integer,restores_membership integer);
 CREATE TABLE clubora.member_types(id integer primary key,tenant_id integer,active integer);
 CREATE TABLE clubora.account_member_links(id integer primary key,tenant_id integer,account_id integer,member_id integer,kind text,state text,source text,representative_id integer,revision integer default 1,reviewed_by integer,reviewed_at text,adult_consent_at text,adult_consent_by integer,adult_consent_source text,created_at text,updated_at text);
@@ -61,6 +61,8 @@ SQL);
         $db->table('clubora.member_statuses')->insert(['id' => 1, 'tenant_id' => 1, 'active' => 1, 'restores_membership' => 1, 'ends_membership' => 0]);
         $db->table('clubora.member_types')->insert(['id' => 1, 'tenant_id' => 1, 'active' => 1]);
         Http::preventStrayRequests(); Mail::fake();
+        $this->mock(\App\ClubUnio\Services\BexioContactSyncService::class)->shouldReceive('remember')->andReturnNull();
+        app(\App\ClubUnio\Services\BexioContactSyncService::class)->shouldReceive('rememberContact')->byDefault()->andReturn([]);
     }
 
     protected function tearDown(): void { CarbonImmutable::setTestNow(); DB::purge('clubunio'); parent::tearDown(); }
@@ -75,14 +77,14 @@ SQL);
 
     private function contact(array $extra = []): array
     {
-        return array_replace(['kind' => 'person', 'name' => 'Guardian', 'contact_name' => null,
+        return array_replace(['client_key' => 'dd6a39a8-579b-4b07-973e-130ee6e44330', 'kind' => 'person', 'name' => 'Guardian', 'contact_name' => null,
             'email' => 'guardian@example.invalid', 'login_email' => 'guardian@example.invalid', 'mobile' => null,
             'relation_type_id' => 1, 'is_legal' => true, 'login_enabled' => true, 'valid_from' => null, 'valid_until' => null], $extra);
     }
 
     private function officeInput(array $extra = []): array
     {
-        return array_replace($this->contact(), ['revision' => 0, 'state' => 'approved', 'right_view' => true,
+        return array_replace(array_diff_key($this->contact(), ['client_key' => true]), ['revision' => 0, 'state' => 'approved', 'right_view' => true,
             'right_schedule' => false, 'right_documents' => false, 'right_billing' => false, 'right_update' => false], $extra);
     }
 
@@ -99,12 +101,321 @@ SQL);
 
     private function link(): object { return DB::connection('clubunio')->table('clubora.account_member_links')->where('account_id', 2)->sole(); }
 
+    private function billingIntake(array $extra = []): array
+    {
+        return array_replace(['first_name' => 'Applicant', 'last_name' => 'Fixture', 'email' => null,
+            'birth_date' => '2018-01-01', 'city' => 'Town', 'street' => 'Street', 'postal_code' => '1234',
+            'country_id' => 1, 'nationality_id' => 1, 'gender_id' => 1,
+            'billing_recipient_key' => 'representative:'.$this->contact()['client_key'],
+            'representatives' => [$this->contact(['login_enabled' => false, 'login_email' => null])]], $extra);
+    }
+
+    public function test_representative_save_refreshes_recipient_outbox_after_contact_and_audit_persist(): void
+    {
+        app(\App\ClubUnio\Services\BexioContactSyncService::class)->shouldReceive('rememberContact')->once()
+            ->withArgs(function ($actor, $tenant, $contactId) {
+                $this->assertSame($this->office, $actor);
+                $this->assertSame($this->tenant, $tenant);
+                $row = MemberRepresentative::where('contact_id', $contactId)->sole();
+                $this->assertSame('Changed email', $row->contact->name);
+                $this->assertSame(1, $row->revision);
+                $this->assertSame(1, DB::connection('clubunio')->table('clubora.object_changes')->where('object_type', 'member_representatives')->count());
+                $this->assertGreaterThan(0, DB::connection('clubunio')->transactionLevel());
+                return true;
+            })->andReturn([]);
+        $this->save(['name' => 'Changed email']);
+        Http::assertNothingSent(); Mail::assertNothingSent();
+    }
+
+    private function billingRegistration(array $extra = []): Registration
+    {
+        $values = $this->billingIntake($extra);
+        $r = new Registration;
+        $r->forceFill(array_intersect_key($values, array_flip(RegistrationDataService::CORE)) + ['tenant_id' => 1,
+            'active' => true, 'revision' => 1, 'details_complete' => true,
+            'applicant_encrypted' => Crypt::encryptString(json_encode(array_diff_key($values, array_flip(RegistrationDataService::CORE)), JSON_THROW_ON_ERROR))])->save();
+        return $r;
+    }
+
+    public function test_canonical_intake_requires_explicit_billing_despite_a_legacy_lookup(): void
+    {
+        try {
+            app(RegistrationDataService::class)->save($this->office, $this->tenant, null,
+                $this->billingIntake(['billing_recipient_key' => null, 'billing_recipient_id' => 1, 'email' => 'legacy@example.invalid']));
+            $this->fail('Legacy lookup was treated as an explicit nomination');
+        } catch (ValidationException $e) { $this->assertArrayHasKey('billing_recipient_key', $e->errors()); }
+        $this->assertSame(0, Registration::count());
+        $this->assertSame(0, MemberRepresentative::count());
+    }
+
+    public function test_billing_selection_is_encrypted_and_does_not_require_a_child_email_or_login(): void
+    {
+        $this->mock(RegistrationMessageService::class)->shouldReceive('record')->twice();
+        $r = app(RegistrationDataService::class)->save($this->office, $this->tenant, null, $this->billingIntake());
+        $values = app(RegistrationDataService::class)->values($r);
+        $this->assertSame($this->billingIntake()['billing_recipient_key'], $values['billing_recipient_key']);
+        $this->assertNull($r->email);
+        $this->assertArrayNotHasKey('billing_recipient_id', $values);
+        $this->assertStringNotContainsString('representative:', $r->applicant_encrypted);
+        $this->assertSame(0, MemberRepresentative::count());
+        $this->verify();
+        $this->assertSame(0, DB::connection('clubunio')->table('clubora.account_member_links')->count());
+        Http::assertNothingSent(); Mail::assertNothingSent();
+    }
+
+    public function test_billing_self_is_rejected_for_u18_and_allowed_on_eighteenth_birthday(): void
+    {
+        try {
+            app(RegistrationDataService::class)->save($this->office, $this->tenant, null,
+                $this->billingIntake(['billing_recipient_key' => 'self', 'email' => 'self@example.invalid']));
+            $this->fail('Minor nominated self');
+        } catch (ValidationException $e) { $this->assertArrayHasKey('billing_recipient_key', $e->errors()); }
+        $this->mock(RegistrationMessageService::class)->shouldReceive('record')->twice();
+        $r = app(RegistrationDataService::class)->save($this->office, $this->tenant, null,
+            $this->billingIntake(['birth_date' => '2008-11-30', 'billing_recipient_key' => 'self',
+                'email' => 'self@example.invalid', 'representatives' => [], 'mother_name' => 'Legacy data retained']));
+        $values = app(RegistrationDataService::class)->values($r);
+        $this->assertSame('self', $values['billing_recipient_key']);
+        $this->assertSame([], $values['representatives']);
+        $this->assertSame('Legacy data retained', $values['mother_name']);
+    }
+
+    public function test_intake_client_keys_are_optional_but_if_present_must_be_unique_uuids(): void
+    {
+        $service = app(RepresentativeService::class);
+        $withoutKey = array_diff_key($this->contact(), ['client_key' => true]);
+        $this->assertArrayNotHasKey('client_key', $service->intake($this->tenant, ['representatives' => [$withoutKey]])[0]);
+        foreach ([[$this->contact(['client_key' => 'not-a-uuid'])],
+            [$this->contact(), $this->contact(['client_key' => strtoupper($this->contact()['client_key'])])]] as $rows) {
+            try { $service->intake($this->tenant, ['representatives' => $rows]); $this->fail('Invalid client key accepted'); }
+            catch (ValidationException $e) { $this->assertNotEmpty($e->errors()); }
+        }
+        $this->assertSame(0, MemberRepresentative::count());
+    }
+
+    public function test_billing_never_selects_a_nonlegal_expired_future_or_emailless_contact(): void
+    {
+        $legal = $this->contact(['client_key' => 'dd6a39a8-579b-4b07-973e-130ee6e44331']);
+        foreach ([['is_legal' => false], ['valid_until' => '2026-11-29'], ['valid_from' => '2026-12-01'],
+            ['email' => null, 'login_enabled' => false]] as $change) {
+            try {
+                app(RegistrationDataService::class)->save($this->office, $this->tenant, null,
+                    $this->billingIntake(['representatives' => [$this->contact($change), $legal]]));
+                $this->fail('Ineligible nominee accepted');
+            } catch (ValidationException $e) { $this->assertArrayHasKey('billing_recipient_key', $e->errors()); }
+        }
+        $this->assertSame(0, Registration::count());
+    }
+
+    public function test_intake_billing_options_use_only_legal_current_rows_without_login_requirements(): void
+    {
+        $service = app(\App\ClubUnio\Services\MemberBillingRecipientService::class);
+        $rows = $this->billingIntake()['representatives'];
+        $this->assertSame([$this->billingIntake()['billing_recipient_key'] => 'Guardian'], $service->intakeOptions($this->tenant, $rows, '2018-01-01'));
+        $this->assertArrayHasKey('self', $service->intakeOptions($this->tenant, $rows, '2008-11-30'));
+        $this->assertSame([], $service->intakeOptions($this->tenant, [$this->contact(['is_legal' => false])], '2018-01-01'));
+        $this->assertSame([], $service->intakeOptions($this->tenant, [$this->contact(['valid_until' => '2026-11-29'])], '2018-01-01'));
+    }
+
+    public function test_office_member_creation_returns_map_without_saving_client_keys_or_nominating_billing(): void
+    {
+        $service = app(RepresentativeService::class);
+        $rows = $service->intake($this->tenant, $this->billingIntake());
+        $map = DB::connection('clubunio')->transaction(fn () => $service->createForMember($this->office, $this->tenant, $this->child, $rows));
+        $row = MemberRepresentative::sole();
+        $this->assertSame([$rows[0]['client_key'] => $row->id], $map);
+        $this->assertArrayNotHasKey('client_key', $row->getAttributes());
+        $this->assertArrayNotHasKey('client_key', $row->contact->getAttributes());
+        $this->assertNull($row->registration_id);
+        $this->assertFalse($row->login_enabled);
+        $this->assertFalse($row->right_billing);
+        $this->assertSame('legacy', $this->child->fresh()->billing_recipient_mode);
+        $this->assertNull($this->child->fresh()->billing_representative_id);
+        $this->assertSame(0, DB::connection('clubunio')->table('clubora.account_member_links')->count());
+    }
+
+    public function test_empty_creation_for_existing_member_does_not_synthesize_legacy_contacts(): void
+    {
+        $this->child->forceFill(['mother_email' => 'legacy@example.invalid'])->save();
+        $map = DB::connection('clubunio')->transaction(fn () => app(RepresentativeService::class)
+            ->createForMember($this->office, $this->tenant, $this->child, []));
+        $this->assertSame([], $map);
+        $this->assertSame(0, MemberRepresentative::count());
+        $this->assertSame('legacy@example.invalid', $this->child->fresh()->mother_email);
+        $this->assertSame(0, DB::connection('clubunio')->table('clubora.object_changes')->count());
+    }
+
+    public function test_nonoffice_cannot_use_member_creation_helper(): void
+    {
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        DB::connection('clubunio')->transaction(fn () => app(RepresentativeService::class)
+            ->createForMember($this->parent, $this->tenant, $this->child, $this->billingIntake()['representatives']));
+    }
+
+    public function test_acceptance_rejects_missing_nomination_before_member_or_document_sideeffects(): void
+    {
+        $r = $this->billingRegistration(['billing_recipient_key' => null, 'billing_recipient_id' => 1]);
+        $this->mock(RegistrationReviewService::class)->shouldReceive('canReview')->andReturnTrue();
+        $this->mock(MemberService::class)->shouldNotReceive('fromRegistration');
+        try {
+            DB::connection('clubunio')->transaction(fn () => app(\App\ClubUnio\Services\RegistrationAcceptanceService::class)
+                ->accept($this->office, $this->tenant, $r, []));
+            $this->fail('Legacy registration was silently nominated');
+        } catch (ValidationException $e) { $this->assertArrayHasKey('billing_recipient_key', $e->errors()); }
+        $this->assertSame(0, MemberRepresentative::count());
+        $this->assertSame('legacy', $this->child->fresh()->billing_recipient_mode);
+    }
+
+    public function test_approval_uses_the_new_form_uuid_selection_and_not_the_old_member_or_lookup_id(): void
+    {
+        $db = DB::connection('clubunio');
+        $db->unprepared('CREATE TABLE clubora.document_uploads(tenant_id integer,kind text,object_id integer,state text); CREATE TABLE clubora.registration_documents(tenant_id integer,registration_id integer,active integer,kind text);');
+        $second = $this->contact(['client_key' => 'dd6a39a8-579b-4b07-973e-130ee6e44331',
+            'name' => 'Explicit new nominee', 'email' => 'new@example.invalid', 'login_enabled' => false, 'login_email' => null]);
+        $r = $this->billingRegistration(['representatives' => [$this->billingIntake()['representatives'][0], $second], 'billing_recipient_id' => 1]);
+        $this->mock(RegistrationReviewService::class)->shouldReceive('canReview')->andReturnTrue();
+        $this->mock(MemberService::class)->shouldReceive('fromRegistration')->once()->withArgs(function ($actor, $tenant, $registration) use ($second) {
+            $values = app(RegistrationDataService::class)->values($registration);
+            $this->assertSame('representative:'.$second['client_key'], $values['billing_recipient_key']);
+            $this->assertArrayNotHasKey('billing_recipient_id', $values);
+            return true;
+        })->andReturn($this->child);
+        $member = $db->transaction(fn () => app(\App\ClubUnio\Services\RegistrationAcceptanceService::class)->accept($this->office, $this->tenant, $r,
+            ['member_type_id' => 1, 'billing_recipient_key' => 'representative:'.$second['client_key']]));
+        $this->assertSame('representative', $member->billing_recipient_mode);
+        $this->assertSame('new@example.invalid', $member->fresh()->billingRepresentative->contact->email);
+        $this->assertSame(2, MemberRepresentative::count());
+        $this->assertFalse($member->fresh()->billingRepresentative->right_billing);
+        $this->assertFalse($member->fresh()->billingRepresentative->login_enabled);
+        Http::assertNothingSent(); Mail::assertNothingSent();
+    }
+
+    public function test_invalid_or_stale_registration_nomination_holds_messages_without_legacy_fallback(): void
+    {
+        $r = $this->billingRegistration(['billing_recipient_key' => 'representative:dd6a39a8-579b-4b07-973e-130ee6e44339',
+            'email' => 'must-not-fallback@example.invalid', 'billing_recipient_id' => 1]);
+        $this->assertNull(app(RegistrationMessageService::class)->prepare($this->tenant, $r, 'registration.received'));
+        Http::assertNothingSent(); Mail::assertNothingSent();
+    }
+
+    public function test_accepted_registration_messages_recheck_current_contact_and_revocation_not_the_snapshot(): void
+    {
+        DB::connection('clubunio')->unprepared('CREATE TABLE clubora.team_seasons(id integer,tenant_id integer,label text);');
+        $row = $this->save(['email' => 'current@example.invalid', 'login_email' => null, 'login_enabled' => false]);
+        $this->child->forceFill(['billing_recipient_mode' => 'representative', 'billing_representative_id' => $row->id,
+            'email' => 'must-not-fallback@example.invalid'])->save();
+        $r = $this->billingRegistration();
+        $r->forceFill(['member_id' => $this->child->id, 'accepted_at' => now()]);
+        $this->mock(\App\ClubUnio\Services\MessageTemplateService::class)->shouldReceive('renderForEmail')->once()
+            ->with($this->tenant, 'registration.accepted', \Mockery::type('array'), 'current@example.invalid')
+            ->andReturn(['title' => 'Fixture', 'body' => 'Fixture']);
+        $service = app(RegistrationMessageService::class);
+        $this->assertSame('current@example.invalid', $service->prepare($this->tenant, $r, 'registration.accepted')['intended_to']);
+        DB::connection('clubunio')->table('clubora.member_representatives')->where('id', $row->id)->update(['state' => 'revoked']);
+        $this->assertNull($service->prepare($this->tenant, $r, 'registration.accepted'));
+        Http::assertNothingSent(); Mail::assertNothingSent();
+    }
+
+    public function test_registration_message_uses_explicit_recipient_without_login_or_financial_rights(): void
+    {
+        DB::connection('clubunio')->unprepared('CREATE TABLE clubora.team_seasons(id integer,tenant_id integer,label text);');
+        $r = $this->billingRegistration(['email' => 'child@example.invalid', 'mother_email' => 'old@example.invalid']);
+        $this->mock(\App\ClubUnio\Services\MessageTemplateService::class)->shouldReceive('renderForEmail')->once()
+            ->with($this->tenant, 'registration.received', \Mockery::type('array'), 'guardian@example.invalid')
+            ->andReturn(['title' => 'Fixture', 'body' => 'Fixture']);
+        $payload = app(RegistrationMessageService::class)->prepare($this->tenant, $r, 'registration.received');
+        $this->assertSame('guardian@example.invalid', $payload['intended_to']);
+        $this->assertSame(0, MemberRepresentative::count());
+        $this->assertSame(0, DB::connection('clubunio')->table('clubora.account_member_links')->count());
+    }
+
+    public function test_feature_off_keeps_legacy_intake_and_creates_no_canonical_rows(): void
+    {
+        config(['clubunio-representatives.enabled' => false]);
+        $this->mock(RegistrationMessageService::class)->shouldReceive('record')->twice();
+        $values = array_diff_key($this->billingIntake(['email' => 'legacy@example.invalid', 'billing_recipient_id' => 1]),
+            ['billing_recipient_key' => true, 'representatives' => true]);
+        $r = app(RegistrationDataService::class)->save($this->office, $this->tenant, null, $values);
+        $saved = app(RegistrationDataService::class)->values($r);
+        $this->assertSame(1, $saved['billing_recipient_id']);
+        $this->assertArrayNotHasKey('billing_recipient_key', $saved);
+        $this->assertSame(0, MemberRepresentative::count());
+    }
+
+    public function test_public_complete_intake_accepts_one_explicit_legal_recipient_without_legacy_parents(): void
+    {
+        $this->mock(\App\ClubUnio\Services\PublicWebService::class)->shouldReceive('authorize')->andReturnNull();
+        $this->mock(RegistrationMessageService::class)->shouldReceive('record')->twice();
+        $values = $this->billingIntake(['house_number' => '1', 'birth_place' => 'Town', 'mobile' => '0780000000', 'has_previous_club' => 'N']);
+        $r = app(RegistrationDataService::class)->submitPublic($this->tenant, $values, 'dd6a39a8-579b-4b07-973e-130ee6e44332', '7561234567890');
+        $stored = app(RegistrationDataService::class)->values($r);
+        $this->assertSame($values['billing_recipient_key'], $stored['billing_recipient_key']);
+        $this->assertSame('7561234567890', $stored['ahv']);
+        $this->assertCount(1, $stored['representatives']);
+        $this->assertSame(0, MemberRepresentative::count());
+        $this->assertSame(0, DB::connection('clubunio')->table('clubora.account_member_links')->count());
+        $this->assertArrayNotHasKey('ahv', app(RegistrationDataService::class)->formValues($r));
+    }
+
+    public function test_public_intake_also_rejects_a_missing_legal_contact_server_side(): void
+    {
+        $this->mock(\App\ClubUnio\Services\PublicWebService::class)->shouldReceive('authorize')->andReturnNull();
+        $values = $this->billingIntake(['house_number' => '1', 'birth_place' => 'Town', 'mobile' => '0780000000', 'has_previous_club' => 'N',
+            'representatives' => [$this->contact(['is_legal' => false])], 'billing_recipient_key' => 'self', 'email' => 'child@example.invalid']);
+        try {
+            app(RegistrationDataService::class)->submitPublic($this->tenant, $values, 'dd6a39a8-579b-4b07-973e-130ee6e44332', '7561234567890');
+            $this->fail('Public U18 legal requirement bypassed');
+        } catch (ValidationException $e) { $this->assertArrayHasKey('representatives', $e->errors()); }
+        $this->assertSame(0, Registration::count());
+        $this->assertSame(0, DB::connection('clubunio')->table('clubora.public_registration_submissions')->count());
+    }
+
+    public function test_web_canonical_billing_picker_renders_translated_without_legacy_inputs_or_preselection(): void
+    {
+        $this->mock(TenantDomainService::class)->shouldReceive('brand')->andReturnNull();
+        request()->setLaravelSession(session()->driver());
+        foreach (['de', 'en'] as $locale) {
+            app()->setLocale($locale);
+            session()->flashInput(['birth_date' => '2018-01-01', 'representatives' => [$this->contact()]]);
+            $html = $this->view('clubunio.public.registration', ['tenant' => $this->tenant, 'form' => ['id' => 'fixture'],
+                'errors' => new \Illuminate\Support\ViewErrorBag, 'representativesEnabled' => true, 'canonicalBillingEnabled' => true,
+                'representativeRelations' => app(RepresentativeService::class)->relationOptions($this->tenant),
+                'choices' => array_fill_keys(['gender_id','nationality_id','country_id','billing_recipient_id'], [])]);
+            $html->assertSee(trans('billing_recipients.label'))->assertSee(trans('billing_recipients.choose'))
+                ->assertSee('name="billing_recipient_key"', false)->assertSee('name="representatives[0][client_key]"', false)
+                ->assertDontSee('name="billing_recipient_id"', false)->assertDontSee('name="mother_email"', false)
+                ->assertDontSee('value="self"', false)->assertDontSee('billing_recipients.', false);
+            $this->assertDoesNotMatchRegularExpression('/<option[^>]*value="representative:[^"]*"[^>]*selected/', (string) $html);
+        }
+    }
+
+    public function test_filament_canonical_applicant_uses_shared_intake_selector_without_legacy_sources(): void
+    {
+        \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('clubunio'));
+        $this->actingAs($this->office, 'clubunio');
+        \Filament\Facades\Filament::setTenant($this->tenant);
+        $fields = \App\ClubUnio\Resources\RegistrationFields::applicant();
+        $names = array_map(fn ($field) => $field->getName(), $fields);
+        $this->assertContains('representatives', $names);
+        $this->assertContains('billing_recipient_key', $names);
+        foreach (['billing_recipient_id','mother_name','mother_email','father_name','father_email'] as $legacy) $this->assertNotContains($legacy, $names);
+        $select = \App\ClubUnio\Resources\RepresentativeFields::intakeBilling($this->tenant);
+        $this->assertNull($select->getDefaultState());
+        $this->assertSame(trans('billing_recipients.label'), $select->getLabel());
+        config(['clubunio-representatives.enabled' => false]);
+        $legacy = array_map(fn ($field) => $field->getName(), \App\ClubUnio\Resources\RegistrationFields::applicant());
+        $this->assertContains('billing_recipient_id', $legacy);
+        $this->assertContains('mother_email', $legacy);
+        $this->assertNotContains('billing_recipient_key', $legacy);
+    }
+
     public function test_u18_requires_one_legal_contact_but_not_both_parents_and_adults_are_optional(): void
     {
         $service = app(RepresentativeService::class);
         $rows = $service->intake($this->tenant, ['birth_date' => '2018-01-01', 'representatives' => [$this->contact()]]);
         $this->assertCount(1, $rows);
-        $this->assertCount(1, $service->intake($this->tenant, ['birth_date' => '2018-01-01', 'mother_name' => 'Mother']));
+        try { $service->intake($this->tenant, ['birth_date' => '2018-01-01', 'mother_name' => 'Mother']); $this->fail('Legacy parent was silently copied'); }
+        catch (ValidationException $e) { $this->assertArrayHasKey('representatives', $e->errors()); }
         $this->assertSame([], $service->intake($this->tenant, ['birth_date' => '2008-11-30', 'representatives' => []]));
         $this->expectException(ValidationException::class);
         $service->intake($this->tenant, ['birth_date' => '2008-12-01', 'representatives' => [$this->contact(['is_legal' => false])]]);
@@ -123,7 +434,7 @@ SQL);
         $this->mock(RegistrationMessageService::class)->shouldReceive('record')->twice();
         $r = app(RegistrationDataService::class)->save($this->office, $this->tenant, null, ['first_name' => 'New', 'last_name' => 'Child',
             'email' => 'child@example.invalid', 'birth_date' => '2018-01-01', 'city' => 'Fixture', 'street' => 'Fixture', 'postal_code' => '1234',
-            'country_id' => 1, 'nationality_id' => 1, 'gender_id' => 1, 'billing_recipient_id' => 1, 'representatives' => [$this->contact()]]);
+            'country_id' => 1, 'nationality_id' => 1, 'gender_id' => 1, 'billing_recipient_key' => 'representative:'.$this->contact()['client_key'], 'representatives' => [$this->contact()]]);
         $this->assertStringNotContainsString('guardian@example.invalid', $r->applicant_encrypted);
         $this->assertCount(1, app(RegistrationDataService::class)->formValues($r)['representatives']);
         $this->verify();
@@ -264,7 +575,7 @@ SQL);
     {
         $r = new Registration;
         $r->forceFill(['id' => 1, 'tenant_id' => 1, 'first_name' => 'Child', 'birth_date' => '2018-01-01',
-            'applicant_encrypted' => Crypt::encryptString(json_encode(['representatives' => [$this->contact()]]))])->save();
+            'applicant_encrypted' => Crypt::encryptString(json_encode(['billing_recipient_key' => 'representative:'.$this->contact()['client_key'], 'representatives' => [$this->contact()]]))])->save();
         $this->mock(RegistrationReviewService::class)->shouldReceive('canReview')->andReturnTrue();
         $this->verify();
         DB::connection('clubunio')->transaction(fn () => app(RegistrationParentService::class)->propose($this->office, $this->tenant, $r, $this->child));
@@ -330,7 +641,7 @@ SQL);
     {
         $r = new Registration;
         $r->forceFill(['id' => 1, 'tenant_id' => 1, 'birth_date' => '2018-01-01',
-            'applicant_encrypted' => Crypt::encryptString(json_encode(['representatives' => [$this->contact()]]))])->save();
+            'applicant_encrypted' => Crypt::encryptString(json_encode(['billing_recipient_key' => 'representative:'.$this->contact()['client_key'], 'representatives' => [$this->contact()]]))])->save();
         $this->mock(RegistrationReviewService::class)->shouldReceive('canReview')->andReturnTrue();
         $this->verify();
         try {
@@ -532,7 +843,7 @@ SQL);
         $request = \Illuminate\Http\Request::create('/membership', 'POST', ['claim' => Crypt::encryptString(json_encode($claim)), 'consent' => '1',
             'values' => json_encode(['Vorname' => 'New', 'Nachname' => 'Child', 'Geburtsdatum' => '2018-01-01', 'Email' => 'child@example.invalid',
                 'Strasse' => 'Street', 'PLZ' => '1234', 'Ort' => 'Town', 'Land' => 'CH', 'Nationalitaet' => 'CHE', 'Geschlecht' => 1,
-                'RechnungAn' => 1, 'Representatives' => [$this->contact()]])]);
+                'billing_recipient_key' => 'representative:'.$this->contact()['client_key'], 'Representatives' => [$this->contact()]])]);
         $request->attributes->set('mobile.public.origin', $claim['origin']);
         $result = $service->submit($request, $this->tenant);
         $this->assertTrue($result['Submitted']);

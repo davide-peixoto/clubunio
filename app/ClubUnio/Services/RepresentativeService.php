@@ -53,11 +53,13 @@ class RepresentativeService
         if ($office) {
             $rules += ['revision' => 'required|integer|min:0', 'state' => ['required', Rule::in(['pending', 'approved', 'revoked'])]];
             foreach (self::RIGHTS as $right) $rules['right_'.$right] = 'required|boolean';
+        } else {
+            $rules['client_key'] = 'sometimes|uuid';
         }
         if (array_diff(array_keys($input), array_keys($rules))) {
             throw ValidationException::withMessages(['representatives' => trans('representatives.invalid_fields')]);
         }
-        $data = Validator::make($input, $rules, [], $this->attributes())->validate();
+        $data = Validator::make($input, $rules, ['client_key.uuid' => trans('billing_recipients.invalid_client_key')], $this->attributes())->validate();
         foreach (['is_legal', 'login_enabled', ...array_map(fn ($right) => 'right_'.$right, self::RIGHTS)] as $field) {
             if (array_key_exists($field, $data)) $data[$field] = (bool) $data[$field];
         }
@@ -93,21 +95,16 @@ class RepresentativeService
         abort_unless($this->enabled($tenant), 503);
         Validator::make($values, ['representatives' => 'sometimes|array|max:20'], [], $this->attributes())->validate();
         $rows = [];
+        $keys = [];
         foreach ($values['representatives'] ?? [] as $row) {
             if (! is_array($row)) throw ValidationException::withMessages(['representatives' => trans('representatives.invalid_fields')]);
-            $rows[] = $this->validate($tenant, $row, false);
-        }
-        // Existing clients can submit either legacy parent, without requiring both.
-        if (! array_key_exists('representatives', $values)) {
-            foreach (['mother', 'father'] as $kind) {
-                if (trim($values[$kind.'_name'] ?? '') === '') continue;
-                $type = RepresentativeRelationType::where('tenant_id', $tenant->id)->where('code', $kind)->where('active', true)->value('id');
-                if (! $type) continue;
-                $email = $values[$kind.'_email'] ?? null;
-                $rows[] = $this->validate($tenant, ['kind' => 'person', 'name' => $values[$kind.'_name'],
-                    'email' => $email, 'login_email' => $email, 'mobile' => $values[$kind.'_mobile'] ?? null,
-                    'relation_type_id' => $type, 'is_legal' => true, 'login_enabled' => ! empty($email)], false);
+            $data = $this->validate($tenant, $row, false);
+            if (isset($data['client_key'])) {
+                $key = strtolower($data['client_key']);
+                if (isset($keys[$key])) throw ValidationException::withMessages(['representatives' => trans('billing_recipients.duplicate_client_key')]);
+                $keys[$key] = true;
             }
+            $rows[] = $data;
         }
         $this->requireLegal($values['birth_date'] ?? null, $rows);
         return $rows;
@@ -202,6 +199,7 @@ class RepresentativeService
                 'approved_by' => $data['state'] === 'approved' ? $actor->id : null,
                 'approved_at' => $data['state'] === 'approved' ? now() : null])->save();
             $this->audit($actor, $tenant, $row, $before, 'representative_saved');
+            app(BexioContactSyncService::class)->rememberContact($actor, $tenant, (int) $contact->id);
             $this->cutoverAutomaticLinks($actor, $tenant, $member);
             $this->synchronizeExisting($tenant, [$data['login_email']]);
             return $row;
@@ -215,22 +213,51 @@ class RepresentativeService
         if ($this->db()->transactionLevel() === 0) throw new \LogicException('Representatives require acceptance transaction');
         abort_unless((int) $registration->tenant_id === (int) $tenant->id && (int) $member->tenant_id === (int) $tenant->id, 403);
         abort_unless(app(RegistrationReviewService::class)->canReview($actor, $tenant, $registration), 403);
-        $rows = $this->intake($tenant, app(RegistrationDataService::class)->values($registration));
+        $values = app(RegistrationDataService::class)->values($registration);
+        $rows = $this->intake($tenant, $values);
+        app(MemberBillingRecipientService::class)->validateIntake($tenant, $values, $rows);
+        $map = $this->persistRows($actor, $tenant, $member, $rows, $registration);
+        app(MemberBillingRecipientService::class)->acceptRegistration($actor, $tenant, $registration, $member, $values, $map);
+    }
+
+    /**
+     * Office creation only; the caller nominates billing separately in the same transaction.
+     * @return array<string, int> Intake UUID to persisted representative ID.
+     */
+    public function createForMember(Account $actor, Tenant $tenant, Member $member, array $normalizedRows): array
+    {
+        if ($this->db()->transactionLevel() === 0) throw new \LogicException('Representatives require member transaction');
+        abort_unless((int) $member->tenant_id === (int) $tenant->id && $member->exists, 403);
+        Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
+        $member = Member::withoutGlobalScopes()->where('tenant_id', $tenant->id)->whereNull('archived_at')->lockForUpdate()->findOrFail($member->id);
+        $this->authorize($actor, $tenant, $member);
+        if ($normalizedRows === []) return [];
+        $rows = $this->intake($tenant, ['representatives' => $normalizedRows]);
+        $existing = MemberRepresentative::where('tenant_id', $tenant->id)->where('member_id', $member->id)->get()->toArray();
+        $this->requireLegal($member->birth_date?->toDateString(), [...$existing, ...$rows]);
+        return $this->persistRows($actor, $tenant, $member, $rows);
+    }
+
+    private function persistRows(Account $actor, Tenant $tenant, Member $member, array $rows, ?Registration $registration = null): array
+    {
         $emails = [];
+        $map = [];
         foreach ($rows as $data) {
             $contact = new CanonicalContact;
             $fields = ['kind', 'name', 'contact_name', 'email', 'login_email', 'mobile'];
             $contact->forceFill(array_intersect_key($data, array_flip($fields)) + ['tenant_id' => $tenant->id, 'revision' => 1])->save();
             $row = new MemberRepresentative;
-            $row->forceFill(array_diff_key($data, array_flip($fields)) + ['tenant_id' => $tenant->id, 'member_id' => $member->id,
+            $row->forceFill(array_diff_key($data, array_flip([...$fields, 'client_key'])) + ['tenant_id' => $tenant->id, 'member_id' => $member->id,
                 'contact_id' => $contact->id, 'state' => 'approved', 'revision' => 1, 'approved_by' => $actor->id,
-                'approved_at' => now(), 'registration_id' => $registration->id,
+                'approved_at' => now(), 'registration_id' => $registration?->id,
                 'right_view' => true, 'right_schedule' => false, 'right_documents' => false, 'right_billing' => false, 'right_update' => false])->save();
-            $this->audit($actor, $tenant, $row, null, 'registration_accepted');
+            if (isset($data['client_key'])) $map[$data['client_key']] = (int) $row->id;
+            $this->audit($actor, $tenant, $row, null, $registration ? 'registration_accepted' : 'member_representatives_created');
             $emails[] = $data['login_email'];
         }
         if ($rows) $this->cutoverAutomaticLinks($actor, $tenant, $member);
         $this->synchronizeExisting($tenant, $emails);
+        return $map;
     }
 
     private function cutoverAutomaticLinks(Account $actor, Tenant $tenant, Member $member): void

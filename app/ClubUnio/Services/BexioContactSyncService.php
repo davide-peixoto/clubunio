@@ -6,6 +6,7 @@ use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Member;
 use App\ClubUnio\Models\Setting;
 use App\ClubUnio\Models\Tenant;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -16,9 +17,11 @@ use Illuminate\Validation\ValidationException;
 /** Durable member writes; a timed-out POST is only reconciled, never repeated. */
 class BexioContactSyncService
 {
-    public const FIELDS = ['company', 'first_name', 'last_name', 'street', 'house_number', 'postal_code', 'city',
+    private const LEGACY_FIELDS = ['company', 'first_name', 'last_name', 'street', 'house_number', 'postal_code', 'city',
         'country_id', 'email', 'mother_email', 'father_email', 'billing_recipient_id', 'phone_private',
         'phone_business', 'mobile', 'website'];
+
+    public const FIELDS = [...self::LEGACY_FIELDS, 'billing_recipient_mode', 'billing_representative_id', 'billing_recipient_revision', 'birth_date', 'archived_at'];
 
     public function operations()
     {
@@ -42,7 +45,14 @@ class BexioContactSyncService
 
     public function projection(Member $member): string
     {
-        return hash('sha256', json_encode([$member->only(self::FIELDS), $member->billingRecipient?->email_field,
+        if (app(BexioBillingRecipientService::class)->canonicalEnabled($member)) {
+            $current = $member->exists ? Member::where('tenant_id', $member->tenant_id)->findOrFail($member->id) : $member;
+
+            return hash('sha256', json_encode([$current->only(self::FIELDS),
+                app(BexioBillingRecipientService::class)->deliveryVersion($current), $current->country?->code], JSON_THROW_ON_ERROR));
+        }
+
+        return hash('sha256', json_encode([$member->only(self::LEGACY_FIELDS), $member->billingRecipient?->email_field,
             $member->country?->code], JSON_THROW_ON_ERROR));
     }
 
@@ -57,12 +67,71 @@ class BexioContactSyncService
             return null;
         }
         abort_unless((int) $member->tenant_id === (int) $tenant->id, 403);
-        if ($before !== null && ! array_filter(self::FIELDS, fn ($field) => (string) ($before[$field] ?? null) !== (string) $member->$field)) {
+        $fields = app(BexioBillingRecipientService::class)->canonicalEnabled($member) ? self::FIELDS : self::LEGACY_FIELDS;
+        if ($before !== null && ! array_filter($fields, fn ($field) => $this->mutationValue($field, $before[$field] ?? null) !== $this->mutationValue($field, $member->$field))) {
             return null;
         }
 
         return app(SyncWorkService::class)->remember($actor, $tenant, 'member_contact', $member->id,
             ['projection' => $this->projection($member->fresh()), 'mutation' => (string) Str::uuid()]);
+    }
+
+    private function mutationValue(string $field, mixed $value): string
+    {
+        if ($value === null || $value === '') {
+            return '';
+        }
+        if ($field === 'birth_date') {
+            return CarbonImmutable::parse($value)->toDateString();
+        }
+        if ($field === 'archived_at') {
+            return CarbonImmutable::parse($value)->toISOString();
+        }
+
+        return (string) $value;
+    }
+
+    /** Parent calls after a selected representative/contact mutation, within its transaction. */
+    public function rememberRecipient(Account $actor, Tenant $tenant, int $representativeId): array
+    {
+        return $this->rememberNominatedMembers($actor, $tenant, $representativeId,
+            fn ($query) => $query->where('billing_representative_id', $representativeId));
+    }
+
+    /** Shared-contact hook: include every current nomination, not merely the edited representative row. */
+    public function rememberContact(Account $actor, Tenant $tenant, int $contactId): array
+    {
+        return $this->rememberNominatedMembers($actor, $tenant, $contactId,
+            fn ($query) => $query->whereExists(fn ($rep) => $rep->selectRaw('1')->from('clubora.member_representatives as billing_rep')
+                ->whereColumn('billing_rep.id', 'clubora.members.billing_representative_id')
+                ->whereColumn('billing_rep.member_id', 'clubora.members.id')
+                ->whereColumn('billing_rep.tenant_id', 'clubora.members.tenant_id')
+                ->where('billing_rep.tenant_id', $tenant->id)->where('billing_rep.contact_id', $contactId)));
+    }
+
+    private function rememberNominatedMembers(Account $actor, Tenant $tenant, int $sourceId, \Closure $scope): array
+    {
+        $memberScope = (new Member)->forceFill(['tenant_id' => $tenant->id]);
+        if (! app(BexioBillingRecipientService::class)->canonicalEnabled($memberScope) || ! config('clubunio-bexio-contacts.enabled')) {
+            return [];
+        }
+        abort_if($sourceId < 1, 422);
+
+        return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $scope) {
+            Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
+            $query = Member::where('tenant_id', $tenant->id)->whereNull('archived_at')->where('billing_recipient_mode', 'representative');
+            $scope($query);
+            $members = $query->orderBy('id')->limit(501)->lockForUpdate()->get();
+            abort_if($members->count() > 500, 422);
+            $work = [];
+            foreach ($members as $member) {
+                if ($id = $this->remember($actor, $tenant, $member, null)) {
+                    $work[] = $id;
+                }
+            }
+
+            return $work;
+        });
     }
 
     public function assertReady(Member $member): void

@@ -65,7 +65,7 @@ class RegistrationReviewService
 
     public function review(Account $actor, Tenant $tenant, int $id, array $input): Registration
     {
-        $unknown = array_diff(array_keys($input), [...self::FIELDS, 'revision', 'reason', 'member_id', 'member_version', 'member_type_id', 'document_type_id']);
+        $unknown = array_diff(array_keys($input), [...self::FIELDS, 'revision', 'reason', 'member_id', 'member_version', 'member_type_id', 'document_type_id', 'billing_recipient_key']);
         if ($unknown) {
             throw ValidationException::withMessages(['status_id' => __('Diese Felder dürfen hier nicht verändert werden.')]);
         }
@@ -75,7 +75,8 @@ class RegistrationReviewService
             'technical_lead_member_id' => 'sometimes|nullable|integer',
             'member_id' => 'sometimes|nullable|integer', 'member_version' => 'sometimes|nullable|string|size:64',
             'member_type_id' => 'sometimes|nullable|integer', 'document_type_id' => 'sometimes|nullable|integer',
-        ])->validate();
+            'billing_recipient_key' => 'sometimes|required|string|max:90',
+        ], [], ['billing_recipient_key' => trans('billing_recipients.label')])->validate();
 
         return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $data) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();

@@ -79,7 +79,8 @@ class MemberChangeService
     private function createPending(?Account $actor, Tenant $tenant, Member $member, array $input, ?int $teamId, ?string $portrait = null): MemberChangeRequest
     {
             $id = $member->id;
-            if (array_diff(array_keys($input), [...array_diff(array_keys(self::FIELDS), $teamId !== null ? ['billing_recipient_id'] : []), '_version'])) {
+            $canonicalBilling = app(MemberBillingRecipientService::class)->enabled($tenant);
+            if (array_diff(array_keys($input), [...array_diff(array_keys(self::FIELDS), $teamId !== null || $canonicalBilling ? ['billing_recipient_id'] : []), '_version'])) {
                 throw ValidationException::withMessages(['member' => __('Nicht erlaubtes Änderungsfeld.')]);
             }
             Validator::make($input, ['_version' => 'required|string|size:64'])->validate();
@@ -88,8 +89,10 @@ class MemberChangeService
             }
             $before = $this->values($member);
             $data = array_replace($before, array_intersect_key($input, self::FIELDS));
+            if ($canonicalBilling) unset($data['billing_recipient_id']);
             $rules = [];
             foreach (self::FIELDS as $field => $label) {
+                if ($canonicalBilling && $field === 'billing_recipient_id') continue;
                 if (is_string($data[$field] ?? null)) {
                     $data[$field] = trim($data[$field]);
                     if ($data[$field] === '') {
@@ -112,11 +115,12 @@ class MemberChangeService
             }
             $rules['birth_date'] = 'nullable|date_format:Y-m-d|before_or_equal:today';
             foreach (['country_id' => 'countries', 'nationality_id' => 'countries', 'gender_id' => 'genders', 'billing_recipient_id' => 'billing_recipients'] as $field => $table) {
+                if ($canonicalBilling && $field === 'billing_recipient_id') continue;
                 $rules[$field] = ['nullable', 'integer', Rule::exists('clubunio.clubunio.'.$table, 'id')->where(fn ($q) => $q->where('tenant_id', $tenant->id)
                     ->where(fn ($q) => $q->where('active', true)->orWhere('id', $member->$field ?? -1)))];
             }
             $data = Validator::make($data, $rules, [], self::FIELDS)->validate();
-            if ($data['billing_recipient_id'] ?? null) {
+            if (! $canonicalBilling && ($data['billing_recipient_id'] ?? null)) {
                 $emailField = DB::connection('clubunio')->table('clubunio.billing_recipients')->where('tenant_id', $tenant->id)->where('id', $data['billing_recipient_id'])->value('email_field');
                 if (empty($data[$emailField])) {
                     throw ValidationException::withMessages([$emailField => __('E-Mail-Adresse für den Rechnungsempfänger erforderlich.')]);

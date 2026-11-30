@@ -1,5 +1,6 @@
 <fieldset data-representative-row>
     <legend>{{ trans('representatives.title') }}</legend>
+    <input type="hidden" name="representatives[{{ $index }}][client_key]" value="{{ $representative['client_key'] ?? '' }}">
     <div class="form-grid">
         <label>{{ trans('representatives.kind') }}<select name="representatives[{{ $index }}][kind]" required>
             @foreach(['person','organisation'] as $kind)<option value="{{ $kind }}" @selected(($representative['kind'] ?? 'person') === $kind)>{{ trans('representatives.'.$kind) }}</option>@endforeach
