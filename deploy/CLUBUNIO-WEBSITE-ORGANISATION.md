@@ -25,3 +25,18 @@ existing www2 integration/profile/token. Preserve expiry, other scopes and all
 human memberships/roles. Save private before-image and audit the addition.
 Rollback removes only those additions against the saved before-image; keep
 is_board schema, classifications and member assignments intact.
+
+Completed: DEV checks10/10 before/after install; anonymous401. Stage scope
+denied403 before activation, then eight board assignments and seven non-board
+assignments returned. Website's retained engagement subset has zero assignments.
+Generic members and club_functions still403. Before-image0600:
+/root/clubunio-releases/website-organisation-access-before.json.
+Native backups: organisation-dev-20261130-233940 and
+organisation-stage-20261130-224041 under /root/clubunio-releases.
+Stagec05ba6cc checkpoint verified seven files against Git; protected service
+successfully confirms current revision. Native board field schema and translation
+additions preserved in Stage baseline. No production change.
+
+New scope label exists in DE/EN. Global DEV translation checker reports three
+pre-existing mojibake strings in club branding, outside changed files; not fixed
+or represented as a passing global check in this release.
