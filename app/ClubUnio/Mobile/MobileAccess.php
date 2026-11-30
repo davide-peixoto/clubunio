@@ -5,6 +5,7 @@ namespace App\ClubUnio\Mobile;
 use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Tenant;
 use App\ClubUnio\Services\MemberAccessService;
+use App\ClubUnio\Services\ModulePermissionService;
 use Illuminate\Support\Facades\DB;
 
 final class MobileAccess
@@ -47,12 +48,19 @@ final class MobileAccess
         return $query->select(['ts.id', 'ts.team_id', 'ts.season_id', 'ts.label', 't.name', 's.name as season']);
     }
 
+    public function canViewAllInvoices(Account $actor, Tenant $tenant): bool
+    {
+        $this->enter($actor, $tenant);
+
+        return app(ModulePermissionService::class)->allows($actor, $tenant, 'invoices', 'view');
+    }
+
     public function invoice(Account $actor, Tenant $tenant, int $id)
     {
         $this->enter($actor, $tenant);
         // Financial data is NEVER widened by trainer/TL roster visibility.
         $query = app(\App\ClubUnio\Services\InvoiceAccessService::class)->visible($actor, $tenant);
-        if (! $this->admin($actor, $tenant)) {
+        if (! $this->canViewAllInvoices($actor, $tenant)) {
             $query->whereIn('member_id', app(MemberAccessService::class)->represented($actor, $tenant)->select('clubora.members.id'));
         }
 

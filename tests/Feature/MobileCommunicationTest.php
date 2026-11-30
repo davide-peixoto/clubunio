@@ -292,6 +292,26 @@ CREATE TABLE clubora.banks (id integer PRIMARY KEY, tenant_id integer, name text
         return $id;
     }
 
+    public function test_office_invoice_permission_exposes_dossier_list_and_direct_read_without_member_link(): void
+    {
+        [$child, $season] = $this->invoiceHistoryFixture();
+        $id = $this->historyInvoice($child, $season);
+        $office = $this->account('office');
+        $this->withToken($this->token($office));
+        $this->getJson($this->url('members/'.$child))->assertOk()->assertJsonPath('data.Member.CanReadInvoices', true);
+        $this->getJson($this->url('members/'.$child.'/invoices'))->assertOk()->assertJsonPath('data.totalRecordCount', 1);
+        $this->getJson($this->url('invoices?member_id='.$child))->assertOk()->assertJsonPath('data.total', 1);
+        $this->assertSame($id, app(MobileAccess::class)->invoice($office, $this->tenant, $id)->id);
+
+        // A role downgrade takes effect on the next authenticated request.
+        $this->db->table('clubora.tenant_accounts')->where('account_id', $office->id)->update(['role' => 'trainer']);
+        $own = $this->member('Downgraded coach', '1980-01-01');
+        $this->db->table('clubora.account_member_links')->insert(['tenant_id' => $this->tenant->id, 'account_id' => $office->id,
+            'member_id' => $own, 'state' => 'approved', 'kind' => 'self']);
+        $this->getJson($this->url('invoices?member_id='.$child))->assertOk()->assertJsonPath('data.total', 0);
+        $this->getJson($this->url('members/'.$child.'/invoices'))->assertNotFound();
+    }
+
     public function test_invoice_default_includes_outstanding_all_seasons_and_respects_authoritative_balances(): void
     {
         [$child, $season, $old] = $this->invoiceHistoryFixture();

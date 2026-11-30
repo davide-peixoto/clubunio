@@ -19,7 +19,7 @@ final class MobileInvoiceController
         $access = app(MobileAccess::class);
         $access->enter($actor, $tenant);
         $query = app(InvoiceAccessService::class)->visible($actor, $tenant);
-        if (! $access->admin($actor, $tenant)) {
+        if (! $access->canViewAllInvoices($actor, $tenant)) {
             $query->whereIn('member_id', app(MemberAccessService::class)->represented($actor, $tenant)->select('clubora.members.id'));
         }
 
