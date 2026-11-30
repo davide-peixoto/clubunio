@@ -5,6 +5,7 @@ use App\Providers\Filament\ClubUnioPanelProvider;
 
 return [
     AppServiceProvider::class,
+    App\Providers\DevDatabaseServiceProvider::class,
     App\Providers\LanguageServiceProvider::class,
     ClubUnioPanelProvider::class,
     App\Providers\TenantNavigationServiceProvider::class,

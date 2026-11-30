@@ -1,5 +1,11 @@
 # ClubUnio
 
+## DEV-Datenbanklatenz (30.11.2026)
+
+DEV bleibt auf dem Pi. Gepruefte FPM-Verbindungswiederverwendung mit komplettem
+Sessionreset und weniger Setup-Rundlaeufen aktiviert; Rechte und Stage/PROD
+unveraendert. [Messung und Rueckweg](deploy/CLUBUNIO-DEV-DATABASE-PERFORMANCE.md).
+
 ## Gesetzliche Vertretung als Rechnungsempfaenger (30.11.2026)
 
 Gemeinsame Auswahl fuer Wizard, Mitgliedermaske, Anmeldung und Annahme auf DEV

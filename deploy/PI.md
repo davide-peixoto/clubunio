@@ -3174,3 +3174,12 @@ DEV/Stage/PROD migriert, gesichert und geprüft. SV Sissach PROD Chat-Pilot Admi
 ## Sportanlage und Chatübersetzung – 30.11.2026
 
 Gemeinsamer Menüpunkt Sportanlage mit getrennten Teilfreigaben Anlagenstatus/Platzreservationen sowie separater Chatübersetzung auf DEV, Stage und PROD. Bestehender Chatpilot bleibt erhalten. [Migration und Abnahme](CLUBUNIO-SPORT-SECTIONS.md); App-Neubau erforderlich.
+
+## DEV-Datenbankwiederverwendung - 30.11.2026
+
+Auf aktiver Pi-Basis gezieltes, DEV-gegates Connector-Delta aktiviert.
+Warme FPM-Verbindungszeiten etwa 30-72 ms statt 229-418 ms ohne Wiederverwendung;
+Sitzungsreset und bestehende Rechte erhalten. Keine gemeinsame Dienstumstellung,
+keine DB-Migration, Stage/PROD unveraendert. Bei Folgereleases privaten
+`CLUBUNIO_DEV_DATABASE_REUSE`-Schalter und gecachte Providerliste beachten.
+[Messung, Abnahme, Migration und Rueckweg](CLUBUNIO-DEV-DATABASE-PERFORMANCE.md).

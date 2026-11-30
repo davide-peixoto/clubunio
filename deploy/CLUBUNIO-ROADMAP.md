@@ -1,5 +1,19 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## DEV-Datenbanklatenz (30.11.2026)
+
+- [x] Pi bleibt DEV-Laufzeit; bestehender privater VPS-DB-Tunnel und TLS erhalten.
+- [x] FPM-Verbindungen nur fuer exakte DEV-DB wiederverwenden; kompletter
+  Sessionreset, Schemawahl beim Verbindungsstart, native Parameterbindung.
+- [x] Echte FPM-Requests mit identischen Dashboard-Werten, 403-Negativtests,
+  Transaktions-/TEMP-/Sessionreset und begrenztem Verbindungsbudget geprueft.
+- [x] Private Sicherung, Env-/Cache-Opt-in und Rueckweg; keine SQL-/Datenmigration.
+- [x] Stage/PROD, Rollen und bestehende Fachpakete unveraendert.
+- [ ] Weitere fachliche Rundlaeufe nur anhand konkreter Requests optimieren;
+  verbleibende Pi/VPS-Netzwerklatenz nicht mit mehr RAM verwechseln.
+
+[Messung, Deployment und Rueckweg](CLUBUNIO-DEV-DATABASE-PERFORMANCE.md).
+
 ## Neue Vereinsanforderungen auf DEV (30.11.2026)
 
 - [x] Fachpakete, Sicherheitsregeln und Migrationsgrenzen dokumentiert.
