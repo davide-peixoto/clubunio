@@ -84,4 +84,3 @@ SQL);
         $this->supportRequest('POST',['operation'=>'create','subject'=>'Synthetic','body'=>'Test','diagnostics'=>$this->payload()],1,false);
     }
 }
-
