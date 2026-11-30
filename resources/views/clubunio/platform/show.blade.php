@@ -1,5 +1,12 @@
 @extends('clubunio.platform.layout')
 @section('content')
+<nav class="owner-cockpit-links" aria-label="{{ trans('platform_owner.title') }}">
+@if(\Illuminate\Support\Facades\Route::has('clubunio.platform.onboarding'))<a class="primary" href="{{ route('clubunio.platform.onboarding',$tenant->id) }}">{{ trans('platform_owner.onboarding') }}</a>@endif
+@if(\Illuminate\Support\Facades\Route::has('clubunio.platform.subscription'))<a class="primary" href="{{ route('clubunio.platform.subscription',$tenant->id) }}">{{ trans('platform_owner.subscription') }}</a>@endif
+<a href="{{ route('clubunio.platform.operations',['tenant_id'=>$tenant->id]) }}">{{ trans('platform_owner.operations') }}</a>
+@if(\Illuminate\Support\Facades\Route::has('clubunio.platform.smtp'))<a href="{{ route('clubunio.platform.smtp',$tenant->id) }}">{{ trans('platform_smtp.title') }}</a>@endif
+</nav>
+@includeIf('clubunio.support.owner-launch')
 <div class="platform-heading"><div><span class="platform-eyebrow">{{ $tenant->slug }}</span><h1>{{ $tenant->name }}</h1></div><a href="{{ route('clubunio.platform.index') }}" class="icon-button" title="{{ __('Zur Vereinsübersicht') }}" aria-label="{{ __('Zur Vereinsübersicht') }}">@svg('heroicon-o-arrow-left')</a></div>
 <nav class="platform-tabs" aria-label="{{ __('Vereinsbereiche') }}"><a href="#monitoring">{{ trans('platform_metrics.monitoring') }}</a><a href="#club">{{ __('Verein') }}</a><a href="#brand">{{ __('Vereinsdesign') }}</a>@if(config('clubunio-storage.profiles_enabled'))<a href="#document-storage">{{ __('Document storage') }}</a>@endif<a href="#domains">{{ __('Domains (') }}{{ $domains->count() }})</a><a href="#accounts">{{ __('Benutzer') }}</a><a href="#history">{{ __('Protokoll') }}</a></nav>
 @include('clubunio.platform.monitoring')

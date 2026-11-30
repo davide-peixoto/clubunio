@@ -25,7 +25,8 @@ final class BillingReviewRemediationService
             ->where('account_id', $actor->id)->whereIn('role', ['admin', 'office']);
         if ($lock) { $query->sharedLock(); $membership->sharedLock(); }
         $fresh = $query->first();
-        abort_unless($fresh && $membership->exists() && Tenant::whereKey($tenant->id)->exists(), 403);
+        abort_unless($fresh && ($membership->exists() || app(OwnerSupport::class)->allows($fresh, $tenant))
+            && Tenant::whereKey($tenant->id)->exists(), 403);
         $permissions = app(ModulePermissionService::class);
         $permissions->authorize($fresh, $tenant, 'members', 'update');
         abort_unless($permissions->allowsModel($fresh, $tenant, MemberStatus::class, 'update'), 403);

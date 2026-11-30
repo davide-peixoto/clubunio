@@ -15,6 +15,7 @@ class BexioConnectionService
 
     public static function canManage(?Account $actor, Tenant $tenant): bool
     {
+        if (app(OwnerSupport::class)->active()) return app(OwnerSupport::class)->allows($actor, $tenant);
         return $actor && $actor->fresh()?->active && $actor->tenants()->whereKey($tenant->id)->wherePivot('role', 'admin')->exists();
     }
 

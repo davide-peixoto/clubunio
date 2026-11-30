@@ -1,5 +1,16 @@
 # ClubUnio
 
+## Owner-Cockpit und Plattformausbau (01.12.2026)
+
+Owner-Dashboard im React-/ClubUnio-Design, Betriebsnachweise/Kosten, Vereinscockpit,
+fortsetzbare Einrichtung mit XLSX-/CSV-Migration und optionaler KI-Spaltenzuordnung,
+versionierte Subscription-Vertraege/Rechnungsvorschauen und verschluesseltes
+Vereins-SMTP lokal implementiert. Owner-Support je Verein ohne festen Timer,
+mit persoenlichem Audit und separater lesender Benutzerdiagnose.
+Gezielte Migrationen und CI-Pruefungen vorbereitet; keine Serveraktivierung,
+automatische Fakturierung, echte Zahlung oder SaaS-Betriebsumstellung.
+[Umfang, Abnahme und Migrationsplan](deploy/CLUBUNIO-OWNER-COCKPIT.md).
+
 ## Mobile Supportdiagnose und Updatehinweis (30.11.2026)
 
 Supporttickets im aktuellen App-Design, optionaler Diagnoseanhang (standardmaessig

@@ -59,6 +59,7 @@ final class ModulePermissionService
 
     public function isProfile(Account $actor, Tenant $tenant): bool
     {
+        if (app(OwnerSupport::class)->active()) return false;
         $reads = app(BackofficeReadContext::class);
         if ($reads->tenantsFor($actor)?->contains(fn ($row) => (int) $row->id === (int) $tenant->id)) {
             return false;
@@ -75,6 +76,7 @@ final class ModulePermissionService
 
     public function canEnter(Account $actor, Tenant $tenant): bool
     {
+        if (app(OwnerSupport::class)->active()) return app(OwnerSupport::class)->allows($actor, $tenant);
         if ($actor->hasUnrestrictedBackofficeAccess($tenant)) {
             return true;
         }
@@ -108,6 +110,7 @@ final class ModulePermissionService
             || ! array_key_exists($function, PermissionCatalog::functions($module))) {
             return false;
         }
+        if (app(OwnerSupport::class)->active()) return app(OwnerSupport::class)->allows($actor, $tenant);
         $reads = app(BackofficeReadContext::class);
         if ($reads->tenantsFor($actor)?->contains(fn ($row) => (int) $row->id === (int) $tenant->id)) {
             return true;

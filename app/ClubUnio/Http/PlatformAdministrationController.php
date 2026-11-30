@@ -67,7 +67,7 @@ final class PlatformAdministrationController
     {
         $tenant = $service->create($request->user(PlatformOidcController::guard($request)), $request->except('_token'));
 
-        return redirect()->route('clubunio.platform.show', $tenant->id)->with('notice', __('Verein erstellt.'));
+        return redirect()->route('clubunio.platform.onboarding', $tenant->id)->with('notice', __('Verein erstellt.'));
     }
 
     public function createAccount(Request $request, PlatformAdministrationService $service)

@@ -17,6 +17,7 @@ class AccountAdministrationService
 {
     public function allowed(Account $actor, Tenant $tenant): bool
     {
+        if (app(OwnerSupport::class)->active()) return app(OwnerSupport::class)->allows($actor, $tenant);
         return Account::whereKey($actor->id)->where('active', true)->whereHas('tenants', fn ($q) => $q->where('clubora.tenants.id', $tenant->id)->where('clubora.tenant_accounts.role', 'admin'))->exists();
     }
 

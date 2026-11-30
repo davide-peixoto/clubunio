@@ -23,6 +23,7 @@ final class ClubhouseAccess
 
     public function member(Account $actor, Tenant $tenant): bool
     {
+        if (app(OwnerSupport::class)->active()) return app(OwnerSupport::class)->allows($actor, $tenant);
         $fresh = $actor->fresh();
 
         return $tenant->fresh() !== null && $fresh?->active && ! $fresh->api_only

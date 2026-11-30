@@ -2,6 +2,7 @@
     "private": true,
     "type": "module",
     "scripts": {
+        "build:owner": "node tools/build-platform-owner.mjs",
         "build": "vite build && npm run build:react-ui && npm run build:social-workspace",
         "build:react-ui": "node tools/build-react-ui.mjs",
         "dev": "vite",

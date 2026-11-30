@@ -134,11 +134,13 @@ final class CampaignMailQueue
                         ->text($text)->html($html);
                     $state = (new \Illuminate\Mail\Transport\ArrayTransport())->send($message) ? 'accepted' : 'attention';
                 } else {
-                    $sent = Mail::mailer('clubunio_test')->send(
+                    $mailSettings = app(TenantMailSettings::class);
+                    $fromAddress = $mailSettings->fromAddress($tenant->id);
+                    $sent = $mailSettings->mailer($tenant->id)->send(
                         ['raw' => $text],
                         ['clubunio_reply_to_tenant_id' => (int) $tenant->id],
-                        function ($message) use ($copy, $html) {
-                            $message->from(config('clubunio-integrations.from'))->to(TestMailGuard::RECIPIENT)->subject($copy['subject']);
+                        function ($message) use ($copy, $html, $fromAddress) {
+                            $message->from($fromAddress)->to(TestMailGuard::RECIPIENT)->subject($copy['subject']);
                             $message->getSymfonyMessage()->html($html);
                         },
                     );

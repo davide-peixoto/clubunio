@@ -1,0 +1,21 @@
+<?php
+return [
+    'title' => 'Owner support access',
+    'description' => 'Open this club with administrator permissions using your personal account. All support actions are logged. No fixed duration; normal sign-in remains required.',
+    'start' => 'Open club as support',
+    'stop' => 'End support',
+    'platform' => 'Back to platform',
+    'reason' => 'Support reason or ticket number with description',
+    'reason_hint' => '10 to 500 characters. Do not enter passwords or confidential member data.',
+    'banner' => 'Support mode · :tenant · :actor',
+    'nested' => 'Please end user simulation first.',
+    'already_active' => 'Please end the current support session before switching clubs.',
+    'revoked' => 'Support access ended. Please sign in to the platform again.',
+    'wrong_tenant' => 'This support session belongs to another club.',
+    'mode' => 'Access mode',
+    'full_access' => 'Full administrator access',
+    'target_option' => 'Inspect user view: :target',
+    'viewing' => 'Read-only user view: :target',
+    'view_hint' => 'User view uses the selected account’s actual viewing permissions. Changes, downloads and external actions are blocked in this mode.',
+    'read_only' => 'This action is blocked in read-only user view.',
+];

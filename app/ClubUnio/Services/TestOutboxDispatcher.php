@@ -66,10 +66,12 @@ class TestOutboxDispatcher
                     $url = rtrim(config('app.url'), '/').$path;
                     $html = app(ClubUnioMailTheme::class)->render($tenant, $delivery['title'], $body, $url,
                         trans('mail_theme.open', [], $locale), $locale);
-                    $sent = Mail::mailer('clubunio_test')->send(['raw' => $body."\n\n".$url], [
+                    $mailSettings = app(TenantMailSettings::class);
+                    $fromAddress = $mailSettings->fromAddress($tenant->id);
+                    $sent = $mailSettings->mailer($tenant->id)->send(['raw' => $body."\n\n".$url], [
                         'clubunio_reply_to_tenant_id' => (int) $event->tenant_id,
-                    ], function ($mail) use ($delivery, $html) {
-                        $mail->to(TestMailGuard::RECIPIENT)->from(config('clubunio-integrations.from'), 'ClubUnio Test')->subject($delivery['title']);
+                    ], function ($mail) use ($delivery, $html, $fromAddress) {
+                        $mail->to(TestMailGuard::RECIPIENT)->from($fromAddress, 'ClubUnio Test')->subject($delivery['title']);
                         $mail->getSymfonyMessage()->html($html);
                     });
                     if (! $sent) {

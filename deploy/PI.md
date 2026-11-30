@@ -1,5 +1,15 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Owner-Plattform vorbereitet (01.12.2026)
+
+Lokal implementiertes Owner-Cockpit mit Supportvollzugriff ohne festen Timer,
+Onboarding/Import, Subscriptions, Vereins-SMTP und Betriebsnachweisen. DEV-Pi,
+Stage und PROD durch dieses Paket noch nicht veraendert. Vor Aktivierung fuenf
+gezielte Migrationen einschliesslich Actor-Auditregister und Runtime-Minimalrechte
+nach privater Sicherung anwenden; native Authentifizierungs-/Schemavarianten
+erhalten. Keine Vollmigration paralleler Clubhausarbeit oder Datenauffrischung.
+[Paket, CI, Abnahme und Rueckweg](CLUBUNIO-OWNER-COCKPIT.md).
+
 ## Mobile Supportdiagnose (30.11.2026)
 
 DEV, Stage und PROD mit fuenf gezielten Quelldateien erweitert; bestehende native

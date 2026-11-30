@@ -12,6 +12,9 @@ class MemberAccessService
 {
     public function membership(Account $actor, Tenant $tenant): ?object
     {
+        $support = app(OwnerSupport::class);
+        if ($support->active()) return $support->allows($actor, $tenant)
+            ? (object) ['tenant_id' => $tenant->id, 'account_id' => $actor->id, 'role' => 'admin', 'portal_enabled' => true] : null;
         return app(PortalReadContext::class)->accessFact($actor, 'membership:'.$tenant->id, function () use ($actor, $tenant) {
             if (! app(PortalReadContext::class)->freshAccessActor($actor)?->active) {
                 return null;

@@ -1,0 +1,24 @@
+@extends('clubunio.platform.layout')
+@section('content')
+<div class="platform-heading"><h1>{{ trans('platform_owner.operations') }}</h1><a href="{{ route('clubunio.platform.owner') }}">{{ trans('platform_owner.title') }}</a></div>
+<p>{{ trans('platform_owner.operations_hint') }}</p>
+<form method="get" class="platform-search"><label>{{ trans('platform_owner.environment') }}<select name="environment">@foreach(['dev','stage','prod'] as $env)<option value="{{ $env }}" @selected($environment===$env)>{{ strtoupper($env) }}</option>@endforeach</select></label><label>{{ trans('platform_owner.club') }}<select name="tenant_id"><option value="">{{ trans('platform_owner.all_clubs') }}</option>@foreach($tenants as $tenant)<option value="{{ $tenant->id }}" @selected((string)request('tenant_id')===(string)$tenant->id)>{{ $tenant->name }}</option>@endforeach</select></label><button>{{ trans('platform_owner.refresh') }}</button></form>
+<section class="platform-section"><h2>{{ trans('platform_owner.costs') }}</h2><p>{{ trans('platform_owner.cost_hint') }}</p>@foreach($costs as $cost)<p>{{ $cost->currency }} {{ number_format($cost->total_minor / 100, 2) }}</p>@endforeach</section>
+@if(!$ready)<p role="status">{{ trans('platform_owner.migration_required') }}</p>@else
+<section class="platform-section"><h2>{{ trans('platform_owner.new_record') }}</h2><p>{{ trans('platform_owner.evidence_hint') }}</p>
+<form method="post" action="{{ route('clubunio.platform.operations.record') }}" class="platform-form">@csrf
+<label>{{ trans('platform_owner.environment') }}<select name="environment">@foreach(['dev','stage','prod'] as $env)<option value="{{ $env }}" @selected($environment===$env)>{{ strtoupper($env) }}</option>@endforeach</select></label>
+<label>{{ trans('platform_owner.club') }}<select name="tenant_id"><option value="">{{ trans('platform_owner.all_clubs') }}</option>@foreach($tenants as $tenant)<option value="{{ $tenant->id }}">{{ $tenant->name }}</option>@endforeach</select></label>
+<label>{{ trans('platform_owner.kind') }}<select name="kind">@foreach(\App\ClubUnio\Services\PlatformOperations::KINDS as $kind)<option value="{{ $kind }}">{{ trans('platform_owner.kinds.'.$kind) }}</option>@endforeach</select></label>
+<label>{{ trans('platform_owner.status') }}<select name="status">@foreach(['ok','attention','failed','unknown'] as $status)<option value="{{ $status }}">{{ trans('platform_owner.statuses.'.$status) }}</option>@endforeach</select></label>
+<label>{{ trans('platform_owner.record_title') }}<input name="title" required maxlength="160" value="{{ old('title') }}"></label>
+<label>{{ trans('platform_owner.evidence') }}<textarea name="evidence" required minlength="10" maxlength="4000">{{ old('evidence') }}</textarea></label>
+<label>{{ trans('platform_owner.observed_at') }}<input type="datetime-local" name="observed_at" required value="{{ old('observed_at',now()->utc()->format('Y-m-d\TH:i')) }}"></label>
+<label>{{ trans('platform_owner.valid_until') }}<input type="datetime-local" name="valid_until" required value="{{ old('valid_until',now()->utc()->addDay()->format('Y-m-d\TH:i')) }}"></label>
+<label>{{ trans('platform_owner.amount_minor') }}<input type="number" name="amount_minor" min="0" max="100000000000" step="1" value="{{ old('amount_minor') }}"></label>
+<label>{{ trans('platform_owner.currency') }}<select name="currency"><option value=""></option>@foreach(['CHF','EUR','USD'] as $currency)<option value="{{ $currency }}">{{ $currency }}</option>@endforeach</select></label>
+<label>{{ trans('platform_owner.period_month') }}<input type="text" name="period_month" pattern="[0-9]{4}-[0-9]{2}-01" value="{{ old('period_month',now()->format('Y-m-01')) }}"></label>
+<div class="platform-actions"><button class="primary">{{ trans('platform_owner.save') }}</button></div></form></section>
+@endif
+<section class="platform-section"><h2>{{ trans('platform_owner.records') }}</h2><div class="owner-evidence">@forelse($records as $record)<article class="owner-card"><p>{{ trans('platform_owner.kinds.'.$record->kind) }} · {{ $record->tenant_name ?? trans('platform_owner.all_clubs') }} · {{ trans('platform_owner.statuses.'.$record->effective_status) }}</p><h3>{{ $record->title }}</h3><p class="owner-evidence-text">{{ $record->evidence }}</p><p>{{ trans('platform_owner.observed_at') }}: {{ $record->observed_at }} · {{ trans('platform_owner.valid_until') }}: {{ $record->valid_until }}</p>@if($record->amount_minor !== null)<p>{{ trans('platform_owner.cost_amount') }}: {{ $record->currency }} {{ number_format($record->amount_minor / 100,2) }} · {{ $record->period_month }}</p>@endif<small>{{ trans('platform_owner.recorded_by',['id'=>$record->actor_id]) }}</small></article>@empty<p>{{ trans('platform_owner.no_records') }}</p>@endforelse</div></section>
+@endsection

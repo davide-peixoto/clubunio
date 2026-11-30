@@ -60,7 +60,8 @@ final class PitchCompetitionTeamMapping
         $account = Account::whereKey($actor->id)->when($lock, fn ($q) => $q->lockForUpdate())->first();
         $membership = $this->table('tenant_accounts', $tenant)->where('account_id', $actor->id)
             ->when($lock, fn ($q) => $q->lockForUpdate())->first();
-        abort_unless($account?->active && ! $account->api_only && $membership?->role === 'admin', 403);
+        abort_unless($account?->active && ! $account->api_only
+            && ($membership?->role === 'admin' || app(OwnerSupport::class)->allows($account, $tenant)), 403);
         abort_unless($this->projection->ready(), 503, trans('pitch_mapping.not_ready'));
     }
 

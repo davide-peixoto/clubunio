@@ -16,7 +16,8 @@ class TestMailService
     {
         app(ModulePermissionService::class)->authorize($actor, $tenant, 'templates', 'send');
         Validator::make(['request_id' => $requestId], ['request_id' => ['required', 'uuid']])->validate();
-        if (! config('clubunio-integrations.test_mail_enabled') || ! config('clubunio-integrations.smtp.host') || ! filter_var(config('clubunio-integrations.from'), FILTER_VALIDATE_EMAIL)) {
+        $smtp = app(PlatformTenantSmtp::class);
+        if (! config('clubunio-integrations.test_mail_enabled') || (!$smtp->configured($tenant->id) && ! config('clubunio-integrations.smtp.host')) || ! filter_var($smtp->fromAddress($tenant->id), FILTER_VALIDATE_EMAIL)) {
             throw ValidationException::withMessages(['request_id' => __('Der Testversand ist noch nicht konfiguriert.')]);
         }
         $db = DB::connection('clubunio');
@@ -53,10 +54,12 @@ class TestMailService
             $url = rtrim(config('app.url'), '/').'/message-templates';
             $html = app(ClubUnioMailTheme::class)->render($tenant, $attempt['message']['title'], $body, $url,
                 trans('mail_theme.open', [], $attempt['message']['locale']), $attempt['message']['locale']);
-            $sent = Mail::mailer('clubunio_test')->send(['raw' => $body."\n\n".$url], [
+            $mailSettings = app(TenantMailSettings::class);
+            $fromAddress = $mailSettings->fromAddress($tenant->id);
+            $sent = $mailSettings->mailer($tenant->id)->send(['raw' => $body."\n\n".$url], [
                 'clubunio_reply_to_tenant_id' => (int) $tenant->id,
-            ], function ($mail) use ($attempt, $html) {
-                $mail->to(TestMailGuard::RECIPIENT)->from(config('clubunio-integrations.from'), 'ClubUnio Test')->subject($attempt['message']['title']);
+            ], function ($mail) use ($attempt, $html, $fromAddress) {
+                $mail->to(TestMailGuard::RECIPIENT)->from($fromAddress, 'ClubUnio Test')->subject($attempt['message']['title']);
                 $mail->getSymfonyMessage()->html($html);
             });
             $status = $sent ? 'accepted' : 'failed';

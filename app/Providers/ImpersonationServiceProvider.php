@@ -14,6 +14,7 @@ class ImpersonationServiceProvider extends ServiceProvider
                 foreach ($this->app['router']->getRoutes() as $route) {
                     if (str_starts_with($route->getName() ?? '', 'filament.clubunio.')) {
                         $route->middleware(ImpersonationMiddleware::class);
+                        $route->middleware(\App\ClubUnio\Http\OwnerSupportMiddleware::class);
                     }
                 }
             }

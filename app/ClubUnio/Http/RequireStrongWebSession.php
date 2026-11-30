@@ -14,6 +14,10 @@ final class RequireStrongWebSession
 {
     public function handle(Request $request, Closure $next)
     {
+        // OwnerSupport already validates the original platform session, expiry and MFA.
+        // The request-local backoffice identity must not be mistaken for a club login.
+        $support = $request->attributes->get(\App\ClubUnio\Services\OwnerSupport::CONTEXT);
+        if ($support && ($support->auth_guard === 'platform' || $support->target_id)) return $next($request);
         if (PlatformOidcController::guard($request) === 'platform' && $request->routeIs('clubunio.platform.*', 'clubunio.support.platform-intake')) {
             $actor = $request->user('platform');
             if ($actor && !$request->routeIs('clubunio.platform.oidc.*', 'clubunio.platform.logout')

@@ -1,0 +1,21 @@
+<?php
+return [
+    'title' => 'Owner-Supportzugriff',
+    'description' => 'Den Verein mit administrativen Rechten unter deinem persönlichen Konto öffnen. Alle Supportaktionen werden protokolliert. Keine feste Laufzeit; die normale Anmeldung bleibt erforderlich.',
+    'start' => 'Verein als Support öffnen',
+    'stop' => 'Support beenden',
+    'platform' => 'Zur Plattform',
+    'reason' => 'Supportgrund oder Ticketnummer mit Beschreibung',
+    'reason_hint' => '10 bis 500 Zeichen. Keine Passwörter oder vertraulichen Mitgliederdaten eingeben.',
+    'banner' => 'Supportmodus · :tenant · :actor',
+    'nested' => 'Bitte zuerst die Benutzersimulation beenden.',
+    'already_active' => 'Bitte den aktuellen Supportzugriff vor dem Vereinswechsel beenden.',
+    'revoked' => 'Supportzugriff beendet. Bitte erneut an der Plattform anmelden.',
+    'wrong_tenant' => 'Dieser Supportzugriff gilt für einen anderen Verein.',
+    'mode' => 'Zugriffsart',
+    'full_access' => 'Administrativer Vollzugriff',
+    'target_option' => 'Benutzeransicht prüfen: :target',
+    'viewing' => 'Nur-Lesen-Benutzeransicht: :target',
+    'view_hint' => 'Die Benutzeransicht verwendet die tatsächlichen Sichtrechte des ausgewählten Kontos. Änderungen, Downloads und externe Aktionen sind dort gesperrt.',
+    'read_only' => 'Diese Aktion ist in der Nur-Lesen-Benutzeransicht gesperrt.',
+];

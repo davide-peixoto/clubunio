@@ -1,5 +1,12 @@
 # Plattformverwaltung
 
+## Owner-Ausbau 01.12.2026
+
+Owner-Dashboard, Vereinscockpit, Einrichtung/Import, Subscriptions,
+Vereins-SMTP und unbefristeter Owner-Support sind lokal implementiert.
+Serverinstallation separat; bisherige Betriebsfreigaben bleiben bestehen.
+[Aktueller Umfang, Abnahme, Migration und Rueckweg](CLUBUNIO-OWNER-COCKPIT.md).
+
 ## Zugriff und Umfang
 
 Zentraler Einstieg: https://dev.clubunio.ch/platform

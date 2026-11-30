@@ -85,6 +85,8 @@ class BackofficeReadContext
 
     public function tenantsFor(Account $actor): ?Collection
     {
+        $support = app(OwnerSupport::class);
+        if ($support->active()) return collect(array_filter([$support->tenant($actor)]));
         if (! app()->bound('request')) {
             return null;
         }

@@ -4,6 +4,11 @@ use App\ClubUnio\Http\PlatformAdministrationController;
 use App\ClubUnio\Http\RequirePlatformAdministrator;
 use Illuminate\Support\Facades\Route;
 
+require __DIR__.'/clubunio-owner-support.php';
+require __DIR__.'/clubunio-platform-onboarding.php';
+require __DIR__.'/clubunio-platform-subscriptions.php';
+require __DIR__.'/clubunio-platform-smtp.php';
+
 Route::get('/vereinslogin/oidc/start', [\App\ClubUnio\Http\PlatformOidcController::class, 'start'])
     ->middleware('throttle:20,1')->block(10,10)->name('clubunio.verein.oidc.start');
 Route::get('/vereinslogin/oidc/callback', [\App\ClubUnio\Http\PlatformOidcController::class, 'callback'])
@@ -30,6 +35,10 @@ Route::get('/platform/oidc/callback', [\App\ClubUnio\Http\PlatformOidcController
 Route::get('/vereinslogin/oidc/platform-migration', [\App\ClubUnio\Http\PlatformOidcController::class, 'start'])
     ->middleware('throttle:20,1')->block(10,10)->name('clubunio.verein.oidc.platform-migration');
 Route::prefix('platform')->middleware(RequirePlatformAdministrator::class)->group(function () {
+    Route::post('/language', [\App\ClubUnio\Http\PlatformOwnerController::class, 'language'])->middleware('throttle:30,1')->name('clubunio.platform.language');
+    Route::get('/owner', [\App\ClubUnio\Http\PlatformOwnerController::class, 'dashboard'])->name('clubunio.platform.owner');
+    Route::get('/operations', [\App\ClubUnio\Http\PlatformOwnerController::class, 'operations'])->name('clubunio.platform.operations');
+    Route::post('/operations', [\App\ClubUnio\Http\PlatformOwnerController::class, 'record'])->middleware('throttle:20,1')->name('clubunio.platform.operations.record');
     Route::get('/profile', [\App\ClubUnio\Http\PersonalProfileController::class, 'platform'])->name('clubunio.platform.profile');
     Route::get('/users', [PlatformAdministrationController::class, 'platformUsers'])->name('clubunio.platform.users');
     Route::post('/users', [PlatformAdministrationController::class, 'createPlatformUser'])->middleware('throttle:10,1')->name('clubunio.platform.users.create');

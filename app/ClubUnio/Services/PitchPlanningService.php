@@ -22,7 +22,8 @@ class PitchPlanningService
 
     private function office(Account $actor, Tenant $tenant, string $module = 'competitions', string $operation = 'update'): bool
     {
-        $role = $this->projection->table('tenant_accounts', $tenant)->where('account_id', $actor->id)->value('role');
+        $role = app(OwnerSupport::class)->allows($actor, $tenant) ? 'admin'
+            : $this->projection->table('tenant_accounts', $tenant)->where('account_id', $actor->id)->value('role');
         return in_array($role, ['admin', 'office'], true)
             && app(ModulePermissionService::class)->allows($actor, $tenant, $module, $operation);
     }
@@ -53,7 +54,8 @@ class PitchPlanningService
     private function canOverrideFieldStatus(Account $actor, Tenant $tenant): bool
     {
         return ! request()->attributes->get('clubunio_impersonation')
-            && $this->projection->table('tenant_accounts', $tenant)->where('account_id', $actor->id)->value('role') === 'admin'
+            && (app(OwnerSupport::class)->allows($actor, $tenant)
+                || $this->projection->table('tenant_accounts', $tenant)->where('account_id', $actor->id)->value('role') === 'admin')
             && $this->office($actor, $tenant);
     }
 

@@ -251,7 +251,10 @@ class SponsorRunPublicService
         $state = 'failed';
         try {
             $payload = json_decode(Crypt::decryptString($row->payload_encrypted), true, 512, JSON_THROW_ON_ERROR);
-            $sent = Mail::mailer('clubunio_test')->raw($payload['body'], fn ($mail) => $mail->to(TestMailGuard::RECIPIENT)->from(config('clubunio-integrations.from'), 'ClubUnio Test')->subject($payload['title']));
+            $mailSettings = app(TenantMailSettings::class);
+            $fromAddress = $mailSettings->fromAddress($tenant->id);
+            $sent = $mailSettings->mailer($tenant->id)->send(['raw'=>$payload['body']], ['clubunio_reply_to_tenant_id'=>(int)$tenant->id],
+                fn ($mail) => $mail->to(TestMailGuard::RECIPIENT)->from($fromAddress, 'ClubUnio Test')->subject($payload['title']));
             $state = $sent ? 'accepted' : 'failed';
         } catch (\Throwable) {
             // Ambiguous transport outcomes are never automatically retried.

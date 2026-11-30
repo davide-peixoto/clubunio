@@ -1,5 +1,26 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Owner-Plattform (01.12.2026)
+
+- [x] React-Kennzahlen, Quellen/Zeitraum, Support-/Sync-/KI-/Vertragsuebersicht.
+- [x] Vereinscockpit und fortsetzbarer Einrichtungsablauf mit echten Nachweisen.
+- [x] XLSX/CSV, verschluesselte Importvorschau, Fehlerdatei und idempotenter Abschluss.
+- [x] Opt-in-KI fuer Spaltennamen ueber bestehende Vereinsbudgets und Datenschutzgates.
+- [x] Versionierte Subscriptions, Rechnungsvorschauen und manueller Zahlungsstatus.
+- [x] Verschluesseltes Vereins-SMTP mit TLS-/DNS-Schutz und bestehenden Versandgates.
+- [x] Owner-Vollzugriff ohne festen Timer; echte Zielrechte in lesender Benutzerdiagnose.
+- [x] Getrenntes Actor-Auditregister statt persistenter Vereinsrechte fuer Owner.
+- [x] Betriebsnachweise/Kosten nach Instanz/Verein; abgelaufene Nachweise markieren.
+- [x] DE/EN, isolierte Fach-/HTTP-Tests und lokale Desktop-/Mobil-Sichtpruefung.
+- [x] CI mit frischem PostgreSQL-Service und gezielter nativer Migrationspruefung.
+- [ ] Kontrolliertes DEV-Release mit Backup, nativen Instanzvarianten und Anmeldung.
+- [ ] Stage/PROD separat promovieren und abnehmen; keine pauschale Freigabe.
+- [ ] Echte Domains/SMTP-Verbindungen nur mit eigener Einrichtung/Providerabnahme.
+- [ ] Externes Livemonitoring, komplexe Beziehungs-/Finanzmigration und automatische
+  SaaS-Fakturierung sind keine automatisch aktivierten Funktionen dieses Pakets.
+
+[Umfang, Quellen, Grenzen, Abnahme und Rueckweg](CLUBUNIO-OWNER-COCKPIT.md).
+
 ## Supportdiagnose und App-Updatehinweis (30.11.2026)
 
 - [x] CI-Ticketansicht, Diagnoseoption und geschuetzter Anhang mit App-/Geraetekontext.

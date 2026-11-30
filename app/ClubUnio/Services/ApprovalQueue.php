@@ -15,7 +15,8 @@ class ApprovalQueue
         $kinds = [];
         foreach (['expense' => ['expenses','approve'], 'change' => ['member_changes','approve'], 'bus' => ['bus','approve'], 'pitch' => ['competitions','update']] as $kind => [$module,$operation]) {
             if (! $permissions->allows($actor, $tenant, $module, 'view') || ! $permissions->allows($actor, $tenant, $module, $operation)) continue;
-            if ($kind === 'pitch' && ! in_array(DB::connection('clubunio')->table('clubora.tenant_accounts')->where('tenant_id', $tenant->id)->where('account_id', $actor->id)->value('role'), ['admin','office'], true)) continue;
+            if ($kind === 'pitch' && ! app(OwnerSupport::class)->allows($actor, $tenant)
+                && ! in_array(DB::connection('clubunio')->table('clubora.tenant_accounts')->where('tenant_id', $tenant->id)->where('account_id', $actor->id)->value('role'), ['admin','office'], true)) continue;
             if ($kind === 'expense' && ! ExpenseResource::canViewAny()) continue;
             if ($kind === 'change' && ! MemberChangeRequestResource::canViewAny()) continue;
             $kinds[$kind] = trans('workspace.kind_'.$kind);

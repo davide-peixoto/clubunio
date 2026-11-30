@@ -64,9 +64,10 @@ final class LegacyBillingRecipientMigrationService
         $membership = $this->db()->table('clubora.tenant_accounts')->where('tenant_id', $tenant->id)
             ->where('account_id', $actor->id)->whereIn('role', ModulePermissionService::FULL_BACKOFFICE_ROLES);
         if ($lock) $membership->sharedLock();
-        abort_unless($fresh && $membership->exists() && $this->db()->table('clubora.tenants')->where('id', $tenant->id)->exists(),
+        abort_unless($fresh && ($membership->exists() || app(OwnerSupport::class)->allows($fresh, $tenant))
+            && $this->db()->table('clubora.tenants')->where('id', $tenant->id)->exists(),
             403, trans('billing_recipients.migration.unauthorized'));
-        // The direct fresh office membership above is mandatory, even with a cached/profile grant.
+        // A fresh office membership or explicitly validated owner support capability is mandatory.
         app(ModulePermissionService::class)->authorize($fresh, $tenant, 'members', 'update');
         return $fresh;
     }
