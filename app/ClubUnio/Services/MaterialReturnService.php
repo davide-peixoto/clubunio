@@ -49,7 +49,7 @@ final class MaterialReturnService
             ->where('position', $position)->orderByDesc('id')->get();
     }
 
-    public function book(Account $actor, Tenant $tenant, int $id, int $position, array $input, string $bookingKey): void
+    public function book(Account $actor, Tenant $tenant, int $id, int $position, array $input, string $bookingKey, ?TeamMaterialReceiptScope $teamScope = null): void
     {
         abort_unless(\Illuminate\Support\Str::isUuid($bookingKey), 422);
         $data = Validator::make($input, [
@@ -68,6 +68,9 @@ final class MaterialReturnService
                     && $existing->returned_on === $data['returned_on'] && $existing->condition === $data['condition'], 409);
                 return;
             }
+            if (\Illuminate\Support\Facades\Schema::connection('clubunio')->hasTable('clubora.team_material_handovers')) {
+                TeamMaterialReceiptScope::assertReturn($tenant, $receipt, $position, (int) $data['quantity']);
+            }
             if ($data['quantity'] > $issued - $query->sum('quantity')) {
                 throw ValidationException::withMessages(['quantity' => trans('material_returns.excess')]);
             }
@@ -76,7 +79,7 @@ final class MaterialReturnService
             }
             $query->insert($data + ['tenant_id' => $tenant->id, 'receipt_id' => $receipt->id, 'position' => $position, 'booking_key' => $bookingKey,
                 'recorded_by' => $actor->id, 'recorded_name' => $actor->display_name]);
-        });
+        }, $teamScope);
     }
 
     public function deadline(Account $actor, Tenant $tenant, int $id, int $position, ?string $date): void
@@ -94,12 +97,18 @@ final class MaterialReturnService
         });
     }
 
-    private function write(Account $actor, Tenant $tenant, int $id, int $position, callable $operation): void
+    private function write(Account $actor, Tenant $tenant, int $id, int $position, callable $operation, ?TeamMaterialReceiptScope $teamScope = null): void
     {
-        DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $position, $operation) {
+        DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $position, $operation, $teamScope) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             $actor = $actor->fresh();
-            abort_unless($this->allows($actor, $tenant, 'view') && $this->allows($actor, $tenant, 'update'), 403);
+            if ($teamScope) {
+                abort_unless($actor, 403);
+                abort_unless($position === 1, 403);
+                $teamScope->authorize($actor, $tenant, $id, 'return');
+            } else {
+                abort_unless($this->allows($actor, $tenant, 'view') && $this->allows($actor, $tenant, 'update'), 403);
+            }
             $receipt = MaterialReceipt::where('tenant_id', $tenant->id)->whereIn('state', ['issued', 'confirmed'])->lockForUpdate()->findOrFail($id);
             $quantity = $receipt->snapshot['items'][$position - 1]['quantity'] ?? null;
             abort_unless($position > 0 && (int) $quantity > 0, 404);

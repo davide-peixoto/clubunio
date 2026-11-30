@@ -44,6 +44,9 @@ class RegistrationFields
             $fields[] = Select::make($field)->label($label)->searchable()->required()->options(fn () => $model::where('tenant_id', Filament::getTenant()->id)->where('active', true)->orderBy('name')->localizedPluck('name', 'id'));
         }
         $fields[] = Textarea::make('notes')->label('Bemerkung')->maxLength(10000)->columnSpanFull();
+        if (Filament::getTenant() && app(\App\ClubUnio\Services\RepresentativeService::class)->enabled(Filament::getTenant())) {
+            $fields[] = RepresentativeFields::intake(Filament::getTenant());
+        }
 
         return $fields;
     }

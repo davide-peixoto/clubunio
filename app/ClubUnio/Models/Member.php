@@ -9,6 +9,11 @@ class Member extends Model
 {
     use UsesClubUnioSchema;
 
+    public function representatives()
+    {
+        return $this->hasMany(MemberRepresentative::class);
+    }
+
     public function materialReceipts()
     {
         return $this->hasMany(MaterialReceipt::class);

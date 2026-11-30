@@ -10,7 +10,7 @@ final class MobileMemberIdCardData
     public function allowed(Account $actor, Tenant $tenant, int $member): bool
     {
         // Team/contact visibility does not authorize a private card.
-        return app(MemberAccessService::class)->represented($actor, $tenant)->whereKey($member)->exists()
+        return app(MemberAccessService::class)->represented($actor, $tenant, false, 'view')->whereKey($member)->exists()
             || app(ModulePermissionService::class)->allows($actor, $tenant, 'members', 'view');
     }
 

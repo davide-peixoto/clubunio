@@ -15,11 +15,12 @@ const blade = await read('resources/views/clubunio/chat/page.blade.php');
 const keys = [...blade.matchAll(/foreach \(\[([^\]]+)\]/g)].flatMap(m => [...m[1].matchAll(/'([^']+)'/g)].map(x => x[1]));
 const catalogs = Object.fromEntries(await Promise.all(['de', 'en'].map(async lang => {
     const hub = JSON.parse(execFileSync(process.env.PHP_BINARY || 'php', ['-r', `echo json_encode(require 'lang/${lang}/work_hub.php', JSON_THROW_ON_ERROR);`], {cwd: new URL('../../',import.meta.url), encoding:'utf8'}));
-    return [lang, {...JSON.parse(await read(`lang/${lang}.json`)), ...Object.fromEntries(Object.entries(hub).map(([key,value])=>['work_hub.'+key,value]))}];
+    const groups = JSON.parse(execFileSync(process.env.PHP_BINARY || 'php', ['-r', `echo json_encode(require 'lang/${lang}/club_chat_groups.php', JSON_THROW_ON_ERROR);`], {cwd: new URL('../../',import.meta.url), encoding:'utf8'}));
+    return [lang, {...JSON.parse(await read(`lang/${lang}.json`)), ...Object.fromEntries(Object.entries(hub).map(([key,value])=>['work_hub.'+key,value])), ...Object.fromEntries(Object.entries(groups).map(([key,value])=>['club_chat_groups.'+key,value]))}];
 })));
 // The new PHP catalogue keys are namespaced when passed to the chat client.
 for(let i=0;i<keys.length;i++)if(Object.hasOwn(catalogs.en,'work_hub.'+keys[i]))keys[i]='work_hub.'+keys[i];
-const capabilities = {view: true, send: true, upload: true, download: true, poll: true, announce: true, moderate: true, groups: true, uploads_enabled: true, ai_enabled: true};
+const capabilities = {view: true, send: true, upload: true, download: true, poll: true, announce: true, moderate: true, groups: true, create_group: true, uploads_enabled: true, ai_enabled: true};
 const context = {tenant: 1, revision: '00000000-0000-4000-8000-000000000001'};
 const preference = {revision: 0, translation_enabled: true, target_language: 'en', language_policy: {enabled: ['de', 'en'], default: 'de'}};
 const chats = [1, 2, 3].map(id => ({id, kind: id === 3 ? 'announcements' : 'team', title: `Team ${id}`, can_write: true, can_poll: true, can_link_event: true, can_moderate: true, team_season_id: id, muted: false, unread: 2, chat_preferences: preference}));
@@ -29,7 +30,7 @@ let browser, server, base;
 const screenshots = path.join(tmpdir(), 'clubunio-web-chat-frontend');
 
 async function fixtureHtml(locale = 'en') {
-    const labels = Object.fromEntries(keys.map(k => [k, catalogs[locale][k]]));
+    const labels = {...Object.fromEntries(keys.map(k => [k, catalogs[locale][k]])), ...Object.fromEntries(Object.entries(catalogs[locale]).filter(([k]) => k.startsWith('club_chat_groups.')))};
     const config = {base: '/chat-data', context, actorId: 7, locale, languages: {de: 'Deutsch', en: 'English'}, capabilities};
     let html = blade.slice(blade.indexOf('<section'), blade.lastIndexOf('</section>') + 10).replace(/@if\(app\([\s\S]*?@endif\s*/, '');
     html=html.replace(/<x-filament::input\s+([^]*?)\/>/g,'<input $1>');
@@ -48,6 +49,7 @@ before(async () => {
     browser = await chromium.launch({channel: process.env.CHAT_BROWSER || 'chrome', headless: true});
     server = createServer(async (req, res) => {
         const pathname = new URL(req.url, 'http://fixture').pathname;
+        if (pathname === '/clubunio-chat-groups.js') { res.setHeader('Content-Type', 'text/javascript'); res.end(await read('public/js/clubunio-chat-groups.js')); return; }
         const routes = {'/chat.js': ['text/javascript', () => read('public/js/clubunio-chat.js')], '/chat.css': ['text/css', () => read('public/css/clubunio-chat.css')], '/': ['text/html', () => fixtureHtml()], '/de': ['text/html', () => fixtureHtml('de')]};
         if (!routes[pathname]) { res.writeHead(404); res.end(); return; }
         const [type, body] = routes[pathname]; res.setHeader('Content-Type', `${type}; charset=utf-8`); res.end(await body());
@@ -264,4 +266,128 @@ test('explicit mentions stay in the immutable retry payload and clear after send
     await page.locator('[data-send]').click();await page.waitForFunction(()=>document.querySelector('[data-text]').value==='');
     const sends=calls.filter(c=>c.op==='send');assert.equal(sends.length,2);assert.deepEqual(sends[0].input,sends[1].input);assert.deepEqual(sends[0].input.mentions,[9]);
     assert.equal(await page.locator('[data-selection]').isVisible(),false);
+});
+
+test('group creation retries one immutable command and opens the existing message engine', async t => {
+    let attempt = 0;
+    const group = {...chats[0], id: 4, kind: 'group', title: 'Private <b>group</b>'};
+    const {page, calls} = await setup(t, {
+        'group-contacts': () => ({data: [{id: 9, name: 'Authorized contact'}]}),
+        'group-create': () => ++attempt === 1 ? {abort: true} : {data: {id: 4, revision: 1}},
+        conversation: () => ({data: group}),
+    });
+    await page.locator('[data-action=group-create]').click();
+    await page.getByLabel('Name', {exact: true}).fill(group.title);
+    await page.getByRole('button', {name: 'Authorized contact', exact: true}).click();
+    await page.getByRole('dialog').getByRole('button', {name: 'Create group', exact: true}).click();
+    await page.waitForFunction(() => !document.querySelector('[data-cu-chat]').clubunioChat.busy);
+    await page.getByRole('dialog').getByRole('button', {name: 'Create group', exact: true}).click();
+    await page.waitForFunction(() => document.querySelector('[data-title]').textContent === 'Private <b>group</b>');
+    const commands = calls.filter(c => c.op === 'group-create');
+    assert.equal(commands.length, 2); assert.deepEqual(commands[0].input, commands[1].input);
+    assert.deepEqual(commands[0].input.participants, [9]);
+    assert.equal(await page.locator('[data-title] b').count(), 0);
+    assert.equal(await page.locator('[data-composer]').isVisible(), true);
+});
+
+test('group create capability is not inherited from all-team visibility', async t => {
+    const {page} = await setup(t, {list: () => ({data: {conversations: chats, capabilities: {...capabilities, create_group: false, groups: true}}})});
+    assert.equal(await page.locator('[data-action=group-create]').isVisible(), false);
+});
+
+for (const width of [320, 1280]) test(`private group moderator and leave flow ${width}px`, async t => {
+    const group = {...chats[0], kind: 'group', title: 'Private group'};
+    let revision = 1, moderator = false;
+    const {page, calls, select} = await setup(t, {
+        conversation: () => ({data: group}),
+        'group-details': () => ({data: {name: group.title, description: 'Free text', revision, can_manage: true, participants: [{id: 9, name: 'Authorized contact', moderator}]}}),
+        'group-contacts': () => ({data: []}),
+        'group-moderator': input => { moderator = input.moderator; return {data: {id: 1, revision: ++revision}}; },
+        'group-leave': () => ({data: {id: 1, revision: ++revision}}),
+    }, {viewport: {width, height: 900}});
+    await select(); await page.locator('[data-action=group-details]').click();
+    await page.getByRole('checkbox').check();
+    await page.waitForFunction(() => document.querySelector('dialog input[type=checkbox]')?.checked);
+    await page.waitForFunction(() => !document.querySelector('[data-cu-chat]').clubunioChat.busy);
+    assert.equal(calls.filter(c => c.op === 'group-moderator').length, 1);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.screenshot({path: path.join(screenshots, `group-${width}.png`), fullPage: true});
+    page.on('dialog', d => d.accept());
+    await page.getByRole('button', {name: 'Leave group', exact: true}).click();
+    await page.waitForFunction(() => document.querySelector('[data-cu-chat]').clubunioChat.chat === null);
+    assert.equal(await page.locator('[data-composer]').isVisible(), false);
+});
+
+for (const width of [320, 1280]) test(`board function multi-select ${width}px uses the existing scoped dialog`, async t => {
+    const {page, calls} = await setup(t, {
+        list: () => ({data: {conversations: chats, capabilities: {...capabilities, create_group: false, configure_system_groups: true}}}),
+        'group-system-settings': () => ({data: {function_ids: [], fingerprint: 'a'.repeat(64), choices: [{id: 5, name: 'Chair <b>literal</b>'}, {id: 6, name: 'Treasury'}]}}),
+        'group-system-settings-save': input => ({data: {...input, changed: true}}),
+    }, {viewport: {width, height: 900}});
+    await page.locator('[data-action=group-system-settings]').click();
+    const picker = page.getByRole('listbox', {name: 'Board functions'});
+    await picker.selectOption(['5', '6']);
+    assert.equal(await page.locator('dialog option').count(), 2);
+    assert.equal(await page.locator('dialog b').count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.screenshot({path: path.join(screenshots, `board-settings-${width}.png`), fullPage: true});
+    await page.getByRole('dialog').getByRole('button', {name: 'Save', exact: true}).click();
+    await page.waitForFunction(() => !document.querySelector('dialog').open);
+    const save = calls.find(c => c.op === 'group-system-settings-save');
+    assert.deepEqual(save.input.function_ids, [5, 6]); assert.equal(save.input.fingerprint, 'a'.repeat(64));
+    assert.deepEqual(save.input.context, context);
+});
+
+test('board settings require explicit configuration capability, not own-group creation or all-team visibility', async t => {
+    const {page, calls} = await setup(t, {list: () => ({data: {conversations: chats, capabilities: {...capabilities, configure_system_groups: false}}})});
+    assert.equal(await page.locator('[data-action=group-system-settings]').isVisible(), false);
+    await page.evaluate(() => document.querySelector('[data-cu-chat]').clubunioChat.action('group-system-settings'));
+    assert.equal(calls.some(c => c.op === 'group-system-settings'), false);
+});
+
+test('board settings conflict requires an explicit fresh review and does not silently overwrite', async t => {
+    let read = 0, save = 0;
+    const {page, calls} = await setup(t, {
+        list: () => ({data: {conversations: chats, capabilities: {...capabilities, configure_system_groups: true}}}),
+        'group-system-settings': () => ({data: {function_ids: ++read === 1 ? [] : [6], fingerprint: (read === 1 ? 'a' : 'b').repeat(64), choices: [{id: 5, name: 'Chair'}, {id: 6, name: 'Treasury'}]}}),
+        'group-system-settings-save': () => ++save === 1 ? {status: 409} : {data: {changed: true}},
+    });
+    await page.locator('[data-action=group-system-settings]').click();
+    await page.getByRole('listbox', {name: 'Board functions'}).selectOption('5');
+    await page.getByRole('dialog').getByRole('button', {name: 'Save', exact: true}).click();
+    await page.waitForFunction(() => !document.querySelector('[data-cu-chat]').clubunioChat.busy);
+    assert.equal(await page.getByRole('dialog').isVisible(), true);
+    assert.equal(calls.filter(c => c.op === 'group-system-settings').length, 1);
+    await page.getByRole('dialog').getByRole('button', {name: 'Refresh', exact: true}).click();
+    await page.waitForFunction(() => document.querySelector('dialog select')?.selectedOptions[0]?.value === '6');
+    await page.getByRole('listbox', {name: 'Board functions'}).selectOption('5');
+    await page.getByRole('dialog').getByRole('button', {name: 'Save', exact: true}).click();
+    await page.waitForFunction(() => !document.querySelector('dialog').open);
+    assert.deepEqual(calls.filter(c => c.op === 'group-system-settings-save').map(c => c.input.fingerprint), ['a'.repeat(64), 'b'.repeat(64)]);
+});
+
+test('board settings uncertain retry preserves its mapping payload and clears revoked current history', async t => {
+    let attempts = 0, mapped = true;
+    const board = {...chats[0], id: 4, kind: 'system', title: 'Board'};
+    const {page, calls, select} = await setup(t, {
+        list: () => ({data: {conversations: mapped ? [...chats, board] : chats, capabilities: {...capabilities, configure_system_groups: true}}}),
+        conversation: () => ({data: board}),
+        'group-system-settings': () => ({data: {function_ids: [5], fingerprint: 'a'.repeat(64), choices: [{id: 5, name: 'Chair'}]}}),
+        'group-system-settings-save': () => {
+            if (++attempts === 1) return {abort: true};
+            mapped = false; return {data: {changed: true}};
+        },
+    });
+    await select(4); await page.locator('[data-action=group-system-settings]').click();
+    await page.getByRole('listbox', {name: 'Board functions'}).selectOption([]);
+    await page.getByRole('dialog').getByRole('button', {name: 'Save', exact: true}).click();
+    await page.waitForFunction(() => !document.querySelector('[data-cu-chat]').clubunioChat.busy);
+    assert.equal(await page.getByRole('listbox', {name: 'Board functions'}).isDisabled(), true);
+    await page.getByRole('dialog').getByRole('button', {name: 'Save', exact: true}).click();
+    await page.waitForFunction(() => document.querySelector('[data-cu-chat]').clubunioChat.chat === null);
+    const saves = calls.filter(c => c.op === 'group-system-settings-save');
+    assert.equal(saves.length, 2); assert.deepEqual(saves[0].input, saves[1].input);
+    assert.deepEqual(saves[0].input.function_ids, []);
+    assert.equal(await page.locator('[data-messages]').textContent(), '');
+    assert.equal(await page.locator('[data-composer]').isVisible(), false);
 });

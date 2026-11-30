@@ -87,14 +87,14 @@ class MemberDocumentMaintenanceService
     {
         $db = DB::connection('clubunio');
         $accounts = Account::where('active', true)->whereIn('id', $db->table('clubora.account_member_links')->where('tenant_id', $tenant->id)->where('member_id', $document->member_id)
-            ->where(fn ($q) => app(ParentAccessPolicy::class)->scopePersonalLinks($q, $tenant, 'clubora.account_member_links'))->select('account_id'))->get();
+            ->where(fn ($q) => app(ParentAccessPolicy::class)->scopePersonalLinks($q, $tenant, 'clubora.account_member_links', 'documents'))->select('account_id'))->get();
         $messages = app(MessageTemplateService::class)->renderForAccounts($tenant, 'member.document.available', 'push', ['verein' => $tenant->name], $accounts->modelKeys());
         foreach ($accounts as $account) {
             $message = $messages[$account->id];
             if (! $message) {
                 continue;
             }
-            if (app(MemberAccessService::class)->canEnter($account, $tenant) && app(MemberAccessService::class)->represented($account, $tenant)->whereKey($document->member_id)->exists()) {
+            if (app(MemberAccessService::class)->canEnter($account, $tenant) && app(MemberAccessService::class)->represented($account, $tenant, false, 'documents')->whereKey($document->member_id)->exists()) {
                 $db->table('clubora.notifications')->insert(['tenant_id' => $tenant->id, 'account_id' => $account->id,
                     'title' => $message['title'], 'body' => $message['body'], 'object_type' => 'member_document', 'object_id' => $document->id]);
             }

@@ -18,7 +18,7 @@ class RegistrationDataService
 
     public const DETAILS = ['street', 'house_number', 'postal_code', 'country_id', 'nationality_id', 'gender_id',
         'mobile', 'phone_private', 'mother_name', 'mother_email', 'mother_mobile', 'father_name', 'father_email',
-        'father_mobile', 'billing_recipient_id', 'notes', 'birth_place', 'previous_club', 'previous_club_country_type', 'has_previous_club'];
+        'father_mobile', 'billing_recipient_id', 'notes', 'birth_place', 'previous_club', 'previous_club_country_type', 'has_previous_club', 'representatives'];
 
     public function values(Registration $r): array
     {
@@ -113,7 +113,10 @@ class RegistrationDataService
                     ->where(fn ($q) => $q->where('active', true)->orWhere('id', $old[$field] ?? -1)))];
             }
             $valid = Validator::make($values, $rules)->validate();
-            if ($completeIntake && \Carbon\CarbonImmutable::parse($valid['birth_date'], 'Europe/Zurich')
+            if (app(RepresentativeService::class)->enabled($tenant)) {
+                $valid['representatives'] = app(RepresentativeService::class)->intake($tenant, $values);
+            }
+            if (! app(RepresentativeService::class)->enabled($tenant) && $completeIntake && \Carbon\CarbonImmutable::parse($valid['birth_date'], 'Europe/Zurich')
                 ->addYearsNoOverflow(18)->gt(now('Europe/Zurich')->startOfDay())) {
                 Validator::make($valid, array_fill_keys(['mother_name', 'mother_email', 'mother_mobile',
                     'father_name', 'father_email', 'father_mobile'], 'required'))->validate();
@@ -122,6 +125,9 @@ class RegistrationDataService
                 unset($valid['previous_club_country_type'], $valid['previous_club']);
             }
             $emailField = DB::connection('clubunio')->table('clubora.billing_recipients')->where('tenant_id', $tenant->id)->where('id', $valid['billing_recipient_id'])->value('email_field');
+            if (app(RepresentativeService::class)->enabled($tenant)) {
+                app(RepresentativeService::class)->assertIntakeBilling($valid, $emailField);
+            }
             if (empty($valid[$emailField])) {
                 throw ValidationException::withMessages([$emailField => __('Für den Rechnungsempfänger fehlt eine E-Mail-Adresse.')]);
             }

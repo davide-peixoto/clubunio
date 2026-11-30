@@ -23,7 +23,7 @@ class LegacyMaterialReceiptService
         $access = app(MemberAccessService::class);
         abort_unless($actor && $access->canEnter($actor, $tenant), 403);
 
-        return $query->whereIn('member_id', $access->represented($actor, $tenant)->select('clubora.members.id'));
+        return $query->whereIn('member_id', $access->represented($actor, $tenant, false, 'documents')->select('clubora.members.id'));
     }
 
     public function import(Account $actor, Tenant $tenant): array

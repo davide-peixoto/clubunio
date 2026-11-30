@@ -119,6 +119,8 @@ if (MemberCampaignService::devTestMode()) {
     Schedule::command('clubunio:campaign-dev-test-mail')->everyMinute()->withoutOverlapping();
 }
 Schedule::command('clubunio:expire-mobile-expense-receipts')->hourly()->withoutOverlapping();
+Schedule::command('clubunio:automatic-team-planning --all --limit=100')->everyFifteenMinutes()
+    ->withoutOverlapping()->when(fn () => config('automatic_planning.enabled', false));
 Schedule::command('clubunio:expire-mobile-expense-ocr')->hourly()->withoutOverlapping();
 Schedule::command('clubunio:member-wallet-refresh')->everyMinute()->withoutOverlapping();
 Schedule::command('clubunio:google-wallet-refresh')->everyMinute()->withoutOverlapping();

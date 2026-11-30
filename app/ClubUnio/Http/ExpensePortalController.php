@@ -26,15 +26,17 @@ class ExpensePortalController
     public function index(Request $request, Tenant $tenant, ExpenseService $service)
     {
         $this->authorize($request, $tenant);
-        $data = $request->validate(['status' => 'nullable|integer', 'q' => 'nullable|string|max:120']);
+        $data = $request->validate(\App\ClubUnio\Services\ExpenseFilters::rules() + ['status' => 'nullable|integer']);
         $q = trim($data['q'] ?? '');
-        $expenses = $service->visible($request->user('portal'), $tenant)->with(['member', 'teamSeason', 'round', 'status'])->withSum('activeLines', 'amount')
+        $base = $service->visible($request->user('portal'), $tenant);
+        $filterOptions = app(\App\ClubUnio\Services\ExpenseFilters::class)->options($base, (int) $tenant->id);
+        $expenses = app(\App\ClubUnio\Services\ExpenseFilters::class)->apply($base, (int) $tenant->id, $data)
+            ->with(['member', 'teamSeason', 'round', 'status'])->withSum('activeLines', 'amount')
             ->when($data['status'] ?? null, fn ($q, $id) => $q->where('status_id', $id))
-            ->when($q !== '', fn ($query) => $query->whereHas('teamSeason', fn ($query) => $query->where('label', 'ilike', '%'.$q.'%')))
             ->orderByDesc('id')->paginate(25)->withQueryString();
-        $statuses = ExpenseStatus::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)->get();
+        $statuses = ExpenseStatus::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)->whereIn('id', array_column($filterOptions['statuses'], 'id'))->get();
 
-        return response()->view('clubunio.portal.expenses', compact('tenant', 'expenses', 'statuses', 'q') + ['tenants' => collect([$tenant])])->header('Cache-Control', 'private, no-store');
+        return response()->view('clubunio.portal.expenses', compact('tenant', 'expenses', 'statuses', 'q', 'filterOptions') + ['tenants' => collect([$tenant])])->header('Cache-Control', 'private, no-store');
     }
 
     public function show(Request $request, Tenant $tenant, int $expense, ExpenseService $service)

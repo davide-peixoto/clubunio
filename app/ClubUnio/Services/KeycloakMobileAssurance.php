@@ -26,7 +26,10 @@ final class KeycloakMobileAssurance
     public function stamp(Account $account, ?\stdClass $claims = null): ?string
     {
         $level = self::level();
-        if ($level === null || ($claims !== null && (!self::accepts($claims, $level, time()) || !KeycloakLogoutState::accepts($account, $claims)))) {
+        $optional = app(RoleMfaPolicy::class)->enabled() && ! app(AccountSecurity::class)->requiresStrongLogin($account);
+        if ($level === null || ($claims !== null && ((! $optional && !self::accepts($claims, $level, time()))
+            || ($optional && (! is_int($claims->auth_time ?? null) || $claims->auth_time < time() - 300 || $claims->auth_time > time() + 10))
+            || !KeycloakLogoutState::accepts($account, $claims)))) {
             return null;
         }
         $issuer = config('clubunio-verein-oidc.issuer');
@@ -36,7 +39,7 @@ final class KeycloakMobileAssurance
             return null;
         }
 
-        return hash_hmac('sha256', json_encode(['keycloak-mobile-mfa-v1', $issuer, $subject, $level,
+        return hash_hmac('sha256', json_encode(['keycloak-mobile-mfa-v1', $issuer, $subject, $optional ? KeycloakWebAssurance::BASIC_LEVEL : $level,
             config('clubunio-verein-oidc.client'), app(AccountSecurity::class)->stamp($account)], JSON_THROW_ON_ERROR),
             (string) config('app.key'));
     }

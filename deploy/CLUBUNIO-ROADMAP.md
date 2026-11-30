@@ -1,5 +1,27 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Neue Vereinsanforderungen auf DEV (30.11.2026)
+
+- [x] Fachpakete, Sicherheitsregeln und Migrationsgrenzen dokumentiert.
+- [x] Vertretermodell, Anmeldepflicht U18 und verifizierte Kinderzuordnung lokal.
+- [x] Rollenbezogene MFA lokal; geschuetzte effektive Rollen konto-weit pruefen.
+- [x] Spesenfilter Person/Mannschaft, feste und eigene Gruppenchats auf DEV.
+- [x] Veranstaltungsalter/-Mannschaften und Beitragsmodell je Verein/Saison auf DEV.
+- [x] Mannschaftsmaterial ohne Lager und automatische Teamplanung auf DEV.
+- [x] DE/EN, Fach-/Vertragstests, native DDL-QA und sechs DEV-Migrationen.
+- [ ] MFA-Providerfluss LoA1/LoA2 korrigieren und separat abnehmen; DEV-Policy aus.
+- [ ] Vertretungen: kanonischen Rechnungsempfaenger entscheiden, private API,
+  native Zeilen-/Signierabnahme und vier abweichende DEV-Adapter fertig abgleichen.
+- [ ] Angemeldete Browserabnahme; Chrome konnte DEV beim Release nicht aufloesen.
+- [ ] App-Neubau, physisches Geraet und gezielt freigegebene Push-Abnahme.
+- [ ] Automatik: echte Filament-Roundtrips/Parallelitaet und Quellenkonflikte pruefen.
+
+Automatik im Scheduler alle 15 Minuten, aber alle bestehenden Mannschaften
+weiterhin ohne Opt-in. Keine realen Termine, Rechnungen oder Gruppen durch die
+Releasepruefung erzeugt; Stage/PROD und vorhandene Benutzerzuordnungen unveraendert.
+
+[Verbindlicher Paketplan](CLUBUNIO-CLUB-REQUIREMENTS-20261130.md).
+
 ## Bexio-Code auf Stage und PROD (30.11.2026)
 
 - [x] Je 41 Laufzeitdateien mit erhaltener Profilfoto-/Scheduler-Variante.

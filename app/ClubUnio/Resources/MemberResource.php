@@ -227,6 +227,6 @@ class MemberResource extends Resource
             Relations\NotesRelationManager::class, Relations\KeysRelationManager::class,
             Relations\SponsorshipsRelationManager::class, Relations\EventGuestsRelationManager::class,
             Relations\MaterialReceiptsRelationManager::class, Relations\LegacyMaterialReceiptsRelationManager::class,
-            Relations\PersonalAccessRelationManager::class];
+            Relations\PersonalAccessRelationManager::class, Relations\RepresentativesRelationManager::class];
     }
 }

@@ -14,7 +14,8 @@ final class MobileRegistrationData
         'Geschlecht' => 'gender_id', 'Mobile' => 'mobile', 'TelefonPrivat' => 'phone_private', 'Mutter' => 'mother_name', 'EmailMutter' => 'mother_email',
         'MobileMutter' => 'mother_mobile', 'Vater' => 'father_name', 'EmailVater' => 'father_email', 'MobileVater' => 'father_mobile',
         'RechnungAn' => 'billing_recipient_id', 'Bemerkungen' => 'notes', 'Geburtsort' => 'birth_place', 'BisherigerVerein' => 'previous_club',
-        'BisherigerVereinLand' => 'previous_club_country_type', 'BisherigerVereinVorhanden' => 'has_previous_club'];
+        'BisherigerVereinLand' => 'previous_club_country_type', 'BisherigerVereinVorhanden' => 'has_previous_club',
+        'Representatives' => 'representatives'];
     private function review(): RegistrationReviewService { return app(RegistrationReviewService::class); }
     private function table(Tenant $tenant, string $table) { return DB::connection('clubunio')->table('clubora.'.$table)->where('tenant_id', $tenant->id); }
     private function canUpload(Account $actor, Tenant $tenant): bool
@@ -97,6 +98,8 @@ final class MobileRegistrationData
         if ($id) { $r = $this->registration($actor, $tenant, $id); }
         $retained = isset($r) ? app(RegistrationDataService::class)->formValues($r) : [];
         $result = ['CanUpload' => $this->canUpload($actor, $tenant)];
+        $result['RepresentativeRelations'] = app(\App\ClubUnio\Services\RepresentativeService::class)->relationOptions($tenant);
+        $result['RepresentativesEnabled'] = app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($tenant);
         foreach (['Statuses' => 'registration_statuses', 'Countries' => 'countries', 'Genders' => 'genders', 'BillingRecipients' => 'billing_recipients', 'MemberTypes' => 'member_types', 'DocumentTypes' => 'document_types'] as $key => $table) {
             $old = match ($table) { 'countries' => [$retained['country_id'] ?? null, $retained['nationality_id'] ?? null],
                 'genders' => [$retained['gender_id'] ?? null], 'billing_recipients' => [$retained['billing_recipient_id'] ?? null],

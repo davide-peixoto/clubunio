@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'inactive_lookup' => 'Category or condition is no longer active.', 'token' => 'Preview identifier',
+    'category_id' => 'Category', 'condition_id' => 'Condition', 'catalogs' => 'Manage categories / conditions',
+    'code' => 'Code', 'name_de' => 'German name', 'name_en' => 'English name', 'active' => 'Active',
+    'title' => 'Team equipment', 'team_season_id' => 'Team / season', 'category' => 'Category', 'article' => 'Article name',
+    'quantity' => 'Quantity', 'size' => 'Size', 'number' => 'Number', 'condition' => 'Condition', 'note' => 'Note',
+    'responsible_member_id' => 'Responsible person', 'revision' => 'Revision', 'command_key' => 'Operation identifier', 'member_id' => 'Recipient',
+    'handover_id' => 'Handover / receipt', 'date' => 'Date', 'reason' => 'Reason',
+    'create' => 'Add equipment', 'update' => 'Edit', 'issue' => 'Issue / hand over', 'return' => 'Return',
+    'loss' => 'Record loss', 'damage' => 'Record damage', 'replacement' => 'Record replacement',
+    'available' => 'Not issued', 'outstanding' => 'Outstanding', 'effective_quantity' => 'Current quantity',
+    'lost' => 'Lost', 'replaced' => 'Replaced', 'returned' => 'Returned', 'state' => 'Status',
+    'history' => 'History / receipts', 'receipt_id' => 'Receipt', 'draft' => 'Draft', 'issued' => 'Awaiting confirmation',
+    'confirmed' => 'Confirmed', 'cancelled' => 'Cancelled', 'save' => 'Save', 'cancel' => 'Cancel',
+    'carryover' => 'Season carryover', 'source' => 'Source season', 'target' => 'Target season', 'preview' => 'Preview', 'confirm' => 'Confirm carryover',
+    'duplicate' => 'This article with category, size and number already exists.',
+    'open_handovers' => 'Resolve outstanding handovers first.', 'empty' => 'No remaining items.',
+    'stale' => 'The data has changed. Reload and review again.',
+    'frozen' => 'After operations, article details, original quantity and initial condition remain unchanged. Record loss, damage and replacement separately.',
+    'excess' => 'The quantity exceeds the amount remaining for this operation.',
+    'saved' => 'Saved', 'ready' => 'Ready to carry over', 'none' => 'No entries',
+    'created' => 'Carried over: :count', 'skipped' => 'Skipped: :count', 'operation' => 'Operation', 'actor_id' => 'Recorded by',
+];

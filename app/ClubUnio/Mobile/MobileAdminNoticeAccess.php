@@ -35,7 +35,7 @@ final class MobileAdminNoticeAccess
             'trainer_office' => in_array($role, ['trainer', 'office'], true),
             'account' => (string) $actor->id === $value,
             'role' => $role === $value && array_key_exists($role, self::ROLES),
-            'member' => app(MemberAccessService::class)->represented($actor, $tenant)->whereKey((int) $value)->exists(),
+            'member' => app(MemberAccessService::class)->represented($actor, $tenant, false, 'view')->whereKey((int) $value)->exists(),
             default => false,
         };
     }

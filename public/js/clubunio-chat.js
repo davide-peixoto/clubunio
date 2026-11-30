@@ -109,8 +109,9 @@ export class ClubUnioChat {
             if (this.stopped) throw new DOMException('Stopped', 'AbortError');
             if (response.redirected) throw Object.assign(new Error('session'), {status: 419});
             if (!response.ok) throw Object.assign(new Error('request'), {status: response.status});
-            if (operation !== 'download' && !response.headers.get('content-type')?.includes('application/json')) throw Object.assign(new Error('session'), {status: 419});
-            return await (operation === 'download' ? response.blob() : response.json());
+            const binary = operation === 'download' || operation === 'group-image';
+            if (!binary && !response.headers.get('content-type')?.includes('application/json')) throw Object.assign(new Error('session'), {status: 419});
+            return await (binary ? response.blob() : response.json());
         } catch (error) {
             if (error.name === 'AbortError' && !this.stopped) throw new Error('timeout');
             throw error;
@@ -147,9 +148,13 @@ export class ClubUnioChat {
         }
         if (!list.children.length) list.append(make('p', this.moduleUi && this.unreadOnly ? this.moduleUi.empty_unread : this.t('Keine Unterhaltungen'), 'cu-chat-empty'));
         this.root.querySelector('[data-action=contacts]').hidden = !this.cap.send;
+        const create = this.root.querySelector('[data-action=group-create]');
+        if (create) create.hidden = !this.cap.create_group;
+        const systemSettings = this.root.querySelector('[data-action=group-system-settings]');
+        if (systemSettings) systemSettings.hidden = !this.cap.configure_system_groups;
     }
-    async select(id) {
-        if (this.busy || this.stopped) return;
+    async select(id, insideExclusive = false) {
+        if ((this.busy && !insideExclusive) || this.stopped) return;
         const generation = ++this.generation;
         this.dialog.close(); this.dialogVersion++; this.loading = true; this.chat = null; this.older = false; this.cursor = 0;
         this.messages.clear(); this.renderMessages(); this.toolbar(); this.status.textContent = this.t('Laden');
@@ -254,6 +259,8 @@ export class ClubUnioChat {
     }
     toolbar() {
         const chat = this.chat, draft = chat ? this.draft() : null;
+        const group = this.root.querySelector('[data-action=group-details]');
+        if (group) group.hidden = chat?.kind !== 'group';
         this.form.hidden = !chat || !chat.can_write || !this.cap.send || this.stopped || this.loading;
         this.text.disabled = this.busy || Boolean(draft?.pending);
         this.root.querySelector('[data-send]').disabled = this.busy || Boolean(draft?.upload || (draft?.attachment && draft.attachment.state !== 'clean'));
@@ -288,6 +295,9 @@ export class ClubUnioChat {
         if (this.busy || this.stopped) return;
         if (action === 'back') { this.generation++; this.loading = false; this.chat = null; this.messages.clear(); this.older = false; this.root.classList.remove('has-conversation'); this.renderMessages(); this.toolbar(); this.renderList(); return; }
         if (action === 'contacts') return this.contacts();
+        if (action === 'group-create') return (await import('./clubunio-chat-groups.js?v=board-1')).createGroup(this);
+        if (action === 'group-system-settings') return (await import('./clubunio-chat-groups.js?v=board-1')).configureSystemGroups(this);
+        if (action === 'group-details' && this.chat?.kind === 'group') return (await import('./clubunio-chat-groups.js?v=board-1')).manageGroup(this);
         if (action === 'settings') return this.settings();
         if (action === 'refresh') { await this.refreshList(); if (this.chat) await this.select(this.chat.id); return; }
         if (!this.chat || this.loading) return;

@@ -43,7 +43,7 @@ class PlanningAbsencesTable extends WorkspaceScopedTable
         $service = app(TeamPlanningService::class);
         $service->enter($actor, $tenant);
         $own = app(ModulePermissionService::class)->isProfile($actor, $tenant)
-            ? collect() : app(MemberAccessService::class)->represented($actor, $tenant)->get();
+            ? collect() : app(MemberAccessService::class)->represented($actor, $tenant, false, 'schedule')->get();
         $options = $service->options($tenant);
         $profileAllows = fn (string $function) => ProfileUi::profileAllows($actor, $tenant, 'planning', $function);
         $workspaceToken = Crypt::encryptString(json_encode($this->workspaceContext));

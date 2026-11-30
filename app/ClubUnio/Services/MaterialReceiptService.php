@@ -34,21 +34,30 @@ class MaterialReceiptService
         $access = app(MemberAccessService::class);
         abort_unless($actor && $access->canEnter($actor, $tenant), 403);
 
-        return $query->where('state', '<>', 'draft')->whereIn('member_id', $access->represented($actor, $tenant)->select('clubora.members.id'));
+        return $query->where('state', '<>', 'draft')->whereIn('member_id', $access->represented($actor, $tenant, false, 'documents')->select('clubora.members.id'));
     }
 
-    public function save(Account $actor, Tenant $tenant, ?int $id, array $input): MaterialReceipt
+    public function save(Account $actor, Tenant $tenant, ?int $id, array $input, ?TeamMaterialReceiptScope $teamScope = null): MaterialReceipt
     {
-        abort_unless($actor->fresh()?->hasUnrestrictedBackofficeAccess($tenant) || app(ModulePermissionService::class)->allows($actor, $tenant, 'documents', $id ? 'update' : 'create'), 403);
+        if ($teamScope) {
+            abort_unless($id === null, 403);
+            $teamScope->authorize($actor, $tenant, null, 'create', $input);
+        } else {
+            abort_unless($actor->fresh()?->hasUnrestrictedBackofficeAccess($tenant) || app(ModulePermissionService::class)->allows($actor, $tenant, 'documents', $id ? 'update' : 'create'), 403);
+        }
         $data = Validator::make($input, ['revision' => 'required|integer|min:0', 'member_id' => 'required|integer|min:1',
             'title' => 'required|string|max:200', 'handover_on' => 'required|date_format:Y-m-d', 'note' => 'nullable|string|max:3000',
             'items' => 'required|array|min:1|max:100', 'items.*' => 'array:description,quantity,reference,condition',
             'items.*.description' => 'required|string|max:300', 'items.*.quantity' => 'required|integer|min:1|max:10000',
             'items.*.reference' => 'nullable|string|max:120', 'items.*.condition' => 'nullable|string|max:500'])->validate();
 
-        return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $data) {
+        return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $data, $teamScope, $input) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
-            abort_unless($actor->fresh()?->hasUnrestrictedBackofficeAccess($tenant) || app(ModulePermissionService::class)->allows($actor, $tenant, 'documents', $id ? 'update' : 'create'), 403);
+            if ($teamScope) {
+                $teamScope->authorize($actor, $tenant, null, 'create', $input);
+            } else {
+                abort_unless($actor->fresh()?->hasUnrestrictedBackofficeAccess($tenant) || app(ModulePermissionService::class)->allows($actor, $tenant, 'documents', $id ? 'update' : 'create'), 403);
+            }
             $record = $id ? MaterialReceipt::where('tenant_id', $tenant->id)->lockForUpdate()->findOrFail($id) : new MaterialReceipt;
             if ($id) {
                 $this->version($record, $data['revision']);
@@ -71,18 +80,21 @@ class MaterialReceiptService
         });
     }
 
-    public function transition(Account $actor, Tenant $tenant, int $id, int $revision, string $operation, array $input = []): MaterialReceipt
+    public function transition(Account $actor, Tenant $tenant, int $id, int $revision, string $operation, array $input = [], ?TeamMaterialReceiptScope $teamScope = null): MaterialReceipt
     {
         abort_unless(in_array($operation, ['issue', 'confirm', 'cancel'], true), 422);
 
-        return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $revision, $operation, $input) {
+        return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $revision, $operation, $input, $teamScope) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             $actor = $actor->fresh();
             abort_unless($actor, 403);
-            if ($operation !== 'confirm') {
+            if ($teamScope) {
+                abort_unless($operation === 'issue', 403);
+                $teamScope->authorize($actor, $tenant, $id, 'issue');
+            } elseif ($operation !== 'confirm') {
                 abort_unless($actor->fresh()?->hasUnrestrictedBackofficeAccess($tenant) || app(ModulePermissionService::class)->allows($actor, $tenant, 'documents', $operation === 'issue' ? 'send' : 'cancel'), 403);
             }
-            $record = $this->visible($actor, $tenant, $operation !== 'confirm')->lockForUpdate()->findOrFail($id);
+            $record = ($teamScope ? MaterialReceipt::where('tenant_id', $tenant->id) : $this->visible($actor, $tenant, $operation !== 'confirm'))->lockForUpdate()->findOrFail($id);
             $this->version($record, $revision);
             if ($operation === 'issue') {
                 abort_unless($record->state === 'draft', 409);

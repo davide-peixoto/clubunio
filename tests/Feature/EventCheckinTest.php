@@ -16,7 +16,7 @@ class CheckinMemberAccessFixture extends MemberAccessService
         return $actor->active && !$actor->api_only && DB::connection('clubunio')->table('clubora.tenant_accounts')
             ->where('tenant_id', $tenant->id)->where('account_id', $actor->id)->where('role','!=','profile')->exists();
     }
-    public function represented(Account $actor, Tenant $tenant, bool $ownOnly = false): Builder {
+    public function represented(Account $actor, Tenant $tenant, bool $ownOnly = false, string $right = 'legacy'): Builder {
         return Member::withoutGlobalScopes()->where('tenant_id', $tenant->id)->whereNull('archived_at')
             ->whereIn('id', DB::connection('clubunio')->table('clubora.account_member_links')->where('tenant_id', $tenant->id)
                 ->where('account_id', $actor->id)->where('state','approved')->where('kind', 'self')->select('member_id'));

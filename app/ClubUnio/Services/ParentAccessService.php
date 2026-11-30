@@ -62,10 +62,14 @@ class ParentAccessService
         if (! $this->enabled() || ! $actor->fresh()?->active || $actor->api_only) return;
         $proof = $this->proofs()->where('account_id', $actor->id)->first();
         if (! $proof) return;
+        if (app(RepresentativeService::class)->enabled($onlyTenant)) $this->synchronizeRepresentatives($actor, $onlyTenant);
         $members = app(MemberAccessService::class)->currentMembers()
             ->when($onlyTenant !== null, fn ($q) => $q->where('tenant_id', $onlyTenant->id))
             ->where(fn ($q) => $q->whereRaw('lower(trim(mother_email)) = ?', [$proof->email])
                 ->orWhereRaw('lower(trim(father_email)) = ?', [$proof->email]))
+            ->when(app(RepresentativeService::class)->enabled(), fn ($q) => $q->whereNotExists(fn ($r) => $r->selectRaw('1')
+                ->from('clubora.member_representatives as canonical_r')->whereColumn('canonical_r.member_id', 'clubora.members.id')
+                ->whereColumn('canonical_r.tenant_id', 'clubora.members.tenant_id')))
             ->orderBy('tenant_id')->orderBy('id')->limit(501)->get();
         abort_if($members->count() > 500, 503);
         foreach ($members as $candidate) {
@@ -92,6 +96,36 @@ class ParentAccessService
                 else $key['id'] = $this->links()->insertGetId($key + $values);
                 $id = $row->id ?? $key['id'];
                 $this->audit($actor, $tenant, (int) $id, $row, $values + ['operation' => $minor ? 'minor_auto_approved' : 'adult_consent_required']);
+            });
+        }
+    }
+
+    private function synchronizeRepresentatives(Account $actor, ?Tenant $onlyTenant): void
+    {
+        $candidates = app(ParentAccessPolicy::class)->representativeQuery('view', false)->where('p.account_id', $actor->id)
+            ->when($onlyTenant, fn ($q) => $q->where('r.tenant_id', $onlyTenant->id))
+            ->orderBy('r.id')->limit(501)->get(['r.id', 'r.tenant_id', 'r.member_id']);
+        abort_if($candidates->count() > 500, 503);
+        foreach ($candidates as $candidate) {
+            $this->db()->transaction(function () use ($actor, $candidate) {
+                $tenant = Tenant::whereKey($candidate->tenant_id)->lockForUpdate()->firstOrFail();
+                $member = app(MemberAccessService::class)->activeMembers($tenant)->find($candidate->member_id);
+                if (! $member || ! $this->minor($member) || ! $actor->fresh()?->active || $actor->fresh()?->api_only) return;
+                if (! app(ParentAccessPolicy::class)->representativeQuery('view', false)->where('r.id', $candidate->id)->where('p.account_id', $actor->id)->exists()) return;
+                if ($this->links()->where('tenant_id', $tenant->id)->where('account_id', $actor->id)->where('member_id', $member->id)
+                    ->where('kind', 'self')->where('state', 'approved')->exists()) return;
+                $row = $this->links()->where('tenant_id', $tenant->id)->where('account_id', $actor->id)
+                    ->where('member_id', $member->id)->where('kind', 'parent')->lockForUpdate()->first();
+                // No overwrite of legacy approval, explicit review, revocation or another representative.
+                if ($row && ((! in_array($row->state, ['pending', 'approved'], true)) || $row->reviewed_by !== null
+                    || ! empty($row->representative_id) || ($row->state === 'approved' && ! in_array($row->source, ['verified_parent_login', 'canonical_representative_login'], true)))) return;
+                $key = ['tenant_id' => $tenant->id, 'account_id' => $actor->id, 'member_id' => $member->id, 'kind' => 'parent'];
+                $values = ['state' => 'approved', 'source' => 'canonical_representative_login', 'representative_id' => $candidate->id,
+                    'revision' => $row ? $row->revision + 1 : 1];
+                $this->membershipForParent($actor, $tenant);
+                $id = $row->id ?? $this->links()->insertGetId($key + $values);
+                if ($row) $this->links()->where('id', $id)->update($values + ['updated_at' => now()]);
+                $this->audit($actor, $tenant, (int) $id, $row, $values + ['operation' => 'representative_auto_approved']);
             });
         }
     }
@@ -126,7 +160,7 @@ class ParentAccessService
             ->orderBy('id')->get()->map(function ($row) use ($tenant) {
                 $member = app(MemberAccessService::class)->activeMembers($tenant)->find($row->member_id);
                 if (! $member) return null;
-                $effective = app(ParentAccessPolicy::class)->effective($row, $member);
+                $effective = app(ParentAccessPolicy::class)->effective($row, $member, 'view');
                 if (! $effective && $row->reviewed_by === null) {
                     $email = $this->proofs()->where('account_id', $row->account_id)->value('email');
                     if (! $email || ! in_array($email, [$this->email($member->mother_email ?? ''), $this->email($member->father_email ?? '')], true)) return null;
@@ -139,7 +173,7 @@ class ParentAccessService
 
     private function parentDto(object $row, Member $member): array
     {
-        $effective = app(ParentAccessPolicy::class)->effective($row, $member);
+        $effective = app(ParentAccessPolicy::class)->effective($row, $member, 'view');
         $email = $this->proofs()->where('account_id', $row->account_id)->value('email');
         return ['LinkID' => (int) $row->id, 'Name' => (string) $row->display_name, 'Email' => $email,
             'State' => $effective ? 'approved' : ($row->state === 'revoked' ? 'revoked' : 'pending'),

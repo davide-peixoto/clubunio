@@ -16,7 +16,7 @@ final class MobileMemberDirectoryData
         // Trainer roster contact visibility belongs to the team detail route.
         $query = app(ModulePermissionService::class)->allows($actor, $tenant, 'members', 'view')
             ? Member::withoutGlobalScopes()->where('tenant_id', $tenant->id)
-            : app(MemberAccessService::class)->represented($actor, $tenant);
+            : app(MemberAccessService::class)->represented($actor, $tenant, false, 'view');
         $search = trim($data['q'] ?? '');
         if ($search !== '') {
             // Literal search: wildcard characters must not broaden the requested name.

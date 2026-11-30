@@ -40,23 +40,25 @@ class ContributionInvoiceService
         app(ModulePermissionService::class)->authorize($actor, $tenant, 'contributions', 'view');
         $member = app(MemberAccessService::class)->activeMembers($tenant)->findOrFail($memberId);
         $season = Season::where('tenant_id', $tenant->id)->where('active', true)->findOrFail($seasonId);
-        $players = $member->teamPlayers()->where('active', true)->whereHas('teamSeason', fn ($q) => $q->where('active', true)->where('season_id', $seasonId))->get(['invoice_line_id']);
+        $snapshot = app(ContributionPolicyService::class)->snapshot($tenant, $seasonId, [$memberId]);
+        $players = $member->teamPlayers()->where('tenant_id', $tenant->id)->where('active', true)->whereHas('teamSeason', fn ($q) => $q->where('tenant_id', $tenant->id)->where('active', true)->where('season_id', $seasonId))->get(['team_season_id', 'invoice_line_id']);
         if ($players->isEmpty()) {
             $this->fail(__('Keine aktive Spielerzuordnung in dieser Saison vorhanden.'));
         }
-        if (! $member->birth_date || ! $member->gender_id) {
+        $teamBasis = app(ContributionPolicyService::class)->teamBasis($member, $players, $snapshot);
+        if (! $teamBasis && (! $member->birth_date || ! $member->gender_id)) {
             $this->fail(__('Geburtsdatum und Geschlecht müssen für die Beitragsberechnung gepflegt sein.'));
         }
-        $rules = ContributionRule::where('tenant_id', $tenant->id)->where('active', true)
+        $rules = $teamBasis ? collect([$teamBasis['rule']]) : ContributionRule::where('tenant_id', $tenant->id)->where('active', true)
             ->where('season_id', $seasonId)->where('gender_id', $member->gender_id)
             ->where('year_from', '<=', $member->birth_date->year)->where('year_to', '>=', $member->birth_date->year)
-            ->whereHas('price', fn ($q) => $q->where('active', true))->with('price')->get();
+            ->whereHas('price', fn ($q) => $q->where('tenant_id', $tenant->id)->where('active', true))->with('price')->get();
         $families = FamilyMember::where('tenant_id', $tenant->id)->where('member_id', $memberId)->where('active', true)
-            ->whereHas('family', fn ($q) => $q->where('active', true))->get();
+            ->whereHas('family', fn ($q) => $q->where('tenant_id', $tenant->id)->where('active', true))->get();
         $existing = InvoiceLine::where('tenant_id', $tenant->id)->where('active', true)->where('contribution', true)
-            ->whereHas('invoice', fn ($q) => $q->where('active', true)->where('member_id', $memberId)->where('season_id', $seasonId))->get();
+            ->whereHas('invoice', fn ($q) => $q->where('tenant_id', $tenant->id)->where('active', true)->where('member_id', $memberId)->where('season_id', $seasonId))->get();
 
-        return $this->result($member, $season, $rules, $families, $existing, $players);
+        return $this->result($member, $season, $rules, $families, $existing, $players, $teamBasis['metadata'] ?? []);
     }
 
     public function previewMany(Account $actor, Tenant $tenant, int $seasonId, array $memberIds): array
@@ -67,18 +69,19 @@ class ContributionInvoiceService
             return [];
         }
         $season = Season::where('tenant_id', $tenant->id)->where('active', true)->findOrFail($seasonId);
+        $snapshot = app(ContributionPolicyService::class)->snapshot($tenant, $seasonId, $memberIds);
         $members = app(MemberAccessService::class)->activeMembers($tenant)->whereIn('id', $memberIds)->get()->keyBy('id');
         $players = TeamPlayer::where('tenant_id', $tenant->id)->where('active', true)->whereIn('member_id', $memberIds)
-            ->whereHas('teamSeason', fn ($q) => $q->where('active', true)->where('season_id', $seasonId))
-            ->get(['member_id', 'invoice_line_id'])->groupBy('member_id');
-        $rules = ContributionRule::where('tenant_id', $tenant->id)->where('active', true)->where('season_id', $seasonId)
-            ->whereHas('price', fn ($q) => $q->where('active', true))->with('price')->get();
+            ->whereHas('teamSeason', fn ($q) => $q->where('tenant_id', $tenant->id)->where('active', true)->where('season_id', $seasonId))
+            ->get(['member_id', 'team_season_id', 'invoice_line_id'])->groupBy('member_id');
+        $rules = $snapshot['policy']?->basis === 'team' ? collect() : ContributionRule::where('tenant_id', $tenant->id)->where('active', true)->where('season_id', $seasonId)
+            ->whereHas('price', fn ($q) => $q->where('tenant_id', $tenant->id)->where('active', true))->with('price')->get();
         $families = FamilyMember::where('tenant_id', $tenant->id)->where('active', true)->whereIn('member_id', $memberIds)
-            ->whereHas('family', fn ($q) => $q->where('active', true))->get()->groupBy('member_id');
-        $existing = InvoiceLine::query()->join('clubora.invoices as ci', fn ($join) => $join->on('ci.id', '=', 'clubora.invoice_lines.invoice_id')->on('ci.tenant_id', '=', 'clubora.invoice_lines.tenant_id'))
-            ->where('clubora.invoice_lines.tenant_id', $tenant->id)->where('clubora.invoice_lines.active', true)->where('clubora.invoice_lines.contribution', true)
+            ->whereHas('family', fn ($q) => $q->where('tenant_id', $tenant->id)->where('active', true))->get()->groupBy('member_id');
+        $existing = InvoiceLine::query()->from('clubora.invoice_lines as cl')->join('clubora.invoices as ci', fn ($join) => $join->on('ci.id', '=', 'cl.invoice_id')->on('ci.tenant_id', '=', 'cl.tenant_id'))
+            ->where('cl.tenant_id', $tenant->id)->where('cl.active', true)->where('cl.contribution', true)
             ->where('ci.active', true)->where('ci.season_id', $seasonId)->whereIn('ci.member_id', $memberIds)
-            ->get(['clubora.invoice_lines.*', 'ci.member_id as contribution_member_id'])->groupBy('contribution_member_id');
+            ->get(['cl.*', 'ci.member_id as contribution_member_id'])->groupBy('contribution_member_id');
         $rows = [];
         foreach ($memberIds as $id) {
             // Authorization is fresh for each result, not cached with shared calculation data.
@@ -88,9 +91,11 @@ class ContributionInvoiceService
                 throw (new ModelNotFoundException)->setModel(Member::class, [$id]);
             }
             try {
-                $matching = $rules->filter(fn ($rule) => $member->birth_date && (int) $rule->gender_id === (int) $member->gender_id
+                $memberPlayers = $players->get($id, collect());
+                $teamBasis = app(ContributionPolicyService::class)->teamBasis($member, $memberPlayers, $snapshot);
+                $matching = $teamBasis ? collect([$teamBasis['rule']]) : $rules->filter(fn ($rule) => $member->birth_date && (int) $rule->gender_id === (int) $member->gender_id
                     && $rule->year_from <= $member->birth_date->year && $rule->year_to >= $member->birth_date->year)->values();
-                $rows[] = $this->result($member, $season, $matching, $families->get($id, collect()), $existing->get($id, collect()), $players->get($id, collect()));
+                $rows[] = $this->result($member, $season, $matching, $families->get($id, collect()), $existing->get($id, collect()), $memberPlayers, $teamBasis['metadata'] ?? []);
             } catch (ValidationException $error) {
                 $rows[] = ['member_id' => $id, 'member' => $member->display_name, 'error' => $error->validator->errors()->first()];
             }
@@ -99,12 +104,12 @@ class ContributionInvoiceService
         return $rows;
     }
 
-    private function result(Member $member, Season $season, Collection $rules, Collection $families, Collection $existing, Collection $players): array
+    private function result(Member $member, Season $season, Collection $rules, Collection $families, Collection $existing, Collection $players, array $basis = []): array
     {
         if ($players->isEmpty()) {
             $this->fail(__('Keine aktive Spielerzuordnung in dieser Saison vorhanden.'));
         }
-        if (! $member->birth_date || ! $member->gender_id) {
+        if (! $basis && (! $member->birth_date || ! $member->gender_id)) {
             $this->fail(__('Geburtsdatum und Geschlecht müssen für die Beitragsberechnung gepflegt sein.'));
         }
         if ($rules->count() !== 1) {
@@ -129,6 +134,9 @@ class ContributionInvoiceService
             'discount_reason' => $exempt ? 'Ehren-/Freimitglied' : 'Familienrabatt',
             'bexio_product_id' => $rule->price->bexio_article_id,
             'existing_invoice_id' => $existing->first()?->invoice_id];
+        if ($basis) {
+            $result['contribution_basis'] = $basis;
+        }
         $result['fingerprint'] = hash('sha256', json_encode($result, JSON_THROW_ON_ERROR));
 
         return $result;
@@ -163,12 +171,12 @@ class ContributionInvoiceService
                 'workflow_status_id' => app(InvoiceWorkflowService::class)->status($tenant, 'draft')])->save();
             $money = fn (int $cents) => intdiv($cents, 100).'.'.str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT);
             $line = new InvoiceLine;
-            $line->forceFill(['tenant_id' => $tenant->id, 'invoice_id' => $invoice->id, 'description' => 'Beitrag Saison '.$preview['season'],
+            $line->forceFill(['tenant_id' => $tenant->id, 'invoice_id' => $invoice->id, 'description' => trans('contribution_basis.invoice_description', ['season' => $preview['season']]),
                 'gross_amount' => $money($preview['gross_cents']), 'discount' => $money($preview['discount_cents']),
                 'net_amount' => $money($preview['net_cents']), 'contribution' => true, 'status_id' => $status->id,
                 'bexio_product_id' => $preview['bexio_product_id']])->save();
             $players = TeamPlayer::where('tenant_id', $tenant->id)->where('member_id', $memberId)->where('active', true)
-                ->whereNull('invoice_line_id')->whereHas('teamSeason', fn ($q) => $q->where('active', true)->where('season_id', $seasonId))->lockForUpdate()->get();
+                ->whereNull('invoice_line_id')->whereHas('teamSeason', fn ($q) => $q->where('tenant_id', $tenant->id)->where('active', true)->where('season_id', $seasonId))->lockForUpdate()->get();
             foreach ($players as $player) {
                 $player->forceFill(['invoice_line_id' => $line->id])->save();
                 DB::connection('clubunio')->table('clubora.object_changes')->insert(['tenant_id' => $tenant->id, 'actor_id' => $actor->id,

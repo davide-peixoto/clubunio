@@ -13,7 +13,8 @@ final class ModulePermissionService
     public const FULL_BACKOFFICE_ROLES = [self::TENANT_ADMIN_ROLE, 'office'];
 
     private const MODELS = [
-        'members' => ['Member', 'MemberNote', 'MemberFunction', 'MemberKey', 'Sponsorship', 'MemberBankAccount'],
+        'members' => ['Member', 'MemberNote', 'MemberFunction', 'MemberKey', 'Sponsorship', 'MemberBankAccount', 'CanonicalContact', 'MemberRepresentative'],
+        'team_material' => ['TeamMaterial', 'TeamMaterialHandover', 'TeamMaterialEvent'],
         'registrations' => ['Registration'], 'member_changes' => ['MemberChangeRequest'],
         'documents' => ['MemberDocument', 'MaterialReceipt', 'LegacyMaterialReceipt', 'DocumentSeries', 'DocumentSeriesTemplate', 'DocumentSeriesRecipient'],
         'sponsor_runs' => ['SponsorRunEvent', 'SponsorRunParticipant', 'SponsorRunPledge'],
@@ -21,7 +22,7 @@ final class ModulePermissionService
         'teams' => ['Team', 'TeamSeason', 'TeamPlayer', 'TeamStaff', 'TechnicalLead'],
         'training' => ['LegacyTrainingPlan'], 'training_slots' => ['TrainingSlot'],
         'competitions' => ['Competition'], 'invoices' => ['Invoice', 'InvoiceLine'],
-        'expenses' => ['Expense', 'ExpenseLine'], 'contributions' => ['ContributionPrice', 'ContributionRule'],
+        'expenses' => ['Expense', 'ExpenseLine'], 'contributions' => ['ContributionPrice', 'ContributionRule', 'ContributionPolicy', 'ContributionTeamRate', 'ContributionPrimaryTeam'],
         'credits' => ['CreditNote', 'CreditNoteLine', 'CustomerCredit', 'CustomerCreditAllocation', 'Refund'],
         'bexio' => ['BexioBalance', 'BexioCatalogEntry'], 'bus' => ['Bus'],
         'facilities' => ['FacilityStatus'], 'field_availability' => ['FieldAvailability'], 'signage' => ['SignageNotice'],
@@ -30,7 +31,7 @@ final class ModulePermissionService
         'catalogs' => ['Bank', 'BillingRecipient', 'ClubFunction', 'Country', 'DocumentType', 'ExpenseRound',
             'ExpenseStatus', 'ExpenseType', 'FinancialAdjustmentStatus', 'FootballClub', 'GameType', 'Gender',
             'InvoiceCategory', 'InvoiceLineStatus', 'InvoiceStatus', 'InvoiceWorkflowStatus', 'MemberChangeStatus',
-            'MemberStatus', 'MemberType', 'Qualification', 'RegistrationStatus', 'StaffFunction', 'TrainingOption'],
+            'MemberStatus', 'MemberType', 'Qualification', 'RegistrationStatus', 'StaffFunction', 'TrainingOption', 'RepresentativeRelationType', 'TeamMaterialCategory', 'TeamMaterialCondition'],
     ];
 
     public static function modelModule(object|string $model): ?string

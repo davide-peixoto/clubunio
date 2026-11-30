@@ -61,6 +61,7 @@ class MemberService
         abort_unless(app(ModulePermissionService::class)->allows($actor, $tenant, 'members', $id ? 'update' : 'create') || ($registration && app(RegistrationReviewService::class)->canReview($actor, $tenant, $registration)), 403);
 
         return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $input, $registration) {
+            if (app(RepresentativeService::class)->enabled($tenant)) Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             abort_unless(app(ModulePermissionService::class)->allows($actor, $tenant, 'members', $id ? 'update' : 'create') || ($registration && app(RegistrationReviewService::class)->canReview($actor, $tenant, $registration)), 403);
             if ($id === null) {
                 // Serialize per-club number allocation, never reuse a legacy ID.
@@ -127,8 +128,13 @@ class MemberService
             if ($id && ! hash_equals(self::version($member), $data['_version'])) {
                 throw ValidationException::withMessages(['company' => __('Dieser Datensatz wurde inzwischen geändert. Bitte schliessen und erneut öffnen.')]);
             }
+            if (app(RepresentativeService::class)->enabled($tenant)) {
+                if ($registration) app(RepresentativeService::class)->intake($tenant, app(RegistrationDataService::class)->values($registration));
+                else app(RepresentativeService::class)->validateMember($tenant, $member, $data);
+            }
             if ($data['billing_recipient_id'] ?? null) {
                 $field = $lookups['billing_recipients']->get($data['billing_recipient_id'])->email_field;
+                if (app(RepresentativeService::class)->enabled($tenant)) app(RepresentativeService::class)->assertIntakeBilling($data, $field);
                 if (empty($data[$field])) {
                     throw ValidationException::withMessages([$field => __('Für den gewählten Rechnungsempfänger wird eine E-Mail-Adresse benötigt.')]);
                 }

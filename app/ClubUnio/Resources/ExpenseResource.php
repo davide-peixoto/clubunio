@@ -22,7 +22,7 @@ class ExpenseResource extends FinanceResource
 
     public static function table(Table $table): Table
     {
-        return parent::table($table)->headerActions([
+        return ExpenseFields::filterTable(parent::table($table), fn () => static::getEloquentQuery())->headerActions([
             Action::make('newExpense')->label('Spesenbeleg erfassen')->icon('heroicon-o-plus')->slideOver()->schema(ExpenseFields::header())
                 ->action(fn (array $data, $livewire) => FormMutation::run($livewire, fn () => app(ExpenseService::class)->save(
                     Filament::auth()->user(), Filament::getTenant(), null, $data))),

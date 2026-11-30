@@ -75,7 +75,7 @@ final class MobileController
     {
         $a = $this->actor($r); $t = $this->tenant($r);
         return $this->data(['teams' => app(MobileAccess::class)->teams($a, $t)->orderBy('ts.id')->limit(100)->get(),
-            'represented' => app(MemberAccessService::class)->represented($a, $t)->orderBy('id')->limit(50)->get(['id', 'first_name', 'last_name']),
+            'represented' => app(MemberAccessService::class)->represented($a, $t, false, 'view')->orderBy('id')->limit(50)->get(['id', 'first_name', 'last_name']),
             'can_announce' => app(ChatAccess::class)->allows($a, $t, 'announce')]);
     }
 
@@ -170,7 +170,7 @@ final class MobileController
     {
         $s = app(TeamPlanningService::class); $a = $this->actor($r); $t = $this->tenant($r);
         $event = $s->event($a, $t, (int) $r->route('event'));
-        $own = app(MemberAccessService::class)->represented($a, $t)->pluck('id')->all();
+        $own = app(MemberAccessService::class)->represented($a, $t, false, 'schedule')->pluck('id')->all();
         $members = $s->roster($t, $event)->whereIn('clubora.members.id', $own)->get(['id', 'first_name', 'last_name']);
         return $this->data(['event' => array_intersect_key((array) $event, array_flip(['id', 'team_season_id', 'title', 'description', 'starts_at', 'ends_at', 'deadline_at', 'location', 'status', 'kind', 'mode', 'capacity', 'revision'])),
             'participations' => $members->map(function ($member) use ($s, $t, $event) {
@@ -372,13 +372,8 @@ final class MobileController
 
     public function cancelAttachment(Request $r)
     {
-        return $this->write($r, function () use ($r) {
-            $row = app(ChatAttachments::class)->owned($this->actor($r), $this->tenant($r), $r->route('attachment'));
-            abort_if($row->message_id, 409);
-            app(ChatService::class)->table($this->tenant($r), 'chat_attachments')->where('id', $row->id)
-                ->update(['state' => 'removed', 'bytes_encrypted' => null]);
-            return $this->data(['removed' => true]);
-        });
+        return $this->write($r, fn () => $this->data(app(ChatAttachments::class)->removeStaged(
+            $this->actor($r), $this->tenant($r), $r->route('attachment'))));
     }
 
     public function downloadAttachment(Request $r)

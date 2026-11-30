@@ -115,7 +115,7 @@ class TeamPlanningService
         }
         $access = app(MemberAccessService::class);
         $responsible = $access->responsibleTeams($actor, $tenant);
-        $own = $manage ? null : $access->represented($actor, $tenant)->select('clubora.members.id');
+        $own = $manage ? null : $access->represented($actor, $tenant, false, 'schedule')->select('clubora.members.id');
 
         return $q->where(function ($q) use ($tenant, $responsible, $own, $manage) {
             $q->whereIn('id', $responsible);
@@ -144,7 +144,7 @@ class TeamPlanningService
             return $this->table($tenant, 'team_invitations')->whereRaw('1=0');
         }
 
-        $query = $this->table($tenant, 'team_invitations')->whereIn('member_id', app(MemberAccessService::class)->represented($actor, $tenant)->select('clubora.members.id'));
+        $query = $this->table($tenant, 'team_invitations')->whereIn('member_id', app(MemberAccessService::class)->represented($actor, $tenant, false, 'schedule')->select('clubora.members.id'));
         $scope = app(TrainerWebSeasonScope::class);
         if ($scope->applies($actor, $tenant)) {
             $events = $this->table($tenant, 'team_events')->whereIn('team_season_id', $scope->currentTeams($tenant)->select('id'));
@@ -280,7 +280,7 @@ class TeamPlanningService
             $event = $this->event($actor, $tenant, $id);
             $manager = $this->teams($actor, $tenant, true)->where('id', $event->team_season_id)->exists();
             abort_unless($this->roster($tenant, $event)->whereKey($member)->exists(), 404);
-            abort_unless($manager || app(MemberAccessService::class)->represented($actor, $tenant)->whereKey($member)->exists(), 403);
+            abort_unless($manager || app(MemberAccessService::class)->represented($actor, $tenant, false, 'schedule')->whereKey($member)->exists(), 403);
             abort_unless($event->status === 'AKTIV', 409);
             if (! $manager && $this->locked($event)) {
                 throw ValidationException::withMessages(['status' => __('Die Frist ist abgelaufen. Bitte das Trainerteam kontaktieren.')]);
@@ -342,7 +342,7 @@ class TeamPlanningService
         if (in_array($role, ['admin', 'office'], true)) {
             return $this->table($tenant, 'team_absences')->whereNull('deleted_at');
         }
-        $own = $role === 'profile' ? collect() : $access->represented($actor, $tenant)->pluck('id');
+        $own = $role === 'profile' ? collect() : $access->represented($actor, $tenant, false, 'schedule')->pluck('id');
         $teams = $this->teams($actor, $tenant, true, 'view')->pluck('id');
 
         $query = app(TrainerWebSeasonScope::class)->absences($this->table($tenant, 'team_absences'), $actor, $tenant);
@@ -367,7 +367,7 @@ class TeamPlanningService
         $teams = $access->responsibleTeams($actor, $tenant);
 
         return $members->where(function ($query) use ($access, $actor, $tenant, $teams) {
-            $query->whereIn('clubora.members.id', $access->represented($actor, $tenant)->select('clubora.members.id'));
+            $query->whereIn('clubora.members.id', $access->represented($actor, $tenant, false, 'schedule')->select('clubora.members.id'));
             foreach (['team_players', 'team_staff'] as $table) {
                 $query->orWhereIn('clubora.members.id', $this->table($tenant, $table)
                     ->where('active', true)->whereIn('team_season_id', $teams)->select('member_id'));
@@ -392,7 +392,7 @@ class TeamPlanningService
             $members = $delete
                 ? (app(ModulePermissionService::class)->allows($actor, $tenant, 'planning', 'deactivate')
                     ? app(MemberAccessService::class)->activeMembers($tenant)
-                    : app(MemberAccessService::class)->represented($actor, $tenant))
+                    : app(MemberAccessService::class)->represented($actor, $tenant, false, 'schedule'))
                 : $this->absenceMembers($actor, $tenant, $id ? 'update' : 'create');
             abort_unless($members->whereKey($member)->exists(), 403);
             if ($delete) {
@@ -534,7 +534,7 @@ class TeamPlanningService
             ->join('clubora.members as m', fn ($j) => $j->on('m.id', '=', 'l.member_id')->on('m.tenant_id', '=', 'l.tenant_id'))
             ->where('l.tenant_id', $tenant->id)->where('l.state', 'approved')->where('a.active', true)
             ->whereIn('l.member_id', $members)->whereIn('a.id', $accounts)
-            ->where(fn ($q) => $q->where('l.kind', 'self')->orWhere(fn ($q) => app(ParentAccessPolicy::class)->scope($q, 'l', 'm')))
+            ->where(fn ($q) => $q->where('l.kind', 'self')->orWhere(fn ($q) => app(ParentAccessPolicy::class)->scope($q, 'l', 'm', 'schedule')))
             ->distinct()->pluck('a.id');
         $messages = app(MessageTemplateService::class)->renderForAccounts($tenant, $key, 'push', $values, $recipients->all());
         foreach ($messages as $account => $message) {

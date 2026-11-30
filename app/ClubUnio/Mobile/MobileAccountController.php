@@ -114,7 +114,7 @@ final class MobileAccountController
             $penaltyAllowed = $key === 'Penalty' && app(MobilePenaltyAccess::class)->canPlay($actor, $tenant);
             $allowed = app(ModulePermissionService::class)->allows($actor, $tenant, $permission, 'view')
                 || ($key === 'Spesen' && config('clubunio-mobile.native_expenses_enabled') && app(\App\ClubUnio\Services\ExpenseService::class)->portalAllowed($actor, $tenant))
-                || ($key === 'Dokumente' && config('clubunio-mobile.native_documents_enabled') && app(\App\ClubUnio\Services\MemberAccessService::class)->represented($actor, $tenant)->exists())
+                || ($key === 'Dokumente' && config('clubunio-mobile.native_documents_enabled') && app(\App\ClubUnio\Services\MemberAccessService::class)->represented($actor, $tenant, false, 'documents')->exists())
                 || ($key === 'BusReservationen' && $busAllowed)
                 || ($key === 'Platzverfugbarkeit' && ($pitchAllowed || $facilitiesAllowed))
                 || ($hasTeams && in_array($key, ['Teams', 'Teamplanung'], true))

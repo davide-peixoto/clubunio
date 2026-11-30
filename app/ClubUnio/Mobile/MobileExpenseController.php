@@ -27,8 +27,9 @@ final class MobileExpenseController implements \Illuminate\Routing\Controllers\H
         });
     }
     public function index(Request $r) {
-        $d = $r->validate(['status' => 'nullable|in:O,F,Z,B,R', 'start' => 'nullable|integer|min:0|max:100000', 'limit' => 'nullable|integer|min:1|max:100']);
-        $q = app(ExpenseService::class)->visible($this->actor($r), $this->tenant($r))
+        $d = $r->validate(\App\ClubUnio\Services\ExpenseFilters::rules() + ['status' => 'nullable|in:O,F,Z,B,R', 'start' => 'nullable|integer|min:0|max:100000', 'limit' => 'nullable|integer|min:1|max:100']);
+        $q = app(\App\ClubUnio\Services\ExpenseFilters::class)->apply(
+            app(ExpenseService::class)->visible($this->actor($r), $this->tenant($r)), (int) $this->tenant($r)->id, $d)
             ->when(isset($d['status']), fn ($q) => $q->whereHas('status', fn ($s) => $s->where('code', $d['status'])));
         $total = (clone $q)->count();
         $rows = $q->with(['member','teamSeason.team','season','round','status'])->orderByDesc('id')->offset($d['start'] ?? 0)->limit($d['limit'] ?? 20)->get();

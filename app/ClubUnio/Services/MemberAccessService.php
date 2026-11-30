@@ -37,7 +37,17 @@ class MemberAccessService
             ->whereDoesntHave('status', fn ($q) => $q->where('ends_membership', true));
     }
 
-    public function represented(Account $actor, Tenant $tenant, bool $ownOnly = false): Builder
+    public function represented(Account $actor, Tenant $tenant, bool $ownOnly = false, string $right = 'legacy'): Builder
+    {
+        return $this->personalMembers($actor, $tenant, $ownOnly, $right);
+    }
+
+    public function documentSigners(Account $actor, Tenant $tenant): Builder
+    {
+        return $this->personalMembers($actor, $tenant, false, 'documents', true);
+    }
+
+    private function personalMembers(Account $actor, Tenant $tenant, bool $ownOnly, string $right, bool $documentSigning = false): Builder
     {
         $query = $this->activeMembers($tenant);
         if (! ($membership = $this->membership($actor, $tenant)) || $membership->role === 'profile') {
@@ -45,14 +55,17 @@ class MemberAccessService
         }
         $today = now('Europe/Zurich')->toDateString();
 
-        return $query->whereExists(function ($q) use ($actor, $tenant, $ownOnly, $today) {
+        return $query->whereExists(function ($q) use ($actor, $tenant, $ownOnly, $today, $right, $documentSigning) {
             $q->selectRaw('1')->from('clubora.account_member_links as access_link')
                 ->where('access_link.tenant_id', $tenant->id)->where('access_link.account_id', $actor->id)
                 ->where('access_link.state', 'approved')->whereColumn('access_link.member_id', 'clubora.members.id')
-                ->where(function ($q) use ($ownOnly, $today) {
+                ->where(function ($q) use ($ownOnly, $today, $right, $documentSigning) {
                     $q->where('access_link.kind', 'self');
                     if (! $ownOnly) {
-                        $q->orWhere(fn ($q) => app(ParentAccessPolicy::class)->scope($q, 'access_link', 'clubora.members'));
+                        $q->orWhere(function ($q) use ($right, $documentSigning) {
+                            if ($documentSigning) app(ParentAccessPolicy::class)->scopeDocumentSigning($q, 'access_link', 'clubora.members');
+                            else app(ParentAccessPolicy::class)->scope($q, 'access_link', 'clubora.members', $right);
+                        });
                     }
                 });
         });
@@ -69,7 +82,7 @@ class MemberAccessService
                 return false;
             }
             return in_array($membership->role, ['admin', 'office'], true)
-                || ($membership->portal_enabled && $this->represented($actor, $tenant)->exists());
+                || ($membership->portal_enabled && $this->represented($actor, $tenant, false, 'view')->exists());
         });
     }
 
@@ -96,7 +109,7 @@ class MemberAccessService
         });
     }
 
-    public function visibleMembers(Account $actor, Tenant $tenant): Builder
+    public function visibleMembers(Account $actor, Tenant $tenant, string $right = 'legacy'): Builder
     {
         if (! $this->canEnter($actor, $tenant)) {
             return $this->activeMembers($tenant)->whereRaw('1=0');
@@ -107,8 +120,8 @@ class MemberAccessService
         $teams = $this->responsibleTeams($actor, $tenant);
         $tables = $this->membership($actor, $tenant)->role === 'technical_lead' ? ['team_players', 'team_staff'] : ['team_players'];
 
-        return $this->activeMembers($tenant)->where(function ($q) use ($actor, $tenant, $teams, $tables) {
-            $q->whereIn('clubora.members.id', $this->represented($actor, $tenant)->select('clubora.members.id'));
+        return $this->activeMembers($tenant)->where(function ($q) use ($actor, $tenant, $teams, $tables, $right) {
+            $q->whereIn('clubora.members.id', $this->represented($actor, $tenant, false, $right)->select('clubora.members.id'));
             foreach ($tables as $table) {
                 $q->orWhereIn('clubora.members.id', DB::connection('clubunio')->table('clubora.'.$table)
                     ->where('tenant_id', $tenant->id)->where('active', true)->whereIn('team_season_id', $teams)->select('member_id'));

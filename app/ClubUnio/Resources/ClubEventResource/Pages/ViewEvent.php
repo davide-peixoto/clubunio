@@ -12,6 +12,7 @@ class ViewEvent extends ViewRecord
 
     protected function getHeaderActions(): array
     {
-        return EventCheckinActions::make(fn () => $this->getRecord());
+        return [\App\ClubUnio\Resources\EventEligibilityActions::make(fn () => $this->getRecord()),
+            ...EventCheckinActions::make(fn () => $this->getRecord())];
     }
 }

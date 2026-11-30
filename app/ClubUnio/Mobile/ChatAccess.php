@@ -83,7 +83,7 @@ final class ChatAccess
             catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) { return false; }
             $permissions = app(ModulePermissionService::class);
             if ($this->isProfile($actor, $tenant)) return $permissions->allows($actor, $tenant, 'chat', $function);
-            if (in_array($function, ['announce', 'groups'], true)) {
+            if (in_array($function, ['announce', 'groups', 'create_group'], true)) {
                 $role = $this->remember($actor, $tenant, 'role', fn () => app(MemberAccessService::class)->membership($actor, $tenant)?->role);
                 return in_array($role, ['admin', 'office'], true);
             }

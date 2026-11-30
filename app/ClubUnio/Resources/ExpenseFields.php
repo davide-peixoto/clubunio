@@ -22,6 +22,33 @@ use Filament\Schemas\Components\Utilities\Set;
 
 class ExpenseFields
 {
+    public static function filters(\Closure $base, ?\Closure $options = null): array
+    {
+        $options ??= fn () => app(\App\ClubUnio\Services\ExpenseFilters::class)->options($base(), (int) Filament::getTenant()->id);
+        $filters = [];
+        foreach (['member_id' => ['member', 'members'], 'team_season_id' => ['team_season', 'team_seasons'], 'team_id' => ['team', 'teams']] as $field => [$label, $key]) {
+            $filters[] = \Filament\Tables\Filters\SelectFilter::make($field)->label(trans('expense_filters.'.$label))->searchable()
+                ->options(fn () => array_column($options()[$key], 'label', 'id'))
+                ->query(fn ($query, array $data) => app(\App\ClubUnio\Services\ExpenseFilters::class)->apply($query, (int) Filament::getTenant()->id, [$field => $data['value'] ?? null]));
+        }
+
+        return $filters;
+    }
+
+    public static function filterTable(\Filament\Tables\Table $table, \Closure $base): \Filament\Tables\Table
+    {
+        $loaded = null;
+        $options = function () use ($base, &$loaded) {
+            return $loaded ??= app(\App\ClubUnio\Services\ExpenseFilters::class)->options($base(), (int) Filament::getTenant()->id);
+        };
+        // Keep existing active/season/status filters and their SavedViews names.
+        foreach (['season' => 'seasons', 'status_id' => 'statuses'] as $name => $key) {
+            $table->getFilter($name)?->options(fn () => array_column($options()[$key], 'label', 'id'));
+        }
+
+        return $table->pushFilters(static::filters($base, $options));
+    }
+
     public static function header(): array
     {
         return [Hidden::make('revision'),

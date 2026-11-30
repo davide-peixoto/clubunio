@@ -18,7 +18,7 @@ final class MobileExpenseData
         return ['SpesenID' => (int) $e->id, 'Revision' => (int) $e->revision, 'MitgliederID' => (int) $e->member_id,
             'TeamID' => (int) ($e->teamSeason?->team_id ?? 0), 'TeamSaisonID' => (int) $e->team_season_id,
             'BankkontoStaffID' => (int) $e->bank_account_id, '_TeamLabel' => $e->teamSeason?->team?->name ?? '',
-            '_ReceiptTitle' => $e->teamSeason?->label ?? '', 'Saison' => $e->season?->name ?? '',
+            '_ReceiptTitle' => $e->teamSeason?->label ?? '', 'Saison' => $e->season?->name ?? '', 'SaisonID' => (int) $e->season_id,
             'Vorname' => $e->member?->first_name ?? '', 'Nachname' => $e->member?->last_name ?? '',
             'Status' => $e->status?->code ?? '', 'Runde' => $e->round?->code ?? '', 'Bemerkungen' => $e->notes ?? '',
             ...($capabilities ?? ['CanManagePositions' => $service->editable($actor, $tenant, $e),
@@ -78,7 +78,8 @@ final class MobileExpenseData
         $teams = $teams->orderBy('ts.label')->get(['ts.id','ts.label','ts.team_id','t.laundry_allowance'])
             ->map(fn ($t) => ['id' => (int) $t->id, 'label' => $t->label, 'team_id' => (int) $t->team_id, 'laundry' => $t->laundry_allowance])->all();
         $season = app(MobileSeasonScope::class)->current($tenant);
-        return ['members' => $members, 'teams' => $teams,
+        return ['filters' => app(\App\ClubUnio\Services\ExpenseFilters::class)->options(app(ExpenseService::class)->visible($actor, $tenant), (int) $tenant->id),
+            'members' => $members, 'teams' => $teams,
             'seasons' => $season ? [['id' => (int) $season->id, 'label' => $season->name]] : [],
             'rounds' => $this->table($tenant, 'expense_rounds')->where('active', true)->orderBy('id')->get(['id','code','name'])->all(),
             'types' => $this->table($tenant, 'expense_types')->where('active', true)->orderBy('name')->get(['id','name','receipt_required','amount_source'])->all(),

@@ -120,7 +120,7 @@ final class MobileSponsorController implements \Illuminate\Routing\Controllers\H
             else {
                 $v=$r->validate(['Action'=>'required|in:create,rotate,revoke','RequestKey'=>'required|uuid','Revision'=>'required|integer|min:0','DisplayName'=>'nullable|string|max:80','Consent'=>'nullable|boolean']);
                 // Check authority before command replay without mutating an existing link.
-                abort_unless($s->allows($a,$t,'send')||app(MemberAccessService::class)->represented($a,$t)->whereKey($p->member_id)->exists(),403);
+                abort_unless($s->allows($a,$t,'send')||app(MemberAccessService::class)->represented($a,$t, false, 'billing')->whereKey($p->member_id)->exists(),403);
                 $payload=['participant'=>$p->id,'action'=>$action,'revision'=>(int)$v['Revision'],'alias'=>$v['DisplayName']??'','consent'=>(bool)($v['Consent']??false)];
                 $hash=$this->fingerprint($payload); $old=$this->oldCommand($a,$t,$v['RequestKey'],$action.'_link',$hash);
                 if($old) {

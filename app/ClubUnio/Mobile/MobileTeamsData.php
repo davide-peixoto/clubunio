@@ -22,7 +22,7 @@ final class MobileTeamsData
         app(MobileSeasonScope::class)->teams($q, $tenant, 'ts.season_id');
         if (! app(ModulePermissionService::class)->allows($actor, $tenant, 'teams', 'view')) {
             abort_if($access->membership($actor, $tenant)?->role === 'profile', 403);
-            $own = $access->represented($actor, $tenant)->pluck('id');
+            $own = $access->represented($actor, $tenant, false, 'schedule')->pluck('id');
             $responsible = $access->responsibleTeams($actor, $tenant);
             $q->where(function ($q) use ($tenant, $own, $responsible) {
                 $q->whereIn('ts.id', $responsible);
@@ -44,7 +44,9 @@ final class MobileTeamsData
     private function teamDto(Account $actor, Tenant $tenant, object $team, ?array $capabilities = null): array
     {
         return ['TeamSaisonID' => (int) $team->id, 'TeamID' => (int) $team->team_id, 'SaisonID' => (int) $team->season_id,
-            'Bezeichnung' => $team->label] + ($capabilities ?? $this->capabilities($actor, $tenant));
+            'Bezeichnung' => $team->label,
+            'material_allowed' => app(\App\ClubUnio\Services\TeamMaterialAccess::class)->allows($actor, $tenant, (int) $team->id),
+        ] + ($capabilities ?? $this->capabilities($actor, $tenant));
     }
 
     public function summaries(Request $r, Account $actor, Tenant $tenant): array
@@ -82,7 +84,7 @@ final class MobileTeamsData
         $mode = app(MemberTeamAccessService::class)->forAuthorizedTeam($actor, $tenant, $id);
         $staffIds = array_fill_keys($staff->pluck('member_id')->all(), true);
         $direct = app(MobileMemberData::class)->direct($actor, $tenant);
-        $own = array_fill_keys($access->represented($actor, $tenant)->whereIn('clubora.members.id', $ids)->pluck('id')->all(), true);
+        $own = array_fill_keys($access->represented($actor, $tenant, false, 'schedule')->whereIn('clubora.members.id', $ids)->pluck('id')->all(), true);
         $full = in_array($mode, ['full', 'trainer'], true);
         $members = Member::withoutGlobalScopes()->where('tenant_id', $tenant->id)->whereIn('id', $ids)->get(['id', 'first_name', 'last_name',
             'email', 'mobile', 'city', 'birth_date', 'street', 'house_number', 'postal_code', 'phone_private', 'phone_business',

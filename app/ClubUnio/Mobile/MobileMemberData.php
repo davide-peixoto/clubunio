@@ -24,7 +24,7 @@ final class MobileMemberData
             return Member::withoutGlobalScopes()->where('tenant_id', $tenant->id);
         }
         if (app(MemberAccessService::class)->membership($actor,$tenant)?->role === 'trainer') return app(MemberTeamAccessService::class)->visibleTrainerContacts($actor,$tenant);
-        return app(MemberAccessService::class)->visibleMembers($actor, $tenant);
+        return app(MemberAccessService::class)->visibleMembers($actor, $tenant, 'view');
     }
 
     public function member(Account $actor, Tenant $tenant, int $id): Member { return $this->scope($actor, $tenant)->whereKey($id)->firstOrFail(); }
@@ -35,9 +35,9 @@ final class MobileMemberData
             && app(ModulePermissionService::class)->allows($actor, $tenant, 'members', 'view');
     }
 
-    public function represented(Account $actor, Tenant $tenant, int $id): bool
+    public function represented(Account $actor, Tenant $tenant, int $id, string $right = 'view'): bool
     {
-        return app(MemberAccessService::class)->represented($actor, $tenant)->whereKey($id)->exists();
+        return app(MemberAccessService::class)->represented($actor, $tenant, false, $right)->whereKey($id)->exists();
     }
 
     public function details(Account $actor, Tenant $tenant, int $id, ?int $teamId = null): array
@@ -50,19 +50,21 @@ final class MobileMemberData
         $full = $mode !== null ? in_array($mode, ['full', 'trainer'], true)
             : ($own || app(ModulePermissionService::class)->allows($actor, $tenant, 'members', 'view'));
         $direct = !$teamRestricted && $this->direct($actor, $tenant) && ! $m->archived_at;
-        $editable = ($direct || ($own && !$teamRestricted) || $trainer) && ! $m->archived_at;
+        $editable = ($direct || ($own && !$teamRestricted && $this->represented($actor, $tenant, $id, 'update')) || $trainer) && ! $m->archived_at;
         $fields = $editable ? array_keys(self::CONTACT) : [];
         if (! $direct) { $fields = array_values(array_diff($fields, ['Homepage'])); }
         if ($trainer) { $fields = array_values(array_diff($fields, ['RechnungAn'])); }
         $features = explode(',', substr((string) request()->header('X-ClubUnio-Mobile-Features', ''), 0, 512));
         $documents = !$teamRestricted && (bool) config('clubunio-mobile.native_documents_enabled', false) && in_array('member-documents-v1', $features, true)
-            && ($own || app(ModulePermissionService::class)->allows($actor, $tenant, 'documents', 'view'));
+            && (($own && $this->represented($actor, $tenant, $id, 'documents')) || app(ModulePermissionService::class)->allows($actor, $tenant, 'documents', 'view'));
         $dto = ['MitgliederID' => (int) $m->id, 'Vorname' => $m->first_name, 'Nachname' => $m->last_name,
+            'CanManageRepresentatives' => !$teamRestricted && app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($tenant)
+                && ! $actor->api_only && ($actor->fresh()?->hasUnrestrictedBackofficeAccess($tenant) ?? false),
             'Email' => $m->email, 'Mobile' => $m->mobile, 'Ort' => $m->city, 'CanEdit' => $editable,
             'ChangeMode' => $editable ? ($direct ? 'direct' : 'request') : 'none', 'EditableFields' => $fields,
             'TeamSaisonID' => $teamId, 'ContactOnly' => !$full, 'CanRequestChanges' => $editable && !$direct,
             'CanReadChangeRequests' => !$teamRestricted && app(ModulePermissionService::class)->allows($actor, $tenant, 'member_changes', 'view'),
-            'CanReadInvoices' => !$teamRestricted && ($own || app(MobileAccess::class)->canViewAllInvoices($actor, $tenant)), 'CanReadDocuments' => $documents, 'CanReadIdCard' => !$teamRestricted && (bool) config('clubunio-mobile.native_member_id_card_enabled', false)
+            'CanReadInvoices' => !$teamRestricted && (($own && $this->represented($actor, $tenant, $id, 'billing')) || app(MobileAccess::class)->canViewAllInvoices($actor, $tenant)), 'CanReadDocuments' => $documents, 'CanReadIdCard' => !$teamRestricted && (bool) config('clubunio-mobile.native_member_id_card_enabled', false)
                 && in_array('member-id-card-v1', $features, true)
                 && ($own || app(ModulePermissionService::class)->allows($actor, $tenant, 'members', 'view'))];
         if (! $full) { return $dto; }
@@ -87,7 +89,7 @@ final class MobileMemberData
         [$m, $mode] = $teamId === null ? [$this->member($actor, $tenant, $id), null]
             : app(MemberTeamAccessService::class)->member($actor, $tenant, $teamId, $id);
         $trainer = $mode === 'trainer';
-        abort_unless(($trainer || (($mode === null || $mode === 'full') && ($this->direct($actor, $tenant) || $this->represented($actor, $tenant, $id)))) && ! $m->archived_at, 403);
+        abort_unless(($trainer || (($mode === null || $mode === 'full') && ($this->direct($actor, $tenant) || $this->represented($actor, $tenant, $id, 'update')))) && ! $m->archived_at, 403);
         return ['Countries' => $this->table($tenant, 'countries')->where(fn ($q) => $q->where('active', true)->orWhereIn('id', array_filter([$m->country_id, $m->nationality_id])))
             ->orderBy('name')->orderBy('id')->get(['code', 'iso3', 'name'])->map(fn ($c) => ['ISO2' => $c->code, 'ISO3' => $c->iso3, 'Name' => $c->name])->all(),
             'BillingRecipients' => $trainer ? [] : $this->table($tenant, 'billing_recipients')->where(fn ($q) => $q->where('active', true)->orWhere('id', $m->billing_recipient_id ?? -1))
@@ -98,7 +100,7 @@ final class MobileMemberData
     {
         $this->member($actor, $tenant, $id);
         // Match the existing personal invoice/PDF contract; roster visibility grants no financial access.
-        abort_unless(app(MobileAccess::class)->canViewAllInvoices($actor, $tenant) || $this->represented($actor, $tenant, $id), 403);
+        abort_unless(app(MobileAccess::class)->canViewAllInvoices($actor, $tenant) || $this->represented($actor, $tenant, $id, 'billing'), 403);
         $d = $r->validate(['start' => 'nullable|integer|min:0|max:100000', 'recperpage' => 'nullable|integer|min:1|max:100']);
         $query = app(InvoiceAccessService::class)->visible($actor, $tenant)->where('member_id', $id);
         $total = (clone $query)->count();

@@ -1,5 +1,27 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Vereinsausbau auf DEV (30.11.2026)
+
+Aktiver Releasepfad bleibt `20261128-clubunio-bexio-members-v1`.
+159 gepruefte Laufzeitdateien gezielt unter kurzer Wartung aktualisiert,
+Route-/View-/Konfigurationscache erneuert, PHP-FPM neu geladen und ausschliesslich
+DEV-Mobile-Pushworker neu gestartet. Sechs additive Owner-Migrationen in
+`clubunio_dev`, keine Bestandsdaten aufgefrischt oder Mannschaften aktiviert.
+Automatik/Chatgruppen/Veranstaltungsregeln/Material nur fuer DEV-Mandant4
+freigegeben; alle Team-Opt-ins aus. Vertreter und neue MFA-Policy bleiben aus,
+sechs Auth-Dateien und vier abweichende Vertreteradapter nicht uebernommen.
+Elf eigene nichtgeheime Featureflags dauerhaft hinterlegt, alle anderen
+Umgebungsbytes und instanzspezifischen Sicherheitsvarianten erhalten.
+
+Verschluesselte DB-Sicherung mit gepruefter Entschluesselung und Dumpverzeichnis:
+VPS `/root/clubunio-releases/club-requirements-db-20261130`.
+Datei-/Konfigurationsrueckweg und versiegelte Belege: Pi
+`/root/clubunio-releases/club-requirements-20261130/`.
+HTTPS-Health200, Login302, geschuetzte Mobile-API401; Scheduler registriert.
+Keine echten Testsendungen/Termine, keine Aenderung an Stage/PROD.
+Angemeldete Chrome-Pruefung wegen DEV-DNS-Aufloesung offen, native App braucht
+neuen Build. [Abnahme, Hashbelege und Rueckweg](CLUBUNIO-CLUB-REQUIREMENTS-20261130.md).
+
 ## Bexio-Ausbau auf DEV (29.11.2026)
 
 Aktiv: `20261128-clubunio-bexio-members-v1`, vorher alignment-v1.

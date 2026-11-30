@@ -24,6 +24,8 @@ final class MobilePublicIntake
             if ($complete && $table==='billing_recipients') { $columns[]='email_field'; }
             $data[$field]=DB::connection('clubunio')->table('clubora.'.$table)->where('tenant_id',$tenant->id)->where('active',true)->orderBy('id')->get($columns)->map(fn ($row)=>(array)$row)->all();
         }
+        $data['RepresentativesEnabled'] = app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($tenant);
+        $data['RepresentativeRelations'] = app(\App\ClubUnio\Services\RepresentativeService::class)->relationOptions($tenant);
         return $data;
     }
     private function authorize(Tenant $tenant, bool $family): void
@@ -85,14 +87,20 @@ final class MobilePublicIntake
             }
         }
         abort_if(array_diff(array_keys($raw), array_keys(MobileRegistrationData::FIELDS + ($complete ? ['AHVNummer' => 'ahv'] : []))),422);
-        foreach ($raw as $value) { abort_unless(is_null($value)||is_scalar($value),422); } ksort($raw);
+        foreach ($raw as $key => $value) {
+            if ($key === 'Representatives') {
+                abort_unless(app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($tenant)
+                    && is_array($value) && array_is_list($value) && count($value) <= 20, 422);
+            } else abort_unless(is_null($value)||is_scalar($value),422);
+        }
+        ksort($raw);
         $request->validate(['portrait'=>'nullable|file|max:5120|mimetypes:image/jpeg,image/png,image/webp',
             'identity'=>'nullable|array|list|max:3','identity.*'=>'file|max:10240|mimetypes:application/pdf,image/jpeg,image/png,image/webp']);
         if ($complete) {
             $birth = Validator::make($raw, ['Geburtsdatum' => 'required|date_format:Y-m-d|before_or_equal:today'])->validate()['Geburtsdatum'];
             $minor = \Carbon\CarbonImmutable::parse($birth, 'Europe/Zurich')->addYearsNoOverflow(18)->gt(now('Europe/Zurich')->startOfDay());
             $required = array_fill_keys(['HausNr','Geburtsort','Mobile'], 'required|string');
-            if ($minor) {
+            if ($minor && ! app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($tenant)) {
                 $required += array_fill_keys(['Vater','Mutter','MobileVater','MobileMutter','EmailVater','EmailMutter'], 'required|string');
             }
             Validator::make($raw, $required + [

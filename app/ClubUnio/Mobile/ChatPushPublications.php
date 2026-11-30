@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 final class ChatPushPublications
 {
     /** Fresh source authorization, without tenant/conversation locks during fanout. */
-    public function source(Tenant $tenant,int $messageId): ?array
+    public function source(Tenant $tenant,int $messageId, ?int $recipientId = null): ?array
     {
         $db=DB::connection('clubunio');
         $message=$db->table('clubora.chat_messages')->where('tenant_id',$tenant->id)->where('id',$messageId)->first();
@@ -20,12 +20,21 @@ final class ChatPushPublications
             ->where('conversation_id',$message->conversation_id)->where('account_id',$actor->id)->first();
         $chat=$db->table('clubora.chat_conversations')->where('tenant_id',$tenant->id)->where('id',$message->conversation_id)->first();
         if(!$member || $member->left_at!==null || $message->id<=$member->joined_after || !$chat) return null;
+        if ($recipientId !== null && $chat->kind === 'group') {
+            $recipient = Account::whereKey($recipientId)->first();
+            $membership = $db->table('clubora.chat_memberships')->where('tenant_id', $tenant->id)
+                ->where('conversation_id', $chat->id)->where('account_id', $recipientId)->first();
+            if (!$recipient || !$membership || $membership->left_at !== null || $membership->muted
+                || (int) $membership->joined_after >= (int) $message->id
+                || !app(ChatService::class)->allowed($recipient, $tenant, $chat)) return null;
+        }
         try {
             // Read-only eligibility check, not a chat mutation. A fresh frame per
             // source avoids repeating enter/profile checks inside the same proof.
             $allowed=app(ChatAccess::class)->duringRead($actor,$tenant,function()use($actor,$tenant,$chat,$message){
                 $access=app(ChatAccess::class);
                 return $access->allows($actor,$tenant,'send') && app(ChatService::class)->allowed($actor,$tenant,$chat)
+                    && app(ChatGroups::class)->writable($tenant, $chat)
                     && ($message->kind!=='announcement' || $access->allows($actor,$tenant,'announce'));
             });
             if(!$allowed) return null;

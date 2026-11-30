@@ -56,7 +56,7 @@ final class MobilePlanningData
             $p->authorizeOperation($actor, $tenant, 'deactivate');
             $access = app(MemberAccessService::class);
             $members = app(\App\ClubUnio\Services\ModulePermissionService::class)->allows($actor, $tenant, 'planning', 'deactivate')
-                ? $access->activeMembers($tenant) : $access->represented($actor, $tenant);
+                ? $access->activeMembers($tenant) : $access->represented($actor, $tenant, false, 'schedule');
             $deletable = array_fill_keys($members->whereIn('clubora.members.id', $ids)->pluck('id')->all(), true);
         } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
             if ($e->getStatusCode() !== 403) { throw $e; }
@@ -79,7 +79,7 @@ final class MobilePlanningData
         $query = $p->teams($actor, $tenant);
         $total = (clone $query)->count();
         $managed = $p->teams($actor, $tenant, true)->pluck('id')->map(fn ($id) => (int) $id)->all();
-        $own = app(MemberAccessService::class)->represented($actor, $tenant)->get(['id', 'first_name', 'last_name']);
+        $own = app(MemberAccessService::class)->represented($actor, $tenant, false, 'schedule')->get(['id', 'first_name', 'last_name']);
         $page = $query->orderBy('id')->offset($start)->limit($limit)->get();
         $members = [];
         foreach (['team_players', 'team_staff'] as $table) {
@@ -132,7 +132,7 @@ final class MobilePlanningData
         if ($events->isEmpty()) return [];
         $p = $this->planning; $eventIds = $events->pluck('id'); $teamIds = $events->pluck('team_season_id')->unique();
         $managed = array_fill_keys($p->teams($actor, $tenant, true)->whereIn('id', $teamIds)->pluck('id')->all(), true);
-        $own = app(MemberAccessService::class)->represented($actor, $tenant)->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $own = app(MemberAccessService::class)->represented($actor, $tenant, false, 'schedule')->pluck('id')->map(fn ($id) => (int) $id)->all();
         $parts = $p->table($tenant, 'team_participations')->whereIn('event_id', $eventIds)->get()->groupBy('event_id');
         $guests = $p->table($tenant, 'team_guests')->whereIn('event_id', $eventIds)->whereNull('deleted_at')->orderBy('id')->get()->groupBy('event_id');
         $invited = $p->table($tenant, 'team_invitations')->whereIn('event_id', $eventIds)->get(['event_id','member_id'])->groupBy('event_id');
@@ -177,7 +177,7 @@ final class MobilePlanningData
         $capabilities = $this->capabilities->event($actor, $tenant, $event, $projection === null);
         $pushSnapshot = $includePushSnapshot && $capabilities['CanSendSquadPush'] ? app(MobilePushSquad::class)->snapshot($actor, $tenant, $id) : null;
         $manager = $projection['manager'] ?? $p->teams($actor, $tenant, true)->where('id', $event->team_season_id)->exists();
-        $own = $projection['own'] ?? app(MemberAccessService::class)->represented($actor, $tenant)->pluck('id')->map(fn ($v) => (int) $v)->all();
+        $own = $projection['own'] ?? app(MemberAccessService::class)->represented($actor, $tenant, false, 'schedule')->pluck('id')->map(fn ($v) => (int) $v)->all();
         $parts = $projection['parts'] ?? $p->table($tenant, 'team_participations')->where('event_id', $id)->get()->keyBy('member_id');
         $people = ($projection['roster'] ?? $p->roster($tenant, $event)->get(['id', 'first_name', 'last_name']))->map(function ($member) use ($parts, $event, $manager, $own, $invitationMeta) {
             $part = $parts->get($member->id);

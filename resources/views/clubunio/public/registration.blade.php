@@ -28,6 +28,9 @@
     @endforeach
         <label>{{ __('Land *') }}<select name="country_id" required><option value="">{{ __('Bitte wählen') }}</option>@foreach($choices['country_id'] as $id=>$name)<option value="{{ $id }}" @selected((string)old('country_id')===(string)$id)>{{ $name }}</option>@endforeach</select></label>
     </div></fieldset>
+    @if($representativesEnabled ?? false)
+        @include('clubunio.public.representatives')
+    @endif
     <fieldset><legend>{{ __('Eltern und Rechnungsempfänger') }}</legend><div class="form-grid">
     @foreach(['mother_name'=>__('Name Mutter'),'mother_email'=>__('E-Mail Mutter'),'mother_mobile'=>__('Mobile Mutter'),'father_name'=>__('Name Vater'),'father_email'=>__('E-Mail Vater'),'father_mobile'=>__('Mobile Vater')] as $key=>$label)
         <label>{{ $label }}<input name="{{ $key }}" type="{{ str_contains($key,'email')?'email':'text' }}" value="{{ old($key) }}" maxlength="{{ str_contains($key,'mobile')?50:254 }}"></label>
@@ -47,6 +50,6 @@
     <label class="consent"><input type="checkbox" name="consent" value="1" required @checked(old('consent'))>{{ trans('public-registration.consent') }}</label>
     <button type="submit">{{ trans('public-registration.submit') }}</button>
     </form>
-    <script src="{{ asset('js/clubunio-registration.js') }}" defer></script>
+    <script src="{{ asset('js/clubunio-registration.js') }}?v=2" defer></script>
 @endif
 @endsection

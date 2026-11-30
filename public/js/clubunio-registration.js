@@ -13,7 +13,7 @@ if (recipient) {
         const selectedEmail = recipient.selectedOptions[0]?.dataset.emailField;
         for (const name of [...emailFields, ...parentFields]) {
             const field = form.elements.namedItem(name);
-            field.required = name === selectedEmail || (minor && name !== 'email');
+            field.required = name === selectedEmail || (minor && name !== 'email' && !form.querySelector('[data-representatives]'));
         }
         for (const row of form.querySelectorAll('[data-previous-club]')) {
             const field = row.querySelector('input, select');

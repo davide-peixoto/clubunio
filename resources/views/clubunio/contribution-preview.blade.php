@@ -7,9 +7,14 @@
         <dl class="clubunio-contribution-summary">
             <div><dt>{{ __('Mitglied') }}</dt><dd>{{ $calculation['member'] }}</dd></div>
             <div><dt>{{ __('Saison') }}</dt><dd>{{ $calculation['season'] }}</dd></div>
+            <div><dt>{{ trans('contribution_basis.basis') }}</dt><dd>{{ trans('contribution_basis.'.($calculation['contribution_basis']['basis'] ?? 'birth_year')) }}</dd></div>
+            @if(isset($calculation['contribution_basis']))
+                <div><dt>{{ trans('contribution_basis.team') }}</dt><dd>{{ $calculation['contribution_basis']['team_label'] }}</dd></div>
+                <div><dt>{{ trans('contribution_basis.multiple_teams') }}</dt><dd>{{ trans('contribution_basis.'.($calculation['contribution_basis']['multiple_teams'] ?? 'stop')) }}</dd></div>
+            @endif
             <div><dt>{{ __('Beitragssatz') }}</dt><dd>{{ $calculation['price'] }}</dd></div>
             <div><dt>{{ __('Bruttobetrag') }}</dt><dd>{{ __('CHF') }} {{ number_format($calculation['gross_cents'] / 100, 2, '.', "'") }}</dd></div>
-            <div><dt>{{ $calculation['discount_reason'] }}</dt><dd>{{ __('CHF') }} {{ number_format($calculation['discount_cents'] / 100, 2, '.', "'") }}</dd></div>
+            <div><dt>{{ trans('contribution_basis.'.($calculation['discount_reason'] === 'Familienrabatt' ? 'family_discount' : 'exemption')) }}</dt><dd>{{ __('CHF') }} {{ number_format($calculation['discount_cents'] / 100, 2, '.', "'") }}</dd></div>
             <div><dt>{{ __('Nettobetrag') }}</dt><dd>{{ __('CHF') }} {{ number_format($calculation['net_cents'] / 100, 2, '.', "'") }}</dd></div>
         </dl>
         @if ($calculation['existing_invoice_id'])
@@ -23,9 +28,9 @@
     @endif
     @if($batch)
     <x-filament::section heading="{{ __('Saisonlauf') }}">
-        <div style="overflow-x:auto"><table class="cu-admin-journal clubunio-batch-table"><thead><tr><th>{{ __('Mitglied') }}</th><th>{{ __('Netto CHF') }}</th><th>{{ __('Prüfung') }}</th></tr></thead><tbody>
+        <div style="overflow-x:auto"><table class="cu-admin-journal clubunio-batch-table"><thead><tr><th>{{ __('Mitglied') }}</th><th>{{ trans('contribution_basis.basis') }}</th><th>{{ __('Netto CHF') }}</th><th>{{ __('Prüfung') }}</th></tr></thead><tbody>
         @foreach($batch['rows'] as $row)
-        <tr><td>{{ $row['member'] }}</td><td>{{ isset($row['net_cents']) ? number_format($row['net_cents']/100,2,'.',"'") : '–' }}</td><td>{{ $row['error'] ?? (!empty($row['existing_invoice_id']) ? __('Bereits vorhanden') : __('Entwurf möglich')) }}</td></tr>
+        <tr><td>{{ $row['member'] }}</td><td>{{ isset($row['error']) ? '' : ($row['contribution_basis']['team_label'] ?? trans('contribution_basis.birth_year')) }}</td><td>{{ isset($row['net_cents']) ? number_format($row['net_cents']/100,2,'.',"'") : '–' }}</td><td>{{ $row['error'] ?? (!empty($row['existing_invoice_id']) ? __('Bereits vorhanden') : __('Entwurf möglich')) }}</td></tr>
         @endforeach
         </tbody></table></div>
         @if($canCreateDraft && !$batchResults && count($batch['rows']))

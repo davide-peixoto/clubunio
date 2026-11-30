@@ -22,7 +22,8 @@ final class MobileMemberDocuments
     {
         return $this->permissions()->allows($actor, $tenant, 'documents', 'create') && $this->permissions()->allows($actor, $tenant, 'documents', 'upload');
     }
-    private function represented(Account $actor, Tenant $tenant) { return app(MemberAccessService::class)->represented($actor, $tenant); }
+    private function represented(Account $actor, Tenant $tenant) { return app(MemberAccessService::class)->represented($actor, $tenant, false, 'documents'); }
+    private function signers(Account $actor, Tenant $tenant) { return app(MemberAccessService::class)->documentSigners($actor, $tenant); }
     private function receipts(Account $actor, Tenant $tenant, bool $mine = false)
     {
         app(MobileAccess::class)->enter($actor, $tenant);
@@ -91,7 +92,7 @@ final class MobileMemberDocuments
             'files' => $fileIds->isEmpty() ? collect() : $this->files($actor, $tenant)->with('documentType')->whereKey($fileIds)->get()->keyBy('id'),
             'archives' => $archiveIds->isEmpty() ? collect() : $this->archives($actor, $tenant)->whereKey($archiveIds)->get()->keyBy('id'),
             'names' => Member::withoutGlobalScopes()->where('tenant_id', $tenant->id)->whereIn('id', $page->pluck('member_id'))->get(['id','first_name','last_name'])->keyBy('id')->all(),
-            'own' => array_fill_keys($this->represented($actor, $tenant)->whereIn('id', $page->pluck('member_id'))->pluck('clubora.members.id')->all(), true),
+            'signers' => array_fill_keys($this->signers($actor, $tenant)->whereIn('id', $page->pluck('member_id'))->pluck('clubora.members.id')->all(), true),
             'upload' => $this->canUpload($actor, $tenant)];
         return $page->map(fn ($row) => $this->viewData($actor, $tenant, (int) $row->id, $row->source_kind, $read))->all();
     }
@@ -137,7 +138,7 @@ final class MobileMemberDocuments
                 $this->validateArchive($forward, $row);
                 return array_replace($this->viewData($actor, $tenant, (int) $forward->id, 'receipt', $read), ['QuittungID' => $id, 'SourceKind' => 'archive', 'SourceRevision' => $row->source_hash]);
             }
-            $canSign = $row->source_state === 'OFFEN' && ! $row->signed_document_id && ($read === null ? $this->represented($actor, $tenant)->whereKey($row->member_id)->exists() : isset($read['own'][$row->member_id]));
+            $canSign = $row->source_state === 'OFFEN' && ! $row->signed_document_id && ($read === null ? $this->signers($actor, $tenant)->whereKey($row->member_id)->exists() : isset($read['signers'][$row->member_id]));
             return $this->names($tenant, (int) $row->member_id, $read['names'] ?? null) + ['QuittungID' => (int) $row->id, 'SourceKind' => 'archive',
                 'Titel' => $row->title, 'Status' => $row->source_state, 'StatusText' => $canSign ? 'Zur Unterschrift' : 'Historische Quittung (schreibgeschuetzt)',
                 'CanSign' => $canSign, 'Revision' => 1, 'SourceRevision' => $row->source_hash, 'UnterschriftNotwendig' => $row->source_state !== 'ABGELEGT', 'OriginalSha256' => $row->original_sha256,
@@ -147,7 +148,7 @@ final class MobileMemberDocuments
         $row = $read === null ? $this->receipt($actor, $tenant, $id) : ($read['receipts'][$id] ?? abort(404));
         return $this->names($tenant, (int) $row->member_id, $read['names'] ?? null) + ['QuittungID' => (int) $row->id, 'SourceKind' => 'receipt', 'Revision' => (int) $row->revision,
             'Titel' => $row->title, 'Status' => self::STATES[$row->state], 'UnterschriftNotwendig' => (bool) $row->signature_required,
-            'CanSign' => $row->state === 'pending' && ($read === null ? $this->represented($actor, $tenant)->whereKey($row->member_id)->exists() : isset($read['own'][$row->member_id])),
+            'CanSign' => $row->state === 'pending' && $row->signature_required && ($read === null ? $this->signers($actor, $tenant)->whereKey($row->member_id)->exists() : isset($read['signers'][$row->member_id])),
             'OriginalSha256' => $row->original_sha256, 'SigniertSha256' => $row->signed_sha256, 'SigniertAm' => $row->signed_at,
             'OriginalBytes' => (int) $row->original_byte_count, 'SignedBytes' => $row->signed_byte_count === null ? null : (int) $row->signed_byte_count];
     }
@@ -196,7 +197,7 @@ final class MobileMemberDocuments
         abort_unless(DB::connection('clubunio')->transactionLevel() > 0, 500);
         $row = $this->receipt($actor, $tenant, $id, true, true);
         if ($row->archive_receipt_id) { $this->validateArchive($row, $this->archives($actor, $tenant)->findOrFail($row->archive_receipt_id)); }
-        $member = $this->represented($actor, $tenant)->whereKey($row->member_id)->firstOrFail();
+        $member = $this->signers($actor, $tenant)->whereKey($row->member_id)->firstOrFail();
         $d = Validator::make($input, ['Revision' => 'required|integer|min:1', 'OriginalSha256' => 'required|regex:/^[0-9a-f]{64}$/',
             'Accepted' => 'required|accepted', 'Strokes' => 'required|array|min:1|max:100'])->validate();
         abort_unless(($input['Accepted'] ?? null) === true, 422);
@@ -217,7 +218,7 @@ final class MobileMemberDocuments
             $source = $this->files($actor, $tenant)->where('member_id', $row->member_id)->findOrFail($row->original_document_id);
             abort_unless($source->sha256 && hash_equals($source->sha256, $row->original_sha256), 409);
         }
-        $own = $this->represented($actor, $tenant)->whereKey($member->id)->whereIn('id', app(MemberAccessService::class)->represented($actor, $tenant, true)->select('clubora.members.id'))->exists();
+        $own = app(MemberAccessService::class)->represented($actor, $tenant, true)->whereKey($member->id)->exists();
         $kind = $own ? 'self' : 'parent'; $signedAt = now('UTC')->toImmutable();
         $signer = $actor->fresh(); abort_unless($signer?->active && ! $signer->api_only, 403);
         $signerName = trim($signer->display_name ?? '') ?: $signer->username;
@@ -248,7 +249,7 @@ final class MobileMemberDocuments
     {
         abort_unless(DB::connection('clubunio')->transactionLevel() > 0, 500);
         $archive = $this->archives($actor, $tenant)->whereKey($id)->lockForUpdate()->firstOrFail();
-        $this->represented($actor, $tenant)->whereKey($archive->member_id)->firstOrFail();
+        $this->signers($actor, $tenant)->whereKey($archive->member_id)->firstOrFail();
         $d = Validator::make($input, ['SourceRevision' => 'required|regex:/^[0-9a-f]{64}$/', 'Revision' => 'required|integer|min:1',
             'OriginalSha256' => 'required|regex:/^[0-9a-f]{64}$/', 'Accepted' => 'required|accepted', 'Strokes' => 'required|array|min:1|max:100'])->validate();
         abort_unless(($input['Accepted'] ?? null) === true && hash_equals($archive->source_hash, $d['SourceRevision'])

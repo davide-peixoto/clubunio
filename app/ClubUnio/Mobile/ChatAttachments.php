@@ -4,8 +4,11 @@ namespace App\ClubUnio\Mobile;
 
 use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Tenant;
+use Carbon\CarbonInterface;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
@@ -81,21 +84,111 @@ final class ChatAttachments
 
     public function finishScan(Account $actor, Tenant $tenant, string $id, array $verdict): array
     {
-        $row = $this->owned($actor, $tenant, $id);
-        if ($row->state !== 'quarantine') { return ['id' => $id, 'state' => $row->state]; }
-        abort_unless(isset($verdict['clean'], $verdict['version']) && is_bool($verdict['clean']), 503);
-        $state = $verdict['clean'] ? 'clean' : 'rejected';
-        $data = ['state' => $state, 'scanner_version' => mb_substr($verdict['version'], 0, 160), 'scanned_at' => now()->toIso8601String()];
-        if (! $verdict['clean']) { $data['bytes_encrypted'] = null; }
-        $this->service()->table($tenant, 'chat_attachments')->where('id', $id)->update($data);
-        return ['id' => $id, 'state' => $state];
+        // Scanner I/O already happened outside the transaction. Re-read its state
+        // under the lifecycle lock so a late verdict cannot overwrite cleanup/binding.
+        return $this->duringLifecycle($tenant, function () use ($actor, $tenant, $id, $verdict) {
+            $row = $this->owned($actor, $tenant, $id);
+            if ($row->state !== 'quarantine') { return ['id' => $id, 'state' => $row->state]; }
+            abort_unless(isset($verdict['clean'], $verdict['version']) && is_bool($verdict['clean']), 503);
+            $state = $verdict['clean'] ? 'clean' : 'rejected';
+            $data = ['state' => $state, 'scanner_version' => mb_substr($verdict['version'], 0, 160), 'scanned_at' => now()->toIso8601String()];
+            if (! $verdict['clean']) { $data['bytes_encrypted'] = null; }
+            $this->service()->table($tenant, 'chat_attachments')->where('id', $id)->update($data);
+            return ['id' => $id, 'state' => $state];
+        });
     }
 
     public function ready(Account $actor, Tenant $tenant, int $chat, string $id): object
     {
+        $row = $this->cleanOwned($actor, $tenant, $chat, $id);
+        abort_if($this->groupImage($tenant, $id), 409, trans('club_chat_groups.attachment_in_use'));
+        return $row;
+    }
+
+    public function readyGroupImage(Account $actor, Tenant $tenant, int $chat, string $id): object
+    {
+        $row = $this->cleanOwned($actor, $tenant, $chat, $id);
+        abort_unless(in_array($row->mime_type, ['image/jpeg', 'image/png', 'image/webp'], true), 422);
+        return $row;
+    }
+
+    private function cleanOwned(Account $actor, Tenant $tenant, int $chat, string $id): object
+    {
         $row = $this->owned($actor, $tenant, $id);
         abort_unless((int) $row->conversation_id === $chat && $row->state === 'clean' && ! $row->message_id && $row->bytes_encrypted, 409);
         return $row;
+    }
+
+    private function groupImage(Tenant $tenant, string $id): bool
+    {
+        // Persisted references protect bytes even when the feature/tenant opt-in is off.
+        return Schema::connection('clubunio')->hasTable('clubora.chat_groups')
+            && $this->service()->table($tenant, 'chat_groups')->where('image_attachment_id', $id)->exists();
+    }
+
+    private function unreferenced(Tenant $tenant)
+    {
+        $query = $this->service()->table($tenant, 'chat_attachments');
+        if (Schema::connection('clubunio')->hasTable('clubora.chat_groups')) {
+            $query->whereNotExists(fn ($q) => $q->selectRaw('1')->from('clubora.chat_groups as picture')
+                ->whereColumn('picture.tenant_id', 'clubora.chat_attachments.tenant_id')
+                ->whereColumn('picture.image_attachment_id', 'clubora.chat_attachments.id'));
+        }
+        return $query;
+    }
+
+    private function duringLifecycle(Tenant $tenant, callable $operation): mixed
+    {
+        return DB::connection('clubunio')->transaction(function () use ($tenant, $operation) {
+            // Same first lock as group commands and controller writes; sends hold a shared lock.
+            Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
+            return $operation();
+        });
+    }
+
+    public function removeStaged(Account $actor, Tenant $tenant, string $id): array
+    {
+        return $this->duringLifecycle($tenant, function () use ($actor, $tenant, $id) {
+            $row = $this->owned($actor, $tenant, $id);
+            abort_if($row->message_id || $this->groupImage($tenant, $id), 409, trans('club_chat_groups.attachment_in_use'));
+            $this->unreferenced($tenant)->where('id', $id)->whereNull('message_id')
+                ->update(['state' => 'removed', 'bytes_encrypted' => null]);
+            return ['removed' => true];
+        });
+    }
+
+    /** Only called after an authorized group command has detached/replaced the reference. */
+    public function releaseGroupImage(Tenant $tenant, int $chat, string $id): int
+    {
+        return $this->duringLifecycle($tenant, fn () => $this->unreferenced($tenant)->where('id', $id)
+            ->where('conversation_id', $chat)->whereNotNull('bytes_encrypted')
+            ->where(fn ($q) => $q->whereNull('message_id')->orWhereIn('message_id',
+                $this->service()->table($tenant, 'chat_messages')->where('conversation_id', $chat)->whereNotNull('deleted_at')->select('id')))
+            ->update(['state' => 'removed', 'bytes_encrypted' => null]));
+    }
+
+    public function removeForDeletedMessage(Tenant $tenant, int $message): int
+    {
+        return $this->duringLifecycle($tenant, fn () => $this->unreferenced($tenant)
+            ->whereIn('message_id', $this->service()->table($tenant, 'chat_messages')->where('id', $message)->whereNotNull('deleted_at')->select('id'))
+            ->whereNotNull('bytes_encrypted')->update(['state' => 'removed', 'bytes_encrypted' => null]));
+    }
+
+    /** Explicit maintenance only: no scheduler, route or implicit tenant activation. */
+    public function cleanupStaged(Tenant $tenant, ?CarbonInterface $before = null, int $limit = 100): int
+    {
+        $before ??= now()->subDay();
+        if ($before->greaterThan(now()->subDay()) || $limit < 1 || $limit > 500) {
+            throw new \InvalidArgumentException('Staged cleanup requires a cutoff at least 24 hours old and a limit of 1..500');
+        }
+        return $this->duringLifecycle($tenant, function () use ($tenant, $before, $limit) {
+            $eligible = $this->unreferenced($tenant)->whereNull('message_id')->whereNotNull('bytes_encrypted')
+                ->where('created_at', '<', $before->toIso8601String());
+            $ids = (clone $eligible)->orderBy('created_at')->orderBy('id')->limit($limit)->pluck('id');
+            if ($ids->isEmpty()) return 0;
+            // Keep UUID/hash/scan metadata as an idempotency tombstone, not a reusable upload slot.
+            return $eligible->whereIn('id', $ids)->update(['state' => 'removed', 'bytes_encrypted' => null]);
+        });
     }
 
     public function forMessage(Tenant $tenant, int $message): ?array

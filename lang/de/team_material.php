@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'inactive_lookup' => 'Kategorie oder Zustand ist nicht mehr aktiv.', 'token' => 'Vorschaukennung',
+    'category_id' => 'Kategorie', 'condition_id' => 'Zustand', 'catalogs' => 'Kategorien / Zustände pflegen',
+    'code' => 'Kennung', 'name_de' => 'Name Deutsch', 'name_en' => 'Name Englisch', 'active' => 'Aktiv',
+    'title' => 'Mannschaftsmaterial', 'team_season_id' => 'Mannschaft / Saison', 'category' => 'Kategorie', 'article' => 'Artikelbezeichnung',
+    'quantity' => 'Anzahl', 'size' => 'Grösse', 'number' => 'Nummer', 'condition' => 'Zustand', 'note' => 'Bemerkung',
+    'responsible_member_id' => 'Verantwortlich', 'revision' => 'Revision', 'command_key' => 'Vorgangskennung', 'member_id' => 'Empfänger',
+    'handover_id' => 'Übergabe / Quittung', 'date' => 'Datum', 'reason' => 'Begründung',
+    'create' => 'Material erfassen', 'update' => 'Bearbeiten', 'issue' => 'Ausgeben / übergeben', 'return' => 'Rücknahme',
+    'loss' => 'Verlust erfassen', 'damage' => 'Beschädigung erfassen', 'replacement' => 'Ersatz erfassen',
+    'available' => 'Nicht ausgegeben', 'outstanding' => 'Ausstehend', 'effective_quantity' => 'Aktuelle Anzahl',
+    'lost' => 'Verloren', 'replaced' => 'Ersetzt', 'returned' => 'Zurückgenommen', 'state' => 'Status',
+    'history' => 'Verlauf / Quittungen', 'receipt_id' => 'Quittung', 'draft' => 'Entwurf', 'issued' => 'Zur Bestätigung',
+    'confirmed' => 'Bestätigt', 'cancelled' => 'Storniert', 'save' => 'Speichern', 'cancel' => 'Abbrechen',
+    'carryover' => 'Saisonübernahme', 'source' => 'Quellsaison', 'target' => 'Zielsaison', 'preview' => 'Vorschau', 'confirm' => 'Übernahme bestätigen',
+    'duplicate' => 'Dieser Artikel mit Kategorie, Grösse und Nummer ist bereits vorhanden.',
+    'open_handovers' => 'Offene Ausgaben zuerst abschliessen.', 'empty' => 'Keine verbleibenden Gegenstände.',
+    'stale' => 'Die Daten wurden geändert. Bitte neu laden und erneut prüfen.',
+    'frozen' => 'Nach Vorgängen bleiben Artikelmerkmale, ursprüngliche Anzahl und Ausgangszustand unverändert. Verlust, Beschädigung und Ersatz separat erfassen.',
+    'excess' => 'Die Anzahl überschreitet die für diesen Vorgang verbleibende Menge.',
+    'saved' => 'Gespeichert', 'ready' => 'Zur Übernahme bereit', 'none' => 'Keine Einträge',
+    'created' => 'Übernommen: :count', 'skipped' => 'Übersprungen: :count', 'operation' => 'Vorgang', 'actor_id' => 'Erfasst durch',
+];

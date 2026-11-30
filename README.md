@@ -1,5 +1,15 @@
 # ClubUnio
 
+## Vereinsausbau auf DEV (30.11.2026)
+
+Vertretungen/Anmeldung, rollenbezogene MFA, Spesenfilter, Vereinschats,
+Veranstaltungsregeln, Mannschaftsbeitraege, Mannschaftsmaterial ohne Lager und
+automatische Teamplanung. Sechs additive Migrationen und 159 Laufzeitdateien
+auf DEV; bestehende Mannschaften bleiben ohne Automatik-Opt-in. Vertretungen
+und neue MFA-Policy bleiben bis zu ihren separaten Abnahmegates deaktiviert.
+Keine Stage-/PROD-Aenderung, App-Neubau und Geraeteabnahme noch erforderlich.
+[Pakete, Abnahme und Migrationsgrenzen](deploy/CLUBUNIO-CLUB-REQUIREMENTS-20261130.md).
+
 ## Bexio: Mitgliederkontakte und Rechnungshistorie (28.11.2026)
 
 Kontaktmutationen mit Warteschlange, schreibgeschuetzte Rechnungsspiegel und

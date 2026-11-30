@@ -187,7 +187,7 @@ final class MobilePushOutbox
         if ($row->kind === 'admin_notice') return app(MobileAdminNoticeAccess::class)->publicationCurrent($tenant, (int) $row->object_id);
         if (str_starts_with($row->event_key, 'chat.message:')) {
             if (! preg_match('/^chat\.message:([1-9][0-9]*)$/D', $row->event_key, $matches)) return false;
-            $source = app(ChatPushPublications::class)->source($tenant, (int) $matches[1]);
+            $source = app(ChatPushPublications::class)->source($tenant, (int) $matches[1], (int) $row->account_id);
             $current = $source && (int) $source['message']->conversation_id === (int) $row->object_id
                 && $row->kind === ($source['message']->kind === 'announcement' ? 'announcement' : 'chat');
             if ($current) $chatSource = $source;

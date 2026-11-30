@@ -61,7 +61,7 @@ class TeamResource extends CatalogResource
 
     public static function getRelations(): array
     {
-        return [Relations\TeamSeasonsRelationManager::class, Relations\InvoicesRelationManager::class, Relations\ExpensesRelationManager::class];
+        return [Relations\TeamSeasonsRelationManager::class, Relations\InvoicesRelationManager::class, Relations\ExpensesRelationManager::class, Relations\TeamMaterialRelationManager::class];
     }
 
     public static function infolist(Schema $schema): Schema

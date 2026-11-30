@@ -35,7 +35,7 @@ final class MobileAccess
         app(MobileSeasonScope::class)->teams($query, $tenant, 'ts.season_id');
         if (! $this->admin($actor, $tenant)) {
             $responsible = $access->responsibleTeams($actor, $tenant);
-            $own = $access->represented($actor, $tenant, $staffOnly)->select('clubora.members.id');
+            $own = $access->represented($actor, $tenant, $staffOnly, 'schedule')->select('clubora.members.id');
             $query->where(function ($q) use ($tenant, $responsible, $own, $staffOnly) {
                 $q->whereIn('ts.id', $responsible);
                 foreach ($staffOnly ? ['team_staff'] : ['team_players', 'team_staff'] as $table) {
@@ -61,7 +61,7 @@ final class MobileAccess
         // Financial data is NEVER widened by trainer/TL roster visibility.
         $query = app(\App\ClubUnio\Services\InvoiceAccessService::class)->visible($actor, $tenant);
         if (! $this->canViewAllInvoices($actor, $tenant)) {
-            $query->whereIn('member_id', app(MemberAccessService::class)->represented($actor, $tenant)->select('clubora.members.id'));
+            $query->whereIn('member_id', app(MemberAccessService::class)->represented($actor, $tenant, false, 'billing')->select('clubora.members.id'));
         }
 
         return $query->whereKey($id)->firstOrFail();
@@ -125,7 +125,7 @@ final class MobileAccess
         if (in_array($role, ['admin', 'office', 'technical_lead'], true)) return $query;
 
         $own = $access->represented($actor, $tenant, true)->pluck('clubora.members.id')->all();
-        $children = $access->represented($actor, $tenant)->whereExists(fn ($q) => $q->selectRaw('1')->from('clubora.account_member_links as child_link')
+        $children = $access->represented($actor, $tenant, false, 'schedule')->whereExists(fn ($q) => $q->selectRaw('1')->from('clubora.account_member_links as child_link')
             ->where('child_link.tenant_id', $tenant->id)->where('child_link.account_id', $actor->id)
             ->where('child_link.kind', 'parent')->where('child_link.state', 'approved')->whereColumn('child_link.member_id', 'clubora.members.id'))
             ->pluck('clubora.members.id')->all();
@@ -163,14 +163,14 @@ final class MobileAccess
         return DB::connection('clubunio')->query()->selectRaw('1')->from('clubora.account_member_links as entry_link')
             ->where('entry_link.tenant_id', $tenant->id)->whereColumn('entry_link.account_id', $accountColumn)->where('entry_link.state', 'approved')
             ->whereIn('entry_link.member_id', app(MemberAccessService::class)->activeMembers($tenant)->select('clubora.members.id'))
-            ->where(fn ($q) => $q->where('entry_link.kind', 'self')->orWhere(fn ($q) => $this->parentLinkScope($q, $tenant, 'entry_link')));
+            ->where(fn ($q) => $q->where('entry_link.kind', 'self')->orWhere(fn ($q) => $this->parentLinkScope($q, $tenant, 'entry_link', 'view')));
     }
 
-    private function parentLinkScope($query, Tenant $tenant, string $link): void
+    private function parentLinkScope($query, Tenant $tenant, string $link, string $right = 'schedule'): void
     {
         $members = app(MemberAccessService::class)->activeMembers($tenant)->selectRaw('1')
             ->whereColumn('clubora.members.id', $link.'.member_id');
-        app(\App\ClubUnio\Services\ParentAccessPolicy::class)->scope($members, $link, 'clubora.members');
+        app(\App\ClubUnio\Services\ParentAccessPolicy::class)->scope($members, $link, 'clubora.members', $right);
         $query->whereExists($members->toBase());
     }
 

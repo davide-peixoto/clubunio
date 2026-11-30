@@ -147,6 +147,7 @@ class ClubUnioPanelProvider extends PanelProvider
             ->resources([
                 AnnouncementResource::class,
                 MaterialReceiptResource::class,
+                \App\ClubUnio\Resources\TeamMaterialResource::class,
                 LegacyMaterialReceiptResource::class,
                 MemberChangeRequestResource::class,
                 ClubEventResource::class,

@@ -28,7 +28,7 @@ class MemberChangeService
         $actor = $actor->fresh();
         abort_unless($actor && app(MemberAccessService::class)->canEnter($actor, $tenant), 403);
 
-        $query = app(MemberAccessService::class)->represented($actor, $tenant);
+        $query = app(MemberAccessService::class)->represented($actor, $tenant, false, 'update');
         if ($lock) {
             $query->lockForUpdate();
         }

@@ -17,6 +17,12 @@ class RegistrationParentService
         if ($db->transactionLevel() === 0) {
             throw new \LogicException('Parent proposals require acceptance transaction');
         }
+        if (app(RepresentativeService::class)->enabled($tenant)) {
+            app(RepresentativeService::class)->accept($actor, $tenant, $registration, $member);
+            return $db->table('clubora.account_member_links')->where('tenant_id', $tenant->id)->where('member_id', $member->id)
+                ->whereIn('representative_id', $db->table('clubora.member_representatives')->where('tenant_id', $tenant->id)
+                    ->where('registration_id', $registration->id)->select('id'))->pluck('id')->all();
+        }
         if (! $member->birth_date || $member->birth_date->copy()->addYearsNoOverflow(18)->toDateString() <= now('Europe/Zurich')->toDateString()) {
             return [];
         }

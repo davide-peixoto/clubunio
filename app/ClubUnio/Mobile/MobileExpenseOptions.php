@@ -34,7 +34,8 @@ final class MobileExpenseOptions
         $catalog = fn ($table) => $db->table('clubora.'.$table)->where('tenant_id', $tenant->id)->where('active', true)->orderBy('name')->orderBy('id');
         $teamRows = $teams->orderBy('ts.label')->orderBy('ts.id')->get(['ts.id', 'ts.label', 'ts.team_id', 't.laundry_allowance']);
 
-        return ['members' => $own->map(fn ($m) => ['id' => (int) $m->id, 'name' => trim($m->first_name.' '.$m->last_name)])->all(),
+        return ['filters' => app(\App\ClubUnio\Services\ExpenseFilters::class)->options(app(ExpenseService::class)->visible($actor, $tenant), (int) $tenant->id),
+            'members' => $own->map(fn ($m) => ['id' => (int) $m->id, 'name' => trim($m->first_name.' '.$m->last_name)])->all(),
             'seasons' => $season ? [['id' => (int) $season->id, 'label' => $season->name]] : [],
             'teams' => $teamRows
                 ->map(fn ($t) => ['id' => (int) $t->id, 'label' => $t->label, 'team_id' => (int) $t->team_id, 'laundry' => $t->laundry_allowance])->all(),

@@ -23,6 +23,11 @@ Route::prefix('mobile/v1')->middleware(MobileMiddleware::class)->name('clubunio.
     Route::prefix('clubs/{tenant}')->whereNumber('tenant')->group(function () {
         \App\ClubUnio\Mobile\MobileParentAccessRoutes::register();
         \App\ClubUnio\Mobile\MobileEventCheckinRoutes::tenant();
+        \App\ClubUnio\Mobile\MobileEventEligibilityRoutes::tenant();
+        \App\ClubUnio\Mobile\ChatGroupRoutes::register();
+        Route::get('members/{member}/representatives', [\App\ClubUnio\Mobile\MobileRepresentativesController::class, 'index'])->whereNumber('member')->name('representatives.index');
+        Route::post('members/{member}/representatives', [\App\ClubUnio\Mobile\MobileRepresentativesController::class, 'save'])->whereNumber('member')->name('representatives.create');
+        Route::patch('members/{member}/representatives/{representative}', [\App\ClubUnio\Mobile\MobileRepresentativesController::class, 'save'])->whereNumber('member')->whereNumber('representative')->name('representatives.update');
         Route::get('modules', [\App\ClubUnio\Mobile\MobileAccountController::class, 'modules'])->name('modules');
         \App\ClubUnio\Mobile\MobileBootstrapRoutes::personalRoutes();
         \App\ClubUnio\Mobile\MobilePushRoutes::registerTenant();

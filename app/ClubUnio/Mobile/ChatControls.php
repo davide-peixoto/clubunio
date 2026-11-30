@@ -16,6 +16,11 @@ final class ChatControls
         if ((int) $chat->tenant_id !== (int) $tenant->id || $chat->kind === 'direct'
             || !app(ChatAccess::class)->allows($actor, $tenant, 'moderate')) { return false; }
         $access = app(ChatAccess::class);
+        if (in_array($chat->kind, ['group', 'system'], true)) {
+            return app(ChatGroups::class)->writable($tenant, $chat)
+                && ($chat->kind === 'group' ? app(ChatGroups::class)->moderator($actor, $tenant, $chat)
+                    : app(ChatService::class)->allowed($actor, $tenant, $chat) && $access->admin($actor, $tenant));
+        }
         return ($chat->kind === 'announcements' && $access->isProfile($actor, $tenant))
             || $access->admin($actor, $tenant) || ($chat->team_season_id
             && $access->teams($actor, $tenant, true)->where('ts.id', $chat->team_season_id)->exists());
@@ -52,7 +57,7 @@ final class ChatControls
     {
         app(ChatAccess::class)->authorize($actor, $tenant, 'send');
         $s = $this->service(); $row = $this->visible($actor, $tenant, $id);
-        $chat = $s->chat($actor, $tenant, (int) $row->conversation_id);
+        $chat = $s->chat($actor, $tenant, (int) $row->conversation_id, true);
         $own = (int) $row->account_id === (int) $actor->id;
         abort_unless($own || ($text === null && $this->moderator($actor, $tenant, $chat)), 403);
         if ($text === null && $own && $row->kind === 'announcement'
@@ -75,7 +80,7 @@ final class ChatControls
             $s->table($tenant, 'chat_votes')->where('poll_id', $row->object_id)->delete();
         }
         if ($text === null) {
-            $s->table($tenant, 'chat_attachments')->where('message_id', $id)->update(['state' => 'removed', 'bytes_encrypted' => null]);
+            app(ChatAttachments::class)->removeForDeletedMessage($tenant, $id);
             $s->table($tenant, 'chat_reactions')->where('message_id', $id)->delete();
         }
         $fresh = $s->table($tenant, 'chat_messages')->where('id', $id)->first();
@@ -87,6 +92,7 @@ final class ChatControls
     {
         app(ChatAccess::class)->authorize($actor, $tenant, 'send');
         $row = $this->visible($actor, $tenant, $id);
+        $this->service()->chat($actor, $tenant, (int) $row->conversation_id, true);
         abort_if($row->deleted_at || (int) $row->revision !== $revision, 409);
         abort_unless($emoji === null || in_array($emoji, ['👍', '❤️', '😂', '😮', '😢', '🙏'], true), 422);
         $query = $this->service()->table($tenant, 'chat_reactions')->where('message_id', $id)->where('account_id', $actor->id);

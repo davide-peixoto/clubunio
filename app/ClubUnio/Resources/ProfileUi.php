@@ -111,6 +111,19 @@ final class ProfileUi
             return $component::canAccess() && isset(app(\App\ClubUnio\Services\ApprovalQueue::class)->kinds($actor, $tenant)[$component->selectedKind]);
         }
         if ($component instanceof \App\ClubUnio\Pages\PlanningConflicts && $action->getName() === 'applyProposal') return $component::canAccess();
+        if ($component instanceof \App\ClubUnio\Pages\ContributionPreview
+            && in_array($action->getName(), ['policy', 'teamRate', 'primaryTeam'], true)) {
+            return self::allows('contributions', 'create') || self::allows('contributions', 'update');
+        }
+        if ($component instanceof \App\ClubUnio\Resources\Relations\TeamSeasonsRelationManager
+            && $action->getName() === 'automaticPlanning') {
+            return self::allows('teams', 'update');
+        }
+        if (($component instanceof \App\ClubUnio\Resources\Relations\TeamMaterialRelationManager
+            || (method_exists($component, 'getResource') && $component::getResource() === \App\ClubUnio\Resources\TeamMaterialResource::class))
+            && in_array($action->getName(), \App\ClubUnio\Services\TeamMaterialAccess::FUNCTIONS, true)) {
+            return self::allows('team_material', $action->getName());
+        }
         $function = self::actionFunction($action->getName());
         if ($function === null) {
             return false;
