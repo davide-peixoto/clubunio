@@ -6,7 +6,7 @@
 - [x] DEV/Stage: verschluesselter Anhang und servergebundene Identitaet mit Rollback geprueft.
 - [x] Versionskatalog und schlichter paketgebundener Appbanner implementiert.
 - [ ] Neuer nativer Build/Geraeteabnahme, reale Releaseversionen und Links pflegen.
-- [ ] PROD-Ergaenzung separat freigeben/ausrollen; bisher unveraendert.
+- [x] PROD-Ergaenzung ausgerollt; verschluesselter Diagnoseanhang mit Rollback geprueft.
 [Details](CLUBUNIO-SUPPORT-DIAGNOSTICS-UPDATES.md).
 
 ## Vorstand-Kennzeichnung (30.11.2026)

@@ -2,10 +2,10 @@
 
 ## Mobile Supportdiagnose (30.11.2026)
 
-DEV und Stage mit fuenf gezielten Quelldateien erweitert; bestehende native
+DEV, Stage und PROD mit fuenf gezielten Quelldateien erweitert; bestehende native
 Schema-/Betriebsvarianten, Rechte, Env und Caches erhalten. Synthetische Tickets
 mit verschluesseltem Anhang geprueft und zurueckgerollt. Keine Provideraufrufe.
-PROD unveraendert. [Abnahme](CLUBUNIO-SUPPORT-DIAGNOSTICS-UPDATES.md).
+PROD nach ausdruecklicher Rueckfrage ebenfalls aktiviert und geprueft. [Abnahme](CLUBUNIO-SUPPORT-DIAGNOSTICS-UPDATES.md).
 
 ## Vorstand-Kennzeichnung - 30.11.2026
 

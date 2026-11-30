@@ -1,9 +1,9 @@
 # Mobile Supportdiagnose und Updatehinweis
 
-30.11.2026. Backend-Ergänzungen auf DEV und Stage ausgerollt; PROD unverändert.
+30.11.2026. Backend-Ergänzungen auf DEV, Stage und PROD ausgerollt.
 Keine Migration, Rechteänderung, Env-/Auth-/Routing-/Cache-Umstellung.
 Je Instanz fünf Quelldateien mit nativer Schemaabbildung und erhaltenen ACLs.
-Synthetisches Ticket inklusive verschlüsseltem JSON auf beiden Instanzen geprüft
+Synthetisches Ticket inklusive verschlüsseltem JSON auf allen drei Instanzen geprüft
 und zurückgerollt. Keine echten Supportmails, KI-Aufrufe oder Pushnachrichten.
 
 ## Ticketdiagnose
@@ -24,7 +24,7 @@ Keine Zugangsdaten, Nachrichtentexte, Dateiinhalte, vollständigen Legacy-Logs
 oder nativen Systemkonsolen. Verdrängte Einträge werden ausgewiesen.
 Der GET-Vertrag meldet `diagnosticsAvailable`. Die App bietet die Option nur bei
 bestätigter Backendunterstützung an, damit ältere Instanzen Anhänge nicht still
-ignorieren. Auf unverändertem PROD daher zunächst kein Diagnose-Ticketschalter.
+ignorieren. DEV, Stage und PROD melden die Diagnoseunterstützung.
 
 ## Veröffentlichte Versionen
 
@@ -60,4 +60,5 @@ Native iPhone-/Android-Abnahme erfolgt mit dem nächsten Build.
 Deploymentwerkzeuge: `deploy-support-diagnostics.py` (hashgesicherte Quellpatches,
 ACL-Erhalt/Rollback), `check-support-diagnostics.php` (Transaktions-Rollbacktest).
 Lokaler Plan: neuer Gerätebuild, Ticket mit/ohne Diagnose prüfen, publizierte
-Versionen freigeben und erst danach Updatekatalog füllen; PROD separat ausrollen.
+Versionen freigeben und erst danach Updatekatalog füllen. PROD-Rollout und native
+Transaktionsprobe sind abgeschlossen; App-Geräteabnahme bleibt offen.

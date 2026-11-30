@@ -10,16 +10,16 @@ def run(args,data=None,cwd=None):
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('environment',choices=['dev','stage']);parser.add_argument('--apply',action='store_true')
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('environment',choices=['dev','stage','prod']);parser.add_argument('--apply',action='store_true')
     args=parser.parse_args();env=args.environment
     assert os.geteuid()==0 and socket.getfqdn()==('svs-pi-server' if env=='dev' else 'vps.clubunio.com')
     os.umask(0o077)
-    base=Path('/var/www/svs-laravel/current').resolve() if env=='dev' else Path('/home/runcloud/webapps/ClubUnioStage')
-    php='/usr/bin/php' if env=='dev' else '/RunCloud/Packages/php83rc/bin/php';user='www-data' if env=='dev' else 'clubunio-stage'
+    base=Path('/var/www/svs-laravel/current').resolve() if env=='dev' else Path('/home/runcloud/webapps/ClubUnio'+env.capitalize())
+    php='/usr/bin/php' if env=='dev' else '/RunCloud/Packages/php83rc/bin/php';user='www-data' if env=='dev' else 'clubunio-'+env
     home=Path('/root/clubunio-releases/support-diagnostics-20261130')/env;home.mkdir(parents=True,exist_ok=True)
     assert not (home/'complete.json').exists()
     payload=home/'payload';payload.mkdir(exist_ok=True)
-    bundle=Path('/tmp/support-diagnostics-20261130.tar')
+    bundle=Path('/tmp/support-diagnostics-20261130-prod.tar' if env=='prod' else '/tmp/support-diagnostics-20261130.tar')
     with tarfile.open(bundle) as archive:
         assert all(m.isfile() and not m.name.startswith('/') and '..' not in Path(m.name).parts for m in archive.getmembers())
         archive.extractall(payload,filter='data')

@@ -3,8 +3,8 @@
 ## Supporttickets, Diagnose und Updatebanner (30.11.2026)
 
 Neues Formular mit optionaler Diagnose und serverseitiger Capability, verschluesselten
-Anhaengen und paket-/plattformgebundenem Updatebanner. Backend DEV/Stage aktiv,
-PROD unveraendert; nativer Neubau erforderlich. Katalog leer bis reale Releases
+Anhaengen und paket-/plattformgebundenem Updatebanner. Backend DEV/Stage/PROD aktiv;
+nativer Neubau erforderlich. Katalog leer bis reale Releases
 vorliegen. [Details](CLUBUNIO-SUPPORT-DIAGNOSTICS-UPDATES.md).
 
 ## Freigabe und Stand 26.10.2026

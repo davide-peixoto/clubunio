@@ -13,7 +13,7 @@ try {
         ->where('membership.tenant_id',$tenant->id)->whereIn('membership.role',['admin','office'])
         ->where('account.active',true)->where('account.api_only',false)->value('account.id');
     $actor=App\ClubUnio\Models\Account::findOrFail($id);
-    $origin=$argv[2]==='clubunio_dev'?'https://dev.clubunio.ch':'https://stage.clubunio.com';
+    $origin=match($argv[2]) {'clubunio_dev'=>'https://dev.clubunio.ch','clubunio_stage'=>'https://stage.clubunio.com','clubunio_prod'=>'https://app.clubunio.com',default=>throw new RuntimeException('Unknown environment')};
     $request=Illuminate\Http\Request::create($origin.'/support/club/'.$tenant->id,'POST',[
         'operation'=>'create','subject'=>'[ROLLBACK] Synthetic diagnostics check','body'=>'Synthetic request, rolled back.',
         'diagnostics'=>['format'=>'clubunio-support-v1','user'=>['account_id'=>0],

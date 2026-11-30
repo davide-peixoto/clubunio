@@ -3,7 +3,7 @@
 ## Mobile Supportdiagnose und Updatehinweis (30.11.2026)
 
 Supporttickets im aktuellen App-Design, optionaler Diagnoseanhang (standardmaessig
-aktiv) und vorbereiteter Updatebanner. Backend auf DEV/Stage, PROD unveraendert.
+aktiv) und vorbereiteter Updatebanner. Backend auf DEV, Stage und PROD bereit.
 Neuer App-Build und echte Releaseeintraege fuer den Banner erforderlich.
 [Umsetzung und Abnahme](deploy/CLUBUNIO-SUPPORT-DIAGNOSTICS-UPDATES.md).
 
