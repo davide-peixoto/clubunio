@@ -1,5 +1,14 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Vorstand-Kennzeichnung - 30.11.2026
+
+DEV zuerst mit eigener verschluesselter DB-Sicherung und vorhandener nativer
+Pi-Quelle nachgezogen; danach Stage/PROD separat. Keine Env-/Rechte-/Tunnel-
+Aenderung und keine Mitglieder neu zugeordnet. Je SVS-Mandant 40 Katalogflags,
+31 Vorstand/neun andere. Je 17 native Pruefungen bestanden, synthetische Daten
+zurueckgerollt; neue Spalte/Filter in Vereinsfunktionen und Boolean in API/Swagger.
+[Quellen, Migration, Sicherungen und Rueckweg](CLUBUNIO-CLUB-FUNCTION-BOARD.md).
+
 ## Rechnungsempfaenger und Vertretungen auf DEV (30.11.2026)
 
 36 gepruefte Laufzeitdateien plus zwei additive Rollen-Konstanten in der

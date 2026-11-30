@@ -1,5 +1,13 @@
 # ClubUnio
 
+## Vorstand-Kennzeichnung (30.11.2026)
+
+Vereinsfunktionen auf DEV, Stage (beide SVS-Mandanten) und PROD als Vorstand
+klassifiziert: je 31 von 40 Funktionen aus vorhandenen PHPMaker-Sicherungen.
+Unter Stammdaten pflegbar, filterbar und in der bestehenden API verfuegbar.
+Rechte und Mitgliederzuordnungen unveraendert.
+[Migration und Abnahme](deploy/CLUBUNIO-CLUB-FUNCTION-BOARD.md).
+
 ## DEV-Datenbanklatenz (30.11.2026)
 
 DEV bleibt auf dem Pi. Gepruefte FPM-Verbindungswiederverwendung mit komplettem

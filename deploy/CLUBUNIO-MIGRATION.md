@@ -1705,3 +1705,14 @@ Rechnungs-/Meldungsabfragen auf DEV aktiviert; Gestaltung und Animationen erhalt
 JavaScript gzip 126 auf 66 KB, Kennzahlen 1592 auf 167 ms, Aufgabenzaehler
 bei 24 Aufgaben 1043 auf 127 ms. 59 Tests/757 Assertions, 41 DEV-Pruefungen.
 Keine Migration; Stage/PROD unveraendert. [Messung und Rueckweg](CLUBUNIO-REACT-PERFORMANCE.md).
+
+## Vorstand-Kennzeichnung - 30.11.2026
+
+`Funktionen.Vorstand` aus vorhandenen PHPMaker-Sicherungsstaenden nach
+`club_functions.is_board` uebernommen. Additive Migration 030010 plus getrennte,
+hashgebundene Nachmigration: DEV Tenant4, Stage Tenant1/3, PROD Tenant12 je
+40 Funktionen (31 Vorstand, neun andere). Mitgliederverknuepfungen, Konten und
+Rechte nachweislich unveraendert; wiederholbar ohne Ueberschreiben manueller
+Pflege. UI/API/DE/EN und Initialimport angepasst; eingefrorenen Delta-Vertrag
+nicht ungeprueft erweitern. Quellen, Backup, Abnahme und Rueckweg:
+[Vereinsfunktionen](CLUBUNIO-CLUB-FUNCTION-BOARD.md).

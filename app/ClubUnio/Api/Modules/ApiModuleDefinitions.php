@@ -64,7 +64,8 @@ final class ApiModuleDefinitions
         $add('training_options', Models\TrainingOption::class, 'catalogs', 'training',
             ['name', 'category', 'code', 'sort_order', 'active'], ['name'], ['category', 'active'], ['category', 'code'], ['revision'], 'revision');
         foreach (['club_functions' => Models\ClubFunction::class, 'qualifications' => Models\Qualification::class] as $key => $model) {
-            $add($key, $model, 'catalogs', 'dossier', ['name', 'active'], ['name'], ['active'], [], ['revision'], 'revision');
+            $board = $key === 'club_functions' ? ['is_board'] : [];
+            $add($key, $model, 'catalogs', 'dossier', ['name', 'active', ...$board], ['name'], ['active', ...$board], [], ['revision'], 'revision');
         }
         $catalogs = [
             'member_statuses' => [Models\MemberStatus::class, ['ends_membership', 'restores_membership', 'spots_eligible']],

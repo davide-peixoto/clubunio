@@ -355,7 +355,7 @@ final class ApiDocumentation
             || in_array($field, ['revision', 'member_number', 'club_number', 'host_club_number', 'guest_club_number', 'sort_order', 'file_size', 'year_from', 'year_to', 'repeat_count', 'shift_minutes', 'capacity'], true)) {
             return ['type' => 'integer', 'format' => 'int64'];
         }
-        if (in_array($field, ['active', 'all_fields', 'without_main', 'synthetic_only', 'website_visible', 'blocks_training',
+        if (in_array($field, ['active', 'is_board', 'all_fields', 'without_main', 'synthetic_only', 'website_visible', 'blocks_training',
             'show_on_signage', 'logo_enabled', 'ends_membership', 'restores_membership', 'spots_eligible', 'team_required',
             'passive_membership', 'receipt_required', 'cash_rounding', 'contribution', 'portal_visible', 'shared',
             'legacy_quality_pending', 'series_exception', 'cancel', 'change_location', 'change_title', 'change_capacity', 'suggestion_accepted'], true)) {

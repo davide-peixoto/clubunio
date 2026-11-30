@@ -33,7 +33,9 @@ class MemberDossierImporter
                 $this->map($table);
             }
             $this->copy('Institut', 'banks', 'InstitutID', fn ($r) => ['name' => $r->Bank ?: $r->Kurzbezeichnung ?: 'Bank '.$r->InstitutID, 'city' => $r->Ort, 'swift' => $r->SWIFT]);
-            $this->copy('Funktionen', 'club_functions', 'FunktionsID', fn ($r) => ['name' => $r->Bezeichnung]);
+            $this->copy('Funktionen', 'club_functions', 'FunktionsID', fn ($r) => [
+                'name' => $r->Bezeichnung, 'is_board' => LegacyBoardFlag::parse($r->Vorstand ?? null),
+            ]);
             $this->copy('StaffQualifikationen', 'qualifications', 'QualiID', fn ($r) => ['name' => $r->Qualifikation]);
             $this->copy('SpesenTyp', 'expense_types', 'SpesenTypID', fn ($r) => ['name' => $r->SpesenTyp, 'receipt_required' => $r->BelegZwingend, 'bexio_account_id' => $r->BexioBookingAccountId]);
             $metadata = json_decode(file_get_contents(base_path('deploy/pmp-relations.json')), true, 512, JSON_THROW_ON_ERROR);

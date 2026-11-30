@@ -1,5 +1,18 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Vorstand-Kennzeichnung (30.11.2026)
+
+- [x] PHPMaker-Flag J/N anhand vorhandener Sicherungen und Legacy-IDs geprueft.
+- [x] Boolean-Klassifikation, Pflege/Filter, API/OpenAPI und DE/EN ergaenzt.
+- [x] DEV zuerst, danach Stage Tenant1/3 und PROD Tenant12: je 40 Funktionen,
+  31 Vorstand/neun andere, Audit/Revision und idempotente Marker.
+- [x] Verschluesselte Sicherungen geprueft; je 17 native Tests, Rechte/Links erhalten.
+- [x] Erstimport angepasst und Migrations-/Rueckweg dokumentiert.
+- [ ] Getrennten, eingefrorenen SVS-Delta-Vertrag erst in einer spaeteren
+  isoliert geprueften Programmversion um das native Feld erweitern.
+
+[Quellen, Abnahme und Migrationsvertrag](CLUBUNIO-CLUB-FUNCTION-BOARD.md).
+
 ## DEV-Datenbanklatenz (30.11.2026)
 
 - [x] Pi bleibt DEV-Laufzeit; bestehender privater VPS-DB-Tunnel und TLS erhalten.
