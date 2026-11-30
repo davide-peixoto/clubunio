@@ -82,7 +82,10 @@ final class SupportCenterController
                 'internal' => 'nullable|boolean', 'audience' => 'nullable|in:public,club,club_staff,platform',
                 'locale' => 'nullable|in:de,en', 'article_id' => 'nullable|integer|min:1', 'published' => 'nullable|boolean',
                 'assignee_id' => 'nullable|integer|min:1', 'attachment' => 'nullable|file|max:4096|mimetypes:image/png,image/jpeg,application/pdf',
-                'video_url' => 'nullable|string|max:2048|url:https', 'share' => 'nullable|array|max:5', 'share.*' => 'uuid|distinct']);
+                'video_url' => 'nullable|string|max:2048|url:https', 'share' => 'nullable|array|max:5', 'share.*' => 'uuid|distinct',
+                'diagnostics'=>'nullable|array']);
+            abort_if(isset($d['diagnostics']) && ($d['operation']!=='create'||!$request->attributes->has('mobile.actor')||$club===null),422);
+            if(isset($d['diagnostics'])) $d['diagnostics']=app(\App\ClubUnio\Services\SupportDiagnostics::class)->encode($d['diagnostics'],$actor,(int)$club);
             abort_if(!empty($d['share']) && $d['operation'] !== 'escalate', 422);
             abort_if(isset($d['attachment']) && !in_array($d['operation'], ['create','reply'], true), 422);
             $id = $db->transaction(function () use ($db, $tickets, $d, $club, $platform, $staff, $actor, $assignees, $editableArticles, $locale) {
@@ -148,6 +151,10 @@ final class SupportCenterController
                     foreach ($files as $file) {
                         $db->table('clubora.support_attachments')->insert((array) $file + ['id' => (string) Str::uuid(), 'post_id' => $post]);
                     }
+                }
+                if(isset($d['diagnostics'])) {
+                    $db->table('clubora.support_attachments')->insert(['id'=>(string)Str::uuid(),'post_id'=>$post,
+                        'filename'=>'clubunio-support.json','mime'=>'application/json','contents'=>Crypt::encryptString($d['diagnostics'])]);
                 }
                 if ($upload = $d['attachment'] ?? null) {
                     $filename = Str::limit(trim(preg_replace('~[\\\\/\x00-\x1f\x7f]~', '_', $upload->getClientOriginalName())), 180, '');
@@ -234,6 +241,7 @@ final class SupportCenterController
             }
         }
         $data = compact('articles','rows','posts','selected','staff','platform','club','updates','faq','surface');
+        $data['diagnosticsAvailable'] = $club !== null && !$platform;
         if ($clubWeb) $data += compact('tab', 'filters');
         if ($staff || $platform) {
             $data['triage'] = $selected && config('clubunio-support.triage_enabled')

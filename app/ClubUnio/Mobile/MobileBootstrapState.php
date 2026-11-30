@@ -54,6 +54,7 @@ final class MobileBootstrapState {
         abort_if($request->query->count()!==0,422);
         $tenant=app(TenantDomainService::class)->resolve($request);
         $data=$this->status($tenant);
+        $data['appReleases']=app(\App\ClubUnio\Services\MobileReleaseCatalog::class)->publicEntries();
         $data['registrationActive']=$data['loginAllowed']&&$this->publicSurface($origin,$tenant,'registration');
         $data['membershipActive']=$data['loginAllowed']&&$this->publicSurface($origin,$tenant,'membership');
         $data['announcements']=$tenant?app(MobileAppAnnouncements::class)->active($tenant,false):[];
@@ -68,7 +69,8 @@ final class MobileBootstrapState {
     }
     public function personalState(Account $actor,Tenant $tenant): array {
         abort_unless($this->enabled(),503); app(MobileAccess::class)->enter($actor,$tenant);
-        return $this->status($tenant)+['chatAvailable'=>app(ChatAccess::class)->allows($actor,$tenant,'view'),
+        return $this->status($tenant)+['appReleases'=>app(\App\ClubUnio\Services\MobileReleaseCatalog::class)->publicEntries(),
+            'chatAvailable'=>app(ChatAccess::class)->allows($actor,$tenant,'view'),
             'registrationActive'=>$this->registrationActive($tenant)&&app(MobilePublicIdentityPolicy::class)->enabled($tenant,'registration'),
             'membershipActive'=>app(MobilePublicIdentityPolicy::class)->enabled($tenant,'membership'),
             'roleGuideAvailable'=>(bool)config('clubunio-mobile.native_role_guide_enabled',false),

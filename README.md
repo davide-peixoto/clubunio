@@ -1,5 +1,12 @@
 # ClubUnio
 
+## Mobile Supportdiagnose und Updatehinweis (30.11.2026)
+
+Supporttickets im aktuellen App-Design, optionaler Diagnoseanhang (standardmaessig
+aktiv) und vorbereiteter Updatebanner. Backend auf DEV/Stage, PROD unveraendert.
+Neuer App-Build und echte Releaseeintraege fuer den Banner erforderlich.
+[Umsetzung und Abnahme](deploy/CLUBUNIO-SUPPORT-DIAGNOSTICS-UPDATES.md).
+
 ## Vorstand-Kennzeichnung (30.11.2026)
 
 Vereinsfunktionen auf DEV, Stage (beide SVS-Mandanten) und PROD als Vorstand

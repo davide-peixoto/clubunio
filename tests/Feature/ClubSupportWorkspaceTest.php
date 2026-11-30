@@ -91,6 +91,6 @@ SQL);
     public function test_mobile_json_contract_still_returns_ticket_collection(): void
     {
         $this->actingAs(Account::findOrFail(2), 'portal')->getJson('/support/club/1')
-            ->assertOk()->assertJsonPath('data.rows.0.id', self::OWN)->assertJsonCount(1, 'data.rows');
+            ->assertOk()->assertJsonPath('data.diagnosticsAvailable', true)->assertJsonPath('data.rows.0.id', self::OWN)->assertJsonCount(1, 'data.rows');
     }
 }

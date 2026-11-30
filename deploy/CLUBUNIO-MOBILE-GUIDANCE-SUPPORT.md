@@ -10,7 +10,7 @@ Support öffnet eine Problembeschreibung und bereitet eine Mail an
 info@clubunio.ch mit Diagnoseanhang vor. Der Benutzer prüft/ergänzt und sendet
 im Mailprogramm; kein stiller automatischer Versand, keine neue Server-Mailroute.
 JSON-Anhang: gezielt ausgewählte Benutzer-/aktive Vereinsinfos, Appversion,
-Gerätemodell/Betriebssystem und maximal100 bereinigte API-Ereignisse. Keine
+Gerätemodell/Betriebssystem und maximal1000 bereinigte API-Ereignisse (seit 30.11.2026). Keine
 Tokens, Passwörter, Chat-/Dokumentinhalte oder vollständige Sessionobjekte.
 Kein Zugriff auf ganze Legacy-Log-/Dateiverzeichnisse. Fehlende native
 Mail-Anhangsunterstützung bietet sichtbaren Share-Fallback statt verlorener
@@ -35,3 +35,6 @@ Titel-/Inhaltssuche mit bestehenden Zugriffsgrenzen. App öffnet Hilfe zuerst,
 mit Leerzustand und Wiederholen; neuer App-Build erforderlich.
 76 Live-Prüfungen je Umgebung, 6 Backendtests/120 Assertions und 15 Fluttertests grün.
 Details: [Supportartikel und App-Wissensbasis](CLUBUNIO-SUPPORT-HELP-APP.md).
+
+
+Ticketdiagnose und Updatehinweis erweitert: [Stand 30.11.2026](CLUBUNIO-SUPPORT-DIAGNOSTICS-UPDATES.md).
