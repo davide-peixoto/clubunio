@@ -1,5 +1,15 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Bexio-Ausbau auf DEV (29.11.2026)
+
+Aktiv: `20261128-clubunio-bexio-members-v1`, vorher alignment-v1.
+41 Laufzeitdateien nach Hashabgleich, beide Migrationen mit minimalen Runtime-
+Rechten, zwoelf zurueckgerollte PostgreSQL-Fachpruefungen, HTTPS und Scheduler
+geprueft. Kontakt-/Importworker fuer die bestaetigte Bexio-Sandbox aktiv.
+Bestehende Sandbox-Rechnungen mit Zuordnungskonflikten bleiben in Pruefung;
+keine blinde Uebernahme. Stage/PROD unveraendert, kein Datenrefresh.
+[Owner-DDL, Testfreigabe und Rueckweg](CLUBUNIO-BEXIO-MEMBER-INVOICES.md).
+
 ## Gemeinsamer Releaseabgleich (26.11.2026)
 
 DEV aktiv: 20261126-clubunio-alignment-v1. Gemeinsame React-, Dashboard-,
@@ -3104,3 +3114,13 @@ Rechnungs-/Meldungsabfragen auf DEV aktiviert; Gestaltung und Animationen erhalt
 JavaScript gzip 126 auf 66 KB, Kennzahlen 1592 auf 167 ms, Aufgabenzaehler
 bei 24 Aufgaben 1043 auf 127 ms. 59 Tests/757 Assertions, 41 DEV-Pruefungen.
 Keine Migration; Stage/PROD unveraendert. [Messung und Rueckweg](CLUBUNIO-REACT-PERFORMANCE.md).
+
+
+## Google Play Testvorbereitung – 27.11.2026
+
+ClubUnio-Storeentwurf und Alpha-Zielregion EU27 + Schweiz gespeichert. Signierter Android-Testbuild in Vorbereitung; Upload/Testrollout wegen Chrome-Dateifreigabe und Testkanalauswahl noch offen. Keine öffentliche Veröffentlichung. [Stand und Abnahme](CLUBUNIO-GOOGLE-PLAY.md).
+
+
+## App-Rechnungszugriff Geschäftsstelle – 30.11.2026
+
+Fehlenden Rechnungsbutton auf PROD korrigiert: zentrale Rechnungs-Leseberechtigung statt alleiniger Admin-Rollenprüfung in Dossier, Listen und direktem Zugriff. 10 Tests/114 Assertions sowie native READ-ONLY-PROD-Prüfungen bestanden. Keine Migration, kein neuer App-Build. [Ursache, Abnahme und Rückweg](CLUBUNIO-MOBILE-OFFICE-INVOICES.md).

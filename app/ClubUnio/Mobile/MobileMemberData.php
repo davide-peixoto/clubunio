@@ -64,7 +64,7 @@ final class MobileMemberData
             'ChangeMode' => $editable ? ($direct ? 'direct' : 'request') : 'none', 'EditableFields' => $fields,
             'TeamSaisonID' => $teamId, 'ContactOnly' => !$full, 'CanRequestChanges' => $editable && !$direct,
             'CanReadChangeRequests' => !$teamRestricted && app(ModulePermissionService::class)->allows($actor, $tenant, 'member_changes', 'view'),
-            'CanReadInvoices' => !$teamRestricted && ($own || app(MobileAccess::class)->admin($actor, $tenant)), 'CanReadDocuments' => $documents, 'CanReadIdCard' => !$teamRestricted && (bool) config('clubunio-mobile.native_member_id_card_enabled', false)
+            'CanReadInvoices' => !$teamRestricted && ($own || app(MobileAccess::class)->canViewAllInvoices($actor, $tenant)), 'CanReadDocuments' => $documents, 'CanReadIdCard' => !$teamRestricted && (bool) config('clubunio-mobile.native_member_id_card_enabled', false)
                 && in_array('member-id-card-v1', $features, true)
                 && ($own || app(ModulePermissionService::class)->allows($actor, $tenant, 'members', 'view'))];
         if (! $full) { return $dto; }
@@ -100,7 +100,7 @@ final class MobileMemberData
     {
         $this->member($actor, $tenant, $id);
         // Match the existing personal invoice/PDF contract; roster visibility grants no financial access.
-        abort_unless(app(MobileAccess::class)->admin($actor, $tenant) || $this->represented($actor, $tenant, $id), 403);
+        abort_unless(app(MobileAccess::class)->canViewAllInvoices($actor, $tenant) || $this->represented($actor, $tenant, $id), 403);
         $d = $r->validate(['start' => 'nullable|integer|min:0|max:100000', 'recperpage' => 'nullable|integer|min:1|max:100']);
         $query = app(InvoiceAccessService::class)->visible($actor, $tenant)->where('member_id', $id);
         $total = (clone $query)->count();

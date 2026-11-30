@@ -1,0 +1,258 @@
+{
+  "recorded_date": "2026-11-29",
+  "environment": "ClubUnio DEV",
+  "release": "20261128-clubunio-bexio-members-v1",
+  "previous_release": "20261126-clubunio-alignment-v1",
+  "database": "clubunio_dev",
+  "source_commit": "69a4670ac8cdbd9757618cbcac05a4f003cfb922",
+  "baseline_commit": "2e3cfa7e",
+  "files": [
+    {
+      "path": "app/ClubUnio/Mobile/MobileInvoiceController.php",
+      "before": "cce1a64f7a4f14b19e8c2dab465bb66f7df4dc7f85a06360de9e679e04dec41a",
+      "after": "2c7f2f7d77aae2d12233c1b60259bde4e7d6887b2301470296d2400c4d94a4fa"
+    },
+    {
+      "path": "app/ClubUnio/Mobile/MobileSeasonScope.php",
+      "before": "f2b7c0f5848b1a1313ad5f719dd4db5aaa3e08aab067d1083bac05ab90fa8282",
+      "after": "0953efb61b5a23d7739aa787ff50110b53b202724649a9fb7ab54b2ba424e89e"
+    },
+    {
+      "path": "app/ClubUnio/Pages/BexioReconciliation.php",
+      "before": "0307434cf9fe74d2656fefdd77ef745b146ad4d6ebbcb6fe1860705bc393b206",
+      "after": "22a207e36f972a7f1b818007e800c356b9eb6bfbe27a4da5e59bef635a235521"
+    },
+    {
+      "path": "app/ClubUnio/Pages/Synchronisation.php",
+      "before": "0bb2edf9877be83a4fabaa564dc2e2c846d3dabd1d15b1918c8225f83839508f",
+      "after": "ac5a7a65fb67223179883b3bc60086ef262c02a214c6bb566f9ae81267c8e3e0"
+    },
+    {
+      "path": "app/ClubUnio/Resources/BexioMemberContactAction.php",
+      "before": null,
+      "after": "8ad33aa6f3986b623dbb4c3502f3c80bbc6968e2923b81953c3f7739518f8766"
+    },
+    {
+      "path": "app/ClubUnio/Resources/InvoiceResource/Pages/ViewInvoice.php",
+      "before": "823f5c0e8f27dd4f7e8b92081723422dddabbad10a32486a3e600a6fe70f54b0",
+      "after": "541c8936a5529699ddcbe63e5b43461c2e978dbdd3cfa66552ca7ed9792c66d7"
+    },
+    {
+      "path": "app/ClubUnio/Resources/MemberResource.php",
+      "before": "401c10ad51df32814b82e8ec24ba1a34cc1351bd24479ac1ed5e1365fa2a1619",
+      "after": "1f7e1c13ff47db122578ada788e660e8f5f36f4c4a1465cfa9ade773bd8ba7f7"
+    },
+    {
+      "path": "app/ClubUnio/Resources/MemberResource/Pages/ViewMember.php",
+      "before": "0643e071b8dedc010dbe0ab00fd61693180736fc2c034bdd1440613564c23602",
+      "after": "75e8ab494228a11fbefc71db9b574257df767d411b2988d11b8034920ffe6fe9"
+    },
+    {
+      "path": "app/ClubUnio/Services/BexioBillingRecipientService.php",
+      "before": "d9c05eb566310f664a60305b5b580ede60aa99c953b12674b30814aad1ee62f8",
+      "after": "dc01d723553a12a481d473b85bc00bf8e456e58f4a879b1a9fd51bd68dbe4a79"
+    },
+    {
+      "path": "app/ClubUnio/Services/BexioContactClient.php",
+      "before": null,
+      "after": "9549a0088ab70a01f869a1fab26d811252290aeb997c444711051eac90e5d835"
+    },
+    {
+      "path": "app/ClubUnio/Services/BexioContactPayload.php",
+      "before": null,
+      "after": "0003d7124319a77bb45893215b0d7c9b3ad4de1095999e82e6f5e89a82f5f2c2"
+    },
+    {
+      "path": "app/ClubUnio/Services/BexioContactSyncService.php",
+      "before": null,
+      "after": "e969e145ddd9d8dd05bee77ca0c0f04647f2c3d0cd280dd17e9c92f373e2d443"
+    },
+    {
+      "path": "app/ClubUnio/Services/BexioDispatchTrialService.php",
+      "before": "9e2beabb3d68c36da5e5919c8b81c194d2434171ae8fbff21d6f32eec03c3ae8",
+      "after": "8a91963c387c56b49143bb32be4faf37598a4ae89129612c6f05ad647b867ac3"
+    },
+    {
+      "path": "app/ClubUnio/Services/BexioFinancialActionService.php",
+      "before": "df5687cb633059af7c252b82b1d5ed433cdc412cb8f59bcdee9ecc1607d5bfea",
+      "after": "cc751dfb329e5ea50716aef93282e53ecca1f3f93aacf4851691d66c68765309"
+    },
+    {
+      "path": "app/ClubUnio/Services/BexioInvoiceActionService.php",
+      "before": "5e28de8d600ae9be1b27af06ef0a29b575d8eece05a2c618a33d9a3654e8af7a",
+      "after": "87c58fe44e8c77f0dc71af77c3ef861b8b547eaed699321ae7bc871e4ed358af"
+    },
+    {
+      "path": "app/ClubUnio/Services/BexioInvoiceImportClient.php",
+      "before": null,
+      "after": "835e363c7201e0b281abfc0ff09c564d3fe82eb04e607d8ee95ff7abb8f226b9"
+    },
+    {
+      "path": "app/ClubUnio/Services/BexioInvoiceImportService.php",
+      "before": null,
+      "after": "6329fa941bb7d7b88c6f5771af62133a5ff6f936b6910e4f1df745717899958b"
+    },
+    {
+      "path": "app/ClubUnio/Services/BexioInvoiceImportWorkService.php",
+      "before": null,
+      "after": "5ed9ae9793f1ea7f2586a3242c658926d061e8b1cc78a85fdcfddbe3d865888f"
+    },
+    {
+      "path": "app/ClubUnio/Services/BexioInvoiceTransferService.php",
+      "before": "872d4ac02a64f8ec69f1176353f27d167e7134b8b07cb5b1330602693666c784",
+      "after": "4ac6bef22fd7ddf1493a91c19b0935a2aa6a54981c07c846298aacb99121bf38"
+    },
+    {
+      "path": "app/ClubUnio/Services/BexioReconciliationService.php",
+      "before": "fa255661c3c504f728c2f7196c2ea81dd43b68c56015a800f86e9adfb19130d6",
+      "after": "878240105aeef2b2e65a1cb3cbf937bffb292c10e3e12484f18a0a0880422331"
+    },
+    {
+      "path": "app/ClubUnio/Services/CreditNoteService.php",
+      "before": "6e7e2707077375fe2ffcb0a4ffbfa10a43e024799d64c65f138797b2ad65476b",
+      "after": "6428928606a115c11b2ccf26dc33fd47e9f211a60d53a9ea0423b71f0755ede4"
+    },
+    {
+      "path": "app/ClubUnio/Services/CustomerCreditService.php",
+      "before": "d608030cb1afc74759cf6ea23899c81c18e0468edde7228c4561bc2ea6bc8c59",
+      "after": "320e04f98eefb642e5c570cdfd541fbe695c5bde0d6d2537f75feb4693021026"
+    },
+    {
+      "path": "app/ClubUnio/Services/ErpNextInvoiceTransferService.php",
+      "before": "f72cf41b2a619e3a11bb4bdd0f42d1775f9d73fd304bab23a49b72f3af52966a",
+      "after": "ffddae974d2a9ad64592cea885363801bf7fcb7b0949443bc91fa12108b45134"
+    },
+    {
+      "path": "app/ClubUnio/Services/InvoicePdfService.php",
+      "before": "dc67a481885573ab9d2c0caf0ca377fc2f530b69de4c9377595d76027384bd27",
+      "after": "e25961a853f43bbb03559ea0b169e96c1c6a66bcf0a2d8a67cfabb7a21920b69"
+    },
+    {
+      "path": "app/ClubUnio/Services/InvoiceWorkflowService.php",
+      "before": "e2434658aa3122b20ed612fc4e6b0035db9b74121af247b0d41d20929b716b35",
+      "after": "cda6c55b40b8b528d4d128d686c5a1a1b9c5f33ab3ce478f038dd954b53395ec"
+    },
+    {
+      "path": "app/ClubUnio/Services/MemberService.php",
+      "before": "80a85cf9e6270c2fc91db93536e4ac51898615d0654a1346775ffe8b981fab69",
+      "after": "f97771d0205d583c0580a13dec09f612c2abd0585687c40cbfd82f61d8debc35"
+    },
+    {
+      "path": "app/ClubUnio/Services/SyncWorkService.php",
+      "before": "073f1d3b2a710ed3bac419478519d76fc7863a3f4382740e90b41fcb4ea2a4eb",
+      "after": "1e985f1f2a3c2dbddfd21aba93c4aad48579d730a23c0061777d4df1e0c96c95"
+    },
+    {
+      "path": "config/clubunio-bexio-contacts.php",
+      "before": null,
+      "after": "ca009ba1cf375427bd86912d43b873ad7e51f99a5013739c098e533b9f7f2c77"
+    },
+    {
+      "path": "config/clubunio-bexio-invoices.php",
+      "before": null,
+      "after": "05171ce288d1b67ef02b4eda95b75e21acde45ba15e424ad37eb8ec773744232"
+    },
+    {
+      "path": "database/clubunio/2026_11_28_010000_bexio_contact_operations.php",
+      "before": null,
+      "after": "bc9143c1859ce318f81ded5eda69b04a072fcf462c650e39d4be12aed27f62bb"
+    },
+    {
+      "path": "database/clubunio/2026_11_28_020000_bexio_invoice_import.php",
+      "before": null,
+      "after": "7eef97bda08a24fdfcc3ec5588e47383a2924f84f7fa095c411ffbf96e1a1876"
+    },
+    {
+      "path": "lang/de/bexio_contacts.php",
+      "before": null,
+      "after": "b99946b995ad1347fd3024256b100c6d057c0bf1305ab349e1d5bdc355c44495"
+    },
+    {
+      "path": "lang/de/bexio_invoice_import.php",
+      "before": null,
+      "after": "7a056bf3561e8b4983478798b694296f0ad2c7e62db66d77f672410ac0cc856f"
+    },
+    {
+      "path": "lang/de/bexio_invoice_work.php",
+      "before": null,
+      "after": "07efc5d55e61a38ec54f28932ca6adc12341cb128f7877b8c1c3fc9182e6c659"
+    },
+    {
+      "path": "lang/en/bexio_contacts.php",
+      "before": null,
+      "after": "e2c4fb12b31bd7d2f88953db09b81c7e0aeb30bc604ee19f3c3e668a2cec68a8"
+    },
+    {
+      "path": "lang/en/bexio_invoice_import.php",
+      "before": null,
+      "after": "cef1d1544bbd40d6b86a20076de689fac539cdfbc2d318779b5190428a5b7a4c"
+    },
+    {
+      "path": "lang/en/bexio_invoice_work.php",
+      "before": null,
+      "after": "53d55b43f256e4d71bd46b2a7859129b69e287c4700a17de8505bc2d83c9df4c"
+    },
+    {
+      "path": "resources/views/clubunio/bexio-reconciliation.blade.php",
+      "before": "2d2443f735fc4a9238496fe9276666b1d865bc228741db7cef10a08548b4f513",
+      "after": "699e323ff637ed4d18ca663faf44e2ae745855f092e9e3104e207601d650e76f"
+    },
+    {
+      "path": "resources/views/clubunio/invoices/import-source.blade.php",
+      "before": null,
+      "after": "8964d85e30d0684dc5f7eb7e90661bf913b198119dd5e9dfabe26a94b44965c2"
+    },
+    {
+      "path": "resources/views/clubunio/synchronisation.blade.php",
+      "before": "4e3723c5c130917c02159aafd9c19e6cf3474073d08f15410f7a13e85f8d9711",
+      "after": "0c2e80620941fb8f543ad0ab5ccb4233bbc29c77a8ec9dc05c19ebe633fdcc6f"
+    },
+    {
+      "path": "routes/console.php",
+      "before": "7a5eb5bceba6cdf8168ac2628a724dd101877fbbf662535037f890b83464d6b8",
+      "after": "3869a6d26d7edeb5fac726da200444ed6e5ac0458c5f80920ff1788c4c183c7b"
+    }
+  ],
+  "runtime_hashes_match": true,
+  "postgresql_rollback_checks": 12,
+  "local_regression": {
+    "passed": 244,
+    "skipped": 26,
+    "assertions": 3996
+  },
+  "http": {
+    "health": 200,
+    "login": 302,
+    "bexio_page_without_session": 302,
+    "invoices_without_session": 401
+  },
+  "sandbox_verified": true,
+  "contact_flags": {
+    "enabled": true,
+    "allow_writes": true,
+    "automatic": true
+  },
+  "invoice_flags": {
+    "allow_reads": true,
+    "automatic": true,
+    "page_size": 10
+  },
+  "attention_at_capture": [
+    {
+      "attention_code": "contact_identity_conflict",
+      "count": 1
+    },
+    {
+      "attention_code": "member_ambiguous",
+      "count": 13
+    },
+    {
+      "attention_code": "native_member_conflict",
+      "count": 4
+    }
+  ],
+  "real_contact_post_tested": false,
+  "bank_payments": false,
+  "real_mail_sent": false,
+  "stage_or_prod_changed": false
+}

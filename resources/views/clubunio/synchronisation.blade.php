@@ -16,7 +16,7 @@
                 <x-filament::button wire:click="closeHistory" wire:loading.attr="disabled" icon="heroicon-o-chevron-up" color="gray" size="sm" aria-expanded="true">{{ __('Verlauf schliessen') }}</x-filament::button>
             </x-slot>
             <div class="min-w-0 space-y-4 break-words">
-                <p>{{ $labels[$historyRow->operation] ?? $historyRow->operation }} · {{ $historyRow->attempts }} {{ __('Versuche') }}</p>
+                <p>{{ __($labels[$historyRow->operation] ?? $historyRow->operation) }} · {{ $historyRow->attempts }} {{ __('Versuche') }}</p>
                 <ol @if(app(\App\ClubUnio\Services\ReactUi::class)->enabled()) class="cu-job-timeline" @endif aria-label="{{ trans('module_ui.history') }}">
                 @foreach($history as $event)
                     <li>{{ \Carbon\CarbonImmutable::parse($event->created_at)->tz('Europe/Zurich')->format('d.m.Y H:i:s') }} ·

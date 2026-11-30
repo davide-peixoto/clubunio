@@ -85,6 +85,7 @@ class CreditNoteService
 
     private function invoice(Tenant $tenant, int $id): Invoice
     {
+        app(BexioInvoiceImportService::class)->assertWritable($tenant, $id);
         return Invoice::where('tenant_id', $tenant->id)->where('active', true)->lockForUpdate()->findOrFail($id);
     }
 
@@ -98,6 +99,7 @@ class CreditNoteService
 
     public function create(Account $actor, Tenant $tenant, int $invoiceId, array $input): CreditNote
     {
+        app(BexioInvoiceImportService::class)->assertWritable($tenant, $invoiceId);
         $this->assertActor($actor, $tenant, 'create');
         $data = Validator::make($input, ['request_id' => 'required|uuid', 'revision' => 'required|integer|min:1', 'reason' => 'required|string|min:3|max:1000',
             'lines' => 'required|array|min:1|max:100', 'lines.*.invoice_line_id' => 'required|integer|min:1|distinct',
@@ -283,6 +285,7 @@ class CreditNoteService
 
     public function createRefund(Account $actor, Tenant $tenant, int $invoiceId, array $input): Refund
     {
+        app(BexioInvoiceImportService::class)->assertWritable($tenant, $invoiceId);
         $this->assertActor($actor, $tenant, 'create');
         $data = Validator::make($input, ['request_id' => 'required|uuid', 'credit_note_id' => 'nullable|integer|min:1', 'amount' => 'required|numeric|min:0.01|max:999999999.99|decimal:0,2',
             'reason' => 'required|string|min:3|max:1000'])->validate();

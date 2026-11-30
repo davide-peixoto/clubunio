@@ -11,6 +11,7 @@ class BexioInvoiceTransferService
 {
     public function transfer(Account $actor, Tenant $tenant, int $id, int $revision): object
     {
+        app(BexioInvoiceImportService::class)->assertWritable($tenant, $id);
         app(ModulePermissionService::class)->authorize($actor, $tenant, 'invoices', 'send');
         app(BexioSandboxDispatchService::class)->authorize($actor, $tenant);
         abort_if(ErpNextInvoiceTransferService::query($tenant)->where('invoice_id', $id)->exists(), 409, trans('erpnext.errors.already_linked'));
@@ -20,6 +21,7 @@ class BexioInvoiceTransferService
 
     public function transferNow(Account $actor, Tenant $tenant, int $id, int $revision): object
     {
+        app(BexioInvoiceImportService::class)->assertWritable($tenant, $id);
         app(ModulePermissionService::class)->authorize($actor, $tenant, 'invoices', 'send');
         $dispatch = app(BexioSandboxDispatchService::class);
         $dispatch->authorize($actor, $tenant);
