@@ -8,6 +8,7 @@ use App\ClubUnio\Models\Competition;
 use App\ClubUnio\Models\FieldAvailability;
 use App\ClubUnio\Models\TeamSeason;
 use App\ClubUnio\Models\TrainingSlot;
+use App\ClubUnio\Services\WebsiteTeamData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -19,22 +20,26 @@ final class WebsiteApiController
         $context = $request->attributes->get('clubunio.api.context');
         [$module, $function] = ApiTokenService::WEBSITE['website:'.$feed.':read'];
         $context->authorize('website:'.$feed.':read', $module, $function);
-        abort_if(array_diff(array_keys($request->query()), ['page', 'per_page', 'season_id', 'from', 'to']), 422);
+        abort_if(array_diff(array_keys($request->query()), ['page', 'per_page', 'season_id', 'team_id', 'from', 'to']), 422);
         $input = Validator::make($request->query(), ['page' => 'sometimes|integer|min:1|max:10000',
             'per_page' => 'sometimes|integer|min:1|max:100', 'season_id' => 'sometimes|integer|min:1',
+            'team_id' => 'sometimes|integer|min:1',
             'from' => 'sometimes|date_format:Y-m-d',
             'to' => ['sometimes', 'date_format:Y-m-d', ...($request->has('from') ? ['after_or_equal:from'] : [])]])->validate();
         $tenant = $context->tenant->id;
+        $projection = app(WebsiteTeamData::class);
+        $season = in_array($feed, ['teams', 'training-times'], true) ? $projection->season($context->tenant) : null;
+        if (isset($input['season_id']) && in_array($feed, ['teams', 'training-times'], true)) {
+            abort_unless($season && (int) $input['season_id'] === (int) $season->id, 422);
+        }
         if ($feed === 'teams') {
             $query = TeamSeason::where('tenant_id', $tenant)->where('active', true)
                 ->whereHas('team', fn ($q) => $q->where('tenant_id', $tenant)->where('active', true))
                 ->whereHas('season', fn ($q) => $q->where('tenant_id', $tenant)->where('active', true))
                 ->with(['team', 'season']);
-            if (isset($input['season_id'])) {
-                $query->where('season_id', $input['season_id']);
-            }
-            $map = fn ($row) => ['id' => $row->id, 'team_id' => $row->team_id, 'season_id' => $row->season_id,
-                'name' => $row->team->name, 'label' => $row->label, 'season' => $row->season->name];
+            $query->where('season_id', $season?->id ?? 0);
+            if (isset($input['team_id'])) $query->where('team_id', $input['team_id']);
+            $map = fn ($row) => $projection->team($row, $context->tenant, isset($input['team_id']));
         } elseif ($feed === 'fixtures') {
             $query = Competition::where('tenant_id', $tenant)->where('active', true)->where('show_on_signage', true)
                 ->whereBetween('plays_on', [$input['from'] ?? now('Europe/Zurich')->toDateString(), $input['to'] ?? now('Europe/Zurich')->addMonths(3)->toDateString()])
@@ -50,12 +55,12 @@ final class WebsiteApiController
                     ->whereHas('team', fn ($q) => $q->where('tenant_id', $tenant)->where('active', true))
                     ->whereHas('season', fn ($q) => $q->where('tenant_id', $tenant)->where('active', true)))
                 ->with(['teamSeason.team', 'weekday', 'period', 'field', 'room']);
-            if (isset($input['season_id'])) {
-                $query->whereHas('teamSeason', fn ($q) => $q->where('season_id', $input['season_id']));
-            }
+            $query->whereHas('teamSeason', fn ($q) => $q->where('season_id', $season?->id ?? 0)
+                ->when(isset($input['team_id']), fn ($q) => $q->where('team_id', $input['team_id'])));
+            $projection->scopeTraining($query, $context->tenant);
             $map = fn ($row) => ['id' => $row->id, 'team_season_id' => $row->team_season_id, 'team' => $row->teamSeason?->team?->name,
                 'weekday' => $row->weekday?->name, 'period' => $row->period?->name, 'starts_at' => $row->starts_at, 'ends_at' => $row->ends_at,
-                'field' => $row->field?->name, 'room' => $row->room?->name];
+                'field' => $row->field?->name, 'hall' => $row->hall, 'room' => $row->room?->name];
         } else {
             $query = FieldAvailability::where('tenant_id', $tenant)->where('active', true)
                 ->whereHas('field', fn ($q) => $q->where('tenant_id', $tenant)->where('active', true))

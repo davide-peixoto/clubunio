@@ -109,8 +109,9 @@ class ApiPlatformTest extends TestCase
         $season = $this->db->table('clubora.seasons')->insertGetId(['tenant_id' => $this->tenant->id, 'name' => 'Fixture season']);
         $team = $this->db->table('clubora.teams')->insertGetId(['tenant_id' => $this->tenant->id, 'name' => 'Fixture team', 'laundry_allowance' => 99]);
         $this->db->table('clubora.team_seasons')->insert(['tenant_id' => $this->tenant->id, 'season_id' => $season, 'team_id' => $team, 'label' => 'Fixture label']);
+        $this->db->table('clubora.tenant_settings')->insert(['tenant_id' => $this->tenant->id, 'area' => 'general', 'key' => 'SaisonID', 'label' => 'Season', 'value_type' => 'integer', 'encrypted_value' => Crypt::encryptString((string) $season)]);
         $response = $this->withToken($this->token)->getJson('/api/v1/website/teams')->assertOk()->assertJsonCount(1, 'data');
-        $this->assertSame(['id', 'team_id', 'season_id', 'name', 'label', 'season'], array_keys($response->json('data.0')));
+        $this->assertSame(['id', 'team_id', 'season_id', 'name', 'label', 'season', 'legacy_team_id', 'legacy_season_id', 'description', 'sfv_team_id'], array_keys($response->json('data.0')));
         $this->withToken($this->token)->getJson('/api/v1/website/teams?tenant_id=4')->assertUnprocessable();
         foreach (['fixtures', 'training-times', 'facility-status'] as $feed) {
             $this->withToken($this->token)->getJson('/api/v1/website/'.$feed)->assertOk();
