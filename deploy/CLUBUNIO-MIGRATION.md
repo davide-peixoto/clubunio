@@ -1660,3 +1660,5 @@ bei 24 Aufgaben 1043 auf 127 ms. 59 Tests/757 Assertions, 41 DEV-Pruefungen.
 Keine Migration; Stage/PROD unveraendert. [Messung und Rueckweg](CLUBUNIO-REACT-PERFORMANCE.md).
 
 30.11.2026: Fehlende SV-Sissach-Kataloge von DEV auf Stage/PROD ergaenzt: je4 nutzbare Serien-Standardvorlagen und27 Teilflaechen H/K/T; bestehender Altbestand und Trainings-/Buchungszuordnungen erhalten. Zwei Kopien, Wiederholung, DE/EN und App-API geprueft; kein Schema-/Deltaeingriff. Details: deploy/CLUBUNIO-SVS-CATALOGS-20261130.md.
+
+30.11.2026: Winter-Aussenplatztrainings auf PROD/Stage-Refresh durch je37 Teilflaechenzuordnungen konfliktfrei; Zeiten/Teams/Plaetze und Hallen auf ausdruecklichen Wunsch unveraendert. Alle hinterlegten Spiele/Sperren bis30.06.2027 geprueft; keine Schema-/Deltaaenderung. Details: deploy/CLUBUNIO-SVS-TRAINING-CONFLICTS-20261130.md.
