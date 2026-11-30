@@ -26,7 +26,9 @@ final class WebsiteTeamData
 
     public function team(TeamSeason $row, Tenant $tenant, bool $details): array
     {
-        abort_unless((int) $row->tenant_id === (int) $tenant->id, 404);
+        abort_unless((int) $row->tenant_id === (int) $tenant->id && $row->active
+            && (int) $row->team?->tenant_id === (int) $tenant->id && $row->team?->active
+            && (int) $row->season?->tenant_id === (int) $tenant->id && $row->season?->active, 404);
         $data = ['id' => $row->id, 'team_id' => $row->team_id, 'season_id' => $row->season_id,
             'name' => $row->team->name, 'label' => $row->label, 'season' => $row->season->name,
             'legacy_team_id' => $row->team->legacy_id, 'legacy_season_id' => $row->season->legacy_id,
