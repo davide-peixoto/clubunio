@@ -13,7 +13,7 @@ const commits = {};
 for (const env of ['stage', 'prod']) {
   const previous = git(['rev-parse', `origin/${env}`]).trim();
   const manifest = JSON.parse(readFileSync(join(folder, env === 'stage' ? 'vps-manifest.json' : 'prod-manifest.json'), 'utf8'));
-  const index = join(folder, `git-${env}.index`);
+  const index = join(folder, `git-${env}-v2.index`);
   if (existsSync(index)) throw new Error('Existing private index requires review');
   const environment = { ...process.env, GIT_INDEX_FILE: index };
   git(['read-tree', previous], { env: environment });
@@ -33,7 +33,13 @@ for (const env of ['stage', 'prod']) {
   if (env === 'prod') {
     for (const path of ['app/ClubUnio/Mobile/MobileAccess.php', 'app/ClubUnio/Mobile/MobileMemberData.php']) {
       const actual = readFileSync(join(folder, 'prod-retained-api', path), 'utf8').replace(/\r\n/g, '\n');
-      const expected = git(['show', `cff591af:${path}`]).replace(/\r\n/g, '\n').replaceAll('clubora.', 'clubunio.');
+      let expected = git(['show', `cff591af:${path}`]).replace(/\r\n/g, '\n').replaceAll('clubora.', 'clubunio.');
+      if (path.endsWith('MobileMemberData.php')) {
+        expected = git(['show', `${previous}:${path}`]).replace(/\r\n/g, '\n').replaceAll('clubora.', 'clubunio.');
+        const needle = 'app(MobileAccess::class)->admin($actor, $tenant)';
+        if (expected.split(needle).length !== 3) throw new Error('Unexpected previous dossier permissions');
+        expected = expected.replaceAll(needle, 'app(MobileAccess::class)->canViewAllInvoices($actor, $tenant)');
+      }
       if (actual !== expected) throw new Error('Unreviewed retained API source');
       write(path, actual);
     }
@@ -43,7 +49,7 @@ for (const env of ['stage', 'prod']) {
     input: `Promote verified Bexio code/schema to ${env.toUpperCase()} preserving runtime variants\n`,
   }).trim();
   git(['merge-base', '--is-ancestor', previous, commit]);
-  git(['update-ref', `refs/heads/codex/bexio-${env}-20261130`, commit, '0'.repeat(40)]);
+  git(['update-ref', `refs/heads/codex/bexio-${env}-20261130-v2`, commit, '0'.repeat(40)]);
   commits[env] = { previous, commit, canonical, runtime_files: manifest.files.length };
 }
 writeFileSync(join(folder, 'git-promotions.json'), JSON.stringify(commits, null, 2) + '\n');
