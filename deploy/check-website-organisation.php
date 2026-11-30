@@ -1,0 +1,41 @@
+<?php
+if (PHP_SAPI !== 'cli' || ($argv[1] ?? '') !== '--dev-rollback') exit(1);
+chdir($argv[2]);
+require 'vendor/autoload.php';
+$app = require 'bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+require $argv[3];
+$db = Illuminate\Support\Facades\DB::connection('clubunio');
+if ($db->getDatabaseName() !== 'clubunio_dev' || config('app.url') !== 'https://dev.clubunio.ch') throw new LogicException('DEV only');
+Illuminate\Support\Facades\Http::preventStrayRequests();
+Illuminate\Support\Facades\Mail::fake();
+Illuminate\Support\Facades\Queue::fake();
+$checks = 0;
+$expect = function ($ok) use (&$checks) { if (!$ok) throw new RuntimeException('Check '.($checks+1)); $checks++; };
+$create = function($class,$data) { $r=new $class; $r->forceFill($data)->save(); return $r; };
+$db->beginTransaction();
+try {
+    $t=$create(App\ClubUnio\Models\Tenant::class,['name'=>'Organisation test','slug'=>'org-'.bin2hex(random_bytes(8))]);
+    $other=$create(App\ClubUnio\Models\Tenant::class,['name'=>'Other','slug'=>'org-'.bin2hex(random_bytes(8))]);
+    $owned=fn($c,$d)=>$create($c,$d+['tenant_id'=>$t->id]);
+    $role=$owned(App\ClubUnio\Models\ClubFunction::class,['name'=>'Office','active'=>true,'is_board'=>true]);
+    $second=$owned(App\ClubUnio\Models\ClubFunction::class,['name'=>'Office','active'=>true,'is_board'=>false]);
+    $member=$owned(App\ClubUnio\Models\Member::class,['first_name'=>'Public','last_name'=>'Person','email'=>'private@example.invalid']);
+    $a=$owned(App\ClubUnio\Models\MemberFunction::class,['member_id'=>$member->id,'club_function_id'=>$role->id,'active'=>true]);
+    $b=$owned(App\ClubUnio\Models\MemberFunction::class,['member_id'=>$member->id,'club_function_id'=>$second->id,'active'=>true]);
+    $service=new App\ClubUnio\Services\WebsiteOrganisationData;
+    $rows=fn()=> $service->query($t)->orderBy('id')->get()->map(fn($r)=>$service->row($r))->all();
+    $data=$rows();
+    $expect(count($data)===2);
+    $expect($data[0]['is_board']===true && $data[1]['is_board']===false);
+    $expect($data[0]['function_id']!==$data[1]['function_id']);
+    $expect(array_keys($data[0])===['id','name','function_id','legacy_function_id','role','is_board']);
+    $expect(!str_contains(json_encode($data),'private@example.invalid'));
+    $expect($service->query($other)->count()===0);
+    $role->forceFill(['active'=>false])->save(); $expect(count($rows())===1);
+    $b->forceFill(['active'=>false])->save(); $expect(count($rows())===0);
+    $role->forceFill(['active'=>true])->save();
+    $member->forceFill(['exit_date'=>'2000-01-01'])->save(); $expect(count($rows())===0);
+    $member->forceFill(['exit_date'=>null,'archived_at'=>now()])->save(); $expect(count($rows())===0);
+    echo "Organisation DEV checks passed: $checks; rollback.\n";
+} finally { $db->rollBack(); }

@@ -24,7 +24,7 @@ Route::prefix('v1')->middleware([AuthenticateApiIntegration::class, BindApiTenan
     Route::post('uploads/{kind}/{id}', [ApiUploadController::class, 'stage'])->where('id', '[1-9][0-9]{0,17}')->name('clubunio.api.upload.stage');
     Route::get('uploads/{id}', [ApiUploadController::class, 'show'])->where('id', '[1-9][0-9]{0,17}')->name('clubunio.api.upload.show');
     Route::post('uploads/{id}/process', [ApiUploadController::class, 'process'])->where('id', '[1-9][0-9]{0,17}')->name('clubunio.api.upload.process');
-    foreach (['teams', 'fixtures', 'training-times', 'facility-status'] as $feed) {
+    foreach (['teams', 'fixtures', 'training-times', 'facility-status', 'organisation'] as $feed) {
         Route::get('website/'.$feed, [WebsiteApiController::class, 'index'])->defaults('feed', $feed)->name('clubunio.api.website.'.$feed);
     }
     Route::get('{resource}', [ApiController::class, 'index'])->name('clubunio.api.index');

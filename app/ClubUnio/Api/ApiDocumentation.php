@@ -21,6 +21,7 @@ final class ApiDocumentation
             '/context' => ['get' => $this->operation('context', 'Context', 'Read token context', 'ContextEnvelope')],
         ];
         $websiteFields = [
+            'organisation' => ['id', 'name', 'function_id', 'legacy_function_id', 'role', 'is_board'],
             'teams' => ['id', 'team_id', 'season_id', 'name', 'label', 'season'],
             'fixtures' => ['id', 'date', 'time', 'host', 'guest', 'host_club_number', 'guest_club_number', 'field', 'host_room', 'guest_room'],
             'training-times' => ['id', 'team_season_id', 'team', 'weekday', 'period', 'starts_at', 'ends_at', 'field', 'room'],
@@ -30,6 +31,7 @@ final class ApiDocumentation
             $schema = 'website_'.str_replace('-', '_', $resource);
             $schemas[$schema] = $schemas['CollectionEnvelope'];
             $schemas[$schema]['properties']['data']['items'] = $this->fieldSchema($fields, 'website_'.$resource, true);
+            if ($resource === 'organisation') $schemas[$schema]['properties']['data']['items']['properties']['is_board'] = ['type' => 'boolean'];
             $schemas[$schema]['properties']['meta']['properties'] = [
                 'page' => ['type' => 'integer', 'minimum' => 1], 'per_page' => ['type' => 'integer', 'minimum' => 1],
                 'total' => ['type' => 'integer', 'minimum' => 0], 'last_page' => ['type' => 'integer', 'minimum' => 1],

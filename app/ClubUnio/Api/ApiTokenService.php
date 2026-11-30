@@ -23,6 +23,7 @@ use Illuminate\Validation\Rule;
 final class ApiTokenService
 {
     public const WEBSITE = [
+        'website:organisation:read' => ['catalogs', 'view', 'Webseite: Vereinsfunktionen'],
         'website:teams:read' => ['teams', 'view', 'Webseite: Mannschaften'],
         'website:fixtures:read' => ['competitions', 'view', 'Webseite: Spielplan'],
         'website:training-times:read' => ['training_slots', 'view', 'Webseite: Trainingszeiten'],
