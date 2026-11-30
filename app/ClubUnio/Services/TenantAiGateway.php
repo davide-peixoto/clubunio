@@ -8,9 +8,31 @@ use Illuminate\Support\Str;
 
 final class TenantAiGateway
 {
-    public function respond(Tenant $tenant, string $task, array $payload): \Illuminate\Http\Client\Response
+    public function clubhouseModel(?string $mime = null): string
     {
-        abort_unless(in_array($task, ['training','assistant','mobile'], true), 422);
+        $model = config('clubunio-tenant-ai.clubhouse.model',OpenAiModels::TEXT);
+        abort_unless(OpenAiModels::supports($model),503,trans('tenant_ai.not_ready'));
+        if ($mime !== null) {
+            $kind = $mime === 'application/pdf' ? 'pdf' : 'image';
+            $allowed = config('clubunio-tenant-ai.clubhouse.'.$kind.'_models',[OpenAiModels::TEXT]);
+            abort_unless(is_array($allowed) && in_array($model,$allowed,true),503,trans('tenant_ai.not_ready'));
+        }
+        return $model;
+    }
+
+    public function respond(Tenant $tenant, string $task, array $payload, ?array $document = null): \Illuminate\Http\Client\Response
+    {
+        abort_unless(in_array($task, ['training','assistant','mobile','clubhouse'], true), 422);
+        abort_if($document !== null && $task !== 'clubhouse', 422);
+        if ($task === 'clubhouse') {
+            abort_if(!empty($payload['tools']) || ($payload['model'] ?? '') !== $this->clubhouseModel($document['mime'] ?? null), 422);
+            if ($document !== null) {
+                abort_unless(in_array($document['mime'] ?? '', ['application/pdf','image/jpeg','image/png'], true)
+                    && is_string($document['bytes'] ?? null) && strlen($document['bytes']) > 0 && strlen($document['bytes']) <= 10485760
+                    && preg_match('/^'.TenantDocumentStorage::PROFILE.'\.(pdf|jpg|png)$/D',(string)($document['filename'] ?? '')), 422);
+                app(DocumentSafety::class)->assertClean($document['bytes']);
+            }
+        }
         $config = app(TenantAiConfiguration::class);
         $credentials = $config->credentials($tenant);
         $model = $payload['model'] ?? '';
@@ -26,7 +48,7 @@ final class TenantAiGateway
         } elseif ($task === 'mobile') {
             abort_if(!empty($payload['tools']),422);
         }
-        $maximum = $task === 'training' ? 32000 : ($task === 'assistant' ? 2000 : 1000);
+        $maximum = $task === 'training' ? 32000 : ($task === 'clubhouse' ? 8000 : ($task === 'assistant' ? 2000 : 1000));
         $payload['max_output_tokens'] = min($maximum, max(1, (int) ($payload['max_output_tokens'] ?? $maximum)));
         abort_if(strlen(json_encode($payload, JSON_THROW_ON_ERROR)) > 131072, 413);
         $reserve = OpenAiModels::cost($model, 272000, $payload['max_output_tokens']) + ($task === 'training' ? 10_000 : 0);
@@ -39,10 +61,34 @@ final class TenantAiGateway
             $spent = $config->table('usage')->where('tenant_id',$tenant->id)->where('created_at','>=',now()->startOfMonth())
                 ->selectRaw('coalesce(sum(coalesce(actual_microusd,reserved_microusd)),0) as total')->value('total');
             abort_if((int) $spent + $reserve > $current['limit'], 429, trans('tenant_ai.budget_exhausted'));
+            if ($task === 'clubhouse') {
+                abort_if($config->table('usage')->where('tenant_id',$tenant->id)->where('task','clubhouse')
+                    ->where('created_at','>=',now()->startOfMonth())->count() >= 100,429,trans('clubhouse_import.quota'));
+            }
             $config->table('usage')->insert(['id'=>$id,'tenant_id'=>$tenant->id,'task'=>$task,'mode'=>$credentials['mode'],
                 'project_id'=>$credentials['project'],'model'=>$model,'reserved_microusd'=>$reserve]);
         });
+        $remote = null;
         try {
+            if ($task === 'clubhouse') {
+                $current = $config->credentials($tenant->fresh() ?? abort(403));
+                abort_unless($current['fingerprint'] === $credentials['fingerprint'] && $current['revision'] === $credentials['revision'],409);
+            }
+            if ($document !== null) {
+                $upload = Http::withToken($credentials['key'])->withHeaders(['OpenAI-Project'=>$credentials['project']])
+                    ->acceptJson()->withoutRedirecting()->connectTimeout(5)->timeout(35)
+                    ->attach('file', $document['bytes'], $document['filename'], ['Content-Type'=>$document['mime']])
+                    ->post('https://api.openai.com/v1/files', ['purpose'=>$document['mime'] === 'application/pdf' ? 'user_data' : 'vision',
+                        'expires_after[anchor]'=>'created_at', 'expires_after[seconds]'=>'3600']);
+                abort_unless($upload->successful() && preg_match('/^file[-_][A-Za-z0-9_-]+$/D', (string)$upload->json('id')),502);
+                $remote = $upload->json('id');
+                $payload['input'][0]['content'][] = ['type'=>$document['mime'] === 'application/pdf' ? 'input_file' : 'input_image','file_id'=>$remote];
+            }
+            if ($task === 'clubhouse') {
+                $current = $config->credentials($tenant);
+                abort_unless($current['fingerprint'] === $credentials['fingerprint'] && $current['revision'] === $credentials['revision'],409);
+                abort_if(strlen(json_encode($payload,JSON_THROW_ON_ERROR)) > 131072,413);
+            }
             $response = Http::withToken($credentials['key'])->withHeaders(['OpenAI-Project'=>$credentials['project']])
                 ->acceptJson()->withoutRedirecting()->connectTimeout(5)->timeout($task === 'training' ? 85 : 35)
                 ->post('https://api.openai.com/v1/responses', $payload);
@@ -62,6 +108,13 @@ final class TenantAiGateway
                 ->update(['state'=>'attention','error_code'=>'provider_uncertain']);
             throw $error instanceof \Symfony\Component\HttpKernel\Exception\HttpException ? $error
                 : new \RuntimeException('Tenant AI provider requires attention', 502);
+        } finally {
+            if ($remote !== null) {
+                try {
+                    Http::withToken($credentials['key'])->withHeaders(['OpenAI-Project'=>$credentials['project']])
+                        ->withoutRedirecting()->connectTimeout(5)->timeout(10)->delete('https://api.openai.com/v1/files/'.$remote);
+                } catch (\Throwable) { /* Provider expiry bounds retention if deletion is uncertain. */ }
+            }
         }
     }
 }

@@ -19,6 +19,7 @@ final class PermissionCatalog
         'sponsor_runs' => 'Sponsorenlauf',
         'team_material' => 'team_material.title',
         'clubhouse_hours' => 'clubhouse.hours_permission', 'clubhouse_menus' => 'clubhouse.menus_permission',
+        'clubhouse_requests' => 'clubhouse_requests.permission',
         'reports' => 'Listen und Auswertungen', 'catalogs' => 'Stammdaten',
         'templates' => 'Nachrichtenvorlagen', 'social_media' => 'Social Media', 'tasks' => 'work_hub.tasks',
     ];
@@ -46,6 +47,7 @@ final class PermissionCatalog
         if ($module === 'team_material') return array_intersect_key(self::FUNCTIONS, array_flip(['view', 'create', 'update', 'issue', 'return', 'loss', 'damage', 'replacement', 'carryover', 'catalogs']));
         if ($module === 'clubhouse_hours') return array_intersect_key(self::FUNCTIONS, array_flip(['view', 'update']));
         if ($module === 'clubhouse_menus') return array_intersect_key(self::FUNCTIONS, array_flip(['view', 'update', 'send']));
+        if ($module === 'clubhouse_requests') return array_intersect_key(self::FUNCTIONS, array_flip(['view', 'create', 'update', 'approve', 'cancel', 'export']));
         if ($module === 'tasks') return array_intersect_key(self::FUNCTIONS, array_flip(['view','create','update','assign','complete','deactivate','restore']));
         if ($module === 'chat') {
             return array_intersect_key(self::FUNCTIONS, array_flip(['view', 'send', 'upload', 'download', 'poll', 'announce', 'moderate', 'groups', 'create_group']));

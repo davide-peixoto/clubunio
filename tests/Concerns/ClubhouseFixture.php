@@ -35,6 +35,7 @@ trait ClubhouseFixture
             'CREATE TABLE clubora.accounts(id INTEGER PRIMARY KEY,username TEXT,display_name TEXT,active INTEGER,api_only INTEGER,password TEXT,revision INTEGER,preferred_locale TEXT)',
             'CREATE TABLE clubora.tenant_accounts(id INTEGER PRIMARY KEY,tenant_id INTEGER,account_id INTEGER,role TEXT,portal_enabled INTEGER,access_profile_id INTEGER,revision INTEGER)',
             'CREATE TABLE clubora.clubhouse_settings(tenant_id INTEGER PRIMARY KEY,public_enabled INTEGER DEFAULT 0,timezone TEXT DEFAULT "Europe/Zurich",revision INTEGER DEFAULT 1)',
+            'CREATE TABLE clubora.clubhouse_reservation_settings(tenant_id INTEGER PRIMARY KEY,requests_public_enabled INTEGER DEFAULT 0,allow_special_opening_requests INTEGER DEFAULT 0,max_people INTEGER DEFAULT 500,max_duration_hours INTEGER DEFAULT 24,horizon_days INTEGER DEFAULT 365,revision INTEGER DEFAULT 1)',
             'CREATE TABLE clubora.clubhouse_grants(tenant_id INTEGER,account_id INTEGER,hours_write INTEGER,menus_write INTEGER,menus_publish INTEGER,active INTEGER,revision INTEGER,PRIMARY KEY(tenant_id,account_id))',
             'CREATE TABLE clubora.clubhouse_opening_rules(id INTEGER PRIMARY KEY AUTOINCREMENT,tenant_id INTEGER,title TEXT,starts_on TEXT,ends_on TEXT,weekdays TEXT,intervals TEXT,active INTEGER,revision INTEGER,created_at TEXT,updated_at TEXT)',
             'CREATE TABLE clubora.clubhouse_opening_exceptions(id INTEGER PRIMARY KEY AUTOINCREMENT,tenant_id INTEGER,rule_id INTEGER,date TEXT,closed INTEGER,intervals TEXT,note TEXT,revision INTEGER)',

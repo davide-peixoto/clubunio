@@ -1,5 +1,13 @@
 # ClubUnio
 
+## Clubhaus-Erweiterung (01.12.2026)
+
+Strukturierte Speisekarten aus PDF/DOCX/Bild, manuelle KI-Pruefung und Publikation,
+Anfragen/Reservationen mit Ressourcen/Kapazitaeten sowie dauerhafte
+Benachrichtigungsintents auf DEV und danach Stage ausgerollt. App-Quellen erweitert;
+nativer Neubau und reale Provider-/Geraeteabnahme noch erforderlich. PROD unveraendert.
+[Fachvertrag, Konfigurationsvoraussetzungen und Abnahme](deploy/CLUBUNIO-CLUBHOUSE-EXTENSIONS.md).
+
 ## Owner-Cockpit und Plattformausbau (01.12.2026)
 
 Owner-Dashboard im React-/ClubUnio-Design, Betriebsnachweise/Kosten, Vereinscockpit,

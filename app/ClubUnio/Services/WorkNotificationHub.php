@@ -16,6 +16,11 @@ class WorkNotificationHub
     {
         try{
             $id=(int)$row->object_id;
+            if($row->object_type==='clubhouse_request'){
+                app(ClubhouseRequestNotifications::class)->target($actor,$tenant,$id,false);
+                return ['label'=>trans('clubhouse_notifications.request',['id'=>$id]),
+                    'url'=>\App\ClubUnio\Pages\ClubhouseRequests::getUrl(['tenant'=>$tenant->slug,'request'=>$id])];
+            }
             if($row->object_type==='workspace_task'){$task=app(WorkTaskService::class)->get($actor,$tenant,$id);return ['label'=>$task->title,'url'=>\App\ClubUnio\Pages\TeamTasks::getUrl(['task'=>$id])];}
             if($row->object_type==='chat_mention')return app(WorkChatMentions::class)->target($actor,$tenant,$id);
             if($row->object_type==='expense'&&ExpenseResource::canViewAny()&&app(ExpenseService::class)->visible($actor,$tenant)->whereKey($id)->exists())return ['label'=>trans('workspace.expense_id',['id'=>$id]),'url'=>ExpenseResource::getUrl('view',['record'=>$id])];

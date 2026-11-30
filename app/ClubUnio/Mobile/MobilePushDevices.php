@@ -27,7 +27,8 @@ final class MobilePushDevices
     {
         $data = $request->validate(['installation_id' => 'required|uuid', 'installation_secret' => 'required|regex:/^[0-9a-f]{64}$/D',
             'app_id' => 'required|string|max:180', 'platform' => 'required|in:android,ios',
-            'token' => 'required|string|min:20|max:4096|regex:/^[^\s\x00-\x1f\x7f]+$/D', 'revision' => 'required|integer|min:0']);
+            'token' => 'required|string|min:20|max:4096|regex:/^[^\s\x00-\x1f\x7f]+$/D', 'revision' => 'required|integer|min:0',
+            'supported_kinds' => 'sometimes|array|list|max:1', 'supported_kinds.*' => 'required|string|in:clubhouse_request']);
         $app = app(MobilePushRegistry::class)->request($request, $data['app_id'], $data['platform']);
         $actor = app(MobileSessions::class)->authenticate($request);
         if ($app['fixed_tenant_id'] !== null) {
@@ -70,13 +71,17 @@ final class MobilePushDevices
             $bindings = DB::connection('clubunio')->table('clubora.mobile_push_bindings');
             $binding = (clone $bindings)->where('device_id', $data['installation_id'])->where('account_id', $actor->id)->lockForUpdate()->first();
             if ($binding) {
+                $bindingId = $binding->id;
                 $bindingRevision = (int) $binding->revision + (($binding->session_id !== $session->id || $binding->revoked_at !== null) ? 1 : 0);
                 (clone $bindings)->where('id', $binding->id)->update(['session_id' => $session->id, 'revision' => $bindingRevision, 'revoked_at' => null, 'updated_at' => $now]);
             } else {
                 $bindingRevision = 1;
-                $bindings->insert(['id' => (string) Str::uuid(), 'device_id' => $data['installation_id'], 'account_id' => $actor->id,
+                $bindingId = (string) Str::uuid();
+                $bindings->insert(['id' => $bindingId, 'device_id' => $data['installation_id'], 'account_id' => $actor->id,
                     'session_id' => $session->id, 'revision' => 1, 'created_at' => $now, 'updated_at' => $now]);
             }
+            app(\App\ClubUnio\Services\ClubhouseRequestNotifications::class)->registerCapabilities(
+                $actor, $session, $bindingId, $data['supported_kinds'] ?? []);
             return ['installation_id' => $data['installation_id'], 'revision' => $revision, 'binding_revision' => $bindingRevision];
         }); } catch (\Illuminate\Database\QueryException $error) {
             if ($error->getCode() === '23505') abort(409, 'Push token already bound.');

@@ -1,5 +1,28 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Clubhaus: Dokumente und Reservationen (01.12.2026)
+
+- [x] Private Originale, begrenzte PDF/DOCX/JPEG/PNG-Aufbereitung und strukturierter,
+  manuell gepruefter Speisekartenentwurf; unveraenderliche Publikationssnapshots.
+- [x] Anfragen/Reservationen, Statuslookups, Ressourcen, Kapazitaet, Sperren,
+  Sonderoeffnungen, Konversation, Zustaendigkeit und Portal-/App-Zugriff.
+- [x] Oeffentliches, mandantengebundenes Formular mit separatem Opt-in, CSRF,
+  Honeypot, Formularschluessel und Empfangsbestaetigung ohne verbindliche Buchung.
+- [x] Rechte getrennt von Menuepublikation, dauerhafte Ereignis-/Benachrichtigungsqueue,
+  IDs-only Push mit ausdruecklichem Device-Kompatibilitaetsnachweis und Widerrufspruefung.
+- [x] Drei exakte Owner-Migrationen, verschluesselte und verifizierte Sicherungen,
+  DEV vor Stage, native Testdaten jeweils vollstaendig zurueckgerollt.
+- [x] Instanzgebundene Clubhaus-Timer; allgemeine Scheduler/Versandfreigaben nicht aktiviert.
+- [ ] Mandanteneigene KI-Freigabe/Zugangsdaten und beschreibbares privates Stage-
+  Azure-Profil einrichten, danach echter Provider-Ende-zu-Ende-Test.
+- [ ] Neuer App-Build und physische iOS-/Android-Abnahme einschliesslich Push.
+- [ ] Separat freigegebener PROD-Rollout. PROD in diesem Paket unveraendert.
+
+Der Neuaufbau muss Migrationen 010010/010020/010030 vom 01.12.2026 und die neuen
+Storage-/Pushkind-Checks einschliessen. Keine Altdateien oeffentlich machen,
+kein automatisches Kopieren von PROD-Schluesseln oder Veroeffentlichen alter Menues.
+[Migration, Rueckweg und offene Grenzen](CLUBUNIO-CLUBHOUSE-EXTENSIONS.md).
+
 ## Owner-Plattform (01.12.2026)
 
 - [x] React-Kennzahlen, Quellen/Zeitraum, Support-/Sync-/KI-/Vertragsuebersicht.

@@ -188,7 +188,7 @@ class TenantDocumentStorage
 
     public static function parse(string $folder): ?array
     {
-        if (! preg_match('~^clubunio/storage/('.self::PROFILE.')/(registrations|members|expenses|ai|clubhouse)/([1-9][0-9]*)/([1-9][0-9]*)/$~D', $folder, $m)) {
+        if (! preg_match('~^clubunio/storage/('.self::PROFILE.')/(registrations|members|expenses|ai|clubhouse|clubhouse_import)/([1-9][0-9]*)/([1-9][0-9]*)/$~D', $folder, $m)) {
             return null;
         }
 
@@ -245,6 +245,13 @@ class TenantDocumentStorage
         return (bool) preg_match('/^'.self::PROFILE.'\.('.($ai ? 'pdf|txt|md|docx' : 'pdf|png|jpg|webp').')$/D', $filename);
     }
 
+    public static function storedFilename(string $filename, string $namespace): bool
+    {
+        return $namespace === 'clubhouse_import'
+            ? (bool) preg_match('/^'.self::PROFILE.'\.(pdf|docx|png|jpg)$/D', $filename)
+            : self::filename($filename, $namespace === 'ai');
+    }
+
     public function read(Tenant $tenant, string $folder, string $filename): string
     {
         $path = self::parse($folder);
@@ -254,7 +261,7 @@ class TenantDocumentStorage
 
             return app(AzureDocumentReader::class)->read($folder, $filename);
         }
-        abort_unless(self::filename($filename,$path['namespace']==='ai'), 404);
+        abort_unless(self::storedFilename($filename, $path['namespace']), 404);
         $profile = $this->profile($tenant, $path);
         if ($profile->provider === 'azure') {
             return app(AzureDocumentReader::class)->readAt($folder, $filename, $this->azure($profile));
@@ -281,7 +288,7 @@ class TenantDocumentStorage
 
             return;
         }
-        abort_unless(self::filename($filename,$path['namespace']==='ai'), 422);
+        abort_unless(self::storedFilename($filename, $path['namespace']), 422);
         $profile = $this->profile($tenant, $path);
         abort_unless(self::enabled($profile->provider), 403);
         if ($profile->provider === 'azure') {

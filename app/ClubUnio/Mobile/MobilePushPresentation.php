@@ -7,6 +7,12 @@ use Illuminate\Support\Facades\Crypt;
 /** Ephemeral presentation only: never stored in the routing envelope or outbox. */
 final class MobilePushPresentation
 {
+    public function clubhouse(string $locale): array
+    {
+        $locale = in_array($locale, ['de', 'en'], true) ? $locale : 'de';
+        return ['title' => trans('clubhouse_notifications.title', [], $locale), 'body' => trans('clubhouse_notifications.body', [], $locale)];
+    }
+
     public function notification(string $locale, ?array $source = null): array
     {
         $fallback = ['title' => trans('mobile_push.title', [], $locale), 'body' => trans('mobile_push.open', [], $locale)];

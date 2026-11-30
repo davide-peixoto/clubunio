@@ -9,14 +9,15 @@ use Illuminate\Support\Facades\DB;
 final class MobilePushTargets
 {
     public const KINDS = ['chat', 'announcement', 'invoice', 'planning', 'expense', 'member', 'member_change', 'registration',
-        'bus', 'document_receipt', 'document_file', 'document_archive', 'penalty', 'admin_notice', 'pitch_planning'];
+        'bus', 'document_receipt', 'document_file', 'document_archive', 'penalty', 'admin_notice', 'pitch_planning', 'clubhouse_request'];
 
     public function authorize(Account $actor, Tenant $tenant, string $kind, int $id): array
     {
         abort_unless($id > 0 && in_array($kind, self::KINDS, true), 404);
-        app(MobileAccess::class)->enter($actor, $tenant);
+        if ($kind !== 'clubhouse_request') app(MobileAccess::class)->enter($actor, $tenant);
         $extra = [];
         try { switch ($kind) {
+            case 'clubhouse_request': $extra = app(\App\ClubUnio\Services\ClubhouseRequestNotifications::class)->target($actor, $tenant, $id); break;
             case 'expense': app(ExpenseService::class)->visible($actor, $tenant)->findOrFail($id); break;
             case 'member': app(MobileMemberData::class)->member($actor, $tenant, $id); break;
             case 'member_change':

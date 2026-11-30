@@ -1,5 +1,17 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Clubhaus: Dokumentimporte und Reservationen (01.12.2026)
+
+DEV zuerst, danach Stage: 65/66 gezielte Quellen plus gepruefte Nachkorrekturen
+und Worker-Pruefdatei, bestehende native Sicherheits-/Schema-/Azure-Varianten
+erhalten. Drei additive Owner-Migrationen in clubunio_dev bzw. clubunio_stage;
+keine Benutzerrechte oder oeffentlichen Freigaben geaendert. DEV fehlender
+DocumentSafety-Adapter nachgezogen, echter ClamAV-Readiness-Test auf beiden gruen.
+Bestehenden DEV-Pushworker neu geladen; Stage-Pushzustellung bleibt ausgeschaltet.
+Nur neue Clubhaus-Jobs ueber eigene dev/stage Timer, kein globaler Scheduler aktiviert.
+Keine .env-/Konfigurationscache-/TLS-/Tunnel- oder PROD-Aenderung.
+[Abnahme, Sicherungen, Installationsvertrag und Grenzen](CLUBUNIO-CLUBHOUSE-EXTENSIONS.md).
+
 ## Owner-Plattform vorbereitet (01.12.2026)
 
 Lokal implementiertes Owner-Cockpit mit Supportvollzugriff ohne festen Timer,

@@ -20,6 +20,11 @@ final class MobilePushOutbox
             ->select(['b.id', 'b.device_id', 'b.session_id', 'b.revision as binding_revision', 'd.revision as device_revision'])->get();
         if ($bindings->isEmpty() || ! $this->boundTargetAllowed($actor, $tenant, $kind, $object, $bindings->pluck('session_id')->all())) return 0;
         foreach ($bindings as $binding) {
+            if ($kind === 'clubhouse_request') {
+                $session = $db->table('clubora.mobile_sessions')->where('id', $binding->session_id)->where('account_id', $actor->id)->first();
+                if (! $session || ! app(\App\ClubUnio\Services\ClubhouseRequestNotifications::class)->clientSupports($session,
+                    $binding->id, (int) $binding->binding_revision, (int) $binding->device_revision)) continue;
+            }
             $count += $db->table('clubora.mobile_push_outbox')->insertOrIgnore(['id' => (string) Str::uuid(), 'binding_id' => $binding->id,
                 'account_id' => $actor->id, 'device_id' => $binding->device_id, 'tenant_id' => $tenant->id, 'kind' => $kind,
                 'object_id' => $object, 'event_key' => $eventKey, 'device_revision' => $binding->device_revision,
@@ -76,6 +81,10 @@ final class MobilePushOutbox
             if (!$lockedProjection && str_starts_with($key, 'mobile.current_season.'.$tenant->id.'.')) $request->attributes->remove($key);
         }
         try {
+            if ($kind === 'clubhouse_request') {
+                app(\App\ClubUnio\Services\ClubhouseRequestNotifications::class)->target($actor, $tenant, $object);
+                return true;
+            }
             app(MobileAccess::class)->enter($actor, $tenant);
             if (in_array($kind, ['chat', 'announcement'], true)) {
                 return app(ChatAccess::class)->duringRead($actor, $tenant, function () use ($actor, $tenant, $kind, $object, $delivery) {
@@ -145,6 +154,10 @@ final class MobilePushOutbox
                 || ! $this->publicationCurrent($tenant, $row, $chatSource)) {
                 $finish(['state' => 'discarded', 'code' => 'authorization_changed']); return true;
             }
+            if ($row->kind === 'clubhouse_request' && ! app(\App\ClubUnio\Services\ClubhouseRequestNotifications::class)->clientSupports($session,
+                $binding->id, (int) $binding->revision, (int) $device->revision)) {
+                $finish(['state' => 'discarded', 'code' => 'client_kind_unsupported']); return true;
+            }
             try {
                 $app = app(MobilePushRegistry::class)->app($device->app_id, $device->platform, $device->origin);
                 if ($app['fixed_tenant_id'] !== ($device->fixed_tenant_id === null ? null : (int) $device->fixed_tenant_id)) throw new \LogicException('App binding changed');
@@ -158,6 +171,7 @@ final class MobilePushOutbox
                     ->where('joined_after', '<', $chatSource['message']->id)->exists()) $chatSource = null;
                 $locale = app(MobileLanguages::class)->forAccount($actor)['language'];
                 $notification = app(MobilePushPresentation::class)->notification($locale ?? config('clubunio-languages.default', 'de'), $chatSource);
+                if ($row->kind === 'clubhouse_request') $notification = app(MobilePushPresentation::class)->clubhouse($locale ?? 'de');
                 $result = app(MobilePushFcm::class)->send($app, $token,
                     new MobilePushEnvelope((int) $actor->id, (int) $tenant->id, $row->kind, (int) $row->object_id, $row->id), $notification);
             } catch (\Throwable) { $result = ['state' => 'attention', 'code' => 'provider_configuration']; }
@@ -184,6 +198,7 @@ final class MobilePushOutbox
 
     private function publicationCurrent(Tenant $tenant, object $row, ?array &$chatSource = null): bool
     {
+        if ($row->kind === 'clubhouse_request') return app(\App\ClubUnio\Services\ClubhouseRequestNotifications::class)->publicationCurrent($tenant, $row);
         if ($row->kind === 'admin_notice') return app(MobileAdminNoticeAccess::class)->publicationCurrent($tenant, (int) $row->object_id);
         if (str_starts_with($row->event_key, 'chat.message:')) {
             if (! preg_match('/^chat\.message:([1-9][0-9]*)$/D', $row->event_key, $matches)) return false;

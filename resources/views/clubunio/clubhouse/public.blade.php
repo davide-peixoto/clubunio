@@ -7,4 +7,8 @@
     </section>
     <section class="cu-ch-band"><header><h2>{{ trans('clubhouse.hours') }}</h2></header>@include('clubunio.clubhouse.opening-days', ['days' => array_slice($overview['days'], 0, 14)])</section>
     <section class="cu-ch-band"><header><h2>{{ trans('clubhouse.current_menus') }}</h2></header>@include('clubunio.clubhouse.published-menus', ['publishedMenus' => $overview['menus'], 'publicView' => true])</section>
+    @if(\Illuminate\Support\Facades\Schema::connection('clubunio')->hasTable('clubora.clubhouse_reservation_settings') && app(\App\ClubUnio\Services\ClubhouseReservationService::class)->publicAllowed($tenant))
+        <section class="cu-ch-band"><a class="cu-ch-link" href="{{ route('clubunio.clubhouse.request.form', ['tenant' => $tenant->slug, 'lang' => app()->getLocale()]) }}">@svg('heroicon-o-calendar-days') {{ trans('clubhouse_public.title') }}</a></section>
+    @endif
+    <footer class="cu-ch-band"><a href="https://clubunio.ch" rel="noopener">{{ trans('clubhouse_import.powered_by') }}</a></footer>
 </main></body></html>

@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Validator;
 
 require __DIR__.'/clubunio-console.php';
+require __DIR__.'/clubunio-clubhouse-import-workers.php';
+require __DIR__.'/clubunio-clubhouse-notification-workers.php';
 
 Artisan::command('clubunio:keycloak-test-invite {tenant} {account} {--first-name=} {--last-name=}', function () {
     $db = DB::connection('clubunio');

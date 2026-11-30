@@ -1,5 +1,14 @@
 # Clubhaus
 
+## Dokumentimporte und Reservationen (01.12.2026)
+
+DEV/Stage um strukturierte Speisekarten, kontrollierte KI-Importe,
+Anfragen/Reservationen und dauerhafte Benachrichtigungen erweitert. App-Quellen
+unterstuetzen die gleichen Vertraege; kein nativer Build. Echte KI-Aufbereitung
+setzt eine freigegebene Mandantenkonfiguration voraus; Stage braucht ausserdem
+ein beschreibbares privates Azure-Profil. Kein PROD-Rollout und kein echter Testversand.
+[Umsetzung, Migration und Abnahme](CLUBUNIO-CLUBHOUSE-EXTENSIONS.md).
+
 ## Benutzerabnahme und PDF-Upload (30.11.2026)
 
 Website-Einbindung und grundsaetzliche App-Funktion vom Benutzer bestaetigt;

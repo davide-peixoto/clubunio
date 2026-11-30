@@ -1,0 +1,18 @@
+[Unit]
+Description=ClubUnio __INSTANCE__ bounded clubhouse import and notification worker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=__USER__
+Group=__GROUP__
+WorkingDirectory=__APP__
+ExecStart=__PHP__ __APP__/artisan clubunio:clubhouse-imports --limit=1
+ExecStart=__PHP__ __APP__/artisan clubunio:clubhouse-notifications --limit=20 --tenants=20
+TimeoutStartSec=180
+TimeoutStopSec=45
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=__APP__/storage __APP__/bootstrap/cache /tmp

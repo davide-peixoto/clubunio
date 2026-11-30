@@ -39,6 +39,8 @@ final class ClubhouseController
         foreach ($overview['menus'] as &$menu) {
             $menu['document_url'] = $menu['has_document'] ? route('clubunio.clubhouse.public.pdf', ['tenant' => $tenant->slug, 'menu' => $menu['id']]) : null;
         }
+        $overview['request_url'] = app(\App\ClubUnio\Services\ClubhouseReservationService::class)->publicAllowed($tenant)
+            ? route('clubunio.clubhouse.request.form', ['tenant' => $tenant->slug, 'lang' => app()->getLocale()]) : null;
 
         return response()->json(['data' => $overview])->header('Cache-Control', 'no-store')
             ->header('Access-Control-Allow-Origin', '*')->header('X-Content-Type-Options', 'nosniff');
@@ -88,6 +90,20 @@ final class ClubhouseController
 
         return $this->pdf($channel ? app(ClubhouseMenus::class)->publishedDocument($tenant, $menu, $channel)
             : app(ClubhouseMenus::class)->document($request->user('portal'), $tenant, $menu), $menu);
+    }
+
+    public function portalRequests(Request $request, Tenant $tenant)
+    {
+        $actor = $request->user('portal');
+        $bound = app(TenantDomainService::class)->resolve($request);
+        abort_if($bound && ! $bound->is($tenant), 404);
+        app(\App\ClubUnio\Services\ClubhouseReservationAccess::class)->enter($actor, $tenant);
+        app()->setLocale(app(LanguagePreferences::class)->resolve($actor->preferred_locale,
+            $request->session()->get('clubunio.locale'), $tenant->default_locale));
+
+        return response()->view('clubunio.clubhouse.requests-portal', ['tenant' => $tenant, 'actor' => $actor,
+            'tenants' => collect([$tenant]), 'portalTitle' => trans('clubhouse_requests.title'), 'portalModule' => 'clubhouse'])
+            ->header('Cache-Control', 'private, no-store');
     }
 
     private function pdf(string $bytes, int $id)
