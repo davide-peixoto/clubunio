@@ -10,10 +10,12 @@ final class ChatPreferences
     public function get(Account $actor, Tenant $tenant): array
     {
         app(ChatAccess::class)->enter($actor, $tenant);
+        $available=app(\App\ClubUnio\Services\MobileModuleReleases::class)->allows($actor,$tenant,'ChatUebersetzung');
         $row = app(ChatService::class)->table($tenant, 'chat_preferences')->where('account_id', $actor->id)->first();
         $language = app(ChatTranslationLanguages::class)->effective($row->target_language ?? null);
         return ['revision' => (int) ($row->revision ?? 0),
-            'translation_enabled' => (bool)($row->translation_enabled ?? false) && !$language['language_fallback'] && $language['language'] !== null,
+            'translation_available'=>$available,
+            'translation_enabled' => $available && (bool)($row->translation_enabled ?? false) && !$language['language_fallback'] && $language['language'] !== null,
             'target_language' => $language['language'], 'language_policy' => $language['language_policy'], 'language_fallback' => $language['language_fallback']];
     }
 
@@ -21,6 +23,7 @@ final class ChatPreferences
     public function save(Account $actor, Tenant $tenant, array $input): array
     {
         app(ChatAccess::class)->authorize($actor, $tenant, 'send');
+        abort_unless(app(\App\ClubUnio\Services\MobileModuleReleases::class)->allows($actor,$tenant,'ChatUebersetzung'),403);
         $data = Validator::make($input, ['revision' => 'required|integer|min:0', 'translation_enabled' => 'required|boolean',
             'target_language' => app(ChatTranslationLanguages::class)->rules()])->validate();
         $data['target_language'] = app(ChatTranslationLanguages::class)->normalize($data['target_language']);

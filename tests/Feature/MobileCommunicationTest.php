@@ -264,6 +264,47 @@ CREATE TABLE clubora.banks (id integer PRIMARY KEY, tenant_id integer, name text
         $this->assertSame(4, app(ExpenseService::class)->visible($this->admin, $this->tenant)->count());
     }
 
+    public function test_sports_facility_sections_can_be_released_independently_under_one_module(): void
+    {
+        $adminToken=$this->token($this->admin);
+        $this->moduleReleaseFixture();
+        $this->db->table('clubora.mobile_module_options')->insert(['tenant_id'=>$this->tenant->id,'key'=>'Platzverfugbarkeit','name'=>'Anlagenstatus']);
+        $service=app(\App\ClubUnio\Services\MobileModuleReleases::class);
+        $service->save($this->admin,$this->tenant,null,['module_key'=>'Anlagenstatus','mode'=>'off','roles'=>[],
+            'profile_ids'=>[],'account_ids'=>[],'revision'=>0,'reason'=>'Facility status independently disabled']);
+        $this->assertContains('Platzverfugbarkeit',app(\App\ClubUnio\Services\MobileModuleSettings::class)->visibleKeys($this->admin,$this->tenant));
+        $this->assertTrue($service->allows($this->admin,$this->tenant,'Platzreservationen'));
+        $this->withToken($adminToken)->getJson($this->url('facilities/fields'))->assertForbidden();
+        $row=$service->save($this->admin,$this->tenant,null,['module_key'=>'Platzreservationen','mode'=>'pilot','roles'=>['office'],
+            'profile_ids'=>[],'account_ids'=>[],'revision'=>0,'reason'=>'Reservations restricted to office pilot']);
+        $this->assertFalse($service->allows($this->trainer,$this->tenant,'Platzreservationen'));
+        $this->withToken($adminToken)->getJson($this->url('pitch-planning/requests'))->assertForbidden();
+        $this->withToken($adminToken)->getJson($this->url('my-teams/1/pitch-calendar'))->assertForbidden();
+        $this->assertSame('pilot',$row->mode);
+        (require base_path('database/clubunio/2026_11_30_011000_mobile_section_releases.php'))->up();
+        $this->assertFalse($service->allows($this->admin,$this->tenant,'Anlagenstatus'));
+        $this->assertSame('pilot',$row->fresh()->mode);
+    }
+
+    public function test_translation_release_off_keeps_chat_available_but_denies_translation_and_preference_changes(): void
+    {
+        $token=$this->token($this->admin);
+        $this->moduleReleaseFixture();
+        $this->db->table('clubora.mobile_module_releases')->where('module_key','Chat')->update(['mode'=>'all']);
+        $this->db->table('clubora.chat_preferences')->insert(['tenant_id'=>$this->tenant->id,'account_id'=>$this->admin->id,
+            'target_language'=>'en','translation_enabled'=>true,'revision'=>3]);
+        app(\App\ClubUnio\Services\MobileModuleReleases::class)->save($this->admin,$this->tenant,null,[
+            'module_key'=>'ChatUebersetzung','mode'=>'off','roles'=>[],'profile_ids'=>[],'account_ids'=>[],
+            'revision'=>0,'reason'=>'Translation disabled independently of chat']);
+        $this->assertTrue(app(ChatAccess::class)->allows($this->admin,$this->tenant,'send'));
+        $this->withToken($token)->getJson($this->url('chat-preferences'))->assertOk()
+            ->assertJsonPath('data.translation_available',false)->assertJsonPath('data.translation_enabled',false);
+        $this->postJson($this->url('chat-preferences'),['revision'=>3,'target_language'=>'en','translation_enabled'=>true])->assertForbidden();
+        try {app(ChatPreferences::class)->allowTranslation($this->admin,$this->tenant,'en');$this->fail('Disabled translation permitted');}
+        catch(HttpExceptionInterface $e) {$this->assertSame(403,$e->getStatusCode());}
+        $this->assertTrue((bool)$this->db->table('clubora.chat_preferences')->where('account_id',$this->admin->id)->value('translation_enabled'));
+    }
+
     private function moduleReleaseFixture(): void
     {
         $this->db->unprepared('CREATE TABLE clubora.access_profiles (id integer PRIMARY KEY,tenant_id integer,name text,active boolean,mobile_modules text);

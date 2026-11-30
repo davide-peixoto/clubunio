@@ -10,6 +10,11 @@ use Illuminate\Validation\Rule;
 /** Release audience is an additional restriction, never a business permission. */
 final class MobileModuleReleases
 {
+    public const MODULES = MobileModuleSettings::MODULES + [
+        'Anlagenstatus'=>'app-modules.facility_status',
+        'Platzreservationen'=>'app-modules.pitch_reservations',
+        'ChatUebersetzung'=>'app-modules.chat_translation',
+    ];
     public function enabled(): bool
     {
         return config('clubunio-mobile.module_releases_enabled', false) === true;
@@ -27,7 +32,7 @@ final class MobileModuleReleases
 
     public function allowedKeys(Account $actor, Tenant $tenant, array $keys): array
     {
-        $keys=array_values(array_intersect($keys,array_keys(MobileModuleSettings::MODULES)));
+        $keys=array_values(array_intersect($keys,array_keys(self::MODULES)));
         if (! $this->enabled()) return $keys;
         if (! $actor->active || $actor->api_only || ! $this->ready()) return [];
         $db=DB::connection('clubunio');
@@ -71,7 +76,7 @@ final class MobileModuleReleases
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             abort_unless($this->enabled() && $this->ready() && app(AccountAdministrationService::class)->allowed($actor, $tenant), 403);
             $data = Validator::make($input, [
-                'module_key' => ['required', Rule::in(array_keys(MobileModuleSettings::MODULES))],
+                'module_key' => ['required', Rule::in(array_keys(self::MODULES))],
                 'mode' => ['required', Rule::in(['off', 'pilot', 'all'])],
                 'roles' => 'present|array|max:20', 'roles.*' => ['string', 'distinct', Rule::in(['admin','office','technical_lead','trainer','member','parent','player','profile'])],
                 'profile_ids' => 'present|array|max:100', 'profile_ids.*' => 'integer|min:1|distinct',

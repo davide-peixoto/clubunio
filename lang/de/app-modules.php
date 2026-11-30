@@ -1,5 +1,9 @@
 <?php
 return [
+    'chat_translation'=>'Chatübersetzung',
+    'sports_facility'=>'Sportanlage',
+    'facility_status'=>'Sportanlage – Anlagenstatus',
+    'pitch_reservations'=>'Sportanlage – Platzreservationen',
     'title'=>'App-Modulfreigaben','singular'=>'App-Modulfreigabe','navigation'=>'App', 'chat'=>'Chat',
     'module'=>'Modul','mode'=>'Freigabe','off'=>'Aus','pilot'=>'Testbetrieb','all'=>'Ein',
     'roles'=>'Berechtigungsgruppen im Testbetrieb','profiles'=>'App-Profile im Testbetrieb','accounts'=>'Testbenutzer',

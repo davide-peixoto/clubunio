@@ -97,14 +97,18 @@ final class MobileAccountController
         // Presentation compatibility only; feature claims never grant permissions.
         $supported = explode(',', substr((string) $request->header('X-ClubUnio-Mobile-Features', ''), 0, 512));
         $pitchAllowed = in_array('Platzverfugbarkeit', $visibleKeys, true)
+            && app(\App\ClubUnio\Services\MobileModuleReleases::class)->allows($actor,$tenant,'Platzreservationen')
             && config('clubunio-mobile.native_pitch_planning_enabled', false)
             && app(\App\ClubUnio\Services\PitchPlanningProjection::class)->ready()
             && app(\App\ClubUnio\Services\PitchPlanningService::class)->canView($actor, $tenant);
         $pitchNative = $pitchAllowed && in_array('pitch-planning-v1', $supported, true);
-        $facilitiesAllowed = config('clubunio-mobile.native_facilities_enabled')
+        $facilitiesAllowed = in_array('Platzverfugbarkeit', $visibleKeys, true)
+            && app(\App\ClubUnio\Services\MobileModuleReleases::class)->allows($actor,$tenant,'Anlagenstatus')
+            && config('clubunio-mobile.native_facilities_enabled')
             && app(MobileFacilitiesData::class)->canRead($actor, $tenant);
         $facilitiesNative = $facilitiesAllowed && in_array('facilities-v1', $supported, true);
         foreach ($map as $key => $permission) {
+            if ($key==='Platzverfugbarkeit' && !$pitchAllowed && !$facilitiesAllowed) continue;
             if (! in_array($key, $visibleKeys, true)) { continue; }
             $followupAllowed = app(MobileFollowupModules::class)->allowed($key, $actor, $tenant);
             $penaltyAllowed = $key === 'Penalty' && app(MobilePenaltyAccess::class)->canPlay($actor, $tenant);

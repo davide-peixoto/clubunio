@@ -1,5 +1,9 @@
 <?php
 return [
+    'chat_translation'=>'Chat translation',
+    'sports_facility'=>'Sports facility',
+    'facility_status'=>'Sports facility – Facility status',
+    'pitch_reservations'=>'Sports facility – Pitch reservations',
     'title'=>'App module releases','singular'=>'App module release','navigation'=>'App', 'chat'=>'Chat',
     'module'=>'Module','mode'=>'Release','off'=>'Off','pilot'=>'Pilot','all'=>'On',
     'roles'=>'Pilot permission groups','profiles'=>'Pilot app profiles','accounts'=>'Test users',

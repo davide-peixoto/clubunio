@@ -125,3 +125,7 @@ App-Wartungssperre oder weiterhin wirksame Zugriffsgates. Kein Tabellen-Drop.
 
 Nativer Neubau und Sichtprüfung auf iPhone/Android stehen noch aus. Dieses Paket
 ändert keinen Store-Testkanal und veröffentlicht keinen neuen Store-Build.
+
+## Ergänzung Sportanlage / Chatübersetzung
+
+Sportanlage hat getrennte Teilfreigaben für Anlagenstatus und Platzreservationen; Chatübersetzung ist unabhängig vom Chat schaltbar. Vier initiale Freigabezeilen erhalten den bisherigen Betrieb. [Bedienung, Migration und Abnahme](CLUBUNIO-SPORT-SECTIONS.md).

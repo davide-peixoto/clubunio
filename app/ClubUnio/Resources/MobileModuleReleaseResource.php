@@ -42,7 +42,7 @@ class MobileModuleReleaseResource extends CatalogResource
     }
     public static function form(Schema $schema): Schema {
         return $schema->components([
-            Select::make('module_key')->label(trans('app-modules.module'))->options(array_map(fn($name)=>__($name),MobileModuleSettings::MODULES))->required(),
+            Select::make('module_key')->label(trans('app-modules.module'))->options(array_map(fn($name)=>__($name),MobileModuleReleases::MODULES))->required(),
             Select::make('mode')->label(trans('app-modules.mode'))->options(['off'=>trans('app-modules.off'),'pilot'=>trans('app-modules.pilot'),'all'=>trans('app-modules.all')])->default('off')->required(),
             Select::make('roles')->label(trans('app-modules.roles'))->multiple()->default([])->options(collect(['admin','office','technical_lead','trainer','member','parent','player','profile'])->mapWithKeys(fn($role)=>[$role=>trans('app-modules.'.$role)])->all()),
             Select::make('profile_ids')->label(trans('app-modules.profiles'))->multiple()->default([])->options(fn()=>DB::connection('clubunio')->table('clubora.access_profiles')->where('tenant_id',Filament::getTenant()->id)->where('active',true)->pluck('name','id')->all()),
@@ -54,7 +54,7 @@ class MobileModuleReleaseResource extends CatalogResource
     public static function table(Table $table): Table {
         $save=fn($record,$data,$livewire)=>FormMutation::run($livewire,fn()=>app(MobileModuleReleases::class)->save(Filament::auth()->user(),Filament::getTenant(),$record?->id,$data));
         return $table->columns([
-            TextColumn::make('module_key')->label(trans('app-modules.module'))->formatStateUsing(fn($state)=>__(MobileModuleSettings::MODULES[$state]??$state)),
+            TextColumn::make('module_key')->label(trans('app-modules.module'))->formatStateUsing(fn($state)=>__(MobileModuleReleases::MODULES[$state]??$state)),
             TextColumn::make('mode')->label(trans('app-modules.mode'))->formatStateUsing(fn($state)=>trans('app-modules.'.$state)),
             TextColumn::make('revision')->label(trans('app-modules.revision')),
         ])->headerActions([CreateAction::make()->using(fn($data,$livewire)=>$save(null,$data,$livewire))])->recordActions([

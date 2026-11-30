@@ -2598,3 +2598,7 @@ Fehlenden Rechnungsbutton auf PROD korrigiert: zentrale Rechnungs-Leseberechtigu
 ## 30.11.2026: Zentrale App-Modulfreigaben
 
 Aus/Testbetrieb/Ein je Verein/Instanz, Rollen/Profile/Testkonten, Vorschau und Audit umgesetzt. DEV/Stage erhalten bisherigen Chatbetrieb, SV Sissach PROD Pilot Admin/Backoffice, Trainer ausgeschlossen. 93 Backendtests, 18 App-Tests und native Instanzprüfungen bestanden. App-Neubau/Geräteabnahme bleibt offen. [Migration und Rückweg](CLUBUNIO-APP-MODULE-RELEASES.md).
+
+## 30.11.2026: Sportanlage und Chatübersetzung
+
+Gemeinsame Sportanlage mit Anlagenstatus und Platzreservationen (Kalender/Reservationsliste), unabhängig schaltbare Teilfreigaben und Chatübersetzung. Auf DEV/Stage/PROD ergänzt; bestehender Chatpilot bleibt erhalten. 29 isolierte App-Tests, vier gezielte Backendtests und Instanzprüfungen grün. App-Neubau erforderlich. [Migration und Rückweg](CLUBUNIO-SPORT-SECTIONS.md).

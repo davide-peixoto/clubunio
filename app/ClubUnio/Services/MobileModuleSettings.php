@@ -9,7 +9,7 @@ final class MobileModuleSettings
 {
     public const MODULES = [
         'Chat'=>'app-modules.chat',
-        'Spesen'=>'Spesen', 'Mitglieder'=>'Mitglieder', 'Platzverfugbarkeit'=>'Anlagenstatus',
+        'Spesen'=>'Spesen', 'Mitglieder'=>'Mitglieder', 'Platzverfugbarkeit'=>'app-modules.sports_facility',
         'MitgliederAnmeldungen'=>'Mitgliederanmeldungen', 'Teams'=>'Meine Mannschaften',
         'Teamplanung'=>'Teamplanung', 'Trainingsplaner'=>'KI-Trainingsplanung',
         'BusReservationen'=>'Busreservierungen', 'Dokumente'=>'Dokumente', 'Sponsorenlauf'=>'Sponsorenlauf', 'Penalty'=>'Vereinschallenge',
@@ -20,7 +20,10 @@ final class MobileModuleSettings
     {
         return DB::connection('clubunio')->table('clubora.mobile_module_options')
             ->where('tenant_id',$tenant->id)->where('active',true)->orderBy('sort_order')
-            ->pluck('name','key')->map(fn ($label, $key) => $key === 'Chat' ? trans('app-modules.chat') : ($key === 'Clubhaus' && $label === 'Clubhaus' ? trans('clubhouse.title') : $label))->all();
+            ->pluck('name','key')->map(fn ($label, $key) => match($key) {
+                'Chat'=>trans('app-modules.chat'), 'Platzverfugbarkeit'=>trans('app-modules.sports_facility'),
+                default=>$key === 'Clubhaus' && $label === 'Clubhaus' ? trans('clubhouse.title') : $label,
+            })->all();
     }
 
     public function visibleKeys(Account $actor, Tenant $tenant): array
