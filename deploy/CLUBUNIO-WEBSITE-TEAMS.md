@@ -43,5 +43,34 @@ No schema change. Rollback only the captured publication flags.
 
 ## Deployment status
 
-Implementation and DEV rollback tests completed. Stage push, automatic deployment,
-publication-flag change and www2 verification pending. Production unchanged.
+Implementation committed main92459d02, promoted Stage4600a98d. RunCloud received
+the webhook but recorded a deployment error. Root-owned hardened code denies
+runcloud traversal/write access; no reset/chown or permission weakening performed.
+With explicit approval, two reviewed API files deployed with baseline hash guard,
+backup and preserved ACL. Stage API: team100 26 players/2 staff; 49 current-season
+Winter times, no Summer rows. Teams170/190/1160 also verified. Members API403.
+
+Exactly49 Winter rows in season74 were published after explicit user approval,
+private backup /root/clubunio-releases/website-winter-publication-20261130.json.
+Other seasons/periods unchanged. No schema migration. WWW2 release
+www2-clubunio-dynamic-20261130-02 verified by hosting checks; ENV and DB unchanged.
+
+## Protected automatic deployment
+
+Owner approved a separate root-owned worker, without code write permission for
+RunCloud or PHP. /usr/local/sbin/clubunio-stage-deploy.py polls only origin/stage
+every60seconds via clubunio-stage-deploy.timer. Root-only state/bare repository
+and per-release rollback copies live under /var/lib/clubunio-stage-deploy.
+Initial revision4600a98d independently compared to the actual two-file release.
+Six guard tests passed on DEV and Stage. Worker rejects migrations/dependencies,
+unreviewed paths, symlinks, non-fast-forwards and runtime/source conflicts.
+It never runs migrations or resets the runtime tree. Code updates use a short
+Stage maintenance window, preserved ACL, PHP lint, cache rebuild and API401
+health check; failures restore backed-up files. No production target exists.
+
+RunCloud's old Git webhook is receipt history only and is NOT the deployment
+authority; its existing failed jobs may remain visible. New branch updates are
+handled by the protected worker. Monitor systemctl/journalctl for the new unit.
+Stop automatic activation with systemctl stop clubunio-stage-deploy.timer.
+The existing Stage runtime Git checkout stays untouched; state.json records the
+deployed branch revision. Intentional pre-existing runtime differences remain.
