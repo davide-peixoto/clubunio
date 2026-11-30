@@ -8,7 +8,8 @@ Stand 01.12.2026. Lokale Implementierung; kein Serverrollout durch dieses Dokume
 Plattformadministratoren auf zentral erlaubten Hosts. CSRF, Rate Limits,
 private/no-store und erneute Freigabepruefung innerhalb jeder Schreibtransaktion.
 Vereinsanlage, Design/Logo, Domains, Lizenz und Integrationszugang bleiben bei
-den bestehenden Fachservices. Es gibt keine zusaetzliche SMTP-/Secretablage.
+den bestehenden Fachservices. Das neue Vereins-SMTP-Profil wird ausschliesslich
+im separaten SMTP-Dienst verwaltet; der Wizard dupliziert keine Zugangsdaten.
 
 Fortschritt, Kontakt und sechs Einrichtungsbestaetigungen werden pro Verein
 gespeichert. Optimistische Revision verhindert paralleles Ueberschreiben.
@@ -31,6 +32,10 @@ Es werden keine importierbaren Beispieldatensaetze mitgeliefert.
 Sprachunabhaengige Feldnamen sind Teil
 des Importvertrags; Bedienung/Erklaerungen/Fehlermeldungen DE/EN.
 Quellfreitexte bleiben unveraendert, abgesehen von dokumentiertem Rand-Whitespace.
+Importierte Lookup-Namen werden nicht automatisch uebersetzt. Getrennte DE/EN-
+Varianten werden danach in der bestehenden Lookup-Uebersetzungsverwaltung
+gepflegt. Fehlt eine Variante, verwendet `LookupTranslations::label()` den
+unveraenderten Basisnamen als dokumentierten Fallback.
 
 - XLSX oder kommagetrennte UTF-8-CSV; maximal 2 MiB, 500 Datensaetze, 20 Spalten.
 - OOXML entpackt maximal 8 MiB / 100 Eintraege; keine Extraktion ins Dateisystem.
@@ -96,3 +101,8 @@ Roundtrip/Formelsperre, Mapping und kanonische Mitglieder-Serviceuebergabe.
 Der Mitgliedertest mockt den Fachservice, ersetzt keine native PostgreSQL-
 Fachabnahme. Vor Serveraktivierung zusaetzlich Owner-DDL, realen Mitgliederpfad
 mit synthetischen Daten/Rollback und angemeldete DE/EN-Browserbedienung pruefen.
+
+Native Ergaenzung: GitHub-Lauf46536576805 pruefte inzwischen alle fuenf
+Paketmigrationen und den echten Mitgliederimport ueber `MemberService` auf
+isoliertem PostgreSQL16 ohne Service-Mocks erfolgreich. Alle Fixtures/DDL wurden
+zurueckgerollt. Instanzinstallation und angemeldete Serverbedienung bleiben separat.

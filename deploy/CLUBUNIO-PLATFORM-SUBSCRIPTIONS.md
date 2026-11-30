@@ -81,5 +81,7 @@ HTTP-Routen sowie echtes Rendern und Absenden der Vertragsmaske.
 Tests ersetzen die ClubUnio-Verbindung mit einer privaten In-Memory-Datenbank;
 keine produktiven Datenbanken oder Anbieter werden aufgerufen.
 
-PHP-Syntaxprüfung erfolgreich. PostgreSQL-DDL- und angemeldete visuelle
-Abnahme sind vor Serverfreigabe separat durchzuführen.
+PHP-Syntaxprüfung erfolgreich. PostgreSQL-DDL und native Vertrags-/Vorschau-
+Constraints sind im GitHub-Lauf46536576805 auf isoliertem PostgreSQL16 geprüft.
+Lokale synthetische Vertragsansicht bei390px visuell geprüft. Instanzinstallation
+und angemeldete visuelle Serverabnahme bleiben vor Serverfreigabe separat.

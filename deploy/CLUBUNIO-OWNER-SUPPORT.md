@@ -121,6 +121,11 @@ Tabelle und Journal erhalten. `down()` verweigert das Loeschen der Historie.
 
 ## Lokale Abnahme
 
+Zusaetzlich erfolgreich: GitHub-Lauf46536576805 mit nativen PostgreSQL16-
+Migrationen, Registrytriggern, Actor-FKs und echtem Mitgliederimport unter Owner-
+Identitaet ohne Vereinsmitgliedschaft. Details und Link im
+[Paketnachweis](CLUBUNIO-OWNER-COCKPIT.md#github-abnahme-und-synchronisation).
+
 `php vendor/phpunit/phpunit/phpunit tests/Feature/OwnerSupportTest.php`:
 12 Tests / 126 Assertions erfolgreich, synthetisches SQLite mit isoliertem
 `clubora`-Schema und gesperrten externen HTTP-Aufrufen. Geprueft:

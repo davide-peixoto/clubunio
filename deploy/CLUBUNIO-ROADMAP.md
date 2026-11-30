@@ -13,6 +13,8 @@
 - [x] Betriebsnachweise/Kosten nach Instanz/Verein; abgelaufene Nachweise markieren.
 - [x] DE/EN, isolierte Fach-/HTTP-Tests und lokale Desktop-/Mobil-Sichtpruefung.
 - [x] CI mit frischem PostgreSQL-Service und gezielter nativer Migrationspruefung.
+- [x] GitHub-Lauf46536576805:50 Tests/349 Assertions, alle drei nativen Faelle
+  ohne Skip, Migrationen/Actor-FKs und echter Mitgliederimport erfolgreich.
 - [ ] Kontrolliertes DEV-Release mit Backup, nativen Instanzvarianten und Anmeldung.
 - [ ] Stage/PROD separat promovieren und abnehmen; keine pauschale Freigabe.
 - [ ] Echte Domains/SMTP-Verbindungen nur mit eigener Einrichtung/Providerabnahme.

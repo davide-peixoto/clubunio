@@ -70,6 +70,7 @@ gemischte DNS-Antworten, festgelegte IP, Zertifikatsnamensprüfung, TLS-Pflicht 
 Ports, HTTP-Validierung, veraltete Revision und Rechtewiderruf. Die Transporttests
 erzeugen ausschliesslich Transportobjekte, ohne Socketverbindung oder Mailversand.
 WorkflowMailTheme-/TestMailGuard-Regressionen prüfen bestehende sichere Empfänger
-und markentreue Ausgabe mit Array-Transport. PostgreSQL-DDL sowie Provider-/
-TLS-Verbindungsabnahme mit eigens freigegebenem Testempfänger vor Aktivierung
-eines echten Profils noch separat erforderlich.
+und markentreue Ausgabe mit Array-Transport. PostgreSQL-DDL und native
+Profilconstraints sind im GitHub-Lauf46536576805 auf isoliertem PostgreSQL16
+geprüft. Instanzinstallation sowie Provider-/TLS-Verbindungsabnahme mit eigens
+freigegebenem Testempfänger vor Aktivierung eines echten Profils bleiben separat.

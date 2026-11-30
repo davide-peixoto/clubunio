@@ -195,3 +195,23 @@ Dashboard, DE/EN-Rendering sowie WorkflowMailTheme, TestMailGuard und
 CampaignMailOutcome. Routecache wurde erfolgreich erstellt und wieder geloescht;
 React-Build und acht synthetische Vorschauansichten erfolgreich erzeugt.
 Keine Serveraktivierung wird allein durch die lokale Implementierung behauptet.
+
+## GitHub-Abnahme und Synchronisation
+
+Implementierung: Commit `1d0f310bb7ec977f2fcb39103522943e5d54dbc0`, auf
+`origin/codex/support-center` synchronisiert. Fremde laufende Clubhaus-/Push-
+Aenderungen wurden nicht aufgenommen; in `ClubhouseAccess` nur die einzelne
+Supportpruefung, nicht die parallelen Reservationsaenderungen.
+
+[GitHub-Prueflauf 46536576805](https://github.com/davide-peixoto/clubunio/actions/runs/46536576805)
+ist erfolgreich abgeschlossen: **50 Tests / 349 Assertions ohne uebersprungene
+Testfaelle**, einschliesslich aller drei nativen PostgreSQL-16-Faelle. Die echten
+Migrationen, Trigger und Audit-Fremdschluessel sowie Mitgliederimport ueber
+`MemberService` wurden gegen die isolierte Testdatenbank ausgefuehrt und
+vollstaendig zurueckgerollt. Eine Auditregisterzeile allein erteilt keinen
+Vereinszugriff; fremde Vereins-/Besitzreferenzen bleiben gesperrt.
+
+Auch sauberer Composer-/npm-Aufbau, deterministischer React-Build,
+3076 DE/EN-Schluessel, Routecache und acht Vorschauansichten sind im CI-Lauf
+erfolgreich. Diese native Abnahme ersetzt weiterhin keine instanzspezifische
+Installation oder angemeldete DEV-/Stage-/PROD-Abnahme.
