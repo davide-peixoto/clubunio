@@ -2,9 +2,12 @@
 
 namespace App\ClubUnio\Mobile;
 
+use App\ClubUnio\Models\Invoice;
 use App\ClubUnio\Models\Tenant;
-use Illuminate\Support\Facades\DB;
+use App\ClubUnio\Services\DashboardService;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 
 /** An additional mobile-only restriction, never a replacement for authorization. */
 final class MobileSeasonScope
@@ -23,8 +26,10 @@ final class MobileSeasonScope
                 ->where('area', 'general')->where('key', 'SaisonID')->limit(2)->pluck('encrypted_value');
             $value = '';
             if ($settings->count() === 1 && is_string($settings->sole())) {
-                try { $value = trim(Crypt::decryptString($settings->sole())); }
-                catch (\Illuminate\Contracts\Encryption\DecryptException) { /* Invalid configuration stays closed. */ }
+                try {
+                    $value = trim(Crypt::decryptString($settings->sole()));
+                } catch (DecryptException) { /* Invalid configuration stays closed. */
+                }
             }
             $season = null;
             if (preg_match('/^[1-9][0-9]{0,17}$/D', $value)) {
@@ -34,7 +39,9 @@ final class MobileSeasonScope
                 // Imported iniParameter values refer to legacy IDs, not coincidental native IDs.
                 $legacy = $rows->where('legacy_id', $value);
                 $season = $legacy->count() === 1 ? $legacy->first() : ($legacy->isEmpty() && $rows->count() === 1 ? $rows->first() : null);
-                if (! $season?->active) { $season = null; }
+                if (! $season?->active) {
+                    $season = null;
+                }
             }
             $request->attributes->set($key, $season);
         }
@@ -54,10 +61,34 @@ final class MobileSeasonScope
         return $this->enabled() ? $this->teams($query, $tenant, $column) : $query;
     }
 
+    public function invoices($query, Tenant $tenant, bool $history = false)
+    {
+        if ($history || ! $this->enabled()) {
+            return $query;
+        }
+
+        $season = $this->current($tenant);
+        // Reuse finance's outstanding definition without projecting balances or loading IDs.
+        $open = app(DashboardService::class)->scopeOpenInvoices(
+            Invoice::withoutGlobalScopes()->where('active', true), $tenant,
+        )->select('clubunio.invoices.id');
+
+        return $query->where(function ($q) use ($season, $open) {
+            if ($season) {
+                $q->where('season_id', $season->id);
+            }
+            $q->orWhereIn('clubunio.invoices.id', $open);
+        });
+    }
+
     public function table($query, Tenant $tenant, string $table)
     {
-        if (! $this->enabled()) { return $query; }
-        if ($table === 'team_seasons') { return $this->teams($query, $tenant); }
+        if (! $this->enabled()) {
+            return $query;
+        }
+        if ($table === 'team_seasons') {
+            return $this->teams($query, $tenant);
+        }
         if (in_array($table, ['team_events', 'team_players', 'team_staff', 'technical_leads', 'training_slots'], true)) {
             $teams = DB::connection('clubunio')->table('clubunio.team_seasons')->where('tenant_id', $tenant->id)->where('active', true);
 

@@ -36,6 +36,7 @@ class BexioInvoiceActionService
 
     public function execute(Account $actor, Tenant $tenant, int $invoiceId, string $operation): void
     {
+        app(BexioInvoiceImportService::class)->assertWritable($tenant, $invoiceId);
         app(ModulePermissionService::class)->authorize($actor, $tenant, 'invoices', match ($operation) {
             'issue' => 'send', 'cancel' => 'cancel', default => abort(403),
         });
@@ -46,6 +47,7 @@ class BexioInvoiceActionService
 
     public function executeNow(Account $actor, Tenant $tenant, int $invoiceId, string $operation): void
     {
+        app(BexioInvoiceImportService::class)->assertWritable($tenant, $invoiceId);
         app(ModulePermissionService::class)->authorize($actor, $tenant, 'invoices', match ($operation) {
             'issue' => 'send', 'cancel' => 'cancel', default => abort(403),
         });

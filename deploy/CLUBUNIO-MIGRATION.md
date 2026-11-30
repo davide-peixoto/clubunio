@@ -1,5 +1,52 @@
 # ClubUnio migration work packages
 
+## Bexio Stage/PROD schema rollout (30.11.2026)
+
+Both 2026_11_28 contact/import migrations installed as PostgreSQL owner in
+clubunio_stage and clubunio_prod. Full encrypted dumps decoded and pg_restore-
+validated before DDL. New runtime grants remain SELECT/INSERT/UPDATE and sequence
+usage; no role or member reassignment, snapshot change or source data refresh.
+Twelve native rollback checks per target. Private configuration/provider selection
+preserved. Neither target received DEV secrets or default Bexio user/owner IDs.
+Stage has no selected Bexio tenant; PROD lacks independent client configuration.
+External execution stays disabled pending configuration/provider acceptance.
+Profile-photo approval, campaign scheduling and PROD office fix cff591af retained.
+
+## Bexio member/invoice DEV rollout (29.11.2026)
+
+Both 2026_11_28 migrations applied transactionally to clubunio_dev as postgres;
+runtime gets only SELECT/INSERT/UPDATE and sequence usage on the new tables.
+Encrypted full DEV dump decoded and pg_restore-readable before DDL. Existing
+tenant/member rows were not refreshed or reassigned. Native rollback checks
+verify tenant FKs, durable capture, ownership/PDF guards and seasonal history.
+
+DEV-only setting adjustment: existing BEXIO_USER_ID matched to authenticated
+sandbox user and its inactive parameter flag enabled; missing BEXIO_OWNER_ID
+created from that SAME verified user, encrypted and audited. No role grant.
+Live country response uses iso_3166_alpha2; support both this and the documented
+iso3166_alpha2, rejecting conflicts and never guessing from a country name.
+Source mapping retains clubunio on the Pi; snapshots, Stage and PROD unchanged.
+Sandbox invoice assignments that conflict with imported IDs are retained as
+attention, not overwritten. See CLUBUNIO-BEXIO-MEMBER-INVOICES.md and evidence.
+
+## Communication regression follow-up (28.11.2026)
+
+Test-only correction for independent UI/chat language policies and provider-bound
+AI caches. No DDL, data, credential, consent or runtime migration. Existing
+member/invoice release acceptance gates remain unchanged. See
+CLUBUNIO-CHAT-TRANSLATION-LANGUAGES.md for synthetic verification.
+
+## Member contacts and invoice mirrors (28.11.2026)
+
+Two additive migrations prepared: encrypted contact operations and
+connection-bound invoice import cursor/run/ownership metadata. Member/contact
+identity remains based on legacy ID/member number, not remapped native IDs.
+Historical invoices have no inferred season. Existing native links and parent
+access remain unchanged; no automatic contact mass synchronization on import.
+Owner-role DDL and a non-destructive rollback are documented; PostgreSQL/provider
+acceptance and per-instance activation are still pending. No live data refreshed.
+[Migration, verification and rollback](CLUBUNIO-BEXIO-MEMBER-INVOICES.md).
+
 ## Google Drive Backup am 26.11.2026
 
 Zusätzliches verschlüsseltes Offsite-Ziel aktiv; vollständige Wiederherstellung von DEV, Stage, PROD und Keycloak direkt aus Google Drive bestanden. Keine Anwendungs-/Datenmigration. OAuth-Produktionsfreigabe und frische Autorisierung für dauerhaften Betrieb noch offen; Details im [Sicherheitsrelease](CLUBUNIO-SECURITY-RELEASE-20261125.md).

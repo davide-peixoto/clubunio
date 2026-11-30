@@ -1,5 +1,53 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Bexio-Code auf Stage und PROD (30.11.2026)
+
+- [x] Je 41 Laufzeitdateien mit erhaltener Profilfoto-/Scheduler-Variante.
+- [x] Parallele PROD-Rechnungsrechtekorrektur cff591af erhalten.
+- [x] Verschluesselte Sicherungen, beide Owner-Migrationen, minimale Runtime-Rechte.
+- [x] Je zwoelf native PostgreSQL-Pruefungen mit vollstaendigem Fixture-Rollback.
+- [x] Health=200, Login/Bexio-Seite=302, Mobile-Kontext ohne Token=401.
+- [ ] Stage: Bexio bei Bedarf als Anbieter separat einrichten.
+- [ ] PROD: unabhaengige Bexio-Clientkonfiguration/Verbindung vervollstaendigen.
+- [ ] Erst nach Verbindung und Fachabnahme externe Worker freischalten.
+
+Keine DEV-Secrets kopiert, keine externen Bexio-Auftraege, Mails oder Zahlungen.
+[Auslieferung und Rueckweg](CLUBUNIO-BEXIO-MEMBER-INVOICES.md).
+
+## Bexio-DEV-Abnahme und Auslieferung (29.11.2026)
+
+- [x] Bestehenden Pi-Release mit 41 Dateihashes vor/nach Auslieferung abgeglichen.
+- [x] DEV verschluesselt gesichert, beide Migrationen als Owner ausgefuehrt.
+- [x] Zwoelf native PostgreSQL-Pruefungen ohne externe Effekte zurueckgerollt.
+- [x] Live-Sandbox-Identitaet, Benutzer und Laendermapping geprueft/korrigiert.
+- [x] Kontakt-/Importworker aktiviert, begrenzten Nur-Lese-Import ausgefuehrt.
+- [x] Health 200, Login/Bexio-Seite 302, Rechnungs-API ohne Token 401.
+- [ ] Bestehende Sandbox-Kontakt-/Mitgliederkonflikte fachlich zuordnen.
+- [ ] Echten Kontakt-POST in kontrolliertem Sandbox-Test und Geraete-/Browser-
+  Abnahme abschliessen; keine Stage-/PROD-Aktivierung aus dieser DEV-Freigabe.
+
+[Release, Migration, Rueckweg und Grenzen](CLUBUNIO-BEXIO-MEMBER-INVOICES.md).
+
+## Kommunikations-Regressionspruefung (28.11.2026)
+
+Drei veraltete KI-/Sprachtesterwartungen an die bereits freigegebene Trennung
+von UI/Chat-Sprachen und Provider-Caches angepasst, Gegenpruefungen ergaenzt.
+Keine Runtime-, Daten- oder Rechtemigration und kein Deployment.
+[Pruefregeln](CLUBUNIO-CHAT-TRANSLATION-LANGUAGES.md).
+
+## Bexio-Kontakte und Rechnungshistorie (28.11.2026)
+
+- [x] Mitglied als Kontaktinhaber; Elternauswahl nur fuer Rechnungs-E-Mail.
+- [x] Dauerhafte Kontaktauftraege, unklare Ergebnisse ohne Doppel-POST klaeren.
+- [x] Verbindungsgebundene Rechnungsspiegel, native Links erhalten, Restbetraege.
+- [x] Web-Quellansicht/Attention-Liste und App-Archiv mit bestehenden Rechten.
+- [x] Additive Migrationen, Offline-Owner-DDL und Rueckweg vorbereitet.
+- [ ] PostgreSQL-/Provider-Abnahme und Aktivierung je Zielinstanz.
+- [ ] Angemeldete Browser- und native Geraeteabnahme des neuen Gesamtstands.
+
+Kein Live-Abzug, Deployment oder echter Versand in diesem Entwicklungsschritt.
+[Migrationsablauf und Grenzen](CLUBUNIO-BEXIO-MEMBER-INVOICES.md).
+
 ## Releaseabgleich DEV/Stage/PROD (26.11.2026)
 
 Gemeinsamen React-/Dashboard-/Assistentenstand nachgefuehrt, Sicherheits- und
@@ -2536,3 +2584,13 @@ Rechnungs-/Meldungsabfragen auf DEV aktiviert; Gestaltung und Animationen erhalt
 JavaScript gzip 126 auf 66 KB, Kennzahlen 1592 auf 167 ms, Aufgabenzaehler
 bei 24 Aufgaben 1043 auf 127 ms. 59 Tests/757 Assertions, 41 DEV-Pruefungen.
 Keine Migration; Stage/PROD unveraendert. [Messung und Rueckweg](CLUBUNIO-REACT-PERFORMANCE.md).
+
+
+## Google Play Testvorbereitung – 27.11.2026
+
+ClubUnio-Storeentwurf und Alpha-Zielregion EU27 + Schweiz gespeichert. Signierter Android-Testbuild in Vorbereitung; Upload/Testrollout wegen Chrome-Dateifreigabe und Testkanalauswahl noch offen. Keine öffentliche Veröffentlichung. [Stand und Abnahme](CLUBUNIO-GOOGLE-PLAY.md).
+
+
+## App-Rechnungszugriff Geschäftsstelle – 30.11.2026
+
+Fehlenden Rechnungsbutton auf PROD korrigiert: zentrale Rechnungs-Leseberechtigung statt alleiniger Admin-Rollenprüfung in Dossier, Listen und direktem Zugriff. 10 Tests/114 Assertions sowie native READ-ONLY-PROD-Prüfungen bestanden. Keine Migration, kein neuer App-Build. [Ursache, Abnahme und Rückweg](CLUBUNIO-MOBILE-OFFICE-INVOICES.md).

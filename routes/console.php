@@ -5,6 +5,8 @@ use App\ClubUnio\Models\Expense;
 use App\ClubUnio\Models\Invoice;
 use App\ClubUnio\Models\Tenant;
 use App\ClubUnio\Services\BexioReconciliationService;
+use App\ClubUnio\Services\BexioContactSyncService;
+use App\ClubUnio\Services\BexioInvoiceImportWorkService;
 use App\ClubUnio\Services\TeamPlanningImporter;
 use App\ClubUnio\Services\TeamPlanningService;
 use Illuminate\Support\Facades\Artisan;
@@ -71,6 +73,30 @@ Artisan::command('clubunio:planning-reminders', function () {
     }
 });
 Schedule::command('clubunio:planning-reminders')->everyFiveMinutes()->withoutOverlapping();
+Artisan::command('clubunio:bexio-contacts {--limit=10}', function () {
+    $count = 0;
+    $limit = max(1, min(25, (int) $this->option('limit')));
+    $deadline = microtime(true) + 45;
+    while ($count < $limit && microtime(true) < $deadline && app(BexioContactSyncService::class)->runOne()) {
+        $count++;
+    }
+    $this->info(trans('bexio_contacts.processed', ['count' => $count]));
+});
+Schedule::command('clubunio:bexio-contacts')->everyMinute()->withoutOverlapping();
+Artisan::command('clubunio:bexio-invoice-import-work {--limit=2}', function () {
+    $count = 0;
+    $limit = max(1, min(5, (int) $this->option('limit')));
+    $deadline = microtime(true) + 45;
+    while ($count < $limit && microtime(true) < $deadline && app(BexioInvoiceImportWorkService::class)->runOne()) {
+        $count++;
+    }
+    $this->info(trans('bexio_invoice_work.processed', ['count' => $count]));
+});
+Schedule::command('clubunio:bexio-invoice-import-work')->everyMinute()->withoutOverlapping();
+Artisan::command('clubunio:bexio-invoice-import-refresh', function () {
+    $this->info(trans('bexio_invoice_work.processed', ['count' => app(BexioInvoiceImportWorkService::class)->scheduleRefreshes()]));
+});
+Schedule::command('clubunio:bexio-invoice-import-refresh')->everyFifteenMinutes()->withoutOverlapping();
 Artisan::command('clubunio:campaign-work', function () {
     $this->info(app(\App\ClubUnio\Services\CampaignOperations::class)->runOne() ? 'Test dispatch processed.' : 'No due test dispatch.');
 });
