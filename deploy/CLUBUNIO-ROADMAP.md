@@ -187,8 +187,11 @@ keine Datenmigration; Stage/PROD unverändert.
 - [x] DEV-Migration und isolierte PostgreSQL-/lokale Fachtests.
 - [x] Zeitfenster-Beschriftung DE/EN und stabile Navigationsanimation auf DEV geprüft.
 - [x] Clubhaus auf Stage/PROD übernommen; Sicherung/Restore, Rechte und DE/EN geprüft.
-- [ ] Nativer Neubau: Datei-/PDF-Abnahme auf Geräten.
-- [ ] Feed in Website einbinden; öffentliche Freigabe je Verein gesondert erteilen.
+- [x] Website-Einbindung und grundsaetzliche App-Funktion vom Benutzer am 30.11. bestaetigt.
+- [ ] Physische Datei-/PDF-Abnahme; Upload setzt gespeicherte Speisekarte und
+  Menue-Pflegerecht voraus. Sichtbare Upload-Beschriftung fuer Folge-Appbuild.
+- [ ] Oeffentliche Freigabe bleibt je Verein ausdruecklich zu konfigurieren;
+  keine pauschale Freigabe anderer Mandanten aus der Website-Bestaetigung ableiten.
 
 [Umfang, Migration und Abnahme](CLUBUNIO-CLUBHOUSE.md).
 
