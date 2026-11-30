@@ -1,8 +1,47 @@
 # Member contacts and invoice history
 
-Implementation: 28.11.2026. DEV backend deployed 29.11.2026; Stage/PROD unchanged.
+Implementation: 28.11.2026. DEV deployed 29.11.; Stage/PROD code/schema on 30.11.
 No source data refresh, real email, bank payment or Bexio business POST was sent
 by this rollout. Native App archive needs the new mobile build/device acceptance.
+
+## Stage/PROD rollout (30.11.2026)
+
+Per target, 41 reviewed runtime files installed, preserving profile photo approval
+and campaign scheduling. PROD also retains the independently completed cff591af
+office invoice permission fix. The concurrency guard stopped before PROD changes
+when that file changed; its reviewed delta was then combined explicitly.
+
+Full encrypted PostgreSQL dumps, source/ACL rollback material and encrypted config
+cache copies are root-private under
+`/root/clubunio-releases/bexio-members-20261130/{stage,prod}`. Dump decode and
+pg_restore readability checked before each transactional owner migration. New
+runtime grants remain minimal. Original .env files, lockfile, authentication,
+platform OIDC, Azure access and private configuration hashes are unchanged.
+Config cache receives only new feature defaults; no DEV configuration is copied.
+
+Twelve native PostgreSQL checks per target passed with full fixture rollback,
+blocked external HTTP/mail/queue/notifications, tenant constraints, durable capture,
+protected ownership/PDF, season/history and DE/EN escaping. Health=200; unauthenticated
+login/Bexio page=302, mobile context=401. Local Bexio/translation group: 92 passed,
+1042 assertions; invoice/office-permission regressions: 11 passed, 137 assertions.
+
+Activation boundary: Stage has no tenant selecting Bexio; PROD's selected tenant
+lacks complete independent Bexio client configuration (configuration 401). Contact
+writes/automatic handling and invoice reads/automatic import remain OFF. Durable
+capture is installed for explicitly enabled Bexio tenants, but no provider execution
+is claimed. Configure each desired tenant's own connection, verify company/user/
+owner mapping and perform controlled provider acceptance before enabling workers.
+No credentials, IDs, tokens or consent copied from DEV; no real mail/bank operation.
+
+Rollback automation restores source/ACLs and encrypted config-cache snapshot,
+rebuilds views and reopens the app on failed code acceptance. Additive migration
+tables/evidence remain. Once real mirrors exist, the older-code finance freeze
+below remains mandatory before rollback; never blindly drop ownership metadata.
+
+Sanitized manifests: [Stage](evidence/bexio-vps-20261130/stage.json),
+[PROD](evidence/bexio-vps-20261130/prod.json). Native helper:
+check-vps-bexio-member-invoices.php. Rollout tools are pinned to this exact package
+and reject unknown targets, concurrent source changes and existing rollout evidence.
 
 ## DEV release evidence (29.11.2026)
 

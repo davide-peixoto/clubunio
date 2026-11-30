@@ -1,5 +1,17 @@
 # ClubUnio migration work packages
 
+## Bexio Stage/PROD schema rollout (30.11.2026)
+
+Both 2026_11_28 contact/import migrations installed as PostgreSQL owner in
+clubunio_stage and clubunio_prod. Full encrypted dumps decoded and pg_restore-
+validated before DDL. New runtime grants remain SELECT/INSERT/UPDATE and sequence
+usage; no role or member reassignment, snapshot change or source data refresh.
+Twelve native rollback checks per target. Private configuration/provider selection
+preserved. Neither target received DEV secrets or default Bexio user/owner IDs.
+Stage has no selected Bexio tenant; PROD lacks independent client configuration.
+External execution stays disabled pending configuration/provider acceptance.
+Profile-photo approval, campaign scheduling and PROD office fix cff591af retained.
+
 ## Bexio member/invoice DEV rollout (29.11.2026)
 
 Both 2026_11_28 migrations applied transactionally to clubunio_dev as postgres;

@@ -3,9 +3,10 @@
 ## Bexio: Mitgliederkontakte und Rechnungshistorie (28.11.2026)
 
 Kontaktmutationen mit Warteschlange, schreibgeschuetzte Rechnungsspiegel und
-App-Archiv umgesetzt. Backend seit 29.11. auf DEV mit Migrationen und
-Sandbox-Verbindung aktiv; Stage/PROD unveraendert. Native App-Neubau/Geraeteabnahme
-und die Pruefung bestehender Sandbox-Zuordnungskonflikte bleiben getrennt.
+App-Archiv umgesetzt. DEV seit 29.11. mit Sandbox aktiv. Code und Migrationen
+seit 30.11. auch auf Stage/PROD; externe Bexio-Aufrufe bleiben dort bis zur
+eigenen Verbindungseinrichtung gesperrt. Native App-Neubau/Geraeteabnahme und
+die Pruefung bestehender Sandbox-Zuordnungskonflikte bleiben getrennt.
 [Stand, Migration und Rueckweg](deploy/CLUBUNIO-BEXIO-MEMBER-INVOICES.md).
 
 ## Gemeinsamer Releaseabgleich (26.11.2026)

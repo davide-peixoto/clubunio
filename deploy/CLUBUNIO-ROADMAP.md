@@ -1,5 +1,19 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Bexio-Code auf Stage und PROD (30.11.2026)
+
+- [x] Je 41 Laufzeitdateien mit erhaltener Profilfoto-/Scheduler-Variante.
+- [x] Parallele PROD-Rechnungsrechtekorrektur cff591af erhalten.
+- [x] Verschluesselte Sicherungen, beide Owner-Migrationen, minimale Runtime-Rechte.
+- [x] Je zwoelf native PostgreSQL-Pruefungen mit vollstaendigem Fixture-Rollback.
+- [x] Health=200, Login/Bexio-Seite=302, Mobile-Kontext ohne Token=401.
+- [ ] Stage: Bexio bei Bedarf als Anbieter separat einrichten.
+- [ ] PROD: unabhaengige Bexio-Clientkonfiguration/Verbindung vervollstaendigen.
+- [ ] Erst nach Verbindung und Fachabnahme externe Worker freischalten.
+
+Keine DEV-Secrets kopiert, keine externen Bexio-Auftraege, Mails oder Zahlungen.
+[Auslieferung und Rueckweg](CLUBUNIO-BEXIO-MEMBER-INVOICES.md).
+
 ## Bexio-DEV-Abnahme und Auslieferung (29.11.2026)
 
 - [x] Bestehenden Pi-Release mit 41 Dateihashes vor/nach Auslieferung abgeglichen.
