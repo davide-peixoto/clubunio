@@ -3124,3 +3124,7 @@ ClubUnio-Storeentwurf und Alpha-Zielregion EU27 + Schweiz gespeichert. Signierte
 ## App-Rechnungszugriff Geschäftsstelle – 30.11.2026
 
 Fehlenden Rechnungsbutton auf PROD korrigiert: zentrale Rechnungs-Leseberechtigung statt alleiniger Admin-Rollenprüfung in Dossier, Listen und direktem Zugriff. 10 Tests/114 Assertions sowie native READ-ONLY-PROD-Prüfungen bestanden. Keine Migration, kein neuer App-Build. [Ursache, Abnahme und Rückweg](CLUBUNIO-MOBILE-OFFICE-INVOICES.md).
+
+## 30.11.2026: App-Modulfreigaben ausgeliefert
+
+DEV/Stage/PROD migriert, gesichert und geprüft. SV Sissach PROD Chat-Pilot Admin/Backoffice; DEV/Stage Nutzung erhalten. Native Kontenprüfung 37/37/3 erfolgreich, HTTPS gesund. Neues Modulmanagement unter App; nativer Neubau noch erforderlich. [Stand, Migration und Rückweg](CLUBUNIO-APP-MODULE-RELEASES.md).

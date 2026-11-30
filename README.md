@@ -465,3 +465,7 @@ Rechnungs-/Meldungsabfragen auf DEV aktiviert; Gestaltung und Animationen erhalt
 JavaScript gzip 126 auf 66 KB, Kennzahlen 1592 auf 167 ms, Aufgabenzaehler
 bei 24 Aufgaben 1043 auf 127 ms. 59 Tests/757 Assertions, 41 DEV-Pruefungen.
 Keine Migration; Stage/PROD unveraendert. [Messung und Rueckweg](deploy/CLUBUNIO-REACT-PERFORMANCE.md).
+
+## App-Modulfreigaben – 30.11.2026
+
+Zentrale Steuerung Aus/Testbetrieb/Ein mit Rollen, Profilen und Testkonten auf DEV, Stage und PROD. SV Sissach PROD: Chat nur Admin/Backoffice; DEV/Stage bisheriger Betrieb. [Bedienung, Migration und Abnahme](deploy/CLUBUNIO-APP-MODULE-RELEASES.md). Neuer nativer Build für ausgeblendete Buttons erforderlich.

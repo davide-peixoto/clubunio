@@ -163,7 +163,12 @@ final class MobileAccountController
             $modules[] = ['key' => 'Clubhaus', 'available' => true, 'native' => in_array('clubhouse-v1', $supported, true),
                 'work' => app(\App\ClubUnio\Services\ClubhouseAccess::class)->allows($actor, $tenant, 'view')];
         }
+        if (app(\App\ClubUnio\Services\MobileModuleReleases::class)->enabled()) {
+            $modules=array_values(array_filter($modules,fn($module)=>in_array($module['key'],$visibleKeys,true)));
+        }
+        $chat = app(ChatAccess::class)->allows($actor,$tenant,'view');
+        if ($chat) $modules[] = ['key'=>'Chat','available'=>true,'native'=>true];
         $modules[] = ['key' => 'Profil', 'available' => true];
-        return response()->json(['data' => ['modules' => $modules]]);
+        return response()->json(['data' => ['modules' => $modules, 'chat_available'=>$chat]]);
     }
 }

@@ -264,6 +264,95 @@ CREATE TABLE clubora.banks (id integer PRIMARY KEY, tenant_id integer, name text
         $this->assertSame(4, app(ExpenseService::class)->visible($this->admin, $this->tenant)->count());
     }
 
+    private function moduleReleaseFixture(): void
+    {
+        $this->db->unprepared('CREATE TABLE clubora.access_profiles (id integer PRIMARY KEY,tenant_id integer,name text,active boolean,mobile_modules text);
+CREATE TABLE clubora.object_changes (tenant_id integer,actor_id integer,object_type text,object_id integer,before_value text,after_value text);
+ALTER TABLE clubora.tenant_accounts ADD COLUMN mobile_profile_id integer;');
+        foreach (['Teamplanung','Spesen'] as $key) $this->db->table('clubora.mobile_module_options')->insert(['tenant_id'=>$this->tenant->id,'key'=>$key,'name'=>$key]);
+        (require base_path('database/clubunio/2026_11_30_010000_mobile_module_releases.php'))->up();
+        config(['clubunio-mobile.module_releases_enabled'=>true]);
+    }
+
+    public function test_chat_release_off_blocks_admin_api_contacts_and_navigation_without_deleting_messages(): void
+    {
+        $chat=app(ChatService::class)->ensure($this->tenant,'announcements');
+        $this->moduleReleaseFixture();
+        $this->withToken($this->token($this->admin));
+        $this->getJson($this->url('chats'))->assertForbidden();
+        $this->getJson($this->url('chats/'.$chat->id.'/messages'))->assertForbidden();
+        $this->getJson($this->url('contacts'))->assertForbidden();
+        $this->postJson($this->url('direct'),['account_id'=>$this->trainer->id])->assertForbidden();
+        $this->getJson($this->url('modules'))->assertOk()->assertJsonPath('data.chat_available',false);
+        $this->assertTrue($this->db->table('clubora.chat_conversations')->where('id',$chat->id)->exists());
+    }
+
+    public function test_chat_pilot_admits_only_selected_roles_and_filters_push_on_revocation(): void
+    {
+        $chat=app(ChatService::class)->ensure($this->tenant,'announcements');
+        $this->moduleReleaseFixture();
+        $this->db->table('clubora.mobile_module_releases')->update(['mode'=>'pilot','roles'=>json_encode(['admin','office'])]);
+        $office=$this->account('office');
+        foreach ([$this->admin,$office] as $actor) {
+            $this->withToken($this->token($actor))->getJson($this->url('chats'))->assertOk();
+            $this->getJson($this->url('modules'))->assertOk()->assertJsonPath('data.chat_available',true);
+        }
+        $this->withToken($this->token($this->admin));
+        $contacts=$this->getJson($this->url('contacts'))->assertOk()->json('data');
+        $this->assertContains($office->id,array_column($contacts,'id'));
+        $this->assertNotContains($this->trainer->id,array_column($contacts,'id'));
+        $this->postJson($this->url('direct'),['account_id'=>$this->trainer->id])->assertNotFound();
+        $this->withToken($this->token($this->trainer))->getJson($this->url('chats'))->assertForbidden();
+        $this->assertFalse(app(MobilePushOutbox::class)->targetAllowed($this->trainer,$this->tenant,'chat',$chat->id));
+        $this->db->table('clubora.mobile_module_releases')->update(['mode'=>'off']);
+        $this->withToken($this->token($this->admin))->getJson($this->url('chats'))->assertForbidden();
+        $this->assertFalse(app(MobilePushOutbox::class)->targetAllowed($this->admin,$this->tenant,'chat',$chat->id));
+    }
+
+    public function test_pilot_accounts_and_profiles_intersect_existing_module_profile_and_never_cross_tenant(): void
+    {
+        $this->moduleReleaseFixture();
+        $this->db->table('clubora.mobile_module_releases')->update(['mode'=>'pilot','account_ids'=>json_encode([$this->trainer->id])]);
+        $service=app(\App\ClubUnio\Services\MobileModuleSettings::class);
+        $this->assertContains('Chat',$service->visibleKeys($this->trainer,$this->tenant));
+        $this->assertNotContains('Chat',$service->visibleKeys($this->parent,$this->tenant));
+        $this->db->table('clubora.access_profiles')->insert(['id'=>8,'tenant_id'=>$this->tenant->id,'name'=>'Pilot','active'=>true,'mobile_modules'=>'["Spesen"]']);
+        $this->db->table('clubora.tenant_accounts')->where('account_id',$this->trainer->id)->update(['mobile_profile_id'=>8]);
+        $this->assertNotContains('Chat',$service->visibleKeys($this->trainer,$this->tenant));
+        $this->db->table('clubora.access_profiles')->where('id',8)->update(['mobile_modules'=>'["Chat"]']);
+        $this->db->table('clubora.mobile_module_releases')->update(['account_ids'=>'[]','profile_ids'=>'[8]']);
+        $this->assertContains('Chat',$service->visibleKeys($this->trainer,$this->tenant));
+        $other=Tenant::create(['slug'=>'release-other','name'=>'Other']);
+        $this->assertSame([],$service->visibleKeys($this->trainer,$other));
+    }
+
+    public function test_module_release_save_is_admin_only_audited_revision_checked_and_blocks_foreign_test_users(): void
+    {
+        $this->moduleReleaseFixture();
+        $service=app(\App\ClubUnio\Services\MobileModuleReleases::class);
+        $row=\App\ClubUnio\Models\MobileModuleRelease::firstOrFail();
+        $input=['module_key'=>'Chat','mode'=>'pilot','roles'=>['office'],'profile_ids'=>[],'account_ids'=>[], 'revision'=>1,'reason'=>'Controlled internal chat pilot'];
+        $saved=$service->save($this->admin,$this->tenant,$row->id,$input);
+        $this->assertSame(2,$saved->revision);
+        $this->assertSame(1,$this->db->table('clubora.object_changes')->count());
+        try {$service->save($this->admin,$this->tenant,$row->id,$input);$this->fail('Stale revision accepted');}
+        catch (\Illuminate\Validation\ValidationException $e) {$this->assertArrayHasKey('revision',$e->errors());}
+        try {$service->save($this->trainer,$this->tenant,$row->id,$input);$this->fail('Trainer changed release');}
+        catch (HttpExceptionInterface $e) {$this->assertSame(403,$e->getStatusCode());}
+        $foreign=$this->account('office',Tenant::create(['slug'=>'foreign-pilot','name'=>'Other']));
+        $input['revision']=2;$input['account_ids']=[$foreign->id];
+        try {$service->save($this->admin,$this->tenant,$row->id,$input);$this->fail('Foreign pilot accepted');}
+        catch (HttpExceptionInterface $e) {$this->assertSame(422,$e->getStatusCode());}
+    }
+
+    public function test_nonchat_release_off_is_enforced_by_api_and_does_not_disable_unrelated_module(): void
+    {
+        $this->moduleReleaseFixture();
+        $this->db->table('clubora.mobile_module_releases')->insert(['tenant_id'=>$this->tenant->id,'module_key'=>'Teamplanung','mode'=>'off','roles'=>'[]','profile_ids'=>'[]','account_ids'=>'[]','revision'=>1]);
+        $this->withToken($this->token($this->admin))->getJson($this->url('planning/teams'))->assertForbidden();
+        $this->assertContains('Spesen',app(\App\ClubUnio\Services\MobileModuleSettings::class)->visibleKeys($this->admin,$this->tenant));
+    }
+
     private function invoiceHistoryFixture(): array
     {
         $this->financeSchema();

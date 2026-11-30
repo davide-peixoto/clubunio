@@ -121,6 +121,7 @@ final class MobileAccess
             ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('clubora.chat_blocks as block')->where('block.tenant_id', $tenant->id)
                 ->where(fn ($q) => $q->where(fn ($q) => $q->where('block.account_id', $actor->id)->whereColumn('block.other_account_id', 'candidate.id'))
                     ->orWhere(fn ($q) => $q->whereColumn('block.account_id', 'candidate.id')->where('block.other_account_id', $actor->id))));
+        $query=app(\App\ClubUnio\Services\MobileModuleReleases::class)->restrictContacts($query,$tenant);
         if (in_array($role, ['admin', 'office', 'technical_lead'], true)) return $query;
 
         $own = $access->represented($actor, $tenant, true)->pluck('clubora.members.id')->all();

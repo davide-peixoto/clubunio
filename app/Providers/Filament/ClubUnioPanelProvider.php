@@ -201,6 +201,7 @@ class ClubUnioPanelProvider extends PanelProvider
                 MemberDocumentResource::class,
                 MemberResource::class, SettingResource::class,
                 \App\ClubUnio\Resources\MobileAppAnnouncementResource::class,
+                \App\ClubUnio\Resources\MobileModuleReleaseResource::class,
                 \App\ClubUnio\Resources\MobileKeyboxResource::class,
                 TeamResource::class, TeamSeasonResource::class,
                 SeasonResource::class, RegistrationResource::class,

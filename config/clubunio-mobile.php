@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'module_releases_enabled' => filter_var(env('CLUBUNIO_MOBILE_MODULE_RELEASES_ENABLED', false), FILTER_VALIDATE_BOOLEAN) === true,
     'bootstrap' => require __DIR__.'/clubunio-bootstrap.php',
     'native_role_guide_enabled' => filter_var(env('CLUBUNIO_MOBILE_NATIVE_ROLE_GUIDE_ENABLED', false), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) === true,
     'native_push_admin_enabled' => filter_var(env('CLUBUNIO_MOBILE_NATIVE_PUSH_ADMIN_ENABLED', false), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) === true,
