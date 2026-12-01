@@ -61,4 +61,3 @@ Buildkandidaten, verteilte Buildnummern nicht wiederverwenden.
 Belege: [Controller](evidence/mobile-training-restore-dev-20261202/controllers.json),
 [Installation](evidence/mobile-training-restore-dev-20261202/installed.json),
 [Route](evidence/mobile-training-restore-dev-20261202/route.json).
-
