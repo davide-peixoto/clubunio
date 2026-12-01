@@ -571,3 +571,10 @@ Keine Migration; Stage/PROD unveraendert. [Messung und Rueckweg](deploy/CLUBUNIO
 ## App-Modulfreigaben – 30.11.2026
 
 Zentrale Steuerung Aus/Testbetrieb/Ein mit Rollen, Profilen und Testkonten auf DEV, Stage und PROD. SV Sissach PROD: Chat nur Admin/Backoffice; DEV/Stage bisheriger Betrieb. [Bedienung, Migration und Abnahme](deploy/CLUBUNIO-APP-MODULE-RELEASES.md). Neuer nativer Build für ausgeblendete Buttons erforderlich.
+
+## Keycloak-Administrationsdesign (01.12.2026)
+
+ClubUnio-Admin-Theme auf auth.clubunio.com erweitert: blaue Navigation,
+abgerundete Arbeitsbereiche, mobiles Layout und korrigiertes Startseitenlogo.
+Keine Datenmigration oder Auth-/Rechteaenderung. Rueckweg und Abnahme:
+[Keycloak-Design](deploy/CLUBUNIO-KEYCLOAK-ADMIN-DESIGN.md).

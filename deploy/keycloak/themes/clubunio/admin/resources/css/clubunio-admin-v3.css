@@ -1,0 +1,41 @@
+/* ClubUnio presentation; native PatternFly interactions remain in control. */
+:root {
+ --cu-admin-primary: #164b8a;
+ --pf-v5-global--primary-color--100: #164b8a;
+ --pf-v5-global--primary-color--200: #103864;
+ --pf-v5-global--link--Color: #164b8a;
+}
+.pf-v5-c-masthead { background: linear-gradient(110deg,#12365c,#164b8a); box-shadow: 0 3px 18px #102e4f20; }
+.pf-v5-c-masthead .keycloak__pageheader_brand { width: 9rem; max-height: 2.5rem; object-fit: contain; }
+.pf-v5-c-masthead .pf-v5-c-toolbar { background: transparent; }
+.pf-v5-c-page__sidebar { background: #142d49; }
+.pf-v5-c-nav {
+ --pf-v5-c-nav__link--Color: #e3ecf7;
+ --pf-v5-c-nav__link--hover--Color: #fff;
+ --pf-v5-c-nav__link--hover--BackgroundColor: #244b73;
+ --pf-v5-c-nav__link--m-current--Color: #fff;
+ --pf-v5-c-nav__link--m-current--BackgroundColor: #24598e;
+ --pf-v5-c-nav__section-title--Color: #bbcee2;
+}
+.pf-v5-c-nav__link { margin: 2px 10px; border-radius: 10px; transition: background-color .16s ease; }
+.pf-v5-c-page__main { background: #f2f5fa; }
+.pf-v5-c-page__main-breadcrumb { background: transparent; }
+.pf-v5-c-page__main-section.pf-m-light { margin: 12px 20px; border: 1px solid #dce4ef; border-radius: 16px; box-shadow: 0 5px 22px #173d6610; }
+.pf-v5-c-card, .pf-v5-c-modal-box, .pf-v5-c-menu { border-radius: 12px; }
+.pf-v5-c-button.pf-m-primary {
+ --pf-v5-c-button--m-primary--BackgroundColor: #164b8a;
+ --pf-v5-c-button--m-primary--hover--BackgroundColor: #103864;
+ --pf-v5-c-button--m-primary--Color: #fff;
+}
+.pf-v5-c-button { border-radius: 8px; }
+.keycloak__dashboard_icon { background: #164b8a; border-radius: 20px; padding: 18px; max-width: min(280px,100%); }
+.pf-v5-c-table { --pf-v5-c-table--BorderColor: #dce4ef; }
+:focus-visible { outline: 3px solid #61a5eb; outline-offset: 3px; }
+@media (max-width: 767px) {
+ .pf-v5-c-page__main-section.pf-m-light { margin: 8px; border-radius: 12px; }
+ .pf-v5-c-nav__link { margin-inline: 6px; }
+}
+.pf-v5-theme-dark .pf-v5-c-page__main { background: #101d2c; }
+.pf-v5-theme-dark .pf-v5-c-page__main-section.pf-m-light { background: #1b2939; border-color: #3a4d63; }
+@media (prefers-reduced-motion: reduce) { .pf-v5-c-nav__link { transition: none; } }
+.pf-v5-c-nav__link { width: auto; }

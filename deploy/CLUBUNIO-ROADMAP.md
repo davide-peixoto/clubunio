@@ -2783,3 +2783,10 @@ Aus/Testbetrieb/Ein je Verein/Instanz, Rollen/Profile/Testkonten, Vorschau und A
 ## 30.11.2026: Sportanlage und Chatübersetzung
 
 Gemeinsame Sportanlage mit Anlagenstatus und Platzreservationen (Kalender/Reservationsliste), unabhängig schaltbare Teilfreigaben und Chatübersetzung. Auf DEV/Stage/PROD ergänzt; bestehender Chatpilot bleibt erhalten. 29 isolierte App-Tests, vier gezielte Backendtests und Instanzprüfungen grün. App-Neubau erforderlich. [Migration und Rückweg](CLUBUNIO-SPORT-SECTIONS.md).
+
+## Keycloak-Administrationsdesign (01.12.2026)
+
+ClubUnio-Admin-Theme auf auth.clubunio.com erweitert: blaue Navigation,
+abgerundete Arbeitsbereiche, mobiles Layout und korrigiertes Startseitenlogo.
+Keine Datenmigration oder Auth-/Rechteaenderung. Rueckweg und Abnahme:
+[Keycloak-Design](CLUBUNIO-KEYCLOAK-ADMIN-DESIGN.md).

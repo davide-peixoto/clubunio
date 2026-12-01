@@ -3263,3 +3263,10 @@ Sitzungsreset und bestehende Rechte erhalten. Keine gemeinsame Dienstumstellung,
 keine DB-Migration, Stage/PROD unveraendert. Bei Folgereleases privaten
 `CLUBUNIO_DEV_DATABASE_REUSE`-Schalter und gecachte Providerliste beachten.
 [Messung, Abnahme, Migration und Rueckweg](CLUBUNIO-DEV-DATABASE-PERFORMANCE.md).
+
+## Keycloak-Administrationsdesign (01.12.2026)
+
+ClubUnio-Admin-Theme auf auth.clubunio.com erweitert: blaue Navigation,
+abgerundete Arbeitsbereiche, mobiles Layout und korrigiertes Startseitenlogo.
+Keine Datenmigration oder Auth-/Rechteaenderung. Rueckweg und Abnahme:
+[Keycloak-Design](CLUBUNIO-KEYCLOAK-ADMIN-DESIGN.md).

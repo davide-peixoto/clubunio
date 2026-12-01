@@ -1723,3 +1723,10 @@ Rechte nachweislich unveraendert; wiederholbar ohne Ueberschreiben manueller
 Pflege. UI/API/DE/EN und Initialimport angepasst; eingefrorenen Delta-Vertrag
 nicht ungeprueft erweitern. Quellen, Backup, Abnahme und Rueckweg:
 [Vereinsfunktionen](CLUBUNIO-CLUB-FUNCTION-BOARD.md).
+
+## Keycloak-Administrationsdesign (01.12.2026)
+
+ClubUnio-Admin-Theme auf auth.clubunio.com erweitert: blaue Navigation,
+abgerundete Arbeitsbereiche, mobiles Layout und korrigiertes Startseitenlogo.
+Keine Datenmigration oder Auth-/Rechteaenderung. Rueckweg und Abnahme:
+[Keycloak-Design](CLUBUNIO-KEYCLOAK-ADMIN-DESIGN.md).
