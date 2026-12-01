@@ -21,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->trimStrings(except: ['account_password', 'operator_password']);
-        $middleware->web(append: [\App\ClubUnio\Http\UseLanguage::class, \App\ClubUnio\Http\ProtectApiAdminResponse::class, \App\ClubUnio\Http\OwnerSupportMiddleware::class, \App\ClubUnio\Http\RequireStrongWebSession::class, \App\ClubUnio\Http\ImpersonationMiddleware::class]);
+        $middleware->web(append: [\App\ClubUnio\Http\UseLanguage::class, \App\ClubUnio\Http\ProtectApiAdminResponse::class, \App\ClubUnio\Http\OwnerSupportMiddleware::class, \App\ClubUnio\Http\RequireStrongWebSession::class, \App\ClubUnio\Http\ImpersonationMiddleware::class, \App\ClubUnio\Http\RenderPlatformReact::class]);
         $middleware->prependToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \App\ClubUnio\Http\ImpersonationMiddleware::class);
         $middleware->prependToPriorityList(\App\ClubUnio\Http\ImpersonationMiddleware::class, \App\ClubUnio\Http\RequireStrongWebSession::class);
         $middleware->prependToPriorityList(\App\ClubUnio\Http\RequireStrongWebSession::class, \App\ClubUnio\Http\OwnerSupportMiddleware::class);

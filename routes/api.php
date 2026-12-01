@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/mobile.php';
 require __DIR__.'/clubunio-team-material.php';
+require __DIR__.'/clubunio-platform-monitoring-ingest.php';
 
 Route::prefix('v1')->middleware([AuthenticateApiIntegration::class, BindApiTenantDomain::class])->group(function () {
     Route::get('context', [ApiController::class, 'context'])->name('clubunio.api.context');

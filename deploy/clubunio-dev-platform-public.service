@@ -1,0 +1,17 @@
+[Unit]
+Description=Independent public HTTPS probe for ClubUnio DEV
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=clubunio-monitor
+Group=clubunio-monitor
+ExecStart=/usr/bin/php /usr/local/lib/clubunio-platform-monitor/platform-monitor-external.php /etc/clubunio-platform-monitor/config.json
+TimeoutStartSec=45
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/clubunio-platform-monitor
+

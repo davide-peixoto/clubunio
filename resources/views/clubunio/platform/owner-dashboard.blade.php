@@ -1,6 +1,6 @@
 @extends('clubunio.platform.layout')
 @section('content')
-<div class="platform-heading cu-platform-hero"><div><span class="platform-eyebrow">ClubUnio</span><h1>{{ trans('platform_owner.title') }}</h1><p>{{ trans('platform_redesign.overview_intro') }}</p></div><a class="primary" href="{{ route('clubunio.platform.operations') }}">{{ trans('platform_owner.operations') }}</a></div>
+<div class="platform-heading cu-platform-hero"><div><span class="platform-eyebrow">ClubUnio</span><h1>{{ trans('platform_owner.title') }}</h1><p>{{ trans('platform_redesign.overview_intro') }}</p></div><a class="primary" href="{{ route('clubunio.platform.monitoring') }}">{{ trans('platform_monitoring.title') }}</a></div>
 <form method="get" class="platform-search"><label>{{ trans('platform_owner.period') }}<select name="days">@foreach([1,7,30] as $days)<option value="{{ $days }}" @selected($snapshot['days']===$days)>{{ trans('platform_owner.days',['count'=>$days]) }}</option>@endforeach</select></label><button>{{ trans('platform_owner.refresh') }}</button></form>
 <p class="cu-platform-muted"><time datetime="{{ $snapshot['as_of'] }}">{{ trans('platform_owner.as_of',['time'=>\Illuminate\Support\Carbon::parse($snapshot['as_of'])->timezone('Europe/Zurich')->locale(app()->getLocale())->isoFormat('lll')]) }}</time></p>
 @php

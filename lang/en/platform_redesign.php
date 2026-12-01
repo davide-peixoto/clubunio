@@ -1,5 +1,6 @@
 <?php
 return [
+    'provisioning_hint' => 'Complete domain setup and check SMTP, OpenAI and domain connectivity.',
     'search_users' => 'Search club users',
     'workspace' => 'Platform', 'owner' => 'Owner workspace', 'overview' => 'Overview',
     'clubs' => 'Clubs', 'billing' => 'Billing', 'operations' => 'Operations', 'accounts' => 'Platform users',

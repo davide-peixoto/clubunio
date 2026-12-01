@@ -1,0 +1,17 @@
+[Unit]
+Description=ClubUnio DEV platform telemetry and alert evaluation
+After=network-online.target php8.3-fpm.service
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/svs-laravel/current
+ExecStart=/usr/bin/php /var/www/svs-laravel/current/artisan clubunio:platform-monitor collect --environment=dev
+TimeoutStartSec=45
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/www/svs-laravel/shared/storage

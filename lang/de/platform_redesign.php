@@ -1,5 +1,6 @@
 <?php
 return [
+    'provisioning_hint' => 'Domain-Schritte ausführen und SMTP, OpenAI und Domain-Verbindung prüfen.',
     'search_users' => 'Vereinsbenutzer suchen',
     'workspace' => 'Plattform', 'owner' => 'Owner-Bereich', 'overview' => 'Übersicht',
     'clubs' => 'Vereine', 'billing' => 'Abrechnung', 'operations' => 'Betrieb', 'accounts' => 'Plattformbenutzer',

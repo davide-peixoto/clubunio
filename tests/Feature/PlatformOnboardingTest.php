@@ -94,6 +94,8 @@ class PlatformOnboardingTest extends TestCase
     {
         $db = DB::connection('clubunio');
         $db->statement('CREATE TABLE clubora.members (id integer PRIMARY KEY, tenant_id integer, email text)');
+        $db->statement('CREATE TABLE clubora.billing_recipients (id integer PRIMARY KEY, tenant_id integer, active integer, email_field text)');
+        $db->table('clubora.billing_recipients')->insert(['id'=>30,'tenant_id'=>1,'active'=>1,'email_field'=>'email']);
         $db->table('clubora.member_statuses')->insert(['id'=>10,'tenant_id'=>1,'active'=>1,'code'=>'active','name'=>'Active']);
         $db->table('clubora.member_types')->insert(['id'=>20,'tenant_id'=>1,'active'=>1,'code'=>'adult','name'=>'Adult']);
         $support = \Mockery::mock(\App\ClubUnio\Services\OwnerSupport::class);
@@ -105,7 +107,7 @@ class PlatformOnboardingTest extends TestCase
         $this->app->instance(\App\ClubUnio\Services\MemberService::class,$members);
         $service = app(PlatformOnboarding::class);
         $id = $service->stage($this->actor,$this->tenant,'members',[
-            ['external_id','first_name','last_name','status_id','type_id'],['person-1','Synthetic','Member','10','20'],
+            ['external_id','first_name','last_name','status_id','type_id','billing_recipient_id','email'],['person-1','Synthetic','Member','10','20','30','synthetic@example.test'],
         ],[]);
         $service->apply($this->actor,$this->tenant,$id);
         $this->assertSame('[{"external_id":"person-1","id":55}]',$db->table('clubora.platform_imports')->where('id',$id)->value('result'));

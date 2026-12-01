@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import './platform-workspace.mjs';
+import { startPlatformApplication } from './platform-app.jsx';
 
 function OwnerDashboard({ cards, attention, labels }) {
     useEffect(() => {
@@ -19,7 +19,9 @@ function OwnerDashboard({ cards, attention, labels }) {
     </section></>;
 }
 
-for (const node of document.querySelectorAll('[data-owner-dashboard]')) {
+const platformStarted = startPlatformApplication();
+if (!platformStarted) import('./platform-workspace.mjs');
+for (const node of platformStarted ? [] : document.querySelectorAll('[data-owner-dashboard]')) {
     try {
         const props = JSON.parse(node.dataset.props);
         createRoot(node).render(<OwnerDashboard {...props} />);

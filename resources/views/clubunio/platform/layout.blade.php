@@ -4,6 +4,7 @@
 <title>@yield('title', trans('platform_redesign.workspace').' · ClubUnio')</title>
 <link rel="icon" href="{{ asset('brand/blue-v1/clubunio-symbol.svg') }}">
 <link rel="stylesheet" href="{{ asset('css/clubunio-portal.css') }}"><link rel="stylesheet" href="{{ asset('css/clubunio-platform.css') }}">
+<link rel="stylesheet" href="{{ asset('css/clubunio-help-widget.css') }}?v=workspace-1">
 <link rel="stylesheet" href="{{ asset('css/clubunio-owner.css') }}?v={{ filemtime(public_path('css/clubunio-owner.css')) }}">
 <script type="module" src="{{ asset('js/clubunio-owner.js') }}?v={{ filemtime(public_path('js/clubunio-owner.js')) }}"></script>
 @stack('head')</head>
@@ -17,9 +18,10 @@
 <nav aria-label="{{ trans('platform_redesign.navigation') }}">
 @php($navigation = [
 ['clubunio.platform.owner', 'platform_redesign.overview', 'heroicon-o-squares-2x2', request()->routeIs('clubunio.platform.owner')],
-['clubunio.platform.index', 'platform_redesign.clubs', 'heroicon-o-building-office-2', request()->routeIs('clubunio.platform.index','clubunio.platform.show','clubunio.platform.onboarding*','clubunio.platform.smtp*','clubunio.platform.subscription','clubunio.platform.ai*')],
+['clubunio.platform.index', 'platform_redesign.clubs', 'heroicon-o-building-office-2', request()->routeIs('clubunio.platform.index','clubunio.platform.show','clubunio.platform.onboarding*','clubunio.platform.smtp*','clubunio.platform.subscription','clubunio.platform.ai*','clubunio.platform.provisioning')],
 ['clubunio.platform.subscriptions', 'platform_redesign.billing', 'heroicon-o-credit-card', request()->routeIs('clubunio.platform.subscriptions*')],
 ['clubunio.platform.operations', 'platform_redesign.operations', 'heroicon-o-signal', request()->routeIs('clubunio.platform.operations*')],
+['clubunio.platform.monitoring', 'platform_monitoring.title', 'heroicon-o-chart-bar', request()->routeIs('clubunio.platform.monitoring*')],
 ])
 @foreach($navigation as [$route, $label, $icon, $active])
 @if(\Illuminate\Support\Facades\Route::has($route))<a href="{{ route($route) }}" @if($active) aria-current="page" @endif>@svg($icon)<span>{{ trans($label) }}</span>@if($active)<i aria-hidden="true"></i>@endif</a>@endif

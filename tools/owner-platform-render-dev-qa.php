@@ -37,6 +37,8 @@ try {
         'onboarding'=>fn()=>app(\App\ClubUnio\Http\PlatformOnboardingController::class)->show($request,(int)$tenant->id,app(\App\ClubUnio\Services\PlatformOnboarding::class)),
         'subscriptions'=>fn()=>app(\App\ClubUnio\Http\PlatformSubscriptionsController::class)->show($request,(int)$tenant->id,app(\App\ClubUnio\Services\PlatformSubscriptions::class)),
         'smtp'=>fn()=>app(\App\ClubUnio\Http\PlatformSmtpController::class)->show($request,(int)$tenant->id,app(\App\ClubUnio\Services\PlatformTenantSmtp::class)),
+        'monitoring'=>fn()=>app(\App\ClubUnio\Http\PlatformMonitoringController::class)->show($request,app(\App\ClubUnio\Services\PlatformMonitoring::class)),
+        'provisioning'=>fn()=>app(\App\ClubUnio\Http\PlatformProvisioningController::class)->show($request,(int)$tenant->id,app(\App\ClubUnio\Services\PlatformDomainProvisioning::class),app(\App\ClubUnio\Services\PlatformProviderAcceptance::class)),
     ];
     foreach (['de','en'] as $locale) {
         app()->setLocale($locale);

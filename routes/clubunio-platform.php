@@ -8,6 +8,9 @@ require __DIR__.'/clubunio-owner-support.php';
 require __DIR__.'/clubunio-platform-onboarding.php';
 require __DIR__.'/clubunio-platform-subscriptions.php';
 require __DIR__.'/clubunio-platform-smtp.php';
+require __DIR__.'/clubunio-platform-monitoring.php';
+require __DIR__.'/clubunio-platform-import-relations.php';
+require __DIR__.'/clubunio-platform-provisioning.php';
 
 Route::get('/vereinslogin/oidc/start', [\App\ClubUnio\Http\PlatformOidcController::class, 'start'])
     ->middleware('throttle:20,1')->block(10,10)->name('clubunio.verein.oidc.start');

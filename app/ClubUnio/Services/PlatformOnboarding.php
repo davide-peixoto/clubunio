@@ -11,10 +11,11 @@ final class PlatformOnboarding
 {
     public const STEPS = ['contacts','package','branding','migration','integrations','review'];
     public const FIELDS = [
-        'members' => ['external_id','first_name','last_name','company','email','birth_date','city','status_id','type_id','billing_recipient_id'],
+        'members' => ['external_id','first_name','last_name','company','email','birth_date','city','status_id','type_id','billing_recipient_id','status_external_id','type_external_id','billing_recipient_external_id','billing_recipient_key','representatives_json','exit_date','mother_name','mother_email','father_name','father_email'],
         'teams' => ['external_id','name','description'],
-        'member_statuses' => ['external_id','code','name'],
-        'member_types' => ['external_id','code','name'],
+        'member_statuses' => ['external_id','code','name','name_de','name_en'],
+        'member_types' => ['external_id','code','name','name_de','name_en'],
+        ...PlatformImportRelations::FIELDS,
     ];
     public function evidence(Tenant $tenant): array
     {
@@ -51,10 +52,14 @@ final class PlatformOnboarding
     {
         app(PlatformAdministrationService::class)->authorize($actor);
         $this->kind($kind);
+        if (count($rows)>501 || count($rows)<2) throw ValidationException::withMessages(['file'=>trans('platform_onboarding.invalid_file')]);
         $headers = array_shift($rows);
+        if (!is_array($headers) || count($headers)>20) throw ValidationException::withMessages(['file'=>trans('platform_onboarding.invalid_file')]);
         $mapping = $this->mapping($kind, $headers, $mapping);
         $records = [];
         foreach ($rows as $index=>$row) {
+            if (!is_array($row) || count($row)>20) throw ValidationException::withMessages(['file'=>trans('platform_onboarding.invalid_file')]);
+            foreach ($row as $value) if (!is_scalar($value) && $value!==null || strlen((string)$value)>2000 || !mb_check_encoding((string)$value,'UTF-8')) throw ValidationException::withMessages(['file'=>trans('platform_onboarding.invalid_file')]);
             if (!array_filter($row, fn($v)=>trim((string)$v)!=='')) continue;
             $record = [];
             foreach ($mapping as $field=>$column) {
@@ -83,7 +88,7 @@ final class PlatformOnboarding
         abort_unless($batch,404);
         $records = json_decode(Crypt::decryptString($batch->payload),true,512,JSON_THROW_ON_ERROR);
         $rows = $batch->status === 'applied'
-            ? collect($records)->map(fn($record,$index)=>['number'=>$index+2,'data'=>$record,'errors'=>[]])->values()->all()
+            ? collect($records)->map(fn($record,$index)=>['number'=>$index+2,'data'=>$record,'errors'=>[],'resolved'=>[],'dependencies'=>[]])->values()->all()
             : $this->validateRows($tenant,$batch->kind,$records);
         return ['batch'=>$batch,'rows'=>$rows];
     }
@@ -96,21 +101,28 @@ final class PlatformOnboarding
             $table = DB::connection('clubunio')->table('clubora.platform_imports')->where('tenant_id',$tenant->id)->where('id',$id);
             $batch = (clone $table)->lockForUpdate()->first(); abort_unless($batch,404);
             if ($batch->status === 'applied') return;
-            if ($batch->kind === 'members') {
-                if (!app(OwnerSupport::class)->allows($actor,$tenant)) throw ValidationException::withMessages(['file'=>trans('platform_onboarding.support_required')]);
-            }
+            $relations = app(PlatformImportRelations::class);
+            if ($batch->kind === 'members' || isset(PlatformImportRelations::FIELDS[$batch->kind])) $relations->support($actor,$tenant);
             $preview = $this->preview($tenant,$id);
             if (collect($preview['rows'])->contains(fn($row)=>count($row['errors'])>0)) throw ValidationException::withMessages(['file'=>trans('platform_onboarding.fix_errors')]);
             $result = [];
             foreach ($preview['rows'] as $row) {
-                $data = $row['data']; $external = $data['external_id']; unset($data['external_id']);
+                $prepared = $relations->prepare($tenant,$batch->kind,$row['data']);
+                if ($prepared['errors']) throw ValidationException::withMessages(['file'=>trans('platform_onboarding.fix_errors')]);
+                $data = $prepared['values']; $external = $data['external_id']; unset($data['external_id']);
                 // Import is append-only. External identifiers are provenance, never guessed database IDs.
                 if ($batch->kind === 'members') {
                     // Existing member validation, representative and permission contracts remain authoritative.
                     $member = app(MemberService::class)->create($actor,$tenant,$data);
                     $newId = $member->id;
+                } elseif (isset(PlatformImportRelations::FIELDS[$batch->kind])) {
+                    $newId = $relations->create($actor,$tenant,$batch->kind,$data);
                 } else {
+                    $labels = array_intersect_key($data,array_flip(['name_de','name_en']));
+                    $data = array_diff_key($data,array_flip(['name_de','name_en']));
+                    if (array_filter($labels)) $relations->support($actor,$tenant);
                     $newId = DB::connection('clubunio')->table('clubora.'.$batch->kind)->insertGetId(['tenant_id'=>$tenant->id,...$data]);
+                    if ($labels) $relations->translations($actor,$tenant,$batch->kind,(int)$newId,(string)$data['name'],$labels);
                 }
                 $result[] = ['external_id'=>$external,'id'=>$newId];
             }
@@ -138,26 +150,41 @@ final class PlatformOnboarding
         $batches = DB::connection('clubunio')->table('clubora.platform_imports')->where('tenant_id',$tenant->id)->where('kind',$kind)->where('status','applied')->pluck('result');
         foreach ($batches as $result) foreach (json_decode($result,true) ?? [] as $item) $existingKeys[$item['external_id']] = true;
         foreach ($records as $index=>$record) {
+            $relations = app(PlatformImportRelations::class);
+            $prepared = $relations->prepare($tenant,$kind,$record);
+            $values = $prepared['values'];
             $rules = ['external_id'=>'required|string|max:100'];
-            if ($kind==='members') $rules += ['first_name'=>'nullable|required_without:company|string|max:255','last_name'=>'nullable|required_without:company|string|max:255','company'=>'nullable|string|max:255','email'=>'nullable|email:rfc|max:254','birth_date'=>'nullable|date_format:Y-m-d|before_or_equal:today','city'=>'nullable|string|max:255','status_id'=>'required|integer','type_id'=>'required|integer','billing_recipient_id'=>'nullable|integer'];
+            if ($kind==='members') $rules += ['first_name'=>'nullable|required_without:company|string|max:255','last_name'=>'nullable|required_without:company|string|max:255','company'=>'nullable|string|max:255','email'=>'nullable|email:rfc|max:254','birth_date'=>'nullable|date_format:Y-m-d|before_or_equal:today','city'=>'nullable|string|max:255','status_id'=>'required|integer','type_id'=>'required|integer',
+                'billing_recipient_id'=>(app(RepresentativeService::class)->enabled($tenant) ? 'nullable' : 'required').'|integer','exit_date'=>'nullable|date_format:Y-m-d','mother_name'=>'nullable|string|max:255','father_name'=>'nullable|string|max:255','mother_email'=>'nullable|email:rfc|max:254','father_email'=>'nullable|email:rfc|max:254'];
             else $rules += ['name'=>'required|string|max:160','description'=>'nullable|string|max:2000','code'=>'required_unless:kind,teams|nullable|string|max:80'];
             // Teams have no code field.
             if ($kind==='teams') unset($rules['code']);
-            $errors = Validator::make($record,$rules)->errors()->all();
+            if (isset(PlatformImportRelations::FIELDS[$kind])) {
+                $errors = [...$prepared['errors'],...$relations->errors($tenant,$kind,$values)];
+            } else {
+                $attributes = [];
+                foreach (array_keys($rules) as $field) $attributes[$field] = trans('platform_onboarding.fields.'.$field);
+                $errors = [...$prepared['errors'],...Validator::make($values,$rules,[],$attributes)->errors()->all()];
+                foreach (['name_de','name_en'] as $field) if (!empty($values[$field]) && (!is_string($values[$field]) || mb_strlen($values[$field])>255 || strip_tags($values[$field])!==$values[$field])) $errors[] = trans('platform_onboarding.relations.plain_label');
+            }
             $external = $record['external_id'] ?? '';
             if (isset($seen[$external]) || isset($existingKeys[$external])) $errors[] = trans('platform_onboarding.duplicate');
             $seen[$external] = true;
-            $naturalKey = $kind === 'members' ? mb_strtolower($record['email'] ?? '') : mb_strtolower($record['code'] ?? $record['name'] ?? '');
+            $naturalKey = isset(PlatformImportRelations::FIELDS[$kind]) ? $relations->identity($kind,$values) : ($kind === 'members' ? mb_strtolower($record['email'] ?? '') : mb_strtolower($record['code'] ?? $record['name'] ?? ''));
             if ($naturalKey !== '' && isset($naturalKeys[$naturalKey])) $errors[] = trans('platform_onboarding.duplicate');
             if ($naturalKey !== '') $naturalKeys[$naturalKey] = true;
             if ($kind === 'members') {
                 foreach (['status_id'=>'member_statuses','type_id'=>'member_types','billing_recipient_id'=>'billing_recipients'] as $field=>$table) {
-                    if (!empty($record[$field]) && !DB::connection('clubunio')->table('clubora.'.$table)->where('tenant_id',$tenant->id)->where('active',true)->where('id',$record[$field])->exists()) $errors[] = trans('platform_onboarding.lookup',['field'=>$field]);
+                    if (!empty($values[$field]) && !DB::connection('clubunio')->table('clubora.'.$table)->where('tenant_id',$tenant->id)->where('active',true)->where('id',$values[$field])->exists()) $errors[] = trans('platform_onboarding.lookup',['field'=>$field]);
+                }
+                if (!app(RepresentativeService::class)->enabled($tenant) && !empty($values['billing_recipient_id'])) {
+                    $emailField = DB::connection('clubunio')->table('clubora.billing_recipients')->where('tenant_id',$tenant->id)->where('active',true)->where('id',$values['billing_recipient_id'])->value('email_field');
+                    if (in_array($emailField,['email','mother_email','father_email'],true) && empty($values[$emailField])) $errors[] = trans('platform_onboarding.relations.recipient_email',['field'=>trans('platform_onboarding.fields.'.$emailField)]);
                 }
                 if (!empty($record['email']) && DB::connection('clubunio')->table('clubora.members')->where('tenant_id',$tenant->id)->whereRaw('lower(email) = ?', [mb_strtolower($record['email'])])->exists()) $errors[] = trans('platform_onboarding.duplicate');
-            } elseif (!empty($record['code']) && DB::connection('clubunio')->table('clubora.'.$kind)->where('tenant_id',$tenant->id)->where('code',$record['code'])->exists()) $errors[] = trans('platform_onboarding.duplicate');
+            } elseif (!isset(PlatformImportRelations::FIELDS[$kind]) && !empty($record['code']) && DB::connection('clubunio')->table('clubora.'.$kind)->where('tenant_id',$tenant->id)->where('code',$record['code'])->exists()) $errors[] = trans('platform_onboarding.duplicate');
             elseif ($kind==='teams' && !empty($record['name']) && DB::connection('clubunio')->table('clubora.teams')->where('tenant_id',$tenant->id)->where('name',$record['name'])->exists()) $errors[] = trans('platform_onboarding.duplicate');
-            $rows[] = ['number'=>$index+2,'data'=>$record,'errors'=>$errors];
+            $rows[] = ['number'=>$index+2,'data'=>$record,'errors'=>array_values(array_unique($errors)),'resolved'=>$prepared['resolved'],'dependencies'=>$prepared['dependencies']];
         }
         return $rows;
     }

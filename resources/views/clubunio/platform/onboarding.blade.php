@@ -10,8 +10,9 @@
     $errorKeys = array_keys($errors->getMessages());
     $mappingHasErrors = collect($errorKeys)->contains(fn ($key) => $key === 'mapping' || str_starts_with($key, 'mapping.'));
     $mappingOpen = $mappingHasErrors || session()->has('mapping_suggestion') || count(array_filter((array) old('mapping', []), fn ($value) => $value !== null && $value !== '')) > 0;
-    $aiOpen = $errors->has('headers') || old('headers') !== null || ($errors->has('confirmed') && !$preview);
-    $migrationOpen = (bool) $preview || request()->filled('batch') || old('kind') !== null || $errors->has('file') || $mappingOpen || $aiOpen;
+    $documentOpen = old('member_external_id') !== null || old('document_type_external_id') !== null;
+    $aiOpen = $errors->has('headers') || old('headers') !== null || ($errors->has('confirmed') && !$preview && !$documentOpen);
+    $migrationOpen = (bool) $preview || request()->filled('batch') || old('kind') !== null || $errors->has('file') || $mappingOpen || $aiOpen || $documentOpen;
     $setupOpen = !$migrationOpen || $errors->hasAny(['contact_name', 'contact_email', 'steps', 'revision']);
     $selectedKind = old('kind', session('mapping_kind', 'members'));
     $previewErrorCount = $preview ? collect($preview['rows'])->filter(fn ($row) => count($row['errors']) > 0)->count() : 0;
@@ -77,7 +78,9 @@
                 <thead><tr><th scope="col">{{ trans('platform_onboarding.row') }}</th><th scope="col">{{ trans('platform_onboarding.data') }}</th><th scope="col">{{ trans('platform_onboarding.redesign.check_result') }}</th></tr></thead>
                 <tbody>@foreach($preview['rows'] as $row)
                     @php($recordTitle = ($row['data']['company'] ?? '') ?: (trim(($row['data']['first_name'] ?? '').' '.($row['data']['last_name'] ?? '')) ?: ($row['data']['name'] ?? $row['data']['external_id'] ?? '')))
-                    <tr><td>{{ $row['number'] }}</td><td><strong>{{ $recordTitle }}</strong><div class="cu-platform-muted">{{ $row['data']['external_id'] ?? '' }}</div><details class="cu-platform-disclosure"><summary>{{ trans('platform_onboarding.redesign.show_fields') }}</summary><dl>@foreach($row['data'] as $field => $value)<div><dt>{{ trans('platform_onboarding.fields.'.$field) }}</dt><dd>{{ $value }}</dd></div>@endforeach</dl></details></td><td>@if($row['errors'])<ul>@foreach($row['errors'] as $error)<li>{{ $error }}</li>@endforeach</ul>@else<span class="platform-status is-active">{{ trans('platform_onboarding.redesign.valid_row') }}</span>@endif</td></tr>
+                    <tr><td>{{ $row['number'] }}</td><td><strong>{{ $recordTitle }}</strong><div class="cu-platform-muted">{{ $row['data']['external_id'] ?? '' }}</div>
+                        @if($row['resolved'] ?? [])<p><strong>{{ trans('platform_onboarding.relations.reference_title') }}</strong></p><ul>@foreach($row['resolved'] as $reference)<li>{{ trans('platform_onboarding.fields.'.$reference['field']) }}: {{ trans('platform_onboarding.relations.reference_format',['reference'=>$reference['external_id'],'label'=>$reference['label'],'id'=>$reference['id']]) }}</li>@endforeach</ul>@endif
+                        <details class="cu-platform-disclosure"><summary>{{ trans('platform_onboarding.redesign.show_fields') }}</summary><dl>@foreach($row['data'] as $field => $value)<div><dt>{{ trans('platform_onboarding.fields.'.$field) }}</dt><dd>{{ $value }}</dd></div>@endforeach</dl></details></td><td>@if($row['errors'])<ul>@foreach($row['errors'] as $error)<li>{{ $error }}</li>@endforeach</ul>@else<span class="platform-status is-active">{{ trans('platform_onboarding.redesign.valid_row') }}</span>@endif</td></tr>
                 @endforeach</tbody>
             </table></div>
             @if($preview['batch']->status === 'preview')
@@ -89,7 +92,12 @@
 
     <section class="cu-platform-card" aria-labelledby="import-templates-title">
         <h2 id="import-templates-title">{{ trans('platform_onboarding.redesign.templates_title') }}</h2><p class="cu-platform-muted">{{ trans('platform_onboarding.redesign.templates_help') }}</p>
-        <div class="cu-platform-grid">@foreach(['member_statuses', 'member_types', 'teams', 'members'] as $kind)<article class="cu-platform-card"><h3>{{ trans('platform_onboarding.kinds.'.$kind) }}</h3><p class="cu-platform-muted">{{ trans('platform_onboarding.redesign.template_descriptions.'.$kind) }}</p><a href="{{ route('clubunio.platform.onboarding.template', [$tenant->id, $kind]) }}">@svg('heroicon-o-document-arrow-down') {{ trans('platform_onboarding.redesign.download_template') }} <small>XLSX · v1</small></a></article>@endforeach</div>
+        <p class="cu-platform-muted">{{ trans('platform_onboarding.relations.workflow_help') }}</p>
+        @foreach(['lookups'=>['member_statuses','member_types','billing_recipients','staff_functions','document_types','representative_relation_types'],'structure'=>['seasons','teams','team_seasons'],'people'=>['members','representatives'],'assignments'=>['team_players','team_staff','technical_leads']] as $group=>$kinds)
+        <details class="cu-platform-disclosure" @if($group==='lookups') open @endif><summary>{{ trans('platform_onboarding.relations.groups.'.$group) }}</summary><div class="cu-platform-grid">@foreach($kinds as $kind)<article class="cu-platform-card"><h3>{{ trans('platform_onboarding.kinds.'.$kind) }}</h3><a href="{{ route('clubunio.platform.onboarding.template', [$tenant->id, $kind]) }}">@svg('heroicon-o-document-arrow-down') {{ trans('platform_onboarding.redesign.download_template') }} <small>XLSX · v2</small></a></article>@endforeach</div></details>
+        @endforeach
+        <p class="cu-platform-muted">{{ trans('platform_onboarding.relations.template_help') }}</p>
+        <details class="cu-platform-disclosure"><summary>{{ trans('platform_onboarding.kinds.members') }}</summary><p class="cu-platform-muted">{{ trans('platform_onboarding.relations.member_help') }}</p></details>
         <details class="cu-platform-disclosure"><summary>{{ trans('platform_onboarding.redesign.import_requirements') }}</summary><p class="cu-platform-muted">{{ trans('platform_onboarding.import_help') }}</p></details>
     </section>
 
@@ -114,6 +122,18 @@
             <label class="platform-check platform-actions"><input type="checkbox" name="confirmed" value="1" required @checked($aiOpen && old('confirmed'))> {{ trans('platform_onboarding.ai_confirm') }}</label><div class="platform-actions"><button>@svg('heroicon-o-sparkles') {{ trans('platform_onboarding.suggest') }}</button></div>
         </form>
     </details>
+
+    @if(\Illuminate\Support\Facades\Route::has('clubunio.platform.onboarding.document'))
+    <details class="cu-platform-disclosure cu-platform-card" @if(old('member_external_id')!==null || old('document_type_external_id')!==null) open @endif><summary>{{ trans('platform_onboarding.relations.document_title') }}</summary><p class="cu-platform-muted">{{ trans('platform_onboarding.relations.document_help') }}</p>
+        <form method="post" enctype="multipart/form-data" action="{{ route('clubunio.platform.onboarding.document',$tenant->id) }}" class="platform-form">@csrf
+            <label>{{ trans('platform_onboarding.fields.member_external_id') }}<input name="member_external_id" maxlength="100" required value="{{ old('member_external_id') }}"></label>
+            <label>{{ trans('platform_onboarding.fields.document_type_external_id') }}<input name="document_type_external_id" maxlength="100" required value="{{ old('document_type_external_id') }}"></label>
+            <label>{{ trans('platform_onboarding.file') }}<input type="file" name="file" required accept="application/pdf,image/jpeg,image/png,image/webp"></label>
+            <label class="platform-check platform-actions"><input type="checkbox" name="confirmed" value="1" required>{{ trans('platform_onboarding.relations.document_confirm') }}</label>
+            <div class="platform-actions"><button>{{ trans('platform_onboarding.relations.document_submit') }}</button></div>
+        </form>
+    </details>
+    @endif
 
     <details class="cu-platform-disclosure cu-platform-card"><summary>{{ trans('platform_onboarding.history') }} <span class="cu-platform-muted">{{ $imports->count() }}</span></summary>
         @if($imports->isEmpty())<p class="cu-platform-muted">{{ trans('platform_onboarding.redesign.history_empty') }}</p>

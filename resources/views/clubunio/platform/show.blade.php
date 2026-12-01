@@ -26,6 +26,7 @@
     ['clubunio.platform.onboarding','platform_owner.onboarding','onboarding_hint','heroicon-o-sparkles'],
     ['clubunio.platform.subscription','platform_owner.subscription','subscription_hint','heroicon-o-credit-card'],
     ['clubunio.platform.smtp','platform_smtp.title','smtp_hint','heroicon-o-envelope'],
+    ['clubunio.platform.provisioning','platform_provisioning.title','provisioning_hint','heroicon-o-globe-alt'],
 ] as [$route,$title,$hint,$icon])
 @if(\Illuminate\Support\Facades\Route::has($route))<a class="cu-platform-action-card" href="{{ route($route,$tenant->id) }}">@svg($icon)<strong>{{ trans($title) }}</strong><span>{{ trans('platform_redesign.'.$hint) }}</span>@svg('heroicon-o-arrow-up-right')</a>@endif
 @endforeach
@@ -54,6 +55,7 @@
 <label>{{ __('Begründung') }}<input name="reason" minlength="10" maxlength="500" required value="{{ old('reason') }}"></label><div class="platform-actions"><button class="primary">@svg('heroicon-o-check') {{ __('Design speichern') }}</button></div></form></section>
 </div>
 <div id="infrastructure" data-platform-panel="infrastructure" @if($activeSection!=='infrastructure') hidden @endif>
+@if(\Illuminate\Support\Facades\Route::has('clubunio.platform.provisioning'))<section class="platform-section"><h2>{{ trans('platform_provisioning.title') }}</h2><p>{{ trans('platform_provisioning.intro') }}</p><a class="primary" href="{{ route('clubunio.platform.provisioning',$tenant->id) }}">@svg('heroicon-o-globe-alt') {{ trans('platform_provisioning.title') }}</a></section>@endif
 @if(config('clubunio-storage.profiles_enabled'))
 <section id="document-storage" class="platform-section">
     @php($providers = ['azure' => 'Azure Blob', 's3' => 'Amazon S3', 'google' => 'Google Workspace Drive', 'graph' => 'OneDrive / SharePoint', 'managed' => __('Private ClubUnio storage')])

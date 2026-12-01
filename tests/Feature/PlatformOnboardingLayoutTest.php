@@ -38,7 +38,7 @@ class PlatformOnboardingLayoutTest extends TestCase
         $this->assertSame(0, $xpath->query('//details[@id="onboarding-migration" and @open]')->length);
         $this->assertSame(6, $xpath->query('//ol[contains(@class,"cu-platform-stepper")]/li')->length);
         $this->assertSame(1, $xpath->query('//ol[contains(@class,"cu-platform-stepper")]/li[@aria-current="step"]')->length);
-        $this->assertSame(3, $xpath->query('//form/input[@name="_token"]')->length);
+        $this->assertSame(4, $xpath->query('//form/input[@name="_token"]')->length);
         $this->assertSame(1, $xpath->query('//form/input[@name="revision"]')->length);
         $this->assertSame(0, $xpath->query('//details[@open]//input[@name="headers"]')->length);
     }
@@ -74,7 +74,7 @@ class PlatformOnboardingLayoutTest extends TestCase
         $xpath = $this->renderWorkspace([], [], $preview);
         $this->assertSame(1, $xpath->query('//details[@id="onboarding-migration" and @open]')->length);
         $this->assertSame(1, $xpath->query('//form[contains(@action,"/apply")]//button[@disabled]')->length);
-        $this->assertSame(4, $xpath->query('//form/input[@name="_token"]')->length);
+        $this->assertSame(5, $xpath->query('//form/input[@name="_token"]')->length);
         $this->assertSame(1, $xpath->query('//td/ul/li[contains(text(),"Duplicate reference")]')->length);
         $this->assertSame(0, $xpath->query('//script')->length);
     }

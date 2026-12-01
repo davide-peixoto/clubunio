@@ -1,0 +1,22 @@
+<?php
+return [
+ 'aggregation_max'=>'Peak per :seconds-second interval','aggregation_min'=>'Minimum per :seconds-second interval',
+ 'title'=>'Live monitoring','intro'=>'Measured infrastructure health, public reachability and automatic alerts.',
+ 'aggregation_max'=>'Maximum per time window','aggregation_min'=>'Minimum per time window',
+ 'environment'=>'Environment','window'=>'Period','hours'=>':count hours','refresh'=>'Refresh','current'=>'Current measurements',
+ 'as_of'=>'Snapshot: :time','unknown'=>'Not measured','no_samples'=>'No measurements yet. Check collectors and permissions.',
+ 'public_availability'=>'Public reachability','observed_availability'=>'Successful observed probes','coverage'=>'Measurement coverage',
+ 'availability_hint'=>'Independent HTTPS probes from the VPS. Missing probes remain unknown. The success rate applies only to measured time slots and does not guarantee overall availability.',
+ 'inbox'=>'Alert inbox','no_alerts'=>'No recorded alerts. Missing measurements do not imply a healthy system.',
+ 'acknowledge'=>'Acknowledge','acknowledged'=>'Alert acknowledged','resolved_at'=>'Recovery at',
+ 'definitions'=>'Measurements and alert rules','definitions_hint'=>'CPU percentage uses two /proc/stat samples; load is a separate value. Memory uses MemAvailable. Host uptime is time since boot, not public availability. FPM remains unmeasured without an approved local status endpoint.',
+ 'alert_hint'=>'Three consecutive threshold violations open an alert; two healthy samples record recovery. Three minutes without collector data trigger a separate missing-collector alert. Alerts and recoveries persist in the owner inbox; no emails are sent.',
+ 'migration_required'=>'The monitoring migration is not installed yet.','invalid'=>'Invalid monitoring data.',
+ 'metrics'=>['cpu_percent'=>'CPU usage','load_1m'=>'System load (1 minute)','cpu_cores'=>'Logical CPU cores','memory_percent'=>'Memory usage','disk_percent'=>'Disk usage',
+ 'host_uptime_seconds'=>'Host uptime since boot','fpm_available'=>'FPM status reachable','fpm_listen_queue'=>'FPM listen queue','fpm_active_processes'=>'Active FPM processes',
+ 'db_available'=>'Database reachable','db_latency_ms'=>'Database probe time','db_connections'=>'Database connections','queue_support_depth'=>'Support queue','queue_push_depth'=>'Push queue',
+ 'https_available'=>'Public HTTPS probe','https_latency_ms'=>'Public HTTPS response time','source_stale'=>'Collector data missing'],
+ 'units'=>['percent'=>'%','load'=>'Load','count'=>'count','seconds'=>'seconds','ms'=>'ms','boolean'=>'(1 = reachable, 0 = failed)'],
+ 'states'=>['ok'=>'Within threshold','failed'=>'Threshold exceeded','unknown'=>'Not measured','stale'=>'Stale measurement'],
+ 'alert_states'=>['active'=>'Alert active','resolved'=>'Recovered'],
+];

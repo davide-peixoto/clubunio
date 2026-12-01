@@ -8,7 +8,7 @@ use ZipArchive;
 /** Bounded, data-only OOXML transport. Formulas, macros and external links are never evaluated. */
 final class PlatformImportWorkbook
 {
-    public function write(array $rows, array $hints = []): string
+    public function write(array $rows, array $hints = [], string $version = 'v1'): string
     {
         $path = tempnam(sys_get_temp_dir(), 'cu-xlsx-');
         try {
@@ -16,7 +16,7 @@ final class PlatformImportWorkbook
             if ($zip->open($path, ZipArchive::OVERWRITE) !== true) throw new \RuntimeException('Cannot create workbook');
             $zip->addFromString('[Content_Types].xml', '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>');
             $zip->addFromString('_rels/.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
-            $zip->addFromString('xl/workbook.xml', '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Import-v1" sheetId="1" r:id="rId1"/></sheets></workbook>');
+            $zip->addFromString('xl/workbook.xml', '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Import-'.(in_array($version,['v1','v2'],true) ? $version : 'v1').'" sheetId="1" r:id="rId1"/></sheets></workbook>');
             $zip->addFromString('xl/_rels/workbook.xml.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
             $zip->addFromString('xl/styles.xml','<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1765BD"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="49" fontId="1" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFill="1" applyFont="1"/></cellXfs></styleSheet>');
             $xml = '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="20" width="24" customWidth="1" style="1"/></cols><sheetData>';
@@ -29,7 +29,8 @@ final class PlatformImportWorkbook
             if ($hints) {
                 $xml .= '<dataValidations count="'.count($hints).'">';
                 foreach ($hints as $j=>$hint) {
-                    $xml .= '<dataValidation type="textLength" operator="lessThanOrEqual" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="'.chr(65+$j).'2:'.chr(65+$j).'501" promptTitle="'.htmlspecialchars(mb_substr($hint['title'],0,32),ENT_XML1|ENT_QUOTES,'UTF-8').'" prompt="'.htmlspecialchars(mb_substr($hint['prompt'],0,255),ENT_XML1|ENT_QUOTES,'UTF-8').'" errorTitle="'.htmlspecialchars(trans('platform_onboarding.errors'),ENT_XML1|ENT_QUOTES,'UTF-8').'" error="'.htmlspecialchars(trans('platform_onboarding.cell_limit'),ENT_XML1|ENT_QUOTES,'UTF-8').'"><formula1>255</formula1></dataValidation>';
+                    $maximum = max(1,min(2000,(int)($hint['max'] ?? 255)));
+                    $xml .= '<dataValidation type="textLength" operator="lessThanOrEqual" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="'.chr(65+$j).'2:'.chr(65+$j).'501" promptTitle="'.htmlspecialchars(mb_substr($hint['title'],0,32),ENT_XML1|ENT_QUOTES,'UTF-8').'" prompt="'.htmlspecialchars(mb_substr($hint['prompt'],0,255),ENT_XML1|ENT_QUOTES,'UTF-8').'" errorTitle="'.htmlspecialchars(trans('platform_onboarding.errors'),ENT_XML1|ENT_QUOTES,'UTF-8').'" error="'.htmlspecialchars(trans('platform_onboarding.cell_limit',['max'=>$maximum]),ENT_XML1|ENT_QUOTES,'UTF-8').'"><formula1>'.$maximum.'</formula1></dataValidation>';
                 }
                 $xml .= '</dataValidations>';
             }
