@@ -210,8 +210,9 @@ try {
             $db->table('clubora.keycloak_account_links')->insert(['issuer' => 'https://example.invalid/'.$tag,
                 'subject' => $tag, 'account_id' => $trainer->id]);
             $assert($access->membership($trainer, $tenant)->role === 'member', 'native_wrong_issuer_not_effective');
-            $db->table('clubora.keycloak_account_links')->where('account_id', $trainer->id)
-                ->update(['issuer' => config('clubunio-verein-oidc.issuer')]);
+            // Issuer bindings are insert-only for the runtime role. Never widen grants for QA.
+            $db->table('clubora.keycloak_account_links')->insert(['issuer' => config('clubunio-verein-oidc.issuer'),
+                'subject' => $tag, 'account_id' => $trainer->id]);
             $assert($access->membership($trainer, $tenant)->role === 'trainer', 'native_linked_current_trainer');
             $lead = $db->table('clubora.technical_leads')->insertGetId(['tenant_id' => $tenantId,
                 'team_season_id' => $teamSeason, 'member_id' => $member]);
@@ -227,6 +228,8 @@ try {
         $db->table('clubora.accounts')->where('id', $trainer->id)->update(['active' => false]);
         $assert($access->membership($trainer, $tenant) === null && ! $access->canEnter($trainer, $tenant), 'native_stale_actor_denied');
         $db->table('clubora.accounts')->where('id', $trainer->id)->update(['active' => true]);
+        $db->table('clubora.account_member_links')->where('tenant_id', $tenantId)->where('account_id', $trainer->id)->delete();
+        $assert(! $access->canEnter($trainer, $tenant), 'native_personal_link_revocation_immediate');
         $membership()->delete();
         $assert($access->membership($trainer, $tenant) === null && ! $access->canEnter($trainer, $tenant), 'native_membership_revocation_immediate');
     });
