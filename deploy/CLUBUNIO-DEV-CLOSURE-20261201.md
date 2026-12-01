@@ -166,7 +166,7 @@ Quelle: [Keycloak Step-up Authentication](https://www.keycloak.org/docs/latest/s
 
 130 gezielte Fluttertests bestanden. Native Android-Debugkandidaten mit
 passender Firebase-Clientkonfiguration und gepruefter Kennung/Version/Build:
-My SV Sissach Test **2.0.0+2**, Core **0.1.0+20**. Buildreport liest die Version
+My SV Sissach Test **2.0.0+2**, Core **0.1.0+21**. Buildreport liest die Version
 jetzt aus dem fertigen APK und weist abweichende Vereinsversionen ab.
 17 Python-Markentests:16 bestanden, ein vorhandener Plattformskip.
 Details und Hashes im Mobile-Repo `docs/DEV-CLOSURE-20261201.md`.
@@ -174,12 +174,15 @@ Details und Hashes im Mobile-Repo `docs/DEV-CLOSURE-20261201.md`.
 Nur lokale Artefakte, keine Distribution oder Storeaktion, kein aktiver
 Updatekatalogeintrag ohne erreichbaren erlaubten Testlink. Core vor einem
 Geraetetest explizit auf DEV waehlen; sein Standard bleibt PROD, es wurde kein
-nativer Login oder Provideraufruf auf PROD ausgefuehrt. iOS braucht Mac/Xcode,
-physische Geraete-, Push-, Wallet- und Deep-Linkabnahme bleiben offen.
+nativer Login oder Provideraufruf auf PROD ausgefuehrt. Ein parallel eingegangener Mobile-Commit dokumentiert einen separat gebauten
+iOS-Core-Kandidaten0.1.0(21); er wurde erhalten, Core-Android danach ebenfalls
+auf Build21 nachgezogen. iPhone-Vereinsbuild sowie physische Geraete-, Push-,
+Wallet- und Deep-Linkabnahme bleiben offen.
 
 Gemeinsamer Backendfokus:178 Tests /1588 Assertions bestanden; zentrale DE/EN-
 Pruefung3076 JSON-Schluessel ohne Literalrueckstand. Weitere Vertreter-/Finanz-
 Regression:170 Tests /1301 Assertions erfolgreich. Nachweise im Evidenceverzeichnis.
+GitHub-Owner-CI fuer Quellcommit b29d90f0 erfolgreich: Lauf46689806610.
 Kein pauschaler Vollabnahmeanspruch.
 
 ## Belege, Wiederholung und Rueckweg

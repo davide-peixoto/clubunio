@@ -4,9 +4,9 @@
       "profile": "clubunio",
       "target": "android",
       "version": "0.1.0",
-      "build": 20,
+      "build": 21,
       "nativeId": "com.my.clubunio.core",
-      "sha256": "7622ad0ae9997228e5970818c3e83c52f01fb66c7df6602cb0c5566960a8bf43",
+      "sha256": "fec4ed5feb13c62430c9862bdfd3dd71790232083d92c0748a84ee8fcd82ed8d",
       "personalPush": true,
       "storePublication": false
     },

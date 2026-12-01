@@ -13,7 +13,7 @@
   12 Tests/143 Assertions, native 423-Team-Auswahl mit fuenf Abfragen und DE/EN-Renders.
 - [x] Owner: 26 Folgepaketchecks, 16 Renders und 41 relationale Importchecks erneut gruen.
 - [x] Heutige PostgreSQL-/Google-Drive-/Sicherheitsdienste und Pi-Dienststatus geprueft.
-- [x] Android-Testkandidaten Core 0.1.0+20 und SVS 2.0.0+2 mit Firebase gebaut;
+- [x] Android-Testkandidaten Core 0.1.0+21 und SVS 2.0.0+2 mit Firebase gebaut;
   Kennung/Version im fertigen APK geprueft. 130 Fluttertests gruen.
 - [x] 219 aktuelle Rechnungsempfaengerfaelle nach Gruenden rein lesend aufgeteilt;
   keine fachlichen Daten erraten oder historische Ledger veraendert.
