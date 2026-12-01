@@ -9,11 +9,16 @@
     "lookup_defect": "nested form breaks modal footer; duplicate cancel at viewport y=16",
     "post_fix_browser_verification_completed": false,
     "remaining": [
-      "Clubhouse tabs and dialogs",
+      "Remaining Clubhouse tabs/dialogs, including exceptions",
       "Contribution decisions",
       "Owner pages",
       "EN/mobile browser variants"
-    ]
+    ],
+    "clubhouse_overview_de": true,
+    "clubhouse_opening_dialog_de": true,
+    "clubhouse_required_title_validation_without_save": true,
+    "clubhouse_opening_cancel_without_save": true,
+    "clubhouse_hours_tab_de": true
   },
   "native_material_render": {
     "teams": 423,
@@ -53,5 +58,5 @@
   "external_messages_or_payments": false,
   "config_env_composer_unchanged": true,
   "stage_prod_touched": false,
-  "remaining_blocker": "Chrome navigation/CDP timeouts persisted after maintenance ended and own temporary tabs were closed"
+  "remaining_blocker": "Chrome input focus failed; native input geometry unavailable; DEV debugger detached and rebinding the existing tab failed"
 }

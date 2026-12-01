@@ -89,9 +89,25 @@ Rueckweg: Ausschliesslich diese vier Dateien aus `before/` der genannten
 DEV-Sicherung mit erhaltenen Metadaten wiederherstellen, Bladecache erneuern,
 FPM laden und Hashes/Health pruefen. Keine Env-/Config-/DB-Ruecknahme erforderlich.
 
-Naechster Schritt: Browsersteuerung in Chrome wieder freigeben und Clubhaus
-manuell auf derselben angemeldeten DEV-Vereinsdomain oeffnen. Dann zuerst die
-Materialkorrektur visuell nachpruefen und Clubhausreiter/-dialoge, Beitrags-
-Entscheidungsdialoge sowie DE/EN und mobile Darstellung weiter abnehmen.
+## Fortgesetzte Clubhaus-Browserpruefung
+
+Nach Rueckgabe der Browsersteuerung Clubhaus auf der angemeldeten DEV-Domain
+unter `/clubhouse` erreicht. Uebersicht zeigt geschlossenes Clubhaus und keine
+publizierten Menues. Dialog Oeffnung erfassen geoeffnet; leeres Absenden wird
+am Pflichtfeld Titel abgefangen. Abbrechen schliesst den Dialog ohne Speicherung.
+Reiter Oeffnungszeiten geladen: leere Tabelle und keine Ausnahmen; Aktionen
+Oeffnung erfassen und Ausnahme erfassen sichtbar.
+
+Beim anschliessenden Oeffnen des Ausnahmedialogs reagierte die Eingabe nicht
+zuverlaessig. Frischer DOM-Abgleich zeigte keinen geoeffneten Dialog. Die
+native Fokusdiagnose lieferte keine nutzbare Eingabegeometrie; danach fiel
+auch die DEV-Tab-Verbindung aus. Erneutes Verbinden desselben vorhandenen Tabs
+scheiterte ebenfalls. Der Tab bleibt auf `/clubhouse?tab=hours` erhalten.
+Kein bestaetigter neuer Anwendungsfehler, keine weitere Quellenaenderung und
+keine Fachdatenmutation. Ein separat sichtbarer Stage-Tab wurde nicht bedient.
+
+Naechster Schritt nach Wiederherstellung einer stabilen Chrome-Steuerung:
+Materialkorrektur visuell nachpruefen und restliche Clubhausreiter/-dialoge,
+Beitrags-Entscheidungsdialoge sowie DE/EN und mobile Darstellung weiter abnehmen.
 Owner liegt auf der separaten DEV-Basisdomain; deren bisheriges Chrome-DNS-
 Problem bleibt als eigene Grenze dokumentiert.
