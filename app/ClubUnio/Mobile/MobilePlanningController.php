@@ -158,7 +158,21 @@ final class MobilePlanningController implements \Illuminate\Routing\Controllers\
             $input = $this->input($r, $old);
             $input['status'] = 'ABGESAGT';
             $p->saveEvent($actor, $tenant, (int) $old->id, $input);
-            return ['success' => true, 'TeamTermin' => app(MobilePlanningData::class)->event($actor, $tenant, (int) $old->id), 'pushWarning' => ! config('clubunio-mobile.push_enabled')];
+            return ['success' => true, 'TeamTermin' => app(MobilePlanningData::class)->event($actor, $tenant, (int) $old->id), 'pushWarning' => ! app(MobilePushReady::class)->available($r)];
+        });
+    }
+
+    /** Restore only the selected occurrence; never accept changed event fields here. */
+    public function restore(Request $r)
+    {
+        return $this->write($r, function ($actor, $tenant, $p) use ($r) {
+            $d = $r->validate(['Revision' => 'required|integer|min:1', 'scope' => 'required|in:single']);
+            $old = $p->event($actor, $tenant, (int) $r->route('event'), true, 'restore');
+            abort_unless($old->status === 'ABGESAGT', 409);
+            $input = $this->input(Request::create('/', 'POST', ['Revision' => $d['Revision']]), $old);
+            $input['status'] = 'AKTIV';
+            $p->saveEvent($actor, $tenant, (int) $old->id, $input);
+            return ['success' => true, 'TeamTermin' => app(MobilePlanningData::class)->event($actor, $tenant, (int) $old->id)];
         });
     }
 

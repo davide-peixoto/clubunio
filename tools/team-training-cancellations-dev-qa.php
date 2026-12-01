@@ -15,6 +15,12 @@ if ($candidate !== null) {
         if (! hash_equals($manifest[$path], hash_file('sha256', $candidate.'/'.$path))) exit(2);
         $loader->addClassMap(['App\\ClubUnio\\Services\\'.$class => $candidate.'/'.$path]);
     }
+    foreach (['MobilePlanningController', 'MobilePlanningCapabilities'] as $class) {
+        $path = 'app/ClubUnio/Mobile/'.$class.'.php';
+        if (! isset($manifest[$path])) continue;
+        if (! hash_equals($manifest[$path], hash_file('sha256', $candidate.'/'.$path))) exit(2);
+        $loader->addClassMap(['App\\ClubUnio\\Mobile\\'.$class => $candidate.'/'.$path]);
+    }
 }
 $app = require $root.'/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
@@ -219,10 +225,10 @@ try {
             return $web->save($r, $tenant, $eventId);
         };
         $mobile = function (string $operation, array $data) use ($tenant, $trainer, $eventId, $session, $sessionSecret, $db) {
-            $uri = '/api/mobile/v1/clubs/'.$tenant->id.'/planning/events/'.$eventId.($operation === 'cancel' ? '/cancel' : '');
-            $r = Illuminate\Http\Request::create('https://dev.clubunio.ch'.$uri, $operation === 'cancel' ? 'POST' : 'PATCH', $data,
+            $uri = '/api/mobile/v1/clubs/'.$tenant->id.'/planning/events/'.$eventId.(in_array($operation, ['cancel', 'restore'], true) ? '/'.$operation : '');
+            $r = Illuminate\Http\Request::create('https://dev.clubunio.ch'.$uri, in_array($operation, ['cancel', 'restore'], true) ? 'POST' : 'PATCH', $data,
                 server: ['HTTP_AUTHORIZATION' => 'Bearer '.$session.'.'.$sessionSecret, 'HTTP_ACCEPT' => 'application/json']);
-            $route = new Illuminate\Routing\Route($r->method(), '/api/mobile/v1/clubs/{tenant}/planning/events/{event}'.($operation === 'cancel' ? '/cancel' : ''), fn () => null);
+            $route = new Illuminate\Routing\Route($r->method(), '/api/mobile/v1/clubs/{tenant}/planning/events/{event}'.(in_array($operation, ['cancel', 'restore'], true) ? '/'.$operation : ''), fn () => null);
             $route->bind($r);
             $r->setRouteResolver(fn () => $route);
             $r->attributes->set('mobile.actor', $trainer);
@@ -245,18 +251,25 @@ try {
             $body = $response->getData(true)['data'];
             $assert($response->getStatusCode() === 200 && $body['success'] === true && $body['TeamTermin']['Status'] === 'ABGESAGT'
                 && (bool) $exception()->cancelled, 'mobile_controller_cancellation_frees_capacity');
+            $assert($body['pushWarning'] === true, 'push_unavailable_without_native_capability');
             $assert($body['TeamTermin']['CanEdit'] === false && $body['TeamTermin']['CanCancel'] === false
-                && ! array_key_exists('CanRestore', $body['TeamTermin']), 'current_mobile_restore_capability_missing');
+                && $body['TeamTermin']['CanRestore'] === true, 'mobile_restore_capability_present');
             $revision = (int) $row()->revision;
             $response = $mobile('save', ['Revision' => $revision, 'Status' => 'AKTIV']);
             $assert($response->getStatusCode() === 200 && $row()->status === 'ABGESAGT' && (bool) $exception()->cancelled,
                 'current_mobile_patch_cannot_restore');
-            $response = $webSave('AKTIV');
-            $assert($response->getStatusCode() === 302 && $row()->status === 'AKTIV' && ! $exception()->cancelled, 'web_restores_mobile_cancellation');
+            $reject('mobile_restore_stale_revision', fn () => $mobile('restore', ['Revision' => 1, 'scope' => 'single']));
+            $reject('mobile_restore_series_scope', fn () => $mobile('restore', ['Revision' => (int) $row()->revision, 'scope' => 'future']));
+            $originalTitle = $row()->title;
+            $response = $mobile('restore', ['Revision' => (int) $row()->revision, 'scope' => 'single', 'Titel' => 'MUST NOT CHANGE']);
+            $assert($response->getStatusCode() === 200 && $row()->status === 'AKTIV' && ! $exception()->cancelled, 'mobile_restores_mobile_cancellation');
+            $assert($row()->title === $originalTitle, 'restore_cannot_edit_fields');
+            $reject('mobile_restore_active_event', fn () => $mobile('restore', ['Revision' => (int) $row()->revision, 'scope' => 'single']));
             $event = app(App\ClubUnio\Mobile\MobilePlanningData::class)->event($trainer, $tenant, $eventId, true, false);
             $assert($event['Status'] === 'AKTIV' && $event['CanEdit'] === true && $event['CanCancel'] === true, 'mobile_dto_reflects_web_restore');
             $webSave('ABGESAGT'); $book($areas['A']);
             $reject('web_restore_occupied_area', fn () => $webSave('AKTIV'));
+            $reject('mobile_restore_occupied_area', fn () => $mobile('restore', ['Revision' => (int) $row()->revision, 'scope' => 'single']));
             $assert($weekly == $db->table('clubora.training_slots')->where('tenant_id', $tenantId)->get()->all(), 'controller_weekly_plan_unchanged');
             $assert($db->table('clubora.object_changes')->where('tenant_id', $tenantId)->where('object_type', 'team_training_occurrence')->count() >= 5,
                 'controller_audit_retained');

@@ -88,6 +88,7 @@ Route::prefix('mobile/v1')->middleware(MobileMiddleware::class)->name('clubunio.
         Route::patch('planning/events/{event}', [\App\ClubUnio\Mobile\MobilePlanningController::class, 'save'])->whereNumber('event');
         Route::delete('planning/events/{event}', [\App\ClubUnio\Mobile\MobilePlanningController::class, 'remove'])->whereNumber('event');
         Route::post('planning/events/{event}/cancel', [\App\ClubUnio\Mobile\MobilePlanningController::class, 'cancel'])->whereNumber('event');
+        Route::post('planning/events/{event}/restore', [\App\ClubUnio\Mobile\MobilePlanningController::class, 'restore'])->whereNumber('event');
         Route::post('planning/events/{event}/participation', [\App\ClubUnio\Mobile\MobilePlanningController::class, 'participate'])->whereNumber('event');
         Route::post('planning/events/{event}/attendance', [\App\ClubUnio\Mobile\MobilePlanningController::class, 'attendance'])->whereNumber('event');
         Route::post('planning/events/{event}/attendance/confirm-suggestions', [\App\ClubUnio\Mobile\MobilePlanningController::class, 'attendanceSuggestions'])->whereNumber('event');
