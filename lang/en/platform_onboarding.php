@@ -1,5 +1,22 @@
 <?php
 return [
+ 'redesign'=>[
+  'description'=>'Prepare the club step by step, review its data and complete setup with a clear record.',
+  'progress_title'=>'Setup progress','progress'=>':completed of :total steps confirmed','all_confirmed'=>'All steps confirmed','in_progress'=>'In preparation',
+  'step_titles'=>['contacts'=>'Contact','package'=>'Package','branding'=>'Branding','migration'=>'Data','integrations'=>'Connections','review'=>'Acceptance'],
+  'step_states'=>['complete'=>'Confirmed','current'=>'Next step','pending'=>'Still open'],
+  'setup_workspace'=>'Setup','setup_summary'=>'Contact, review steps and club configuration',
+  'contact_and_progress'=>'Contact and progress','save_help'=>'Add the contact and save your progress. You can continue setup at any time.',
+  'confirm_steps'=>'Confirm completed steps','confirm_help'=>'These confirmations record your review. Technical evidence appears alongside them.',
+  'readiness_title'=>'Already configured','readiness_help'=>'Current evidence from the club configuration. A custom domain is optional.',
+  'review_requirements'=>'Final acceptance requirements','configure_next'=>'Configure directly','administrators'=>'Club administrators','package_settings'=>'Package and contract',
+  'migration_summary'=>'Download templates, validate the file and approve the import','review_import'=>'Review the import preview',
+  'preview_summary'=>':rows records checked · :errors records with validation errors','check_result'=>'Validation result','show_fields'=>'Show all fields','valid_row'=>'No validation errors',
+  'templates_title'=>'1. Prepare data','templates_help'=>'Download the matching template. Set up statuses and types first, then import teams and members.',
+  'template_descriptions'=>['member_statuses'=>'Prepare status values for membership.','member_types'=>'Define member types before importing members.','teams'=>'Add team names and descriptions.','members'=>'Map members to the club’s own reference data.'],
+  'download_template'=>'Download template','import_requirements'=>'File formats and import rules','upload_title'=>'2. Validate file','upload_help'=>'XLSX or comma-separated UTF-8 CSV, up to 500 records and 2 MB. Previewing a file does not change club data.',
+  'advanced_mapping'=>'Advanced help: map columns manually','advanced_ai'=>'Advanced help: AI mapping suggestion','history_empty'=>'No import files have been checked for this club yet.',
+ ],
  'cell_limit'=>'Use at most 255 characters. Server validation remains authoritative.','example'=>'Example: :value. Replace with your own value; lookup IDs must belong to this club.','example_text'=>'Synthetic example',
  'fields'=>['external_id'=>'Source reference','first_name'=>'First name','last_name'=>'Last name','company'=>'Company','email'=>'Email','birth_date'=>'Birth date (YYYY-MM-DD)','city'=>'City','status_id'=>'Club status ID','type_id'=>'Club member type ID','billing_recipient_id'=>'Club billing recipient ID','name'=>'Name','description'=>'Description','code'=>'Stable code'],
  'integration_setup'=>'Integration setup','integration_help'=>'Open club settings in an active Owner support session for this club. Configure the club SMTP profile through the separate mail setup; saving this checklist does not send mail or activate integrations. Storage and domains use the club cockpit.','smtp_settings'=>'Configure club SMTP','club_settings'=>'Open club configuration','storage_settings'=>'Configure document storage','connection_status'=>'View integration monitoring',

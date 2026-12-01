@@ -155,4 +155,27 @@ class PlatformSubscriptionsTest extends TestCase
         $this->post('/platform/tenants/10/subscription',$this->contract()+['modules_text'=>'members, teams'])->assertRedirect();
         $this->get('/platform/tenants/10/subscription')->assertOk()->assertSee('10001')->assertSee('99.01',false);
     }
+
+    public function test_contract_disclosure_prioritizes_review_and_reopens_invalid_edit(): void
+    {
+        $this->actingAs($this->actor,'clubunio');
+        $url='/platform/tenants/10/subscription';
+        $new=$this->get($url)->assertOk()->getContent();
+        $this->assertTrue($this->disclosureIsOpen($new,'contract-edit'));
+        $this->service->save($this->actor,10,$this->contract());
+        $saved=$this->get($url)->assertOk()->getContent();
+        $this->assertFalse($this->disclosureIsOpen($saved,'contract-edit'));
+        $this->from($url)->post($url,$this->contract(['revision'=>1,'base_minor'=>-1]))->assertSessionHasErrors('base_minor');
+        $invalid=$this->get($url)->assertOk()->getContent();
+        $this->assertTrue($this->disclosureIsOpen($invalid,'contract-edit'));
+        $this->assertStringContainsString('name="revision" value="1"',$invalid);
+        $this->assertStringContainsString('name="base_minor"',$invalid);
+    }
+
+    private function disclosureIsOpen(string $html,string $id): bool
+    {
+        $document=new \DOMDocument;
+        @$document->loadHTML($html);
+        return (new \DOMXPath($document))->query('//details[@id="'.$id.'"][@open]')->length===1;
+    }
 }

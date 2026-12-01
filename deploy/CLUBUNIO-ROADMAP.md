@@ -48,7 +48,9 @@ kein automatisches Kopieren von PROD-Schluesseln oder Veroeffentlichen alter Men
   ohne Skip, Migrationen/Actor-FKs und echter Mitgliederimport erfolgreich.
 - [x] Kontrolliertes DEV-Release:83 Dateien, fuenf Migrationen, verschluesselte
   Vollwiederherstellung,86 native Runtime-/Renderpruefungen; Rechte/Config erhalten.
-- [ ] Angemeldete manuelle DEV-Desktop-/Mobilabnahme; Browser zeigt normale Anmeldung.
+- [x] ClubUnio-Redesign mit Seitenleiste, Vereinskarten, getrennten Bereichen und nativen Dialogen.
+- [x] Angemeldete DEV-Desktop-/Mobilabnahme (390 × 844) des Redesigns; zwoelf native DE/EN-Renders je Auslieferung.
+  [Bedienung, Migration und Rueckweg](CLUBUNIO-PLATFORM-REDESIGN.md).
 - [ ] Stage/PROD separat promovieren und abnehmen; keine pauschale Freigabe.
 - [ ] Echte Domains/SMTP-Verbindungen nur mit eigener Einrichtung/Providerabnahme.
 - [ ] Externes Livemonitoring, komplexe Beziehungs-/Finanzmigration und automatische

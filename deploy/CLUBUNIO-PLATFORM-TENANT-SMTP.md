@@ -74,3 +74,14 @@ und markentreue Ausgabe mit Array-Transport. PostgreSQL-DDL und native
 Profilconstraints sind im GitHub-Lauf46536576805 auf isoliertem PostgreSQL16
 geprüft. Instanzinstallation sowie Provider-/TLS-Verbindungsabnahme mit eigens
 freigegebenem Testempfänger vor Aktivierung eines echten Profils bleiben separat.
+
+## Owner-Oberfläche
+
+Die Seite zeigt zuerst Versandstatus, Absender und Server als Übersicht.
+Bestehende Zugangsdaten werden in „SMTP-Einstellungen bearbeiten“ geändert;
+bei erstmaliger Einrichtung und Validierungsfehlern ist der Bereich geöffnet.
+Server-/Zugangsfelder sind gruppiert, Versand-/Sicherheitshinweise separat
+aufklappbar. Passwörter erscheinen weiterhin weder als Vorbelegung noch in
+Fehlerrückgaben. DOM-/HTTP-Prüfungen bestätigen die standardmässig geschlossene
+Bearbeitung, Revisionsfeld und automatische Wiederöffnung nach einem ungültigen
+Port. Gemeinsamer gezielter Ansichtslauf: 22 Tests/133 Assertions, DE/EN grün.

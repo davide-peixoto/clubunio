@@ -191,7 +191,14 @@ final class PlatformAdministrationController
     {
         $service->change($request->user(PlatformOidcController::guard($request)), $id, $request->except('_token'));
 
-        return redirect()->route('clubunio.platform.show', $id)->with('notice', __('Änderung gespeichert.'));
+        $section = match ($request->input('operation')) {
+            'name', 'brand', 'facility-mode' => 'general',
+            'storage', 'domain' => 'infrastructure',
+            'membership', 'revoke' => 'accounts',
+            default => 'monitoring',
+        };
+
+        return redirect()->route('clubunio.platform.show', ['id' => $id, 'section' => $section])->with('notice', __('Änderung gespeichert.'));
     }
 
     public function logo(int $id, string $version, \App\ClubUnio\Services\TenantLogoService $logos)

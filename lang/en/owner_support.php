@@ -1,6 +1,11 @@
 <?php
 return [
     'title' => 'Owner support access',
+    'dialog_intro' => 'Choose how to access this club and record the support reason.',
+    'mode_hint' => 'Use full access to manage the club or user view to inspect viewing permissions.',
+    'help' => 'What can I do in support mode?',
+    'close' => 'Close support dialog',
+    'cancel' => 'Cancel',
     'description' => 'Open this club with administrator permissions using your personal account. All support actions are logged. No fixed duration; normal sign-in remains required.',
     'start' => 'Open club as support',
     'stop' => 'End support',

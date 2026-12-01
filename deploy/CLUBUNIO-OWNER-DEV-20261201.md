@@ -5,6 +5,13 @@ Vereinscockpit unter `/platform/tenants/{id}` mit Einrichtung, Import,
 Subscriptions, SMTP und Support ohne festen Supporttimer.
 Stage und PROD wurden nicht veraendert; ihre Owner-Tabellen sind weiterhin abwesend.
 
+## Nachfolgendes UI-Redesign und angemeldete Abnahme
+
+Am selben Tag die Plattform im ClubUnio-Template neu aufgebaut und in der
+angemeldeten Chrome-Sitzung auf Desktop und Mobil abgenommen. Neue Auslieferung,
+Dateihashes und Rueckweg: [Plattform-Redesign](CLUBUNIO-PLATFORM-REDESIGN.md).
+Die folgenden Abschnitte dokumentieren weiterhin den urspruenglichen Fachrelease.
+
 ## Auslieferung
 
 83 gepruefte Dateien als gezieltes Delta auf dem vorhandenen Pi-Release
@@ -97,8 +104,9 @@ nach den Tests leer; Mitgliedschaften und Auditregister jeweils 85 Zeilen.
 HTTPS: `/up`200, geschuetzte Owner-/Betriebs-/Subscriptionseiten302 zur bestehenden
 Anmeldung, `/api/mobile/v1/context` ohne Token401; CSS/React-JavaScript200 mit
 exakten Pakethashes. Browser bestaetigt die Weiterleitung zur normalen
-Keycloak-Anmeldung. Angemeldete manuelle Desktop-/Mobilabnahme bleibt offen;
-die Console- und Renderpruefung wird nicht als echter Operatorlogin bezeichnet.
+Keycloak-Anmeldung. Die damals noch offene angemeldete Desktop-/Mobilabnahme
+wurde anschliessend mit dem [Plattform-Redesign](CLUBUNIO-PLATFORM-REDESIGN.md)
+abgeschlossen. Die urspruengliche Console-/Renderpruefung bleibt davon getrennt.
 
 Lokale gezielte Folgepruefung: 49 Tests/331 Assertions erfolgreich;
 Owner-Support abschliessend 14 Tests/154 Assertions, DE/EN-Pruefung 3076

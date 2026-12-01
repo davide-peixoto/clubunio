@@ -1,5 +1,11 @@
 <?php
 return [
+ 'overview_hint'=>'Verträge, Verlängerungen und Abrechnung je Verein im Blick.',
+ 'club_contracts'=>'Verträge nach Verein','open_contract_hint'=>'Verein auswählen, um Konditionen und Verlauf zu öffnen.',
+ 'scope'=>'Hinweise zur Abrechnung','contract_hint'=>'Konditionen prüfen, Änderungen gezielt vornehmen und Vorschauen nachvollziehen.',
+ 'edit_contract'=>'Vertrag bearbeiten','create_contract'=>'Vertrag einrichten','agreement'=>'Vereinbarung und Laufzeit',
+ 'pricing'=>'Preis und Leistungsumfang','pricing_hint'=>'Preise gelten je gewähltem Intervall. Beträge in Rappen/Cent erfassen; 1250 entspricht 12.50.',
+ 'update_payment'=>'Zahlungsstatus dokumentieren',
  'title'=>'Subscriptions & Abrechnung', 'preview_only'=>'Interne Vertragsverwaltung und Rechnungsvorschau. Keine Rechnungsausstellung, automatische Zahlung oder automatische Modulsperre.',
  'metrics'=>'Vertragskennzahlen','active'=>'Aktive Verträge','mrr'=>'Monatlicher Vertragswert','unpaid'=>'Offene Vorschauwerte','metrics_note'=>'Währungen werden getrennt ausgewiesen. Jahreswerte werden für den Monatswert gerundet. Offene Werte sind keine echten Forderungen.',
  'empty'=>'Noch keine Einträge.','club'=>'Verein','status'=>'Status','renews_on'=>'Nächste Verlängerung','cancellation_on'=>'Vertragsende bei Kündigung','back'=>'Zum Vereinscockpit','contract'=>'Vertrag und Preisversion',

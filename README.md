@@ -1,5 +1,14 @@
 # ClubUnio
 
+## Plattform-Redesign (01.12.2026)
+
+Owner-Bereich auf DEV im bestehenden ClubUnio-Design neu strukturiert:
+eine Seitenleiste, Vereinskarten, getrennte Vereinsbereiche und kompakte Dialoge.
+Einrichtung, Migration, Abrechnung und SMTP mit klaren Zusammenfassungen und
+aufklappbaren Details. DE/EN und angemeldete Chrome-Abnahme Desktop/Mobil.
+Keine neue Datenmigration; Stage/PROD unveraendert.
+[Bedienung, Abnahme und Rueckweg](deploy/CLUBUNIO-PLATFORM-REDESIGN.md).
+
 ## Clubhaus-Erweiterung (01.12.2026)
 
 Strukturierte Speisekarten aus PDF/DOCX/Bild, manuelle KI-Pruefung und Publikation,

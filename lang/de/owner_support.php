@@ -1,6 +1,11 @@
 <?php
 return [
     'title' => 'Owner-Supportzugriff',
+    'dialog_intro' => 'Wähle den Zugriff für diesen Verein und halte den Supportgrund fest.',
+    'mode_hint' => 'Vollzugriff zum Verwalten oder eine Benutzeransicht zum Prüfen der Sichtrechte.',
+    'help' => 'Was ist im Supportmodus möglich?',
+    'close' => 'Supportdialog schliessen',
+    'cancel' => 'Abbrechen',
     'description' => 'Den Verein mit administrativen Rechten unter deinem persönlichen Konto öffnen. Alle Supportaktionen werden protokolliert. Keine feste Laufzeit; die normale Anmeldung bleibt erforderlich.',
     'start' => 'Verein als Support öffnen',
     'stop' => 'Support beenden',

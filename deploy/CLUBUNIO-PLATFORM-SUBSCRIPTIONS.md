@@ -85,3 +85,22 @@ PHP-Syntaxprüfung erfolgreich. PostgreSQL-DDL und native Vertrags-/Vorschau-
 Constraints sind im GitHub-Lauf46536576805 auf isoliertem PostgreSQL16 geprüft.
 Lokale synthetische Vertragsansicht bei390px visuell geprüft. Instanzinstallation
 und angemeldete visuelle Serverabnahme bleiben vor Serverfreigabe separat.
+
+## Owner-Oberfläche: Übersicht vor Bearbeitung
+
+Die Vertragsliste zeigt Währungskennzahlen in Karten und eine gemeinsame
+Vereinstabelle. Die Vereinsansicht beginnt mit Status/Paket, wiederkehrendem
+Betrag und Verlängerung. Bestehende Vertragsdaten werden erst nach Öffnen von
+„Vertrag bearbeiten“ editierbar; neue Verträge öffnen die Erfassung direkt.
+Vereinbarung/Laufzeit und Preis/Leistungsumfang sind getrennte Formulargruppen.
+Rechnungsvorschau und manuelle Zahlungsstatusänderung sind eigene aufklappbare
+Aktionen. Die Historie zeigt die Beträge tabellarisch; Vertragsversionen bleiben
+separat erreichbar. Bei Validierungsfehlern öffnen sich die Eingabebereiche
+wieder, ohne Änderungen an Finanzvalidierung, Versionen oder Berechtigungen.
+Native `details`/`summary` funktionieren ohne JavaScript per Maus und Tastatur.
+
+Gezielte DOM-/HTTP-Prüfung bestätigt erstmalig geöffnetes Vertragsformular,
+geschlossenen Editierbereich bei bestehendem Vertrag, Wiederöffnung nach
+ungültiger Eingabe und Erhalt des Versionsfeldes. Gemeinsam mit SMTP- und
+Owner-Ansichten: 22 Tests/133 Assertions; zentrale DE/EN-Prüfung erfolgreich
+(3076 Schlüssel, kein verbleibender Literaltext).

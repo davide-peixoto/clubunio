@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import './platform-workspace.mjs';
 
 function OwnerDashboard({ cards, attention, labels }) {
     useEffect(() => {

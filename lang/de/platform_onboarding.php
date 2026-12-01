@@ -1,5 +1,22 @@
 <?php
 return [
+ 'redesign'=>[
+  'description'=>'Verein Schritt für Schritt vorbereiten, Daten prüfen und die Einrichtung nachvollziehbar abschliessen.',
+  'progress_title'=>'Einrichtungsfortschritt','progress'=>':completed von :total Schritten bestätigt','all_confirmed'=>'Alle Schritte bestätigt','in_progress'=>'In Vorbereitung',
+  'step_titles'=>['contacts'=>'Kontakt','package'=>'Paket','branding'=>'Vereinsdesign','migration'=>'Daten','integrations'=>'Verbindungen','review'=>'Abnahme'],
+  'step_states'=>['complete'=>'Bestätigt','current'=>'Nächster Schritt','pending'=>'Noch offen'],
+  'setup_workspace'=>'Einrichtung','setup_summary'=>'Kontakt, Prüfschritte und Vereinskonfiguration',
+  'contact_and_progress'=>'Kontakt und Fortschritt','save_help'=>'Kontakt ergänzen und den aktuellen Stand speichern. Sie können die Einrichtung jederzeit fortsetzen.',
+  'confirm_steps'=>'Erledigte Schritte bestätigen','confirm_help'=>'Diese Bestätigungen halten Ihre Prüfung fest. Technische Nachweise sehen Sie daneben.',
+  'readiness_title'=>'Was bereits eingerichtet ist','readiness_help'=>'Aktueller Stand aus der Vereinskonfiguration. Eine eigene Domain ist optional.',
+  'review_requirements'=>'Voraussetzungen für die Schlussabnahme','configure_next'=>'Direkt einrichten','administrators'=>'Vereinsadministratoren','package_settings'=>'Paket und Vertrag',
+  'migration_summary'=>'Vorlagen herunterladen, Datei prüfen und Import freigeben','review_import'=>'Importvorschau prüfen',
+  'preview_summary'=>':rows Datensätze geprüft · :errors Datensätze mit Prüffehlern','check_result'=>'Prüfergebnis','show_fields'=>'Alle Felder anzeigen','valid_row'=>'Ohne Prüffehler',
+  'templates_title'=>'1. Daten vorbereiten','templates_help'=>'Passende Vorlage herunterladen. Zuerst Status und Arten einrichten, danach Mannschaften und Mitglieder übernehmen.',
+  'template_descriptions'=>['member_statuses'=>'Statuswerte für die Mitgliedschaft vorbereiten.','member_types'=>'Mitgliederarten vor dem Mitgliederimport festlegen.','teams'=>'Mannschaften mit Name und Beschreibung erfassen.','members'=>'Mitglieder mit den vereinseigenen Stammdaten zuordnen.'],
+  'download_template'=>'Vorlage herunterladen','import_requirements'=>'Dateiformate und Importregeln','upload_title'=>'2. Datei prüfen','upload_help'=>'XLSX oder kommagetrennte UTF-8-CSV, maximal 500 Datensätze und 2 MB. Die Vorschau verändert noch keine Vereinsdaten.',
+  'advanced_mapping'=>'Erweiterte Hilfe: Spalten manuell zuordnen','advanced_ai'=>'Erweiterte Hilfe: KI-Zuordnungsvorschlag','history_empty'=>'Für diesen Verein wurden noch keine Importdateien geprüft.',
+ ],
  'cell_limit'=>'Maximal 255 Zeichen verwenden. Die Serverprüfung bleibt verbindlich.','example'=>'Beispiel: :value. Durch eigenen Wert ersetzen; Lookup-IDs müssen diesem Verein gehören.','example_text'=>'Synthetisches Beispiel',
  'fields'=>['external_id'=>'Quellreferenz','first_name'=>'Vorname','last_name'=>'Nachname','company'=>'Firma','email'=>'E-Mail','birth_date'=>'Geburtsdatum (JJJJ-MM-TT)','city'=>'Ort','status_id'=>'Vereinseigene Status-ID','type_id'=>'Vereinseigene Mitgliederart-ID','billing_recipient_id'=>'Vereinseigene Rechnungsempfänger-ID','name'=>'Name','description'=>'Beschreibung','code'=>'Stabiler Code'],
  'integration_setup'=>'Integrationen einrichten','integration_help'=>'Vereinseinstellungen in einer aktiven Owner-Supportsitzung dieses Vereins öffnen. Das Vereins-SMTP-Profil wird über die separate E-Mail-Einrichtung konfiguriert; das Speichern dieser Checkliste versendet keine E-Mails und aktiviert keine Integrationen. Speicher und Domains werden im Vereinscockpit konfiguriert.','smtp_settings'=>'Vereins-SMTP einrichten','club_settings'=>'Vereinseinstellungen öffnen','storage_settings'=>'Dokumentenspeicher einrichten','connection_status'=>'Integrationsmonitoring anzeigen',

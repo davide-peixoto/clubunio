@@ -53,4 +53,19 @@ SQL);
                 ->assertDontSee('<img src=x onerror=alert(1)>',false);
         }
     }
+
+    public function test_operation_capture_is_collapsed_until_needed_and_reopens_on_validation_error(): void
+    {
+        $html=$this->get('/platform/operations')->assertOk()->getContent();
+        $document=new \DOMDocument;
+        @$document->loadHTML($html);
+        $this->assertSame(0,(new \DOMXPath($document))->query('//details[@id="operations-new-record"][@open]')->length);
+        $this->assertLessThan(strpos($html,'id="operations-new-record"'),strpos($html,trans('platform_operations_ui.evidence_overview')));
+        $this->from('/platform/operations')->post('/platform/operations',[])->assertSessionHasErrors('title');
+        $invalid=$this->get('/platform/operations')->assertOk()->getContent();
+        @$document->loadHTML($invalid);
+        $this->assertSame(1,(new \DOMXPath($document))->query('//details[@id="operations-new-record"][@open]')->length);
+        $this->assertStringContainsString('name="amount_minor"',$invalid);
+        $this->assertStringContainsString('name="observed_at"',$invalid);
+    }
 }

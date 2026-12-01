@@ -1,5 +1,14 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Owner-Plattform: neues ClubUnio-Design (01.12.2026)
+
+32 gezielte Runtime-Dateien plus sechs gepruefte UI-Verfeinerungen auf DEV.
+Vereinskarten, gemeinsame Seitenleiste und getrennte Arbeitsbereiche; Dialoge
+fuer Support und Anlage. Angemeldete Chrome-Abnahme Desktop/390 × 844 erfolgreich,
+je zwoelf native DE/EN-Renderpruefungen nach beiden Auslieferungen. Keine DDL,
+Env-/Konfigurations-/Routencache-/Authentifizierungsaenderung. Stage/PROD unveraendert.
+[Bedienung, Sicherung und Rueckweg](CLUBUNIO-PLATFORM-REDESIGN.md).
+
 ## Clubhaus: Dokumentimporte und Reservationen (01.12.2026)
 
 DEV zuerst, danach Stage: 65/66 gezielte Quellen plus gepruefte Nachkorrekturen
@@ -22,7 +31,7 @@ Verschluesselte Vollsicherung mit305 wiederhergestellten Tabellen und DDL-Probe,
 danach86 native Runtime-/Renderpruefungen, alle Testdaten zurueckgerollt.
 Env-/Konfigurationscache-/Rechtepins und native OIDC-Policy erhalten. FPM,
 Pushdienst und Clubhaus-Timer aktiv. Stage/PROD unveraendert. Kein Datenrefresh,
-keine echten Providerauftraege oder Zahlungen. Angemeldete Browserabnahme offen.
+keine echten Providerauftraege oder Zahlungen. Angemeldete Browserabnahme mit dem Plattform-Redesign abgeschlossen.
 [Release, Sicherungen und Rueckweg](CLUBUNIO-OWNER-DEV-20261201.md).
 
 ## Mobile Supportdiagnose (30.11.2026)

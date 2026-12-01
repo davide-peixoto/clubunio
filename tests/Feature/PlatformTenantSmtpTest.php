@@ -105,4 +105,21 @@ SQL);
         $this->assertInstanceOf(\Illuminate\Support\Testing\Fakes\MailFake::class,app(TenantMailSettings::class)->mailer(10));
         \Illuminate\Support\Facades\Mail::assertNothingSent();
     }
+
+    public function test_existing_smtp_configuration_is_reviewable_and_edit_reopens_after_error(): void
+    {
+        app(PlatformTenantSmtp::class)->save($this->actor,10,$this->input(),'Synthetic-smtp-secret');
+        $url='/platform/tenants/10/smtp';
+        $this->actingAs($this->actor,'clubunio');
+        $html=$this->get($url)->assertOk()->getContent();
+        $document=new \DOMDocument;
+        @$document->loadHTML($html);
+        $xpath=new \DOMXPath($document);
+        $this->assertSame(0,$xpath->query('//details[@id="smtp-edit"][@open]')->length);
+        $this->assertSame(1,$xpath->query('//details[@id="smtp-edit"]//input[@name="revision"][@value="1"]')->length);
+        $this->from($url)->post($url,$this->input(['revision'=>1,'port'=>25])+['password'=>'Synthetic-smtp-secret'])->assertSessionHasErrors('port');
+        $invalid=$this->get($url)->assertOk()->assertDontSee('Synthetic-smtp-secret')->getContent();
+        @$document->loadHTML($invalid);
+        $this->assertSame(1,(new \DOMXPath($document))->query('//details[@id="smtp-edit"][@open]')->length);
+    }
 }

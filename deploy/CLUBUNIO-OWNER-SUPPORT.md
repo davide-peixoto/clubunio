@@ -6,8 +6,9 @@ Der bisherige vereinsbezogene Nur-Lesen-Support bleibt unveraendert.
 
 ## Bedienung
 
-Unter `/platform/tenants/{id}` gibt es den Bereich Owner-Supportzugriff.
-Ein persoenlicher aktiver Plattformadministrator kann nach Eingabe eines
+Unter `/platform/tenants/{id}` oeffnet die kompakte Kopfaktion
+**Verein als Support oeffnen** einen nativen Dialog. Ein persoenlicher aktiver
+Plattformadministrator kann nach Eingabe eines
 Supportgrunds (10 bis 500 Zeichen) einen der beiden Modi starten:
 
 - **Administrativer Vollzugriff:** Verwaltungsfunktionen des ausgewaehlten Vereins
@@ -24,6 +25,10 @@ Supportgrunds (10 bis 500 Zeichen) einen der beiden Modi starten:
 Ein Banner zeigt Verein, handelnden Owner, gegebenenfalls das Zielkonto und
 Beenden. Rueckkehr zur Plattform und anschliessendes Beenden ermoeglichen den
 Vereins-/Moduswechsel. Verschachtelte Support-/Simulationssitzungen sind gesperrt.
+Die Form bleibt bis zum Oeffnen des Dialogs verborgen. Eindeutige Vereins-IDs
+verbinden Trigger, Dialogtitel, Hilfetexte und Felder. Validierungsfehler oeffnen
+nur den zuvor abgesendeten Vereinsdialog erneut; Grund und Zielkonto bleiben
+erhalten. CSRF, POST-Ziel und fachliche Validierung sind unveraendert.
 
 Es gibt **keine feste Laufzeit fuer Owner-Support**. Normale Abmeldung,
 Sitzungsablauf, bestehende OIDC-/MFA-Frische und zentraler Sitzungswiderruf bleiben

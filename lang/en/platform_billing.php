@@ -1,5 +1,11 @@
 <?php
 return [
+ 'overview_hint'=>'Keep track of contracts, renewals and billing for every club.',
+ 'club_contracts'=>'Contracts by club','open_contract_hint'=>'Select a club to open its terms and history.',
+ 'scope'=>'About billing','contract_hint'=>'Review terms, make focused changes and track billing previews.',
+ 'edit_contract'=>'Edit contract','create_contract'=>'Set up contract','agreement'=>'Agreement and term',
+ 'pricing'=>'Price and included services','pricing_hint'=>'Prices apply per selected interval. Enter amounts in minor units; 1250 means 12.50.',
+ 'update_payment'=>'Record payment status',
  'title'=>'Subscriptions & billing', 'preview_only'=>'Internal contract management and billing previews. No invoices are issued, payments collected or modules blocked automatically.',
  'metrics'=>'Contract metrics','active'=>'Active contracts','mrr'=>'Monthly contract value','unpaid'=>'Open preview amounts','metrics_note'=>'Currencies are shown separately. Annual values are rounded to monthly values. Open amounts are not actual receivables.',
  'empty'=>'No entries yet.','club'=>'Club','status'=>'Status','renews_on'=>'Next renewal','cancellation_on'=>'Contract end on cancellation','back'=>'Back to club cockpit','contract'=>'Contract and price version',

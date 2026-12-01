@@ -1,8 +1,8 @@
 @extends('clubunio.platform.layout')
 @section('content')
-<div class="platform-heading"><div><span class="platform-eyebrow">ClubUnio</span><h1>{{ trans('platform_owner.title') }}</h1><p>{{ trans('platform_owner.description') }}</p></div><a class="primary" href="{{ route('clubunio.platform.operations') }}">{{ trans('platform_owner.operations') }}</a></div>
+<div class="platform-heading cu-platform-hero"><div><span class="platform-eyebrow">ClubUnio</span><h1>{{ trans('platform_owner.title') }}</h1><p>{{ trans('platform_redesign.overview_intro') }}</p></div><a class="primary" href="{{ route('clubunio.platform.operations') }}">{{ trans('platform_owner.operations') }}</a></div>
 <form method="get" class="platform-search"><label>{{ trans('platform_owner.period') }}<select name="days">@foreach([1,7,30] as $days)<option value="{{ $days }}" @selected($snapshot['days']===$days)>{{ trans('platform_owner.days',['count'=>$days]) }}</option>@endforeach</select></label><button>{{ trans('platform_owner.refresh') }}</button></form>
-<p>{{ trans('platform_owner.as_of',['time'=>$snapshot['as_of']]) }}</p>
+<p class="cu-platform-muted"><time datetime="{{ $snapshot['as_of'] }}">{{ trans('platform_owner.as_of',['time'=>\Illuminate\Support\Carbon::parse($snapshot['as_of'])->timezone('Europe/Zurich')->locale(app()->getLocale())->isoFormat('lll')]) }}</time></p>
 @php
     $unknown = trans('platform_owner.unknown');
     $cards = [
@@ -26,6 +26,5 @@
 </div>
 <section class="platform-section"><h2>{{ trans('platform_owner.ai') }}</h2><p>{{ trans('platform_owner.ai_hint') }}</p><div class="table-scroll"><table><thead><tr><th>{{ trans('platform_owner.club') }}</th><th>{{ trans('platform_owner.ai_estimated') }}</th><th>{{ trans('platform_owner.ai_reserved') }}</th></tr></thead><tbody>@forelse($snapshot['ai'] as $row)<tr><td><a href="{{ route('clubunio.platform.show',$row->id) }}">{{ $row->name }}</a></td><td>{{ number_format($row->estimated_microusd / 1000000, 4) }}</td><td>{{ number_format($row->reserved_microusd / 1000000,4) }}</td></tr>@empty<tr><td colspan="3">{{ trans('platform_owner.no_ai') }}</td></tr>@endforelse</tbody></table></div></section>
 <section class="platform-section"><h2><a href="{{ route('clubunio.platform.subscriptions') }}">{{ trans('platform_owner.billing') }}</a></h2><p>{{ trans('platform_owner.billing_hint') }}</p><div class="owner-evidence">@foreach($snapshot['billing'] as $currency=>$summary)<article class="owner-card"><h3>{{ $currency }}</h3><p>{{ trans('platform_owner.active_contracts') }}: {{ $summary['active'] }}</p><p>{{ trans('platform_owner.mrr') }}: {{ number_format($summary['mrr_minor']/100,2) }}</p><p>{{ trans('platform_owner.unpaid') }}: {{ number_format($summary['unpaid_minor']/100,2) }}</p></article>@endforeach</div></section>
-<section id="owner-data" class="platform-section"><h2>{{ trans('platform_owner.data') }}</h2><p>{{ trans('platform_owner.sources') }}</p><p>{{ trans('platform_owner.api_scope',['count'=>$snapshot['api']['sample_count'] ?? 0]) }}</p></section>
+<details id="owner-data" class="platform-section cu-platform-disclosure"><summary>{{ trans('platform_redesign.data_details') }}</summary><p>{{ trans('platform_owner.sources') }}</p><p>{{ trans('platform_owner.api_scope',['count'=>$snapshot['api']['sample_count'] ?? 0]) }}</p></details>
 @endsection
-@push('head')<script type="module" src="{{ asset('js/clubunio-owner.js') }}?v={{ filemtime(public_path('js/clubunio-owner.js')) }}"></script>@endpush
