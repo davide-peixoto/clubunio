@@ -7,8 +7,11 @@
 - [x] Ausdrueckliche Wiederherstellung mit Herkunfts-/Revisionsnachweis und
   frischer Konfliktpruefung; keine Uebernahme inzwischen belegter Slots.
 - [x] Bestehender Audit-/Nachrichtenweg, keine Absage-E-Mail oder neue Rechte.
-- [ ] Native Rechte-/Sperrpruefung und Auslieferung separat; noch kein DEV-/
-  Stage-/PROD-Rollout. Angemeldete Web-/App-/Pushabnahme noch offen.
+- [x] Gezielt auf DEV ausgerollt: 71 native Kandidatenchecks, 24 Runtimechecks,
+  Hash-/Konfigurationsnachweis und HTTP200/302/401; alle Testdaten zurueckgerollt.
+- [ ] Angemeldete Web-/App-/Pushabnahme; native CLI-Fanout-Latenz gezielt
+  optimieren, ohne Rechte-/Herkunftspruefungen abzuschwaechen.
+- Stage/PROD unveraendert; eigener Rollout und Abnahme nur nach Freigabe.
 
 Keine neue DDL oder automatische Altbestandskorrektur.
 [Vertrag, Abnahme und Migrationsweg](CLUBUNIO-TEAM-TRAINING-CANCELLATIONS.md).

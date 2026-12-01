@@ -1,7 +1,7 @@
 # Trainingsabsage und datierte Platzfreigabe
 
-01.12.2026. Lokaler Folgeausbau zur automatischen Teamplanung.
-Keine Auslieferung auf DEV/Stage/PROD durch diesen Arbeitsschritt.
+01.12.2026. Folgeausbau zur automatischen Teamplanung, nach separater Freigabe
+auf DEV bereitgestellt. Stage/PROD unveraendert.
 
 ## Fachvertrag
 
@@ -106,3 +106,67 @@ waehrend TenantMailSettings inzwischen an PlatformTenantSmtp delegiert. Dies ist
 keine Abnahme des Mailworkers und kein Nachweis eines aktuellen SMTP-Ausfalls;
 Testadapter und Mandanten-SMTP separat nachziehen. Keine breite Mailaenderung
 oder Abschwaechung der Guards im Trainingspaket.
+
+## DEV-Release am 01.12.2026
+
+Fuenf Laufzeitdateien aus Featurecommit `0c3cc71c` auf dem bestehenden Release
+`/var/www/svs-laravel/releases/20261128-clubunio-bexio-members-v1` installiert,
+dazu `tools/team-training-cancellations-dev-qa.php`. Geschlossene Dateiliste,
+expliziter Git-Quellstand, Schema-Normalisierung clubora zu clubunio und
+Dreiwegeabgleich erhalten alle vorhandenen nativen Anpassungen.
+Keine neue Migration und keine fachliche Altbestandsaenderung.
+
+Vorbereitungswerkzeuge: `package-team-training-cancellations-dev.py` und
+`install-team-training-cancellations-dev.py`. Installer prueft Host, Release,
+Quelldigests und geschuetzte Konfigurationsbytes, sichert Originale privat und
+installiert erst neue Klasse/Kataloge, zuletzt die aufrufenden Services.
+Kurzer DEV-Wartungsmodus, anschliessend PHP-FPM-Konfiguration pruefen und
+graceful laden. Keine globale Cacheleerung, kein Composer-/Queue-/Versandschalter.
+
+Praktisch gepruefter Rueckweg: erste Versuche stoppten vor Sourcewrites wegen
+paralleler Wartung bzw. zwischenzeitlich geaenderter MFA-Konfiguration. Danach
+fuehrten unpassende synthetische Profil-/Statusfixtures zu automatischem
+Source-Rollback und Freigabe von DEV. Die Fixtures wurden an die vorhandenen
+PostgreSQL-Constraints angepasst, nicht umgekehrt. Keine echten Daten betroffen.
+
+Der erste vollstaendige Lauf ueberschritt 180 Sekunden. Sources wurden
+automatisch zurueckgenommen, der exakt identifizierte eigene CLI-Testprozess
+beendet; andere Prozesse unberuehrt. Der erweiterte Lauf mit hashgepruefter
+Kandidaten-Classmap wurde danach ausserhalb der Webwartung erfolgreich beendet:
+**71 Checks**, echte native Services/Trainerrechte/Audit-/Inbox-/Outbox-Intents,
+vollstaendiger Datenrollback, null externe Aufrufe. Keine produktive Classmap-
+Aenderung durch diesen isolierten Prozess. Der Installer verwendet nun einen
+prozessgruppenbegrenzten GNU-timeout vor dem aeusseren Timeout, damit kein
+verwaister QA-Prozess eine offene Transaktion behalten kann.
+
+Nach Installation **24 native Smokechecks** ueber die regulaer geladenen
+Runtimeklassen: Freigabe genau eines Vorkommens, unveraenderter Wochenplan und
+Folgewoche, JSONB-Herkunftsnachweis, reale Trainer-Inbox/ausstehende synthetische
+Push-Intents, Replay und Wiederholungen sowie blockierte Wiederherstellung auf
+belegter Haelfte einschliesslich vollstaendigem Status-/Nachrichtenrollback.
+Alle synthetischen Objekte und Intents wieder entfernt durch Rollback;
+keine E-Mail oder Pushzustellung. Laufzeitkonfiguration unveraendert.
+
+Finaler Nachweis: alle sechs Quelldigests stimmen, `.env`, Configcache und
+Composer-Lock bytegleich zur zuletzt abgestimmten Basis. `/up` HTTP200,
+Teamplanung anonym302, Mobile-Kontext anonym401; kein offener Wartungsmodus.
+Native Variante und Receipt/Sicherungen:
+`/root/team-training-cancellations-dev-20261201-1796159305817039301`.
+Physische App-/Pushzustellung und angemeldete Browserabnahme bleiben offen.
+
+Die Sprachpruefung war vor der Auslieferung gruen. Der abschliessende globale
+Nachlauf meldet inzwischen unfertige Texte aus parallel bearbeiteten Material-
+Inventar-Dateien, die nicht Teil dieses Pakets sind. Eigene DE/EN-Kataloge
+unveraendert, Schluesselsymmetrie separat bestaetigt; keine fremden WIP-Dateien
+mit ausgeliefert oder fuer diesen Commit angepasst.
+
+### Performance-Pendenz
+
+Der synthetische CLI-Save mit echtem Inbox-/Push-Fanout benoetigte rund
+9,1 bis 9,5 Sekunden bei 187 bis 189 SQL-Abfragen; erneutes Speichern desselben
+abgesagten Status rund 6,1 Sekunden bei 120 Abfragen. SQL-Zeit dominiert.
+Der komplette Smokenachweis enthaelt zudem viele reine Vergleichs-/Snapshot-
+Abfragen (1031 insgesamt) und ist kein HTTP-/iPhone-Latenzbenchmark.
+Rechte-/Empfaengerabfragen innerhalb eines gesperrten Schreibvorgangs gezielt
+buendeln; keine globalen Berechtigungscaches oder Herkunftspruefungen entfernen.
+Diese Performance-Pendenz ist nicht als behoben oder als Lastabnahme auszugeben.

@@ -1,5 +1,19 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Trainingsabsage gibt Platzslot frei (01.12.2026)
+
+Fuenf Laufzeitdateien aus `0c3cc71c` mit nativen PostgreSQL-Varianten
+zusammengefuehrt, dazu ein CLI-QA-Werkzeug auf bestehendem DEV-Release
+`20261128-clubunio-bexio-members-v1`. Keine DDL oder Bestandskorrektur.
+Erweiterte Kandidatenpruefung ausserhalb der Webwartung: 71 Checks; danach
+24 Checks ueber installierte Klassen mit echtem synthetischem Trainer und
+vollstaendigem Rollback. FPM geprueft/graceful geladen, HTTP200/302/401.
+Sechs Quelldigests und unveraenderte Env-/Configcache-/Composer-Lock-Bytes
+bestaetigt; parallele MFA-Konfiguration erhalten. Sicherung und Receipt unter
+`/root/team-training-cancellations-dev-20261201-1796159305817039301`.
+Stage/PROD unveraendert. Physische Push-/Browserabnahme separat offen.
+[Migration, praktischer Rueckweg und Performance-Pendenz](CLUBUNIO-TEAM-TRAINING-CANCELLATIONS.md).
+
 ## Rollen-MFA auf DEV aktiv (01.12.2026)
 
 Plattform-DEV-Client mit obligatorischem OTP-Flow/ACR geprueft, danach neun
