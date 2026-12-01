@@ -54,8 +54,20 @@ kein automatisches Kopieren von PROD-Schluesseln oder Veroeffentlichen alter Men
   [Bedienung, Migration und Rueckweg](CLUBUNIO-PLATFORM-REDESIGN.md).
 - [ ] Stage/PROD separat promovieren und abnehmen; keine pauschale Freigabe.
 - [ ] Echte Domains/SMTP-Verbindungen nur mit eigener Einrichtung/Providerabnahme.
-- [ ] Externes Livemonitoring, komplexe Beziehungs-/Finanzmigration und automatische
-  SaaS-Fakturierung sind keine automatisch aktivierten Funktionen dieses Pakets.
+- [x] Folgepaket auf DEV: zusammenhaengende React-App, echtes Linux/FPM/DB/Queue-Monitoring,
+  unabhaengige signierte VPS-Proben, Alarm-/Entwarnungsinbox und dedizierte Timer.
+- [x] Relationale Mannschafts-/Vertretungsimporte mit aufgeloesten externen IDs,
+  U18-Fachpruefung, Idempotenz und Gesamtrollback; keine Bestandsueberschreibung.
+- [x] Gefuehrte Domain-/Provider-Einrichtung und reale SVS-DNS/TLS/Instanzpruefung.
+- [x] 56 Quellen, zwei gezielte Migrationen, 314 Tabellen vollstaendig wiederhergestellt,
+  83 native Pruefungen und CI: 130 Tests/1068 Assertions ohne Skip.
+- [ ] Reale SMTP-/OpenAI-Abnahme nach geschuetzter Zugangseinrichtung/Freigabe.
+- [ ] DNS-Automationsabnahme fuer passende API-Zone/Gatewaykonfiguration;
+  SVS-Microsoft365-DNS bleibt ohne Providerwechsel manuell gefuehrt.
+- [ ] Angemeldete Live-Chrome-Abnahme des Folgepakets nach Aufloesung des DNS-Fehlers.
+- Vorerst ausgeschlossen: automatische Fakturierung, Zahlungsabgleich, Mahnwesen,
+  Zahlungsanbieter und nicht ausgewaehlte Finanzhistorienmigration.
+[Umfang, Abnahme und Rueckweg des Folgepakets](CLUBUNIO-PLATFORM-COMPLETION.md).
 
 [Umfang, Quellen, Grenzen, Abnahme und Rueckweg](CLUBUNIO-OWNER-COCKPIT.md).
 [DEV-Release, Sicherung und Runtime-Nachweise](CLUBUNIO-OWNER-DEV-20261201.md).

@@ -1,5 +1,16 @@
 # ClubUnio
 
+## Plattformausbau ohne Zahlungsautomatisierung (01.12.2026)
+
+Zusammenhaengende React-Plattform, echtes Linux-/FPM-/DB-/Queue-Monitoring mit
+unabhaengigen VPS-HTTPS-Proben und Alarm-Inbox auf DEV aktiv. Relationale Importe
+fuer Mannschaftszuordnungen und Vertretungen mit aufgeloesten externen IDs.
+Gefuehrte Domain-/Provider-Einrichtung samt DNS/TLS/Instanznachweisen.
+SVS-DNS/TLS/Routing geprueft; Microsoft365-DNS manuell gefuehrt, SMTP-/OpenAI-
+Zugaenge noch einzurichten. Zahlungsautomatisierung ausgeschlossen.
+CI: 130 Tests/1068 Assertions, 83 native Pruefungen mit Datenrollback.
+[Umfang, Abnahmegrenzen und Rueckweg](deploy/CLUBUNIO-PLATFORM-COMPLETION.md).
+
 ## Plattform-Redesign (01.12.2026)
 
 Owner-Bereich auf DEV im bestehenden ClubUnio-Design neu strukturiert:

@@ -1,5 +1,20 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Plattform-Folgepaket: Monitoring, React, relationale Importe (01.12.2026)
+
+56 native Quellen, zwei additive Migrationen/acht Tabellen. CI: 130 Tests/1068
+Assertions und 83 native Rollback-/Renderpruefungen erfolgreich. Ein begrenzter
+React-Navigationsnachtrag aktualisiert zwei Dateien. Linux- und unabhaengiger
+VPS-Sammler alle 60 Sekunden sowie taegliche Retention aktiv; kein globaler
+Scheduler. FPM-Status nur 127.0.0.1:8094, oeffentlich404. Festen lesenden
+Binding-Proof-Prefix im vorhandenen Nginx freigegeben; alle anderen Dotpaths
+gesperrt. Elf neue DEV-Env-Keys; bisherige Bytes/Configwerte und native Auth
+unveraendert. Reale DNS/TLS/Instanzpruefung fuer dev-clubunio.svsissach.ch erfolgreich,
+keine DNS-Mutation. Microsoft365 manuell gefuehrt, SMTP/OpenAI unconfigured.
+Live-Chrome-Abnahme durch DNS_PROBE_FINISHED_NXDOMAIN blockiert; lokale React-
+Abnahme und Serverproben separat erfolgreich. Stage/PROD unveraendert.
+[Konfiguration, Sicherungen und Rueckweg](CLUBUNIO-PLATFORM-COMPLETION.md).
+
 ## Owner-Plattform: neues ClubUnio-Design (01.12.2026)
 
 32 gezielte Runtime-Dateien plus sechs gepruefte UI-Verfeinerungen auf DEV.

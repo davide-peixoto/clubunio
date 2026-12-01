@@ -112,6 +112,84 @@ Dedizierte DEV-Timer ersetzen keine globalen Scheduler-/Versandfreigaben.
 Repositorypruefung: 122 lokale Tests/940 Assertions ohne Skip, DE/EN-Pruefung
 3076 JSON-Schluessel plus PHP-Kataloge, reproduzierbarer React-Build.
 Synthetische Chrome-Abnahme bestaetigt einen React-Root, interne Navigation,
-Vereinsbereiche und Dialoge ohne Laufzeitfehler. PostgreSQL-CI und native
-DEV-Abnahme werden separat als Releasebelege nachgefuehrt; lokale Tests werden
-nicht als echte Provider-Abnahme bezeichnet.
+Vereinsbereiche und Dialoge ohne Laufzeitfehler. Die abschliessende GitHub-CI
+fuer Quellstand `17d9af4b` ist mit **130 Tests / 1068 Assertions, ohne Skip**
+erfolgreich, einschliesslich acht isolierter PostgreSQL-Faelle. Reproduzierbarer
+React-Build, Uebersetzungen, Routencache und Vorschauen ebenfalls erfolgreich.
+[CI-Lauf46620433000](https://github.com/davide-peixoto/clubunio/actions/runs/46620433000).
+
+## Tatsaechliche DEV-Auslieferung
+
+56 Quellpfade auf dem unveraenderten Release
+`/var/www/svs-laravel/releases/20261128-clubunio-bexio-members-v1` aktiviert.
+Vorhandene Varianten in Bootstrap und API-Routen per Dreiwegevergleich erhalten.
+Danach zwei gepruefte React-Dateien nachgezogen: neue Sprache auch bei spaeten
+Fehlerantworten und Zurueckweisen ueberholter Navigationsantworten. Kein neues
+Datenbank- oder Providerverhalten dieses Nachtrags.
+
+Vorab verschluesselter Vollabzug mit Entschluesselungs-/Lesetest und vollstaendiger
+Wiederherstellung von **314 Tabellen**; beide Migrationen auf der Wiederherstellung
+und als exakte DEV-Rollbackprobe geprueft, danach verbindlich angewandt.
+Die acht neuen Tabellen enthalten ausschliesslich Monitoring-, Domainworkflow-
+und Provider-Abnahmedaten. Keine bestehenden Mitglieder-/Vereinsdaten importiert.
+
+Native Abnahme: **16 DE/EN-Renderpruefungen + 26 Monitoring/Provider/React-Pruefungen
++ 41 relationale Importpruefungen = 83**. Alle synthetischen Daten samt Audit
+zurueckgerollt, HTTP-/Mail-/Queuezustellung der Fixtures gesperrt. Die relationale
+Abnahme verwendet echte kanonische U18-/Vertretungs-, Katalog- und Teamservices;
+Minimalrechte, Mandantentrennung und Wiederholung sind dabei geprueft.
+
+Pi-Sammler und VPS-Sammler arbeiten wirklich, alle drei Timer sind aktiv.
+CPU/RAM/Disk/Load/Laufzeit, FPM, Datenbank und Queues liefern Messwerte;
+HTTPS wird unabhaengig mit TLS-/DNS-Pin und HMAC-Ingest gemessen. Der separate
+FPM-Summary-Endpunkt liegt nur auf Loopback-Port 8094; derselbe Pfad oeffentlich404.
+Fuer den Instanznachweis genau `/.well-known/clubunio-binding/` im vorhandenen
+DEV-Nginx zur Anwendung geleitet. Andere Punktpfade bleiben gesperrt.
+
+Elf begrenzte neue Env-Keys und drei neue Configgruppen ergaenzt. Vorherige
+Env-Bytes und alle bestehenden gecachten Configwerte nachweislich erhalten;
+keine globale Config-Neuerzeugung. Die aktive `.env` ist eine private Datei im
+aktuellen Release, keine angenommene Shared-Junction. Native OIDC-/MFA-/Owner-
+Sicherheitsdateien und vorhandene Dienste unveraendert.
+
+Reale SVS-Abnahme auf Benutzerfreigabe: DNS und Zertifikat gueltig, anschliessend
+kryptografischer HTTPS-Binding-Nachweis erfolgreich. Ein eigener Einrichtungsplan
+haelt die frische Eigentumschallenge fest; diese wurde nicht durch manuelle
+Flags uebersprungen. Daher bleibt die verbindliche Setup-Abnahme ausstehend,
+obwohl der separate Routingtest erfolgreich ist. Microsoft365-DNS bleibt
+`manual_guided`. Keine DNS-Ziele, Hostbindings oder Zertifikate bestellt/geaendert.
+Kein SMTP-Profil und kein aktiviertes/geprueftes OpenAI-Profil vorhanden: weiterhin
+`unconfigured`, keine Mailzustellung oder kostenpflichtige OpenAI-Probe.
+
+Die angemeldete Live-Chrome-Abnahme des neuen Standes ist **offen**:
+`DNS_PROBE_FINISHED_NXDOMAIN` auf dev.clubunio.ch. Browser-/DNS-Einstellungen
+wurden nicht veraendert. Lokale vollstaendige React-Abnahme, native Renders und
+unabhaengige HTTPS-/Ingest-/Binding-Proben sind separate, erfolgreiche Nachweise.
+Stage und PROD wurden nicht veraendert.
+
+## Private Sicherungen und Rueckweg
+
+Pi: `/root/clubunio-platform-completion-20261201/`, VPS:
+`/root/clubunio-releases/platform-completion-dev-20261201/`.
+Pi enthaelt unveraenderliche Quell-/Env-/Config-/Routencache-/FPM-Sicherungen,
+Baseline/Manifest,83 QA-Belege, gesicherte vorherige Nginx-Konfiguration und `react-followup/`.
+VPS enthaelt verschluesselte Vollsicherung, exakte DDL und Restore-/Rolloutbelege.
+Externe Probe laeuft als eigener `clubunio-monitor` mit privatem Configfile (0600)
+und Spoolverzeichnis (0700), ohne Zugriff auf Vereinsdaten oder Datenbankcredentials.
+
+Vor Rueckweg beide Pi-Timer und VPS-Timer stoppen. Aktuellen Releasepfad und
+Dateihashes pruefen; neuere fremde Aenderungen gesondert zusammenfuehren.
+Zuerst React-Nachtrag, dann nur eigene Quelldateien anhand `before.json`
+zuruecknehmen. Native Env-/Configwerte gezielt zurueckfuehren; neue Privatekeys
+widerrufen, ohne neuere Betreiberwerte zu ueberschreiben. Gesicherte FPM-
+Konfiguration und eigenen Loopback-Nginx entfernen/zurueckfuehren. Binding-Prefix
+nur gegen seinen gepinnten Nginx-Nachstand entfernen; andere Regeln erhalten.
+Eigene Unitdateien zuruecknehmen, daemon-reload, Configtests und View-/Routencache,
+FPM/Nginx neu laden und Wartung beenden. Daten, Incidenthistorie und die zwei
+Migrationsledger erhalten, **keine down()-Migration und kein Vollrestore ueber
+inzwischen neuere Vereinsdaten**.
+
+Nichtgeheime Belege: [Release](evidence/platform-completion-dev-20261201/release.json)
+und [56 Dateihashes](evidence/platform-completion-dev-20261201/runtime-manifest.json).
+Private Backups, Env-/Configwerte, Credentials, Uploads und Laufzeitdateien werden
+nicht committet.

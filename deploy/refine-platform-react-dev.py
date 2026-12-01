@@ -16,13 +16,14 @@ def main():
     os.umask(0o077)
     app=Path('/var/www/svs-laravel/current').resolve()
     baseline=json.loads((HOME/'baseline.json').read_text());manifest=json.loads((HOME/'manifest.json').read_text())
+    expected=json.loads((HOME/'react-next-manifest.json').read_text());assert set(expected)==set(NAMES)
     assert str(app)==baseline['release'] and (HOME/'complete.json').exists()
     follow=HOME/'react-followup';follow.mkdir(mode=0o700)
     (follow/'manifest-before.json').write_text(json.dumps(manifest,indent=2))
     before={}
     for name,incoming in NAMES.items():
         target=app/name;assert not target.is_symlink() and sha(target)==manifest[name]
-        assert (HOME/incoming).is_file()
+        assert (HOME/incoming).is_file() and sha(HOME/incoming)==expected[name]
         stat=target.stat();before[name]={'uid':stat.st_uid,'gid':stat.st_gid,'mode':stat.st_mode&0o777,'sha256':sha(target)}
         backup=follow/name;backup.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(target,backup)
     def replace(target,data,info):
@@ -36,6 +37,7 @@ def main():
         (follow/'complete.json').write_text(json.dumps(proof,indent=2));print(json.dumps({'installed':True,'files':2}))
     except BaseException:
         for name,info in before.items():replace(app/name,(follow/name).read_bytes(),info)
+        (HOME/'manifest.json').write_bytes((follow/'manifest-before.json').read_bytes())
         raise
 
 if __name__=='__main__':main()
