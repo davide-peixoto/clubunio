@@ -119,7 +119,7 @@ class BexioSandboxDispatchService
         $doc = $this->document($row);
         abort_unless((string) $doc->{$kind === 'invoice' ? 'bexio_invoice_id' : 'bexio_bill_id'} === $row->remote_id, 409, __('Sandbox-Verknuepfung geaendert.'));
 
-        return $row;
+        return app(ContributionBexioDispatchProjection::class)->current($tenant, $row);
     }
 
     public function readStatus(Account $actor, Tenant $tenant, string $kind, int $id): array

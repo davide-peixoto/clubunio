@@ -13,12 +13,40 @@ Daten und fremde parallele Aenderungen erhalten. Alle aktivierten UI-Sprachen
 | 1 | Gemeinsame Fachmodelle, Migrationen, MFA nach wirksamer Rolle | Lokale Policy getestet; Provider-Gate offen |
 | 2 | Gesetzliche Vertretungen und berechtigte Kontakte, mehrere Personen/Organisationen je Kind | Backend DEV nur Mandant4 aktiv; vier Adapter abgeglichen, 1369 Billingzuordnungen und 1071 Review; Geraete-/Signierabnahme offen |
 | 3 | Anmeldung U18 mit mindestens einer gesetzlichen Vertretung; verifiziertes Login und Kinderzugriff | Backend DEV nur Mandant4 aktiv; DE/EN-Formular geprueft, persoenliche Login-Endstrecke offen |
-| 4 | Spesenfilter Person/Mannschaft in Web/API/App | Backend auf DEV, Flutter-Code getestet; neuer App-Build erforderlich |
+| 4 | Spesenfilter Person/Mannschaft in Web/API/App | Benutzerabnahme 01.12.2026: getestet und passt; daraus keine Build-/Geraeteabnahme anderer Pakete ableiten |
 | 5 | Feste Vereinsgruppen plus eigene Gruppenchats in Web/App | Backend DEV nur Mandant4, Bild-Lebenszyklus/Rechte lokal getestet; native Push-Abnahme offen |
 | 6 | Veranstaltungen mit Mindestalter und mehreren exklusiven Mannschaften | Backend DEV nur Mandant4; Altbestand ohne neue Regeln unveraendert |
 | 7 | Jahrgangs- oder Mannschaftsbeitraege je Verein/Saison | Auf DEV; native DDL-/FK-Negativtests bestanden, bisheriger Modus Standard |
 | 8 | Mannschaftsmaterial, Uebergabe/Rueckgabe/Saisonuebernahme ohne Lagerverwaltung | Backend DEV nur Mandant4; Web/API/App-Fach-/Widgettests bestanden |
 | 9 | Automatische Teamplanung je Mannschaft/Saison | Auf DEV, alle 15 Minuten; alle bestehenden Team-Opt-ins weiterhin aus |
+
+### Rueckmeldung zur Abnahme am 01.12.2026
+
+Nachtrag Paket7: Benutzer hat anschliessend einen ausdruecklichen
+Entscheidungsdialog fuer Einzel-/Saisonlauf verlangt, einschliesslich Vergleich
+und kontrollierter Anpassung bestehender Beitraege. Dies erweitert den bisherigen
+unveraendert-behalten-Standard nur nach persoenlicher Bestaetigung. Lokaler
+Folgeausbau, nicht Bestandteil des bisherigen DEV-Release:
+[Beitragsentscheidungen und Bexio-Grenzen](CLUBUNIO-CONTRIBUTION-DECISIONS.md).
+
+- Paket4 vom Benutzer getestet und als passend bestaetigt. Konkrete Plattform/
+  Buildnummer nicht angegeben; keine zusaetzliche Geraete-/Pushabnahme behaupten.
+- Pakete2/3/5: persoenliche Abnahme noch durchzufuehren; Pakete6/8: Test ausstehend.
+- Paket1: automatische MFA-Entscheidung anhand bestehender geschuetzter Rollen
+  und aktiver TL-Zuordnung implementiert; Provider-Gate und DEV-Aktivierung offen.
+  Frei benannte dynamische Profile werden nicht anhand ihres Namens erkannt.
+- Paket7: Codepruefung bestaetigt Ehren-/Freiflag, festen Familienrabatt mit
+  Deckelung, eindeutige Mehrfachteamregel, Tarif-/Zuordnungskonflikte und Schutz
+  bestehender Belege. Ehren-/Freiflag setzt den Nettobeitrag auf null, umgeht
+  aber keine erforderlichen Tarife/Spielerzuordnungen. Kein automatischer
+  Trainer-/Vorstandserlass allein aus einer Rolle; keine automatische zeitanteilige
+  Ein-/Austritts- oder Mannschaftswechselberechnung in diesem Service.
+  Solche Zusatzregeln zuerst fachlich definieren, nicht als abgenommen behaupten.
+
+Nur Dokumentation der Rueckmeldung; keine Daten-, Rechte-, Provider-,
+Featureflag- oder DEV-/Stage-/PROD-Auslieferung durch diese Statusaufnahme.
+Gezielter lokaler Nachlauf: ContributionBasisTest und RoleMfaPolicyTest,
+41 Tests / 313 Assertions erfolgreich; keine erneute native Providerabnahme.
 
 ### Sicherheit und Vertretungen
 

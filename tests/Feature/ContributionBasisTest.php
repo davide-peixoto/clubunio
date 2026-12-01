@@ -151,6 +151,37 @@ class ContributionBasisTest extends TestCase
         return $this->invoices->preview($this->actor, $this->tenant, 1, 1);
     }
 
+    public function test_explicit_dialog_team_choice_is_a_read_only_member_override(): void
+    {
+        $this->policy('highest_contribution');
+        $this->rate();
+        $this->rate(2, 2);
+        $this->secondTeam();
+        $audits = $this->db->table('clubora.object_changes')->count();
+
+        $this->assertSame(40000, $this->preview()['net_cents']);
+        $chosen = $this->invoices->preview($this->actor, $this->tenant, 1, 1, 1);
+        $this->assertSame(25001, $chosen['net_cents']);
+        $this->assertSame(1, $chosen['contribution_basis']['team_season_id']);
+        $this->assertSame('highest_contribution', ContributionPolicy::where('tenant_id', 1)->first()->multiple_teams);
+        $this->assertSame(0, $this->db->table('clubora.contribution_primary_teams')->count());
+        $this->assertSame($audits, $this->db->table('clubora.object_changes')->count());
+        $invoice = $this->invoices->create($this->actor, $this->tenant, 1, 1, $chosen['fingerprint'], 1);
+        $this->assertSame('250.0100', $invoice->lines()->first()->net_amount);
+        $this->assertSame($invoice->id, $this->invoices->create($this->actor, $this->tenant, 1, 1, $chosen['fingerprint'], 1)->id);
+        $this->assertSame(1, $this->db->table('clubora.invoices')->count());
+    }
+
+    public function test_dialog_team_override_rejects_non_roster_team_and_year_mode(): void
+    {
+        $this->reject(fn () => $this->invoices->preview($this->actor, $this->tenant, 1, 1, 1));
+        $this->policy('primary_team');
+        $this->rate();
+        $this->reject(fn () => $this->invoices->preview($this->actor, $this->tenant, 1, 1, 2));
+        $this->reject(fn () => $this->invoices->preview($this->actor, $this->tenant, 1, 1, 3));
+        $this->assertSame(0, $this->db->table('clubora.invoices')->count());
+    }
+
     private function reject(callable $run, string $class = ValidationException::class): \Throwable
     {
         try {

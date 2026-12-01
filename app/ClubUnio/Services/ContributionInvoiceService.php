@@ -35,7 +35,7 @@ class ContributionInvoiceService
         return (int) $m[1] * 100 + (int) substr($fraction, 0, 2) + ((int) $fraction[2] >= 5 ? 1 : 0);
     }
 
-    public function preview(Account $actor, Tenant $tenant, int $memberId, int $seasonId): array
+    public function preview(Account $actor, Tenant $tenant, int $memberId, int $seasonId, ?int $primaryTeamId = null): array
     {
         app(ModulePermissionService::class)->authorize($actor, $tenant, 'contributions', 'view');
         $member = app(MemberAccessService::class)->activeMembers($tenant)->findOrFail($memberId);
@@ -44,6 +44,17 @@ class ContributionInvoiceService
         $players = $member->teamPlayers()->where('tenant_id', $tenant->id)->where('active', true)->whereHas('teamSeason', fn ($q) => $q->where('tenant_id', $tenant->id)->where('active', true)->where('season_id', $seasonId))->get(['team_season_id', 'invoice_line_id']);
         if ($players->isEmpty()) {
             $this->fail(__('Keine aktive Spielerzuordnung in dieser Saison vorhanden.'));
+        }
+        if ($primaryTeamId !== null) {
+            if ($snapshot['policy']?->basis !== 'team' || ! $players->contains(fn ($p) => (int) $p->team_season_id === $primaryTeamId)) {
+                $this->fail(trans('contribution_decisions.invalid_team'));
+            }
+            // Explicit dialog selection is a calculation override, not a season-wide policy edit.
+            $snapshot['policy'] = clone $snapshot['policy'];
+            $snapshot['policy']->multiple_teams = 'primary_team';
+            $snapshot['primaries'] = collect([$memberId => collect([(object) [
+                'id' => null, 'revision' => 0, 'team_season_id' => $primaryTeamId,
+            ]])]);
         }
         $teamBasis = app(ContributionPolicyService::class)->teamBasis($member, $players, $snapshot);
         if (! $teamBasis && (! $member->birth_date || ! $member->gender_id)) {
@@ -142,18 +153,18 @@ class ContributionInvoiceService
         return $result;
     }
 
-    public function create(Account $actor, Tenant $tenant, int $memberId, int $seasonId, string $fingerprint): Invoice
+    public function create(Account $actor, Tenant $tenant, int $memberId, int $seasonId, string $fingerprint, ?int $primaryTeamId = null): Invoice
     {
         app(ModulePermissionService::class)->authorize($actor, $tenant, 'contributions', 'create');
         app(ModulePermissionService::class)->authorize($actor, $tenant, 'invoices', 'create');
 
-        return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $memberId, $seasonId, $fingerprint) {
+        return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $memberId, $seasonId, $fingerprint, $primaryTeamId) {
             // Catalog writers lock the tenant; member edits also need the member lock.
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             app(ModulePermissionService::class)->authorize($actor, $tenant, 'contributions', 'create');
             app(ModulePermissionService::class)->authorize($actor, $tenant, 'invoices', 'create');
             Member::where('tenant_id', $tenant->id)->whereKey($memberId)->lockForUpdate()->firstOrFail();
-            $preview = $this->preview($actor, $tenant, $memberId, $seasonId);
+            $preview = $this->preview($actor, $tenant, $memberId, $seasonId, $primaryTeamId);
             if ($preview['existing_invoice_id']) {
                 return Invoice::where('tenant_id', $tenant->id)->findOrFail($preview['existing_invoice_id']);
             }

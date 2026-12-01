@@ -1,5 +1,14 @@
 # ClubUnio
 
+## Beitragsentscheidungen im Einzel- und Saisonlauf (01.12.2026)
+
+Lokaler Folgeausbau: gemeinsamer Entscheidungsdialog mit Mannschaftsauswahl,
+Rabatten, bestehendem/neuem Betrag, Differenz und Bearbeitbarkeitsgrund.
+Explizites Behalten oder kontrolliertes Anpassen statt stiller Neuberechnung.
+Bexio-Aenderungen nur ueber abgesicherte Sandbox-Intents mit Ergebnisabgleich;
+Feature standardmaessig aus. Noch keine Auslieferung oder Bestandsaenderung.
+[Fachvertrag, Migration und Abnahme](deploy/CLUBUNIO-CONTRIBUTION-DECISIONS.md).
+
 ## Plattformausbau ohne Zahlungsautomatisierung (01.12.2026)
 
 Zusammenhaengende React-Plattform, echtes Linux-/FPM-/DB-/Queue-Monitoring mit

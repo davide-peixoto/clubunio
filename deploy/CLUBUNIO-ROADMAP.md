@@ -1,5 +1,22 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Beitragsentscheidungen (01.12.2026)
+
+- [x] Einzel-/Saisonlauf: expliziter Dialog mit Mannschaften, Hauptteam,
+  Ausnahmen und Vergleich zum bestehenden Beitrag lokal implementiert.
+- [x] Auswahl erst bei Bestaetigung speichern; stale Quellen, fremde Mandanten,
+  widerrufene Rechte und Simulationen sperren Aenderungen.
+- [x] Lokale Entwurfsanpassung ueber bestehenden Rechnungsworkflow.
+- [x] Getrennter Sandbox-Aenderungsauftrag mit Before-/After-Nachweisen,
+  unklarem Ergebnis ohne blinde Wiederholung und lesendem Ergebnisabgleich.
+- [ ] Neue additive Journal-DDL nativ pruefen, sichern und gezielt ausliefern.
+- [ ] Angemeldete Desktop-/Mobilabnahme und separat freigegebener echter
+  Sandbox-Providerlauf; keine Bestandsbuchungen als Testdaten benutzen.
+
+Noch lokal, Remote-Feature standardmaessig aus; keine DEV-/Stage-/PROD-
+Auslieferung und keine echten externen Aenderungsauftraege in diesem Schritt.
+[Fachvertrag und Migrationsplan](CLUBUNIO-CONTRIBUTION-DECISIONS.md).
+
 ## Support-Timeout auf DEV (01.12.2026)
 
 Support-Rechte pro GET gebuendelt, Materialnavigation mit fruehem Abbruch.
