@@ -1,5 +1,25 @@
 # Stage-Erstimport: SV Sissach
 
+## Materialverwaltung: additive Stage-Erweiterung (01.12.2026)
+
+Nach geprueftem DEV-Stand 37 Dateien auf Stage installiert. Verschluesselte
+Sicherung mit echtem Restore und DDL-Rollback vorher bestanden; additive
+Materialmigration mit Schema-Mapping `clubora` nach `clubunio`. Aeltere native
+Material-ABI/Konstanten nur eng begrenzt kompatibel adaptiert.
+
+Abschliessend 101 native Stage-Checks inklusive echtem PDF, gemischten Dress-
+Zustaenden und DE/EN-Seitenrender erfolgreich;
+synthetische Daten zurueckgerollt, keine externen Aufrufe. Historienhelfer fuer
+Mandanten 1/2/3 fehlerfrei: keine Quellzeilen in den aktuellen Materialtabellen,
+null Inserts und keine erfundenen Anfangsmengen/Signaturen. Kein neuer PROD-Abzug.
+Fachlicher Abgleich bleibt offen.
+Begrenzte Browserpruefung auch auf Stage: Desktop/390 Pixel und Bestandserfassung
+ohne Buchung; keine vollstaendige Rollen-/Schreibabnahme. Sport-Menuekorrektur als
+gezielter Nachlauf ausgeliefert und nativ geprueft. Vollstaendige Browser-/Rollen- und
+physische App-/iOS-Abnahme offen; PROD unveraendert. Der nachfolgende
+Erstimport-Ablauf bleibt historische Basis.
+[Gemeinsamer Materialvertrag, Migrationsfolge, Nachweise und Rueckweg](CLUBUNIO-MATERIAL-INVENTORY.md).
+
 Ziel ist
 `clubunio_stage` auf `vps.clubunio.com`, SSH-Benutzer `root`, PostgreSQL-Rolle
 `userunio`.

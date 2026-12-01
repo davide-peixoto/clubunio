@@ -89,6 +89,7 @@ class AppServiceProvider extends ServiceProvider
         Livewire::component('clubunio.signage-feeds', SignageFeeds::class);
         Livewire::component('clubunio.clubhouse-workspace', \App\Livewire\ClubUnio\ClubhouseWorkspace::class);
         Livewire::component('clubunio.clubhouse-hub', \App\Livewire\ClubUnio\ClubhouseHub::class);
+        Livewire::component('clubunio.material-inventory-workspace', \App\Livewire\ClubUnio\MaterialInventoryWorkspace::class);
         Livewire::component('clubunio.clubhouse-requests-workspace', \App\Livewire\ClubUnio\ClubhouseRequestsWorkspace::class);
         \Filament\Schemas\Components\Tabs::configureUsing(function ($tabs) {
             $tabs->extraAttributes(fn ($component) => $component->getLivewireProperty() === 'activeRelationManager' ? [

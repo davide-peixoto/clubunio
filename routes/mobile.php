@@ -41,6 +41,7 @@ Route::prefix('mobile/v1')->middleware(MobileMiddleware::class)->name('clubunio.
         \App\ClubUnio\Mobile\MobilePublicIdentityRoutes::registerPersonal();
         \App\ClubUnio\Mobile\MobileExpenseRoutes::register();
         \App\ClubUnio\Mobile\MobileClubhouseRoutes::register();
+        \App\ClubUnio\Mobile\MobileMaterialInventoryRoutes::register();
         \App\ClubUnio\Mobile\MobileKeyboxRoutes::register();
         \App\ClubUnio\Mobile\MobileMemberDocumentRoutes::register();
         \App\ClubUnio\Mobile\MobileMemberIdCardRoutes::register();

@@ -86,6 +86,7 @@ final class TeamMaterialService
     {
         return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $team, $operation, $callback) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
+            app(MaterialInventoryAccess::class)->guardLegacy($tenant);
 
             return app(BackofficeReadContext::class)->withoutSnapshot(function () use ($actor, $tenant, $team, $operation, $callback) {
                 app(TeamMaterialAccess::class)->authorize($actor, $tenant, $team, $operation);

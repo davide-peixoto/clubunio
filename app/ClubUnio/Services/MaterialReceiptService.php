@@ -27,18 +27,24 @@ class MaterialReceiptService
         $actor = $actor->fresh();
         $query = MaterialReceipt::where('tenant_id', $tenant->id);
         if ($administration) {
-            abort_unless($actor && ($actor->hasUnrestrictedBackofficeAccess($tenant) || app(ModulePermissionService::class)->allows($actor, $tenant, 'documents', 'view')), 403);
+            $documents = $actor && ($actor->hasUnrestrictedBackofficeAccess($tenant) || app(ModulePermissionService::class)->allows($actor, $tenant, 'documents', 'view'));
+            if (! $documents) {
+                abort_unless($actor && app(MaterialInventoryAccess::class)->canEnter($actor, $tenant), 403);
+                $query->whereIn('id', app(MaterialInventoryService::class)->receiptIds($actor, $tenant));
+            }
 
             return $query;
         }
         $access = app(MemberAccessService::class);
         abort_unless($actor && $access->canEnter($actor, $tenant), 403);
 
-        return $query->where('state', '<>', 'draft')->whereIn('member_id', $access->represented($actor, $tenant, false, 'documents')->select('clubora.members.id'));
+        return $query->where('state', '<>', 'draft')->whereIn('member_id', app(MaterialInventoryAccess::class)->representedDocuments($actor, $tenant)->select('clubora.members.id'));
     }
 
-    public function save(Account $actor, Tenant $tenant, ?int $id, array $input, ?TeamMaterialReceiptScope $teamScope = null): MaterialReceipt
+    public function save(Account $actor, Tenant $tenant, ?int $id, array $input, TeamMaterialReceiptScope|MaterialInventoryReceiptScope|null $teamScope = null): MaterialReceipt
     {
+        if (! $teamScope instanceof MaterialInventoryReceiptScope) app(MaterialInventoryAccess::class)->guardLegacy($tenant);
+        if ($id && ! $teamScope instanceof MaterialInventoryReceiptScope) app(MaterialInventoryAccess::class)->guardReceipt($tenant, $id);
         if ($teamScope) {
             abort_unless($id === null, 403);
             $teamScope->authorize($actor, $tenant, null, 'create', $input);
@@ -53,6 +59,10 @@ class MaterialReceiptService
 
         return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $data, $teamScope, $input) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
+            if (! $teamScope instanceof MaterialInventoryReceiptScope) {
+                app(MaterialInventoryAccess::class)->guardLegacy($tenant);
+                if ($id) app(MaterialInventoryAccess::class)->guardReceipt($tenant, $id);
+            }
             if ($teamScope) {
                 $teamScope->authorize($actor, $tenant, null, 'create', $input);
             } else {
@@ -80,12 +90,16 @@ class MaterialReceiptService
         });
     }
 
-    public function transition(Account $actor, Tenant $tenant, int $id, int $revision, string $operation, array $input = [], ?TeamMaterialReceiptScope $teamScope = null): MaterialReceipt
+    public function transition(Account $actor, Tenant $tenant, int $id, int $revision, string $operation, array $input = [], TeamMaterialReceiptScope|MaterialInventoryReceiptScope|null $teamScope = null): MaterialReceipt
     {
         abort_unless(in_array($operation, ['issue', 'confirm', 'cancel'], true), 422);
 
         return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $revision, $operation, $input, $teamScope) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
+            if (! $teamScope instanceof MaterialInventoryReceiptScope && $operation !== 'confirm') {
+                app(MaterialInventoryAccess::class)->guardLegacy($tenant);
+                app(MaterialInventoryAccess::class)->guardReceipt($tenant, $id);
+            }
             $actor = $actor->fresh();
             abort_unless($actor, 403);
             if ($teamScope) {
@@ -102,6 +116,7 @@ class MaterialReceiptService
                 $snapshot = ['club' => $tenant->name, 'member' => $member->display_name, 'member_id' => $member->id,
                     'title' => $record->title, 'handover_on' => $record->handover_on->toDateString(), 'note' => $record->note,
                     'items' => $record->items, 'issuer' => $actor->display_name, 'confirmation' => self::CONFIRMATION];
+                if ($teamScope instanceof MaterialInventoryReceiptScope) $snapshot['inventory'] = $teamScope->snapshotContext($tenant);
                 $record->forceFill(['state' => 'issued', 'issued_by' => $actor->id, 'issued_at' => now(), 'snapshot' => $snapshot,
                     'snapshot_hash' => $this->snapshotHash($snapshot)]);
             } elseif ($operation === 'confirm') {
@@ -109,6 +124,7 @@ class MaterialReceiptService
                 Validator::make($input, ['accepted' => 'accepted|required'])->validate();
                 abort_unless($record->snapshot && hash_equals($record->snapshot_hash, $this->snapshotHash($record->snapshot)), 409);
                 $access = app(MemberAccessService::class);
+                abort_unless(app(MaterialInventoryAccess::class)->documentSigners($actor, $tenant)->whereKey($record->member_id)->exists(), 403);
                 $own = $access->represented($actor, $tenant, true)->whereKey($record->member_id)->exists();
                 $record->forceFill(['state' => 'confirmed', 'confirmed_by' => $actor->id, 'confirmed_at' => now(),
                     'confirmation_name' => $actor->display_name, 'confirmation_kind' => $own ? 'self' : 'parent',
@@ -162,7 +178,9 @@ class MaterialReceiptService
     public function pdf(Account $actor, Tenant $tenant, int $id, bool $administration = false)
     {
         if ($administration) {
-            abort_unless($actor->fresh()?->hasUnrestrictedBackofficeAccess($tenant) || app(ModulePermissionService::class)->allows($actor, $tenant, 'documents', 'download'), 403);
+            $download = $actor->fresh()?->hasUnrestrictedBackofficeAccess($tenant) || app(ModulePermissionService::class)->allows($actor, $tenant, 'documents', 'download');
+            abort_unless($download || (app(MaterialInventoryAccess::class)->ready()
+                && in_array($id, app(MaterialInventoryService::class)->receiptIds($actor, $tenant), true)), 403);
         }
         $receipt = $this->visible($actor, $tenant, $administration)->findOrFail($id);
         abort_unless($receipt->snapshot, 404);

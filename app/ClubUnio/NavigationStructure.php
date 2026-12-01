@@ -13,7 +13,7 @@ class NavigationStructure
     private const PRIMARY = [
         'workspace.group' => ['MyClub', 'NotificationCenter', 'ObjectSearch', 'TeamTasks', 'GuidedCapture', 'ApprovalCenter', 'PlanningConflicts'],
         'Mitglieder' => ['MemberResource', 'RegistrationResource', 'MemberChangeRequestResource', 'FamilyResource', 'MemberDocumentResource', 'DocumentSeries', 'FamilyMemberResource'],
-        'Sport' => ['TeamPlanning', 'SponsorRuns', 'SeasonResource', 'SfvCompetitions', 'CompetitionResource', 'TeamMaterialResource'],
+        'Sport' => ['TeamPlanning', 'SponsorRuns', 'SeasonResource', 'SfvCompetitions', 'CompetitionResource', 'MaterialInventory', 'TeamMaterialResource'],
         'Finanzen' => ['InvoiceResource', 'ExpenseResource', 'BexioReconciliation'],
         'Anlagen & Kommunikation' => ['Chats', 'SocialStudio', 'MemberCampaigns', 'Clubhouse', 'PitchPlanning', 'FieldAvailabilityResource', 'BusReservations', 'SignagePreview', 'SignageNoticeResource', 'AnnouncementResource', 'ClubEventResource', 'MaterialReceiptResource', 'LegacyMaterialReceiptResource'],
         'Auswertungen' => ['MemberReportResource', 'UnassignedMemberResource', 'PassiveMemberResource', 'PlayerReportResource', 'StaffReportResource', 'FamilyReportResource', 'OpenInvoiceResource', 'PaymentReportResource', 'BankAccountReportResource', 'KeyReportResource', 'SpotsRecipientResource'],

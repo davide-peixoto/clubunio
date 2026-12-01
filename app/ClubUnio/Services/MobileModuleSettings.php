@@ -14,6 +14,7 @@ final class MobileModuleSettings
         'Teamplanung'=>'Teamplanung', 'Trainingsplaner'=>'KI-Trainingsplanung',
         'BusReservationen'=>'Busreservierungen', 'Dokumente'=>'Dokumente', 'Sponsorenlauf'=>'Sponsorenlauf', 'Penalty'=>'Vereinschallenge',
         'Clubhaus'=>'clubhouse.title',
+        'Material'=>'material_inventory.title',
     ];
 
     public function options(Tenant $tenant): array
@@ -22,6 +23,7 @@ final class MobileModuleSettings
             ->where('tenant_id',$tenant->id)->where('active',true)->orderBy('sort_order')
             ->pluck('name','key')->map(fn ($label, $key) => match($key) {
                 'Chat'=>trans('app-modules.chat'), 'Platzverfugbarkeit'=>trans('app-modules.sports_facility'),
+                'Material'=>trans('material_inventory.title'),
                 default=>$key === 'Clubhaus' && $label === 'Clubhaus' ? trans('clubhouse.title') : $label,
             })->all();
     }

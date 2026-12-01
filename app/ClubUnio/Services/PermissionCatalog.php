@@ -18,6 +18,7 @@ final class PermissionCatalog
         'announcements' => 'Ankündigungen', 'chat' => 'Chats', 'events' => 'Veranstaltungen',
         'sponsor_runs' => 'Sponsorenlauf',
         'team_material' => 'team_material.title',
+        'material_inventory' => 'material_inventory.title',
         'clubhouse_hours' => 'clubhouse.hours_permission', 'clubhouse_menus' => 'clubhouse.menus_permission',
         'clubhouse_requests' => 'clubhouse_requests.permission',
         'reports' => 'Listen und Auswertungen', 'catalogs' => 'Stammdaten',
@@ -44,6 +45,7 @@ final class PermissionCatalog
 
     public static function functions(string $module): array
     {
+        if ($module === 'material_inventory') return ['view' => 'material_inventory.view', 'manage' => 'material_inventory.manage', 'transfer' => 'material_inventory.transfer', 'inventory' => 'material_inventory.inventory', 'dispose' => 'material_inventory.dispose', 'season_close' => 'material_inventory.season_close'];
         if ($module === 'team_material') return array_intersect_key(self::FUNCTIONS, array_flip(['view', 'create', 'update', 'issue', 'return', 'loss', 'damage', 'replacement', 'carryover', 'catalogs']));
         if ($module === 'clubhouse_hours') return array_intersect_key(self::FUNCTIONS, array_flip(['view', 'update']));
         if ($module === 'clubhouse_menus') return array_intersect_key(self::FUNCTIONS, array_flip(['view', 'update', 'send']));

@@ -37,6 +37,7 @@ use Illuminate\Support\Facades\Route;
 require __DIR__.'/clubunio-platform.php';
 require __DIR__.'/clubunio-social-insights.php';
 require __DIR__.'/clubunio-clubhouse.php';
+require __DIR__.'/clubunio-material-inventory.php';
 Route::get('/help', \App\ClubUnio\Http\SupportCenterController::class)->name('clubunio.support.help');
 Route::post('/help', \App\ClubUnio\Http\SupportCenterController::class)->middleware('throttle:6,1');
 Route::match(['get','post'], '/help/sign-in', \App\ClubUnio\Http\PublicSupportIntake::class)

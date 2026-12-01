@@ -101,6 +101,8 @@ final class MaterialReturnService
     {
         DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $position, $operation, $teamScope) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
+            app(MaterialInventoryAccess::class)->guardLegacy($tenant);
+            app(MaterialInventoryAccess::class)->guardReceipt($tenant, $id);
             $actor = $actor->fresh();
             if ($teamScope) {
                 abort_unless($actor, 403);

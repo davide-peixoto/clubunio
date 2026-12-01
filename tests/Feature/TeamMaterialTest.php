@@ -123,6 +123,7 @@ class TeamMaterialTest extends TestCase
         // PostgreSQL's parental-age SQL is outside this SQLite fixture; no parent delegation is granted.
         $parents = \Mockery::mock(new ParentAccessPolicy);
         $parents->shouldReceive('scope')->andReturnUsing(fn ($q) => $q->whereRaw('1=0'));
+        $parents->shouldReceive('scopeDocumentSigning')->andReturnUsing(fn ($q) => $q->whereRaw('1=0'));
         $this->instance(ParentAccessPolicy::class, $parents);
         $reads = $this->mock(BackofficeReadContext::class);
         $reads->shouldReceive('tenantsFor')->andReturn(null);

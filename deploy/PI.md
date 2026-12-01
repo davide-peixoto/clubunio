@@ -1,5 +1,22 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Gemeinsame Materialverwaltung ausgeliefert (01.12.2026)
+
+37 gezielt integrierte Dateien auf DEV; verschluesselte Sicherung, echter Restore
+und DDL-Rollback vor der Auslieferung erfolgreich. Abschliessend 101 native Checks mit echtem
+Quittungs-PDF und DE/EN-Seitenrender bestanden; synthetische Daten vollstaendig
+zurueckgerollt, keine externen Aufrufe. Derselbe Fachstand auf Stage separat
+geprueft, PROD unveraendert.
+
+Historische Nachweise gestagt: ein SV-Sissach-Prueffall, keine Anfangsmengen;
+vier Testmandanten ohne Chief ausgelassen. Fachlicher Abgleich bleibt offen.
+Begrenzte angemeldete DEV-Sichtpruefung: Materialseite, neue Reiter, Dressliste
+und Erfassungsdialog mit Aufdrucken ohne Speichern geprueft. Sport-Menuezuordnung
+mit engem Zwei-Dateien-Nachlauf ausgeliefert und nativ geprueft. Keine vollstaendige Browser-/
+Rollenfreigabe; physische App-/iOS-Abnahme weiterhin offen. Desktop/390-Pixel-
+Sichtpruefung und Formularkorrektur auch auf Stage bestaetigt; kein echter Empfang.
+[Materialverwaltung: Migration, Auslieferungsnachweise und Rueckweg](CLUBUNIO-MATERIAL-INVENTORY.md).
+
 ## DEV-Browserabnahme: Materialdialog korrigiert, Gesamtpruefung offen (01.12.2026)
 
 Angemeldetes Dashboard und Material-Erfassungsdialog geprueft. Verschachtelte

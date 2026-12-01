@@ -1,5 +1,33 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Gemeinsame Materialverwaltung auf DEV und Stage (01.12.2026)
+
+- [x] Bestand, persoenliche/Mannschaftsuebergaben, Dresssaetze, Aufdrucke,
+  gemeinsame Quittungen, Rueckgabe, Inventur und Saisonabschluss integriert.
+- [x] Je 37 Dateien auf DEV und Stage installiert; vorher verschluesselte
+  Sicherungen mit echtem Restore und DDL-Rollback geprueft. Aeltere Stage-
+  Material-ABI/Konstanten eng begrenzt angepasst, keine pauschale Uebernahme.
+- [x] Abschliessend je 101 native Checks inklusive echtem PDF und DE/EN-Seitenrender gruen;
+  synthetische Testdaten zurueckgerollt, keine externen Aufrufe. 86 gezielte
+  Backendtests/764 Assertions und 76 Fluttertests erfolgreich.
+- [x] Historische Nachweise gestagt: ein DEV-Prueffall, Stage ohne Quellzeilen;
+  vier DEV-Testmandanten ohne Chief unveraendert ausgelassen.
+- [ ] Materialchef muss Anfangsbestaende fachlich abgleichen; keine erfundenen
+  Mengen oder nachtraeglichen Empfangsbestaetigungen.
+- [x] Begrenzte DEV-Browsersichtpruefung: Materialseite, neue Reiter und
+  Dressliste entsprechen dem Vereinsdesign. Kein Nachweis aller Schreibwege.
+- [x] DEV/Stage angemeldet auch bei 390 Pixeln geprueft; Stage-Formular ohne
+  Buchung abgebrochen. Hilfe-Launcher verdeckt offene Materialdialoge nicht mehr.
+- [x] Gemischte Zustaende desselben Dressartikels atomar auf einem Beleg;
+  doppelte Bestandszeilen blockiert, auf PostgreSQL mit Rollback geprueft.
+- [x] Menuezuordnung unter Sport als gezielten Nachlauf ausgeliefert, native
+  DE/EN-Rendertests erfolgreich. Dresssatzdialog auf DEV ohne Speichern geprueft.
+- [ ] Vollstaendige Browser-/Rollenabnahme und physische App-/iOS-Abnahme offen.
+
+Android-Debug `0.1.0+21` (`com.my.clubunio.core`) lokal gebaut, kein Eintrag im
+Updatekatalog und keine Store-Veroeffentlichung. PROD unveraendert.
+[Fachumfang, Migration, Nachweise und Rueckweg](CLUBUNIO-MATERIAL-INVENTORY.md).
+
 ## DEV-Browserabnahme: Materialdialog korrigiert, Gesamtpruefung offen (01.12.2026)
 
 Angemeldetes Dashboard und Material-Erfassungsdialog geprueft. Verschachtelte

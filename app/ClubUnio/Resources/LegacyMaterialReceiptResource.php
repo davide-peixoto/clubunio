@@ -19,6 +19,13 @@ class LegacyMaterialReceiptResource extends CatalogResource
 
     protected static ?string $tenantRelationshipName = 'legacyMaterialReceipts';
 
+    public static function shouldRegisterNavigation(): bool
+    {
+        $tenant = Filament::getTenant();
+        return ! ($tenant && app(\App\ClubUnio\Services\MaterialInventoryAccess::class)->enabled($tenant))
+            && parent::shouldRegisterNavigation();
+    }
+
     public static function getNavigationGroup(): ?string
     {
         return 'Verein';

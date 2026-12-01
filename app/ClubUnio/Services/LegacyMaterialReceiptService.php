@@ -16,14 +16,18 @@ class LegacyMaterialReceiptService
         $actor = $actor->fresh();
         $query = LegacyMaterialReceipt::where('tenant_id', $tenant->id);
         if ($administration) {
-            abort_unless($actor && ($actor->hasUnrestrictedBackofficeAccess($tenant) || app(ModulePermissionService::class)->allows($actor, $tenant, 'documents', 'view')), 403);
+            $documents = $actor && ($actor->hasUnrestrictedBackofficeAccess($tenant) || app(ModulePermissionService::class)->allows($actor, $tenant, 'documents', 'view'));
+            if (! $documents) {
+                abort_unless($actor && app(MaterialInventoryAccess::class)->canEnter($actor, $tenant), 403);
+                $query->whereIn('id', app(MaterialInventoryService::class)->historicalReceiptIds($actor, $tenant, 'legacy'));
+            }
 
             return $query;
         }
         $access = app(MemberAccessService::class);
         abort_unless($actor && $access->canEnter($actor, $tenant), 403);
 
-        return $query->whereIn('member_id', $access->represented($actor, $tenant, false, 'documents')->select('clubora.members.id'));
+        return $query->whereIn('member_id', app(MaterialInventoryAccess::class)->representedDocuments($actor, $tenant)->select('clubora.members.id'));
     }
 
     public function import(Account $actor, Tenant $tenant): array
@@ -80,7 +84,9 @@ class LegacyMaterialReceiptService
     public function pdf(Account $actor, Tenant $tenant, int $id, bool $administration = false, bool $original = false)
     {
         if ($administration) {
-            abort_unless($actor->fresh()?->hasUnrestrictedBackofficeAccess($tenant) || app(ModulePermissionService::class)->allows($actor, $tenant, 'documents', 'download'), 403);
+            $download = $actor->fresh()?->hasUnrestrictedBackofficeAccess($tenant) || app(ModulePermissionService::class)->allows($actor, $tenant, 'documents', 'download');
+            abort_unless($download || (app(MaterialInventoryAccess::class)->ready()
+                && in_array($id, app(MaterialInventoryService::class)->historicalReceiptIds($actor, $tenant, 'legacy'), true)), 403);
         }
         $record = $this->visible($actor, $tenant, $administration)->findOrFail($id);
         $documentId = $original ? $record->original_document_id : ($record->signed_document_id ?: $record->original_document_id);

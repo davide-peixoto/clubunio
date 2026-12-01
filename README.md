@@ -1,5 +1,13 @@
 # ClubUnio
 
+## Einheitliche Materialverwaltung (01.12.2026)
+
+Bestand, persoenliche und Mannschaftsuebergaben, Dresssaetze/Aufdrucke,
+Quittungen, Ruecknahme, Inventur und Saisonabschluss auf DEV und Stage vereint.
+Je 101 native Pruefungen mit echtem PDF und vollstaendigem Testdaten-Rollback;
+PROD unveraendert. Android-Testbuild lokal, physische App-/iOS-Abnahme offen.
+[Fachumfang, Migration, Sicherungen und Abnahmegrenzen](deploy/CLUBUNIO-MATERIAL-INVENTORY.md).
+
 ## DEV-Browserabnahme: Materialdialog korrigiert, Gesamtpruefung offen (01.12.2026)
 
 Angemeldetes Dashboard und Material-Erfassungsdialog geprueft. Verschachtelte

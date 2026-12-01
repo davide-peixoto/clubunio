@@ -13,13 +13,19 @@ final class TeamMaterialAccess
 {
     public const FUNCTIONS = ['view', 'create', 'update', 'issue', 'return', 'loss', 'damage', 'replacement', 'carryover', 'catalogs'];
 
+    private function enabled(Tenant $tenant): bool
+    {
+        return (config('clubunio-team-material.enabled')
+            && in_array((int) $tenant->id, config('clubunio-team-material.tenant_ids', []), true))
+            || app(MaterialInventoryAccess::class)->enabled($tenant);
+    }
+
     /** Bulk list scope; mutations still call the fresh per-record authorization. */
     public function teams(Account $actor, Tenant $tenant, string $operation = 'view'): Builder
     {
         $query = TeamSeason::where('tenant_id', $tenant->id);
         $empty = fn () => $query->whereRaw('1=0');
-        if (! config('clubunio-team-material.enabled')
-            || ! in_array((int) $tenant->id, config('clubunio-team-material.tenant_ids', []), true)
+        if (! $this->enabled($tenant)
             || ! in_array($operation, self::FUNCTIONS, true)
             || (request()->attributes->has('clubunio_impersonation') && $operation !== 'view')) {
             return $empty();
@@ -60,7 +66,7 @@ final class TeamMaterialAccess
 
     public function allows(Account $actor, Tenant $tenant, int $team, string $operation = 'view'): bool
     {
-        if (! config('clubunio-team-material.enabled') || ! in_array((int) $tenant->id, config('clubunio-team-material.tenant_ids', []), true)) {
+        if (! $this->enabled($tenant)) {
             return false;
         }
         $actor = $actor->fresh();

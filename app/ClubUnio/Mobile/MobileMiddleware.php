@@ -46,7 +46,8 @@ final class MobileMiddleware
                             'planning','events'=>'Teamplanung', 'my-teams','teams'=>'Teams','expenses'=>'Spesen',
                             'members','invoices'=>'Mitglieder','documents','member-documents'=>'Dokumente','bus'=>'BusReservationen',
                             'facilities','pitch-planning'=>'Platzverfugbarkeit','registrations'=>'MitgliederAnmeldungen',
-                            'training','training-plans'=>'Trainingsplaner','sponsor-run'=>'Sponsorenlauf','penalty'=>'Penalty','clubhouse'=>'Clubhaus',default=>null,
+                            'training','training-plans'=>'Trainingsplaner','sponsor-run'=>'Sponsorenlauf','penalty'=>'Penalty','clubhouse'=>'Clubhaus',
+                            'material-inventory'=>'Material',default=>null,
                         };
                         if (str_ends_with($path,'/chat') || $path==='announcements/preview') $module='Chat';
                         $section=$first==='facilities'?'Anlagenstatus':(($first==='pitch-planning'||str_ends_with($path,'/pitch-calendar'))?'Platzreservationen':null);

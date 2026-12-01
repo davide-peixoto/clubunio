@@ -1,5 +1,25 @@
 # ClubUnio: Flutter-App-Uebernahme
 
+## Gemeinsame Materialverwaltung: DEV und Stage (01.12.2026)
+
+Web und App verwenden das gemeinsame Materialmodul mit persoenlichem und
+Mannschaftsbestand, Dresssaetzen/Aufdrucken, verknuepften Quittungen,
+Empfangsbestaetigung und den berechtigten Materialchef-Aktionen. Keine parallele
+manuelle Quittungspflege; historische Dokumente bleiben Nachweise, keine
+automatisch erfundenen Anfangsbestaende. Metadaten gestagt, fachlicher Abgleich offen.
+
+Backend auf DEV und Stage mit je 37 Hauptdateien plus Nachlaeufen und je 101 nativen Checks inklusive
+echtem PDF und DE/EN-Seitenrender ausgeliefert; Fixtures zurueckgerollt, keine
+externen Aufrufe. Integrationsstand: 86 Backendtests/764 Assertions und 76 Fluttertests
+gruen. Android-Debug `0.1.0+21`, Paket `com.my.clubunio.core`, lokal gebaut;
+kein Updatekatalog-Eintrag und keine Store-Veroeffentlichung.
+
+Physische App-/iOS-Abnahme bleibt offen. Web-Sichtpruefung auf DEV und Stage
+Desktop/390 Pixel mit Formularen ohne Buchung; keine vollstaendige
+Browser-/Rollenfreigabe und keine Geraeteabnahme. Sport-Menuezuordnung als
+gezielten Nachlauf ausgeliefert und nativ geprueft. PROD unveraendert.
+[Materialumfang, API-Vertrag, Migration und Abnahmegrenzen](CLUBUNIO-MATERIAL-INVENTORY.md).
+
 ## Supporttickets, Diagnose und Updatebanner (30.11.2026)
 
 Neues Formular mit optionaler Diagnose und serverseitiger Capability, verschluesselten

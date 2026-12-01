@@ -232,6 +232,7 @@ class ClubUnioPanelProvider extends PanelProvider
             ->pages([\App\ClubUnio\Pages\TenantAiSettings::class])
             ->pages([\App\ClubUnio\Pages\PersonalProfile::class])
             ->pages([\App\ClubUnio\Pages\Clubhouse::class, \App\ClubUnio\Pages\ClubhouseRequests::class])
+            ->pages([\App\ClubUnio\Pages\MaterialInventory::class])
             ->userMenuItems([
                 'personal-profile' => \Filament\Actions\Action::make('personal-profile')
                     ->label(fn () => trans('account-security.profile_title'))

@@ -167,6 +167,12 @@ final class MobileAccountController
             $modules[] = ['key' => 'Clubhaus', 'available' => true, 'native' => in_array('clubhouse-v1', $supported, true),
                 'work' => app(\App\ClubUnio\Services\ClubhouseAccess::class)->allows($actor, $tenant, 'view')];
         }
+        $inventory = app(\App\ClubUnio\Services\MaterialInventoryAccess::class);
+        if (in_array('material-inventory-v1', $supported, true) && in_array('Material', $visibleKeys, true)
+            && $inventory->enabled($tenant) && $inventory->canEnter($actor, $tenant)) {
+            $modules[] = ['key' => 'Material', 'available' => true, 'native' => true,
+                'work' => $inventory->capabilities($actor, $tenant)['chief']];
+        }
         if (app(\App\ClubUnio\Services\MobileModuleReleases::class)->enabled()) {
             $modules=array_values(array_filter($modules,fn($module)=>in_array($module['key'],$visibleKeys,true)));
         }

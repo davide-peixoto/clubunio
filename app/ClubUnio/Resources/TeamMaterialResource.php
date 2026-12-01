@@ -29,6 +29,13 @@ class TeamMaterialResource extends Resource
 
     protected static bool $isDiscovered = false;
 
+    public static function shouldRegisterNavigation(): bool
+    {
+        $tenant = Filament::getTenant();
+        return ! ($tenant && app(\App\ClubUnio\Services\MaterialInventoryAccess::class)->enabled($tenant))
+            && parent::shouldRegisterNavigation();
+    }
+
     public static function getModelLabel(): string
     {
         return trans('team_material.title');
