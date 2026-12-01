@@ -1,5 +1,14 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Vereinsmodule: mobile Designkorrektur (01.12.2026)
+
+Zwei Dateien auf bestehendem DEV-Release aktualisiert: Konfliktkarten unter
+768 Pixeln einspaltig, Stylesheet-Cacheparameter erhöht. Ausgangs-/Folgehashes
+geprüft, Sicherung `/root/module-design-20261201`. Env/Configcache/Composer-Lock
+bytegleich, Blade kompiliert, FPM geladen, `/up` erfolgreich. Angemeldeter
+Browser bestätigt 358-Pixel-Karten bei 390 Pixeln ohne horizontalen Überlauf.
+[Prüfumfang und Rückweg](CLUBUNIO-MODULE-DESIGN-REVIEW-20261201.md).
+
 ## Clubhaus: gemeinsame Reitermaske (01.12.2026)
 
 Backoffice/Portal auf ClubhouseHub umgestellt, Anfragen als gemeinsamer Reiter

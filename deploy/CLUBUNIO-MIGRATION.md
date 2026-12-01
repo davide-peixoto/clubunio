@@ -1,5 +1,12 @@
 # ClubUnio migration work packages
 
+## Vereinsmodule: Designprüfung ohne Migration (01.12.2026)
+
+Reines Zwei-Dateien-Webdelta auf DEV: mobile Planungskonflikte einspaltig und
+Cacheversion erhöht. Keine Tabellen, Fachdaten oder Rechte verändert.
+Rückweg über native Dateisicherung, keine Datenrückmigration. Stage/PROD unverändert.
+[Prüfumfang und Betriebsnachweis](CLUBUNIO-MODULE-DESIGN-REVIEW-20261201.md).
+
 ## Keycloak-Einladungen sieben Tage (01.12.2026)
 
 Admin-Aktionslinks im Realm clubunio auf sieben Tage gesetzt; angeforderten

@@ -1,5 +1,13 @@
 # ClubUnio
 
+## Designprüfung der Vereinsmodule (01.12.2026)
+
+Neue Arbeitsmodule sowie Clubhaus und Anfragen auf DEV mit dem Vereinsdesign
+verglichen. Mobile Konfliktkarten auf eine lesbare Spalte korrigiert; zwei
+Runtime-Dateien, keine Migration. Browsernachweis bei 390 Pixeln, Übersetzungen
+und Blade-Kompilierung erfolgreich. Grenzen der erweiterten Sichtprüfung dokumentiert.
+[Prüfumfang und Rückweg](deploy/CLUBUNIO-MODULE-DESIGN-REVIEW-20261201.md).
+
 ## Keycloak-Einladungen sieben Tage (01.12.2026)
 
 Admin-Aktionslinks im Realm clubunio auf sieben Tage gesetzt; angeforderten

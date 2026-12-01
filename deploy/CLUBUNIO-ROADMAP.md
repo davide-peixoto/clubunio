@@ -1,5 +1,14 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Designprüfung neuer Vereinsmodule (01.12.2026)
+
+- [x] Arbeitsmodule und Clubhaus mit gemeinsamen Karten, Dialogen und Vereinsfarben vergleichen.
+- [x] Mobile Konfliktkarten auf eine Spalte korrigieren und auf DEV nachweisen.
+- [x] DE/EN, Blade-Cache und unveränderte Konfiguration prüfen.
+- [ ] Erweiterte Material-/Owner-Sichtprüfung nach stabiler Browserverbindung abschließen.
+
+[Prüfumfang, Nachweise und Grenzen](CLUBUNIO-MODULE-DESIGN-REVIEW-20261201.md).
+
 ## Clubhaus: Anfragen als gemeinsamer Reiter (01.12.2026)
 
 - [x] Gemeinsame Clubhaus-Maske in Backoffice/Portal, keine doppelte Navigation.
