@@ -22,4 +22,6 @@ return [
     'excess' => 'Die Anzahl überschreitet die für diesen Vorgang verbleibende Menge.',
     'saved' => 'Gespeichert', 'ready' => 'Zur Übernahme bereit', 'none' => 'Keine Einträge',
     'created' => 'Übernommen: :count', 'skipped' => 'Übersprungen: :count', 'operation' => 'Vorgang', 'actor_id' => 'Erfasst durch',
+    'reset_form' => 'Zurücksetzen', 'empty_heading' => 'Kein Mannschaftsmaterial erfasst',
+    'empty_description' => 'Erfasse Material für eine Mannschaft und Saison.',
 ];

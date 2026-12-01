@@ -1,5 +1,16 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## DEV-Browserabnahme: Materialdialog korrigiert, Gesamtpruefung offen (01.12.2026)
+
+Angemeldetes Dashboard und Material-Erfassungsdialog geprueft. Verschachtelte
+Formulare im Auswahlwertdialog behoben, Zuruecksetzen klar benannt und DE/EN-
+Leertext korrigiert; vier Dateien auf DEV, Konfiguration unveraendert.
+Drei gezielte Tests/64 Assertions und native DE/EN-Renders gruen. Wiederholte
+Chrome-Steuerungszeitlimits verhindern die vollstaendige Clubhaus-/Beitrags-/
+Owner-Abnahme; keine Gesamtfreigabe. Stage/PROD unveraendert.
+[Pruefumfang, Belege und Rueckweg](CLUBUNIO-DEV-BROWSER-ACCEPTANCE-20261201.md).
+
+
 ## Trainingsabsage gibt Platzslot frei (01.12.2026)
 
 Fuenf Laufzeitdateien aus `0c3cc71c` mit nativen PostgreSQL-Varianten

@@ -22,4 +22,6 @@ return [
     'excess' => 'The quantity exceeds the amount remaining for this operation.',
     'saved' => 'Saved', 'ready' => 'Ready to carry over', 'none' => 'No entries',
     'created' => 'Carried over: :count', 'skipped' => 'Skipped: :count', 'operation' => 'Operation', 'actor_id' => 'Recorded by',
+    'reset_form' => 'Reset form', 'empty_heading' => 'No team material recorded',
+    'empty_description' => 'Add material for a team and season.',
 ];

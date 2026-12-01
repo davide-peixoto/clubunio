@@ -1,0 +1,22 @@
+{
+  "target": "dev",
+  "files": [
+    {
+      "path": "app/ClubUnio/Resources/TeamMaterialResource.php",
+      "sha256": "1d3e109cbad9f7f7c807268c15b52166b70e797b80077f7be0a1ee518a586da6"
+    },
+    {
+      "path": "resources/views/clubunio/team-material/lookups.blade.php",
+      "sha256": "8af5c6ace1a5174c30f824ed69f43961d3f0141558114baaed4b306cf3da6b35"
+    },
+    {
+      "path": "lang/de/team_material.php",
+      "sha256": "0c7c94e9cbeae846125f750ab2d377bf4eae29258d5dad5b0203ddcd00a8a46b"
+    },
+    {
+      "path": "lang/en/team_material.php",
+      "sha256": "010f17f591236efdfa4f41d7420ef5920eab3f78db9f2adefaa97aed384f365a"
+    }
+  ],
+  "protected_hashes_match": true
+}

@@ -5,7 +5,7 @@
         @foreach(['code','name_de','name_en'] as $field)<label class="block">{{ trans('team_material.'.$field) }}<x-filament::input.wrapper><x-filament::input wire:model="form.{{ $field }}" required maxlength="{{ $field === 'code' ? 80 : 100 }}" /></x-filament::input.wrapper></label>@endforeach
         <label class="flex gap-2"><x-filament::input.checkbox wire:model="form.active" />{{ trans('team_material.active') }}</label>
         <x-filament::button type="submit" wire:loading.attr="disabled" icon="heroicon-o-check">{{ trans('team_material.save') }}</x-filament::button>
-        <x-filament::button wire:click="clear" color="gray" icon="heroicon-o-x-mark">{{ trans('team_material.cancel') }}</x-filament::button>
+        <x-filament::button wire:click="clear" color="gray" icon="heroicon-o-arrow-path">{{ trans('team_material.reset_form') }}</x-filament::button>
         @foreach($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
     </form>
 </div>

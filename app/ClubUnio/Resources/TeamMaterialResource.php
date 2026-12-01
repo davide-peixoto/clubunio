@@ -163,7 +163,7 @@ class TeamMaterialResource extends Resource
             TextColumn::make('note')->label(trans('team_material.note'))->wrap()->limit(80),
         ])->filters([SelectFilter::make('team_season_id')->label(trans('team_material.team_season_id'))->options(fn () => static::teams('view', $teams))])
             ->headerActions([
-                Action::make('catalogs')->label(trans('team_material.catalogs'))->icon('heroicon-o-adjustments-horizontal')->modalSubmitAction(false)
+                Action::make('catalogs')->label(trans('team_material.catalogs'))->icon('heroicon-o-adjustments-horizontal')->modalSubmitAction(false)->formWrapper(false)
                     ->visible(fn () => app(TeamMaterialLookups::class)->allows(Filament::auth()->user(), Filament::getTenant()))
                     ->modalContent(fn () => view('clubunio.team-material.lookups-modal')),
                 Action::make('create')->label(trans('team_material.create'))->icon('heroicon-o-plus')->visible(fn () => static::teams('create', $teams) !== [])
@@ -173,7 +173,9 @@ class TeamMaterialResource extends Resource
                 Action::make('carryover')->label(trans('team_material.carryover'))->icon('heroicon-o-arrow-right-circle')
                     ->visible(fn () => static::teams('carryover', $teams) !== [])->modalSubmitAction(false)
                     ->modalContent(fn () => view('clubunio.team-material.carryover-modal', ['teams' => $teams])),
-            ])->recordActions($recordActions)->defaultSort('category')->paginated([25, 50])->deferFilters(false);
+            ])->recordActions($recordActions)->defaultSort('category')->paginated([25, 50])->deferFilters(false)
+            ->emptyStateHeading(trans('team_material.empty_heading'))
+            ->emptyStateDescription(trans('team_material.empty_description'));
     }
 
     public static function getPages(): array
