@@ -230,8 +230,9 @@ try {
         $db->table('clubora.accounts')->where('id', $trainer->id)->update(['active' => true]);
         $db->table('clubora.account_member_links')->where('tenant_id', $tenantId)->where('account_id', $trainer->id)->delete();
         $assert(! $access->canEnter($trainer, $tenant), 'native_personal_link_revocation_immediate');
-        $membership()->delete();
-        $assert($access->membership($trainer, $tenant) === null && ! $access->canEnter($trainer, $tenant), 'native_membership_revocation_immediate');
+        // Revoke the isolated account without notification FK dependants.
+        $db->table('clubora.tenant_accounts')->where('tenant_id', $tenantId)->where('account_id', $admin->id)->delete();
+        $assert($access->membership($admin, $tenant) === null && ! $access->canEnter($admin, $tenant), 'native_membership_revocation_immediate');
     });
     $case('cancel_free_and_replay', function () use ($db, $tenantId, $eventId, $slot, $day, $sourceKey, $save, $exception, $projection, $tenant, $trainer, $assert) {
         $weekly = $db->table('clubora.training_slots')->where('tenant_id', $tenantId)->where('id', $slot)->first();
