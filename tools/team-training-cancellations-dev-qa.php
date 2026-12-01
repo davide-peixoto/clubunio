@@ -9,8 +9,9 @@ $candidate = $argv[3] ?? null;
 if ($candidate !== null) {
     if (! preg_match('~^/var/tmp/clubunio-training-candidate-[0-9]+$~D', $candidate) || realpath($candidate) !== $candidate) exit(2);
     $manifest = json_decode(file_get_contents($candidate.'/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
-    foreach (['TeamPlanningService', 'PitchPlanningService', 'TeamTrainingOccurrenceService'] as $class) {
+    foreach (['TeamPlanningService', 'PitchPlanningService', 'TeamTrainingOccurrenceService', 'MemberAccessService', 'KeycloakSportRole', 'PitchPlanningNotificationService'] as $class) {
         $path = 'app/ClubUnio/Services/'.$class.'.php';
+        if (! isset($manifest[$path])) continue;
         if (! hash_equals($manifest[$path], hash_file('sha256', $candidate.'/'.$path))) exit(2);
         $loader->addClassMap(['App\\ClubUnio\\Services\\'.$class => $candidate.'/'.$path]);
     }
@@ -20,7 +21,7 @@ $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 if ($candidate !== null) app('translation.loader')->addPath($candidate.'/lang');
 
 use App\ClubUnio\Models\{Account, Tenant};
-use App\ClubUnio\Services\{ActiveTrainingPlan, PitchPlanningNotificationService, PitchPlanningProjection, PitchPlanningService, TeamPlanningService};
+use App\ClubUnio\Services\{ActiveTrainingPlan, MemberAccessService, PitchPlanningNotificationService, PitchPlanningProjection, PitchPlanningService, TeamPlanningService};
 use Carbon\Carbon;
 use Carbon\CarbonImmutable as Time;
 use Illuminate\Support\Facades\{Crypt, DB, Http, Mail, Notification, Queue};
@@ -46,18 +47,36 @@ $mail = Mail::fake(); $notifications = Notification::fake(); $queue = Queue::fak
 config(['cache.default' => 'array', 'clubunio-mobile-push.enabled' => true, 'clubunio-mobile-push.delivery_enabled' => false]);
 request()->setMethod('POST');
 request()->attributes->set('mobile.season_scope', true);
-$sqlCount = 0; $sqlMs = 0.0;
-$db->listen(function ($event) use (&$sqlCount, &$sqlMs): void { $sqlCount++; $sqlMs += $event->time; });
+$sqlCount = 0; $sqlMs = 0.0; $queryShapes = []; $profiles = [];
+$benchmark = in_array($argv[2] ?? '', ['benchmark', 'benchmark-linked'], true);
+$db->listen(function ($event) use (&$sqlCount, &$sqlMs, &$queryShapes, $benchmark): void {
+    $sqlCount++; $sqlMs += $event->time;
+    if ($benchmark) {
+        // Query shape only: never retain bindings, member data, credentials or provider payloads.
+        $shape = preg_replace(["/'(?:[^']|'')*'/", '/\b[0-9]+\b/'], ['?', '?'], $event->sql);
+        $key = hash('sha256', $shape);
+        $queryShapes[$key] ??= ['shape' => $shape, 'count' => 0, 'ms' => 0.0];
+        $queryShapes[$key]['count']++; $queryShapes[$key]['ms'] += $event->time;
+    }
+});
 $checks = []; $failed = false; $step = 'fixtures'; $accountIds = [];
 $tag = 'training-cancel-qa-'.bin2hex(random_bytes(8));
 $assert = function (bool $condition, string $name) use (&$checks): void {
     if (! $condition) throw new LogicException($name);
     $checks[] = $name;
 };
+if ($candidate !== null) {
+    foreach (['TeamPlanningService', 'MemberAccessService', 'KeycloakSportRole', 'PitchPlanningNotificationService'] as $class) {
+        $path = 'app/ClubUnio/Services/'.$class.'.php';
+        if (isset($manifest[$path])) $assert((new ReflectionClass('App\\ClubUnio\\Services\\'.$class))->getFileName() === $candidate.'/'.$path,
+            'candidate_loaded_'.$class);
+    }
+}
 $fixturesOnly = ($argv[2] ?? '') === 'fixtures';
 $smoke = ($argv[2] ?? '') === 'smoke';
-$case = function (string $name, callable $run) use ($db, &$step, $assert, $fixturesOnly, $smoke): void {
+$case = function (string $name, callable $run) use ($db, &$step, $assert, $fixturesOnly, $smoke, $benchmark): void {
     if ($fixturesOnly) return;
+    if ($benchmark && $name !== 'cancel_free_and_replay') return;
     if ($smoke && ! in_array($name, ['cancel_free_and_replay', 'occupied_A'], true)) return;
     fwrite(STDERR, 'qa_case:'.$name.PHP_EOL);
     $step = $name; $level = $db->transactionLevel(); $db->beginTransaction();
@@ -111,6 +130,11 @@ try {
             'title' => 'Synthetic QA', 'body' => 'Synthetic planning update']);
     }
     TeamPlanningService::seedOptions($tenantId);
+    if (($argv[2] ?? '') === 'benchmark-linked') {
+        $assert(config('clubunio-verein-oidc.invites_enabled') === true && filled(config('clubunio-verein-oidc.issuer')), 'native_keycloak_role_resolution_enabled');
+        $db->table('clubora.keycloak_account_links')->insert(['issuer' => config('clubunio-verein-oidc.issuer'),
+            'subject' => $tag, 'account_id' => $accountIds['trainer']]);
+    }
     $tenant = Tenant::findOrFail($tenantId); $trainer = Account::findOrFail($accountIds['trainer']);
     $admin = Account::findOrFail($accountIds['admin']); $reader = Account::findOrFail($accountIds['profile']);
     $planning = app(TeamPlanningService::class); $pitch = app(PitchPlanningService::class); $projection = app(PitchPlanningProjection::class);
@@ -137,14 +161,21 @@ try {
 
     $row = fn () => $db->table('clubora.team_events')->where('tenant_id', $tenantId)->where('id', $eventId)->firstOrFail();
     $exception = fn () => $db->table('clubora.pitch_training_exceptions')->where('tenant_id', $tenantId)->where('training_slot_id', $slot)->firstOrFail();
-    $save = function (string $state, array $extra = [], ?Account $actor = null) use ($row, $planning, $trainer, $tenant, $eventId, &$sqlCount, &$sqlMs): int {
+    $save = function (string $state, array $extra = [], ?Account $actor = null) use ($row, $planning, $trainer, $tenant, $eventId, &$sqlCount, &$sqlMs, &$queryShapes, &$profiles, $benchmark): int {
         fwrite(STDERR, 'qa_save:'.$state.PHP_EOL);
         $started = microtime(true); $queries = $sqlCount; $milliseconds = $sqlMs;
+        if ($benchmark) $queryShapes = [];
         $old = $row(); $data = array_intersect_key((array) $old, array_flip(['team_season_id', 'title', 'kind', 'mode', 'location', 'description', 'capacity', 'revision']));
         foreach (['starts_at', 'ends_at', 'deadline_at'] as $key) $data[$key] = Time::parse($old->$key)->tz('Europe/Zurich')->format('Y-m-d\TH:i');
         $id = $planning->saveEvent($actor ?? $trainer, $tenant, $eventId, array_replace($data, ['status' => $state], $extra));
-        fwrite(STDERR, json_encode(['qa_saved' => $state, 'seconds' => round(microtime(true) - $started, 3),
-            'queries' => $sqlCount - $queries, 'sql_ms' => round($sqlMs - $milliseconds, 1)], JSON_THROW_ON_ERROR).PHP_EOL);
+        $profile = ['qa_saved' => $state, 'seconds' => round(microtime(true) - $started, 3),
+            'queries' => $sqlCount - $queries, 'sql_ms' => round($sqlMs - $milliseconds, 1)];
+        fwrite(STDERR, json_encode($profile, JSON_THROW_ON_ERROR).PHP_EOL);
+        if ($benchmark) {
+            $shapes = array_values($queryShapes);
+            usort($shapes, fn ($a, $b) => $b['count'] <=> $a['count']);
+            $profiles[] = $profile + ['repeated_queries' => array_slice($shapes, 0, 20)];
+        }
         return $id;
     };
     $snapshot = function () use ($db, $tenantId): array {
@@ -168,6 +199,37 @@ try {
     $book = fn (?int $area) => $pitch->createManual($admin, $tenant, ['team_season_id' => $teamSeason, 'opponent' => 'Synthetic booking',
         'date' => $day->toDateString(), 'starts_at' => '18:30', 'duration_minutes' => 30, 'field_id' => $field, 'area_id' => $area]);
 
+    $case('fresh_native_authorization', function () use ($db, $tenantId, $tenant, $trainer, $admin, $reader, $member, $teamSeason, $function, $tag, $assert) {
+        $access = app(MemberAccessService::class);
+        $membership = fn () => $db->table('clubora.tenant_accounts')->where('tenant_id', $tenantId)->where('account_id', $trainer->id);
+        $assert($access->canEnter($admin, $tenant), 'native_admin_entry_without_personal_link');
+        $assert(! $access->canEnter($reader, $tenant), 'native_profile_entry_denied');
+        if (config('clubunio-verein-oidc.invites_enabled') === true) {
+            $membership()->update(['role' => 'member']);
+            $assert($access->membership($trainer, $tenant)->role === 'member', 'native_unlinked_base_role');
+            $db->table('clubora.keycloak_account_links')->insert(['issuer' => 'https://example.invalid/'.$tag,
+                'subject' => $tag, 'account_id' => $trainer->id]);
+            $assert($access->membership($trainer, $tenant)->role === 'member', 'native_wrong_issuer_not_effective');
+            $db->table('clubora.keycloak_account_links')->where('account_id', $trainer->id)
+                ->update(['issuer' => config('clubunio-verein-oidc.issuer')]);
+            $assert($access->membership($trainer, $tenant)->role === 'trainer', 'native_linked_current_trainer');
+            $lead = $db->table('clubora.technical_leads')->insertGetId(['tenant_id' => $tenantId,
+                'team_season_id' => $teamSeason, 'member_id' => $member]);
+            $assert($access->membership($trainer, $tenant)->role === 'technical_lead', 'native_technical_lead_precedence');
+            $db->table('clubora.technical_leads')->where('id', $lead)->update(['active' => false]);
+            $assert($access->membership($trainer, $tenant)->role === 'trainer', 'native_lead_revocation_immediate');
+            $db->table('clubora.staff_functions')->where('id', $function)->update(['active' => false]);
+            $assert($access->membership($trainer, $tenant)->role === 'member', 'native_function_revocation_immediate');
+        }
+        $membership()->update(['portal_enabled' => false]);
+        $assert(! $access->canEnter($trainer, $tenant), 'native_portal_revocation_immediate');
+        $membership()->update(['portal_enabled' => true]);
+        $db->table('clubora.accounts')->where('id', $trainer->id)->update(['active' => false]);
+        $assert($access->membership($trainer, $tenant) === null && ! $access->canEnter($trainer, $tenant), 'native_stale_actor_denied');
+        $db->table('clubora.accounts')->where('id', $trainer->id)->update(['active' => true]);
+        $membership()->delete();
+        $assert($access->membership($trainer, $tenant) === null && ! $access->canEnter($trainer, $tenant), 'native_membership_revocation_immediate');
+    });
     $case('cancel_free_and_replay', function () use ($db, $tenantId, $eventId, $slot, $day, $sourceKey, $save, $exception, $projection, $tenant, $trainer, $assert) {
         $weekly = $db->table('clubora.training_slots')->where('tenant_id', $tenantId)->where('id', $slot)->first();
         $future = $projection->entries($tenant, $day->addWeek()->toDateString(), $day->addWeek()->toDateString());
@@ -258,4 +320,5 @@ $assert(! $db->table('clubora.tenants')->where('slug', $tag)->exists()
     && ! $db->table('clubora.accounts')->whereIn('id', array_values($accountIds))->exists(), 'all_synthetic_fixtures_rolled_back');
 if ($failed) exit(1);
 echo json_encode(['target' => 'dev', 'rollback' => true, 'provider_calls' => false, 'fixtures_only' => $fixturesOnly,
-    'smoke' => $smoke, 'candidate_verified' => $candidate !== null, 'queries' => $sqlCount, 'sql_ms' => round($sqlMs, 1), 'checks' => $checks], JSON_THROW_ON_ERROR).PHP_EOL;
+    'smoke' => $smoke, 'candidate_verified' => $candidate !== null, 'queries' => $sqlCount, 'sql_ms' => round($sqlMs, 1),
+    'profiles' => $profiles, 'checks' => $checks], JSON_THROW_ON_ERROR).PHP_EOL;

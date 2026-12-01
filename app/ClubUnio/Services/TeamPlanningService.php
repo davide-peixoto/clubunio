@@ -162,9 +162,9 @@ class TeamPlanningService
         return $this->table($tenant, 'planning_options')->orderBy('sort_order')->orderBy('name')->get()->groupBy('category')->map(fn ($rows) => $rows->keyBy('code'))->all();
     }
 
-    private function optionRule(Tenant $tenant, string $category): array
+    private function optionRule(Tenant $tenant, string $category, ?array $codes = null): array
     {
-        return ['required', Rule::in($this->table($tenant, 'planning_options')->where('category', $category)->where('active', true)->pluck('code')->all())];
+        return ['required', Rule::in($codes ?? $this->table($tenant, 'planning_options')->where('category', $category)->where('active', true)->pluck('code')->all())];
     }
 
     public function conflict(?object $row, array $input): void
@@ -195,13 +195,16 @@ class TeamPlanningService
                 $this->authorizeOperation($actor, $tenant, 'restore');
             }
             $this->conflict($old, $input);
+            $options = $this->table($tenant, 'planning_options')->where('active', true)
+                ->whereIn('category', ['kind', 'mode', 'status'])->get(['category', 'code'])
+                ->groupBy('category')->map(fn ($rows) => $rows->pluck('code')->all())->all();
             $data = Validator::make($input, [
                 'team_season_id' => ['required', 'integer', Rule::in($this->teams($actor, $tenant, true, $id ? 'update' : 'create')->pluck('id')->all())],
-                'title' => 'required|string|max:255', 'kind' => $this->optionRule($tenant, 'kind'),
+                'title' => 'required|string|max:255', 'kind' => $this->optionRule($tenant, 'kind', $options['kind'] ?? []),
                 'starts_at' => 'required|date_format:Y-m-d\TH:i', 'ends_at' => 'required|date_format:Y-m-d\TH:i|after:starts_at',
                 'deadline_at' => 'required|date_format:Y-m-d\TH:i|before_or_equal:starts_at',
                 'location' => 'nullable|string|max:255', 'description' => 'nullable|string|max:4000',
-                'mode' => $this->optionRule($tenant, 'mode'), 'status' => $this->optionRule($tenant, 'status'),
+                'mode' => $this->optionRule($tenant, 'mode', $options['mode'] ?? []), 'status' => $this->optionRule($tenant, 'status', $options['status'] ?? []),
                 'capacity' => 'nullable|integer|min:1|max:1000',
             ])->validate();
             if ($old && (int) $old->team_season_id !== (int) $data['team_season_id']) {
@@ -532,9 +535,8 @@ class TeamPlanningService
         }
         $team = $this->table($tenant, 'team_seasons')->where('id', $event->team_season_id)->value('label');
         $values = ['verein' => $tenant->name, 'termin' => $event->title, 'datum' => Time::parse($event->starts_at)->setTimezone('Europe/Zurich')->format('d.m.Y H:i'), 'mannschaft' => $team];
-        $members = $this->roster($tenant, $event)->pluck('id');
-        $accounts = $this->table($tenant, 'tenant_accounts')->where('portal_enabled', true)->pluck('account_id');
-        $today = now('Europe/Zurich')->toDateString();
+        $members = $this->roster($tenant, $event)->reorder()->select('clubora.members.id');
+        $accounts = $this->table($tenant, 'tenant_accounts')->where('portal_enabled', true)->select('account_id');
         $recipients = DB::connection('clubunio')->table('clubora.account_member_links as l')
             ->join('clubora.accounts as a', 'a.id', '=', 'l.account_id')
             ->join('clubora.members as m', fn ($j) => $j->on('m.id', '=', 'l.member_id')->on('m.tenant_id', '=', 'l.tenant_id'))

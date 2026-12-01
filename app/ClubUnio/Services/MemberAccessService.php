@@ -15,15 +15,8 @@ class MemberAccessService
         $support = app(OwnerSupport::class);
         if ($support->active()) return $support->allows($actor, $tenant)
             ? (object) ['tenant_id' => $tenant->id, 'account_id' => $actor->id, 'role' => 'admin', 'portal_enabled' => true] : null;
-        return app(PortalReadContext::class)->accessFact($actor, 'membership:'.$tenant->id, function () use ($actor, $tenant) {
-            if (! app(PortalReadContext::class)->freshAccessActor($actor)?->active) {
-                return null;
-            }
-
-            $membership = DB::connection('clubunio')->table('clubora.tenant_accounts')->where('tenant_id', $tenant->id)->where('account_id', $actor->id)->first();
-
-            return $membership ? app(KeycloakSportRole::class)->effective($actor, $tenant, $membership) : null;
-        });
+        return app(PortalReadContext::class)->accessFact($actor, 'membership:'.$tenant->id,
+            fn () => app(KeycloakSportRole::class)->freshMembership($actor, $tenant));
     }
 
     public function activeMembers(Tenant $tenant): Builder
@@ -53,16 +46,26 @@ class MemberAccessService
     private function personalMembers(Account $actor, Tenant $tenant, bool $ownOnly, string $right, bool $documentSigning = false): Builder
     {
         $query = $this->activeMembers($tenant);
-        if (! ($membership = $this->membership($actor, $tenant)) || $membership->role === 'profile') {
-            return $query->whereRaw('1=0');
+        if (app(OwnerSupport::class)->active()) {
+            if (! ($membership = $this->membership($actor, $tenant)) || $membership->role === 'profile') {
+                return $query->whereRaw('1=0');
+            }
+        } else {
+            // Sport-role derivation never changes profile/non-profile identity. Keep this
+            // gate fresh in the member query instead of rereading the entire sport role.
+            $query->whereExists(function ($q) use ($actor, $tenant) {
+                $q->selectRaw('1')->from('clubora.tenant_accounts as personal_membership')
+                    ->join('clubora.accounts as personal_account', 'personal_account.id', '=', 'personal_membership.account_id')
+                    ->where('personal_membership.tenant_id', $tenant->id)->where('personal_membership.account_id', $actor->id)
+                    ->where('personal_membership.role', '<>', 'profile')->where('personal_account.active', true);
+            });
         }
-        $today = now('Europe/Zurich')->toDateString();
 
-        return $query->whereExists(function ($q) use ($actor, $tenant, $ownOnly, $today, $right, $documentSigning) {
+        return $query->whereExists(function ($q) use ($actor, $tenant, $ownOnly, $right, $documentSigning) {
             $q->selectRaw('1')->from('clubora.account_member_links as access_link')
                 ->where('access_link.tenant_id', $tenant->id)->where('access_link.account_id', $actor->id)
                 ->where('access_link.state', 'approved')->whereColumn('access_link.member_id', 'clubora.members.id')
-                ->where(function ($q) use ($ownOnly, $today, $right, $documentSigning) {
+                ->where(function ($q) use ($ownOnly, $right, $documentSigning) {
                     $q->where('access_link.kind', 'self');
                     if (! $ownOnly) {
                         $q->orWhere(function ($q) use ($right, $documentSigning) {
@@ -79,6 +82,20 @@ class MemberAccessService
         return app(PortalReadContext::class)->accessFact($actor, 'member-enter:'.$tenant->id, function () use ($actor, $tenant) {
             if (app(BackofficeReadContext::class)->tenantsFor($actor)?->contains(fn ($item) => (int) $item->id === (int) $tenant->id)) {
                 return true;
+            }
+            if (! request()->isMethod('GET') && ! app(OwnerSupport::class)->active()) {
+                // Sport-role inference only changes trainer/lead/member, never the
+                // admin/office/profile gate. Check that gate and personal access
+                // atomically in SQL; GET keeps its existing scoped read facts.
+                $personal = $this->personalMembers($actor, $tenant, false, 'view')->selectRaw('1');
+                return DB::connection('clubunio')->table('clubora.tenant_accounts as entry_membership')
+                    ->join('clubora.accounts as entry_account', 'entry_account.id', '=', 'entry_membership.account_id')
+                    ->where('entry_membership.tenant_id', $tenant->id)->where('entry_membership.account_id', $actor->id)
+                    ->where('entry_account.active', true)->where(function ($q) use ($personal) {
+                        $q->whereIn('entry_membership.role', ['admin', 'office'])
+                            ->orWhere(fn ($portal) => $portal->where('entry_membership.role', '<>', 'profile')
+                                ->where('entry_membership.portal_enabled', true)->whereExists($personal->toBase()));
+                    })->exists();
             }
             $membership = $this->membership($actor, $tenant);
             if (! $membership || $membership->role === 'profile') {

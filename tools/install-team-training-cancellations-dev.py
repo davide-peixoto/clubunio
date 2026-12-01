@@ -12,6 +12,9 @@ import tarfile
 import time
 
 RELEASE = Path('/var/www/svs-laravel/releases/20261128-clubunio-bexio-members-v1')
+FEATURE_COMMIT = '0c3cc71c5ed32e55e4242942d50d6020fe29648c'
+UPLOAD_PATTERN = r'/home/admin/team-training-cancellations-dev-20261201-[0-9]+'
+BACKUP_PREFIX = '/root/team-training-cancellations-dev-20261201-'
 FILES = [
     'app/ClubUnio/Services/TeamTrainingOccurrenceService.php',
     'lang/de/team_training_occurrences.php',
@@ -32,13 +35,13 @@ def main():
     verify = len(sys.argv) == 3 and sys.argv[2] == '--verify'
     assert len(sys.argv) == 2 or preflight or verify
     upload = Path(sys.argv[1])
-    assert re.fullmatch(r'/home/admin/team-training-cancellations-dev-20261201-[0-9]+', str(upload))
+    assert re.fullmatch(UPLOAD_PATTERN, str(upload))
     assert upload.resolve() == upload and Path('/var/www/svs-laravel/current').resolve() == RELEASE
     assert not (RELEASE / 'storage/framework/down').exists(), 'Do not overlap another maintenance operation.'
     baseline = json.loads((upload / 'baseline.json').read_text())
     manifest = json.loads((upload / 'manifest.json').read_text())
     assert baseline['release'] == str(RELEASE) and list(manifest) == FILES and set(baseline['files']) == set(FILES)
-    assert baseline['feature_commit'] == '0c3cc71c5ed32e55e4242942d50d6020fe29648c'
+    assert baseline['feature_commit'] == FEATURE_COMMIT
     assert set(baseline['protected']) == {'.env', 'bootstrap/cache/config.php', 'composer.lock'}
     for name, value in baseline['protected'].items():
         assert name in ['.env', 'bootstrap/cache/config.php', 'composer.lock'] and digest(RELEASE / name) == value
@@ -50,7 +53,7 @@ def main():
         target = RELEASE / name
         assert not target.is_symlink() and target.resolve().is_relative_to(RELEASE)
         assert digest(target) == baseline['files'][name], 'Concurrent source update: ' + name
-    backup = Path('/root/team-training-cancellations-dev-20261201-' + str(time.time_ns()))
+    backup = Path(BACKUP_PREFIX + str(time.time_ns()))
     backup.mkdir(mode=0o700)
     shutil.copy2(upload / 'baseline.json', backup / 'baseline.json')
     shutil.copy2(upload / 'manifest.json', backup / 'manifest.json')
