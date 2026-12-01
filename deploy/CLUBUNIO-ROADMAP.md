@@ -41,6 +41,13 @@ Owner-Abnahme; keine Gesamtfreigabe. Stage/PROD unveraendert.
 
 ## Trainingsabsage und Platzfreigabe (01.12.2026)
 
+- [x] Nachlauf22:43 UTC: eigene DEV-iPhone-Bindung vorhanden, exakt ein
+  Einzelkonto-Testauftrag vom regulaeren Worker mit provider_accepted beendet.
+  Kein erneuter Versand; Benutzer bestaetigt Empfang/Oeffnen. Trainingstrigger
+  und getrennte Vordergrund-/Hintergrundabnahme offen.
+- [ ] Isoliertes Browsertraining1411 vorbereitet, automatische Folgeerzeugung
+  aus; nach erneuter DEV-Anmeldung Absage/Restore pruefen und Fixture mit dem
+  dokumentierten retire-Werkzeug deaktivieren. Keine echten Teams/Rechte geaendert.
 - [x] Lokaler gemeinsamer Schreibweg: verknuepften Trainingstermin absagen oder
   entfernen und ausschliesslich dessen datierte Teilflaechenbelegung freigeben.
 - [x] Ausdrueckliche Wiederherstellung mit Herkunfts-/Revisionsnachweis und

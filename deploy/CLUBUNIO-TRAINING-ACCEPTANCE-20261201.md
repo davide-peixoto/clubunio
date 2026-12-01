@@ -2,7 +2,68 @@
 
 Stand 01.12.2026, nur ClubUnio DEV. **Keine vollstaendige Endabnahme.**
 Stage/PROD durch dieses Paket unveraendert. Kein Runtime-/App-Deployment,
-kein Build, keine Rechte-/Konfigurationsaenderung und keine echte Nachricht.
+kein Build und keine Rechte-/Konfigurationsaenderung. Im ersten Lauf keine echte
+Nachricht; im unten dokumentierten Nachlauf genau ein freigegebener eigener Push.
+
+## Nachlauf: eigene iPhone-Bindung und Providerannahme
+
+01.12.2026, 22:43 UTC: Neue iOS-Core-Bindung des freigegebenen Kontos auf DEV
+sichtbar. Registrierung um 22:40:24 UTC; die unten aufgefuehrten Null-Bindungs-
+befunde sind historische Messungen. Fuenf nicht widerrufene/unabgelaufene
+Sitzungszeilen, ein eigenes registriertes Geraet, weiterhin kein Selbstlink.
+
+Werkzeug `tools/team-training-own-push-dev.php dev prepare|inspect|dispatch`
+begrenzt APP_URL, Release, DB und DB-Rolle, Konto19/Mandant4 und exakt die
+freigegebene neue iPhone-Bindung. Eindeutiger command_key verhindert einen
+zweiten Auftrag. Vorschau und Empfaengersnapshot enthalten ausschliesslich
+Konto19. Bestehende Rechtepruefung, Security-Stamp-Pruefung einschliesslich
+Keycloak-Assurance und regulaerer Notice-/Outbox-Service; keine Tokenkopie,
+keine Anmeldung im Namen des Benutzers und keine neue Berechtigung.
+
+- Notice13, Outbox `13920f1e-c32f-4b3a-8c0a-8070a869db13`.
+- Ein Empfaenger, ein Geraet; eindeutiger TEST-Inhalt DE/EN, keine Mitgliederdaten.
+- Angelegt22:43:19 UTC; laufender Worker bereits22:43:22 UTC fertig.
+- Ergebnis `accepted / provider_accepted`. Der selektive Dispatch fand keinen
+  offenen Auftrag mehr und versendete nichts erneut. Kein Sammel-/Watchlauf.
+- Transportprobe ueber die bestehende Einzelkonto-Nachricht, **kein Nachweis
+  des fachlichen Trainingsbenachrichtigungstriggers**. Die Pushvorschau ist
+  gemaess bestehender Darstellung generisch, TEST-Inhalt nach Oeffnen der Nachricht.
+- Benutzer beantwortet die gemeinsame Frage nach Empfang und Oeffnen mit Ja.
+  Vordergrund-/Hintergrundzustellung nicht getrennt beobachtet oder bestaetigt.
+
+Der erste Vorbereitungsversuch brach vor dem Anlegen ab, weil der neue
+QA-Guard nur lokale Security-Stamps verglich. Guard auf den vorhandenen
+lokalen **oder** Keycloak-Vertrag korrigiert; kein Runtime-Authfehler und keine
+Sicherheitsabsenkung. Danach genau ein dauerhafter Auftrag.
+
+### Bereites Browserfixture und weiterer Rueckweg
+
+`tools/team-training-web-acceptance-dev.php dev prepare|verify|retire` hat
+genau ein isoliertes Training ueber den realen automatischen Planungsservice
+erstellt. Anders als die frueheren Rollback-Tests bleibt dieses Fixture fuer
+die unmittelbare Browserfortsetzung auf DEV gespeichert:
+
+- Name von Mannschaft und Testflaeche: `TEST-TRAINING-20261201`.
+- Termin1411, Mannschaft/Saison6207, Trainingszeit1382, Feld5323.
+- 02.12.2026,18:00-19:30 Europe/Zurich; Quelle `training:1382:2026-12-02`.
+- Keine Spieler, Staffs oder Einladungen, null Benachrichtigungen/Pushauftraege.
+- Automatische Erzeugung nach dem einen Termin wieder ausgeschaltet, keine
+  Aenderung echter Teams, Trainingsplaene, Saison-/Sommer-/Wintereinstellungen.
+- Verifikation: AKTIV, Revision1, genau eine Projektion, Wochenzeit aktiv.
+
+Die neue DEV-Teamplanungsseite war zunaechst angemeldet erreichbar. Nach
+Neuladen wieder Keycloak-Login; Absage/Restore damit im Browser noch nicht
+bedient. Die vorhandene Assurance ist auf30 Minuten begrenzt; Ablauf ist eine
+moegliche Erklaerung, fuer diese konkrete Sitzung nicht abschliessend belegt.
+Keine Lebensdauer/Authentifizierung geaendert und keine Sitzungsgeheimnisse
+ausgelesen. Vorhandener fremder Stage-Tab unberuehrt.
+
+Naechster Schritt nach frischer Anmeldung: genau Termin1411 absagen, Slotfreiheit
+verifizieren, im Web wiederherstellen und Projektion pruefen. Anschliessend
+`retire` ausfuehren: echten Entfernen-Service nutzen, nur synthetischen
+Wochenplan/Feld/Team deaktivieren, Quellen und Verlauf behalten. Fixture nicht
+auf Stage/PROD uebernehmen. Keine DDL-/fachliche Migrationsaenderung durch
+diesen Nachlauf; die App-Restore-Luecke bleibt separat offen.
 
 ## Gesicherte Ergebnisse
 

@@ -68,16 +68,50 @@
     "app_login_confirmed_by_user": true,
     "registry_credentials_readable": true
   },
-  "real_push_attempts": 0,
+  "initial_real_push_attempts": 0,
+  "retry": {
+    "recorded_at": "2026-12-01T22:43:22Z",
+    "target": "dev",
+    "own_binding_count": 1,
+    "non_revoked_unexpired_session_rows": 5,
+    "notice_id": 13,
+    "outbox_id": "13920f1e-c32f-4b3a-8c0a-8070a869db13",
+    "recipient_account_ids": [19],
+    "device_count": 1,
+    "provider_state": "accepted",
+    "outcome_code": "provider_accepted",
+    "processed_by_existing_worker": true,
+    "selected_dispatch_claimed": false,
+    "duplicate_send": false,
+    "physical_device_receipt_and_open_confirmed_by_user": true,
+    "foreground_background_separately_verified": false,
+    "training_trigger_proven": false,
+    "browser": "Initially authenticated DEV planning; reload required Keycloak login; cancel/restore still pending",
+    "retained_browser_fixture": {
+      "name": "TEST-TRAINING-20261201",
+      "event_id": 1411,
+      "team_season_id": 6207,
+      "slot_id": 1382,
+      "field_id": 5323,
+      "date": "2026-12-02",
+      "status": "AKTIV",
+      "revision": 1,
+      "projection_count": 1,
+      "notifications": 0,
+      "push_intents": 0,
+      "automatic_enabled": false,
+      "retirement_pending": true
+    }
+  },
   "findings": [
     "No direct app restore capability, action or operation",
     "Cancellation pushWarning reads legacy flag",
-    "Own device binding is required before any real test push"
+    "Own device binding was initially missing; now present and one transport probe accepted"
   ],
   "web_browser": "Maintenance 503 followed by DEV login, authenticated feature workflow pending",
   "limits": [
     "Controller checks are not full HTTP/CSRF/OIDC tests",
-    "No physical iPhone foreground/background/tap proof",
-    "No real provider acceptance proof"
+    "Physical receipt/open confirmed by user; foreground/background not separately verified",
+    "Provider acceptance is only for the approved single-account transport probe, not a training-trigger acceptance"
   ]
 }
