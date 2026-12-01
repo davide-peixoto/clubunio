@@ -1,5 +1,13 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## App-Versionspflege als Buildpflicht (01.12.2026)
+
+- [x] Agentenregel und Checkliste im Apprepo: Core/Vereinsbuild und iOS/Android getrennt.
+- [x] DEV/Stage nach Bereitstellung; PROD ausschliesslich nach bestaetigtem Livegang.
+- [x] Kandidaten, fehlende Links und Live-Nachweise als verbindlicher Buildabschluss.
+- Keine technischen Build-/Storehooks, Releaseeintraege oder Betriebsfreigaben geaendert.
+[Vertrag und Agentenablauf](CLUBUNIO-SUPPORT-DIAGNOSTICS-UPDATES.md#verbindliche-pflege-im-buildauftrag-01122026).
+
 ## Clubhaus: Dokumente und Reservationen (01.12.2026)
 
 - [x] Private Originale, begrenzte PDF/DOCX/JPEG/PNG-Aufbereitung und strukturierter,

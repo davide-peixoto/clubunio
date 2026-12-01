@@ -62,3 +62,17 @@ ACL-Erhalt/Rollback), `check-support-diagnostics.php` (Transaktions-Rollbacktest
 Lokaler Plan: neuer Gerätebuild, Ticket mit/ohne Diagnose prüfen, publizierte
 Versionen freigeben und erst danach Updatekatalog füllen. PROD-Rollout und native
 Transaktionsprobe sind abgeschlossen; App-Geräteabnahme bleibt offen.
+
+
+## Verbindliche Pflege im Buildauftrag (01.12.2026)
+
+Der Build-/Releaseagent pflegt den Versionskatalog eigenstaendig: DEV/Stage
+sobald das gepruefte Update fuer die Testkonten verfuegbar ist; PROD erst nach
+bestaetigtem Livegang und Downloadverfuegbarkeit fuer die Zielgruppe. Upload,
+Review oder TestFlight sind keine PROD-Freigabe. Native Kennung/Plattform sind
+massgeblich, auch bei Vereinsbuilds und umschaltbaren DEV-/Stage-Testprofilen.
+Unverfuegbare Kandidaten nur dokumentieren; aktive Fremdeintraege erhalten.
+Keine technische Storeueberwachung installiert und keine Releaseeintraege
+mit diesem Dokumentationsauftrag veraendert. Ablauf, Nachweise und verpflichtender
+Agenteneinstieg im Apprepo: `AGENTS.md`, `docs/APP-VERSION-CATALOG.md`,
+`branding/README.md` und `docs/APP-STORE-RELEASE.md`.
