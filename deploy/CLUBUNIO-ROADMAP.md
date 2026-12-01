@@ -50,6 +50,7 @@ kein automatisches Kopieren von PROD-Schluesseln oder Veroeffentlichen alter Men
   Vollwiederherstellung,86 native Runtime-/Renderpruefungen; Rechte/Config erhalten.
 - [x] ClubUnio-Redesign mit Seitenleiste, Vereinskarten, getrennten Bereichen und nativen Dialogen.
 - [x] Angemeldete DEV-Desktop-/Mobilabnahme (390 × 844) des Redesigns; zwoelf native DE/EN-Renders je Auslieferung.
+- [x] Redesign-CI:79 Tests/625 Assertions ohne Skip, React-Build reproduzierbar, DE/EN gruen.
   [Bedienung, Migration und Rueckweg](CLUBUNIO-PLATFORM-REDESIGN.md).
 - [ ] Stage/PROD separat promovieren und abnehmen; keine pauschale Freigabe.
 - [ ] Echte Domains/SMTP-Verbindungen nur mit eigener Einrichtung/Providerabnahme.

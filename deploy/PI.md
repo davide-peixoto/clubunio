@@ -5,7 +5,8 @@
 32 gezielte Runtime-Dateien plus sechs gepruefte UI-Verfeinerungen auf DEV.
 Vereinskarten, gemeinsame Seitenleiste und getrennte Arbeitsbereiche; Dialoge
 fuer Support und Anlage. Angemeldete Chrome-Abnahme Desktop/390 × 844 erfolgreich,
-je zwoelf native DE/EN-Renderpruefungen nach beiden Auslieferungen. Keine DDL,
+je zwoelf native DE/EN-Renderpruefungen nach beiden Auslieferungen. GitHub-CI
+79 Tests/625 Assertions ohne Skip erfolgreich. Keine DDL,
 Env-/Konfigurations-/Routencache-/Authentifizierungsaenderung. Stage/PROD unveraendert.
 [Bedienung, Sicherung und Rueckweg](CLUBUNIO-PLATFORM-REDESIGN.md).
 

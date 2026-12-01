@@ -91,8 +91,13 @@ Verwenden einer bestehenden Baseline gesperrt.
 
 ## Abnahme
 
-- Lokale isolierte Fach-, HTTP-, Darstellungs- und Navigationstests sowie
-  Uebersetzungspruefung; konkrete Abschlusszahlen im Releasebeleg.
+- Lokal **76 Tests / 579 Assertions**, ohne Skip; isolierte Fach-, HTTP-,
+  Darstellungs- und Navigationstests. DE/EN:3076 JSON-Schluessel plus
+  PHP-Kataloge/Platzhalter, keine offenen Literaltexte.
+- GitHub-CI fuer Quellcommit `048f11d7`: **79 Tests / 625 Assertions**, ohne Skip,
+  inklusive drei PostgreSQL-Faellen. React-Build reproduzierbar, Uebersetzungen,
+  Routen-Cache und synthetische Vorschauen erfolgreich.
+  [Erfolgreicher Lauf46610176015](https://github.com/davide-peixoto/clubunio/actions/runs/46610176015).
 - Zweimal zwoelf native DE/EN-Renderpruefungen nach Installation/Verfeinerung,
   jeweils mit zurueckgerollten synthetischen Daten und gesperrten Fremdrequests.
 - Angemeldetes Chrome: React-Kennzahlen, Vereinskarten, Anlagedialog,

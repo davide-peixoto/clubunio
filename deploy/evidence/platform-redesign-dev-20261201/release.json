@@ -57,5 +57,18 @@
     "maintenance": false
   },
   "stage_prod_modified": false,
-  "ci": "pending source push"
+  "ci": {
+    "status": "success",
+    "run_id": 46610176015,
+    "job_id": 142513071303,
+    "url": "https://github.com/davide-peixoto/clubunio/actions/runs/46610176015",
+    "tests": 79,
+    "assertions": 625,
+    "skipped": 0,
+    "postgresql_native_cases": 3,
+    "bundle_reproducible": true,
+    "translations": "pass",
+    "route_cache": "pass"
+  },
+  "source_commit": "048f11d7c1a005679f4eaaf156ac6034b79a90f1"
 }
