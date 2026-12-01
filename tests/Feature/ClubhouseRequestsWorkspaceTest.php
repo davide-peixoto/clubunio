@@ -96,6 +96,35 @@ class ClubhouseRequestsWorkspaceTest extends TestCase
         $page->call('configure', 'resources')->assertForbidden();
     }
 
+    public function test_native_forms_and_side_panels_open_and_close_without_browser_confirmation(): void
+    {
+        $page = Livewire::test('clubunio.clubhouse-requests-workspace', ['tenantId' => 71]);
+        $page->assertSee('clubunio-clubhouse-workspace.css', false)->assertSee('cu-cr-list-surface', false)
+            ->assertDontSee('wire:confirm=', false)->assertDontSee('<style>', false)
+            ->call('startRequest')->assertSet('creating', true)->assertSee('fi-fo-text-input', false)
+            ->assertDispatched('open-modal')->call('closeCreate')->assertSet('creating', false)
+            ->call('configure', 'resources')->assertSee('fi-fo-toggle', false)
+            ->call('closeConfiguration')->assertSet('adminPanel', '');
+        $this->assertSame(0, app(ClubhouseRequestService::class)->query($this->club)->count());
+    }
+
+    public function test_native_transition_dialog_requires_reply_and_preserves_authorization(): void
+    {
+        $record = $this->createRequestRecord();
+        $page = Livewire::test('clubunio.clubhouse-requests-workspace', ['tenantId' => 71]);
+        $page->call('openRequest', $record['id'])
+            ->callAction('transition', data: ['reply' => ''], arguments: ['operation' => 'reject'])
+            ->assertHasActionErrors(['reply' => 'required']);
+        $this->assertSame('submitted', app(ClubhouseRequestService::class)->show($this->admin, $this->club, $record['id'])['status']);
+        $page->unmountAction()->callAction('transition', data: ['reply' => 'Synthetic rejection'], arguments: ['operation' => 'reject'])
+            ->assertHasNoErrors()->assertSet('selected.status', 'rejected');
+
+        $other = $this->createRequestRecord(['subject' => 'Other request']);
+        $page->call('openRequest', $other['id']);
+        DB::connection('clubunio')->table('clubora.accounts')->where('id', 1)->update(['active' => false]);
+        $page->callAction('transition', arguments: ['operation' => 'confirm'])->assertForbidden();
+    }
+
     public function test_translation_keys_and_placeholders_match(): void
     {
         $de = require lang_path('de/clubhouse_requests.php');

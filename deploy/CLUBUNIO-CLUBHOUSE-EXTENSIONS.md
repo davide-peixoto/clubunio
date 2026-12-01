@@ -31,6 +31,36 @@ Renderchecks gruen. Unangemeldeter GET bleibt korrekt auf Anmeldung umgeleitet.
 
 ## Bedienung und Veroeffentlichung
 
+### DEV-Webdesign Clubhaus-Anfragen (01.12.2026)
+
+Die urspruengliche Anfragenseite verwendete eigene Rohformulare und eine
+ungestaltete Tabelle. Auf das bestehende ClubUnio-/Filament-Design angeglichen:
+Suchfeld mit Icon, aufklappbare Filter, kompakte Einstellungsaktionen,
+Status-Badges aus den bestehenden Lookups und seitliche Dialoge fuer Erfassung,
+Details sowie Ressourcen/Sperrzeiten/Einstellungen. Native Filament-Schemas fuer
+die Formulare; native Action-Dialoge statt JavaScript-Confirm. Kalender auf
+Desktop als Wochen-/Monatsraster, auf Mobile als Tagesliste. Leere Liste ohne
+breite Tabellenspalten, damit der Hinweis auf kleinen Displays sichtbar bleibt.
+DE/EN-Texte bleiben katalogisiert, Vereinsfarben/Darkmode aus den vorhandenen
+Designvariablen. Keine neue Berechtigung, keine DDL oder Datenkorrektur.
+
+27 Tests / 248 Assertions bestanden, darunter Dialoge, benoetigte Antwort vor
+Ablehnung, frischer Rechteentzug und beide Sprachen. Native DEV-Page in DE/EN
+gerendert (3 Checks, Rollback, kein Versand). Angemeldete Sichtpruefung: Desktop
+Liste und Erfassung, Mobile 390x844 Erfassung, Filter und Wochenansicht. Vor der
+zusaetzlichen Ressourcen-Sichtpruefung lief die Benutzersitzung ab (401, danach
+regulaere Anmeldung); Ressourcen/Sperren/Einstellungen sind automatisiert
+gerendert, nicht abschliessend im angemeldeten Browser abgenommen.
+
+Nur neun explizite DEV-Dateien gezielt bereitgestellt. Rueckweg/Hashbelege im
+privaten Pi-Verzeichnis `/root/clubhouse-ui-20261201/`: gesicherte Dateien am
+gleichen relativen Pfad wiederherstellen, neue CSS-Datei entfernen,
+`sudo -u www-data php artisan view:cache` und DEV-FPM graceful neu laden.
+Env und Konfigurationscache bleiben bytegleich. Keine Provider-, API-, App-,
+Rechte- oder Versandkonfiguration geaendert; Stage und PROD unveraendert.
+Bei spaeterem Release CSS-Datei und alle fuenf Teilansichten gemeinsam mit der
+Workspace-Klasse deployen; die explizite Livewire-Aliasregistrierung beibehalten.
+
 - Clubhaus > Menuekarten: Entwurf speichern, Dokument importieren, Ergebnis
   kontrollieren und in Abschnitten/Positionen bearbeiten. PDF, DOCX, JPEG und PNG
   bis 10 MiB; alte DOC-Dateien zuerst als DOCX/PDF speichern. Bestehender

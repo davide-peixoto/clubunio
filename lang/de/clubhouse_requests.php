@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'filters' => 'Filter',
     'title' => 'Clubhaus-Anfragen', 'navigation_group' => 'Anlagen & Kommunikation',
     'view' => 'Ansicht', 'list' => 'Liste', 'week' => 'Woche', 'month' => 'Monat',
     'new_request' => 'Neue Anfrage', 'resources' => 'Ressourcen', 'blocks' => 'Sperrzeiten', 'settings' => 'Einstellungen',

@@ -1,5 +1,18 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Clubhaus-Anfragen: einheitliches DEV-Webdesign (01.12.2026)
+
+- [x] Rohformulare durch native Filament-Schemas ersetzt; seitliche Dialoge,
+  Status-Badges, Such-/Filterleiste und konsistente Aktionsbestaetigung.
+- [x] Kalender und Erfassung auf Desktop/Mobile geprueft; Rechte unveraendert.
+- [x] DE/EN, 27 Tests / 248 Assertions, nativer DEV-Rendertest ohne Versand.
+- [ ] Zusaetzliche angemeldete Sichtpruefung der Ressourcenverwaltung nach
+  erneuter Anmeldung (Sitzung waehrend der Abnahme abgelaufen).
+
+Keine Datenmigration. CSS/Teilansichten/Workspace als gemeinsame Webdateien
+ausliefern, Livewire-Alias beibehalten. Nur DEV; Stage/PROD unveraendert.
+[Details und Rueckweg](CLUBUNIO-CLUBHOUSE-EXTENSIONS.md).
+
 ## Clubhaus-Anfragen: DEV-Renderkorrektur (01.12.2026)
 
 - [x] Fehlende benannte Livewire-Komponente im Provider registriert.

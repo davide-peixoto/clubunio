@@ -1,5 +1,16 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Clubhaus-Anfragen: aktuelles Webdesign (01.12.2026)
+
+Neun gezielte Webdateien auf dem bestehenden Release aktualisiert: native
+Filament-Formulare, Slideovers, Such-/Filterleiste, Status-Badges und responsiver
+Kalender. Quellhashes gegen native Basis geprueft, Sicherung/Belege unter
+`/root/clubhouse-ui-20261201/`. Native DE/EN-Renderpruefung, Viewcache erneuert,
+DEV-FPM graceful geladen, Env/Configcache unveraendert. Keine DDL/Rechte oder
+Stage-/PROD-Aenderung. Desktop/Mobile angemeldet geprueft, zusaetzliche
+Ressourcen-Sichtpruefung nach abgelaufener Anmeldung noch offen.
+[Umfang, Tests und Rueckweg](CLUBUNIO-CLUBHOUSE-EXTENSIONS.md).
+
 ## Clubhaus-Anfragen: Komponentenregistrierung (01.12.2026)
 
 HTTP500 durch fehlenden Livewire-Alias behoben. Eine gezielte Registrierungszeile

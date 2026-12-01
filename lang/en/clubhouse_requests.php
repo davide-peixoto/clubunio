@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'filters' => 'Filters',
     'title' => 'Clubhouse requests', 'navigation_group' => 'Facilities & communication',
     'view' => 'View', 'list' => 'List', 'week' => 'Week', 'month' => 'Month',
     'new_request' => 'New request', 'resources' => 'Resources', 'blocks' => 'Blocked periods', 'settings' => 'Settings',
