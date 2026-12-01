@@ -1,5 +1,14 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Rollen-MFA-Kandidat geprueft, Ausgangsstand wiederhergestellt (01.12.2026)
+
+Neun Auth-Dateien mit 25 nativen Checks geprueft und kurzzeitig installiert.
+Wegen fehlendem eigenem DEV-Plattform-Flow/ACR-Mapping und abgelaufener
+Adminanmeldung vollstaendig zurueckgenommen: Quellen, Env, Configcache exakt
+wie vorher, Policy aus. Beide Healthchecks HTTP200, Stage/PROD unveraendert.
+[Nachweise, getesteter Rueckweg und verbleibender Adminschritt](CLUBUNIO-ROLE-MFA-APP-DEV-20261201.md).
+
+
 ## Technische DEV-Pendenzen abgeschlossen / Grenzen (01.12.2026)
 
 Beitragsentscheidungen:17 gezielt zusammengefuehrte Quellen auf bestehendem

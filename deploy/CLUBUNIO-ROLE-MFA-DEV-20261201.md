@@ -1,5 +1,12 @@
 # DEV-MFA: beide Clientflows aktiviert und geprueft (01.12.2026)
 
+Aktueller Folgeauftrag: natives Rollen-MFA-Paket mit 25 Checks geprueft, ersten
+Versuch wegen fehlendem separatem DEV-Plattform-Flow/ACR-Mapping vollstaendig
+zurueckgenommen. Policy weiterhin aus; erneute Adminanmeldung fuer das letzte
+Provider-Gate erforderlich.
+[App-Paket, getesteter Rueckweg und Abschlussplan](CLUBUNIO-ROLE-MFA-APP-DEV-20261201.md).
+
+
 Nach ausdruecklicher Benutzerfreigabe die Browser-Overrides ausschliesslich von
 `clubunio-verein-dev` und `clubunio-sv-sissach-dev` ueber die angemeldete
 Keycloak-Adminconsole auf `clubunio-verein-dev-stepup-v3` umgestellt. Beide

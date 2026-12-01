@@ -12,6 +12,11 @@ bestanden. Rollenbezogene App-Policy, fachliche Datenkorrekturen und weitere
 Provider-/Browser-/Geraete-Endabnahmen bleiben getrennt; Stage/PROD unveraendert.
 [Abschluss, Belege und verbleibende Grenzen](deploy/CLUBUNIO-DEV-CLOSURE-20261201.md).
 
+Rollen-MFA-Folgepaket: neun native Auth-Dateien und 25 Rollbackchecks fertig;
+wegen fehlendem DEV-Plattform-Flow/ACR-Mapping ersten Versuch zurueckgenommen.
+Policy bleibt aus bis erneute Adminanmeldung und Plattform-Providerabnahme.
+[Paketstand und konkreter Abschluss](deploy/CLUBUNIO-ROLE-MFA-APP-DEV-20261201.md).
+
 ## Designprüfung der Vereinsmodule (01.12.2026)
 
 Neue Arbeitsmodule sowie Clubhaus und Anfragen auf DEV mit dem Vereinsdesign

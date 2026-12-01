@@ -6,8 +6,12 @@
   Stufenflow mit explizitem LoA1 vor LoA2 angelegt und strukturell geprueft.
 - [x] Beide DEV-Clientoverrides nach ausdruecklicher Freigabe umgestellt;
   Passwort-/OTP-/ACR-Abnahme fuer beide Clients bestanden, Stage/PROD unveraendert.
-- [ ] Native Auth-Dateivarianten abgleichen und rollenbezogene Anwendungs-
-  Policy getrennt aktivieren und mit fachlich zugeordneten Konten abnehmen.
+- [x] Native Auth-Dateivarianten vollstaendig abgeglichen; neun Dateien und
+  Sitzungsmiddleware mit 25 nativen Rollbackchecks/55 Regressionstests geprueft.
+- [ ] DEV-Plattformclient nach erneuter Keycloak-Adminanmeldung um obligatorischen
+  OTP-Flow/ACR-Mapping ergaenzen, echten Providertest bestehen und App-Policy erneut
+  ausrollen. Ersten Versuch vollstaendig zurueckgenommen; aktueller Stand Policy aus.
+  [Paket, Nachweise und konkreter Abschluss](CLUBUNIO-ROLE-MFA-APP-DEV-20261201.md).
   [Aktueller MFA-Nachtrag](CLUBUNIO-ROLE-MFA-DEV-20261201.md).
 
 - [x] Beitragsentscheidungen: verschluesselte Vollsicherung/322-Tabellen-Restore,

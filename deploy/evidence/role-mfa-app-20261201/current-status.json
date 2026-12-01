@@ -1,0 +1,12 @@
+{
+  "role_mfa_enabled": false,
+  "new_policy_class_file_present": false,
+  "platform_provider_gate_passed": false,
+  "admin_login_required": true,
+  "candidate_checks": 25,
+  "local_regression_tests": 55,
+  "local_assertions": 677,
+  "offline_security_tests": 8,
+  "translation_keys": 3076,
+  "stage_prod_unchanged": true
+}

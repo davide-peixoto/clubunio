@@ -1,0 +1,51 @@
+{
+  "source_commit": "93ec644f",
+  "normalization": "clubora. -> clubunio.",
+  "files": [
+    {
+      "path": "app/ClubUnio/Http/PlatformOidcController.php",
+      "before": "c7c63ffc3de1187e65cf0da2aebd45c290092427fb9eefc5768bfc1bc1d7e8ed",
+      "after": "345149a82e81245e7969b18bdccec641966b7f10bc6cf25d9b0d28acd77d5c81"
+    },
+    {
+      "path": "app/ClubUnio/Services/AccountSecurity.php",
+      "before": "105820f0c0b6b8ba5935de1869cacc754a6b00f7191b862b9ba19697d1bfe507",
+      "after": "2583bf86ef5743cbc40c2e1bfc41be70deebdb81316709a2d9c349ed6b369a77"
+    },
+    {
+      "path": "app/ClubUnio/Services/KeycloakMobileAssurance.php",
+      "before": "e1c7fe9a404c1b760d6a63240a3ceb81e2385f67e0e9f2dc7507b88943f762f3",
+      "after": "58bdea1a2ce1c87a1b9efe876ba6fb711474cb17e3231b2934a0221d428f7904"
+    },
+    {
+      "path": "app/ClubUnio/Services/KeycloakWebAssurance.php",
+      "before": null,
+      "after": "5597e85f1a65eda42e7502a0f3a72d35e87454e655b6d81c4bbdcce1ff4bc48a"
+    },
+    {
+      "path": "app/ClubUnio/Services/RoleMfaPolicy.php",
+      "before": null,
+      "after": "e34cfa08d83a6a5bff92c8440980f3155322f21f5b3fba4aefa1a26a04e127b9"
+    },
+    {
+      "path": "config/clubunio-role-mfa.php",
+      "before": null,
+      "after": "93f538183e5ba01744bc453392acac49331aacde9b0d660b24c5c4aa4cb906ae"
+    },
+    {
+      "path": "app/ClubUnio/Http/RequireStrongWebSession.php",
+      "before": "0579b426ccde350a78b900d642172811dcb4fed3934487cc14b0a7f25f191805",
+      "after": "b108240467579c1c068d76ab46d44965e9af0850c69d8eeb9549b8acac476349"
+    },
+    {
+      "path": "app/ClubUnio/Http/RequirePlatformAdministrator.php",
+      "before": "17382fb99045dd850e24c06c0549ec5dc55293384f24086cef6d1d58e6e9ad69",
+      "after": "77ec2bcd5879193d12dd5c009d9633557a9ecbc86799f25dee219794de7028eb"
+    },
+    {
+      "path": "app/ClubUnio/Services/KeycloakLogoutState.php",
+      "before": null,
+      "after": "e106d02927386783c30f0960653e050fbdfa1eff5b7b917310b64dafb6dfbd23"
+    }
+  ]
+}

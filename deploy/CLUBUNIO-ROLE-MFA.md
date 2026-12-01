@@ -1,5 +1,12 @@
 # Rollenbezogene MFA
 
+Aktueller Folgeauftrag: natives Rollen-MFA-Paket mit 25 Checks geprueft, ersten
+Versuch wegen fehlendem separatem DEV-Plattform-Flow/ACR-Mapping vollstaendig
+zurueckgenommen. Policy weiterhin aus; erneute Adminanmeldung fuer das letzte
+Provider-Gate erforderlich.
+[App-Paket, getesteter Rueckweg und Abschlussplan](CLUBUNIO-ROLE-MFA-APP-DEV-20261201.md).
+
+
 30.11.2026. Implementierung und lokale Fachabnahme, noch keine Provider- oder
 Liveaktivierung. Flag `CLUBUNIO_ROLE_MFA_ENABLED` standardmaessig aus; ohne Flag
 bleibt die bisherige strengere Anmeldelogik erhalten. Keine Faktoren entfernen.

@@ -1,5 +1,15 @@
 # ClubUnio Keycloak
 
+## Offenes DEV-Plattform-Gate fuer die App-Policy (01.12.2026)
+
+Die beiden Vereins-DEV-Clients sind abgenommen. Der separate Plattform-DEV-Client
+braucht vor Aktivierung des nativen Rollen-MFA-Pakets noch ein obligatorisches
+OTP-Browser-Override und ACR-Mapping. Im Folgeauftrag keine IdP-Einstellung
+veraendert, da die Adminanmeldung abgelaufen war. App-Versuch vollstaendig
+zurueckgenommen, Policy aus; Stage/PROD unveraendert.
+[Vorbereitetes Paket und exakter naechster Schritt](CLUBUNIO-ROLE-MFA-APP-DEV-20261201.md).
+
+
 ## DEV-Stufenflow aktiv und Login/MFA geprueft (01.12.2026)
 
 Nach ausdruecklicher Freigabe ausschliesslich beide Vereins-DEV-Clients auf den

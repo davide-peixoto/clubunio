@@ -1,0 +1,155 @@
+<?php
+
+// Native DEV only. All synthetic accounts, links and roles are rolled back.
+if (PHP_SAPI !== 'cli' || ($argv[1] ?? '') !== 'dev') exit(2);
+$root = dirname(__DIR__);
+require $root.'/vendor/autoload.php';
+if (($argv[2] ?? '') === '--candidate') {
+    $candidate = $root.'/storage/framework/testing/role-mfa-app-20261201/candidate';
+    foreach (['Services/KeycloakLogoutState', 'Services/RoleMfaPolicy', 'Services/AccountSecurity',
+        'Services/KeycloakMobileAssurance', 'Services/KeycloakWebAssurance',
+        'Http/PlatformOidcController', 'Http/RequireStrongWebSession', 'Http/RequirePlatformAdministrator'] as $name) {
+        require $candidate.'/app/ClubUnio/'.$name.'.php';
+    }
+}
+$app = require $root.'/bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+
+use App\ClubUnio\Models\{Account, Tenant};
+use App\ClubUnio\Services\{AccountSecurity, KeycloakMobileAssurance, KeycloakWebAssurance, RoleMfaPolicy, KeycloakCodeExchange, PlatformAdministrationService};
+use App\ClubUnio\Http\{PlatformOidcController, RequireStrongWebSession};
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\{DB, Http, Mail, Notification, Queue, Auth};
+
+$db = DB::connection('clubunio');
+$identity = $db->selectOne('SELECT current_database() AS db,current_user AS role');
+if ($identity->db !== 'clubunio_dev' || $identity->role !== 'clubunio_dev_app'
+    || config('app.url') !== 'https://dev.clubunio.ch' || (new Tenant)->getTable() !== 'clubunio.tenants') exit(2);
+Http::preventStrayRequests(); Mail::fake(); Notification::fake(); Queue::fake();
+config(['clubunio-role-mfa.enabled' => true]);
+$checks = [];
+$check = function (bool $ok, string $name) use (&$checks) {
+    if (!$ok) throw new LogicException($name);
+    $checks[] = $name;
+};
+$reject = function (callable $fn, string $name) use ($check) {
+    try { $fn(); } catch (Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $error) {
+        $check($error->getStatusCode() === 403, $name); return;
+    }
+    throw new LogicException('Expected rejection: '.$name);
+};
+$tag = 'role-mfa-qa-'.bin2hex(random_bytes(8));
+$db->beginTransaction();
+try {
+    $db->statement("SET LOCAL statement_timeout='15s'");
+    $db->statement("SET LOCAL lock_timeout='3s'");
+    $tenantId = $db->table('clubunio.tenants')->insertGetId(['name' => 'Synthetic MFA QA', 'slug' => $tag]);
+    $other = $db->table('clubunio.tenants')->insertGetId(['name' => 'Synthetic MFA Other', 'slug' => $tag.'-other']);
+    $id = $db->table('clubunio.accounts')->insertGetId(['username' => $tag.'@example.invalid', 'display_name' => 'Synthetic MFA QA',
+        'password' => password_hash(bin2hex(random_bytes(32)), PASSWORD_BCRYPT), 'active' => true, 'api_only' => false]);
+    $membership = $db->table('clubunio.tenant_accounts');
+    $membership->insert(['tenant_id' => $tenantId, 'account_id' => $id, 'role' => 'member', 'portal_enabled' => true]);
+    $actor = Account::findOrFail($id);
+    $policy = app(RoleMfaPolicy::class); $security = app(AccountSecurity::class);
+    foreach (['admin' => true, 'office' => true, 'technical_lead' => true, 'trainer' => false, 'member' => false] as $role => $mandatory) {
+        $db->table('clubunio.tenant_accounts')->where('account_id', $id)->update(['role' => $role]);
+        $check($policy->mandatory($actor) === $mandatory && $security->requiresStrongLogin($actor) === $mandatory, 'role_'.$role);
+    }
+    $db->table('clubunio.tenant_accounts')->where('account_id', $id)->update(['role' => 'member']);
+    $db->table('clubunio.tenant_accounts')->insert(['tenant_id' => $other, 'account_id' => $id, 'role' => 'office']);
+    $check($policy->mandatory($actor), 'strongest_role_across_tenants');
+    $db->table('clubunio.tenant_accounts')->where('tenant_id', $other)->delete();
+    $db->table('clubunio.platform_admins')->insert(['account_id' => $id, 'active' => true]);
+    $check($policy->mandatory($actor), 'platform_admin_mandatory');
+    $db->table('clubunio.platform_admins')->where('account_id', $id)->update(['active' => false]);
+    $check(!$policy->mandatory($actor), 'inactive_platform_assignment_ignored');
+    $insert = fn (string $name, array $values) => $db->table('clubunio.'.$name)->insertGetId($values + ['tenant_id' => $tenantId]);
+    $member = $insert('members', ['first_name' => 'Synthetic', 'last_name' => 'MFA']);
+    $db->table('clubunio.account_member_links')->insert(['tenant_id' => $tenantId, 'account_id' => $id, 'member_id' => $member,
+        'kind' => 'self', 'state' => 'approved', 'source' => 'manual']);
+    $team = $insert('teams', ['name' => 'Synthetic MFA']);
+    $season = $insert('seasons', ['name' => 'Synthetic MFA', 'starts_on' => '2020-01-01', 'ends_on' => '2030-12-31']);
+    $ts = $insert('team_seasons', ['team_id' => $team, 'season_id' => $season, 'label' => 'Synthetic MFA']);
+    $lead = $insert('technical_leads', ['member_id' => $member, 'team_season_id' => $ts]);
+    $check($policy->mandatory($actor), 'effective_technical_lead_mandatory');
+    $db->table('clubunio.technical_leads')->where('id', $lead)->update(['active' => false]);
+    $check(!$policy->mandatory($actor), 'inactive_technical_lead_ignored');
+    $issuer = config('clubunio-verein-oidc.issuer');
+    $subject = $tag.'-subject';
+    $db->table('clubunio.keycloak_account_links')->insert(['issuer' => $issuer, 'subject' => $subject, 'account_id' => $id]);
+    $claims = (object) ['iss' => $issuer, 'sub' => $subject, 'acr' => '1', 'auth_time' => time(), 'iat' => time(), 'exp' => time() + 300];
+    $proof = KeycloakWebAssurance::proof($actor, $claims);
+    $stamp = app(KeycloakMobileAssurance::class)->stamp($actor, $claims);
+    $check($proof['level'] === KeycloakWebAssurance::BASIC_LEVEL && KeycloakWebAssurance::acceptsSession($actor, $proof) && $stamp !== null, 'basic_web_mobile_proofs');
+    $db->table('clubunio.tenant_accounts')->where('account_id', $id)->update(['role' => 'office']);
+    $check(!KeycloakWebAssurance::acceptsSession($actor, $proof) && app(KeycloakMobileAssurance::class)->stamp($actor, $claims) === null
+        && app(KeycloakMobileAssurance::class)->stamp($actor) !== $stamp, 'promotion_revokes_basic_web_mobile');
+    $db->table('clubunio.tenant_accounts')->where('account_id', $id)->update(['role' => 'member']);
+    $db->table('clubunio.account_passkeys')->insert(['credential_hash' => hash('sha256', $tag), 'account_id' => $id,
+        'rp_id' => 'dev.clubunio.ch', 'public_key' => 'synthetic-unused']);
+    $check(!$policy->mandatory($actor) && $security->requiresStrongLogin($actor) && !KeycloakWebAssurance::acceptsSession($actor, $proof), 'voluntary_factor_preserved');
+    $db->table('clubunio.account_passkeys')->where('account_id', $id)->delete();
+    $check(!KeycloakWebAssurance::acceptsClaims($actor, (object) ['acr' => '1', 'auth_time' => time() - 301]), 'stale_basic_rejected');
+    $check(!KeycloakWebAssurance::acceptsClaims($actor, $claims, true), 'platform_always_strong');
+    config(['clubunio-role-mfa.enabled' => false]);
+    $check(!KeycloakWebAssurance::acceptsClaims($actor, $claims), 'flag_off_strong_fallback');
+    config(['clubunio-role-mfa.enabled' => true]);
+
+    // Exercise native callback/session code; only the previously tested IdP exchange is stubbed.
+    config(['clubunio-verein-oidc.subjects' => [$subject => (int) $id], 'session.driver' => 'array']);
+    $exchange = new class($claims) {
+        public function __construct(public stdClass $claims) {}
+        public function verify(...$args): stdClass { return clone $this->claims; }
+    };
+    app()->instance(KeycloakCodeExchange::class, $exchange);
+    $session = app('session')->driver('array');
+    $request = Request::create('https://dev.clubunio.ch/vereinslogin/oidc/callback?state=synthetic&code=synthetic');
+    $request->setLaravelSession($session);
+    $request->setRouteResolver(fn () => (new Illuminate\Routing\Route('GET', '/vereinslogin/oidc/callback', fn () => null))->name('clubunio.verein.oidc.callback'));
+    $pending = ['state' => 'synthetic', 'expires' => time() + 60, 'nonce' => 'synthetic', 'verifier' => 'synthetic',
+        'callback' => 'https://dev.clubunio.ch/vereinslogin/oidc/callback', 'client' => config('clubunio-verein-oidc.client')];
+    $session->put('clubunio.oidc.pending', $pending);
+    $controller = app(PlatformOidcController::class);
+    $response = $controller->callback($request, app(PlatformAdministrationService::class));
+    $check($response->getStatusCode() === 302 && str_contains($response->getTargetUrl(), '/portal/') && Auth::guard('portal')->id() === (int) $id, 'basic_member_portal_callback');
+    $check(KeycloakWebAssurance::acceptsSession($actor, $session->get('portal.oidc.assurance')), 'basic_callback_session_valid');
+    $portal = Request::create('https://dev.clubunio.ch/portal/'.$tag.'/members');
+    $portal->setLaravelSession($session);
+    $portal->setRouteResolver(fn () => (new Illuminate\Routing\Route('GET', '/portal/members', fn () => null))->name('clubunio.portal.members'));
+    $middleware = app(RequireStrongWebSession::class);
+    $check($middleware->handle($portal, fn () => response('synthetic-ok'))->getContent() === 'synthetic-ok', 'basic_portal_middleware_accepts');
+    $db->table('clubunio.tenant_accounts')->where('account_id', $id)->update(['role' => 'office']);
+    $response = $middleware->handle($portal, fn () => throw new LogicException('Promoted basic session reached controller'));
+    $check($response->getStatusCode() === 302 && !Auth::guard('portal')->check(), 'promotion_rejected_by_real_middleware');
+    $session->put('clubunio.oidc.pending', $pending);
+    $response = $controller->callback($request, app(PlatformAdministrationService::class));
+    parse_str(parse_url($response->getTargetUrl(), PHP_URL_QUERY), $params);
+    $check(json_decode($params['claims'], true)['id_token']['acr']['values'] === [KeycloakWebAssurance::requiredLevel()]
+        && $session->get('clubunio.oidc.pending.step_up.account_id') === (int) $id && !Auth::guard('clubunio')->check(), 'protected_callback_bound_step_up');
+    $step = $session->get('clubunio.oidc.pending.step_up');
+    $exchange->claims->acr = KeycloakWebAssurance::requiredLevel();
+    $exchange->claims->sub = 'different-subject';
+    config(['clubunio-verein-oidc.subjects' => [$subject => (int) $id, 'different-subject' => (int) $id]]);
+    $session->put('clubunio.oidc.pending', $pending + ['step_up' => $step]);
+    $reject(fn () => $controller->callback($request, app(PlatformAdministrationService::class)), 'changed_subject_step_up_rejected');
+    $exchange->claims->sub = $subject;
+    $session->put('clubunio.oidc.pending', $pending + ['step_up' => $step]);
+    $response = $controller->callback($request, app(PlatformAdministrationService::class));
+    $check($response->getStatusCode() === 302 && Auth::guard('clubunio')->id() === (int) $id
+        && KeycloakWebAssurance::acceptsSession($actor, $session->get('clubunio.oidc.assurance')), 'strong_office_backoffice_callback');
+    $check($db->table('clubunio.account_passkeys')->where('account_id', $id)->count() === 0, 'no_existing_factors_touched');
+} catch (Throwable $error) {
+    $failure = $error;
+} finally {
+    while ($db->transactionLevel() > 0) $db->rollBack();
+}
+if (isset($failure)) {
+    fwrite(STDERR, json_encode(['ready' => false, 'error' => get_class($failure), 'line' => $failure->getLine(),
+        'last_passed_check' => end($checks), 'detail' => $failure instanceof BadMethodCallException || $failure instanceof LogicException ? $failure->getMessage() : null,
+        'rollback_complete' => $db->transactionLevel() === 0]).PHP_EOL);
+    exit(1);
+}
+$check(!$db->table('clubunio.accounts')->where('username', $tag.'@example.invalid')->exists()
+    && !$db->table('clubunio.tenants')->where('slug', $tag)->exists(), 'fixtures_rolled_back');
+echo json_encode(['environment' => 'dev', 'checks' => count($checks), 'passed' => $checks,
+    'database_rollback' => true, 'identity_exchange_stubbed' => true, 'providers_called' => false], JSON_PRETTY_PRINT), PHP_EOL;

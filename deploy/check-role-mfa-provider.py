@@ -29,8 +29,9 @@ CLIENT = 'clubunio-verein-dev'
 REDIRECTS = {
     'clubunio-verein-dev': 'https://dev.clubunio.ch/vereinslogin/oidc/callback',
     'clubunio-sv-sissach-dev': 'https://dev-clubunio.svsissach.ch/vereinslogin/oidc/callback',
+    'clubunio-platform-dev': 'https://dev.clubunio.ch/platform/oidc/callback',
 }
-DEV_CLIENTS = ('clubunio-verein-dev', 'clubunio-sv-sissach-dev')
+DEV_CLIENTS = tuple(REDIRECTS)
 
 
 def pg(statement):
@@ -126,9 +127,10 @@ def main():
     arguments.add_argument('--client', choices=DEV_CLIENTS, default=CLIENT)
     client_id = arguments.parse_args().client
     redirect = REDIRECTS[client_id]
+    platform = client_id == 'clubunio-platform-dev'
     assert os.geteuid() == 0 and socket.getfqdn() == 'vps.clubunio.com'
     os.umask(0o077)
-    clients = pg("SELECT json_agg(json_build_object('client',c.client_id,'secret',c.secret)) FROM client c JOIN realm r ON r.id=c.realm_id WHERE r.name='clubunio' AND c.client_id IN ('clubunio-migration-dev','clubunio-verein-dev','clubunio-sv-sissach-dev') AND c.enabled")
+    clients = pg("SELECT json_agg(json_build_object('client',c.client_id,'secret',c.secret)) FROM client c JOIN realm r ON r.id=c.realm_id WHERE r.name='clubunio' AND c.client_id IN ('clubunio-migration-dev','clubunio-verein-dev','clubunio-sv-sissach-dev','clubunio-platform-dev') AND c.enabled")
     clients = {row['client']: row['secret'] for row in clients}
     form = urllib.parse.urlencode({'client_id': 'clubunio-migration-dev', 'client_secret': clients['clubunio-migration-dev'], 'grant_type': 'client_credentials'}).encode()
     with urllib.request.urlopen(urllib.request.Request(ISSUER + '/protocol/openid-connect/token', data=form), timeout=15) as r:
@@ -146,7 +148,7 @@ def main():
         assert status == 201
         subject = headers['Location'].rsplit('/', 1)[-1]
         api('PUT', users + '/' + subject + '/reset-password', {'type': 'password', 'value': password, 'temporary': False}, token)
-        for scenario in ['basic', 'enroll', 'mfa']:
+        for scenario in (['enroll', 'mfa'] if platform else ['basic', 'enroll', 'mfa']):
             if scenario == 'mfa':
                 # Realm rejects reuse, including the code consumed by enrollment.
                 time.sleep(30 - time.time() % 30 + 0.5)
@@ -156,14 +158,14 @@ def main():
             params = {'client_id': client_id, 'redirect_uri': redirect, 'response_type': 'code', 'scope': 'openid',
                 'nonce': secrets.token_hex(16), 'state': secrets.token_hex(16), 'max_age': '0',
                 'code_challenge_method': 'S256', 'code_challenge': base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip('=')}
-            if strong:
+            if strong and (not platform or scenario == 'mfa'):
                 params['claims'] = json.dumps({'id_token': {'acr': {'essential': True, 'values': ['clubunio-mobile-mfa']}}})
             status, html, _ = browser_request(browser, ISSUER + '/protocol/openid-connect/auth?' + urllib.parse.urlencode(params))
             assert status == 200
             parser = LoginForm()
             parser.feed(html)
             assert parser.action and parser.action.startswith(ISSUER + '/login-actions/'), 'Expected password challenge'
-            if scenario == 'basic':
+            if scenario == ('enroll' if platform else 'basic'):
                 status, html, _ = browser_request(browser, parser.action, {'username': email, 'password': secrets.token_urlsafe(32), 'credentialId': ''})
                 rejected = LoginForm()
                 rejected.feed(html)
@@ -188,6 +190,8 @@ def main():
                 action = next_form.actions[form_id]
                 assert action.startswith(ISSUER + '/login-actions/')
                 report['strong_requires_factor' if scenario == 'enroll' else 'configured_factor_required'] = True
+                if platform and scenario == 'enroll':
+                    report['platform_mandatory_factor_without_acr'] = True
                 if scenario == 'enroll':
                     raw_secret = next_form.values['totpSecret']
                     otp_secret = base64.b32encode(raw_secret.encode()).decode()
@@ -228,12 +232,14 @@ def main():
                 report[scenario + '_signed_claims_valid'] = True
                 report[scenario + '_acr'] = claims.get('acr')
                 if strong:
-                    assert claims.get('acr') == 'clubunio-mobile-mfa', 'Missing strong assurance'
+                    allowed = ['2', 'clubunio-mobile-mfa'] if platform and scenario == 'enroll' else ['clubunio-mobile-mfa']
+                    assert claims.get('acr') in allowed, 'Missing strong assurance'
                     report[scenario + '_completed'] = True
                 else:
                     report['basic_password_only'] = True
                     report['basic_is_not_mfa'] = claims.get('acr') == '1'
-        report['ready'] = all(report.get(key) is True for key in ['basic_password_only', 'basic_is_not_mfa', 'invalid_password_rejected', 'strong_requires_factor', 'configured_factor_required', 'invalid_factor_rejected', 'enroll_completed', 'mfa_completed'])
+        required = ['platform_mandatory_factor_without_acr'] if platform else ['basic_password_only', 'basic_is_not_mfa']
+        report['ready'] = all(report.get(key) is True for key in required + ['invalid_password_rejected', 'strong_requires_factor', 'configured_factor_required', 'invalid_factor_rejected', 'enroll_completed', 'mfa_completed'])
     finally:
         if subject:
             api('DELETE', users + '/' + subject, token=token)
