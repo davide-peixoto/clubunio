@@ -1,5 +1,15 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Clubhaus-Anfragen: Komponentenregistrierung (01.12.2026)
+
+HTTP500 durch fehlenden Livewire-Alias behoben. Eine gezielte Registrierungszeile
+in der aktiven nativen AppServiceProvider.php und erweiterter Installationscheck;
+kein pauschales Ueberschreiben abweichender Provider. Vollstaendige Page in DE/EN
+nativ gerendert, synthetische Daten zurueckgerollt. Env/Configcache erhalten,
+DEV-FPM graceful neu geladen. Keine DDL/Rechte oder Stage-/PROD-Aenderung.
+Backup/Hashbelege `/root/clubhouse-alias-20261201/` auf dem Pi.
+[Ursache, Regressionstest und Rueckweg](CLUBUNIO-CLUBHOUSE-EXTENSIONS.md).
+
 ## Keycloak-Einladungen sieben Tage (01.12.2026)
 
 Admin-Aktionslinks im Realm clubunio auf sieben Tage gesetzt; angeforderten

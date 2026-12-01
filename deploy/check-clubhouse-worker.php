@@ -13,4 +13,5 @@ if ($db->table('clubunio.migrations')->whereIn('migration', $names)->count() !==
 foreach (['clubunio:clubhouse-imports', 'clubunio:clubhouse-notifications'] as $command) {
     if (! array_key_exists($command, Illuminate\Support\Facades\Artisan::all())) exit(4);
 }
+if (! \Livewire\Livewire::new('clubunio.clubhouse-requests-workspace') instanceof \App\Livewire\ClubUnio\ClubhouseRequestsWorkspace) exit(5);
 echo json_encode(['database' => $identity->name, 'role' => $identity->role, 'ready' => true], JSON_THROW_ON_ERROR).PHP_EOL;

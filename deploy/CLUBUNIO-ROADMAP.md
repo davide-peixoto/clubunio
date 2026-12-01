@@ -1,5 +1,17 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Clubhaus-Anfragen: DEV-Renderkorrektur (01.12.2026)
+
+- [x] Fehlende benannte Livewire-Komponente im Provider registriert.
+- [x] Tests verwenden den echten Blade-Alias statt nur die PHP-Klasse.
+- [x] Nativer DEV-Seitentest DE/EN mit vollstaendigem Rollback und ohne Versand.
+- [x] Installationscheck um zwingende Webkomponenten-Aufloesung ergaenzt.
+- [ ] Separater Stage-Nachzug; Stage/PROD hier unveraendert.
+
+Keine Datenmigration oder Rechteanpassung. Die Providerregistrierung ist Teil
+des Installationsstandes, nicht durch Cache-Leeren ersetzbar.
+[Nachweis und Rueckweg](CLUBUNIO-CLUBHOUSE-EXTENSIONS.md).
+
 ## Keycloak-Einladungen sieben Tage (01.12.2026)
 
 Admin-Aktionslinks im Realm clubunio auf sieben Tage gesetzt; angeforderten

@@ -4,6 +4,31 @@ Stand: 01.12.2026. Lokal implementiert, DEV geprueft, danach Stage ausgerollt.
 PROD ist kein Ziel dieses Pakets. Keine Store-Veroeffentlichung und keine echten
 Testbenachrichtigungen. Freigaben und externe Abnahmegrenzen siehe unten.
 
+## DEV-Korrektur: benannte Komponente (01.12.2026)
+
+Der angemeldete GET /clubhouse-requests scheiterte mit
+ComponentNotFoundException fuer `clubunio.clubhouse-requests-workspace`.
+Die Klasse war installiert; ihre explizite Livewire-Registrierung im
+AppServiceProvider fehlte. Die bisherigen Tests luden die Klasse direkt und
+deckten den tatsaechlichen Blade-Namen deshalb nicht ab.
+
+Alias im Provider ergaenzt, Workspace-Tests auf den echten Namen umgestellt
+und exakte Namens-/Klassenaufloesung separat geprueft. Der Installationscheck
+check-clubhouse-worker.php verlangt nun auch diese Webkomponente. Neue native
+Pruefung: `php deploy/check-clubhouse-requests-render.php dev`; vollstaendige
+Page einschliesslich benanntem Workspace in DE/EN, nur synthetische Daten
+innerhalb einer zurueckgerollten Transaktion. Kein echter Versand.
+
+Nur DEV gezielt nachgezogen: eine Registrierungszeile in der bestehenden
+nativen Providerdatei, erweiterter Installationscheck und graceful PHP-FPM-
+Reload. Private Sicherungen/Hashbelege: Pi `/root/clubhouse-alias-20261201/`.
+Env und Konfigurationscache bytegleich, keine DDL, Rollen oder Daten angepasst.
+Rueckweg: ausschliesslich die zwei dort gesicherten DEV-Dateien zuruecknehmen
+und DEV-FPM neu laden; keine globale Cache-/Datenbankbereinigung.
+Stage und PROD in diesem Korrekturlauf unveraendert. Stage-Nachzug separat.
+Abnahme: 25 lokale Tests / 220 Assertions, DE/EN-Katalogpruefung und drei native
+Renderchecks gruen. Unangemeldeter GET bleibt korrekt auf Anmeldung umgeleitet.
+
 ## Bedienung und Veroeffentlichung
 
 - Clubhaus > Menuekarten: Entwurf speichern, Dokument importieren, Ergebnis

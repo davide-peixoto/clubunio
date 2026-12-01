@@ -53,12 +53,20 @@ class ClubhouseRequestsWorkspaceTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_blade_component_alias_resolves_without_prior_class_registration(): void
+    {
+        [$name, $class] = app('livewire.factory')->resolveComponentNameAndClass('clubunio.clubhouse-requests-workspace');
+        $this->assertSame('clubunio.clubhouse-requests-workspace', $name);
+        $this->assertSame(ClubhouseRequestsWorkspace::class, $class);
+        $this->assertInstanceOf(ClubhouseRequestsWorkspace::class, Livewire::new('clubunio.clubhouse-requests-workspace'));
+    }
+
     public function test_both_locales_render_list_calendar_detail_and_configuration_with_escaped_text(): void
     {
         $record = $this->createRequestRecord(['subject' => '<script>unsafe</script>']);
         foreach (['de', 'en'] as $locale) {
             app()->setLocale($locale);
-            $page = Livewire::test(ClubhouseRequestsWorkspace::class, ['tenantId' => 71]);
+            $page = Livewire::test('clubunio.clubhouse-requests-workspace', ['tenantId' => 71]);
             $page->assertSee(trans('clubhouse_requests.new_request'))->assertDontSee('<script>unsafe</script>', false)
                 ->call('openRequest', $record['id'])->assertSee(trans('clubhouse_requests.history'))
                 ->set('date', '2026-11-26')->set('viewMode', 'week')->assertSee('2026-11-26')
@@ -72,7 +80,7 @@ class ClubhouseRequestsWorkspaceTest extends TestCase
     public function test_portal_member_creates_general_inquiry_without_admin_controls(): void
     {
         auth('portal')->setUser($this->reader);
-        $page = Livewire::test(ClubhouseRequestsWorkspace::class, ['tenantId' => 71, 'guard' => 'portal']);
+        $page = Livewire::test('clubunio.clubhouse-requests-workspace', ['tenantId' => 71, 'guard' => 'portal']);
         $page->assertDontSee(trans('clubhouse_requests.settings'))
             ->set('draft.kind', 'inquiry')->set('draft.subject', 'General question')->set('draft.message', 'Synthetic')
             ->set('draft.contact_name', 'Test')->set('draft.contact_email', 'test@example.invalid')
@@ -83,7 +91,7 @@ class ClubhouseRequestsWorkspaceTest extends TestCase
 
     public function test_revoked_actor_and_changed_context_block_writes(): void
     {
-        $page = Livewire::test(ClubhouseRequestsWorkspace::class, ['tenantId' => 71]);
+        $page = Livewire::test('clubunio.clubhouse-requests-workspace', ['tenantId' => 71]);
         DB::connection('clubunio')->table('clubora.accounts')->where('id', 1)->update(['active' => false]);
         $page->call('configure', 'resources')->assertForbidden();
     }
