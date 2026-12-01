@@ -200,7 +200,7 @@ try {
         try { $run(); } catch (Throwable $error) {
             $assert($error instanceof $class, $name.'_exception');
             if ($error instanceof ValidationException && $fieldName !== null) $assert(array_key_exists($fieldName, $error->errors()), $name.'_field');
-            if ($error instanceof HttpException) $assert(in_array($error->getStatusCode(), [403, 404], true), $name.'_http_denied');
+            if ($error instanceof HttpException) $assert(in_array($error->getStatusCode(), [403, 404, 409], true), $name.'_http_denied');
             $rejected = true;
         }
         $assert($rejected, $name.'_denied'); $assert($before == $snapshot(), $name.'_all_writes_rolled_back');
@@ -258,13 +258,13 @@ try {
             $response = $mobile('save', ['Revision' => $revision, 'Status' => 'AKTIV']);
             $assert($response->getStatusCode() === 200 && $row()->status === 'ABGESAGT' && (bool) $exception()->cancelled,
                 'current_mobile_patch_cannot_restore');
-            $reject('mobile_restore_stale_revision', fn () => $mobile('restore', ['Revision' => 1, 'scope' => 'single']));
-            $reject('mobile_restore_series_scope', fn () => $mobile('restore', ['Revision' => (int) $row()->revision, 'scope' => 'future']));
+            $reject('mobile_restore_stale_revision', fn () => $mobile('restore', ['Revision' => 1, 'scope' => 'single']), ValidationException::class, 'revision');
+            $reject('mobile_restore_series_scope', fn () => $mobile('restore', ['Revision' => (int) $row()->revision, 'scope' => 'future']), ValidationException::class, 'scope');
             $originalTitle = $row()->title;
             $response = $mobile('restore', ['Revision' => (int) $row()->revision, 'scope' => 'single', 'Titel' => 'MUST NOT CHANGE']);
             $assert($response->getStatusCode() === 200 && $row()->status === 'AKTIV' && ! $exception()->cancelled, 'mobile_restores_mobile_cancellation');
             $assert($row()->title === $originalTitle, 'restore_cannot_edit_fields');
-            $reject('mobile_restore_active_event', fn () => $mobile('restore', ['Revision' => (int) $row()->revision, 'scope' => 'single']));
+            $reject('mobile_restore_active_event', fn () => $mobile('restore', ['Revision' => (int) $row()->revision, 'scope' => 'single']), HttpException::class);
             $event = app(App\ClubUnio\Mobile\MobilePlanningData::class)->event($trainer, $tenant, $eventId, true, false);
             $assert($event['Status'] === 'AKTIV' && $event['CanEdit'] === true && $event['CanCancel'] === true, 'mobile_dto_reflects_web_restore');
             $webSave('ABGESAGT'); $book($areas['A']);

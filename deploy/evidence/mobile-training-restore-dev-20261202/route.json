@@ -1,0 +1,15 @@
+[
+  {
+    "domain": null,
+    "method": "POST",
+    "uri": "api/mobile/v1/clubs/{tenant}/planning/events/{event}/restore",
+    "name": "clubunio.mobile.generated::X8dYJtSdKJZok6g2",
+    "action": "App\\ClubUnio\\Mobile\\MobilePlanningController@restore",
+    "middleware": [
+      "api",
+      "App\\ClubUnio\\Mobile\\MobileMiddleware",
+      "App\\ClubUnio\\Mobile\\MobilePlanningReady"
+    ],
+    "path": null
+  }
+]

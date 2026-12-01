@@ -1,5 +1,13 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## App-Trainingswiederherstellung auf DEV (02.12.2026)
+
+Einzeltermin-Restore mit Revision, Update-/Restore-Rechten und Platzkonflikt-
+pruefung auf DEV aktiv; Pushwarnung nutzt aktuelle Anbindung. 41 native
+Controllerchecks plus 24 Regressionchecks mit Rollback, 77 PHP- und 41 Fluttertests
+gruen. Android-SVS-Testkandidat2.0.0+3 lokal; Geraete-/Browserabnahme pendent.
+Stage/PROD unveraendert. [Vertrag, Migration und Rueckweg](CLUBUNIO-MOBILE-TRAINING-RESTORE.md).
+
 ## Gemeinsame Materialverwaltung ausgeliefert (01.12.2026)
 
 37 gezielt integrierte Dateien auf DEV; verschluesselte Sicherung, echter Restore

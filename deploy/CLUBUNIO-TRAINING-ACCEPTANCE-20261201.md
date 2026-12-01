@@ -1,5 +1,10 @@
 # Trainingsabsage: Web-, App- und Push-Teilabnahme
 
+Nachtrag02.12.2026: App-Restore und alte Pushwarnungsquelle sind im
+[DEV-Folgepaket](CLUBUNIO-MOBILE-TRAINING-RESTORE.md) behoben und nativ
+geprueft. Unten stehende Lueckenbefunde sind historisch; physische App- und
+Browserabnahme bleiben offen.
+
 Stand 01.12.2026, nur ClubUnio DEV. **Keine vollstaendige Endabnahme.**
 Stage/PROD durch dieses Paket unveraendert. Kein Runtime-/App-Deployment,
 kein Build und keine Rechte-/Konfigurationsaenderung. Im ersten Lauf keine echte
