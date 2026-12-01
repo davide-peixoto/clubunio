@@ -229,4 +229,4 @@ Erster Verein und Administration folgen. [Nachweis und Rueckweg](deploy/CLUBUNIO
 27.11.2026: SV-Sissach-Zielvertrag155->157 fuer Clubhaus und Logout-/Replay-Sicherheit geprueft; bestehende Mappingfelder unveraendert. Probelauf5 Inserts/222 Updates,0 Konflikte; Wiederholung0 Writes. Details: deploy/CLUBUNIO-SVS-TARGET-REVIEW-20261127.md.
 
 
-01.12.2026: SV-Sissach-Delta nach geprueftem Schemaabgleich157->162 vorbereitet. Fuenf native Migrationen, bestehende Importfelder/Baseline unveraendert. Kopie3 Inserts/162 Updates, Wiederholung0 Writes; lokale Trainings-/Vorlagen-/Bexio-/Modul-/Vorstanddaten erhalten. Abnahme und Migrationsplan: deploy/CLUBUNIO-SVS-TARGET-REVIEW-20261201.md.
+01.12.2026: SV-Sissach-Delta nach geprueftem Schemaabgleich157->162 erfolgreich:7 Inserts/162 Updates/0 Konflikte. Fuenf native Migrationen, bestehende Importfelder/Baseline unveraendert. Kopie3 Inserts/162 Updates, Wiederholung0 Writes; lokale Trainings-/Vorlagen-/Bexio-/Modul-/Vorstanddaten erhalten. Abnahme und Migrationsplan: deploy/CLUBUNIO-SVS-TARGET-REVIEW-20261201.md.

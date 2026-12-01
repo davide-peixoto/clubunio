@@ -51,3 +51,15 @@ Livefreigabe entfernen, vorherige Vertrags-/Release-/Runtime-Manifeste aus der
 privaten Reviewakte wiederherstellen. Alter Vertrag bleibt gegen neues Schema
 bewusst gesperrt. Keine Feldbaseline, Rechte oder Sicherheitsmarkierungen
 zuruecksetzen. Sicherungen/Nachweise behalten, nur eigene Reviewkopien entfernen.
+
+## Erfolgreicher PROD-Lauf
+
+01.12.2026, 07:59:13 Europe/Zurich: Lauf cdc8427182cf46a2aedadb3b9f1d9b3b
+mit frischem Quelldump erfolgreich: 7 Inserts, 162 Updates, 37797 unveraendert,
+0 missing_review, 0 Konflikte. Ledger25->27; Mappingversion weiterhin
+`e3a5c7251a07a870f7b5c138620b0920238be8469eeef291ff62c74bf9f8928b`.
+17 Live-Nachkontrollen bestaetigen lokale Konfiguration/Konten/Rechte/Trainings/
+Hallentermine/Bexio-Daten/Vorstand unveraendert. HTTP /up200. Alle Release- und
+Runtimehashes korrekt, Laufpermit entfernt. Vier eigene Reviewkopien entfernt;
+Dumps/Nachweise bleiben privat.12-Stunden-Aufruf unveraendert wieder bereit.
+[Sanitisierter Nachweis](evidence/svs-target-review-20261201.json).

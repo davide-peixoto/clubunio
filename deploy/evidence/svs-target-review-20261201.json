@@ -1,0 +1,62 @@
+{
+  "status": "passed",
+  "review_commit": "d31d6e90",
+  "old_migrations": 157,
+  "new_migrations": 162,
+  "existing_columns_and_constraints_preserved": true,
+  "mapping_and_baseline_version_unchanged": true,
+  "copy": {
+    "inserted": 3,
+    "updated": 162,
+    "unchanged": 37797,
+    "conflicts": 0,
+    "missing_review": 0
+  },
+  "repeat_writes": 0,
+  "integration_test": {
+    "status": "passed",
+    "local_consent_preserved": true,
+    "parent_proof_preserved": true,
+    "native_tables_unchanged": 32,
+    "account_security_preserved": true,
+    "winter_period_preserved": true,
+    "independent_field_merge": true,
+    "conflict_rollback": true,
+    "live_writes": false
+  },
+  "negative_gates": [
+    "live_without_permit",
+    "old_target_contract",
+    "numeric_precision_drift"
+  ],
+  "runtime_changes": [
+    "one Vorstand translation key in de/en"
+  ],
+  "translations_keys": 3101,
+  "prod_preservation_checks": 17,
+  "live": {
+    "status": "applied",
+    "run_id": "cdc8427182cf46a2aedadb3b9f1d9b3b",
+    "source_manifest_sha256": "4de7bbfc82fde39757ca1a420f5b5abb4e1a5aa7901546b3db851e695d909df8",
+    "backup_sha256": "4e1dbe13a2310455d7c23c7ef4aa9e0b7b5c17a4dc8b492056c39e3eb3e51ee1",
+    "direction": "phpmaker_prod_to_clubunio_prod",
+    "mapping_version": "e3a5c7251a07a870f7b5c138620b0920238be8469eeef291ff62c74bf9f8928b",
+    "previous_run_id": 25,
+    "current_run_id": 27,
+    "inserted": 7,
+    "updated": 162,
+    "unchanged": 37797,
+    "missing_review": 0,
+    "conflicts": 0,
+    "platform_admin_unchanged": true,
+    "source_tables": 100,
+    "source_rows": 56204,
+    "completed_utc": "2026-12-01T06:59:13.715692+00:00"
+  },
+  "cleanup": [
+    "clubunio_stage_svs_candidate_1691e32a",
+    "clubunio_svs_rehearsal_1691e32a",
+    "clubunio_svs_rehearsal_d1011201",
+    "clubunio_svs_rehearsal_d1011202"
+  ]
+}
