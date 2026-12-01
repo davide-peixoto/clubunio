@@ -2,6 +2,12 @@
 
 ## DEV-Abschluss der technischen Pendenzen (01.12.2026)
 
+- [x] Folgeauftrag: Keycloak-Adminanmeldung bestaetigt; ungebundenen DEV-
+  Stufenflow mit explizitem LoA1 vor LoA2 angelegt und strukturell geprueft.
+- [ ] Nur beide DEV-Clientoverrides nach konkreter Bestaetigung umstellen,
+  Provider-/ACR-Abnahme und danach native Rollenpolicy getrennt abschliessen.
+  [Aktueller MFA-Nachtrag](CLUBUNIO-ROLE-MFA-DEV-20261201.md).
+
 - [x] Beitragsentscheidungen: verschluesselte Vollsicherung/322-Tabellen-Restore,
   native DDL-Probe, additive Migration und 17 Quellen auf DEV; Remotepfad aus.
 - [x] Native Entscheidungs-/Journal-/Rechte-/DEEN-Abnahme mit 21 Checks und Rollback.

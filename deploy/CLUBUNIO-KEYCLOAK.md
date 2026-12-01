@@ -1,5 +1,14 @@
 # ClubUnio Keycloak
 
+## DEV-MFA-Vorbereitung nach Adminanmeldung (01.12.2026)
+
+Adminzugang wieder verfuegbar. Gemeinsamen bisherigen Flow unveraendert
+gelassen, da auch Stage/PROD daran gebunden sind. Separaten ungebundenen
+Level1-/Level2-Kandidaten mit verpflichtendem Passwort bzw. OTP angelegt;
+gespeicherte Struktur und fehlende Clientbindung rein lesend geprueft.
+Aktive Bindungen und deaktivierte Rollenpolicy noch unveraendert.
+[Vorbereitung, naechster Schritt und Rueckweg](CLUBUNIO-ROLE-MFA-DEV-20261201.md).
+
 ## Aktivierungslinks sieben Tage / erneut senden (01.12.2026)
 
 Realm `clubunio`: **Realm settings > Tokens > Action tokens > Default
