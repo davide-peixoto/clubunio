@@ -4,8 +4,10 @@
 
 - [x] Folgeauftrag: Keycloak-Adminanmeldung bestaetigt; ungebundenen DEV-
   Stufenflow mit explizitem LoA1 vor LoA2 angelegt und strukturell geprueft.
-- [ ] Nur beide DEV-Clientoverrides nach konkreter Bestaetigung umstellen,
-  Provider-/ACR-Abnahme und danach native Rollenpolicy getrennt abschliessen.
+- [x] Beide DEV-Clientoverrides nach ausdruecklicher Freigabe umgestellt;
+  Passwort-/OTP-/ACR-Abnahme fuer beide Clients bestanden, Stage/PROD unveraendert.
+- [ ] Native Auth-Dateivarianten abgleichen und rollenbezogene Anwendungs-
+  Policy getrennt aktivieren und mit fachlich zugeordneten Konten abnehmen.
   [Aktueller MFA-Nachtrag](CLUBUNIO-ROLE-MFA-DEV-20261201.md).
 
 - [x] Beitragsentscheidungen: verschluesselte Vollsicherung/322-Tabellen-Restore,
@@ -23,8 +25,8 @@
   Kennung/Version im fertigen APK geprueft. 130 Fluttertests gruen.
 - [x] 219 aktuelle Rechnungsempfaengerfaelle nach Gruenden rein lesend aufgeteilt;
   keine fachlichen Daten erraten oder historische Ledger veraendert.
-- [ ] MFA: vorgelagerte LoA1-Bedingung im DEV-Flow ergaenzen und echte Faktor-/ACR-
-  Abnahme. Bestehender API-/Browserzugang ohne benoetigte Adminrechte; Policy bleibt aus.
+- [x] MFA-Provider: LoA1 vor LoA2 auf beiden DEV-Clients aktiv; echte Passwort-/
+  Faktor-/Signaturabnahme erfolgreich. Rollenbezogene App-Policy bleibt aus.
 - [ ] Angemeldete Browserendabnahme von Beitraegen, Ownerfolgepaket, Material und
   allen Clubhausdialogen nach stabiler DNS-Aufloesung bzw. erneuter Anmeldung.
 - [ ] Fachliche Rechnungsempfaenger-/Bexiozuordnungen, echte Providerzugriffe,

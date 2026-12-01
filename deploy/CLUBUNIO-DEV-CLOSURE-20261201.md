@@ -139,7 +139,14 @@ Aktuelle rein lesende Auszaehlung fuer SV Sissach DEV: **1039 legacy**, davon
 
 Keine Daten geraten, Freitexte ersetzt oder historische Reviewledger veraendert.
 
-## MFA: Ursache geklaert, Aktivierung weiterhin gesperrt
+## MFA: Providerfolgeauftrag abgeschlossen, App-Policy weiter aus
+
+Nach spaeterer Adminanmeldung und ausdruecklicher Freigabe beide DEV-Clients auf
+eigenen LoA1-/LoA2-Flow umgestellt. Passwort-/OTP-/ACR-/Signaturtests fuer beide
+Clients bestanden; Stage/PROD und alle sonstigen Clientattribute unveraendert.
+Rollenbezogene App-Policy bleibt aus. [Aktueller Nachtrag mit Belegen und Rueckweg](CLUBUNIO-ROLE-MFA-DEV-20261201.md).
+
+### Historischer Befund vor der Adminfreigabe
 
 Der reale DEV-Providertest bestaetigt: sowohl einfacher Login als auch explizite
 MFA-Anforderung fuehren bei der synthetischen Identitaet zur OTP-Einrichtung.

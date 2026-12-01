@@ -1,13 +1,14 @@
 # ClubUnio Keycloak
 
-## DEV-MFA-Vorbereitung nach Adminanmeldung (01.12.2026)
+## DEV-Stufenflow aktiv und Login/MFA geprueft (01.12.2026)
 
-Adminzugang wieder verfuegbar. Gemeinsamen bisherigen Flow unveraendert
-gelassen, da auch Stage/PROD daran gebunden sind. Separaten ungebundenen
-Level1-/Level2-Kandidaten mit verpflichtendem Passwort bzw. OTP angelegt;
-gespeicherte Struktur und fehlende Clientbindung rein lesend geprueft.
-Aktive Bindungen und deaktivierte Rollenpolicy noch unveraendert.
-[Vorbereitung, naechster Schritt und Rueckweg](CLUBUNIO-ROLE-MFA-DEV-20261201.md).
+Nach ausdruecklicher Freigabe ausschliesslich beide Vereins-DEV-Clients auf den
+separaten Level1-/Level2-Flow umgestellt. Passwort-Login, OTP-Einrichtung,
+frischer Faktorlogin, falsches Passwort/OTP und signierte ACR-Claims fuer beide
+Clients erfolgreich geprueft. Testkonten entfernt. Alle anderen Clientbindungen,
+saemtliche Clientattribute und Realm-Default unveraendert, insbesondere Stage/PROD.
+Die Anwendung fordert weiter starke MFA; Rollenpolicy bleibt deaktiviert.
+[Abnahmebelege, verbleibende App-Pendenz und Rueckweg](CLUBUNIO-ROLE-MFA-DEV-20261201.md).
 
 ## Aktivierungslinks sieben Tage / erneut senden (01.12.2026)
 

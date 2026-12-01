@@ -7,8 +7,9 @@ Remote-Bexioaenderungen weiter gesperrt. Echter Clubhaus-/Teamautomatik-
 Mehrprozesstest in leerer QA-Datenbank erfolgreich. Unlesbares Ereignisverzeichnis
 und Material-504 behoben: 423 Teams in fuenf Abfragen, DE/EN-Render unter drei
 Sekunden. Owner-/Import-/Monitoringchecks erneut gruen, Android-Testkandidaten
-gebaut. Fachliche Datenkorrekturen, MFA-Adminzugang, Provider-/Browser-/Geraete-
-Endabnahmen bleiben konkret getrennt; Stage/PROD unveraendert.
+gebaut. Beide DEV-MFA-Clientflows umgestellt und Passwort-/OTP-/Signaturtests
+bestanden. Rollenbezogene App-Policy, fachliche Datenkorrekturen und weitere
+Provider-/Browser-/Geraete-Endabnahmen bleiben getrennt; Stage/PROD unveraendert.
 [Abschluss, Belege und verbleibende Grenzen](deploy/CLUBUNIO-DEV-CLOSURE-20261201.md).
 
 ## Designprüfung der Vereinsmodule (01.12.2026)

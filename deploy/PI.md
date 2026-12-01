@@ -11,8 +11,12 @@ Echter Clubhaus-/Automatik-Mehrprozesstest in isolierter QA-DB ohne Vereinsdaten
 je ein Gewinner/422 und beobachteter PostgreSQL-Lock. Material-504 mit zwei
 Quellen behoben:423 Teams/fuenf Abfragen, native DE/EN-Page unter drei Sekunden.
 83 Owner-/Render-/Importchecks erneut gruen; Pi ohne fehlgeschlagene Dienste.
-Browserendabnahmen durch zeitweiliges Chrome-NXDOMAIN/erneuten Login begrenzt,
-MFA-Flowkorrektur durch fehlende Keycloak-Adminrechte. Keine Stage-/PROD-Aenderung.
+Browserendabnahmen durch zeitweiliges Chrome-NXDOMAIN/erneuten Login begrenzt.
+MFA-Nachtrag: beide DEV-Clientflows nach Freigabe auf separaten Stufenflow
+umgestellt; reale Passwort-/OTP-/ACR-Tests erfolgreich. Rollenbezogene App-Policy
+bleibt aus, keine Appdateien fuer diesen Nachtrag ausgerollt.
+[Providerabnahme und Rueckweg](CLUBUNIO-ROLE-MFA-DEV-20261201.md).
+Keine Stage-/PROD-Aenderung.
 [Nachweise, Sicherungen und Rueckwege](CLUBUNIO-DEV-CLOSURE-20261201.md).
 
 ## Vereinsmodule: mobile Designkorrektur (01.12.2026)

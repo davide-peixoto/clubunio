@@ -1,0 +1,21 @@
+{
+  "client": "clubunio-sv-sissach-dev",
+  "environment": "dev",
+  "messages_sent": false,
+  "invalid_password_rejected": true,
+  "basic_signed_claims_valid": true,
+  "basic_acr": "1",
+  "basic_password_only": true,
+  "basic_is_not_mfa": true,
+  "strong_requires_factor": true,
+  "enroll_signed_claims_valid": true,
+  "enroll_acr": "clubunio-mobile-mfa",
+  "enroll_completed": true,
+  "configured_factor_required": true,
+  "invalid_factor_rejected": true,
+  "mfa_signed_claims_valid": true,
+  "mfa_acr": "clubunio-mobile-mfa",
+  "mfa_completed": true,
+  "ready": true,
+  "synthetic_identity_removed": true
+}
