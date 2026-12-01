@@ -1,5 +1,16 @@
 # ClubUnio
 
+## DEV-Pendenzen: technischer Abschluss (01.12.2026)
+
+Beitragsentscheidungen mit gesicherter Journalmigration auf DEV installiert;
+Remote-Bexioaenderungen weiter gesperrt. Echter Clubhaus-/Teamautomatik-
+Mehrprozesstest in leerer QA-Datenbank erfolgreich. Unlesbares Ereignisverzeichnis
+und Material-504 behoben: 423 Teams in fuenf Abfragen, DE/EN-Render unter drei
+Sekunden. Owner-/Import-/Monitoringchecks erneut gruen, Android-Testkandidaten
+gebaut. Fachliche Datenkorrekturen, MFA-Adminzugang, Provider-/Browser-/Geraete-
+Endabnahmen bleiben konkret getrennt; Stage/PROD unveraendert.
+[Abschluss, Belege und verbleibende Grenzen](deploy/CLUBUNIO-DEV-CLOSURE-20261201.md).
+
 ## Designprüfung der Vereinsmodule (01.12.2026)
 
 Neue Arbeitsmodule sowie Clubhaus und Anfragen auf DEV mit dem Vereinsdesign

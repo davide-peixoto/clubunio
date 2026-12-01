@@ -53,11 +53,16 @@ class TeamMaterialResource extends Resource
     {
         $tenant = Filament::getTenant();
         $actor = Filament::auth()->user();
-        if (! $tenant || ! $actor || ! config('clubunio-team-material.enabled')) return false;
+        if (! $tenant || ! $actor || ! config('clubunio-team-material.enabled')) {
+            return false;
+        }
         // Navigation needs one accessible team, not labels and permissions for every team.
         foreach (TeamSeason::where('tenant_id', $tenant->id)->pluck('id') as $id) {
-            if (app(TeamMaterialAccess::class)->allows($actor, $tenant, $id)) return true;
+            if (app(TeamMaterialAccess::class)->allows($actor, $tenant, $id)) {
+                return true;
+            }
         }
+
         return false;
     }
 
@@ -69,8 +74,8 @@ class TeamMaterialResource extends Resource
             return [];
         }
 
-        return TeamSeason::where('tenant_id', $tenant->id)->when($restrict !== null, fn ($q) => $q->whereIn('id', $restrict))->get()
-            ->filter(fn ($t) => app(TeamMaterialAccess::class)->allows($actor, $tenant, $t->id, $operation))->pluck('label', 'id')->all();
+        return app(TeamMaterialAccess::class)->teams($actor, $tenant, $operation)
+            ->when($restrict !== null, fn ($q) => $q->whereIn('id', $restrict))->pluck('label', 'id')->all();
     }
 
     public static function getEloquentQuery(): Builder

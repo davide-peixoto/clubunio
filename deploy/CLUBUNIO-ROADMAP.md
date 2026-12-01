@@ -1,5 +1,34 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## DEV-Abschluss der technischen Pendenzen (01.12.2026)
+
+- [x] Beitragsentscheidungen: verschluesselte Vollsicherung/322-Tabellen-Restore,
+  native DDL-Probe, additive Migration und 17 Quellen auf DEV; Remotepfad aus.
+- [x] Native Entscheidungs-/Journal-/Rechte-/DEEN-Abnahme mit 21 Checks und Rollback.
+- [x] Clubhaus-Commitluecke behoben: Eventverzeichnis fuer Runtime betretbar,
+  echte Klassenaufloesung im Workercheck und unabhaengiger Mehrprozess-Kapazitaetstest.
+- [x] Teamautomatik: native SFV-/Quellenkonflikt-/Revisionsabnahme, paralleles
+  Opt-in in isolierter QA-Datenbank mit echtem Sperrnachweis.
+- [x] Material-504 behoben: gebuendelte Teamwahl mit gleichen Zugriffsgrenzen,
+  12 Tests/143 Assertions, native 423-Team-Auswahl mit fuenf Abfragen und DE/EN-Renders.
+- [x] Owner: 26 Folgepaketchecks, 16 Renders und 41 relationale Importchecks erneut gruen.
+- [x] Heutige PostgreSQL-/Google-Drive-/Sicherheitsdienste und Pi-Dienststatus geprueft.
+- [x] Android-Testkandidaten Core 0.1.0+20 und SVS 2.0.0+2 mit Firebase gebaut;
+  Kennung/Version im fertigen APK geprueft. 130 Fluttertests gruen.
+- [x] 219 aktuelle Rechnungsempfaengerfaelle nach Gruenden rein lesend aufgeteilt;
+  keine fachlichen Daten erraten oder historische Ledger veraendert.
+- [ ] MFA: vorgelagerte LoA1-Bedingung im DEV-Flow ergaenzen und echte Faktor-/ACR-
+  Abnahme. Bestehender API-/Browserzugang ohne benoetigte Adminrechte; Policy bleibt aus.
+- [ ] Angemeldete Browserendabnahme von Beitraegen, Ownerfolgepaket, Material und
+  allen Clubhausdialogen nach stabiler DNS-Aufloesung bzw. erneuter Anmeldung.
+- [ ] Fachliche Rechnungsempfaenger-/Bexiozuordnungen, echte Providerzugriffe,
+  native iOS-/Android-Geraete-/Push-/Walletabnahme und nutzbarer Testverteilungslink.
+- [ ] Koordinierte gemeinsame VPS-Wartung, Hetznerfreigabe und Backup-Betriebsprozesse.
+
+Kein Stage-/PROD-Rollout, keine Storeaktion oder externen Bexio-Schreibtests.
+Dieser aktuelle Abschluss praezisiert die historischen offenen Eintraege unten.
+[Details, Migration und Rueckweg](CLUBUNIO-DEV-CLOSURE-20261201.md).
+
 ## Designprüfung neuer Vereinsmodule (01.12.2026)
 
 - [x] Arbeitsmodule und Clubhaus mit gemeinsamen Karten, Dialogen und Vereinsfarben vergleichen.
@@ -29,8 +58,8 @@ Releases gemeinsam deployen. [Nachweise und Rueckweg](CLUBUNIO-CLUBHOUSE-EXTENSI
   Status-Badges, Such-/Filterleiste und konsistente Aktionsbestaetigung.
 - [x] Kalender und Erfassung auf Desktop/Mobile geprueft; Rechte unveraendert.
 - [x] DE/EN, 27 Tests / 248 Assertions, nativer DEV-Rendertest ohne Versand.
-- [ ] Zusaetzliche angemeldete Sichtpruefung der Ressourcenverwaltung nach
-  erneuter Anmeldung (Sitzung waehrend der Abnahme abgelaufen).
+- [x] Zusaetzliche angemeldete Desktop-Sichtpruefung des Ressourcendialogs;
+  vollstaendige interaktive Sprach-/Mobilendabnahme bleibt separat offen.
 
 Keine Datenmigration. CSS/Teilansichten/Workspace als gemeinsame Webdateien
 ausliefern, Livewire-Alias beibehalten. Nur DEV; Stage/PROD unveraendert.
@@ -64,12 +93,13 @@ vier Tests bestanden; keine Datenmigration.
 - [x] Lokale Entwurfsanpassung ueber bestehenden Rechnungsworkflow.
 - [x] Getrennter Sandbox-Aenderungsauftrag mit Before-/After-Nachweisen,
   unklarem Ergebnis ohne blinde Wiederholung und lesendem Ergebnisabgleich.
-- [ ] Neue additive Journal-DDL nativ pruefen, sichern und gezielt ausliefern.
+- [x] Neue additive Journal-DDL nativ pruefen, verschluesselt sichern, auf
+  vollstaendigem Restore erproben und gezielt auf DEV ausliefern.
 - [ ] Angemeldete Desktop-/Mobilabnahme und separat freigegebener echter
   Sandbox-Providerlauf; keine Bestandsbuchungen als Testdaten benutzen.
 
-Noch lokal, Remote-Feature standardmaessig aus; keine DEV-/Stage-/PROD-
-Auslieferung und keine echten externen Aenderungsauftraege in diesem Schritt.
+Seit DEV-Abschluss oben auf DEV installiert; Remote-Feature aus. Stage/PROD
+und echte externe Aenderungsauftraege bleiben unveraendert/gesperrt.
 [Fachvertrag und Migrationsplan](CLUBUNIO-CONTRIBUTION-DECISIONS.md).
 
 ## Support-Timeout auf DEV (01.12.2026)

@@ -1,5 +1,20 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Technische DEV-Pendenzen abgeschlossen / Grenzen (01.12.2026)
+
+Beitragsentscheidungen:17 gezielt zusammengefuehrte Quellen auf bestehendem
+Releasepfad, Journalmigration050010 auf clubunio_dev nach verschluesselter
+Vollsicherung/322-Tabellen-Restore und DDL-Rollbackprobe. 21 native Checks gruen;
+Remoteanpassungen aus, Env/Configcache/Composer-Lock erhalten.
+Clubhaus-Events-Verzeichnis2700 auf2750 korrigiert; Runtimecheck laedt Eventklasse.
+Echter Clubhaus-/Automatik-Mehrprozesstest in isolierter QA-DB ohne Vereinsdaten,
+je ein Gewinner/422 und beobachteter PostgreSQL-Lock. Material-504 mit zwei
+Quellen behoben:423 Teams/fuenf Abfragen, native DE/EN-Page unter drei Sekunden.
+83 Owner-/Render-/Importchecks erneut gruen; Pi ohne fehlgeschlagene Dienste.
+Browserendabnahmen durch zeitweiliges Chrome-NXDOMAIN/erneuten Login begrenzt,
+MFA-Flowkorrektur durch fehlende Keycloak-Adminrechte. Keine Stage-/PROD-Aenderung.
+[Nachweise, Sicherungen und Rueckwege](CLUBUNIO-DEV-CLOSURE-20261201.md).
+
 ## Vereinsmodule: mobile Designkorrektur (01.12.2026)
 
 Zwei Dateien auf bestehendem DEV-Release aktualisiert: Konfliktkarten unter

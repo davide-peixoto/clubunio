@@ -1,0 +1,12 @@
+{
+  "target": "dev",
+  "teams": 423,
+  "choice_queries": 5,
+  "choice_ms": 308.7,
+  "render_seconds": {
+    "de": 2.155,
+    "en": 2.071
+  },
+  "rollback": true,
+  "provider_calls": false
+}

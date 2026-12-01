@@ -1,0 +1,19 @@
+{
+  "target": "dev",
+  "checks": [
+    "explicit_opt_in",
+    "idempotent_configuration",
+    "real_sfv_source_creates_event",
+    "repeat_has_no_duplicate",
+    "source_shift_updates_existing_event",
+    "stable_event_identity",
+    "manual_override_preserved",
+    "manual_title_unchanged",
+    "rejected_Illuminate\\Validation\\ValidationException",
+    "disable_keeps_history",
+    "rejected_Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+    "fixtures_rolled_back"
+  ],
+  "rollback": true,
+  "provider_calls": false
+}

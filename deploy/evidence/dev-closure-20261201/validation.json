@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-01",
+  "environment": "dev",
+  "backend_focus": {
+    "tests": 178,
+    "assertions": 1588
+  },
+  "material_regression": {
+    "tests": 12,
+    "assertions": 143
+  },
+  "flutter_focus": {
+    "tests": 130
+  },
+  "branding_python": {
+    "discovered": 17,
+    "passed": 16,
+    "platform_skip": 1
+  },
+  "translations": {
+    "json_keys": 3076,
+    "languages": [
+      "de",
+      "en"
+    ],
+    "backlog_literals": 0
+  },
+  "owner_native": {
+    "completion_checks": 26,
+    "renders": 16,
+    "relational_checks": 41,
+    "rollback": true,
+    "external_calls": false
+  },
+  "billing_reviews": {
+    "legacy_total": 1039,
+    "current_total": 219,
+    "current_by_reason": {
+      "invalid_email": 181,
+      "invalid_birth_date": 19,
+      "minor_self": 14,
+      "missing_billing_recipient": 3,
+      "missing_name": 2
+    }
+  },
+  "scope": {
+    "stage_changed": false,
+    "prod_changed": false,
+    "real_bank_payments": false,
+    "provider_write_calls": false
+  },
+  "representative_finance_regression": {
+    "tests": 170,
+    "assertions": 1301
+  }
+}

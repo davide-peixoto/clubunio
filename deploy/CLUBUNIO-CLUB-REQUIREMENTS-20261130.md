@@ -1,5 +1,19 @@
 # Vereinsanforderungen 30.11.2026
 
+## DEV-Nachabnahme 01.12.2026
+
+Native Teamautomatik mit echten SFV-/Planungsservices und zwoelf Rollbackchecks
+abgenommen; dazu paralleles Opt-in mit zwei PostgreSQL-Backends, beobachteter
+Zeilensperre und genau einem Gewinner in isolierter schemafrischer QA-Datenbank.
+Material-504 korrigiert, gebuendelte Teamwahl mit unveraenderten Zugriffsgrenzen:
+423 Teams/fuenf Abfragen, DE/EN-Renders unter drei Sekunden. Beitraege inzwischen
+auf DEV samt Journalmigration; Remote-Bexioanpassungen weiterhin aus.
+170 Vertreter-/Finanzregressionstests mit1301 Assertions erfolgreich.
+MFA-Ursache (fehlende vorgelagerte LoA1-Bedingung) geklaert, benoetigte
+Keycloak-Adminrechte fehlen. Policy bleibt aus. Reale Filament-/Login-/Geraete-
+Endabnahme, Providerzugriffe und fachliche Datenkorrekturen bleiben separat.
+[Aktueller Stand, Belege und Rueckweg](CLUBUNIO-DEV-CLOSURE-20261201.md).
+
 Freigabe: Umsetzung der besprochenen Fachpakete, parallele Bearbeitung und
 anschliessende gezielte DEV-Abnahme. Keine Freigabe fuer Stage/PROD, externe
 Sendungen, echte Rechnungen/Zahlungen oder Store-Veroeffentlichung. Bestehende

@@ -1,0 +1,8 @@
+{
+  "database": "clubunio_dev",
+  "migrations": 1,
+  "new_tables": 2,
+  "backup_verified": true,
+  "ddl_sha256": "6010ca788c076ba8d47457a5f3d0d03360eaf8a387ffa32e69e08e747b40cc9f",
+  "cipher_sha256": "2ba1c45da4f840e759592d64536005eb3ea5c0026455ac83d82fc529a9550095"
+}

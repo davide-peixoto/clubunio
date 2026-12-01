@@ -15,4 +15,9 @@ foreach (['clubunio:clubhouse-imports', 'clubunio:clubhouse-notifications'] as $
 }
 if (! \Livewire\Livewire::new('clubunio.clubhouse-requests-workspace') instanceof \App\Livewire\ClubUnio\ClubhouseRequestsWorkspace) exit(5);
 if (! \Livewire\Livewire::new('clubunio.clubhouse-hub') instanceof \App\Livewire\ClubUnio\ClubhouseHub) exit(6);
+// Rollback-only domain tests never execute afterCommit callbacks. Resolve their
+// event class as the runtime user, including directory traversal permissions.
+if (! class_exists(\App\ClubUnio\Events\ClubhouseRequestChanged::class)) exit(7);
+$event = new \App\ClubUnio\Events\ClubhouseRequestChanged(1, 1, 'readiness', null);
+if ($event->operation !== 'readiness') exit(7);
 echo json_encode(['database' => $identity->name, 'role' => $identity->role, 'ready' => true], JSON_THROW_ON_ERROR).PHP_EOL;

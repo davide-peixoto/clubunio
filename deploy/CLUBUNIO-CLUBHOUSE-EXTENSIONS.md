@@ -1,5 +1,18 @@
 # Clubhaus: Dokumentaufbereitung, Anfragen und Reservationen
 
+## DEV-Nachabnahme und Commitluecke (01.12.2026)
+
+Ressourcendialog angemeldet auf Desktop und gemeinsamer Anfrage-Reiter mobil
+geprueft. Echter Mehrprozesstest in isolierter, schemafrischer QA-Datenbank:
+unabhaengige PostgreSQL-PIDs, beobachtete Zeilensperre, genau eine Bestaetigung
+und Kapazitaetsfehler beim konkurrierenden Antrag. Keine echten Empfaenger.
+Dabei erst beim Commit ausgefuehrte Eventklasse wegen Verzeichnismodus2700
+unlesbar: DEV-Verzeichnis gezielt auf2750 korrigiert; Workercheck laedt und
+instanziiert sie jetzt als Runtimebenutzer. Reine Rollbacktests deckten dies
+nicht ab. Stage/PROD unveraendert; deren Installer muss den Runtimecheck ebenfalls
+nachweisen. Echte Provider-/Geraete- und vollstaendige Browserendabnahme offen.
+[Belege, exakter Umfang und Rueckweg](CLUBUNIO-DEV-CLOSURE-20261201.md).
+
 Stand: 01.12.2026. Lokal implementiert, DEV geprueft, danach Stage ausgerollt.
 PROD ist kein Ziel dieses Pakets. Keine Store-Veroeffentlichung und keine echten
 Testbenachrichtigungen. Freigaben und externe Abnahmegrenzen siehe unten.

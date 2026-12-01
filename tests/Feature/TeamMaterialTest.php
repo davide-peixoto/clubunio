@@ -329,6 +329,43 @@ class TeamMaterialTest extends TestCase
         $this->assertFalse(TeamMaterialResource::canViewAny());
     }
 
+    public function test_bulk_team_scope_matches_fresh_record_access_and_revocation(): void
+    {
+        $access = app(TeamMaterialAccess::class);
+        foreach ([$this->office, $this->trainer, Account::findOrFail(3), Account::findOrFail(4)] as $actor) {
+            foreach (TeamMaterialAccess::FUNCTIONS as $operation) {
+                $expected = array_values(array_filter([11, 12, 21], fn ($id) => $access->allows($actor, $this->club, $id, $operation)));
+                $this->assertSame($expected, $access->teams($actor, $this->club, $operation)->orderBy('id')->pluck('id')->all());
+            }
+        }
+        DB::connection('clubunio')->table('clubora.team_staff')->update(['active' => false]);
+        $this->assertSame([], $access->teams($this->trainer, $this->club)->pluck('id')->all());
+        $this->denied[] = 'create';
+        $this->assertSame([], $access->teams($this->office, $this->club, 'create')->pluck('id')->all());
+        request()->attributes->set('clubunio_impersonation', true);
+        $this->assertSame([], $access->teams($this->office, $this->club, 'issue')->pluck('id')->all());
+        $this->assertSame([11, 12, 21], $access->teams($this->office, $this->club)->orderBy('id')->pluck('id')->all());
+    }
+
+    public function test_material_team_choices_have_bounded_queries_for_large_clubs(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('clubunio'));
+        $this->actingAs($this->office, 'clubunio');
+        Filament::setTenant($this->club);
+        $db = DB::connection('clubunio');
+        for ($id = 1000; $id < 1420; $id++) {
+            $db->table('clubora.team_seasons')->insert(['id' => $id, 'tenant_id' => 71, 'team_id' => 10, 'season_id' => 100, 'active' => true, 'label' => 'Synthetic '.$id]);
+        }
+        $db->enableQueryLog();
+        $db->flushQueryLog();
+        $this->assertCount(423, TeamMaterialResource::teams('create'));
+        $queries = $db->getQueryLog();
+        $db->disableQueryLog();
+        $this->assertLessThan(15, count($queries));
+        $this->assertCount(1, array_filter($queries, fn ($q) => str_contains($q['query'], 'team_seasons')));
+        $this->assertSame([11], array_keys(TeamMaterialResource::teams('view', [11, 99999])));
+    }
+
     public function test_actual_granular_profile_issue_does_not_require_material_create_or_documents_grants(): void
     {
         $m = $this->material();

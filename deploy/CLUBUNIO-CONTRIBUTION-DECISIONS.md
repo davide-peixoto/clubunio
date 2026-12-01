@@ -1,5 +1,16 @@
 # Beitragsentscheidungen im Einzel- und Saisonlauf
 
+## DEV-Abschluss am 01.12.2026
+
+Inzwischen auf DEV installiert:17 gezielt zusammengefuehrte Quellen und
+Journalmigration050010 nach verschluesselter Sicherung, vollstaendigem Restore
+mit322 Tabellen und nativer DDL-Rollbackprobe. 21 native Entscheidungs-/Journal-/
+Rechte-/DEEN-Pruefungen mit vollstaendigem Fixture-Rollback erfolgreich.
+Remote-Bexioanpassungen bleiben gesperrt. Angemeldete Desktop-/Mobilendabnahme
+und echter Sandbox-Schreibtest sind weiterhin offen; Stage/PROD unveraendert.
+Die folgenden Abschnitte enthalten den historischen lokalen Erststand.
+[Aktuelle Auslieferung, Belege und Rueckweg](CLUBUNIO-DEV-CLOSURE-20261201.md).
+
 01.12.2026. Neuer Fachvertrag nach ausdruecklichem Benutzerwunsch. Die bisherige
 Regel, bestehende Saisonbeitraege unveraendert zu lassen, bleibt der Standard.
 Ein ausdruecklicher Webentscheid kann nun einen Vergleich und eine kontrollierte
