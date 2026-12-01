@@ -1,8 +1,10 @@
-# Rollen-MFA auf DEV: Paket geprueft, Plattform-Gate offen (01.12.2026)
+# Rollen-MFA auf DEV aktiv und abgenommen (01.12.2026)
 
-Aktueller Endstand: **bisherige DEV-Authquellen, Env und Configcache vollstaendig
-wiederhergestellt; Rollenpolicy aus.** Beide zuvor freigegebenen Vereins-
+Aktueller Endstand: **Neun Auth-Dateien auf DEV aktiv; rollenbezogene Policy
+in Env und Configcache eingeschaltet.** Plattform-DEV-Client mit verpflichtendem
+OTP und ACR-Mapping ergaenzt, echter Providertest bestanden. Beide Vereins-
 DEV-Clients bleiben auf dem geprueften Stufenflow. Stage und PROD unveraendert.
+[Verifizierter aktueller Laufzeitstand](evidence/role-mfa-app-20261201/current-status.json).
 
 ## Fertiges Paket und native Abnahme
 
@@ -69,8 +71,8 @@ bzw. deren vorheriges Fehlen, `.env`, Configcache und Composer-Lock stimmen
 exakt mit dem Ausgangs-Fingerprint ueberein. Rollenpolicy wieder aus. Beide
 DEV-Healthchecks danach HTTP200. Keine Schemaaenderung. Der Rueckweg ist somit
 auch praktisch getestet, nicht nur beschrieben.
-[Endgueltiger Ruecknahmebeleg](evidence/role-mfa-app-20261201/rolled-back.json).
-[Alle IdP-Clientmetadaten einschliesslich Stage/PROD unveraendert](evidence/role-mfa-app-20261201/idp-unchanged.json).
+[Ruecknahmebeleg des ersten Versuchs](evidence/role-mfa-app-20261201/rolled-back.json).
+[IdP-Metadaten nach dem ersten Versuch unveraendert](evidence/role-mfa-app-20261201/idp-unchanged.json).
 
 Private Sicherungen/Belege des ersten Versuchs:
 `/root/role-mfa-app-20261201` auf dem Pi; Env/Configcache nur verschluesselt.
@@ -79,31 +81,67 @@ Inaktiver Kandidat unter
 CLI-Probe: `php tools/role-mfa-dev-qa.php dev --candidate`.
 Keine Konfliktmarker in diesen Kandidaten, kein allgemeines Runtime-Update.
 
-## Konkreter naechster Schritt nach erneuter Adminanmeldung
+## Zweiter Versuch erfolgreich abgeschlossen
 
-Nur `clubunio-platform-dev` in Realm `clubunio` vervollstaendigen:
-Browser-Override auf den bestehenden obligatorischen OTP-Flow
-`clubunio-verein-dev-mfa`, ACR-Mapping `clubunio-mobile-mfa` auf `2`.
-Damit bleibt eine Plattformanmeldung auch ohne angeforderten ACR faktorpflichtig.
-Den gemeinsam auch von Stage/PROD verwendeten Flow selbst nicht bearbeiten.
-Realm-Default sowie alle anderen Clients und Rollen unveraendert lassen.
-Clienteinstellungen vor/nachher vergleichen und UI-Nebeneffekte ausschliessen.
+Nach erneuter Adminanmeldung ausschliesslich `clubunio-platform-dev` in Realm
+`clubunio` ueber die Adminconsole geaendert: Browser-Override auf den bestehenden
+obligatorischen OTP-Flow `clubunio-verein-dev-mfa`; ACR-Mapping
+`clubunio-mobile-mfa` auf `2`. Der Flow selbst, Realm-Default und alle anderen
+Clientzeilen, Attribute und Bindungen sind unveraendert, insbesondere Stage/PROD.
+Die Adminconsole hat zusaetzlich elf zuvor nur implizite Standardwerte explizit
+serialisiert; sie entsprechen den bereits vorher sichtbaren On-/Off-/Default-
+Einstellungen. Keine Logout-URL oder sonstigen Clientfelder uebernommen.
+[Erwartete DEV-Clientaenderungen und Standardwerte](evidence/role-mfa-app-20261201/platform-client-activation.json).
 
-Vor erneutem Ausrollen den realen Plattform-Providertest mit kurzlebigem
-synthetischem Konto ausfuehren:
-`python3 check-role-mfa-provider.py --client clubunio-platform-dev`.
-Die vorbereitete Probe prueft OTP-Pflicht auch ohne ACR-Anforderung,
-Falscheingaben, Einrichtung, erneuten starken Login und signierte Claims.
-Sie ist fuer den Plattformclient noch **nicht bestanden/ausgefuehrt**.
+Der reale Providertest mit kurzlebigem synthetischem Konto bestaetigt:
+OTP-Pflicht auch ohne ACR-Anforderung, falsches Passwort abgelehnt,
+OTP-Einrichtung erfolgreich, falscher OTP-Code abgelehnt, frischer Faktorlogin
+mit signiertem `acr=clubunio-mobile-mfa`. RS256-Signatur, Issuer, Subject,
+Nonce, Audience/AZP, Ablauf und Authentifizierungsfrische geprueft. Testkonto
+inklusive Faktor entfernt, keine Mails.
+[Plattform-Providerabnahme](evidence/role-mfa-app-20261201/platform-provider.json).
 
-Erst den erfolgreichen Beleg unter
-`/root/role-mfa-app-20261201-v2/platform-provider.json` ablegen. Der Installer
-`install-role-mfa-dev.py` verweigert den zweiten Versuch ohne diesen Beleg.
-Dann frische Dateipins pruefen, Kandidaten-/native QA wiederholen und beide
-Vereins- sowie Plattform-Webeinstiege und Folgezugriffe pruefen. Neuer Versuch
-mit eigenen Sicherungen im Verzeichnis `...-v2`, alte Belege nicht ueberschreiben.
-Ruecknahmehelfer:
-`python3 rollback-role-mfa-dev.py --release role-mfa-app-20261201-v2`.
+Erst danach den abgesicherten zweiten Installer auf dem Pi ausgefuehrt.
+Alle neun Ausgangsdateien sowie Env-/Configcache-/Composer-Hashes waren seit
+dem Review unveraendert. Kandidatenabnahme mit 25 nativen Rollbackchecks erneut
+gruen; neun Dateien und exakt ein Featureflag auf DEV aktiviert, FPM geprueft
+und geladen, Wartung beendet. Env und Configcache erneut verschluesselt und
+mit bytegleicher Entschluesselung gesichert. Andere Envbytes, Configwerte und
+Composer-Lock erhalten, keine Migration oder Rollen-/Faktorenveraenderung.
+[Installation v2](evidence/role-mfa-app-20261201/v2-installed.json),
+[Kandidat v2](evidence/role-mfa-app-20261201/v2-candidate-qa.json),
+[native Installationsabnahme v2](evidence/role-mfa-app-20261201/v2-native-qa.json).
 
-Fuer diesen letzten Adminschritt ist eine erneute Anmeldung im offenen Chrome-
-Keycloak-Tab noetig. Keine Credentials oder Einmalcodes im Chat benoetigt.
+Die abschliessende native Abnahme auf 29 Checks erweitert: Ein einfacher
+Plattformcallback wird abgelehnt, ein starker meldet das synthetische
+Plattformkonto an; die echte Administrator-Middleware akzeptiert dessen
+Folgezugriff und beendet die Sitzung nach Entfernen des Assurance-Belegs.
+Alle Fachfixtures wieder vollstaendig zurueckgerollt. Der IdP-Codeaustausch
+bleibt in diesen nativen Callbacktests gestubbt; die echte Providerabnahme
+ist der separate Nachweis oben.
+[29 abschliessende native Checks](evidence/role-mfa-app-20261201/final-native-qa.json).
+
+Echte HTTPS-/FPM-Einstiege beider Vereinsdomains sowie der Plattform geprueft:
+richtiger Client und Redirect, PKCE S256, frische Anmeldung; Vereinslogin
+beginnt ohne MFA-Claim und entscheidet nach Identitaetspruefung anhand der
+Rollen, Plattform fordert immer starke ACR. Beide Healthchecks HTTP200.
+[Webeinstiege nach Aktivierung](evidence/role-mfa-app-20261201/final-web-entrypoints.json).
+55 lokale Regressionstests/677 Assertions und 3076 DE-/EN-Schluessel erneut gruen.
+
+Persoenliche Browser-/Dashboard- und native Geraeteabnahme bleiben getrennt.
+Das technische Rollen-MFA-Paket ist abgeschlossen; es wurde kein echtes
+Benutzerkonto, kein bestehender Faktor und keine fachliche Zuordnung fuer
+Tests geaendert. Aeltere Sitzungen ohne Assurance-Beleg verlangen eine neue
+Anmeldung; einfache Sitzungen werden nach Beforderung zu geschuetzten Rollen
+unmittelbar abgewiesen.
+
+## Rueckweg des aktiven Pakets
+
+Private Sicherungen und Belege: `/root/role-mfa-app-20261201-v2` auf dem Pi.
+Ruecknahme aller neun Dateistaende und von Env/Configcache:
+`python3 /root/role-mfa-app-20261201-v2/rollback-role-mfa-dev.py --release role-mfa-app-20261201-v2`.
+Der Helfer prueft vorab aktuelle Dateipins und den exakten Config-/Envdelta.
+Quell-/Config-Rueckweg wurde im ersten Versuch real durchgefuehrt.
+Die neue strengere Plattform-IdP-Bindung kann bei einer App-Ruecknahme erhalten
+bleiben; kein schwaecherer Plattformlogin ist fuer den Rueckweg erforderlich.
+Keine gemeinsame Flowdefinition oder Stage-/PROD-Bindung zuruecksetzen.

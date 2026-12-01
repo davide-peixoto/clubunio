@@ -139,20 +139,20 @@ Aktuelle rein lesende Auszaehlung fuer SV Sissach DEV: **1039 legacy**, davon
 
 Keine Daten geraten, Freitexte ersetzt oder historische Reviewledger veraendert.
 
-## MFA-App-Folgepaket: geprueft, nach Plattform-Gate zurueckgenommen
+## MFA-App-Folgepaket abgeschlossen: Rollenpolicy auf DEV aktiv
 
-25 native Checks und 55 Regressionstests erfolgreich. Ersten Neun-Dateien-
-Authversuch vollstaendig auf vorherige Quellen/Env/Configcache zurueckgenommen:
-separater DEV-Plattformclient braucht noch OTP-Override/ACR-Mapping; Adminanmeldung
-abgelaufen. Policy bleibt aus, beide Vereinsclientflows unveraendert aktiv.
-[Neuer Paketstand und verbleibender Abschluss](CLUBUNIO-ROLE-MFA-APP-DEV-20261201.md).
+Separaten DEV-Plattformclient um obligatorischen OTP-Flow/ACR ergaenzt und
+realen Providertest bestanden. Neun Auth-Dateien und genau ein Featureflag
+auf DEV aktiviert; 29 native Rollbackchecks/55 Regressionstests erfolgreich.
+Andere Envbytes, Configwerte und Composer-Lock erhalten. Stage/PROD unveraendert.
+[Abnahme, Sicherungen und praktisch getesteter Rueckweg](CLUBUNIO-ROLE-MFA-APP-DEV-20261201.md).
 
 ## MFA: Providerfolgeauftrag abgeschlossen, App-Policy weiter aus
 
 Nach spaeterer Adminanmeldung und ausdruecklicher Freigabe beide DEV-Clients auf
 eigenen LoA1-/LoA2-Flow umgestellt. Passwort-/OTP-/ACR-/Signaturtests fuer beide
 Clients bestanden; Stage/PROD und alle sonstigen Clientattribute unveraendert.
-Rollenbezogene App-Policy bleibt aus. [Aktueller Nachtrag mit Belegen und Rueckweg](CLUBUNIO-ROLE-MFA-DEV-20261201.md).
+Rollenbezogene App-Policy im anschliessenden Paket aktiviert. [Provider-Nachtrag mit Belegen und Rueckweg](CLUBUNIO-ROLE-MFA-DEV-20261201.md).
 
 ### Historischer Befund vor der Adminfreigabe
 

@@ -1,10 +1,9 @@
 # DEV-MFA: beide Clientflows aktiviert und geprueft (01.12.2026)
 
-Aktueller Folgeauftrag: natives Rollen-MFA-Paket mit 25 Checks geprueft, ersten
-Versuch wegen fehlendem separatem DEV-Plattform-Flow/ACR-Mapping vollstaendig
-zurueckgenommen. Policy weiterhin aus; erneute Adminanmeldung fuer das letzte
-Provider-Gate erforderlich.
-[App-Paket, getesteter Rueckweg und Abschlussplan](CLUBUNIO-ROLE-MFA-APP-DEV-20261201.md).
+Aktueller Folgeauftrag abgeschlossen: natives Rollen-MFA-Paket mit 29 Checks
+und 55 Regressionstests auf DEV aktiviert, Plattform-OTP-/ACR-Providerabnahme
+erfolgreich. Erster Versuch und Rueckweg bleiben unten historisch dokumentiert.
+[Aktuelles App-Paket, Belege und Rueckweg](CLUBUNIO-ROLE-MFA-APP-DEV-20261201.md).
 
 
 Nach ausdruecklicher Benutzerfreigabe die Browser-Overrides ausschliesslich von
@@ -81,17 +80,14 @@ Securitytests pruefen Signaturen, manipulierte Tokens, falsche Nonce/Audience/
 Issuer, abgelaufene/veraltete Anmeldung und RFC6238-TOTP-Referenzwerte.
 3076 DE-/EN-Uebersetzungsschluessel erfolgreich geprueft.
 
-## Verbleibende Anwendungsabnahme
+## Anschliessende Anwendungsabnahme
 
-Die rollenbezogene Anwendungs-Policy bleibt deaktiviert. Die sechs vorbereiteten
-nativen Auth-Dateivarianten sind nicht ausgerollt; ihr Abgleich und die anschliessende
-Policyaktivierung bleiben eine separate Pendenz. Die aktuelle Anwendung fordert
-weiterhin starke MFA. [Nativer Statusnachweis](evidence/role-mfa-dev-20261201/native-policy-status.json).
-Der Provider-Abschluss ist keine Dashboard-/Mitglieder-
-Anmeldung mit einem fachlich zugeordneten realen Konto: Die synthetischen Konten
-wurden nur bis zum IdP-Callback und Tokenaustausch geprueft; der Anwendungs-
-Callback wurde mit ihnen nicht aufgerufen. Keine bestehende Benutzerzuordnung
-oder Fachdatensaetze fuer diese Probe angelegt.
+Das neun Dateien umfassende App-Paket einschliesslich Sitzungsmiddleware und
+rollenbezogener Policy ist inzwischen auf DEV aktiv. 29 native Callback-/
+Rollen-/Sitzungschecks und der separate Plattform-Providertest bestanden.
+[App-Abschluss und aktueller Rueckweg](CLUBUNIO-ROLE-MFA-APP-DEV-20261201.md).
+Die oben dokumentierten synthetischen IdP-Tests waren keine persoenliche
+Browser-/Dashboard-Anmeldung; diese bleibt weiterhin separat.
 
 ## Rueckweg
 

@@ -138,6 +138,29 @@ try {
     $check($response->getStatusCode() === 302 && Auth::guard('clubunio')->id() === (int) $id
         && KeycloakWebAssurance::acceptsSession($actor, $session->get('clubunio.oidc.assurance')), 'strong_office_backoffice_callback');
     $check($db->table('clubunio.account_passkeys')->where('account_id', $id)->count() === 0, 'no_existing_factors_touched');
+    $db->table('clubunio.platform_admins')->where('account_id', $id)->update(['active' => true]);
+    config(['clubunio-platform-oidc.subjects' => [$subject => (int) $id], 'clubunio-platform-oidc.legacy_allowed' => false]);
+    $platformRequest = Request::create('https://dev.clubunio.ch/platform/oidc/callback?state=synthetic&code=synthetic');
+    $platformRequest->setLaravelSession($session);
+    $platformRequest->setRouteResolver(fn () => (new Illuminate\Routing\Route('GET', '/platform/oidc/callback', fn () => null))->name('clubunio.platform.oidc.callback'));
+    $platformPending = array_replace($pending, ['callback' => 'https://dev.clubunio.ch/platform/oidc/callback', 'client' => config('clubunio-platform-oidc.client')]);
+    $session->put('platform.oidc.pending', $platformPending);
+    $exchange->claims->acr = '1';
+    $reject(fn () => $controller->callback($platformRequest, app(PlatformAdministrationService::class)), 'platform_basic_callback_rejected');
+    $exchange->claims->acr = KeycloakWebAssurance::requiredLevel(true);
+    $session->put('platform.oidc.pending', $platformPending);
+    $response = $controller->callback($platformRequest, app(PlatformAdministrationService::class));
+    $check($response->getStatusCode() === 302 && Auth::guard('platform')->id() === (int) $id
+        && KeycloakWebAssurance::acceptsSession($actor, $session->get('platform.oidc.assurance'), true), 'platform_strong_callback_session');
+    $platformPage = Request::create('https://dev.clubunio.ch/platform');
+    $platformPage->setLaravelSession($session);
+    $platformPage->setRouteResolver(fn () => (new Illuminate\Routing\Route('GET', '/platform', fn () => null))->name('clubunio.platform.index'));
+    $platformPage->setUserResolver(fn ($guard = null) => Auth::guard($guard ?? 'platform')->user());
+    $platformMiddleware = app(App\ClubUnio\Http\RequirePlatformAdministrator::class);
+    $check($platformMiddleware->handle($platformPage, fn () => response('synthetic-platform-ok'))->getContent() === 'synthetic-platform-ok', 'platform_protected_page_accepts_strong_session');
+    $session->forget('platform.oidc.assurance');
+    $response = $platformMiddleware->handle($platformPage, fn () => throw new LogicException('Platform missing assurance reached controller'));
+    $check($response->getStatusCode() === 302 && !Auth::guard('platform')->check(), 'platform_missing_assurance_revokes_session');
 } catch (Throwable $error) {
     $failure = $error;
 } finally {

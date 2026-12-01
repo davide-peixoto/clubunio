@@ -1,12 +1,17 @@
 {
-  "role_mfa_enabled": false,
-  "new_policy_class_file_present": false,
-  "platform_provider_gate_passed": false,
-  "admin_login_required": true,
-  "candidate_checks": 25,
+  "role_mfa_enabled": true,
+  "all_other_cached_values_preserved": true,
+  "nine_source_hashes_match": true,
+  "other_environment_bytes_preserved": true,
+  "composer_lock_unchanged": true,
+  "maintenance_off": true,
+  "platform_provider_gate_passed": true,
+  "admin_login_required": false,
+  "native_checks": 29,
   "local_regression_tests": 55,
   "local_assertions": 677,
-  "offline_security_tests": 8,
-  "translation_keys": 3076,
-  "stage_prod_unchanged": true
+  "stage_prod_unchanged": true,
+  "native_callback_exchange_stubbed": true,
+  "personal_browser_acceptance_completed": false,
+  "synthetic_identity_accounts_remaining": 0
 }

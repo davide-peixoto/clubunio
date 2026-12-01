@@ -1,0 +1,41 @@
+[
+  {
+    "host": "dev.clubunio.ch",
+    "path": "/vereinslogin/oidc/start",
+    "client": "clubunio-verein-dev",
+    "health_status": 200,
+    "login_start_status": 302,
+    "identity_origin_valid": true,
+    "client_valid": true,
+    "pkce_s256": true,
+    "fresh_login": true,
+    "strong_acr_requested": false,
+    "expected_assurance_requested": true
+  },
+  {
+    "host": "dev-clubunio.svsissach.ch",
+    "path": "/vereinslogin/oidc/start",
+    "client": "clubunio-sv-sissach-dev",
+    "health_status": 200,
+    "login_start_status": 302,
+    "identity_origin_valid": true,
+    "client_valid": true,
+    "pkce_s256": true,
+    "fresh_login": true,
+    "strong_acr_requested": false,
+    "expected_assurance_requested": true
+  },
+  {
+    "host": "dev.clubunio.ch",
+    "path": "/platform/oidc/start",
+    "client": "clubunio-platform-dev",
+    "health_status": 200,
+    "login_start_status": 302,
+    "identity_origin_valid": true,
+    "client_valid": true,
+    "pkce_s256": true,
+    "fresh_login": true,
+    "strong_acr_requested": true,
+    "expected_assurance_requested": true
+  }
+]

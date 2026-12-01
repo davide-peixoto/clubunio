@@ -1,13 +1,14 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
-## Rollen-MFA-Kandidat geprueft, Ausgangsstand wiederhergestellt (01.12.2026)
+## Rollen-MFA auf DEV aktiv (01.12.2026)
 
-Neun Auth-Dateien mit 25 nativen Checks geprueft und kurzzeitig installiert.
-Wegen fehlendem eigenem DEV-Plattform-Flow/ACR-Mapping und abgelaufener
-Adminanmeldung vollstaendig zurueckgenommen: Quellen, Env, Configcache exakt
-wie vorher, Policy aus. Beide Healthchecks HTTP200, Stage/PROD unveraendert.
-[Nachweise, getesteter Rueckweg und verbleibender Adminschritt](CLUBUNIO-ROLE-MFA-APP-DEV-20261201.md).
-
+Plattform-DEV-Client mit obligatorischem OTP-Flow/ACR geprueft, danach neun
+Auth-Dateien installiert und exakt ein Env-/Configcache-Flag aktiviert.
+29 native Rollbackchecks, 55 lokale Regressionstests und beide Healthchecks
+gruen. Andere Envbytes, Configwerte und Composer-Lock erhalten; verschluesselte
+Sicherungen unter `/root/role-mfa-app-20261201-v2`. Keine Migration,
+Stage/PROD unveraendert. Ersten Rueckweg praktisch getestet.
+[Abnahmebelege und Rueckweg](CLUBUNIO-ROLE-MFA-APP-DEV-20261201.md).
 
 ## Technische DEV-Pendenzen abgeschlossen / Grenzen (01.12.2026)
 
@@ -22,8 +23,8 @@ Quellen behoben:423 Teams/fuenf Abfragen, native DE/EN-Page unter drei Sekunden.
 83 Owner-/Render-/Importchecks erneut gruen; Pi ohne fehlgeschlagene Dienste.
 Browserendabnahmen durch zeitweiliges Chrome-NXDOMAIN/erneuten Login begrenzt.
 MFA-Nachtrag: beide DEV-Clientflows nach Freigabe auf separaten Stufenflow
-umgestellt; reale Passwort-/OTP-/ACR-Tests erfolgreich. Rollenbezogene App-Policy
-bleibt aus, keine Appdateien fuer diesen Nachtrag ausgerollt.
+umgestellt; reale Passwort-/OTP-/ACR-Tests erfolgreich. Im anschliessenden
+App-Paket Rollenpolicy auf DEV aktiviert und neun Auth-Dateien abgenommen.
 [Providerabnahme und Rueckweg](CLUBUNIO-ROLE-MFA-DEV-20261201.md).
 Keine Stage-/PROD-Aenderung.
 [Nachweise, Sicherungen und Rueckwege](CLUBUNIO-DEV-CLOSURE-20261201.md).

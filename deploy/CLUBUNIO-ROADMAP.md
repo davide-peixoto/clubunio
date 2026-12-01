@@ -20,10 +20,10 @@ Keine neue DDL oder automatische Altbestandskorrektur.
 - [x] Beide DEV-Clientoverrides nach ausdruecklicher Freigabe umgestellt;
   Passwort-/OTP-/ACR-Abnahme fuer beide Clients bestanden, Stage/PROD unveraendert.
 - [x] Native Auth-Dateivarianten vollstaendig abgeglichen; neun Dateien und
-  Sitzungsmiddleware mit 25 nativen Rollbackchecks/55 Regressionstests geprueft.
-- [ ] DEV-Plattformclient nach erneuter Keycloak-Adminanmeldung um obligatorischen
-  OTP-Flow/ACR-Mapping ergaenzen, echten Providertest bestehen und App-Policy erneut
-  ausrollen. Ersten Versuch vollstaendig zurueckgenommen; aktueller Stand Policy aus.
+  Sitzungsmiddleware mit abschliessend 29 nativen Rollbackchecks/55 Regressionstests geprueft.
+- [x] DEV-Plattformclient um obligatorischen OTP-Flow/ACR-Mapping ergaenzt,
+  echten Providertest bestanden und App-Policy auf DEV dauerhaft aktiviert.
+  Quellen/Env/Configcache gezielt geprueft, erster Rueckweg praktisch getestet.
   [Paket, Nachweise und konkreter Abschluss](CLUBUNIO-ROLE-MFA-APP-DEV-20261201.md).
   [Aktueller MFA-Nachtrag](CLUBUNIO-ROLE-MFA-DEV-20261201.md).
 
@@ -43,7 +43,7 @@ Keine neue DDL oder automatische Altbestandskorrektur.
 - [x] 219 aktuelle Rechnungsempfaengerfaelle nach Gruenden rein lesend aufgeteilt;
   keine fachlichen Daten erraten oder historische Ledger veraendert.
 - [x] MFA-Provider: LoA1 vor LoA2 auf beiden DEV-Clients aktiv; echte Passwort-/
-  Faktor-/Signaturabnahme erfolgreich. Rollenbezogene App-Policy bleibt aus.
+  Faktor-/Signaturabnahme erfolgreich. Rollenbezogene App-Policy auf DEV aktiv.
 - [ ] Angemeldete Browserendabnahme von Beitraegen, Ownerfolgepaket, Material und
   allen Clubhausdialogen nach stabiler DNS-Aufloesung bzw. erneuter Anmeldung.
 - [ ] Fachliche Rechnungsempfaenger-/Bexiozuordnungen, echte Providerzugriffe,

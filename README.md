@@ -17,13 +17,14 @@ Mehrprozesstest in leerer QA-Datenbank erfolgreich. Unlesbares Ereignisverzeichn
 und Material-504 behoben: 423 Teams in fuenf Abfragen, DE/EN-Render unter drei
 Sekunden. Owner-/Import-/Monitoringchecks erneut gruen, Android-Testkandidaten
 gebaut. Beide DEV-MFA-Clientflows umgestellt und Passwort-/OTP-/Signaturtests
-bestanden. Rollenbezogene App-Policy, fachliche Datenkorrekturen und weitere
+bestanden. Rollenbezogene App-Policy auf DEV aktiv; Plattform-OTP-/ACR-Abnahme
+und 29 native Checks erfolgreich. Fachliche Datenkorrekturen und weitere
 Provider-/Browser-/Geraete-Endabnahmen bleiben getrennt; Stage/PROD unveraendert.
 [Abschluss, Belege und verbleibende Grenzen](deploy/CLUBUNIO-DEV-CLOSURE-20261201.md).
 
-Rollen-MFA-Folgepaket: neun native Auth-Dateien und 25 Rollbackchecks fertig;
-wegen fehlendem DEV-Plattform-Flow/ACR-Mapping ersten Versuch zurueckgenommen.
-Policy bleibt aus bis erneute Adminanmeldung und Plattform-Providerabnahme.
+Rollen-MFA-Folgepaket abgeschlossen: neun Auth-Dateien auf DEV aktiv,
+verpflichtenden Plattform-OTP-Flow/ACR geprueft; 29 native Rollbackchecks und
+55 Regressionstests gruen. Erster Rueckweg praktisch getestet.
 [Paketstand und konkreter Abschluss](deploy/CLUBUNIO-ROLE-MFA-APP-DEV-20261201.md).
 
 ## Designprüfung der Vereinsmodule (01.12.2026)

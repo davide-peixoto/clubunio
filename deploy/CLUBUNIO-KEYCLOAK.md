@@ -1,14 +1,14 @@
 # ClubUnio Keycloak
 
-## Offenes DEV-Plattform-Gate fuer die App-Policy (01.12.2026)
+## DEV-Plattform-Gate und Rollenpolicy abgeschlossen (01.12.2026)
 
-Die beiden Vereins-DEV-Clients sind abgenommen. Der separate Plattform-DEV-Client
-braucht vor Aktivierung des nativen Rollen-MFA-Pakets noch ein obligatorisches
-OTP-Browser-Override und ACR-Mapping. Im Folgeauftrag keine IdP-Einstellung
-veraendert, da die Adminanmeldung abgelaufen war. App-Versuch vollstaendig
-zurueckgenommen, Policy aus; Stage/PROD unveraendert.
-[Vorbereitetes Paket und exakter naechster Schritt](CLUBUNIO-ROLE-MFA-APP-DEV-20261201.md).
-
+Zusaetzlich zu den zwei Vereinsclients nur den DEV-Plattformclient auf den
+bestehenden obligatorischen OTP-Flow gebunden und ACR-Mapping ergaenzt.
+Echte OTP-Pflicht auch ohne ACR, Einrichtung, Faktorlogin und signierte Claims
+geprueft. Rollen-MFA-App-Paket anschliessend auf DEV aktiviert, 29 native
+Checks erfolgreich. Gemeinsame Flowdefinitionen und alle anderen Clients
+samt Stage/PROD unveraendert.
+[Abschlussbelege und Rueckweg](CLUBUNIO-ROLE-MFA-APP-DEV-20261201.md).
 
 ## DEV-Stufenflow aktiv und Login/MFA geprueft (01.12.2026)
 
@@ -17,7 +17,7 @@ separaten Level1-/Level2-Flow umgestellt. Passwort-Login, OTP-Einrichtung,
 frischer Faktorlogin, falsches Passwort/OTP und signierte ACR-Claims fuer beide
 Clients erfolgreich geprueft. Testkonten entfernt. Alle anderen Clientbindungen,
 saemtliche Clientattribute und Realm-Default unveraendert, insbesondere Stage/PROD.
-Die Anwendung fordert weiter starke MFA; Rollenpolicy bleibt deaktiviert.
+Die anschliessende Rollenpolicy-Aktivierung ist im App-Paket oben dokumentiert.
 [Abnahmebelege, verbleibende App-Pendenz und Rueckweg](CLUBUNIO-ROLE-MFA-DEV-20261201.md).
 
 ## Aktivierungslinks sieben Tage / erneut senden (01.12.2026)
