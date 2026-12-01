@@ -23,7 +23,20 @@ Sechs Quelldigests und unveraenderte Env-/Configcache-/Composer-Lock-Bytes
 bestaetigt; parallele MFA-Konfiguration erhalten. Sicherung und Receipt unter
 `/root/team-training-cancellations-dev-20261201-1796159305817039301`.
 Stage/PROD unveraendert. Physische Push-/Browserabnahme separat offen.
-[Migration, praktischer Rueckweg und Performance-Pendenz](CLUBUNIO-TEAM-TRAINING-CANCELLATIONS.md).
+[Migration, praktischer Rueckweg und Performance-Abnahme](CLUBUNIO-TEAM-TRAINING-CANCELLATIONS.md).
+
+Performance-Folgepaket `cdfda049` ebenfalls auf DEV: vier Services plus QA,
+native Originale/Receipt unter
+`/root/training-cancellation-performance-dev-20261201-1796161442146796929`.
+88 Kandidatenchecks ausserhalb der Webwartung, anschliessend 24 Runtimechecks;
+alle synthetischen Daten zurueckgerollt, keine externen Aufrufe. Keycloak-
+Trainerabsage 13,506 auf 5,542 Sekunden/253 auf 108 SQL-Abfragen im identischen
+synthetischen Vergleich; installierter ungebundener Trainer 4,999 Sekunden/98
+Abfragen. Keine garantierte HTTP-Latenz oder abgeschlossene Geraeteabnahme.
+Frische Rechte, Audit und Inbox-/Push-Intents erhalten. Fuenf SHA256-Digests,
+unveraenderte Env-/Configcache-/Lockbytes, FPM und HTTP200/302/401 bestaetigt.
+Kein offener Wartungsmodus, keine DDL, keine breiten Cache-/Workerumstellungen.
+Stage/PROD unveraendert.
 
 ## Rollen-MFA auf DEV aktiv (01.12.2026)
 

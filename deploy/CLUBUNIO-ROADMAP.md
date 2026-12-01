@@ -20,12 +20,25 @@ Owner-Abnahme; keine Gesamtfreigabe. Stage/PROD unveraendert.
 - [x] Bestehender Audit-/Nachrichtenweg, keine Absage-E-Mail oder neue Rechte.
 - [x] Gezielt auf DEV ausgerollt: 71 native Kandidatenchecks, 24 Runtimechecks,
   Hash-/Konfigurationsnachweis und HTTP200/302/401; alle Testdaten zurueckgerollt.
-- [ ] Angemeldete Web-/App-/Pushabnahme; native CLI-Fanout-Latenz gezielt
-  optimieren, ohne Rechte-/Herkunftspruefungen abzuschwaechen.
+- [x] Performance-Folgepaket auf DEV: frische Rechte-/Rollenabfragen und
+  Benachrichtigungslesen gebuendelt, keine neue Berechtigungscache-Lebensdauer.
+  Keycloak-Trainerabsage nativ 13,506 auf 5,542 Sekunden, 253 auf 108 Abfragen;
+  synthetischer Rollbackvergleich, kein HTTP-/Lastbenchmark.
+- [x] 234 lokale Tests/3104 Assertions (neun native Tests ausgelassen),
+  24 bestehende Nachrichtenfaelle, 88 native Kandidaten- und 24 Runtimechecks.
+  Keine DDL oder Rollen-/Konfigurationsaenderung; nativen Hash-/HTTP-Nachweis erneuert.
+- [ ] Angemeldete Web-/App-/Pushabnahme und reale Mehrbenutzerlatenz separat.
 - Stage/PROD unveraendert; eigener Rollout und Abnahme nur nach Freigabe.
 
 Keine neue DDL oder automatische Altbestandskorrektur.
 [Vertrag, Abnahme und Migrationsweg](CLUBUNIO-TEAM-TRAINING-CANCELLATIONS.md).
+
+Spaetere Stage-/PROD-Uebernahme nur nach Freigabe: vollstaendiges aktuelles
+Vertreter-/Planungs-/Nachrichtenschema voraussetzen, vier Performance-Services
+gemeinsam gegen native Varianten abgleichen, Rechte-/Konflikt-/Sprachtests
+wiederholen. Keine Rechte, Mitgliedschaften, Vorlagen oder alten Absagen migrieren.
+Rueckweg nur die zusammengehoerigen Servicequellen; datierte Ausnahmen und
+Verlauf/Nachrichten erhalten. Diese Ziele wurden jetzt nicht angefasst.
 
 ## DEV-Abschluss der technischen Pendenzen (01.12.2026)
 
