@@ -1,0 +1,87 @@
+{
+  "recorded_at": "2026-12-01T07:10:18.921686+00:00",
+  "environment": "dev",
+  "base_implementation": "1d0f310bb7ec977f2fcb39103522943e5d54dbc0",
+  "release_path": "/var/www/svs-laravel/releases/20261128-clubunio-bexio-members-v1",
+  "runtime_files": 83,
+  "hash_verification": {
+    "files": 83,
+    "mismatches": [],
+    "maintenance": false
+  },
+  "backup": {
+    "database": "clubunio_dev",
+    "cipher_sha256": "484705c71166f59f34e61f2550f3473c376788ae230f81b74c65ace425c6da3c",
+    "decode_verified": true,
+    "restore_verified": true,
+    "restored_tables": 305,
+    "restored_migrations_applied": 5,
+    "live_ddl_rollback_verified": true
+  },
+  "database": {
+    "database": "clubunio_dev",
+    "migrations": 5,
+    "backup_verified": true,
+    "rights_unchanged": true,
+    "sql_sha256": "0be1f3451ef226bc9762e5a89908941c424d6342147d68931670acf6679bd5b1",
+    "audit_actor_rows": 85,
+    "attribution_fks": 41
+  },
+  "runtime": {
+    "installed": true,
+    "files": 83,
+    "release": "/var/www/svs-laravel/releases/20261128-clubunio-bexio-members-v1",
+    "checks": {
+      "platform": 29,
+      "support": 45,
+      "render": 12
+    },
+    "protected_unchanged": true
+  },
+  "http": [
+    {
+      "path": "/up",
+      "status": 200
+    },
+    {
+      "path": "/platform/owner",
+      "status": 302
+    },
+    {
+      "path": "/platform/operations",
+      "status": 302
+    },
+    {
+      "path": "/platform/subscriptions",
+      "status": 302
+    },
+    {
+      "path": "/api/mobile/v1/context",
+      "status": 401
+    },
+    {
+      "path": "/css/clubunio-owner.css",
+      "status": 200,
+      "sha256": "e7b3091eadf1fb7ecb91921a7687a5d63ef0b37f719c605d66ab28f83719cd1f"
+    },
+    {
+      "path": "/js/clubunio-owner.js",
+      "status": 200,
+      "sha256": "28a8cf92131d16893c01c8b8079d36e24c8d6ba90b60729e2a2f266bd65af3e9"
+    }
+  ],
+  "stage_prod_changed": false,
+  "owner_tables_absent_on_other_instances": {
+    "stage": true,
+    "prod": true
+  },
+  "interactive_browser_acceptance": false,
+  "native_platform_policy": "Existing OIDC guard, origin, expiry and fresh platform role; no WebAssurance/MFA proof added or claimed.",
+  "new_table_row_counts_at_verification": {
+    "support_sessions": 0,
+    "onboarding": 0,
+    "imports": 0,
+    "subscriptions": 0,
+    "smtp": 0
+  }
+}

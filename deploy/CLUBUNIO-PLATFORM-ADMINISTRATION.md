@@ -4,7 +4,8 @@
 
 Owner-Dashboard, Vereinscockpit, Einrichtung/Import, Subscriptions,
 Vereins-SMTP und unbefristeter Owner-Support sind lokal implementiert.
-Serverinstallation separat; bisherige Betriebsfreigaben bleiben bestehen.
+Auf DEV seit01.12.2026 aktiviert; Stage/PROD unveraendert.
+[DEV-Abnahme und Rueckweg](CLUBUNIO-OWNER-DEV-20261201.md).
 [Aktueller Umfang, Abnahme, Migration und Rueckweg](CLUBUNIO-OWNER-COCKPIT.md).
 
 ## Zugriff und Umfang

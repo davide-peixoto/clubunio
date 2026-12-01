@@ -1,6 +1,9 @@
 # Owner-Cockpit und Plattformausbau
 
 Stand 01.12.2026. Umsetzung im kanonischen Repository `C:\ClubUnio`.
+Auf DEV mit83 Dateien, fuenf Migrationen und86 nativen Runtime-/Renderpruefungen
+aktiviert; Stage/PROD unveraendert.
+[DEV-Abnahme und Rueckweg](CLUBUNIO-OWNER-DEV-20261201.md).
 Die Arbeiten betreffen die ClubUnio-Webplattform. Kein Datenrefresh, keine
 automatische Rechnungszustellung oder Bankzahlung und keine SaaS-Betriebsumstellung.
 Serveraktivierung ist ein eigenes, unten beschriebenes Release; ein Git-Push

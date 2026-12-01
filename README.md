@@ -13,10 +13,12 @@ nativer Neubau und reale Provider-/Geraeteabnahme noch erforderlich. PROD unvera
 Owner-Dashboard im React-/ClubUnio-Design, Betriebsnachweise/Kosten, Vereinscockpit,
 fortsetzbare Einrichtung mit XLSX-/CSV-Migration und optionaler KI-Spaltenzuordnung,
 versionierte Subscription-Vertraege/Rechnungsvorschauen und verschluesseltes
-Vereins-SMTP lokal implementiert. Owner-Support je Verein ohne festen Timer,
+Vereins-SMTP auf DEV aktiviert. Owner-Support je Verein ohne festen Timer,
 mit persoenlichem Audit und separater lesender Benutzerdiagnose.
-Gezielte Migrationen und CI-Pruefungen vorbereitet; keine Serveraktivierung,
-automatische Fakturierung, echte Zahlung oder SaaS-Betriebsumstellung.
+Fuenf gezielte Migrationen, verschluesselte Wiederherstellungsprobe und86 native
+Runtime-/Renderpruefungen erfolgreich. Stage/PROD unveraendert; keine automatische
+Fakturierung, echte Zahlung oder SaaS-Betriebsumstellung.
+[DEV-Release und Rueckweg](deploy/CLUBUNIO-OWNER-DEV-20261201.md).
 [Umfang, Abnahme und Migrationsplan](deploy/CLUBUNIO-OWNER-COCKPIT.md).
 
 ## Mobile Supportdiagnose und Updatehinweis (30.11.2026)

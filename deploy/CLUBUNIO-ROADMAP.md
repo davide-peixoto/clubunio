@@ -38,13 +38,16 @@ kein automatisches Kopieren von PROD-Schluesseln oder Veroeffentlichen alter Men
 - [x] CI mit frischem PostgreSQL-Service und gezielter nativer Migrationspruefung.
 - [x] GitHub-Lauf46536576805:50 Tests/349 Assertions, alle drei nativen Faelle
   ohne Skip, Migrationen/Actor-FKs und echter Mitgliederimport erfolgreich.
-- [ ] Kontrolliertes DEV-Release mit Backup, nativen Instanzvarianten und Anmeldung.
+- [x] Kontrolliertes DEV-Release:83 Dateien, fuenf Migrationen, verschluesselte
+  Vollwiederherstellung,86 native Runtime-/Renderpruefungen; Rechte/Config erhalten.
+- [ ] Angemeldete manuelle DEV-Desktop-/Mobilabnahme; Browser zeigt normale Anmeldung.
 - [ ] Stage/PROD separat promovieren und abnehmen; keine pauschale Freigabe.
 - [ ] Echte Domains/SMTP-Verbindungen nur mit eigener Einrichtung/Providerabnahme.
 - [ ] Externes Livemonitoring, komplexe Beziehungs-/Finanzmigration und automatische
   SaaS-Fakturierung sind keine automatisch aktivierten Funktionen dieses Pakets.
 
 [Umfang, Quellen, Grenzen, Abnahme und Rueckweg](CLUBUNIO-OWNER-COCKPIT.md).
+[DEV-Release, Sicherung und Runtime-Nachweise](CLUBUNIO-OWNER-DEV-20261201.md).
 
 ## Supportdiagnose und App-Updatehinweis (30.11.2026)
 

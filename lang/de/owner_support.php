@@ -18,4 +18,6 @@ return [
     'viewing' => 'Nur-Lesen-Benutzeransicht: :target',
     'view_hint' => 'Die Benutzeransicht verwendet die tatsächlichen Sichtrechte des ausgewählten Kontos. Änderungen, Downloads und externe Aktionen sind dort gesperrt.',
     'read_only' => 'Diese Aktion ist in der Nur-Lesen-Benutzeransicht gesperrt.',
+    'personal_request_membership' => 'Persönliche Clubhausanfragen benötigen eine eigene Vereinszuordnung. Im Supportmodus kannst du bestehende Anfragen verwalten und freigeben.',
+    'queued_import_membership' => 'Ein Menüimport im Hintergrund benötigt eigene Vereinsrechte ausserhalb des Supportmodus. Menüs kannst du hier weiterhin direkt bearbeiten und bestehende Importergebnisse prüfen.',
 ];

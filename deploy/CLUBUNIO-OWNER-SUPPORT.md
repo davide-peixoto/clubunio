@@ -1,7 +1,8 @@
 # Owner-Support aus der Plattform
 
-Stand 01.12.2026. Lokal implementiert, keine Servermigration oder Aktivierung durch
-diese Arbeiten. Der bisherige vereinsbezogene Nur-Lesen-Support bleibt unveraendert.
+Stand 01.12.2026. Auf DEV aktiviert und nativ geprueft; Stage/PROD unveraendert.
+Der bisherige vereinsbezogene Nur-Lesen-Support bleibt unveraendert.
+[DEV-Abnahme, native Loginpolicy und Rueckweg](CLUBUNIO-OWNER-DEV-20261201.md).
 
 ## Bedienung
 
@@ -33,8 +34,16 @@ bestehende MFA-Frische der Plattformanmeldung nicht verlaengert.
 
 `OwnerSupportMiddleware` validiert die originale Anmeldung vor jeder Anfrage:
 aktiver persoenlicher Plattformadmin, nicht beendete Supportsitzung, gleicher
-Ursprung, keine Vereinsdomain. Bei Plattform-OIDC werden HTTPS, exakter Ursprung,
-normale Anmeldefrist und bestehender MFA-/Widerrufsnachweis erneut geprueft.
+Ursprung, keine Vereinsdomain. Ein beim Start gebundener AccountSecurity-Stamp
+wird mit dem frisch geladenen Konto verglichen; Passwort-/Sitzungswiderruf und
+fehlender Stamp beenden den Zugriff. Bei Plattform-OIDC werden HTTPS, exakter
+Ursprung und normale Anmeldefrist erneut geprueft. Die weitere Pruefung delegiert
+an die **installierte** `RequirePlatformAdministrator`-Policy: der kanonische
+Stand verlangt den bestehenden WebAssurance-/MFA-Nachweis. Die bisherige native
+DEV-Variante besitzt diese Klasse und den Plattform-MFA-Sessionnachweis nicht;
+dort werden die bestehende OIDC-Policy und der neue Support-Stamp verwendet.
+Das erweitert keine native Loginpolicy und behauptet keine nachgewiesene
+Plattform-MFA fuer diesen Altstand.
 
 Im Vollzugriff wird ausschliesslich fuer den laufenden Request der originale
 Owner als Backofficebenutzer gesetzt. `OwnerSupport::allows()` prueft die
@@ -91,9 +100,15 @@ ist sie trotzdem unbrauchbar. Das Journal ist kein extern unveraenderliches Arch
 
 Externe Aktionen behalten bestehende Providerfreigaben und Bestaetigungen.
 Keine Bankzahlungen, kein automatischer Testversand. Die parallel in Bearbeitung
-befindlichen neuen Clubhaus-Reservations-/Import-/Benachrichtigungsdienste sind
-nicht Bestandteil dieser Supportabnahme; dortige direkte Mitgliedschaftsgates
-duerfen nicht pauschal entfernt werden.
+befindlichen neuen Clubhaus-Reservations-/Import-/Benachrichtigungsdienste
+behalten ihre direkten Mitgliedschaftsgates. Persoenliche Clubhausanfragen
+werden im Supportmodus nur mit echter eigener Vereinszuordnung angeboten;
+Verwalten/Freigeben bestehender Anfragen bleibt moeglich. Neue Menueimportjobs
+brauchen zusaetzlich die normalen Menue-Schreibrechte ohne Support-Capability,
+weil der spaetere Worker diese temporaere Berechtigung nicht uebernimmt. UI und
+Service sperren unbrauchbare Starts vor Dateiverarbeitung/Queueanlage mit
+DE/EN-Hinweis. Direkte Menuebearbeitung und Pruefung vorhandener Importresultate
+bleiben moeglich. Eigentums-Fremdschluessel werden nicht aufgeweicht.
 
 ## Migration und Rueckweg
 
@@ -127,7 +142,7 @@ Identitaet ohne Vereinsmitgliedschaft. Details und Link im
 [Paketnachweis](CLUBUNIO-OWNER-COCKPIT.md#github-abnahme-und-synchronisation).
 
 `php vendor/phpunit/phpunit/phpunit tests/Feature/OwnerSupportTest.php`:
-12 Tests / 126 Assertions erfolgreich, synthetisches SQLite mit isoliertem
+14 Tests / 154 Assertions erfolgreich, synthetisches SQLite mit isoliertem
 `clubora`-Schema und gesperrten externen HTTP-Aufrufen. Geprueft:
 
 - Eigene Identitaet, mutierende Fachrequests, keine persistente Vereinszuordnung.
@@ -135,12 +150,25 @@ Identitaet ohne Vereinsmitgliedschaft. Details und Link im
 - Sofortiger Plattformwiderruf, fremder Verein, verschachtelter Start, fremder Actor.
 - Erneute Sitzungsgueltigkeitspruefung innerhalb einer Mutation, Herkunftswechsel
   und ausdruecklicher Plattformlogout mit geschlossenem Supportdatensatz.
+- Fehlender Support-Stamp sowie frischer Passwort-/Sessionversionswiderruf.
 - Echter Plattform-OIDC-Guard, MFA-Nachweis, regulaerer Ablauf und Guard-/Hash-Restore.
 - Benutzeransicht mit tatsaechlichen Rechten, Schreibsperre und Zielwiderruf.
 - Echte `MemberService::create()`-Mutation mit zusammengesetztem Audit-FK zur
   Actorregistry: Owner bleibt Actor ohne Mitgliedschaft; Attribution allein
   erlaubt nach Beenden keinen Vereinszugriff. SQLite verwendet hierzu einen
   kleinen Attributionstrigger als Fixture, nicht die PostgreSQL-Migration.
+- Clubhaus: Verwalten/Freigeben ohne persoenliche Mitgliedschaft, gesperrte
+  persoenliche Anfrageanlage, Queueimport nur mit echten normalen Menue-Rechten,
+  Wiederherstellung temporaer entfernter Autorisierungskontexte.
+
+Fuer die native DEV-Laufzeit liegt `tools/owner-support-dev-qa.php` bereit:
+exakte PostgreSQL-/DEV-Identitaet, Runtime-Tabellenrechte, synthetische
+Plattform-/Vereinskonten und Fachdaten innerhalb einer vollstaendig
+zurueckgerollten Transaktion. Er prueft Registrytrigger, echte Mitgliederanlage
+mit persoenlichem Actor, Nur-Lesen-Zielkonto, normalen Ablauf und Herkunftsgrenze.
+HTTP-Aufrufe sind gesperrt, Mail und Queue gefakt. Das ist ein explizit
+synthetischer Konsolen-Servicekontext, kein behaupteter interaktiver
+Passwort-/OIDC-/MFA-Login. Der Helfer ersetzt keine Browserabnahme.
 
 Native PostgreSQL-DDL-/Fachabnahme, angemeldete Desktop-/Mobil-Browserabnahme und
 instanzspezifischer Serverrollout stehen noch aus. Die Tests behaupten keine

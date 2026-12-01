@@ -18,4 +18,6 @@ return [
     'viewing' => 'Read-only user view: :target',
     'view_hint' => 'User view uses the selected account’s actual viewing permissions. Changes, downloads and external actions are blocked in this mode.',
     'read_only' => 'This action is blocked in read-only user view.',
+    'personal_request_membership' => 'Personal clubhouse requests require your own club membership. In support mode you can manage and approve existing requests.',
+    'queued_import_membership' => 'Background menu imports require your own club permissions outside support mode. You can still edit menus directly and review existing import results here.',
 ];

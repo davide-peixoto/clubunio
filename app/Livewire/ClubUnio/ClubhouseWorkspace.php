@@ -260,7 +260,8 @@ final class ClubhouseWorkspace extends Component implements HasActions, HasSchem
     public function importMenuAction(): Action
     {
         return Action::make('importMenu')->label(trans('clubhouse_import.import'))->icon('heroicon-o-document-arrow-up')
-            ->visible(fn () => $this->can('menus.write'))
+            ->visible(fn () => $this->can('menus.write')
+                && app(\App\ClubUnio\Services\ClubhouseMenuImports::class)->supportsQueuedStart(...$this->context()))
             ->schema([Hidden::make('revision'), FileUpload::make('file')->label(trans('clubhouse_import.file'))->disk('local')
                 ->acceptedFileTypes(['application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document','image/jpeg','image/png'])
                 ->maxSize(10240)->storeFiles(false)->required(),
@@ -467,10 +468,11 @@ final class ClubhouseWorkspace extends Component implements HasActions, HasSchem
         abort_unless(in_array($this->previewChannel, ['web', 'app'], true), 422);
         $overview = app(ClubhouseService::class)->overview($tenant, $this->previewChannel);
         $menus = collect($data['menus']);
+        $canStartMenuImport = app(\App\ClubUnio\Services\ClubhouseMenuImports::class)->supportsQueuedStart($actor, $tenant);
         $grants = $data['capabilities']['admin'] ? DB::connection('clubunio')->table('clubora.clubhouse_grants as g')
             ->join('clubora.accounts as a', 'a.id', '=', 'g.account_id')->where('g.tenant_id', $tenant->id)
             ->orderBy('a.display_name')->get(['g.*', 'a.display_name']) : collect();
 
-        return view('clubunio.clubhouse.workspace', compact('tenant', 'data', 'overview', 'menus', 'grants'));
+        return view('clubunio.clubhouse.workspace', compact('tenant', 'data', 'overview', 'menus', 'grants', 'canStartMenuImport'));
     }
 }

@@ -54,7 +54,11 @@ class ClubhouseReservationAccess
     {
         return [
             'request_create' => ! request()->attributes->has('clubunio_impersonation')
-                && ($this->member($actor, $tenant) || $this->allows($actor, $tenant, 'create')),
+                && ($this->member($actor, $tenant) || $this->allows($actor, $tenant, 'create'))
+                // A new personal request owns a real membership FK. Administrative
+                // support may manage requests without becoming their member owner.
+                && (! app(OwnerSupport::class)->active() || DB::connection('clubunio')->table('clubora.tenant_accounts')
+                    ->where('tenant_id', $tenant->id)->where('account_id', $actor->id)->exists()),
             'request_manage' => $this->allows($actor, $tenant, 'view'),
             'request_approve' => $this->allows($actor, $tenant, 'approve'),
         ];

@@ -1,0 +1,161 @@
+{
+  "platform": {
+    "ok": true,
+    "database": "clubunio_dev",
+    "schema": "clubunio",
+    "passed": 29,
+    "checks": [
+      "runtime_tenant_schema",
+      "runtime_account_schema",
+      "onboarding_revision_saved",
+      "onboarding_resumed",
+      "stale_onboarding_rejected",
+      "import_stage_idempotent",
+      "import_preview_valid",
+      "import_tenant_isolation",
+      "import_apply_idempotent",
+      "import_other_tenant_unchanged",
+      "import_ledger_applied",
+      "billing_preview_idempotent",
+      "billing_integer_rounding",
+      "billing_active_metric",
+      "billing_mrr_integer_metric",
+      "billing_unpaid_integer_metric",
+      "subscription_tenant_isolation",
+      "operations_evidence_roundtrip",
+      "operations_tenant_isolation",
+      "smtp_password_encrypted",
+      "smtp_encryption_roundtrip",
+      "smtp_metadata_hides_secret",
+      "smtp_empty_secret_preserved",
+      "smtp_remains_disabled",
+      "smtp_tenant_isolation",
+      "owner_no_membership_created",
+      "rollback_tenants_absent",
+      "rollback_accounts_absent",
+      "rollback_audit_absent"
+    ],
+    "rollback": true,
+    "external_calls": false
+  },
+  "support": {
+    "ok": true,
+    "checks": 45,
+    "passed": [
+      "postgresql_driver",
+      "exact_dev_connection",
+      "exact_dev_database",
+      "clean_transaction",
+      "known_native_schema",
+      "support_migration_present",
+      "actor_registry_present",
+      "runtime_owner_support_sessions_select",
+      "runtime_owner_support_sessions_insert",
+      "runtime_owner_support_sessions_update",
+      "runtime_tenant_audit_actors_select",
+      "runtime_tenant_audit_actors_insert",
+      "synthetic_console_actor",
+      "owner_has_no_membership",
+      "configured_origin",
+      "native_platform_policy_without_web_assurance",
+      "original_actor_and_tenant",
+      "full_support_session",
+      "runtime_support_trigger_attribution",
+      "full_support_capability",
+      "cross_tenant_denied",
+      "member_create_authorized",
+      "clubhouse_support_administrator",
+      "clubhouse_support_management",
+      "canonical_member_created",
+      "personal_actor_native_audit_fk",
+      "still_no_owner_membership",
+      "ended_session_immediately_denied",
+      "registry_never_grants_access",
+      "session_closed",
+      "historical_attribution_retained",
+      "support_stop_audit",
+      "runtime_membership_trigger_attribution",
+      "actual_target_identity",
+      "target_has_no_admin_capability",
+      "target_actual_read_permissions",
+      "target_write_denied",
+      "target_cross_tenant_denied",
+      "readonly_banner",
+      "original_actor_restored",
+      "readonly_post_blocked",
+      "native_platform_expiry_denied",
+      "expired_support_closed",
+      "native_origin_change_denied",
+      "all_fixtures_rolled_back"
+    ],
+    "authentication": "synthetic console service fixture; no interactive login"
+  },
+  "render": {
+    "ok": true,
+    "checks": 12,
+    "pages": [
+      {
+        "page": "dashboard",
+        "locale": "de",
+        "bytes": 8619
+      },
+      {
+        "page": "operations",
+        "locale": "de",
+        "bytes": 7713
+      },
+      {
+        "page": "club",
+        "locale": "de",
+        "bytes": 16708
+      },
+      {
+        "page": "onboarding",
+        "locale": "de",
+        "bytes": 10967
+      },
+      {
+        "page": "subscriptions",
+        "locale": "de",
+        "bytes": 7358
+      },
+      {
+        "page": "smtp",
+        "locale": "de",
+        "bytes": 4901
+      },
+      {
+        "page": "dashboard",
+        "locale": "en",
+        "bytes": 8403
+      },
+      {
+        "page": "operations",
+        "locale": "en",
+        "bytes": 7594
+      },
+      {
+        "page": "club",
+        "locale": "en",
+        "bytes": 16439
+      },
+      {
+        "page": "onboarding",
+        "locale": "en",
+        "bytes": 10539
+      },
+      {
+        "page": "subscriptions",
+        "locale": "en",
+        "bytes": 7264
+      },
+      {
+        "page": "smtp",
+        "locale": "en",
+        "bytes": 4786
+      }
+    ],
+    "rollback": true,
+    "authentication": "synthetic console rendering"
+  }
+}

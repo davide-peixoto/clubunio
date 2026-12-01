@@ -3,6 +3,7 @@
 namespace App\ClubUnio\Services;
 
 use App\ClubUnio\Http\PlatformOidcController;
+use App\ClubUnio\Http\RequirePlatformAdministrator;
 use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Tenant;
 use Illuminate\Http\Request;
@@ -60,14 +61,16 @@ class OwnerSupport
         $id = (string) Str::uuid();
         $guard = PlatformOidcController::guard($request);
         $target = $targetId ? $this->target($targetId, $tenant) : null;
-        DB::connection('clubunio')->transaction(function () use ($id, $actor, $tenant, $reason, $guard, $target) {
+        $accountStamp = DB::connection('clubunio')->transaction(function () use ($id, $actor, $tenant, $reason, $guard, $target) {
             app(PlatformAdministrationService::class)->authorize($actor, true);
+            $stamp = app(AccountSecurity::class)->stamp($actor->fresh());
             $this->table()->insert(['id' => $id, 'actor_id' => $actor->id, 'tenant_id' => $tenant->id,
                 'reason' => $reason, 'auth_guard' => $guard, 'target_id' => $target?->id]);
             $this->audit($actor->id, $tenant->id, $id, 'start', ['target_id' => $target?->id]);
+            return $stamp;
         });
         $request->session()->put(self::KEY, ['id' => $id, 'origin' => $request->getSchemeAndHttpHost(),
-            'previous_context' => $request->session()->get('clubunio_context.'.$actor->id)]);
+            'account_stamp' => $accountStamp, 'previous_context' => $request->session()->get('clubunio_context.'.$actor->id)]);
         // Rotating the context also invalidates previously opened mutation forms.
         $request->session()->put('clubunio_context.'.$actor->id, ['tenant' => $tenant->id, 'revision' => (string) Str::uuid()]);
         $request->session()->regenerate();
@@ -90,15 +93,18 @@ class OwnerSupport
             ? $this->table()->where('id', $state['id'])->first() : null;
         $guard = $row?->auth_guard;
         $actor = in_array($guard, ['platform', 'clubunio'], true) ? $request->user($guard) : null;
+        $fresh = $actor?->fresh();
         $valid = $row && ! $row->ended_at && $actor && (int) $actor->id === (int) $row->actor_id
             && ($state['origin'] ?? null) === $request->getSchemeAndHttpHost()
             && ! app(TenantDomainService::class)->resolve($request)
             && app(PlatformAdministrationService::class)->allowed($actor)
-            && Tenant::whereKey($row->tenant_id)->exists();
+            && Tenant::whereKey($row->tenant_id)->exists()
+            && $fresh && is_string($state['account_stamp'] ?? null)
+            && hash_equals(app(AccountSecurity::class)->stamp($fresh), $state['account_stamp']);
         if ($guard === 'platform') {
             $valid = $valid && $request->isSecure() && $request->getSchemeAndHttpHost() === config('clubunio-platform-oidc.origin')
                 && (int) $request->session()->get('platform.oidc.expires') > time()
-                && KeycloakWebAssurance::acceptsSession($actor, $request->session()->get('platform.oidc.assurance'), true);
+                && $this->platformSessionAccepted($request);
         } elseif (PlatformOidcController::required()) {
             $valid = false;
         }
@@ -115,6 +121,18 @@ class OwnerSupport
             }
         }
         return $row;
+    }
+
+    private function platformSessionAccepted(Request $request): bool
+    {
+        // Use the installed platform authentication policy. Canonical builds
+        // require WebAssurance; a reviewed native runtime retains its own policy.
+        // Never recreate the login policy or silently infer an MFA proof here.
+        try {
+            return app(RequirePlatformAdministrator::class)->handle($request, fn () => response('', 204))->getStatusCode() === 204;
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $error) {
+            return false;
+        }
     }
 
     public function stop(Request $request, string $action = 'stop'): void

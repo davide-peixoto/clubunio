@@ -12,15 +12,18 @@ Nur neue Clubhaus-Jobs ueber eigene dev/stage Timer, kein globaler Scheduler akt
 Keine .env-/Konfigurationscache-/TLS-/Tunnel- oder PROD-Aenderung.
 [Abnahme, Sicherungen, Installationsvertrag und Grenzen](CLUBUNIO-CLUBHOUSE-EXTENSIONS.md).
 
-## Owner-Plattform vorbereitet (01.12.2026)
+## Owner-Plattform auf DEV (01.12.2026)
 
-Lokal implementiertes Owner-Cockpit mit Supportvollzugriff ohne festen Timer,
-Onboarding/Import, Subscriptions, Vereins-SMTP und Betriebsnachweisen. DEV-Pi,
-Stage und PROD durch dieses Paket noch nicht veraendert. Vor Aktivierung fuenf
-gezielte Migrationen einschliesslich Actor-Auditregister und Runtime-Minimalrechte
-nach privater Sicherung anwenden; native Authentifizierungs-/Schemavarianten
-erhalten. Keine Vollmigration paralleler Clubhausarbeit oder Datenauffrischung.
-[Paket, CI, Abnahme und Rueckweg](CLUBUNIO-OWNER-COCKPIT.md).
+Owner-Cockpit, Support ohne festen Timer, Einrichtung/Import, Subscriptions,
+Vereins-SMTP und Betriebsnachweise auf DEV aktiviert.83 gezielt zusammengefuehrte
+Dateien auf unveraendertem Releasepfad20261128-clubunio-bexio-members-v1;
+fuenf Migrationen in clubunio_dev,85 Actorzuordnungen und41 gezielte Audit-FKs.
+Verschluesselte Vollsicherung mit305 wiederhergestellten Tabellen und DDL-Probe,
+danach86 native Runtime-/Renderpruefungen, alle Testdaten zurueckgerollt.
+Env-/Konfigurationscache-/Rechtepins und native OIDC-Policy erhalten. FPM,
+Pushdienst und Clubhaus-Timer aktiv. Stage/PROD unveraendert. Kein Datenrefresh,
+keine echten Providerauftraege oder Zahlungen. Angemeldete Browserabnahme offen.
+[Release, Sicherungen und Rueckweg](CLUBUNIO-OWNER-DEV-20261201.md).
 
 ## Mobile Supportdiagnose (30.11.2026)
 

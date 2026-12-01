@@ -248,4 +248,69 @@ SQL);
         $this->assertNull(session(OwnerSupport::KEY));
         $this->assertSame(0, DB::connection('clubunio')->table('clubora.owner_support_sessions')->whereNull('ended_at')->count());
     }
+
+    public function test_clubhouse_personal_ownership_and_queued_import_require_real_membership_rights(): void
+    {
+        $db = DB::connection('clubunio');
+        $db->statement('CREATE TABLE clubora.clubhouse_grants(tenant_id integer,account_id integer,active boolean,hours_write boolean,menus_write boolean,menus_publish boolean,requests_write boolean,requests_approve boolean)');
+        $this->start()->assertRedirect('/');
+        $row = $db->table('clubora.owner_support_sessions')->sole();
+        request()->attributes->set(OwnerSupport::CONTEXT, $row);
+        $actor = Account::findOrFail(1);
+        $tenant = Tenant::findOrFail(1);
+        $requests = app(\App\ClubUnio\Services\ClubhouseReservationAccess::class);
+        $imports = app(\App\ClubUnio\Services\ClubhouseMenuImports::class);
+        try {
+            $capabilities = $requests->capabilities($actor, $tenant);
+            $this->assertTrue($capabilities['request_manage']);
+            $this->assertTrue($capabilities['request_approve']);
+            $this->assertFalse($capabilities['request_create']);
+            $this->assertFalse($imports->supportsQueuedStart($actor, $tenant));
+            try {
+                $imports->startImport($actor, $tenant, 999, 1, \Illuminate\Http\UploadedFile::fake()->create('synthetic.pdf', 1, 'application/pdf'));
+                $this->fail('Unsupported background task should be denied before any file/provider processing');
+            } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $error) {
+                $this->assertSame(403, $error->getStatusCode());
+            }
+            // A real membership permits personal ownership, but alone does not
+            // give the later worker the menu rights held only during support.
+            $db->table('clubora.tenant_accounts')->insert(['id' => 2, 'tenant_id' => 1, 'account_id' => 1, 'role' => 'member', 'portal_enabled' => true]);
+            $this->assertTrue($requests->capabilities($actor, $tenant)['request_create']);
+            $this->assertFalse($imports->supportsQueuedStart($actor, $tenant));
+            $snapshot = ['account' => 1, 'tenants' => collect([$tenant]), 'permissionCache' => []];
+            request()->attributes->set(\App\ClubUnio\Services\BackofficeReadContext::class, $snapshot);
+            $this->assertFalse($imports->supportsQueuedStart($actor, $tenant), 'A cached elevated page must not authorize the later worker');
+            $this->assertSame($snapshot, request()->attributes->get(\App\ClubUnio\Services\BackofficeReadContext::class));
+            request()->attributes->remove(\App\ClubUnio\Services\BackofficeReadContext::class);
+            $db->table('clubora.clubhouse_grants')->insert(['tenant_id' => 1, 'account_id' => 1, 'active' => true, 'menus_write' => true]);
+            $this->assertTrue($imports->supportsQueuedStart($actor, $tenant));
+            $this->assertSame($row, request()->attributes->get(OwnerSupport::CONTEXT));
+            $db->table('clubora.clubhouse_grants')->update(['active' => false]);
+            $this->assertFalse($imports->supportsQueuedStart($actor, $tenant));
+            $db->table('clubora.tenant_accounts')->where('id', 2)->update(['role' => 'admin']);
+            $this->assertTrue($imports->supportsQueuedStart($actor, $tenant));
+        } finally {
+            request()->attributes->remove(OwnerSupport::CONTEXT);
+        }
+    }
+
+    public function test_support_stamp_rejects_missing_state_and_fresh_password_or_session_revocation(): void
+    {
+        $this->start()->assertRedirect('/');
+        $state = session(OwnerSupport::KEY);
+        $this->assertIsString($state['account_stamp']);
+        unset($state['account_stamp']);
+        $this->withSession([OwnerSupport::KEY => $state])->get('/owner-fixture/work')->assertForbidden();
+        $this->assertNull(session(OwnerSupport::KEY));
+
+        $this->start()->assertRedirect('/');
+        DB::connection('clubunio')->table('clubora.accounts')->where('id', 1)->update(['password' => 'changed-password-fixture']);
+        $this->get('/owner-fixture/work')->assertForbidden();
+        $this->assertNull(session(OwnerSupport::KEY));
+
+        $this->start()->assertRedirect('/');
+        DB::connection('clubunio')->table('clubora.account_security')->insert(['account_id' => 1, 'session_version' => 2]);
+        $this->get('/owner-fixture/work')->assertForbidden();
+        $this->assertNull(session(OwnerSupport::KEY));
+    }
 }

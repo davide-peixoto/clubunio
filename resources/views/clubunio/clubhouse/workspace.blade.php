@@ -59,6 +59,7 @@
     @elseif($tab === 'menus')
         <section class="cu-ch-band">
             <header><h2>{{ trans('clubhouse.menus') }}</h2>@if($data['capabilities']['menus_write']){{ $this->newMenuAction }}@endif</header>
+            @if($data['capabilities']['menus_write'] && !$canStartMenuImport)<p role="status">{{ trans('owner_support.queued_import_membership') }}</p>@endif
             <div class="cu-ch-filters"><label>{{ trans('clubhouse.search') }}<x-filament::input.wrapper><x-filament::input type="search" wire:model.live.debounce.350ms="menuSearch" /></x-filament::input.wrapper></label>
                 <label>{{ trans('clubhouse.state') }}<x-filament::input.wrapper><x-filament::input.select wire:model.live="menuStatus"><option value="all">{{ trans('clubhouse.all') }}</option>@foreach($data['statuses'] as $status)<option value="{{ $status['code'] }}">{{ $status['label'] }}</option>@endforeach</x-filament::input.select></x-filament::input.wrapper></label></div>
             <ul class="cu-ch-menu-list">@forelse($menus as $menu)
@@ -69,7 +70,7 @@
                     @if($menu['is_live'] && $menu['status'] === 'draft')<p class="cu-ch-published-note">@svg('heroicon-o-information-circle') {{ trans('clubhouse.published_copy_kept') }}</p>@endif
                     <div class="cu-ch-actions">
                         @if($data['capabilities']['menus_write'] && $menu['status'] !== 'archived')
-                            {{ ($this->importMenuAction)(['id' => $menu['id']]) }}
+                            @if($canStartMenuImport){{ ($this->importMenuAction)(['id' => $menu['id']]) }}@endif
                             {{ ($this->reviewImportAction)(['id' => $menu['id'], 'import' => $data['imports'][$menu['id']]['id'] ?? null]) }}
                             @if(isset($data['imports'][$menu['id']]))
                                 <span role="status">{{ trans('clubhouse_import.'.$data['imports'][$menu['id']]['state']) }}</span>

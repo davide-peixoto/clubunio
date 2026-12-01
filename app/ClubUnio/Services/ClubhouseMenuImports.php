@@ -21,6 +21,36 @@ final class ClubhouseMenuImports
         app(ClubhouseAccess::class)->authorize($actor->fresh() ?? abort(403), $tenant->fresh() ?? abort(403), 'menus.write');
     }
 
+    /** Additional support boundary; ordinary menu authorization remains mandatory. */
+    public function supportsQueuedStart(Account $actor, Tenant $tenant): bool
+    {
+        $support = app(OwnerSupport::class);
+        if (! $support->active()) return true;
+        if (! $support->allows($actor, $tenant)
+            || ! DB::connection('clubunio')->table('clubora.tenant_accounts')->where('tenant_id', $tenant->id)->where('account_id', $actor->id)->exists()) return false;
+
+        // The worker has no request support capability. Check its ordinary rights
+        // now, so an elevated page cannot enqueue an inevitably denied task.
+        $attributes = request()->attributes;
+        $saved = [];
+        $isAuthorizationContext = fn ($key) => in_array($key, [OwnerSupport::CONTEXT, BackofficeReadContext::class, \App\ClubUnio\Mobile\MobileReadContext::class], true)
+            || str_starts_with($key, PortalReadContext::class.':');
+        foreach ($attributes->all() as $key => $value) {
+            if ($isAuthorizationContext($key)) {
+                $saved[$key] = $value;
+                $attributes->remove($key);
+            }
+        }
+        try {
+            return app(ClubhouseAccess::class)->allows($actor->fresh() ?? $actor, $tenant, 'menus.write');
+        } finally {
+            foreach (array_keys($attributes->all()) as $key) {
+                if ($isAuthorizationContext($key)) $attributes->remove($key);
+            }
+            foreach ($saved as $key => $value) $attributes->set($key, $value);
+        }
+    }
+
     private function menu(Tenant $tenant, int $id, int $revision): object
     {
         $row = app(ClubhouseMenus::class)->query($tenant)->where('id', $id)->lockForUpdate()->firstOrFail();
@@ -32,11 +62,13 @@ final class ClubhouseMenuImports
     public function startImport(Account $actor, Tenant $tenant, int $menuId, int $revision, UploadedFile $file): array
     {
         $this->authorize($actor, $tenant);
+        abort_unless($this->supportsQueuedStart($actor, $tenant), 403, trans('owner_support.queued_import_membership'));
         $document = app(ClubhouseMenuImportDocument::class)->inspect($file);
         $sha = hash('sha256', $document['bytes']);
         $id = DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $menuId, $revision, $file, $document, $sha) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             $this->authorize($actor, $tenant);
+            abort_unless($this->supportsQueuedStart($actor, $tenant), 403, trans('owner_support.queued_import_membership'));
             $this->menu($tenant, $menuId, $revision);
             $existing = $this->query($tenant)->where('menu_id', $menuId)->where('revision', $revision)->where('sha256', $sha)->first();
             if ($existing) {
