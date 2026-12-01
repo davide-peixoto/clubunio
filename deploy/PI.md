@@ -38,6 +38,14 @@ unveraenderte Env-/Configcache-/Lockbytes, FPM und HTTP200/302/401 bestaetigt.
 Kein offener Wartungsmodus, keine DDL, keine breiten Cache-/Workerumstellungen.
 Stage/PROD unveraendert.
 
+Trainings-Abnahmenachlauf: nur private CLI-Pruefwerkzeuge auf /var/tmp,
+kein weiteres Runtime-Deployment oder Cache-/Rechtewechsel. 23 Controllerchecks
+auf nativer DEV-Datenbank mit vollstaendigem Rollback; kein Providerkontakt.
+Browser nach fremder regulaer beendeter DEV-Wartung wieder an der Anmeldung.
+Eigener Pushempfaenger noch ohne Bindung; kein Versandversuch. App-Restore
+und veraltete Warnungsquelle als konkrete offene Funktionen dokumentiert.
+[Pruefgrenzen und Fortsetzung](CLUBUNIO-TRAINING-ACCEPTANCE-20261201.md).
+
 ## Rollen-MFA auf DEV aktiv (01.12.2026)
 
 Plattform-DEV-Client mit obligatorischem OTP-Flow/ACR geprueft, danach neun

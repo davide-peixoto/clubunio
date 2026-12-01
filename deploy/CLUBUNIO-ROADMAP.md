@@ -27,11 +27,18 @@ Owner-Abnahme; keine Gesamtfreigabe. Stage/PROD unveraendert.
 - [x] 234 lokale Tests/3104 Assertions (neun native Tests ausgelassen),
   24 bestehende Nachrichtenfaelle, 88 native Kandidaten- und 24 Runtimechecks.
   Keine DDL oder Rollen-/Konfigurationsaenderung; nativen Hash-/HTTP-Nachweis erneuert.
-- [ ] Angemeldete Web-/App-/Pushabnahme und reale Mehrbenutzerlatenz separat.
+- [x] Native Controller-Teilabnahme: 23 Checks mit Rollback; App absagen,
+  im Web wiederherstellen und aktuelles Mobile-DTO erneut laden.
+- [ ] Direkte App-Wiederherstellung ergaenzen: explizite Capability/Operation,
+  vorhandene Restore-/Update-Rechte und Konfliktvertrag; neuer nativer Build.
+- [ ] Veraltete pushWarning-Abfrage auf neue Pushanbindung nachziehen.
+- [ ] Angemeldete Web-/App-/Pushabnahme und reale Mehrbenutzerlatenz separat;
+  eigener Testempfaenger bisher ohne Geraetebindung, kein echter Testpush.
 - Stage/PROD unveraendert; eigener Rollout und Abnahme nur nach Freigabe.
 
 Keine neue DDL oder automatische Altbestandskorrektur.
 [Vertrag, Abnahme und Migrationsweg](CLUBUNIO-TEAM-TRAINING-CANCELLATIONS.md).
+[Konkrete Teilabnahme und Fortsetzung](CLUBUNIO-TRAINING-ACCEPTANCE-20261201.md).
 
 Spaetere Stage-/PROD-Uebernahme nur nach Freigabe: vollstaendiges aktuelles
 Vertreter-/Planungs-/Nachrichtenschema voraussetzen, vier Performance-Services

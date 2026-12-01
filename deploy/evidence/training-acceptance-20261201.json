@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-01",
+  "target": "dev",
+  "status": "partial_not_end_to_end",
+  "runtime_deployed": false,
+  "role_or_config_changes": false,
+  "stage_prod_changes_by_this_task": false,
+  "native_controller_result": {
+    "target": "dev",
+    "rollback": true,
+    "provider_calls": false,
+    "fixtures_only": false,
+    "smoke": false,
+    "controllers_only": true,
+    "candidate_verified": false,
+    "queries": 1248,
+    "sql_ms": 65478.9,
+    "profiles": [],
+    "checks": [
+      "current_training_period",
+      "real_trainer_can_manage_assigned_team",
+      "web_controller_cancellation_frees_capacity",
+      "web_controller_projection_empty",
+      "web_controller_restores_own_occurrence",
+      "web_restore_projection_visible",
+      "mobile_controller_cancellation_frees_capacity",
+      "current_mobile_restore_capability_missing",
+      "current_mobile_patch_cannot_restore",
+      "web_restores_mobile_cancellation",
+      "mobile_dto_reflects_web_restore",
+      "web_restore_occupied_area_exception",
+      "web_restore_occupied_area_field",
+      "web_restore_occupied_area_denied",
+      "web_restore_occupied_area_all_writes_rolled_back",
+      "controller_weekly_plan_unchanged",
+      "controller_audit_retained",
+      "web_mobile_controller_contract_transaction_balanced",
+      "zero_http_requests",
+      "zero_mail_attempts",
+      "zero_notification_or_queue_dispatch",
+      "provider_delivery_disabled_outer_transaction_open",
+      "all_synthetic_fixtures_rolled_back"
+    ]
+  },
+  "php": {
+    "tests": 88,
+    "assertions": 948,
+    "passed": true
+  },
+  "flutter": {
+    "tests": 84,
+    "passed": true,
+    "synthetic": true,
+    "source_commit": "9486963ec51688b7fa6458fcd8203dd4ba4c900e"
+  },
+  "readiness": {
+    "read_only": true,
+    "maintenance": false,
+    "approved_account": "davide.peixoto@svsissach.ch",
+    "non_revoked_unexpired_session_rows": 4,
+    "own_binding_count": 0,
+    "own_outbox_state_groups": 0,
+    "approved_self_links": 0,
+    "push_enabled": true,
+    "delivery_enabled": true,
+    "legacy_planning_push_enabled": false,
+    "server_ready_with_native_feature_header": true,
+    "app_login_confirmed_by_user": true,
+    "registry_credentials_readable": true
+  },
+  "real_push_attempts": 0,
+  "findings": [
+    "No direct app restore capability, action or operation",
+    "Cancellation pushWarning reads legacy flag",
+    "Own device binding is required before any real test push"
+  ],
+  "web_browser": "Maintenance 503 followed by DEV login, authenticated feature workflow pending",
+  "limits": [
+    "Controller checks are not full HTTP/CSRF/OIDC tests",
+    "No physical iPhone foreground/background/tap proof",
+    "No real provider acceptance proof"
+  ]
+}

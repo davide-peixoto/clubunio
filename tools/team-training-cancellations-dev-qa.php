@@ -74,8 +74,10 @@ if ($candidate !== null) {
 }
 $fixturesOnly = ($argv[2] ?? '') === 'fixtures';
 $smoke = ($argv[2] ?? '') === 'smoke';
-$case = function (string $name, callable $run) use ($db, &$step, $assert, $fixturesOnly, $smoke, $benchmark): void {
+$controllersOnly = ($argv[2] ?? '') === 'controllers';
+$case = function (string $name, callable $run) use ($db, &$step, $assert, $fixturesOnly, $smoke, $benchmark, $controllersOnly): void {
     if ($fixturesOnly) return;
+    if ($controllersOnly !== ($name === 'web_mobile_controller_contract')) return;
     if ($benchmark && $name !== 'cancel_free_and_replay') return;
     if ($smoke && ! in_array($name, ['cancel_free_and_replay', 'occupied_A'], true)) return;
     fwrite(STDERR, 'qa_case:'.$name.PHP_EOL);
@@ -149,9 +151,10 @@ try {
     $insert('automatic_team_planning_sources', ['team_season_id' => $teamSeason, 'source_key' => $sourceKey, 'source_kind' => 'training',
         'source_id' => $slot, 'original_date' => $day->toDateString(), 'event_id' => $eventId, 'managed' => true,
         'source_hash' => $hash, 'event_hash' => $hash, 'event_revision' => 1]);
-    // Invalid synthetic token; delivery remains disabled, and the outer transaction never commits.
+    // Invalid synthetic FCM token; the temporary session secret never leaves this process.
     $session = (string) Str::uuid(); $device = (string) Str::uuid(); $binding = (string) Str::uuid();
-    $db->table('clubora.mobile_sessions')->insert(['id' => $session, 'account_id' => $trainer->id, 'token_hash' => hash('sha256', random_bytes(32)),
+    $sessionSecret = bin2hex(random_bytes(32));
+    $db->table('clubora.mobile_sessions')->insert(['id' => $session, 'account_id' => $trainer->id, 'token_hash' => hash('sha256', $sessionSecret),
         'device_name' => 'Synthetic QA', 'expires_at' => now()->addHour()->toIso8601String()]);
     $db->table('clubora.mobile_push_devices')->insert(['id' => $device, 'proof_hash' => hash('sha256', random_bytes(32)),
         'app_id' => 'synthetic.training.qa', 'platform' => 'android', 'origin' => 'https://example.invalid', 'fixed_tenant_id' => $tenantId,
@@ -199,6 +202,68 @@ try {
     $book = fn (?int $area) => $pitch->createManual($admin, $tenant, ['team_season_id' => $teamSeason, 'opponent' => 'Synthetic booking',
         'date' => $day->toDateString(), 'starts_at' => '18:30', 'duration_minutes' => 30, 'field_id' => $field, 'area_id' => $area]);
 
+    $case('web_mobile_controller_contract', function () use ($db, $tenantId, $tenant, $trainer, $eventId, $row, $exception,
+        $session, $sessionSecret, $projection, $day, $sourceKey, $book, $areas, $reject, $assert) {
+        $originalRequest = request();
+        $sessionStore = new Illuminate\Session\Store('training_acceptance', new Illuminate\Session\ArraySessionHandler(120));
+        app('redirect')->setSession($sessionStore);
+        $web = app(App\ClubUnio\Http\TeamPlanningController::class);
+        $webSave = function (string $status) use ($row, $tenant, $trainer, $eventId, $web, $sessionStore) {
+            $old = $row();
+            $data = array_intersect_key((array) $old, array_flip(['team_season_id', 'title', 'kind', 'mode', 'location', 'description', 'capacity', 'revision']));
+            foreach (['starts_at', 'ends_at', 'deadline_at'] as $key) $data[$key] = Time::parse($old->$key)->tz('Europe/Zurich')->format('Y-m-d\TH:i');
+            $r = Illuminate\Http\Request::create('https://dev.clubunio.ch/planning/'.$eventId, 'POST', $data + ['status' => $status]);
+            $r->setLaravelSession($sessionStore);
+            app()->instance('request', $r);
+            $r->setUserResolver(fn () => $trainer);
+            return $web->save($r, $tenant, $eventId);
+        };
+        $mobile = function (string $operation, array $data) use ($tenant, $trainer, $eventId, $session, $sessionSecret, $db) {
+            $uri = '/api/mobile/v1/clubs/'.$tenant->id.'/planning/events/'.$eventId.($operation === 'cancel' ? '/cancel' : '');
+            $r = Illuminate\Http\Request::create('https://dev.clubunio.ch'.$uri, $operation === 'cancel' ? 'POST' : 'PATCH', $data,
+                server: ['HTTP_AUTHORIZATION' => 'Bearer '.$session.'.'.$sessionSecret, 'HTTP_ACCEPT' => 'application/json']);
+            $route = new Illuminate\Routing\Route($r->method(), '/api/mobile/v1/clubs/{tenant}/planning/events/{event}'.($operation === 'cancel' ? '/cancel' : ''), fn () => null);
+            $route->bind($r);
+            $r->setRouteResolver(fn () => $route);
+            $r->attributes->set('mobile.actor', $trainer);
+            $r->attributes->set('mobile.tenant', $tenant);
+            $r->attributes->set('mobile.session', $db->table('clubora.mobile_sessions')->where('id', $session)->firstOrFail());
+            $r->attributes->set('mobile.season_scope', true);
+            app()->instance('request', $r);
+            return app(App\ClubUnio\Mobile\MobilePlanningController::class)->$operation($r);
+        };
+        try {
+            $weekly = $db->table('clubora.training_slots')->where('tenant_id', $tenantId)->get()->all();
+            $response = $webSave('ABGESAGT');
+            $assert($response->getStatusCode() === 302 && $row()->status === 'ABGESAGT' && (bool) $exception()->cancelled, 'web_controller_cancellation_frees_capacity');
+            $assert($projection->entries($tenant, $day->toDateString(), $day->toDateString()) === [], 'web_controller_projection_empty');
+            $response = $webSave('AKTIV');
+            $assert($response->getStatusCode() === 302 && $row()->status === 'AKTIV' && ! $exception()->cancelled, 'web_controller_restores_own_occurrence');
+            $visible = $projection->entries($tenant, $day->toDateString(), $day->toDateString());
+            $assert(count($visible) === 1 && $visible[0]['key'] === $sourceKey, 'web_restore_projection_visible');
+            $response = $mobile('cancel', ['Revision' => (int) $row()->revision, 'scope' => 'single']);
+            $body = $response->getData(true)['data'];
+            $assert($response->getStatusCode() === 200 && $body['success'] === true && $body['TeamTermin']['Status'] === 'ABGESAGT'
+                && (bool) $exception()->cancelled, 'mobile_controller_cancellation_frees_capacity');
+            $assert($body['TeamTermin']['CanEdit'] === false && $body['TeamTermin']['CanCancel'] === false
+                && ! array_key_exists('CanRestore', $body['TeamTermin']), 'current_mobile_restore_capability_missing');
+            $revision = (int) $row()->revision;
+            $response = $mobile('save', ['Revision' => $revision, 'Status' => 'AKTIV']);
+            $assert($response->getStatusCode() === 200 && $row()->status === 'ABGESAGT' && (bool) $exception()->cancelled,
+                'current_mobile_patch_cannot_restore');
+            $response = $webSave('AKTIV');
+            $assert($response->getStatusCode() === 302 && $row()->status === 'AKTIV' && ! $exception()->cancelled, 'web_restores_mobile_cancellation');
+            $event = app(App\ClubUnio\Mobile\MobilePlanningData::class)->event($trainer, $tenant, $eventId, true, false);
+            $assert($event['Status'] === 'AKTIV' && $event['CanEdit'] === true && $event['CanCancel'] === true, 'mobile_dto_reflects_web_restore');
+            $webSave('ABGESAGT'); $book($areas['A']);
+            $reject('web_restore_occupied_area', fn () => $webSave('AKTIV'));
+            $assert($weekly == $db->table('clubora.training_slots')->where('tenant_id', $tenantId)->get()->all(), 'controller_weekly_plan_unchanged');
+            $assert($db->table('clubora.object_changes')->where('tenant_id', $tenantId)->where('object_type', 'team_training_occurrence')->count() >= 5,
+                'controller_audit_retained');
+        } finally {
+            app()->instance('request', $originalRequest);
+        }
+    });
     $case('fresh_native_authorization', function () use ($db, $tenantId, $tenant, $trainer, $admin, $reader, $member, $teamSeason, $function, $tag, $assert) {
         $access = app(MemberAccessService::class);
         $membership = fn () => $db->table('clubora.tenant_accounts')->where('tenant_id', $tenantId)->where('account_id', $trainer->id);
@@ -310,6 +375,7 @@ try {
     $trace = array_values(array_filter($error->getTrace(), fn ($frame) => ($frame['file'] ?? null) === __FILE__));
     $details = ['failed_check' => $step, 'error_type' => class_basename($error),
         'qa_lines' => array_slice(array_column($trace, 'line'), 0, 3) ?: [$error->getLine()]];
+    if ($controllersOnly && $error instanceof TypeError) $details['type_error'] = explode(', called in ', $error->getMessage())[0];
     if ($error instanceof Illuminate\Database\QueryException) {
         $details['sql_state'] = $error->errorInfo[0] ?? null;
         $details['database_error'] = explode("\n", (string) ($error->getPrevious()?->getMessage()))[0];
@@ -324,5 +390,5 @@ $assert(! $db->table('clubora.tenants')->where('slug', $tag)->exists()
     && ! $db->table('clubora.accounts')->whereIn('id', array_values($accountIds))->exists(), 'all_synthetic_fixtures_rolled_back');
 if ($failed) exit(1);
 echo json_encode(['target' => 'dev', 'rollback' => true, 'provider_calls' => false, 'fixtures_only' => $fixturesOnly,
-    'smoke' => $smoke, 'candidate_verified' => $candidate !== null, 'queries' => $sqlCount, 'sql_ms' => round($sqlMs, 1),
+    'smoke' => $smoke, 'controllers_only' => $controllersOnly, 'candidate_verified' => $candidate !== null, 'queries' => $sqlCount, 'sql_ms' => round($sqlMs, 1),
     'profiles' => $profiles, 'checks' => $checks], JSON_THROW_ON_ERROR).PHP_EOL;

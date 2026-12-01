@@ -266,3 +266,12 @@ Composer-Lock bytegleich zum vorab gelesenen nativen Stand. PHP-FPM geprueft und
 graceful neu geladen, kein offener Wartungsmodus. Externe GETs: `/up` HTTP200,
 `/planning` anonym302, `/api/mobile/v1/context` anonym401. Keine neue Migration,
 keine Cacheleerung, keine Aenderung an Rollen, Templates oder Versandschaltern.
+
+## Web-/App-/Push-Teilabnahme
+
+Nachlauf01.12.2026: 23 native Controllerchecks, 88 PHP-Tests/948 Assertions und
+84 Fluttertests erfolgreich. App absagen, Web wiederherstellen und Mobile-DTO
+neu laden nativ geprueft. Kein vollstaendiger Browser-/iPhone-Endnachweis:
+direkte Wiederherstellung in der aktuellen App fehlt, Pushwarnung nutzt altes
+Flag und eigenes Konto hat noch keine Geraetebindung. Kein echter Push gesendet.
+[Befunde, Grenzen und konkreter Fortsetzungsplan](CLUBUNIO-TRAINING-ACCEPTANCE-20261201.md).

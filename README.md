@@ -29,6 +29,11 @@ Kandidatenchecks, 24 Runtimechecks und 234 lokale Tests/3104 Assertions gruen
 (neun native Tests ausgelassen); dazu 24 bestehende Nachrichtenfaelle.
 Konfiguration unveraendert, keine DDL; Stage/PROD unveraendert.
 
+Web-/App-Teilabnahme: 23 native Controllerchecks plus 88 PHP- und84 Fluttertests
+erfolgreich. Direkter App-Restore fehlt noch; eigene Geraetebindung/angemeldete
+Browser-/iPhone-/Pushabnahme offen, keine echte Nachricht gesendet.
+[Ergebnisse und offene Punkte](deploy/CLUBUNIO-TRAINING-ACCEPTANCE-20261201.md).
+
 ## DEV-Pendenzen: technischer Abschluss (01.12.2026)
 
 Beitragsentscheidungen mit gesicherter Journalmigration auf DEV installiert;
