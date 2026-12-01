@@ -136,6 +136,11 @@ kompletten DB-Restore nicht als routinemaessiges Down-Migration verwenden.
 
 ### Installierte Instanzen
 
+Backend-Quellcommit `166a8601` auf `codex/support-center`; App-Quellcommit
+`27ce77f` und Abnahmedoku `7f5cab2` auf App-main. Instanzvarianten gezielt
+bereitgestellt und per Datei geprueft; keine ungepruefte Branch-Promotion nach
+stage/prod und keine PROD-Referenz verschoben.
+
 - DEV: Pi-Release `20261128-clubunio-bexio-members-v1`, DB `clubunio_dev` auf dem
   VPS, Schema `clubunio`. Stage: `/home/runcloud/webapps/ClubUnioStage`, DB
   `clubunio_stage`, Schema `clubunio`. Alle SSH-Aufrufe direkt von Windows,
