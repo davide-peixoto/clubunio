@@ -34,6 +34,7 @@ try{
  $assert($values['representatives'][0]['login_enabled']===false&&$values['representatives'][0]['login_email']===null,'no_login_nomination');
  $assert(str_starts_with($values['billing_recipient_key'],'representative:'),'explicit_billing_preserved');
  $assert($db->table('clubunio.canonical_contacts')->where('tenant_id',$tenant->id)->count()===0&&$db->table('clubunio.member_representatives')->where('tenant_id',$tenant->id)->count()===0,'no_contact_or_authority_created');
+ $schema=App\ClubUnio\Resources\RegistrationResource::infolist(Filament\Schemas\Schema::make());$assert($schema instanceof Filament\Schemas\Schema,'resource_schema_builds');
  $again=$service->run($actor,$tenant);$assert($again['counts']['converted']===0&&$again['counts']['review']===0,'idempotent');
  $assert($db->table('clubunio.registrations')->where('id',$ids['accepted'])->value('revision')===1,'accepted_untouched');
  try{$service->run($actor,$tenant,$plan['plan_hash']);$assert(false,'stale_rejected');}catch(Symfony\Component\HttpKernel\Exception\HttpException $e){$assert($e->getStatusCode()===409,'stale_rejected');}

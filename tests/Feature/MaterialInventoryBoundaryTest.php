@@ -243,4 +243,11 @@ class MaterialInventoryBoundaryTest extends TestCase
         }
         return $cases;
     }
+    public function test_production_qa_requires_explicit_review_and_exact_identity(): void
+    {
+        require_once base_path('tools/material-inventory-native-qa.php');
+        \MaterialInventoryNativeQa::assertTarget('prod', 'pgsql', 'clubunio_prod', 'clubunio_prod_app', 'clubunio.tenants', 'https://app.clubunio.com', true);
+        $this->expectException(\LogicException::class);
+        \MaterialInventoryNativeQa::assertTarget('prod', 'pgsql', 'clubunio_prod', 'clubunio_prod_app', 'clubunio.tenants', 'https://stage.clubunio.com', true);
+    }
 }

@@ -11,10 +11,10 @@ final class MaterialInventoryNativeQa
         return $value;
     }
 
-    public static function assertTarget(string $target, string $driver, string $database, string $role, string $tenantTable, string $url): void
+    public static function assertTarget(string $target, string $driver, string $database, string $role, string $tenantTable, string $url, bool $productionReview = false): void
     {
-        $urls = ['dev' => 'https://dev.clubunio.ch', 'stage' => 'https://stage.clubunio.com'];
-        if (! isset($urls[$target]) || $driver !== 'pgsql' || $database !== 'clubunio_'.$target
+        $urls = ['dev' => 'https://dev.clubunio.ch', 'stage' => 'https://stage.clubunio.com', 'prod' => 'https://app.clubunio.com'];
+        if (! isset($urls[$target]) || ($target === 'prod' && ! $productionReview) || $driver !== 'pgsql' || $database !== 'clubunio_'.$target
             || $role !== 'clubunio_'.$target.'_app' || $tenantTable !== 'clubunio.tenants'
             || rtrim($url, '/') !== $urls[$target]) {
             throw new LogicException('Native material QA target rejected');
@@ -24,7 +24,8 @@ final class MaterialInventoryNativeQa
     public static function main(array $arguments): int
     {
         $target = $arguments[1] ?? '';
-        if (PHP_SAPI !== 'cli' || ! in_array($target, ['dev', 'stage'], true) || count($arguments) !== 2) {
+        $productionReview = $target === 'prod' && ($arguments[2] ?? '') === '--reviewed-production-20261202';
+        if (PHP_SAPI !== 'cli' || ! in_array($target, ['dev', 'stage', 'prod'], true) || count($arguments) !== ($productionReview ? 3 : 2) || ($target === 'prod' && ! $productionReview)) {
             fwrite(STDERR, "Usage: php tools/material-inventory-native-qa.php dev|stage\n");
             return 2;
         }
@@ -44,7 +45,7 @@ final class MaterialInventoryNativeQa
             }
             $identity = $db->selectOne('SELECT current_database() AS database, current_user AS role');
             self::assertTarget($target, $db->getDriverName(), $identity->database, $identity->role,
-                (new App\ClubUnio\Models\Tenant)->getTable(), (string) config('app.url'));
+                (new App\ClubUnio\Models\Tenant)->getTable(), (string) config('app.url'), $productionReview);
             Illuminate\Support\Facades\Http::fake(fn () => throw new LogicException('Outbound HTTP forbidden'));
             Illuminate\Support\Facades\Http::preventStrayRequests();
             Illuminate\Support\Facades\Mail::fake();
