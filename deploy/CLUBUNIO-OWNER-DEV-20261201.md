@@ -104,6 +104,12 @@ Lokale gezielte Folgepruefung: 49 Tests/331 Assertions erfolgreich;
 Owner-Support abschliessend 14 Tests/154 Assertions, DE/EN-Pruefung 3076
 JSON-Schluessel plus PHP-Gruppen ohne offenen Literaltext.
 
+Release-/Kompatibilitaetsquellen als `8117fe15` auf `origin/codex/support-center`
+synchronisiert. [GitHub-Lauf46596587922](https://github.com/davide-peixoto/clubunio/actions/runs/46596587922)
+erfolgreich: **52 Tests/377 Assertions ohne Skip**, einschliesslich aller drei
+isolierten PostgreSQL-Faelle. React-Build, Uebersetzungen, Routecache und
+Vorschauansichten ebenfalls gruen. Keine Stage-/PROD-Promotion durch diesen Push.
+
 Zwei Fehler im QA-Aufbau wurden vor Freigabe korrigiert: fehlende Bindung einer
 synthetischen Route sowie Laravels beim Request-Rebinding ersetzter User-Resolver.
 Die Fehlversuche fuehrten jeweils automatisch zum Quelldatei-/Cache-Rueckweg und

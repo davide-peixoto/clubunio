@@ -2,6 +2,15 @@
   "recorded_at": "2026-12-01T07:10:18.921686+00:00",
   "environment": "dev",
   "base_implementation": "1d0f310bb7ec977f2fcb39103522943e5d54dbc0",
+  "deployed_source_commit": "8117fe15aa9cb030cb2ce53ddafe342d6a7bb85f",
+  "ci": {
+    "run_id": 46596587922,
+    "job_id": 142467117334,
+    "conclusion": "success",
+    "tests": 52,
+    "assertions": 377,
+    "skipped": 0
+  },
   "release_path": "/var/www/svs-laravel/releases/20261128-clubunio-bexio-members-v1",
   "runtime_files": 83,
   "hash_verification": {
