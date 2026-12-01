@@ -152,6 +152,8 @@ function Application({ initial }) {
     const dialogRefs=useRef(new Map()), dialogFocus=useRef(new WeakMap());
     const request=useRef(null), serial=useRef(0), mounted=useRef(true);
     const labels=page.labels || {};
+    const labelsRef=useRef(labels);
+    labelsRef.current=labels;
     const registerDialog=useRef((id,dialog)=>{
         dialogRefs.current.set(id,dialog);
         const close=()=>dialogFocus.current.get(dialog)?.focus();
@@ -172,13 +174,15 @@ function Application({ initial }) {
         setBusy(true);setError(null);
         try {
             const response=await fetch(url.href,{method,body,credentials:'same-origin',headers:{Accept:'text/html','X-ClubUnio-Platform':'1'},signal:controller.signal,cache:'no-store',redirect:'follow'});
+            if (id!==serial.current || !mounted.current) return;
             const type=response.headers.get('content-type') || '';
             if (!type.includes('application/json')) {
                 if (method==='GET') {location.assign(url.href);return;}
-                throw new Error(labels.request_failed);
+                throw new Error(labelsRef.current.request_failed);
             }
             const value=await response.json();
-            if (!response.ok) throw new Error(Object.values(value.errors || {}).flat().join(' ') || labels.request_failed);
+            if (id!==serial.current || !mounted.current) return;
+            if (!response.ok) throw new Error(Object.values(value.errors || {}).flat().join(' ') || labelsRef.current.request_failed);
             if (value.redirect) {
                 if (value.native || /\/platform\/(?:oidc|login|logout)(?:\/|$)/.test(new URL(value.redirect,location.href).pathname)) location.assign(value.redirect);
                 else await navigate(value.redirect,{push});
@@ -186,7 +190,7 @@ function Application({ initial }) {
             }
             if (value.schema_version!==1 || !Array.isArray(value.tree)) {
                 if (method!=='GET') {await navigate(location.href,{push:false});return;}
-                throw new Error(labels.request_failed);
+                throw new Error(labelsRef.current.request_failed);
             }
             if (value.asset_version!==initial.asset_version) {location.assign(value.url);return;}
             if (id!==serial.current || !mounted.current) return;
@@ -198,7 +202,7 @@ function Application({ initial }) {
             else scrollTo({top:0,behavior:'instant'});
             document.querySelector('#platform-content')?.focus({preventScroll:true});
         } catch (failure) {
-            if (failure.name!=='AbortError' && mounted.current) setError(failure.message || labels.request_failed);
+            if (failure.name!=='AbortError' && mounted.current && id===serial.current) setError(failure.message || labelsRef.current.request_failed);
         } finally { if (mounted.current && id===serial.current) setBusy(false); }
     }
     useEffect(()=>{

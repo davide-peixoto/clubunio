@@ -30,7 +30,9 @@ def backup(name,path):
     info={'path':str(path),'sha256':sha(path)}
     if path.is_file():
         stat=path.stat();info.update(uid=stat.st_uid,gid=stat.st_gid,mode=stat.st_mode&0o777)
-        target=HOME/'before'/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(path,target)
+        target=HOME/'before'/name;target.parent.mkdir(parents=True,exist_ok=True)
+        if target.exists():assert sha(target)==info['sha256'],'Existing immutable backup differs: '+name
+        else:shutil.copy2(path,target)
     return info
 def replace(path,data,info):
     temp=path.with_name(path.name+'.completion-next');assert not temp.exists()
@@ -51,19 +53,21 @@ def main():
     assert str(app)==baseline['release'] and not (app/'storage/framework/down').exists()
     for name,digest in {**baseline['files'],**baseline['protected']}.items():assert sha(app/name)==digest,'Native source changed: '+name
     proof=json.loads((HOME/'ddl-applied.json').read_text());assert proof['database']=='clubunio_dev' and proof['migrations']==2 and proof['backup_verified'] is True
-    candidate=HOME/'candidate';candidate.mkdir(mode=0o700)
+    candidate=HOME/'candidate';candidate.mkdir(mode=0o700,exist_ok=True)
     with tarfile.open(HOME/'completion.tar.gz') as archive:
         assert {m.name for m in archive.getmembers()}==set(manifest)
         for member in archive.getmembers():
             assert member.isfile() and not member.name.startswith('/') and '..' not in Path(member.name).parts
             assert member.name.startswith(('app/','bootstrap/','config/','routes/','resources/','public/','lang/','database/clubunio/','tools/'))
-            target=candidate/member.name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(archive.extractfile(member).read())
+            target=candidate/member.name;target.parent.mkdir(parents=True,exist_ok=True)
+            if target.exists():assert sha(target)==manifest[member.name],'Existing candidate differs: '+member.name
+            else:target.write_bytes(archive.extractfile(member).read())
             assert sha(target)==manifest[member.name]
             if target.suffix=='.php':run(['php','-l',str(target)])
     entries={}
     for name in manifest:
         target=app/name;assert not target.is_symlink();entries['source/'+name]=backup('source/'+name,target)
-    env=(app/'.env').resolve();assert str(env).startswith('/var/www/svs-laravel/shared/')
+    env=(app/'.env').resolve();assert env==app/'.env' or str(env).startswith('/var/www/svs-laravel/shared/')
     entries['private/env']=backup('private/env',env)
     entries['private/config']=backup('private/config',app/'bootstrap/cache/config.php')
     entries['private/routes']=backup('private/routes',app/'bootstrap/cache/routes-v7.php')

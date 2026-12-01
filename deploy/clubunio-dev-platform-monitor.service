@@ -14,4 +14,4 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectHome=true
 ProtectSystem=strict
-ReadWritePaths=/var/www/svs-laravel/shared/storage
+ReadWritePaths=/var/www/svs-laravel/current/storage
