@@ -45,6 +45,10 @@ Owner-Abnahme; keine Gesamtfreigabe. Stage/PROD unveraendert.
   Einzelkonto-Testauftrag vom regulaeren Worker mit provider_accepted beendet.
   Kein erneuter Versand; Benutzer bestaetigt Empfang/Oeffnen. Trainingstrigger
   und getrennte Vordergrund-/Hintergrundabnahme offen.
+- [x] Gemeldete leere App-Navigation nach Push im Mobile-Quellcode behoben:
+  nur fehlendes Vereinsmenue laden,58 gezielte Fluttertests erfolgreich.
+- [ ] Neuen nativen App-Build bereitstellen und Pushnavigation ohne Home
+  physisch pruefen; kein Backenddeployment oder Updatekatalogwechsel dafuer.
 - [ ] Isoliertes Browsertraining1411 vorbereitet, automatische Folgeerzeugung
   aus; nach erneuter DEV-Anmeldung Absage/Restore pruefen und Fixture mit dem
   dokumentierten retire-Werkzeug deaktivieren. Keine echten Teams/Rechte geaendert.
@@ -67,8 +71,9 @@ Owner-Abnahme; keine Gesamtfreigabe. Stage/PROD unveraendert.
 - [ ] Direkte App-Wiederherstellung ergaenzen: explizite Capability/Operation,
   vorhandene Restore-/Update-Rechte und Konfliktvertrag; neuer nativer Build.
 - [ ] Veraltete pushWarning-Abfrage auf neue Pushanbindung nachziehen.
-- [ ] Angemeldete Web-/App-/Pushabnahme und reale Mehrbenutzerlatenz separat;
-  eigener Testempfaenger bisher ohne Geraetebindung, kein echter Testpush.
+- [ ] Angemeldete Web-/App-/Trainingstrigger-Abnahme und reale Mehrbenutzerlatenz
+  separat; eigene Push-Transportprobe inzwischen bestaetigt, Navigation noch
+  mit korrigiertem nativen Build abzunehmen.
 - Stage/PROD unveraendert; eigener Rollout und Abnahme nur nach Freigabe.
 
 Keine neue DDL oder automatische Altbestandskorrektur.

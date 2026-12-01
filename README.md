@@ -38,8 +38,9 @@ Kandidatenchecks, 24 Runtimechecks und 234 lokale Tests/3104 Assertions gruen
 Konfiguration unveraendert, keine DDL; Stage/PROD unveraendert.
 
 Web-/App-Teilabnahme: 23 native Controllerchecks plus 88 PHP- und84 Fluttertests
-erfolgreich. Direkter App-Restore fehlt noch; eigene Geraetebindung/angemeldete
-Browser-/iPhone-/Pushabnahme offen, keine echte Nachricht gesendet.
+erfolgreich. Eigene DEV-Pushprobe vom Benutzer bestaetigt; fehlende App-Navigation
+nach Push im Quellcode korrigiert,58 gezielte Fluttertests gruen. Neuer nativer
+Build, vollstaendige Web-/App-Abnahme und direkte App-Wiederherstellung offen.
 [Ergebnisse und offene Punkte](deploy/CLUBUNIO-TRAINING-ACCEPTANCE-20261201.md).
 
 ## DEV-Pendenzen: technischer Abschluss (01.12.2026)

@@ -31,6 +31,14 @@ keine Anmeldung im Namen des Benutzers und keine neue Berechtigung.
 - Benutzer beantwortet die gemeinsame Frage nach Empfang und Oeffnen mit Ja.
   Vordergrund-/Hintergrundzustellung nicht getrennt beobachtet oder bestaetigt.
 
+Anschliessender Benutzerbefund: Nachricht sichtbar, Menues/Module jedoch erst
+nach Home. Damit kein voller Navigationsnachweis. Mobile-Quellfix laedt den
+fehlenden modules-Vertrag bei direkten Pushzielen nach;58 gezielte Fluttertests
+gruen. Kein neuer nativer Build in diesem Paket, installierte App noch nicht
+damit korrigiert. Details im Mobile-Repository: `docs/PUSH-SHELL-RESTORE.md`.
+Mobile-Quellcommit `2ce62784bfc48485d1a4005741913bdb4a432f13` auf main gepusht.
+Backend/API/Stage/PROD unveraendert, kein weiterer Testpush versendet.
+
 Der erste Vorbereitungsversuch brach vor dem Anlegen ab, weil der neue
 QA-Guard nur lokale Security-Stamps verglich. Guard auf den vorhandenen
 lokalen **oder** Keycloak-Vertrag korrigiert; kein Runtime-Authfehler und keine
