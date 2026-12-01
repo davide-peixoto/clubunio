@@ -136,4 +136,64 @@ class ClubhouseRequestsWorkspaceTest extends TestCase
             $this->assertSame($left[0], $right[0], $key);
         }
     }
+
+    public function test_clubhouse_hub_uses_one_navigation_and_preserves_each_management_section(): void
+    {
+        foreach (['de', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $hub = Livewire::test('clubunio.clubhouse-hub', ['tenantId' => 71]);
+            $hub->assertSee(trans('clubhouse_requests.section'))->assertSee(trans('clubhouse.overview'))
+                ->assertDontSee('href="http://localhost:8093/clubhouse-requests', false)
+                ->call('selectTab', 'requests')->assertSeeLivewire('clubunio.clubhouse-requests-workspace')
+                ->assertSee(trans('clubhouse_requests.new_request'))
+                ->call('selectTab', 'hours')->assertSee(trans('clubhouse.add_opening'))
+                ->call('selectTab', 'menus')->assertSee(trans('clubhouse.add_menu'))
+                ->call('selectTab', 'access')->assertSee(trans('clubhouse.assign_role'))
+                ->call('selectTab', 'overview')->assertHasNoErrors();
+        }
+        $this->assertFalse(\App\ClubUnio\Pages\ClubhouseRequests::shouldRegisterNavigation());
+    }
+
+    public function test_request_only_member_does_not_load_management_or_private_menu_drafts(): void
+    {
+        app(\App\ClubUnio\Services\ClubhouseMenus::class)->save($this->admin, $this->club, null, $this->menu(['title_de' => 'Private draft sentinel']));
+        auth('portal')->setUser($this->reader);
+        $hub = Livewire::test('clubunio.clubhouse-hub', ['tenantId' => 71, 'guard' => 'portal']);
+        $hub->assertSet('tab', 'requests')->assertSeeLivewire('clubunio.clubhouse-requests-workspace')
+            ->assertDontSee('Private draft sentinel')->assertDontSee(trans('clubhouse.add_menu'));
+        $hub->call('selectTab', 'menus')->assertForbidden();
+        Livewire::test(\App\Livewire\ClubUnio\ClubhouseWorkspace::class, ['tenantId' => 71, 'guard' => 'portal', 'initialTab' => 'menus', 'embedded' => true])->assertForbidden();
+    }
+
+    public function test_hub_rechecks_revoked_membership_and_rejects_foreign_tenants(): void
+    {
+        $hub = Livewire::test('clubunio.clubhouse-hub', ['tenantId' => 71]);
+        DB::connection('clubunio')->table('clubora.accounts')->where('id', 1)->update(['active' => false]);
+        $hub->call('selectTab', 'requests')->assertForbidden();
+        auth('portal')->setUser($this->reader);
+        Livewire::test('clubunio.clubhouse-hub', ['tenantId' => 72, 'guard' => 'portal'])->assertForbidden();
+    }
+
+    public function test_legacy_backoffice_and_portal_links_point_to_the_shared_request_tab(): void
+    {
+        Livewire::withQueryParams(['request' => '123'])->test(\App\ClubUnio\Pages\ClubhouseRequests::class)
+            ->assertRedirect(\App\ClubUnio\Pages\Clubhouse::getUrl(['tab' => 'requests', 'request' => '123']));
+        $request = \Illuminate\Http\Request::create('/portal/synthetic-club/clubhouse/requests?request=123');
+        $request->setLaravelSession(app('session')->driver('array'));
+        $request->setUserResolver(fn () => $this->reader);
+        $response = app(\App\ClubUnio\Http\ClubhouseController::class)->portalRequests($request, $this->club);
+        $this->assertSame(route('clubunio.portal.clubhouse', ['tenant' => 'synthetic-club', 'tab' => 'requests', 'request' => '123']), $response->getTargetUrl());
+    }
+
+    public function test_direct_request_link_loads_the_request_inside_the_clubhouse_hub(): void
+    {
+        $record = $this->createRequestRecord();
+        Livewire::withQueryParams(['tab' => 'requests', 'request' => (string) $record['id']])
+            ->test('clubunio.clubhouse-hub', ['tenantId' => 71])->assertSet('tab', 'requests')
+            ->assertSeeLivewire('clubunio.clubhouse-requests-workspace')->assertSee(trans('clubhouse_requests.history'))
+            ->assertSee($record['subject']);
+        Livewire::withQueryParams(['tab' => 'hours', 'request' => (string) $record['id']])
+            ->test('clubunio.clubhouse-hub', ['tenantId' => 71])->assertSet('tab', 'hours')
+            ->assertSee(trans('clubhouse.add_opening'))->assertDontSee(trans('clubhouse_requests.history'));
+    }
 }

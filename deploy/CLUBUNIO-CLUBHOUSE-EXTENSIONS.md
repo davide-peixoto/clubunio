@@ -31,6 +31,43 @@ Renderchecks gruen. Unangemeldeter GET bleibt korrekt auf Anmeldung umgeleitet.
 
 ## Bedienung und Veroeffentlichung
 
+### Gemeinsame Clubhaus-Maske auf DEV (01.12.2026)
+
+Eine gemeinsame Tab-Leiste fuer Uebersicht, Oeffnungszeiten, Speisekarten,
+Anfragen & Reservationen sowie Zugaenge/Veroeffentlichung. Kein zusaetzlicher
+Absprung-Button und kein zweiter Hauptmenueintrag fuer Anfragen. Der Hub montiert
+nur die aktuell benoetigte Teilkomponente. Gestaltung und Dialoge bleiben die
+bereits vorhandenen ClubUnio-/Filament-Komponenten; keine zweite Designschicht.
+Anfragen behalten Liste/Woche/Monat, Filter, Ressourcen und seitliche Details.
+
+Backoffice und Mitgliederportal nutzen denselben Hub, jedoch weiterhin ihre
+eigenen Guards. Reine Anfragen-Benutzer erhalten ausschliesslich den Anfragen-
+Reiter, niemals Management-/Speisekarten-Entwuerfe. Bestehende Teilkomponenten
+pruefen weiterhin ihre eigenen Rechte; Host, Konto, Mandant und aktive
+Mandantensitzung werden im Hub frisch geprueft. Keine Rechte erweitert.
+Alte /clubhouse-requests- und Portal-Links leiten auf Clubhaus?tab=requests
+weiter und behalten die request-ID. Explizite Tab-URLs bleiben beim Neuladen
+erhalten; keine Anfrage wird beim Reiterwechsel oder Aufruf geschrieben.
+
+Hub explizit im AppServiceProvider registriert und im Installationscheck
+verlangt. Gemeinsame Page samt Hub/Anfragen in DE/EN nativ geprueft, synthetische
+Daten vollstaendig zurueckgerollt, kein Versand. DEV-Workercheck ebenfalls gruen.
+Gezielte Tests fuer Reiterwechsel, Direktlinks, reine Mitglieder, widerrufene
+Rechte und Fremdmandanten. Breite Clubhaus-Suite: 91 Tests / 688 Assertions,
+ein optionaler Native-Test ohne lokale Pruef-DB uebersprungen.
+Angemeldete Desktop-/Mobile-Sichtpruefung dieses Integrationsschritts noch offen:
+der vorhandene Chrome-Tab wird parallel von einem anderen Chat verwendet;
+separater Prueftab scheiterte am Browser-Timeout. Keine Sichtabnahme behauptet.
+
+Nur DEV: 14 gezielte Dateien inklusive einer verankerten Registrierungszeile
+in der abweichenden nativen Providerdatei. Quellhash-Vergleich vor Austausch,
+Sicherung/Belege Pi `/root/clubhouse-hub-20261201/`. Rueckweg: dort vorhandene
+Dateien an ihren relativen Pfaden wiederherstellen, neue Hub-Klasse/Teilansicht
+entfernen, Viewcache als www-data neu aufbauen und DEV-FPM graceful neu laden.
+Env/Configcache bytegleich; keine Datenmigration oder Versand-/Workerumstellung.
+Stage und PROD unveraendert. Bei spaeteren Releases Hub, Registrierung,
+Page/Portal-Views, Redirects und eingebetteten Workspace gemeinsam ausliefern.
+
 ### DEV-Webdesign Clubhaus-Anfragen (01.12.2026)
 
 Die urspruengliche Anfragenseite verwendete eigene Rohformulare und eine

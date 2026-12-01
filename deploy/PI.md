@@ -1,5 +1,17 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Clubhaus: gemeinsame Reitermaske (01.12.2026)
+
+Backoffice/Portal auf ClubhouseHub umgestellt, Anfragen als gemeinsamer Reiter
+statt eigenem Modulabsprung. Alte Links bleiben als Redirects erhalten. Rechte
+der Teilkomponenten unveraendert; nur ausgewaehlte Teilmaske wird montiert.
+14 gezielte DEV-Dateien, nativen Provider nur um eine Registrierungszeile
+ergaenzt. Backup/Hashbelege `/root/clubhouse-hub-20261201/`; DE/EN-Rendergate und
+Worker-Installationscheck gruen. Env/Configcache unveraendert, Viewcache und
+DEV-FPM gezielt erneuert. Stage/PROD unveraendert. Angemeldete Browserabnahme
+noch offen wegen paralleler Browserbelegung/Timeout.
+[Bedienung, Migration und Rueckweg](CLUBUNIO-CLUBHOUSE-EXTENSIONS.md).
+
 ## Clubhaus-Anfragen: aktuelles Webdesign (01.12.2026)
 
 Neun gezielte Webdateien auf dem bestehenden Release aktualisiert: native

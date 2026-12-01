@@ -1,13 +1,14 @@
 <div class="cu-clubhouse">
     <link rel="stylesheet" href="{{ asset('css/clubunio-clubhouse.css') }}?v=1">
     @if($errors->any())<div role="alert" class="cu-ch-errors">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
-    <x-filament::tabs class="cu-ch-tabs" :label="trans('clubhouse.sections')">
+    @unless($embedded)<x-filament::tabs class="cu-ch-tabs" :label="trans('clubhouse.sections')">
         @foreach(['overview' => 'heroicon-o-building-storefront', 'hours' => 'heroicon-o-clock', 'menus' => 'heroicon-o-document-text', 'access' => 'heroicon-o-user-group'] as $key => $icon)
             @continue($key === 'access' && !$data['capabilities']['admin'])
             <x-filament::tabs.item :icon="$icon" :active="$tab === $key" wire:click="selectTab('{{ $key }}')" wire:loading.attr="disabled">{{ trans('clubhouse.'.$key) }}</x-filament::tabs.item>
         @endforeach
     </x-filament::tabs>
     @includeIf('clubunio.clubhouse.reservation-link')
+    @endunless
     @if($tab === 'overview')
         <label class="cu-ch-preview-channel">{{ trans('clubhouse.preview') }}<x-filament::input.wrapper><x-filament::input.select wire:model.live="previewChannel"><option value="web">{{ trans('clubhouse.website') }}</option><option value="app">{{ trans('clubhouse.app') }}</option></x-filament::input.select></x-filament::input.wrapper></label>
         <section class="cu-ch-current" aria-label="{{ trans('clubhouse.current_state') }}">

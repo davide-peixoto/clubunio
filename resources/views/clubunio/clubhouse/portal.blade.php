@@ -5,7 +5,7 @@
 @endpush
 @section('content')
     <h1>{{ trans('clubhouse.title') }}</h1>
-    <livewire:clubunio.clubhouse-workspace :tenant-id="(int) $tenant->id" guard="portal" />
+    <livewire:clubunio.clubhouse-hub :tenant-id="(int) $tenant->id" guard="portal" />
     @livewire('notifications')
     @filamentScripts
     @livewireScripts

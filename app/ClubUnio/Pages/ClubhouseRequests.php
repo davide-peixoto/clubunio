@@ -12,6 +12,15 @@ final class ClubhouseRequests extends Page
 
     protected static ?string $slug = 'clubhouse-requests';
 
+    public function mount(): void
+    {
+        $parameters = ['tab' => 'requests'];
+        if (request()->has('request')) {
+            $parameters['request'] = request()->query('request');
+        }
+        $this->redirect(Clubhouse::getUrl($parameters));
+    }
+
     public static function getNavigationLabel(): string
     {
         return trans('clubhouse_requests.title');
@@ -46,6 +55,6 @@ final class ClubhouseRequests extends Page
 
     public static function shouldRegisterNavigation(): bool
     {
-        return static::canAccess();
+        return false;
     }
 }

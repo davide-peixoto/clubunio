@@ -1,5 +1,19 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Clubhaus: Anfragen als gemeinsamer Reiter (01.12.2026)
+
+- [x] Gemeinsame Clubhaus-Maske in Backoffice/Portal, keine doppelte Navigation.
+- [x] Liste/Kalender/Details im Reiter mit dem bestehenden ClubUnio-Design.
+- [x] Alte Direktlinks weitergeleitet, request-ID und Tab-URLs bleiben erhalten.
+- [x] Reine Anfragen-Benutzer ohne private Managementdaten; Rechteentzug und
+  Fremdmandanten getestet. Keine neuen Berechtigungen oder Datenmigration.
+- [x] Gezielt auf DEV ausgerollt, native DE/EN-Page und Installationscheck gruen.
+- [ ] Angemeldete Desktop-/Mobile-Abnahme des integrierten Hubs: Browser parallel
+  von anderem Chat belegt, separater Tab mit Timeout gescheitert.
+
+Stage/PROD unveraendert. Hub-Registrierung und zugehoerige Webdateien bei weiteren
+Releases gemeinsam deployen. [Nachweise und Rueckweg](CLUBUNIO-CLUBHOUSE-EXTENSIONS.md).
+
 ## Clubhaus-Anfragen: einheitliches DEV-Webdesign (01.12.2026)
 
 - [x] Rohformulare durch native Filament-Schemas ersetzt; seitliche Dialoge,

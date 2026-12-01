@@ -54,6 +54,9 @@ final class ClubhouseWorkspace extends Component implements HasActions, HasSchem
 
     public string $tab = 'overview';
 
+    #[Locked]
+    public bool $embedded = false;
+
     public string $menuStatus = 'all';
 
     public string $menuSearch = '';
@@ -64,7 +67,7 @@ final class ClubhouseWorkspace extends Component implements HasActions, HasSchem
 
     private ?array $renderCapabilities = null;
 
-    public function mount(int $tenantId, string $guard = 'clubunio'): void
+    public function mount(int $tenantId, string $guard = 'clubunio', string $initialTab = 'overview', bool $embedded = false): void
     {
         abort_unless(in_array($guard, ['clubunio', 'portal'], true), 403);
         $this->tenantId = $tenantId;
@@ -75,6 +78,8 @@ final class ClubhouseWorkspace extends Component implements HasActions, HasSchem
             $this->snapshot = request()->session()->get(app(ActiveTenant::class)->key(request()), []);
         }
         $this->context();
+        $this->embedded = $embedded;
+        $this->selectTab($initialTab);
     }
 
     private function context(): array

@@ -2,6 +2,7 @@
 
 return [
     'filters' => 'Filters',
+    'section' => 'Requests & reservations',
     'title' => 'Clubhouse requests', 'navigation_group' => 'Facilities & communication',
     'view' => 'View', 'list' => 'List', 'week' => 'Week', 'month' => 'Month',
     'new_request' => 'New request', 'resources' => 'Resources', 'blocks' => 'Blocked periods', 'settings' => 'Settings',

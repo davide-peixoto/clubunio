@@ -9,7 +9,7 @@ $app = require $root.'/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
 use App\ClubUnio\Models\{Account, Tenant};
-use App\ClubUnio\Pages\ClubhouseRequests;
+use App\ClubUnio\Pages\Clubhouse;
 use App\ClubUnio\Services\ActiveTenant;
 use App\Livewire\ClubUnio\ClubhouseRequestsWorkspace;
 use Filament\Facades\Filament;
@@ -44,10 +44,10 @@ try {
     Filament::setTenant($tenant, isQuiet: true);
     $session = $app['session']->driver('array');
     $session->start();
-    $request = Illuminate\Http\Request::create('https://dev.clubunio.ch/clubhouse-requests');
+    $request = Illuminate\Http\Request::create('https://dev.clubunio.ch/clubhouse?tab=requests');
     $request->setLaravelSession($session);
     $request->setUserResolver(fn ($guard = null) => in_array($guard, [null, 'clubunio'], true) ? $actor : null);
-    $request->setRouteResolver(fn () => (new Illuminate\Routing\Route('GET', '/clubhouse-requests', fn () => null))->name('filament.clubunio.pages.clubhouse-requests'));
+    $request->setRouteResolver(fn () => (new Illuminate\Routing\Route('GET', '/clubhouse', fn () => null))->name('filament.clubunio.pages.clubhouse'));
     $app->instance('request', $request);
     View::share('errors', new Illuminate\Support\ViewErrorBag);
     app(ActiveTenant::class)->select($request, $tenant);
@@ -55,7 +55,7 @@ try {
     foreach (['de', 'en'] as $locale) {
         $step = 'page including named workspace '.$locale;
         $app->setLocale($locale);
-        $html = (string) Livewire::mount(ClubhouseRequests::class);
+        $html = (string) Livewire::mount(Clubhouse::class);
         if (strlen($html) < 500 || ! str_contains($html, trans('clubhouse_requests.new_request'))) {
             throw new LogicException('Page render is incomplete');
         }

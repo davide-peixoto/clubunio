@@ -70,7 +70,9 @@ final class ClubhouseController
         $actor = $request->user('portal');
         $bound = app(TenantDomainService::class)->resolve($request);
         abort_if($bound && ! $bound->is($tenant), 404);
-        app(ClubhouseAccess::class)->authorize($actor, $tenant, 'view');
+        if (! app(ClubhouseAccess::class)->allows($actor, $tenant, 'view')) {
+            app(\App\ClubUnio\Services\ClubhouseReservationAccess::class)->enter($actor, $tenant);
+        }
         app()->setLocale(app(LanguagePreferences::class)->resolve($actor->preferred_locale,
             $request->session()->get('clubunio.locale'), $tenant->default_locale));
 
@@ -101,9 +103,11 @@ final class ClubhouseController
         app()->setLocale(app(LanguagePreferences::class)->resolve($actor->preferred_locale,
             $request->session()->get('clubunio.locale'), $tenant->default_locale));
 
-        return response()->view('clubunio.clubhouse.requests-portal', ['tenant' => $tenant, 'actor' => $actor,
-            'tenants' => collect([$tenant]), 'portalTitle' => trans('clubhouse_requests.title'), 'portalModule' => 'clubhouse'])
-            ->header('Cache-Control', 'private, no-store');
+        $parameters = ['tenant' => $tenant->slug, 'tab' => 'requests'];
+        if ($request->has('request')) {
+            $parameters['request'] = $request->query('request');
+        }
+        return redirect()->route('clubunio.portal.clubhouse', $parameters)->header('Cache-Control', 'private, no-store');
     }
 
     private function pdf(string $bytes, int $id)
