@@ -15,6 +15,7 @@ class OwnerSupport
 {
     public const KEY = 'clubunio_owner_support';
     public const CONTEXT = 'clubunio_owner_support_context';
+    public const READ_SNAPSHOT = 'clubunio_owner_support_read_snapshot';
 
     public function table()
     {
@@ -34,6 +35,15 @@ class OwnerSupport
     public function allows(?Account $actor, ?Tenant $tenant): bool
     {
         $context = $this->context();
+        $snapshot = request()->attributes->get(self::READ_SNAPSHOT);
+        // Only a validated middleware GET may reuse its identity/tenant proof.
+        // Mutations and subsequent requests always revalidate against the database.
+        if (request()->isMethod('GET') && $context && $snapshot
+            && $snapshot['context'] === $context && ! ($context->target_id ?? null)) {
+            return $actor?->active && ! $actor->api_only && $tenant
+                && (int) $actor->id === (int) $context->actor_id
+                && (int) $tenant->id === (int) $context->tenant_id;
+        }
         return $context && ! ($context->target_id ?? null) && $actor?->active && $tenant && ! $actor->api_only
             && (int) $context->actor_id === (int) $actor->id
             && (int) $context->tenant_id === (int) $tenant->id
@@ -45,7 +55,9 @@ class OwnerSupport
     public function tenant(Account $actor): ?Tenant
     {
         $context = $this->context();
-        $tenant = $context ? Tenant::find($context->tenant_id) : null;
+        $snapshot = request()->isMethod('GET') ? request()->attributes->get(self::READ_SNAPSHOT) : null;
+        $tenant = $context && ($snapshot['context'] ?? null) === $context ? $snapshot['tenant']
+            : ($context ? Tenant::find($context->tenant_id) : null);
         if (! $this->allows($actor, $tenant)) return null;
         $tenant->setRelation('pivot', (new \Illuminate\Database\Eloquent\Relations\Pivot)->forceFill(['role' => 'admin']));
         return $tenant;

@@ -51,7 +51,14 @@ class TeamMaterialResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return static::teams() !== [];
+        $tenant = Filament::getTenant();
+        $actor = Filament::auth()->user();
+        if (! $tenant || ! $actor || ! config('clubunio-team-material.enabled')) return false;
+        // Navigation needs one accessible team, not labels and permissions for every team.
+        foreach (TeamSeason::where('tenant_id', $tenant->id)->pluck('id') as $id) {
+            if (app(TeamMaterialAccess::class)->allows($actor, $tenant, $id)) return true;
+        }
+        return false;
     }
 
     public static function teams(string $operation = 'view', ?array $restrict = null): array

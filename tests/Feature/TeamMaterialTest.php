@@ -313,6 +313,22 @@ class TeamMaterialTest extends TestCase
             ->call('review')->assertHasNoErrors()->assertSee(trans('team_material.open_handovers'));
     }
 
+    public function test_navigation_stops_at_the_first_accessible_team(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('clubunio'));
+        $this->actingAs($this->office, 'clubunio');
+        Filament::setTenant($this->club);
+        $db = DB::connection('clubunio');
+        $db->enableQueryLog();
+        $db->flushQueryLog();
+        $this->assertTrue(TeamMaterialResource::canViewAny());
+        $teamReads = collect($db->getQueryLog())->filter(fn ($query) => str_contains($query['query'], 'team_seasons'));
+        $this->assertCount(2, $teamReads); // IDs once, then exactly one fresh authorization.
+        $db->disableQueryLog();
+        config(['clubunio-team-material.enabled' => false]);
+        $this->assertFalse(TeamMaterialResource::canViewAny());
+    }
+
     public function test_actual_granular_profile_issue_does_not_require_material_create_or_documents_grants(): void
     {
         $m = $this->material();

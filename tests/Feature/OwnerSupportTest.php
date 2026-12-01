@@ -82,6 +82,30 @@ SQL);
         $this->assertFalse(app(OwnerSupport::class)->active());
     }
 
+    public function test_menu_checks_reuse_only_the_current_get_proof(): void
+    {
+        Route::middleware('web')->get('/owner-fixture/menu', function () {
+            $actor = request()->user('clubunio');
+            $service = app(OwnerSupport::class);
+            $db = DB::connection('clubunio');
+            $db->enableQueryLog();
+            $db->flushQueryLog();
+            for ($i = 0; $i < 100; $i++) {
+                $this->assertSame(1, (int) $service->tenant($actor)->id);
+                $this->assertTrue($actor->canAccessTenant((new Tenant)->forceFill(['id' => 1])));
+                $this->assertFalse($actor->canAccessTenant((new Tenant)->forceFill(['id' => 2])));
+            }
+            $this->assertCount(0, $db->getQueryLog());
+            $db->disableQueryLog();
+            return response('menu');
+        });
+        $this->start()->assertRedirect('/');
+        $this->get('/owner-fixture/menu')->assertOk();
+        $this->assertNull(request()->attributes->get(OwnerSupport::READ_SNAPSHOT));
+        DB::connection('clubunio')->table('clubora.platform_admins')->update(['active' => false]);
+        $this->get('/owner-fixture/menu')->assertForbidden();
+    }
+
     public function test_no_fixed_duration_but_stop_removes_capability_and_rotates_context(): void
     {
         $this->start()->assertRedirect('/');

@@ -49,6 +49,9 @@ class OwnerSupportMiddleware
         $request->attributes->set(OwnerSupport::CONTEXT, $row);
         $original = Auth::guard('clubunio')->user();
         $actor = $request->user($row->auth_guard)->fresh();
+        if ($request->isMethod('GET') && ! $row->target_id && $service->allows($actor, $tenant)) {
+            $request->attributes->set(OwnerSupport::READ_SNAPSHOT, ['context' => $row, 'tenant' => $tenant]);
+        }
         $target = $row->target_id ? \App\ClubUnio\Models\Account::findOrFail($row->target_id) : null;
         $originalPortal = Auth::guard('portal')->user();
         if ($target) {
@@ -92,6 +95,7 @@ class OwnerSupportMiddleware
                 $request->attributes->remove('clubunio_impersonation');
             }
             $request->attributes->remove(OwnerSupport::CONTEXT);
+            $request->attributes->remove(OwnerSupport::READ_SNAPSHOT);
         }
     }
 }

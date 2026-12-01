@@ -1,5 +1,12 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Support-Timeout auf DEV (01.12.2026)
+
+Support-Rechte pro GET gebuendelt, Materialnavigation mit fruehem Abbruch.
+Nativer DEV-Kernel: 2,724s statt 44,214s; Dashboard und Mitglieder im
+angemeldeten Chrome bestaetigt. Keine DDL oder neue Rechte.
+[Ursache, Tests und Rueckweg](CLUBUNIO-SUPPORT-TIMEOUT-20261201.md).
+
 ## App-Versionspflege als Buildpflicht (01.12.2026)
 
 - [x] Agentenregel und Checkliste im Apprepo: Core/Vereinsbuild und iOS/Android getrennt.

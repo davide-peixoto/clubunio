@@ -1,5 +1,12 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Support-Timeout auf DEV (01.12.2026)
+
+Support-Rechte pro GET gebuendelt, Materialnavigation mit fruehem Abbruch.
+Nativer DEV-Kernel: 2,724s statt 44,214s; Dashboard und Mitglieder im
+angemeldeten Chrome bestaetigt. Keine DDL oder neue Rechte.
+[Ursache, Tests und Rueckweg](CLUBUNIO-SUPPORT-TIMEOUT-20261201.md).
+
 ## Plattform-Folgepaket: Monitoring, React, relationale Importe (01.12.2026)
 
 56 native Quellen, zwei additive Migrationen/acht Tabellen. CI: 130 Tests/1068
