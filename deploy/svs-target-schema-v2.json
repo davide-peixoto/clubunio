@@ -1,5 +1,5 @@
 {
-    "columns_sha256": "2cebc97e448f248be84ea5242ceb9920dc4ff68abbeed5e8eef91766e359b513",
+    "columns_sha256": "59a9773dd23b5d768c9b94d6739e092b7b8f14e5876a14f96f9ae3b6fe5ac622",
     "migrations": [
         "2026_10_11_000001_create_foundation",
         "2026_10_11_000002_add_club_objects",
@@ -157,6 +157,11 @@
         "2026_11_24_020000_veo_recording_adjustments",
         "2026_11_24_021000_veo_fixture_anchor",
         "2026_11_24_030000_clubhouse",
-        "2026_11_25_010000_keycloak_logout_watermarks"
+        "2026_11_25_010000_keycloak_logout_watermarks",
+        "2026_11_28_010000_bexio_contact_operations",
+        "2026_11_28_020000_bexio_invoice_import",
+        "2026_11_30_010000_mobile_module_releases",
+        "2026_11_30_011000_mobile_section_releases",
+        "2026_11_30_030010_club_function_board"
     ]
 }

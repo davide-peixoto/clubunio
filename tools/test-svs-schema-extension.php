@@ -45,6 +45,14 @@ try{
     $target->table('clubunio.clubhouse_events')->insert(['tenant_id'=>$tenant,'actor_id'=>$owner,'entity'=>'menus','object_id'=>$menu,'operation'=>'synthetic_review','data'=>'{}']);
     $target->table('clubunio.keycloak_logout_watermarks')->updateOrInsert(['account_id'=>$owner],['issuer'=>'https://schema-review.example.invalid','subject'=>'synthetic-schema-review','cutoff'=>1800000000]);
     $protectedTables=['tenant_ai_connections','tenant_ai_stores','tenant_ai_documents','tenant_ai_usage','tenant_ai_events','mobile_keyboxes','mobile_keybox_commands','chat_preferences','support_triage','workspace_tasks','workspace_task_events','chat_mentions','workspace_capture_commands','veo_recording_adjustments','clubhouse_settings','clubhouse_grants','clubhouse_opening_rules','clubhouse_opening_exceptions','clubhouse_menu_statuses','clubhouse_menus','clubhouse_events','keycloak_logout_watermarks','security_replay_cache','security_replay_locks'];
+    $protectedTables=array_merge($protectedTables,['bexio_contact_operations','bexio_invoice_import_cursors','bexio_invoice_import_runs','bexio_invoice_imports','mobile_module_releases','pitch_areas','document_series_templates','training_slots']);
+    $target->table('clubunio.bexio_invoice_import_cursors')->insert(['tenant_id'=>$tenant,'connection_hash'=>str_repeat('d',64),'offset'=>31,'version'=>7]);
+    $bexioRun=$target->table('clubunio.bexio_invoice_import_runs')->insertGetId(['tenant_id'=>$tenant,'actor_id'=>$owner,'connection_hash'=>str_repeat('d',64),'state'=>'completed']);
+    $target->table('clubunio.bexio_invoice_imports')->insert(['tenant_id'=>$tenant,'connection_hash'=>str_repeat('d',64),'remote_id'=>'999999999999999','run_id'=>$bexioRun,'state'=>'review','provider_owned'=>false]);
+    $target->table('clubunio.mobile_module_releases')->where('tenant_id',$tenant)->where('module_key','Chat')->update(['mode'=>'pilot','roles'=>'["admin"]','revision'=>91]);
+    $boardId=$target->table('clubunio.club_functions')->where('tenant_id',$tenant)->orderBy('id')->value('id');
+    $target->table('clubunio.club_functions')->where('id',$boardId)->update(['is_board'=>true]);
+    $board=$target->table('clubunio.club_functions')->orderBy('id')->get(['id','is_board'])->toJson();
     $protected=[];foreach($protectedTables as $table)$protected[$table]=$digest($table);
     $proof=$target->table('clubunio.account_parent_email_proofs')->get()->toJson();
     $accountFlags=$target->table('clubunio.accounts')->orderBy('id')->get(['id','active','api_only','password'])->toJson();
@@ -56,6 +64,7 @@ try{
     $assert($accountFlags===$target->table('clubunio.accounts')->orderBy('id')->get(['id','active','api_only','password'])->toJson(),'Account security flags changed');
     $assert($period===$target->table('clubunio.tenant_settings')->where('tenant_id',$tenant)->where('key','SIGNAGE_PERIOD_ID')->value('encrypted_value'),'Local Winter setting changed');
     foreach($protectedTables as $table)$assert($protected[$table]===$digest($table),'Native data changed');
+    $assert($board===$target->table('clubunio.club_functions')->orderBy('id')->get(['id','is_board'])->toJson(),'Local board classification changed');
     $note=$source->table('clubunio.member_notes')->orderBy('id')->first();
     $native=$target->table('clubunio.member_notes')->where('tenant_id',$tenant)->where('legacy_id',$note->legacy_id)->sole();
     $source->table('clubunio.member_notes')->where('id',$note->id)->update(['body'=>'Synthetic source field update']);

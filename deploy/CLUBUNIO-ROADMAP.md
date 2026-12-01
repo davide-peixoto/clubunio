@@ -2091,3 +2091,6 @@ ausschliesslich PHPMaker PROD nach ClubUnio PROD, keine bidirektionale Sync.
 25.11.2026: SV-Sissach-Zielvertrag152->155 nach Arbeitsbereich-/VEO-Schemaabgleich; bestehende Importfelder/Mappingversion unveraendert. Probelauf0 Inserts/191 Updates,0 Konflikte; Wiederholung0 Writes. Abnahme und Rueckweg: deploy/CLUBUNIO-SVS-TARGET-REVIEW-20261125.md.
 
 27.11.2026: SV-Sissach-Zielvertrag155->157 fuer Clubhaus und Logout-/Replay-Sicherheit geprueft; bestehende Mappingfelder unveraendert. Probelauf5 Inserts/222 Updates,0 Konflikte; Wiederholung0 Writes. Details: deploy/CLUBUNIO-SVS-TARGET-REVIEW-20261127.md.
+
+
+01.12.2026: SV-Sissach-Delta nach geprueftem Schemaabgleich157->162 vorbereitet. Fuenf native Migrationen, bestehende Importfelder/Baseline unveraendert. Kopie3 Inserts/162 Updates, Wiederholung0 Writes; lokale Trainings-/Vorlagen-/Bexio-/Modul-/Vorstanddaten erhalten. Abnahme und Migrationsplan: deploy/CLUBUNIO-SVS-TARGET-REVIEW-20261201.md.
