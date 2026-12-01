@@ -72,13 +72,16 @@ class TeamPlanningService
                 $query->where('series_key', $event->series_key);
                 if ($d['scope'] === 'future') { $query->where('starts_at', '>', now()->toIso8601String()); }
             }
-            $rows = $query->orderBy('id')->get(['id', 'revision']);
+            $rows = $query->orderBy('id')->get();
             abort_if($rows->isEmpty(), 409, __('Keine passenden Termine zum Entfernen vorhanden.'));
             foreach ($rows as $row) {
                 $this->table($tenant, 'team_events')->where('id', $row->id)->update([
                     'deleted_at' => now()->toIso8601String(), 'updated_at' => now()->toIso8601String(), 'revision' => $row->revision + 1]);
+                app(TeamTrainingOccurrenceService::class)->synchronize($actor, $tenant, $row,
+                    (object) array_replace((array) $row, ['deleted_at' => now()->toIso8601String(), 'revision' => $row->revision + 1]));
                 $this->audit($actor, $tenant, 'team_events', (int) $row->id, (int) $row->revision, (int) $row->revision + 1);
             }
+            app(PlanningChangeSignal::class)->changed($tenant);
             return $rows->pluck('id')->map(fn ($v) => (int) $v)->all();
         });
     }
@@ -222,6 +225,9 @@ class TeamPlanningService
                 $id = $this->table($tenant, 'team_events')->insertGetId($data + ['tenant_id' => $tenant->id]);
             }
             $event = $this->table($tenant, 'team_events')->where('id', $id)->first();
+            if ($old) {
+                app(TeamTrainingOccurrenceService::class)->synchronize($actor, $tenant, $old, $event);
+            }
             $this->reconcile($tenant, $event);
             $this->audit($actor, $tenant, 'team_events', $id, $old?->revision, $data['revision']);
             $this->message($tenant, $event, $data['status'] === 'ABGESAGT' ? 'team.cancelled' : ($old ? 'team.changed' : 'team.created'));

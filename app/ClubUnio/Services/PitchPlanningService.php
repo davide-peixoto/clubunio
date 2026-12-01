@@ -528,6 +528,17 @@ class PitchPlanningService
         $this->projection->table($table, $tenant)->where('id', $id)->update($data + ['updated_at' => now()]);
     }
 
+    /** Internal domain hook; the caller has authorized the exact linked team occurrence. */
+    public function recordLinkedTrainingChange(Account $actor, Tenant $tenant, array $before, array $after, string $action): void
+    {
+        if (DB::connection('clubunio')->transactionLevel() === 0 || $before['source'] !== 'training'
+            || $after['source'] !== 'training' || $before['key'] !== $after['key']
+            || ! in_array($action, ['cancelled', 'created'], true)) {
+            throw new \LogicException('Invalid linked training change.');
+        }
+        $this->audit($actor, $tenant, $before, $after, $action);
+    }
+
     private function audit(Account $actor, Tenant $tenant, ?array $before, array $after, string $action): void
     {
         $teams = array_merge($before['team_season_ids'] ?? [], $after['team_season_ids']);

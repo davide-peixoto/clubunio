@@ -1,5 +1,18 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Trainingsabsage und Platzfreigabe (01.12.2026)
+
+- [x] Lokaler gemeinsamer Schreibweg: verknuepften Trainingstermin absagen oder
+  entfernen und ausschliesslich dessen datierte Teilflaechenbelegung freigeben.
+- [x] Ausdrueckliche Wiederherstellung mit Herkunfts-/Revisionsnachweis und
+  frischer Konfliktpruefung; keine Uebernahme inzwischen belegter Slots.
+- [x] Bestehender Audit-/Nachrichtenweg, keine Absage-E-Mail oder neue Rechte.
+- [ ] Native Rechte-/Sperrpruefung und Auslieferung separat; noch kein DEV-/
+  Stage-/PROD-Rollout. Angemeldete Web-/App-/Pushabnahme noch offen.
+
+Keine neue DDL oder automatische Altbestandskorrektur.
+[Vertrag, Abnahme und Migrationsweg](CLUBUNIO-TEAM-TRAINING-CANCELLATIONS.md).
+
 ## DEV-Abschluss der technischen Pendenzen (01.12.2026)
 
 - [x] Folgeauftrag: Keycloak-Adminanmeldung bestaetigt; ungebundenen DEV-

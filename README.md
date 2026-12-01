@@ -1,5 +1,14 @@
 # ClubUnio
 
+## Trainingsabsage und Platzfreigabe (01.12.2026)
+
+Lokal: verknuepfte Mannschaftstrainings geben bei Absage/Entfernung genau ihre
+datierte Platz-/Teilflaechenbelegung frei. Wiederherstellung prueft Herkunft,
+Revisionen, Sperren und neue Belegungen. Wochenplan bleibt erhalten;
+Web/App/Signage verwenden die bestehenden datierten Ausnahmen. Keine neue DDL,
+kein Bestandsbackfill oder DEV-/Stage-/PROD-Rollout in diesem Schritt.
+[Fachvertrag und Migrationsweg](deploy/CLUBUNIO-TEAM-TRAINING-CANCELLATIONS.md).
+
 ## DEV-Pendenzen: technischer Abschluss (01.12.2026)
 
 Beitragsentscheidungen mit gesicherter Journalmigration auf DEV installiert;
