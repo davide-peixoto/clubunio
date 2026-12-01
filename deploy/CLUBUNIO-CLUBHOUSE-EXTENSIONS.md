@@ -136,7 +136,7 @@ kompletten DB-Restore nicht als routinemaessiges Down-Migration verwenden.
 
 ### Installierte Instanzen
 
-Backend-Quellcommit `166a8601` auf `codex/support-center`; App-Quellcommit
+Backend-Featurebasis `166a8601` auf `codex/support-center`; App-Featurebasis
 `27ce77f` und Abnahmedoku `7f5cab2` auf App-main. Instanzvarianten gezielt
 bereitgestellt und per Datei geprueft; keine ungepruefte Branch-Promotion nach
 stage/prod und keine PROD-Referenz verschoben.
@@ -201,7 +201,8 @@ Keine Sicherungen, Secrets, Providerdateien oder Laufzeitansichten ins Git aufge
 
 ### Fachabnahme und noch offene externe Schritte
 
-Lokale Schlussregression: 105 Backend-Tests / 759 Assertions, davon ein optionaler
+Lokale Schlussregression inklusive Inbox-Kompatibilitaet und bestehendem
+Leseperformance-Gate: 110 Backend-Tests / 807 Assertions, davon ein optionaler
 Native-Owner-Test uebersprungen; keine Fehler. PHP-Lint und zentrale DE/EN-
 Pruefung gruen, 3076 JSON-Schluessel plus PHP-Gruppen ohne offenen Literaltext.
 Abschliessend je 68 normalisierte Laufzeitdateien gegen den geprueften Stand
@@ -224,6 +225,17 @@ die tatsaechlichen Instanz-DDLs wurden dafuer nativ mit ROLLBACK und Apply gepru
 App-Quellen `27ce77f` auf main synchronisiert: 72 fokussierte Flutter-Tests,
 DE/EN, 320/390px, Hell/Dunkel und Textskalierung1.5. Kein nativer Build,
 keine Storeaktion, keine behauptete physische iOS-/Android-Abnahme.
+
+Kompatibilitaetsnachlauf: Alte Apps validieren Inbox-Kinds geschlossen; ein neuer
+Kind darf deshalb nicht ohne ausdrueckliche Clientdeklaration in ihre Listen,
+Zaehler oder Lesebestaetigungen gelangen. Neue App sendet bei persoenlichen
+Inbox-Aufrufen `inbox_kinds=clubhouse_request`. Ohne exakt diesen String blendet
+die Projektion nur den neuen Kind aus; gespeicherte Hinweise bleiben erhalten.
+Dieses Formatmerkmal ersetzt weder Authentifizierung noch Mandanten-/Zielrechte
+und benoetigt keine Push-Einwilligung oder Geraeteregistrierung. Derselbe Filter
+gilt fuer Wasserzeichen, Zaehler und Lesen. Nachlauf: 41 Flutter-Tests und gezielte
+Analyse gruen; Backend-Kompatibilitaet und bisheriges Leseperformance-Gate gruen.
+Einzeldatei auf DEV und danach Stage nachgezogen, keine neue Migration oder Freigabe.
 
 Wichtig: Auf DEV und Stage liefert die bisherige Mandanten-KI-Konfiguration
 der geprueften SVS-Mandanten noch keine freigegebenen Credentials. Stage besitzt

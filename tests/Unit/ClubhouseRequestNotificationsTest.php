@@ -12,6 +12,24 @@ use Tests\TestCase;
 /** All identities, sessions and records exist only in an isolated in-memory database. */
 class ClubhouseRequestNotificationsTest extends TestCase
 {
+    public function test_legacy_inbox_excludes_unknown_kind_and_new_client_opt_in_does_not_require_push(): void
+    {
+        $actor = $this->account(1, 'update', 1, false);
+        $this->event();
+        app(ClubhouseRequestNotifications::class)->replay(1);
+        $this->db->table('clubora.mobile_inbox')->insert(['tenant_id' => 1, 'account_id' => 1,
+            'kind' => 'expense', 'object_id' => 10, 'event_key' => 'synthetic-legacy', 'created_at' => now()]);
+        $rows = new \ReflectionMethod(\App\ClubUnio\Mobile\MobileNotificationService::class, 'rows');
+        $service = app(\App\ClubUnio\Mobile\MobileNotificationService::class);
+        $kinds = fn () => $rows->invoke($service, $actor, $this->tenant)->pluck('kind')->all();
+        $this->assertSame(['expense'], $kinds());
+        request()->query->set('inbox_kinds', 'clubhouse_request');
+        $this->assertEqualsCanonicalizing(['expense', 'clubhouse_request'], $kinds());
+        $this->assertSame(0, $this->db->table('clubora.mobile_push_outbox')->count());
+        request()->query->set('inbox_kinds', ['clubhouse_request']);
+        $this->assertSame(['expense'], $kinds());
+        request()->query->remove('inbox_kinds');
+    }
     private $db;
     private Tenant $tenant;
     private object $provider;

@@ -12,7 +12,9 @@ final class MobileNotificationService
 
     private function rows(Account $actor, Tenant $tenant)
     {
-        return DB::connection('clubunio')->table('clubora.mobile_inbox')->where('tenant_id', $tenant->id)->where('account_id', $actor->id);
+        return DB::connection('clubunio')->table('clubora.mobile_inbox')->where('tenant_id', $tenant->id)->where('account_id', $actor->id)
+            // Compatibility only; domain authorization still runs for every returned target.
+            ->when(request()->query('inbox_kinds') !== 'clubhouse_request', fn ($query) => $query->where('kind', '<>', 'clubhouse_request'));
     }
 
     /** References real, currently visible owned source rows, never copies private payloads. */

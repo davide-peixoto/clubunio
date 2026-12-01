@@ -90,6 +90,14 @@ Request ebenfalls frisch autorisieren; ihre Implementierung besitzt der Eltern-A
 
 ## Clientgrenze
 
+Inbox und FCM verwenden getrennte Kompatibilitaetsnachweise. Neue Apps senden
+`inbox_kinds=clubhouse_request` bei allen persoenlichen Inbox-Aufrufen,
+einschliesslich Zaehlern und Lesebestaetigungen. Ohne diesen exakten Formatstring
+werden die neuen Kinds dort ausgeblendet, nicht geloescht oder als gelesen markiert;
+alte Apps scheitern deshalb nicht an ihrer geschlossenen Typvalidierung.
+Das Merkmal ist keine Berechtigung. Normale Ziel-/Mandantenpruefungen bleiben
+wirksam, und Push-Opt-out sperrt weiterhin nicht die kompatible Inbox.
+
 Es gibt KEIN vorhandenes Session-Metadatenfeld; device_name und beliebiges
 Session-/Request-JSON sind kein Nachweis. Mit Faraday abgestimmter konkreter
 Transport: PersonalPushRepository.bind sendet bei bestehendem PUT push/devices
