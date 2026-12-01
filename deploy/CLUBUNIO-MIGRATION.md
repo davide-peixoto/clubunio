@@ -1,5 +1,12 @@
 # ClubUnio migration work packages
 
+## Keycloak-Einladungen sieben Tage (01.12.2026)
+
+Admin-Aktionslinks im Realm clubunio auf sieben Tage gesetzt; angeforderten
+Aktivierungslink erneut versendet. DEV-Gateway auf 604800 Sekunden angepasst,
+vier Tests bestanden; keine Datenmigration.
+[Selbst erneut senden, Prüfung und Rückweg](CLUBUNIO-KEYCLOAK.md).
+
 ## Bexio Stage/PROD schema rollout (30.11.2026)
 
 Both 2026_11_28 contact/import migrations installed as PostgreSQL owner in

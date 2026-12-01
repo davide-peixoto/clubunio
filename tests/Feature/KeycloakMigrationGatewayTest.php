@@ -43,7 +43,7 @@ final class KeycloakMigrationGatewayTest extends TestCase
         $gateway->invite(self::ID, self::EMAIL);
         Http::assertSent(fn ($r) => $r->method() === 'POST' && $r->url() === $users && !isset($r['credentials'])
             && $r['firstName'] === 'Ana' && $r['lastName'] === 'Da Silva');
-        Http::assertSent(fn ($r) => $r->method() === 'PUT' && str_starts_with($r->url(), $users.'/'.self::ID.'/execute-actions-email')
+        Http::assertSent(fn ($r) => $r->method() === 'PUT' && $r->url() === $users.'/'.self::ID.'/execute-actions-email?lifespan=604800'
             && $r->data() === ['VERIFY_EMAIL', 'UPDATE_PASSWORD', 'CONFIGURE_TOTP']);
     }
 

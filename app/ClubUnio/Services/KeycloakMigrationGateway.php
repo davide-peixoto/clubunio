@@ -38,7 +38,7 @@ final class KeycloakMigrationGateway
         if (($user['emailVerified'] ?? false) !== true) {
             array_unshift($actions, 'VERIFY_EMAIL');
         }
-        $status = $http->put($url.'/execute-actions-email?lifespan=86400', $actions)->status();
+        $status = $http->put($url.'/execute-actions-email?lifespan=604800', $actions)->status();
         if ($status !== 204) {
             Log::warning('keycloak.migration.invite_rejected', ['http_status' => $status]);
             throw new RuntimeException('Keycloak invitation failed.');

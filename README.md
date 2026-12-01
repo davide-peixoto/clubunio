@@ -1,5 +1,12 @@
 # ClubUnio
 
+## Keycloak-Einladungen sieben Tage (01.12.2026)
+
+Admin-Aktionslinks im Realm clubunio auf sieben Tage gesetzt; angeforderten
+Aktivierungslink erneut versendet. DEV-Gateway auf 604800 Sekunden angepasst,
+vier Tests bestanden; keine Datenmigration.
+[Selbst erneut senden, Prüfung und Rückweg](deploy/CLUBUNIO-KEYCLOAK.md).
+
 ## Beitragsentscheidungen im Einzel- und Saisonlauf (01.12.2026)
 
 Lokaler Folgeausbau: gemeinsamer Entscheidungsdialog mit Mannschaftsauswahl,

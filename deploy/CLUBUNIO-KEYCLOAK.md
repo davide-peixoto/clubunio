@@ -1,5 +1,39 @@
 # ClubUnio Keycloak
 
+## Aktivierungslinks sieben Tage / erneut senden (01.12.2026)
+
+Realm `clubunio`: **Realm settings > Tokens > Action tokens > Default
+Admin-Initiated Action Lifespan** von 12 Hours auf **7 Days** gespeichert.
+Der Credential-Reset-Dialog bestätigt 7 Days. Angeforderten Einzelversand am
+01.12.2026 erneut durchgeführt; Keycloak bestätigt `Email sent to user.`.
+E-Mail war bereits bestätigt; Aktionen Update Password und Configure OTP.
+Keine Links, Tokens oder persönlichen Empfängerangaben in Git speichern.
+
+Selbst erneut senden:
+1. `https://auth.clubunio.com/admin/master/console/#/clubunio/users` öffnen.
+2. Benutzer öffnen, **Credentials > Credential Reset** auswählen.
+3. Noch erforderliche Aktionen auswählen: für das angeforderte neue Konto
+   **Update Password**, **Configure OTP**. **Verify Email** nur falls nötig.
+4. **Expires In: 7 Days** prüfen, **Send Email** klicken.
+5. Bestätigung `Email sent to user.` abwarten (Versandannahme, kein Zustellbeweis).
+
+ClubUnio-Gateway hatte `lifespan=86400` explizit gesetzt und damit den Standard
+überschrieben. Jetzt `lifespan=604800` (sieben Tage). Abgelaufene Links werden
+nicht rückwirkend verlängert, sondern müssen erneut gesendet werden.
+Benutzerinitiierte Aktionen/Passwort-vergessen und Realm master unverändert.
+
+Gateway auf DEV mit gesicherter, gezielter Literaländerung aktualisiert;
+keine anderen lokalen App-Änderungen übertragen. PHP-Lint bestanden und
+PHP 8.3 FPM kontrolliert neu geladen. In aktuellen Stage-/PROD-App-Dateien
+kein `execute-actions-email`-Versand vorhanden; Admin-Versand verwendet den
+geänderten gemeinsamen Realm-Standard. Vier lokale Tests / zehn Assertions
+und DE/EN-Prüfung bestanden. Kein zusätzlicher Testmailversand.
+
+Rückweg: Realm-Wert 12 Hours, Gateway 86400. Vorherige DEV-Datei privat unter
+`/root/clubunio-releases/keycloak-invitation-7days-20261201/KeycloakMigrationGateway.before.php`.
+Keine Schema-/Datenmigration, Rollen oder MFA-Regeln geändert.
+
+
 Stand 16.11.2026. Keycloak läuft als eigenständiger Identitätsdienst. Die OIDC-Anbindung von ClubUnio steht noch aus.
 
 ## VPS und Dienst
