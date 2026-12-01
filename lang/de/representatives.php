@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'intake_help' => 'Für Minderjährige mindestens eine gültige gesetzliche Vertretung erfassen. Rechnungsempfänger ausdrücklich wählen; persönliche Zugriffsrechte werden separat geprüft.',
+    'migration_review' => 'Bestehende Anmeldeangaben müssen für gesetzliche Vertretung oder Rechnungsempfang geprüft und vervollständigt werden.',
     'title' => 'Vertretungen', 'add' => 'Vertretung hinzufuegen', 'edit' => 'Vertretung bearbeiten',
     'remove' => 'Kontakt entfernen', 'empty' => 'Keine Vertretungen', 'choose' => 'Bitte waehlen',
     'kind' => 'Kontaktart', 'person' => 'Person', 'organisation' => 'Organisation / Heim',

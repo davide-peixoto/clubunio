@@ -79,8 +79,15 @@ class RegistrationResource extends CatalogResource
             TextEntry::make('acceptance_summary.returning')->label('Wiedereintritt')->formatStateUsing(fn ($state) => $state ? __('Ja: Mitgliedstatus wiederhergestellt, Austrittsdatum geleert') : __('Nein')),
             TextEntry::make('acceptance_summary.team_player_id')->label('Mannschaftsübernahme')->formatStateUsing(fn ($state) => $state ? __('Spielerzuordnung angelegt oder vorhanden') : __('Keine Mannschaft')),
             TextEntry::make('parent_proposals')->label('Elternzuordnungen zur Prüfung')->state(fn (Registration $record) => count($record->acceptance_summary['parent_link_ids'] ?? [])),
+            TextEntry::make('canonical_representatives')->label(trans('representatives.title'))->listWithLineBreaks()
+                ->state(fn (Registration $record) => collect(app(RegistrationDataService::class)->values($record)['representatives'] ?? [])
+                    ->map(fn ($row) => implode(' · ', array_filter([$row['name'] ?? null, $row['email'] ?? null, $row['mobile'] ?? null])))->all())
+                ->visible(fn (Registration $record) => app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($record->tenant ?? \App\ClubUnio\Models\Tenant::findOrFail($record->tenant_id))),
+            TextEntry::make('representatives_migration_review')->label(trans('representatives.title'))->state(trans('representatives.migration_review'))
+                ->visible(fn (Registration $record) => (app(RegistrationDataService::class)->values($record)['representatives_migration']['state'] ?? null) === 'review'),
             ...array_map(fn ($field, $label) => TextEntry::make('applicant_'.$field)->label($label)
-                ->state(fn (Registration $record) => app(RegistrationDataService::class)->formValues($record)[$field] ?? null)->placeholder('–'),
+                ->state(fn (Registration $record) => app(RegistrationDataService::class)->formValues($record)[$field] ?? null)->placeholder('–')
+                ->visible(fn (Registration $record) => ! (str_starts_with($field, 'mother_') || str_starts_with($field, 'father_')) || ! array_key_exists('representatives', app(RegistrationDataService::class)->values($record))),
                 ['street', 'house_number', 'postal_code', 'mobile', 'mother_name', 'mother_email', 'father_name', 'father_email', 'previous_club', 'notes'],
                 ['Strasse', 'Hausnummer', 'PLZ', 'Mobile', 'Mutter', 'E-Mail Mutter', 'Vater', 'E-Mail Vater', 'Vorverein', 'Bemerkung']),
         ]);

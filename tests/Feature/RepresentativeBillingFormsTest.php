@@ -352,4 +352,32 @@ SQL);
         try { $page->form(Schema::make(new RepresentativeBillingFormsHarness)); $this->fail('Revoked membership accepted'); }
         catch (HttpException $error) { $this->assertSame(403, $error->getStatusCode()); }
     }
+    public function test_encrypted_migration_preserves_originals_skips_accepted_and_never_grants_login(): void
+    {
+        $db=DB::connection('clubunio');
+        foreach (['active integer default 1','accepted_at text','status_id integer'] as $column) $db->statement('ALTER TABLE clubora.registrations ADD COLUMN '.$column);
+        $db->statement('CREATE TABLE clubora.object_changes(id integer primary key,tenant_id integer,actor_id integer,object_type text,object_id integer,before_value text,after_value text)');
+        $db->table('clubora.representative_relation_types')->insert(['id'=>3,'tenant_id'=>71,'code'=>'mother','name_de'=>'Mutter','name_en'=>'Mother','active'=>1]);
+        $db->table('clubora.billing_recipients')->insert(['id'=>3,'tenant_id'=>71,'name'=>'Mother','active'=>1,'email_field'=>'mother_email']);
+        $payload=['mother_name'=>'Existing parent','mother_email'=>'parent@example.invalid','billing_recipient_id'=>3,'notes'=>'Keep original free text','ahv'=>'synthetic-sensitive-value'];
+        foreach ([21,22,23] as $id) {
+            $data=$payload;if($id===22)$data['mother_name']='';
+            $db->table('clubora.registrations')->insert(['id'=>$id,'tenant_id'=>71,'first_name'=>'Synthetic','last_name'=>'Child','birth_date'=>'2018-01-01','revision'=>1,
+                'active'=>1,'accepted_at'=>$id===23?'2026-11-30':null,'applicant_encrypted'=>Crypt::encryptString(json_encode($data))]);
+        }
+        $service=app(\App\ClubUnio\Services\RegistrationRepresentativeMigration::class);$actor=Account::findOrFail(1);$tenant=Tenant::findOrFail(71);
+        $before=$db->table('clubora.registrations')->pluck('applicant_encrypted','id')->all();
+        $preview=$service->run($actor,$tenant);self::assertSame(1,$preview['counts']['converted']);self::assertSame(1,$preview['counts']['review']);
+        self::assertSame($before,$db->table('clubora.registrations')->pluck('applicant_encrypted','id')->all());
+        $service->run($actor,$tenant,$preview['plan_hash']);
+        $converted=json_decode(Crypt::decryptString(Registration::findOrFail(21)->applicant_encrypted),true);
+        foreach($payload as $key=>$value)self::assertSame($value,$converted[$key]);
+        self::assertFalse($converted['representatives'][0]['login_enabled']);self::assertNull($converted['representatives'][0]['login_email']);
+        self::assertStringStartsWith('representative:',$converted['billing_recipient_key']);
+        self::assertSame($before[23],$db->table('clubora.registrations')->where('id',23)->value('applicant_encrypted'));
+        self::assertSame(2,$db->table('clubora.object_changes')->count());
+        $again=$service->run($actor,$tenant);self::assertSame(0,$again['counts']['converted']);self::assertSame(0,$again['counts']['review']);
+        self::assertStringNotContainsString('parent@example.invalid',json_encode($db->table('clubora.object_changes')->get()));
+        self::assertSame(2,$db->table('clubora.canonical_contacts')->count());
+    }
 }

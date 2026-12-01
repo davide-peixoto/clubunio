@@ -45,7 +45,7 @@ final class RepresentativeFields
         $fields = self::contact($tenant);
         foreach ($fields as $field) $field->live(onBlur: true);
         return Repeater::make('representatives')->label(trans('representatives.title'))
-            ->translateLabel(false)
+            ->translateLabel(false)->helperText(trans('representatives.intake_help'))
             ->schema([Hidden::make('client_key')->default(fn () => (string) Str::uuid())->rules(['uuid']), ...$fields])
             ->live()->defaultItems(0)->maxItems(20)->addActionLabel(trans('representatives.add'))->columnSpanFull();
     }

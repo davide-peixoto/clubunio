@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'intake_help' => 'For minors, enter at least one valid legal representative. Select the billing recipient explicitly; personal access rights are checked separately.',
+    'migration_review' => 'Existing application details require review and completion for legal representation or billing.',
     'title' => 'Representatives', 'add' => 'Add representative', 'edit' => 'Edit representative',
     'remove' => 'Remove contact', 'empty' => 'No representatives', 'choose' => 'Please select',
     'kind' => 'Contact type', 'person' => 'Person', 'organisation' => 'Organisation / home',

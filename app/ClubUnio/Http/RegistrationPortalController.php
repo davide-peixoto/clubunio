@@ -62,7 +62,7 @@ class RegistrationPortalController
     {
         $this->authorize($request, $tenant);
         $service->review($request->user('portal'), $tenant, $registration,
-            $request->only(['status_id', 'team_season_id', 'revision', 'reason', 'member_type_id', 'document_type_id', 'member_version']));
+            $request->filled('billing_recipient_key') ? $request->only(['status_id', 'team_season_id', 'revision', 'reason', 'member_type_id', 'document_type_id', 'member_version', 'billing_recipient_key']) : $request->only(['status_id', 'team_season_id', 'revision', 'reason', 'member_type_id', 'document_type_id', 'member_version']));
 
         return redirect()->route('clubunio.portal.registration', ['tenant' => $tenant->slug, 'registration' => $registration])->with('saved', true);
     }

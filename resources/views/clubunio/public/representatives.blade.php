@@ -1,5 +1,6 @@
 <fieldset data-representatives>
     <legend>{{ trans('representatives.title') }}</legend>
+    <p>{{ trans('representatives.intake_help') }}</p>
     <div data-representative-rows>
         @foreach(old('representatives', []) as $index => $representative)
             @include('clubunio.public.representative-row', ['index' => $index, 'representative' => $representative])
