@@ -289,3 +289,15 @@ Route::get('/clubora-documents/{tenant:slug}/{document}', function (Request $req
 Route::get('/clubora-registration-documents/{tenant:slug}/{document}', function (Request $request, Tenant $tenant, int $document) {
     return app(MemberDocumentService::class)->openRegistration($request->user('clubunio'), $tenant, $document, $request->boolean('download'));
 })->middleware('auth:clubunio')->whereNumber('document')->name('clubunio.registrations.document');
+
+// Interaction-driven heartbeat; no anonymous or background polling keep-alive.
+Route::post('/auth/activity', function (Request $request) {
+    abort_unless(config('clubunio-web-sso.enabled'), 404);
+    foreach (['platform', 'clubunio', 'portal'] as $guard) {
+        if (($actor = $request->user($guard)) && \App\ClubUnio\Services\KeycloakWebAssurance::acceptsSession(
+            $actor, $request->session()->get($guard.'.oidc.assurance'), $guard === 'platform')) {
+            return response()->noContent()->header('Cache-Control', 'private, no-store');
+        }
+    }
+    abort(401);
+})->middleware('throttle:3,1')->name('clubunio.auth.activity');

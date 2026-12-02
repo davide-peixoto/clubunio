@@ -9,6 +9,28 @@ final class KeycloakWebAssurance
 {
     public const BASIC_LEVEL = 'clubunio-single-factor-v1';
 
+    public static function maxAge(): int
+    {
+        return config('clubunio-web-sso.enabled', false) ? 36000 : 300;
+    }
+
+    public static function lifetime(): int
+    {
+        return config('clubunio-web-sso.enabled', false) ? 3600 : 1800;
+    }
+
+    public static function acceptsAuthentication(\stdClass $claims, ?string $level = null): bool
+    {
+        return ($level === null || ($claims->acr ?? null) === $level)
+            && is_int($claims->auth_time ?? null) && $claims->auth_time >= time() - self::maxAge()
+            && $claims->auth_time <= time() + 10;
+    }
+
+    public static function expires(\stdClass $claims): int
+    {
+        return min($claims->exp + self::lifetime(), time() + self::lifetime());
+    }
+
     public static function requiresMfa(Account $actor, bool $platform = false): bool
     {
         return $platform || ! app(RoleMfaPolicy::class)->enabled() || app(AccountSecurity::class)->requiresStrongLogin($actor);
@@ -17,10 +39,10 @@ final class KeycloakWebAssurance
     public static function acceptsClaims(Account $actor, \stdClass $claims, bool $platform = false): bool
     {
         if (self::requiresMfa($actor, $platform)) {
-            return ($level = self::level($platform)) !== null && KeycloakMobileAssurance::accepts($claims, $level, time());
+            return ($level = self::level($platform)) !== null && self::acceptsAuthentication($claims, $level);
         }
 
-        return is_int($claims->auth_time ?? null) && $claims->auth_time >= time() - 300 && $claims->auth_time <= time() + 10;
+        return self::acceptsAuthentication($claims);
     }
 
     public static function level(bool $platform = false): ?string
@@ -48,7 +70,7 @@ final class KeycloakWebAssurance
             abort_unless($fresh->active && !$fresh->api_only && self::acceptsClaims($fresh, $claims, $platform)
                 && KeycloakLogoutState::accepts($fresh, $claims), 403);
 
-            return ['id' => (int) $fresh->id, 'level' => KeycloakMobileAssurance::accepts($claims, $level, time()) ? $level : self::BASIC_LEVEL, 'auth_time' => $claims->auth_time,
+            return ['id' => (int) $fresh->id, 'level' => self::acceptsAuthentication($claims, $level) ? $level : self::BASIC_LEVEL, 'auth_time' => $claims->auth_time,
                 'issued_at' => time(), 'stamp' => app(AccountSecurity::class)->stamp($fresh)];
         });
     }
@@ -59,8 +81,11 @@ final class KeycloakWebAssurance
         return $actor->active && !$actor->api_only && $level !== null && is_array($proof)
             && ($proof['id'] ?? null) === (int) $actor->id
             && (($proof['level'] ?? null) === $level || (! self::requiresMfa($actor, $platform) && ($proof['level'] ?? null) === self::BASIC_LEVEL))
-            && is_int($proof['issued_at'] ?? null) && $proof['issued_at'] <= time() + 10 && $proof['issued_at'] > time() - 1800
-            && is_int($proof['auth_time'] ?? null) && $proof['auth_time'] >= $proof['issued_at'] - 300
+            && is_int($proof['issued_at'] ?? null) && $proof['issued_at'] <= time() + 10 && (config('clubunio-web-sso.enabled', false) || $proof['issued_at'] > time() - self::lifetime())
+            && is_int($proof['auth_time'] ?? null) && $proof['auth_time'] >= $proof['issued_at'] - self::maxAge()
+            && (! config('clubunio-web-sso.enabled', false) || (is_int($proof['last_seen'] ?? $proof['issued_at'])
+                && ($proof['last_seen'] ?? $proof['issued_at']) > time() - self::lifetime()
+                && ($proof['last_seen'] ?? $proof['issued_at']) <= time() + 10))
             && $proof['auth_time'] <= $proof['issued_at'] + 10 && is_string($proof['stamp'] ?? null)
             && hash_equals(app(AccountSecurity::class)->stamp($actor), $proof['stamp']);
     }

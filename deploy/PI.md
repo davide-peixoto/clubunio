@@ -1,5 +1,15 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## DEV-/Stage-/PROD-SSO aktiv (02.12.2026)
+
+13 Auth-/Sitzungsdateien je Instanz zusammengefuehrt und installiert,
+dauerhaftes SSO-Flag/Cache gezielt gesetzt. Eine Stunde Inaktivitaet,
+interaktionsgesteuerte Erneuerung; Hintergrundpolls halten nicht offen.
+Gemeinsamer Keycloak-Flow fuer sieben Clients; Plattform bleibt MFA-pflichtig.
+Je 34 native Rollbackchecks und separater echter Provider-SSO-/Refresh-/Logouttest
+gruen. Keine DDL, sonstige Env-/Cachewerte und Composer-Lock erhalten.
+[Abnahme, bestehende Zehnstundengrenze und Rueckweg](CLUBUNIO-WEB-SSO-20261201.md).
+
 ## Stage-/PROD-Nachzug und Mitgliederanmeldungen (02.12.2026)
 
 DEV-Abschluss geprueft; Stage17 und PROD21 Migrationen sowie die offenen

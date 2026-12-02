@@ -17,7 +17,7 @@ final class RequireStrongWebSession
         // OwnerSupport validates the original session against the installed platform policy.
         // The request-local backoffice identity must not be mistaken for a club login.
         $support = $request->attributes->get(\App\ClubUnio\Services\OwnerSupport::CONTEXT);
-        if ($support && ($support->auth_guard === 'platform' || $support->target_id)) return $next($request);
+        if ($support && ($support->auth_guard === 'platform' || $support->target_id)) return $this->next($request, $next);
         if (PlatformOidcController::guard($request) === 'platform' && $request->routeIs('clubunio.platform.*', 'clubunio.support.platform-intake')) {
             $actor = $request->user('platform');
             if ($actor && !$request->routeIs('clubunio.platform.oidc.*', 'clubunio.platform.logout')
@@ -27,12 +27,12 @@ final class RequireStrongWebSession
                 if (!$request->isMethodSafe() || $request->expectsJson()) abort(401);
                 return redirect()->route('clubunio.platform.oidc.start');
             }
-            return $next($request);
+            return $this->next($request, $next);
         }
-        if ($request->routeIs('clubunio.verein.oidc.*')) return $next($request);
+        if ($request->routeIs('clubunio.verein.oidc.*')) return $this->next($request, $next);
         $security = app(AccountSecurity::class);
         if ($request->routeIs('filament.clubunio.auth.logout', 'clubunio.portal.logout', 'clubunio.platform.logout')) {
-            return $next($request);
+            return $this->next($request, $next);
         }
         foreach (['clubunio', 'portal'] as $guard) {
             $actor = Auth::guard($guard)->user();
@@ -97,6 +97,12 @@ final class RequireStrongWebSession
             }
             abort(403);
         }
+        return $this->next($request, $next);
+    }
+    private function next(Request $request, Closure $next)
+    {
+        \App\ClubUnio\Services\KeycloakWebActivity::touch($request);
         return $next($request);
     }
+
 }

@@ -149,6 +149,7 @@ SQL);
 
     public function test_optional_initial_login_requests_no_mfa_claim_but_step_up_does(): void
     {
+        config(['clubunio-web-sso.enabled' => true]);
         config(['clubunio-verein-oidc.origin' => 'https://role-mfa.test', 'clubunio-verein-oidc.client' => 'synthetic-client',
             'clubunio-verein-oidc.secret' => 'synthetic-secret', 'clubunio-verein-oidc.subjects' => ['synthetic-subject' => 1]]);
         $request = Request::create('https://role-mfa.test/vereinslogin/oidc');
@@ -158,10 +159,12 @@ SQL);
         $response = $controller->start($request);
         parse_str(parse_url($response->getTargetUrl(), PHP_URL_QUERY), $params);
         $this->assertArrayNotHasKey('claims', $params);
+        $this->assertArrayNotHasKey('max_age', $params);
         $this->assertSame('S256', $params['code_challenge_method']);
         $request->session()->put('clubunio.oidc.step_up', ['account_id' => 1, 'subject' => 'synthetic-subject', 'expires' => time() + 60]);
         $response = $controller->start($request);
         parse_str(parse_url($response->getTargetUrl(), PHP_URL_QUERY), $params);
+        $this->assertSame('0', $params['max_age']);
         $this->assertSame(['synthetic-mfa'], json_decode($params['claims'], true)['id_token']['acr']['values']);
         $this->assertFalse($request->session()->has('clubunio.oidc.step_up'));
     }

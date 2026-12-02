@@ -1,5 +1,14 @@
 # ClubUnio
 
+## SSO mit einer Stunde Inaktivitaet (02.12.2026)
+
+DEV, Stage und PROD verwenden denselben Keycloak-SSO-Flow. Aktive Interaktion
+verlaengert die Web-Sitzung; eine Stunde Inaktivitaet beendet sie. Die separate
+bisherige Keycloak-Gesamtgrenze bleibt zehn Stunden. Sieben echte Provider-
+Clientwechsel und je 34 native Rollbackchecks bestanden; persoenlicher
+Browser-/Heartbeat-Langzeittest noch offen. Keine DDL oder geteilten App-Tokens.
+[Konfiguration, Abnahme und Rueckweg](deploy/CLUBUNIO-WEB-SSO-20261201.md).
+
 ## Stage-/PROD-Nachzug und Mitgliederanmeldungen (02.12.2026)
 
 DEV-Abschluss geprueft; Stage17 und PROD21 Migrationen sowie die offenen

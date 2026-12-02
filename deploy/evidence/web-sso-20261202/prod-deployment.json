@@ -1,0 +1,11 @@
+{
+  "environment": "prod",
+  "files": 13,
+  "enabled": true,
+  "idle_minutes": 60,
+  "encrypted_backup_roundtrip": true,
+  "other_cached_config_preserved": true,
+  "composer_lock_preserved": true,
+  "backup": "/root/clubunio-releases/web-sso-prod-20261202/before-1796199739042293766",
+  "ddl": 0
+}

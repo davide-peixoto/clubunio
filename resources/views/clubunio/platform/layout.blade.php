@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="{{ asset('css/clubunio-help-widget.css') }}?v=workspace-1">
 <link rel="stylesheet" href="{{ asset('css/clubunio-owner.css') }}?v={{ filemtime(public_path('css/clubunio-owner.css')) }}">
 <script type="module" src="{{ asset('js/clubunio-owner.js') }}?v={{ filemtime(public_path('js/clubunio-owner.js')) }}"></script>
+@include('clubunio.session-activity')
 @stack('head')</head>
 <body class="cu-platform-body @isset($actor) cu-platform-authenticated @endisset">
 <noscript><style>.platform-dialog{display:block;position:static;margin:24px auto}.cu-platform-hero{overflow:visible}.cu-platform-hero-actions{max-width:none}</style></noscript>

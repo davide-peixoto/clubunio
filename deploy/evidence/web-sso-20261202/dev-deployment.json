@@ -1,0 +1,11 @@
+{
+  "environment": "dev",
+  "files": 13,
+  "enabled": true,
+  "idle_minutes": 60,
+  "encrypted_backup_roundtrip": true,
+  "other_cached_config_preserved": true,
+  "composer_lock_preserved": true,
+  "backup": "/root/clubunio-releases/web-sso-dev-20261202/before-1796199722495723657",
+  "ddl": 0
+}

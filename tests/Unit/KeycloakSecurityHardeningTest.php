@@ -124,6 +124,65 @@ final class KeycloakSecurityHardeningTest extends TestCase
         }
     }
 
+    public function test_hour_sso_retains_acr_mobile_freshness_revocation_and_absolute_expiry(): void
+    {
+        config(['clubunio-web-sso.enabled' => true]);
+        $now = time();
+        $claims = $this->claims(['acr' => 'test-mfa', 'auth_time' => $now - 1800, 'exp' => $now + 300]);
+        $actor = Account::findOrFail(1);
+        $this->assertTrue(KeycloakWebAssurance::acceptsClaims($actor, $claims));
+        $this->assertFalse(KeycloakMobileAssurance::accepts($claims, 'test-mfa', $now));
+        $proof = KeycloakWebAssurance::proof($actor, $claims);
+        $this->assertTrue(KeycloakWebAssurance::acceptsSession($actor, $proof));
+        $this->assertGreaterThanOrEqual($now + 3600, KeycloakWebAssurance::expires($claims));
+        foreach ([['acr' => '1'], ['auth_time' => $now - 36010], ['auth_time' => $now + 20],
+            ['auth_time' => (string) $now]] as $bad) {
+            $this->assertFalse(KeycloakWebAssurance::acceptsClaims($actor, (object) array_replace((array) $claims, $bad)));
+        }
+        $this->assertFalse(KeycloakWebAssurance::acceptsSession($actor, array_replace($proof, ['auth_time' => $now - 36010])));
+        $active = array_replace($proof, ['issued_at' => $now - 7200, 'auth_time' => $now - 7200, 'last_seen' => $now - 60]);
+        $this->assertTrue(KeycloakWebAssurance::acceptsSession($actor, $active));
+        $this->assertFalse(KeycloakWebAssurance::acceptsSession($actor, array_replace($active, ['last_seen' => $now - 3601])));
+        $this->database->table('clubora.account_security')->insert(['account_id' => 1, 'session_version' => 'revoked']);
+        $this->assertFalse(KeycloakWebAssurance::acceptsSession($actor, $proof));
+        foreach ([false, true] as $platform) {
+            $request = $this->start($platform);
+            $response = (new PlatformOidcController)->start($request);
+            parse_str(parse_url($response->getTargetUrl(), PHP_URL_QUERY), $query);
+            $this->assertArrayNotHasKey('max_age', $query);
+            $this->assertSame('S256', $query['code_challenge_method']);
+            $this->assertSame(['test-mfa'], json_decode($query['claims'], true)['id_token']['acr']['values']);
+            $this->assertFalse($request->session()->get(($platform ? 'platform' : 'clubunio').'.oidc.pending')['fresh_authentication']);
+        }
+    }
+
+    public function test_activity_extends_only_valid_recently_active_sessions_and_ignores_polling(): void
+    {
+        config(['clubunio-web-sso.enabled' => true]);
+        $this->application->instance('encrypter', new \Illuminate\Encryption\Encrypter(str_repeat('k', 32), 'AES-256-CBC'));
+        $actor = Account::findOrFail(1);
+        $request = $this->start(false);
+        $request->setUserResolver(fn ($guard = null) => $guard === 'clubunio' ? $actor : null);
+        $proof = KeycloakWebAssurance::proof($actor, $this->claims(['acr' => 'test-mfa', 'auth_time' => time()]));
+        $proof = array_replace($proof, ['issued_at' => time() - 7200, 'auth_time' => time() - 7200, 'last_seen' => time() - 60]);
+        $request->session()->put('clubunio.oidc.assurance', $proof);
+        $request->session()->put('clubunio.oidc.expires', time() + 5);
+        \App\ClubUnio\Services\KeycloakWebActivity::remember($request, 'clubunio', ['refresh' => 'synthetic-private-refresh',
+            'last_refreshed' => time(), 'client' => 'test-client', 'issuer' => self::ISSUER]);
+        $this->assertNotSame('synthetic-private-refresh', $request->session()->get('clubunio.oidc.refresh.refresh'));
+        \App\ClubUnio\Services\KeycloakWebActivity::touch($request);
+        $this->assertGreaterThanOrEqual(time() + 3599, $request->session()->get('clubunio.oidc.expires'));
+        $this->assertGreaterThanOrEqual(time() - 1, $request->session()->get('clubunio.oidc.assurance.last_seen'));
+        $request->session()->put('clubunio.oidc.expires', 123);
+        $request->headers->set('X-Livewire', 'true');
+        \App\ClubUnio\Services\KeycloakWebActivity::touch($request);
+        $this->assertSame(123, $request->session()->get('clubunio.oidc.expires'));
+        $request->headers->remove('X-Livewire');
+        $request->session()->put('clubunio.oidc.assurance.last_seen', time() - 3601);
+        \App\ClubUnio\Services\KeycloakWebActivity::touch($request);
+        $this->assertSame(123, $request->session()->get('clubunio.oidc.expires'));
+    }
+
     public function test_missing_or_invalid_mfa_configuration_fails_closed(): void
     {
         foreach ([null, '', '1', 'bad value'] as $level) {

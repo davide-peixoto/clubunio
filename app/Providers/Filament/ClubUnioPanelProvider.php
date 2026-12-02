@@ -130,6 +130,7 @@ class ClubUnioPanelProvider extends PanelProvider
             ->renderHook('panels::footer', fn () => view('clubunio.brand.panel-attribution'))
             ->renderHook('panels::body.end', fn () => auth('clubunio')->check() ? view('clubunio.support.launcher') : '')
             ->renderHook('panels::body.end', fn () => view('clubunio.workspace.tools'))
+            ->renderHook('panels::body.end', fn () => view('clubunio.session-activity'))
             ->renderHook('panels::auth.login.form.after', fn () => view('clubunio.language-switcher'))
             ->renderHook('panels::topbar.end', fn () => view('clubunio.react-navigation'))
             ->renderHook('panels::topbar.end', fn () => view('clubunio.language-switcher'))

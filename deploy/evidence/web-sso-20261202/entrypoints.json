@@ -1,0 +1,51 @@
+[
+  {
+    "origin": "https://dev.clubunio.ch",
+    "path": "/login",
+    "client": "clubunio-verein-dev",
+    "pkce": "S256",
+    "fresh_login_forced": false
+  },
+  {
+    "origin": "https://dev.clubunio.ch",
+    "path": "/platform/login",
+    "client": "clubunio-platform-dev",
+    "pkce": "S256",
+    "fresh_login_forced": false
+  },
+  {
+    "origin": "https://dev-clubunio.svsissach.ch",
+    "path": "/login",
+    "client": "clubunio-sv-sissach-dev",
+    "pkce": "S256",
+    "fresh_login_forced": false
+  },
+  {
+    "origin": "https://stage.clubunio.com",
+    "path": "/login",
+    "client": "clubunio-verein-stage",
+    "pkce": "S256",
+    "fresh_login_forced": false
+  },
+  {
+    "origin": "https://stage.clubunio.com",
+    "path": "/platform/login",
+    "client": "clubunio-platform-stage",
+    "pkce": "S256",
+    "fresh_login_forced": false
+  },
+  {
+    "origin": "https://app.clubunio.com",
+    "path": "/login",
+    "client": "clubunio-verein-prod",
+    "pkce": "S256",
+    "fresh_login_forced": false
+  },
+  {
+    "origin": "https://app.clubunio.com",
+    "path": "/platform/login",
+    "client": "clubunio-platform-prod",
+    "pkce": "S256",
+    "fresh_login_forced": false
+  }
+]

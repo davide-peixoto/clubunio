@@ -1,5 +1,16 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## SSO und Inaktivitaetsfrist ausgeliefert (02.12.2026)
+
+- [x] DEV, Stage und PROD: gemeinsamer Cookie-/LoA-Flow, PKCE und MFA erhalten.
+- [x] Eine Stunde Inaktivitaet; Interaktion verlaengert lokale und IdP-Sitzung.
+- [x] Je 34 native Rollbackchecks, echter SSO-/Refresh-/Logouttest fuer sieben
+  Clients, 36 lokale Tests/213 Assertions und DE/EN-Katalog geprueft.
+- [ ] Persoenlicher Browser-/Heartbeat-Langzeittest mit bestehendem Vereinskonto.
+
+Bisherige separate Keycloak-Gesamtgrenze zehn Stunden; keine DDL.
+[Fristen, Sicherungen und Rueckweg](CLUBUNIO-WEB-SSO-20261201.md).
+
 ## App-Profil: Umgebungswechsel (02.12.2026)
 
 - [x] Admin/Geschaeftsstelle im aktiven Verein: serverseitige, domainbegrenzte Capability.
