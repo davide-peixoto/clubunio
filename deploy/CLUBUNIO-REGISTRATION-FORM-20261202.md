@@ -2,6 +2,11 @@
 
 Stand: 02.12.2026. Vier-Dateien-Korrektur auf ClubUnio DEV, Stage und PROD.
 
+**Nachtrag:** Originalkataloge anschliessend gefunden;95 PROD- und81 Stage-
+Anmeldungen gezielt repariert. Die unten beschriebene manuelle Nacharbeit fuer
+die22 Lookupfaelle ist damit entfallen.
+[Datenwiederherstellung und separater Import-Nachlauf](CLUBUNIO-REGISTRATION-LOOKUP-RECOVERY-20261202.md).
+
 ## Bedienung und Grenzen
 
 - In der Anmeldeliste und den bestehenden Dossier-Untertabellen steht jetzt

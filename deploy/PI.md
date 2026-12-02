@@ -1,5 +1,14 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Anmeldungsreferenzen aus Originalkatalogen restauriert (02.12.2026)
+
+DEV69 migrierte Anmeldungen geprueft: bereits gueltig, keine DB-Aenderung.
+Stage-Refresh81 und PROD95 verschluesselte Payloads nach Vorschau und echter
+Backup-Restoreprobe gezielt korrigiert. Alle vier eingebetteten Lookupreferenzen
+wieder gueltig, sonstige Daten/Status/Rechte erhalten. Import-Automation nicht
+umgestellt; Kandidat fuer gesondert freizugebenden Import-Nachlauf vorbereitet.
+[Quelle, Tests, Sicherungen und verbleibende Freigabe](CLUBUNIO-REGISTRATION-LOOKUP-RECOVERY-20261202.md).
+
 ## Anmeldungen: Bearbeiten und Laenderauswahl (02.12.2026)
 
 Vier gepinnte UI-/Sprachdateien auf DEV installiert; native DE/EN-Formulare,

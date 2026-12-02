@@ -1,5 +1,13 @@
 # ClubUnio
 
+## Original-Lookups der Anmeldungen wiederhergestellt (02.12.2026)
+
+PROD95 und Stage-Refresh81 migrierte Anmeldungen ueber belegte Originalkataloge
+korrigiert; Land, Nationalitaet und Geschlecht wieder vorbelegt. Bereits gueltige
+DEV-/Stage-Werte erhalten. Verschluesselte Sicherung und Restoreprobe,49 Tests/
+340 Assertions und PROD-Browserpruefung gruen. Separater Import-Release noch pendent.
+[Ursache, Datenreparatur und Migrationsnachlauf](deploy/CLUBUNIO-REGISTRATION-LOOKUP-RECOVERY-20261202.md).
+
 ## Mitgliederanmeldungen bearbeitbar, Lookups korrigiert (02.12.2026)
 
 Beschrifteter Bearbeiten-Knopf und vollstaendige durchsuchbare Laenderauswahl

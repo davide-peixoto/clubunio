@@ -6,11 +6,16 @@
   akzeptierte Anmeldungen und bestehende Rechte bleiben geschuetzt.
 - [x] Vier Dateien auf DEV/Stage/PROD, DE/EN,41 Formtests/330 Assertions,
   je19 native Rollbackchecks und Stage-/PROD-Browserpruefung.
-- [ ] PROD22 offene Anmeldungen haben alte Land-/Nationalitaets-/Geschlechts-IDs.
-  Fachlich belegt im Dialog neu waehlen oder spaeter per gesondert abgesicherter
-  eindeutiger Zuordnung korrigieren; keine automatische Datenaenderung erfolgt.
+- [x] Folgepaket: Originalkataloge gefunden und95 PROD-/81 Stage-Refresh-
+  Anmeldungen eindeutig ueber Codes/ISO3 korrigiert; darin die22 offenen Faelle.
+  Kein manuelles Neuerfassen noetig, gueltige Auswahl/sonstige Daten erhalten.
+  Backup/Restoreprobe, Idempotenz,49 Tests/340 Assertions und PROD-Browser gruen.
+- [ ] Separate Import-Releasekorrektur vorbereitet, aber nicht aktiviert:
+  eingebettete IDs umsetzen, bisherigen Quell-HMAC-Vertrag erhalten; bestehende
+  Gesamtrehearsal und Betriebsfreigabe vor erneutem Import durchlaufen.
 - [ ] DEV-Browserabnahme nach Behebung der DNS-Erreichbarkeit wiederholen.
 [Auswahlregeln, Migrationspruefung und Rueckweg](CLUBUNIO-REGISTRATION-FORM-20261202.md).
+[Originalwerte, Datenreparatur und Import-Nachlauf](CLUBUNIO-REGISTRATION-LOOKUP-RECOVERY-20261202.md).
 
 ## Sponsorstatus oder Mitgliederart ebenfalls Eigenempfaenger (02.12.2026)
 
