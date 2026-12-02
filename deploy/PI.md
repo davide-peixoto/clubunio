@@ -1,5 +1,13 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Anmeldungen: Bearbeiten und Laenderauswahl (02.12.2026)
+
+Vier gepinnte UI-/Sprachdateien auf DEV installiert; native DE/EN-Formulare,
+Speichern/Audit/Revision und Rechte in19 Rollbackchecks geprueft. Stage/PROD
+ebenfalls installiert und im Browser getestet. DEV-Browser derzeit wegen
+DNS_PROBE_FINISHED_NXDOMAIN nicht abgenommen. Keine Env-/Rechte-/DB-Aenderung.
+[Nachweis, Alt-ID-Nacharbeit und Rueckweg](CLUBUNIO-REGISTRATION-FORM-20261202.md).
+
 ## Sponsorstatus oder Mitgliederart ebenfalls Eigenempfaenger (02.12.2026)
 
 DEV/Stage/PROD je39 weitere offene Sponsorfaelle auf Rechnung an Mitglied

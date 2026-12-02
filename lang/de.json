@@ -3074,5 +3074,7 @@
     "chat_translation.language_cs": "Tschechisch",
     "chat_translation.language_sk": "Slowakisch",
     "chat_translation.language_ta": "Tamil",
-    "chat_translation.language_fa": "Persisch"
+    "chat_translation.language_fa": "Persisch",
+    "Anmeldedaten bearbeiten": "Anmeldedaten bearbeiten",
+    "Die gespeicherte Auswahl ist nicht mehr im Katalog vorhanden. Bitte erneut auswählen; es wurden keine Daten automatisch geändert.": "Die gespeicherte Auswahl ist nicht mehr im Katalog vorhanden. Bitte erneut auswählen; es wurden keine Daten automatisch geändert."
 }

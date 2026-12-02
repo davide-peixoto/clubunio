@@ -8,7 +8,9 @@ use App\ClubUnio\Models\DocumentType;
 use App\ClubUnio\Models\Gender;
 use App\ClubUnio\Models\Member;
 use App\ClubUnio\Models\MemberType;
+use App\ClubUnio\Models\Registration;
 use App\ClubUnio\Services\MemberService;
+use App\ClubUnio\Services\RegistrationDataService;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Hidden;
@@ -18,6 +20,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
+use Illuminate\Database\Eloquent\Model;
 
 class RegistrationFields
 {
@@ -46,7 +49,22 @@ class RegistrationFields
         foreach (['country_id' => ['Land', Country::class], 'nationality_id' => ['Nationalität', Country::class],
             'gender_id' => ['Geschlecht', Gender::class], 'billing_recipient_id' => ['Rechnung an', BillingRecipient::class]] as $field => [$label, $model]) {
             if ($canonicalBilling && $field === 'billing_recipient_id') continue;
-            $fields[] = Select::make($field)->label($label)->searchable()->required()->options(fn () => $model::where('tenant_id', Filament::getTenant()->id)->where('active', true)->orderBy('name')->localizedPluck('name', 'id'));
+            $fields[] = Select::make($field)->label(__($label))->searchable()->preload()->optionsLimit(1000)->required()
+                ->options(fn (?Model $record) => MemberResource::lookupOptions($model, self::storedLookup($record, $field)))
+                ->afterStateHydrated(function (Select $component, $state) {
+                    // Imported encrypted details can still reference a removed catalogue ID.
+                    // Require an explicit choice rather than guessing the applicant's country.
+                    if (filled($state) && ! array_key_exists($state, $component->getOptions())) {
+                        $component->state(null);
+                    }
+                })
+                ->helperText(function (Select $component, ?Model $record) use ($field) {
+                    $stored = self::storedLookup($record, $field);
+
+                    return $stored !== null && ! array_key_exists($stored, $component->getOptions())
+                        ? __('Die gespeicherte Auswahl ist nicht mehr im Katalog vorhanden. Bitte erneut auswählen; es wurden keine Daten automatisch geändert.')
+                        : null;
+                });
         }
         $fields[] = Textarea::make('notes')->label('Bemerkung')->maxLength(10000)->columnSpanFull();
         if (Filament::getTenant() && app(\App\ClubUnio\Services\RepresentativeService::class)->enabled(Filament::getTenant())) {
@@ -55,6 +73,17 @@ class RegistrationFields
         if ($canonicalBilling) $fields[] = RepresentativeFields::intakeBilling($tenant);
 
         return $fields;
+    }
+
+    private static function storedLookup(?Model $record, string $field): ?int
+    {
+        if (! $record instanceof Registration || (int) $record->tenant_id !== (int) Filament::getTenant()?->id) {
+            return null;
+        }
+
+        $value = app(RegistrationDataService::class)->values($record)[$field] ?? null;
+
+        return is_numeric($value) ? (int) $value : null;
     }
 
     public static function acceptance(): array

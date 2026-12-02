@@ -514,6 +514,101 @@ SQL);
         foreach([12,13]as$id)self::assertArrayHasKey('self',app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->options(Member::findOrFail($id)));
     }
 
+    #[DataProvider('locales')]
+    public function test_registration_country_options_include_the_full_catalogue_in_both_languages(string $locale): void
+    {
+        app()->setLocale($locale);
+        $rows = [];
+        for ($id = 3; $id <= 250; $id++) {
+            $rows[] = ['id' => $id, 'tenant_id' => 71, 'name' => 'Country '.$id, 'code' => null, 'active' => 1];
+        }
+        $this->db->table('clubora.countries')->insert($rows);
+        $this->db->table('clubora.countries')->where('id', 249)->update(['name' => 'Schweiz', 'code' => 'CH', 'iso3' => 'CHE']);
+        $this->db->table('clubora.countries')->where('id', 250)->update(['name' => 'Türkei', 'code' => 'TR', 'iso3' => 'TUR']);
+        $page = $this->page('applicant', initial: $this->initial());
+        foreach (['country_id', 'nationality_id'] as $name) {
+            $field = $this->field($page, $name);
+            self::assertTrue($field->isSearchable());
+            self::assertTrue($field->isPreloaded());
+            self::assertGreaterThanOrEqual(250, $field->getOptionsLimit());
+            self::assertCount(249, $field->getOptions());
+            self::assertArrayNotHasKey(2, $field->getOptions());
+            self::assertSame($locale === 'de' ? 'Schweiz' : 'Switzerland', $field->getOptions()[249]);
+            self::assertNotSame('250', $field->getOptions()[250]);
+        }
+    }
+
+    #[DataProvider('locales')]
+    public function test_registration_invalid_imported_lookup_requires_a_choice_without_changing_stored_data(string $locale): void
+    {
+        app()->setLocale($locale);
+        $r = $this->registration();
+        $values = $this->initial();
+        $values['country_id'] = 9999;
+        $values['nationality_id'] = 2; // Valid ID belonging to another tenant is not selectable.
+        $r->forceFill(['applicant_encrypted' => Crypt::encryptString(json_encode($values))])->save();
+        $before = $r->applicant_encrypted;
+        $page = $this->page('applicant', $r, app(RegistrationDataService::class)->formValues($r));
+        foreach (['country_id', 'nationality_id'] as $name) {
+            $field = $this->field($page, $name);
+            self::assertNull($field->getState());
+        }
+        $page->assertSee(__('Die gespeicherte Auswahl ist nicht mehr im Katalog vorhanden. Bitte erneut auswählen; es wurden keine Daten automatisch geändert.'));
+        $page->call('validateForm')->assertHasErrors(['data.country_id' => 'required', 'data.nationality_id' => 'required']);
+        self::assertSame($before, $r->fresh()->applicant_encrypted);
+        self::assertSame(1, $r->fresh()->revision);
+    }
+
+    public function test_registration_only_retains_its_own_saved_inactive_lookup(): void
+    {
+        $this->db->table('clubora.countries')->insert([
+            ['id' => 3, 'tenant_id' => 71, 'name' => 'Saved inactive', 'active' => 0],
+            ['id' => 4, 'tenant_id' => 71, 'name' => 'Other inactive', 'active' => 0],
+        ]);
+        $r = $this->registration();
+        $values = array_replace($this->initial(), ['country_id' => 3]);
+        $r->forceFill(['applicant_encrypted' => Crypt::encryptString(json_encode($values))])->save();
+        $page = $this->page('applicant', $r, app(RegistrationDataService::class)->formValues($r));
+        self::assertEquals(3, $this->field($page, 'country_id')->getState());
+        self::assertSame('Saved inactive', $this->field($page, 'country_id')->getOptionLabel());
+        $page->assertDontSee(__('Die gespeicherte Auswahl ist nicht mehr im Katalog vorhanden. Bitte erneut auswählen; es wurden keine Daten automatisch geändert.'));
+        self::assertArrayNotHasKey(4, $this->field($page, 'country_id')->getOptions());
+        $page->fillForm(['country_id' => 4]);
+        self::assertArrayNotHasKey(4, $this->field($page, 'country_id')->getOptions());
+        $create = $this->page('applicant', initial: $this->initial());
+        self::assertArrayNotHasKey(3, $this->field($create, 'country_id')->getOptions());
+    }
+
+    #[DataProvider('locales')]
+    public function test_registration_edit_command_is_clear_and_keeps_workflow_guards(string $locale): void
+    {
+        app()->setLocale($locale);
+        $table = \App\ClubUnio\Resources\RegistrationResource::table(\Filament\Tables\Table::make(new \App\ClubUnio\Resources\RegistrationResource\Pages\ListRegistrations));
+        $action = $table->getFlatRecordActions()['applicant'];
+        self::assertSame(__('Bearbeiten'), $action->getLabel());
+        self::assertFalse($action->isIconButton());
+        self::assertSame(__('Anmeldedaten bearbeiten'), $action->getModalHeading());
+        self::assertSame(__('Speichern'), $action->getModalSubmitActionLabel());
+        $record = (new Registration)->forceFill(['id' => 123, 'tenant_id' => 71, 'active' => true]);
+        $record->setRelation('status', (new \App\ClubUnio\Models\RegistrationStatus)->forceFill(['workflow_key' => 'review']));
+        $action->record($record);
+        self::assertTrue($action->isVisible());
+        $record->status->workflow_key = 'accepted';
+        $action->clearVisibilityCache();
+        self::assertFalse($action->isVisible());
+        $record->status->workflow_key = 'review'; $record->active = false;
+        $action->clearVisibilityCache();
+        self::assertFalse($action->isVisible());
+        $record->active = true; $record->tenant_id = 72;
+        $action->clearVisibilityCache();
+        self::assertFalse($action->isVisible());
+        $record->tenant_id = 71;
+        $this->db->table('clubora.tenant_accounts')->where('account_id', 1)->update(['role' => 'player']);
+        $this->office->unsetRelation('tenants');
+        $action->clearVisibilityCache();
+        self::assertFalse($action->isVisible());
+    }
+
     public function test_sponsor_status_or_type_uses_self_and_never_confuses_deceased_status_with_sponsor_type(): void
     {
         $db=$this->db;$db->statement('ALTER TABLE clubora.members ADD COLUMN billing_recipient_revision integer default 1');

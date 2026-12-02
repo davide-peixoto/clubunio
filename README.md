@@ -1,5 +1,13 @@
 # ClubUnio
 
+## Mitgliederanmeldungen bearbeitbar, Lookups korrigiert (02.12.2026)
+
+Beschrifteter Bearbeiten-Knopf und vollstaendige durchsuchbare Laenderauswahl
+auf DEV/Stage/PROD. Unbekannte Alt-IDs erfordern eine bewusste neue Auswahl,
+keine Angaben automatisch ersetzt.41 Formtests/330 Assertions und je19 native
+Rollbackchecks gruen; Stage/PROD im Browser geprueft, DEV-Browser DNS-blockiert.
+[Befund, verbleibende Nacharbeit und Migration](deploy/CLUBUNIO-REGISTRATION-FORM-20261202.md).
+
 ## Sponsorstatus oder Mitgliederart ebenfalls Eigenempfaenger (02.12.2026)
 
 DEV/Stage/PROD je39 weitere offene Sponsorfaelle auf Rechnung an Mitglied

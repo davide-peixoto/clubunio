@@ -150,8 +150,9 @@ class RegistrationResource extends CatalogResource
                     'tenant' => Filament::getTenant(), 'documents' => DB::connection('clubunio')->table('clubora.registration_documents')
                         ->where('tenant_id', Filament::getTenant()->id)->where('registration_id', $record->id)->where('active', true)->get(),
                 ]))->modalSubmitAction(false)->modalCancelActionLabel(__('Schliessen')),
-            Action::make('applicant')->label('Formulardaten')->icon('heroicon-o-user')->iconButton()->tooltip(__('Formulardaten'))->slideOver()
-                ->visible(fn (Registration $record) => $record->active && $record->status?->workflow_key !== 'accepted')
+            Action::make('applicant')->label(__('Bearbeiten'))->icon('heroicon-o-pencil-square')->button()->outlined()->tooltip(__('Anmeldedaten bearbeiten'))->slideOver()
+                ->modalHeading(__('Anmeldedaten bearbeiten'))->modalSubmitActionLabel(__('Speichern'))
+                ->visible(fn (Registration $record) => parent::canEdit($record) && $record->active && $record->status?->workflow_key !== 'accepted')
                 ->fillForm(fn (Registration $record) => app(RegistrationDataService::class)->formValues($record))
                 ->schema([Grid::make(2)->schema(RegistrationFields::applicant())])
                 ->action(fn (Registration $record, array $data, $livewire) => FormMutation::run($livewire, fn () => app(RegistrationDataService::class)->save(Filament::auth()->user(), Filament::getTenant(), $record->id, $data))),
