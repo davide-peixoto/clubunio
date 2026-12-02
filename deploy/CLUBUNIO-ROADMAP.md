@@ -1,5 +1,15 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Verbandsdaten ergaenzt und SFV-Dossier angebunden (02.12.2026)
+
+PROD489 Dossiers um1301 fehlende Werte ergaenzt:488 PersonIDs,159 Passnummern,
+121 J&S-Nummern,216 verschluesselte AHV und weitere fehlende Angaben.
+Keine Bestandswerte oder Adressen ersetzt. DEV/Stage nur Schema/Code und
+synthetische QA;0 weitere automatische Schreibkandidaten.102 Verbandsfaelle
+zur manuellen Pruefung,42 bisherige Vertreter-Pendenzen unveraendert.
+SFV-Clubdaten und geschuetzter Fotoabruf implementiert; Live-Abnahme benoetigt
+noch aktivierte SFV-Zugangsdaten. [Details, Sicherungen und Rueckweg](CLUBUNIO-ASSOCIATION-SYNC-20261202.md).
+
 ## Zwei bestaetigte Organisationen zugeordnet (02.12.2026)
 
 PROD: Firma ClubUnio-ID4452 und Verband Mitgliedsnummer918 (ClubUnio-ID3333)

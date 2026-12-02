@@ -171,9 +171,16 @@ class MemberResource extends Resource
             ->state(fn (Member $record) => app(MemberBillingRecipientService::class)->options($record)[app(MemberBillingRecipientService::class)->selection($record) ?? '']
                 ?? trans('billing_recipients.migration_review'));
 
+        foreach (['sfv_person_id' => 'person_id', 'js_number' => 'js_number'] as $field => $key) {
+            $entries[] = TextEntry::make($field)->label(trans('association.'.$key))->placeholder('–')
+                ->visible(fn () => app(\App\ClubUnio\Services\SfvMemberService::class)->allowed(Filament::auth()->user(), Filament::getTenant()));
+        }
+        $entries[] = TextEntry::make('association_ahv_status')->label(trans('association.ahv'))
+            ->state(fn (Member $record) => trans(filled($record->ahv_encrypted) ? 'association.stored' : 'association.missing'))
+            ->visible(fn () => app(\App\ClubUnio\Services\SfvMemberService::class)->allowed(Filament::auth()->user(), Filament::getTenant()));
         $byField = collect($entries)->keyBy(fn ($entry) => $entry->getName());
         $groups = [
-            'Person' => ['member_number', 'company', 'first_name', 'last_name', 'birth_date', 'gender.name', 'nationality.name', 'pass_number'],
+            'Person' => ['member_number', 'company', 'first_name', 'last_name', 'birth_date', 'gender.name', 'nationality.name', 'pass_number', 'sfv_person_id', 'js_number', 'association_ahv_status'],
             'Kontakt' => ['street', 'house_number', 'postal_code', 'city', 'country.name', 'email', 'mobile', 'phone_private', 'phone_business', 'website'],
             'Eltern & Rechnung' => ['mother_name', 'mother_email', 'mother_mobile', 'father_name', 'father_email', 'father_mobile', 'billingRecipient.name'],
             'Mitgliedschaft' => ['status.name', 'type.name', 'exit_date', 'honorary', 'free_membership', 'supporter', 'sponsor', 'spots'],

@@ -43,7 +43,7 @@ class Member extends Model
         return $this->belongsTo(MemberType::class, 'type_id');
     }
 
-    protected $hidden = ['ahv_encrypted', 'legacy_photo', 'legacy_photo2'];
+    protected $hidden = ['ahv_encrypted', 'legacy_photo', 'legacy_photo2', 'sfv_person_id', 'js_number'];
 
     protected $casts = ['birth_date' => 'date', 'exit_date' => 'date', 'archived_at' => 'datetime', 'honorary' => 'boolean',
         'free_membership' => 'boolean', 'supporter' => 'boolean', 'sponsor' => 'boolean', 'spots' => 'boolean'];
