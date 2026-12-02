@@ -1,0 +1,38 @@
+<?php
+// Native PostgreSQL and DE/EN render check; synthetic data only, always rolled back.
+if(PHP_SAPI!=='cli'||count($argv)!==3||!in_array($argv[2],['dev','stage','prod'],true))exit(2);
+$target=$argv[2];$root=realpath($argv[1]);$expected=$target==='dev'?realpath('/var/www/svs-laravel/current'):'/home/runcloud/webapps/ClubUnio'.ucfirst($target);
+if(!$root||$root!==$expected)exit(2);
+require $root.'/vendor/autoload.php';$app=require $root.'/bootstrap/app.php';$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+use App\ClubUnio\Models\{Account,Member,Registration,Tenant};
+use App\ClubUnio\Services\MigrationReviewList;
+use Illuminate\Support\Facades\{DB,Crypt,Http,Mail,Notification,Queue,Blade};
+use Filament\Facades\Filament;
+$db=DB::connection('clubunio');if($db->getDriverName()!=='pgsql'||$db->getDatabaseName()!=='clubunio_'.$target||$db->selectOne('SELECT current_user AS role')->role!=='clubunio_'.$target.'_app')exit(2);
+Http::preventStrayRequests();Mail::fake();Notification::fake();Queue::fake();$checks=[];$ok=function($yes,$label)use(&$checks){if(!$yes)throw new LogicException($label);$checks[]=$label;};
+$db->beginTransaction();$failed=false;
+try{
+ $tenant=Tenant::create(['name'=>'Synthetic migration queue','slug'=>'migration-list-qa-'.bin2hex(random_bytes(6))]);
+ $actor=new Account;$actor->forceFill(['username'=>'migration-list-'.bin2hex(random_bytes(6)).'@example.invalid','display_name'=>'Synthetic office','password'=>bcrypt(bin2hex(random_bytes(20))),'active'=>true,'api_only'=>false])->save();
+ $db->table('clubunio.tenant_accounts')->insert(['tenant_id'=>$tenant->id,'account_id'=>$actor->id,'role'=>'office','portal_enabled'=>true]);
+ config(['cache.default'=>'array','clubunio-representatives.enabled'=>true,'clubunio-representatives.tenant_ids'=>[$tenant->id]]);
+ $id=$db->table('clubunio.members')->insertGetId(['tenant_id'=>$tenant->id,'first_name'=>'Synthetic','last_name'=>'Queue','birth_date'=>'2000-01-01','email'=>'synthetic@example.invalid']);
+ $db->table('clubunio.representative_billing_migrations')->insert(['tenant_id'=>$tenant->id,'member_id'=>$id,'actor_id'=>$actor->id,'source_hash'=>str_repeat('0',64),'state'=>'review','reason'=>'missing_name']);
+ $service=app(MigrationReviewList::class);$report=$service->report($actor,$tenant,'members');$ok($report['total']===1,'member_open');
+ $ok($service->report($actor,$tenant,'members',search:'Queue')['total']===1,'search_name');$ok($service->report($actor,$tenant,'members',search:'%')['total']===0,'search_literal_wildcard');
+ $db->table('clubunio.members')->where('id',$id)->update(['billing_recipient_mode'=>'self']);
+ $ok($service->report($actor,$tenant,'members')['total']===0,'manual_nomination_leaves_open');$ok($service->report($actor,$tenant,'members','resolved')['total']===1,'manual_nomination_resolved');
+ $ok($db->table('clubunio.representative_billing_migrations')->where('tenant_id',$tenant->id)->value('state')==='review','ledger_immutable');
+ $registration=new Registration;$registration->forceFill(['tenant_id'=>$tenant->id,'first_name'=>'Synthetic','last_name'=>'Applicant','birth_date'=>'2010-01-01','active'=>true,'applicant_encrypted'=>Crypt::encryptString(json_encode(['representatives_migration'=>['state'=>'review','reasons'=>['billing_recipient_key']]]))])->save();
+ $ok($service->report($actor,$tenant,'registrations')['total']===1,'application_review');
+ Filament::setCurrentPanel(Filament::getPanel('clubunio'));Filament::setTenant($tenant,isQuiet:true);auth('clubunio')->setUser($actor);
+ $template=file_get_contents($root.'/resources/views/clubunio/workspace/migration-reviews.blade.php');$template=str_replace(['<x-filament-panels::page>','</x-filament-panels::page>'],['<div>','</div>'],$template);
+ foreach(['de','en']as$locale){app()->setLocale($locale);foreach(['members','registrations']as$kind){$report=$service->report($actor,$tenant,$kind,$kind==='members'?'resolved':'open');$html=Blade::render($template,['report'=>$report,'kind'=>$kind,'reviewPage'=>1,'kinds'=>['members','registrations'],'tenant'=>$tenant]);$ok(str_contains($html,'Synthetic')&&!str_contains($html,'migration_review.'),'render_'.$kind.'_'.$locale);}}
+ $registration->forceFill(['applicant_encrypted'=>Crypt::encryptString(json_encode(['representatives_migration'=>['state'=>'resolved','reasons'=>[]]]))])->save();
+ $ok($service->report($actor,$tenant,'registrations')['total']===0,'application_resolved_leaves_open');$ok($service->report($actor,$tenant,'registrations','resolved')['total']===1,'application_resolution_visible');
+ $registration->forceFill(['accepted_at'=>now()])->save();$ok($service->report($actor,$tenant,'registrations','resolved')['total']===0,'accepted_excluded');
+ $db->table('clubunio.tenant_accounts')->where('tenant_id',$tenant->id)->where('account_id',$actor->id)->update(['role'=>'member']);$ok(!$service->allowed($actor,$tenant,'members'),'revocation');
+ $ok(Http::recorded()->isEmpty(),'zero_http');
+}catch(Throwable $e){$failed=true;fwrite(STDERR,json_encode(['type'=>$e::class,'line'=>$e->getLine(),'check'=>$e instanceof LogicException?$e->getMessage():null,'sqlstate'=>$e instanceof Illuminate\Database\QueryException?($e->errorInfo[0]??null):null,'query_shape'=>$e instanceof Illuminate\Database\QueryException?$e->getSql():null,'database_error'=>$e instanceof Illuminate\Database\QueryException?substr($e->getPrevious()?->getMessage()??'',0,300):null]).PHP_EOL);}
+finally{while($db->transactionLevel()>0)$db->rollBack();}
+echo json_encode(['target'=>$target,'checks'=>$checks,'failed'=>$failed,'rollback'=>true,'outbound'=>0],JSON_THROW_ON_ERROR).PHP_EOL;exit($failed?1:0);

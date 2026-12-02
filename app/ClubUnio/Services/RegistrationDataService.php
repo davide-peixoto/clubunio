@@ -136,6 +136,9 @@ class RegistrationDataService
                 }
             }
             $details = array_intersect_key($valid, array_flip(self::DETAILS));
+            if ($canonicalBilling && isset($old['representatives_migration'])) {
+                $details['representatives_migration'] = ['version'=>1,'state'=>'resolved','reasons'=>[]];
+            }
             if (isset($old['ahv'])) {
                 $details['ahv'] = $old['ahv'];
             }

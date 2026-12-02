@@ -380,4 +380,63 @@ SQL);
         self::assertStringNotContainsString('parent@example.invalid',json_encode($db->table('clubora.object_changes')->get()));
         self::assertSame(2,$db->table('clubora.canonical_contacts')->count());
     }
+    public function test_review_queue_is_tenant_scoped_read_only_and_reflects_manual_member_changes(): void
+    {
+        $db=$this->db;
+        $db->statement('CREATE TABLE clubora.representative_billing_migrations(id integer primary key,tenant_id integer,member_id integer,state text,reason text)');
+        $db->table('clubora.representative_billing_migrations')->insert([
+            ['tenant_id'=>71,'member_id'=>11,'state'=>'review','reason'=>'minor_self'],
+            ['tenant_id'=>72,'member_id'=>11,'state'=>'review','reason'=>'foreign_reason'],
+        ]);
+        $db->table('clubora.members')->where('id',11)->update(['billing_recipient_mode'=>'legacy']);
+        $service=app(\App\ClubUnio\Services\MigrationReviewList::class);
+        $before=$db->table('clubora.members')->where('id',11)->first();
+        $open=$service->report($this->office,$this->tenant,'members',search:'Fixt');
+        self::assertSame(1,$open['total']);self::assertSame(['minor_self'],$open['reasons']);
+        self::assertEquals($before,$db->table('clubora.members')->where('id',11)->first());
+        self::assertSame(0,$service->report($this->office,$this->tenant,'members',search:'%')['total']);
+        self::assertSame(0,$service->report($this->office,$this->tenant,'members',reason:'foreign_reason')['total']);
+        $db->table('clubora.members')->where('id',11)->update(['billing_recipient_mode'=>'representative']);
+        self::assertSame(0,$service->report($this->office,$this->tenant,'members')['total']);
+        self::assertSame(1,$service->report($this->office,$this->tenant,'members','resolved')['total']);
+        self::assertSame(2,$db->table('clubora.representative_billing_migrations')->count());
+        $db->table('clubora.tenant_accounts')->where('account_id',1)->delete();
+        self::assertFalse($service->allowed($this->office,$this->tenant,'members'));
+    }
+
+    public function test_application_review_queue_excludes_other_tenants_and_historical_workflows(): void
+    {
+        foreach(['active integer default 1','accepted_at text','status_id integer'] as $column)$this->db->statement('ALTER TABLE clubora.registrations ADD COLUMN '.$column);
+        foreach([[1,71,null,null,'review'],[2,72,null,null,'review'],[3,71,1,null,'review'],[4,71,2,null,'review'],[5,71,null,'2026-11-30','review'],[6,71,null,null,'resolved']] as [$id,$tenant,$status,$accepted,$state]) {
+            $this->db->table('clubora.registrations')->insert(['id'=>$id,'tenant_id'=>$tenant,'first_name'=>'Synthetic','last_name'=>'Applicant','active'=>1,'status_id'=>$status,'accepted_at'=>$accepted,
+                'applicant_encrypted'=>Crypt::encryptString(json_encode(['representatives_migration'=>['version'=>1,'state'=>$state,'reasons'=>$state==='review'?['billing_recipient_key']:[]]]))]);
+        }
+        $service=app(\App\ClubUnio\Services\MigrationReviewList::class);
+        $report=$service->report($this->office,$this->tenant,'registrations');
+        self::assertSame(1,$report['total']);self::assertSame(1,$report['rows']->first()->id);
+        self::assertSame(['open'=>1,'resolved'=>1],$report['counts']);
+        self::assertSame(6,$service->report($this->office,$this->tenant,'registrations','resolved')['rows']->first()->id);
+        self::assertSame(6,$this->db->table('clubora.registrations')->count());
+    }
+
+    public function test_valid_manual_application_save_resolves_review_without_accepting_or_losing_sensitive_originals(): void
+    {
+        $this->db->statement('ALTER TABLE clubora.registrations ADD COLUMN details_complete integer default 0');
+        foreach(['active integer default 1','accepted_at text','status_id integer'] as $column)$this->db->statement('ALTER TABLE clubora.registrations ADD COLUMN '.$column);
+        $this->db->statement('CREATE TABLE clubora.object_changes(id integer primary key,tenant_id integer,actor_id integer,object_type text,object_id integer,before_value text,after_value text)');
+        $record=$this->registration();
+        $values=app(RegistrationDataService::class)->values($record);
+        $values['representatives_migration']=['version'=>1,'state'=>'review','reasons'=>['billing_recipient_key']];$values['ahv']='synthetic-sensitive-original';
+        $record->forceFill(['applicant_encrypted'=>Crypt::encryptString(json_encode($values))])->save();
+        $input=array_diff_key($this->initial(),array_flip(['status_id','type_id']));$input['billing_recipient_key']='representative:'.self::SECOND;$input['revision']=1;
+        $saved=app(RegistrationDataService::class)->save($this->office,$this->tenant,$record->id,$input);
+        $values=app(RegistrationDataService::class)->values($saved);
+        self::assertSame('resolved',$values['representatives_migration']['state']);self::assertSame('synthetic-sensitive-original',$values['ahv']);
+        self::assertNull($saved->accepted_at);self::assertSame(2,$saved->revision);
+        $queue=app(\App\ClubUnio\Services\MigrationReviewList::class);
+        self::assertSame(0,$queue->report($this->office,$this->tenant,'registrations')['total']);
+        self::assertSame(1,$queue->report($this->office,$this->tenant,'registrations','resolved')['total']);
+        self::assertSame(2,$this->db->table('clubora.canonical_contacts')->count());
+    }
+
 }

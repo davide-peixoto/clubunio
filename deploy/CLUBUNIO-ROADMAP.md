@@ -1,5 +1,14 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Migrationsfaelle zur manuellen Bearbeitung (02.12.2026)
+
+Arbeitsliste fuer Mitglieder und Anmeldungen auf DEV/Stage/PROD bereitgestellt:
+Pruefgruende, Suche, Bearbeitungsstand und direkte bestehende Bearbeitungswege.
+Manuelle Korrekturen erhalten, kein erneuter Backfill.115 Tests/665 Assertions
+und je16 native Rollbackchecks gruen. Bestehende Browserabnahme vom Benutzer
+bestaetigt; neue Liste technisch geprueft.
+[Bedienung, Berechtigungen, Sicherungen und Grenzen](CLUBUNIO-MIGRATION-REVIEW-LIST-20261202.md).
+
 ## Mitgliederdossier: Reiterumbruch auf DEV/Stage/PROD (02.12.2026)
 
 - [x] Aeussere Dossierreiter mehrzeilig statt horizontalem Scrollbalken;

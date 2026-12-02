@@ -1,5 +1,14 @@
 # ClubUnio
 
+## Migrationsfaelle zur manuellen Bearbeitung (02.12.2026)
+
+Arbeitsliste fuer Mitglieder und Anmeldungen auf DEV/Stage/PROD bereitgestellt:
+Pruefgruende, Suche, Bearbeitungsstand und direkte bestehende Bearbeitungswege.
+Manuelle Korrekturen erhalten, kein erneuter Backfill.115 Tests/665 Assertions
+und je16 native Rollbackchecks gruen. Bestehende Browserabnahme vom Benutzer
+bestaetigt; neue Liste technisch geprueft.
+[Bedienung, Berechtigungen, Sicherungen und Grenzen](deploy/CLUBUNIO-MIGRATION-REVIEW-LIST-20261202.md).
+
 ## Dossierreiter ohne horizontalen Scrollbalken (02.12.2026)
 
 Auf DEV/Stage/PROD mehrzeilig dargestellt, native Profilfoto-Aktionen erhalten.

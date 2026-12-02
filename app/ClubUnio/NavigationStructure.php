@@ -11,7 +11,7 @@ use Filament\Panel;
 class NavigationStructure
 {
     private const PRIMARY = [
-        'workspace.group' => ['MyClub', 'NotificationCenter', 'ObjectSearch', 'TeamTasks', 'GuidedCapture', 'ApprovalCenter', 'PlanningConflicts'],
+        'workspace.group' => ['MyClub', 'NotificationCenter', 'ObjectSearch', 'TeamTasks', 'GuidedCapture', 'ApprovalCenter', 'PlanningConflicts', 'MigrationReviews'],
         'Mitglieder' => ['MemberResource', 'RegistrationResource', 'MemberChangeRequestResource', 'FamilyResource', 'MemberDocumentResource', 'DocumentSeries', 'FamilyMemberResource'],
         'Sport' => ['TeamPlanning', 'SponsorRuns', 'SeasonResource', 'SfvCompetitions', 'CompetitionResource', 'MaterialInventory', 'TeamMaterialResource'],
         'Finanzen' => ['InvoiceResource', 'ExpenseResource', 'BexioReconciliation'],
