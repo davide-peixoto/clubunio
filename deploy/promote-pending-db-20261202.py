@@ -6,6 +6,10 @@ def main():
     assert os.geteuid()==0 and socket.getfqdn()=='vps.clubunio.com'
     assert len(sys.argv)==4 and sys.argv[1] in ['dev','stage','prod'] and sys.argv[2] in ['prepare','rehearse','apply']
     env,mode,pin=sys.argv[1:]; database='clubunio_'+env
+    if env=='prod' and mode=='apply':
+        ticket=os.environ.get('CLUBUNIO_SVS_RELEASE_TICKET')
+        if not ticket: raise RuntimeError('PROD requires the tested SVS release wrapper; see deploy/CLUBUNIO-PROD-RELEASE-GATE.md')
+        subprocess.run(['/usr/bin/python3','/root/clubunio-svs-production/release-gate/prod-release-svs-gate.py','authorize','--ticket',ticket,'--command-json',json.dumps(['/usr/bin/python3',*sys.argv])],check=True)
     home=Path('/root/clubunio-releases/pending-'+env+'-20261202'); home.mkdir(mode=0o700,parents=True,exist_ok=True);os.umask(0o077)
     ddl=(home/'migrations.sql').read_bytes().decode(); assert hashlib.sha256(ddl.encode()).hexdigest()==pin
     assert "current_database()<>'"+database+"'" in ddl and ddl.rstrip().endswith('COMMIT;')
