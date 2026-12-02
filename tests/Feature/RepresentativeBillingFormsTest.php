@@ -448,7 +448,7 @@ SQL);
         foreach([[12,'Sponsor Ltd',null,null],[13,null,'2018-01-01',null],[14,null,null,'2020-01-01'],[15,null,null,null]]as[$id,$company,$birth,$exit])$db->table('clubora.members')->insert(['id'=>$id,'tenant_id'=>71,'first_name'=>'Synthetic','last_name'=>'Rules','company'=>$company,'birth_date'=>$birth,'exit_date'=>$exit,'status_id'=>1,'billing_recipient_mode'=>'legacy','billing_recipient_revision'=>1]);
         foreach([11,12,13,14,15]as$id)$db->table('clubora.representative_billing_migrations')->insert(['tenant_id'=>71,'member_id'=>$id,'state'=>'review','reason'=>'invalid_email']);
         $service=app(\App\ClubUnio\Services\BillingReviewRules::class);$plan=$service->run($this->office,$this->tenant);
-        self::assertSame(['self_company'=>1,'self_supplier'=>0,'self_adult'=>1,'ignored_inactive'=>1,'manual'=>2],$plan['counts']);self::assertSame(0,$plan['changed']);
+        self::assertSame(['self_company'=>1,'self_supplier'=>0,'self_sponsor'=>0,'self_adult'=>1,'ignored_inactive'=>1,'manual'=>2],$plan['counts']);self::assertSame(0,$plan['changed']);
         $db->table('clubora.members')->where('id',11)->update(['birth_date'=>'1999-01-01']);
         try{$service->run($this->office,$this->tenant,$plan['plan_hash']);self::fail('Stale preview accepted');}catch(HttpException $e){self::assertSame(409,$e->getStatusCode());}
         $plan=$service->run($this->office,$this->tenant);$applied=$service->run($this->office,$this->tenant,$plan['plan_hash']);self::assertSame(2,$applied['changed']);
@@ -512,6 +512,24 @@ SQL);
         self::assertSame(2,$service->run($this->office,$this->tenant,$plan['plan_hash'])['changed']);
         self::assertSame(2,$db->table('clubora.members')->whereIn('id',[12,13])->where('billing_recipient_mode','self')->count());
         foreach([12,13]as$id)self::assertArrayHasKey('self',app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->options(Member::findOrFail($id)));
+    }
+
+    public function test_sponsor_status_or_type_uses_self_and_never_confuses_deceased_status_with_sponsor_type(): void
+    {
+        $db=$this->db;$db->statement('ALTER TABLE clubora.members ADD COLUMN billing_recipient_revision integer default 1');
+        foreach(['member_statuses','member_types']as$table)$db->statement('ALTER TABLE clubora.'.$table.' ADD COLUMN legacy_id integer');
+        $db->statement('CREATE TABLE clubora.representative_billing_migrations(id integer primary key,tenant_id integer,member_id integer,state text,reason text)');
+        $db->statement('CREATE TABLE clubora.object_changes(id integer primary key,tenant_id integer,actor_id integer,object_type text,object_id integer,before_value text,after_value text)');
+        $db->table('clubora.member_statuses')->insert([['id'=>3,'tenant_id'=>71,'code'=>'legacy_3','legacy_id'=>3,'name'=>'Sponsor','active'=>1,'ends_membership'=>0],['id'=>4,'tenant_id'=>71,'code'=>'legacy_4','legacy_id'=>4,'name'=>'Verstorben','active'=>1,'ends_membership'=>1]]);
+        $db->table('clubora.member_types')->insert(['id'=>3,'tenant_id'=>71,'code'=>'legacy_4','legacy_id'=>4,'name'=>'Sponsor','active'=>1]);
+        foreach([[12,3,1],[13,1,3],[14,4,1]]as[$id,$status,$type]){
+            $db->table('clubora.members')->insert(['id'=>$id,'tenant_id'=>71,'first_name'=>'Synthetic','last_name'=>'Case','status_id'=>$status,'type_id'=>$type,'billing_recipient_mode'=>'legacy','billing_recipient_revision'=>1]);
+            $db->table('clubora.representative_billing_migrations')->insert(['tenant_id'=>71,'member_id'=>$id,'state'=>'review','reason'=>'invalid_birth_date']);
+        }
+        $service=app(\App\ClubUnio\Services\BillingReviewRules::class);$plan=$service->run($this->office,$this->tenant);self::assertSame(2,$plan['counts']['self_sponsor']);self::assertSame(1,$plan['counts']['ignored_inactive']);
+        self::assertSame(2,$service->run($this->office,$this->tenant,$plan['plan_hash'])['changed']);
+        foreach([12,13]as$id)self::assertArrayHasKey('self',app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->options(Member::findOrFail($id)));
+        self::assertSame('legacy',$db->table('clubora.members')->where('id',14)->value('billing_recipient_mode'));
     }
 
 }

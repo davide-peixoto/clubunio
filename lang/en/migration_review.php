@@ -1,7 +1,7 @@
 <?php
 return [
     'title' => 'Migration reviews',
-    'rules_help' => 'Open legacy cases for companies, suppliers by status or member type, and adult members are assigned to the member. Other active cases use existing parent details: previous billing recipient, then father, then mother. Inactive records and manual assignments are preserved.',
+    'rules_help' => 'Open legacy cases for companies, suppliers or sponsors by status or member type, and adult members are assigned to the member. Other active cases use existing parent details: previous billing recipient, then father, then mother. Inactive records and manual assignments are preserved.',
     'help' => 'Review pending assignments in the existing member record or application form. Opening a record changes no data. Refresh this list after saving.',
     'kind' => 'Area',
     'members' => 'Members',

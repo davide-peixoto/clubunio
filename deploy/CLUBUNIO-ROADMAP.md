@@ -1,5 +1,13 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Sponsorstatus oder Mitgliederart ebenfalls Eigenempfaenger (02.12.2026)
+
+DEV/Stage/PROD je39 weitere offene Sponsorfaelle auf Rechnung an Mitglied
+gesetzt. PROD86→47 offene Mitgliederfaelle;1 Anmeldung separat unveraendert.
+Status- und Artkatalog sauber getrennt, Verstorben nicht als Sponsor erkannt.
+121 Tests/705 Assertions, je44 native Rollbackchecks und frische Restorepruefung.
+[Regel, Zaehler und Rueckweg](CLUBUNIO-SPONSOR-REVIEW-RULES-20261202.md).
+
 ## Lieferanten und Eltern-Fallback nachgezogen (02.12.2026)
 
 Status oder Mitgliederart Lieferant wie Firma behandeln; bisherige Mutter-/

@@ -97,3 +97,9 @@ explizit freigegebener Fallback Vater vor Mutter. Neue Anmeldungsformulare aus
 Legacy-Daten schreibfrei vorbelegt, gespeicherte kanonische Wahl erhalten.
 PROD jetzt86 offene Mitgliederfaelle und1 Anmeldung. Aeltere97-/22-Zaehler
 oben sind historische Staende. [Vertrag und Auslieferung](CLUBUNIO-PARENT-RECIPIENT-RULES-20261202.md).
+
+
+Nachlauf02.12.2026: Status oder Mitgliederart Sponsor ausdruecklich wie Firmen/
+Lieferanten freigegeben und auf DEV/Stage/PROD angewandt. Je39 weitere Zuordnungen,
+PROD jetzt47 offene Mitgliederfaelle und1 Anmeldung. Fruehere86 sind historisch.
+[Nachweis und Rueckweg](CLUBUNIO-SPONSOR-REVIEW-RULES-20261202.md).

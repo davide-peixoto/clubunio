@@ -1,7 +1,7 @@
 <?php
 return [
     'title' => 'Migrationsfälle',
-    'rules_help' => 'Firmen sowie Status oder Mitgliederart Lieferant erhalten bei offenen Bestandsfällen Rechnung an Mitglied, ebenso Volljährige. Bei den übrigen aktiven Fällen werden vorhandene Mutter-/Vaterdaten übernommen: bisheriges Rechnung an, sonst Vater, dann Mutter. Inaktive und manuelle Zuordnungen bleiben unverändert.',
+    'rules_help' => 'Firmen sowie Status oder Mitgliederart Lieferant/Sponsor erhalten bei offenen Bestandsfällen Rechnung an Mitglied, ebenso Volljährige. Bei den übrigen aktiven Fällen werden vorhandene Mutter-/Vaterdaten übernommen: bisheriges Rechnung an, sonst Vater, dann Mutter. Inaktive und manuelle Zuordnungen bleiben unverändert.',
     'help' => 'Offene Zuordnungen prüfen und im bestehenden Dossier oder Anmeldeformular bearbeiten. Öffnen verändert keine Daten. Nach dem Speichern die Liste aktualisieren.',
     'kind' => 'Bereich',
     'members' => 'Mitglieder',

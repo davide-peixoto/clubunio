@@ -58,7 +58,7 @@ class MemberBillingRecipientService
     public function options(Member $member): array
     {
         $options = [];
-        if (($this->selfAllowed($member->birth_date?->toDateString(), $member->company) || app(BillingReviewRules::class)->supplierMember($member))) $options['self'] = trans('billing_recipients.self');
+        if (($this->selfAllowed($member->birth_date?->toDateString(), $member->company) || app(BillingReviewRules::class)->supplierMember($member) || app(BillingReviewRules::class)->sponsorMember($member))) $options['self'] = trans('billing_recipients.self');
         if (! $member->exists) return $options;
         $rows = MemberRepresentative::where('tenant_id', $member->tenant_id)->where('member_id', $member->id)
             ->where('state', 'approved')->where('is_legal', true)->with(['contact', 'relationType'])->orderBy('id')->get();
@@ -74,7 +74,7 @@ class MemberBillingRecipientService
         $tenant = Tenant::findOrFail($member->tenant_id);
         abort_unless($this->enabled($tenant), 503);
         if ($member->billing_recipient_mode === 'self') {
-            if (! ($this->selfAllowed($member->birth_date?->toDateString(), $member->company) || app(BillingReviewRules::class)->supplierMember($member)) || ! filter_var($member->email, FILTER_VALIDATE_EMAIL)) $this->invalid('invalid_self');
+            if (! ($this->selfAllowed($member->birth_date?->toDateString(), $member->company) || app(BillingReviewRules::class)->supplierMember($member) || app(BillingReviewRules::class)->sponsorMember($member)) || ! filter_var($member->email, FILTER_VALIDATE_EMAIL)) $this->invalid('invalid_self');
             return ['recipient_id' => null, 'field' => 'email', 'representative_id' => null,
                 'name' => trim($member->company ?: $member->first_name.' '.$member->last_name), 'email' => trim($member->email)];
         }
