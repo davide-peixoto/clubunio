@@ -28,18 +28,33 @@ final class RegistrationRepresentativeMigration
         }
         if ($reasons) return ['action' => 'review', 'values' => $values, 'reasons' => array_values(array_unique($reasons))];
         $new = $values; $new['representatives'] = $rows;
-        // Preserve an explicit old nomination, never choose the first available contact.
+        // Existing nomination first; the explicitly approved fallback is father, then mother.
         if (empty($new['billing_recipient_key'])) {
-            if ($recipientField === 'email') $new['billing_recipient_key'] = 'self';
+            $options = [];
             foreach ($rows as $row) {
-                foreach (['mother', 'father'] as $side) {
-                    if ($recipientField === $side.'_email' && $row['relation_type_id'] === ($relations[$side] ?? null)) {
-                        $new['billing_recipient_key'] = 'representative:'.$row['client_key'];
-                    }
+                if (!filter_var($row['email'] ?? null, FILTER_VALIDATE_EMAIL)) continue;
+                foreach (['father','mother'] as $side) {
+                    if ($row['relation_type_id'] === ($relations[$side] ?? null)) $options[$side.'_email'] = 'representative:'.$row['client_key'];
                 }
             }
+            if ($recipientField === 'email' && filter_var($values['email'] ?? null, FILTER_VALIDATE_EMAIL)
+                && !app(MemberBillingRecipientService::class)->isMinor($values['birth_date'] ?? null)
+                && !empty($values['birth_date'])) $new['billing_recipient_key'] = 'self';
+            elseif (isset($options[$recipientField ?? ''])) $new['billing_recipient_key'] = $options[$recipientField];
+            else $new['billing_recipient_key'] = $options['father_email'] ?? $options['mother_email'] ?? null;
         }
         return ['action' => 'convert', 'values' => $new, 'reasons' => []];
+    }
+
+    /** Read-only legacy form preparation; saving still validates the current revision and full intake. */
+    public function draft(Registration $registration, array $values): array
+    {
+        $db=DB::connection('clubunio');
+        $relations=$db->table('clubora.representative_relation_types')->where('tenant_id',$registration->tenant_id)->where('active',true)
+            ->whereIn('code',['mother','father'])->pluck('id','code')->all();
+        $field=$db->table('clubora.billing_recipients')->where('tenant_id',$registration->tenant_id)->where('active',true)
+            ->where('id',$values['billing_recipient_id']??0)->value('email_field');
+        return $this->candidate($values,(int)$registration->tenant_id,(int)$registration->id,$relations,$field);
     }
 
     public function run(Account $actor, Tenant $tenant, ?string $expectedHash = null): array
@@ -50,7 +65,7 @@ final class RegistrationRepresentativeMigration
             $this->authorize($actor, $tenant);
             $relations = $db->table('clubora.representative_relation_types')->where('tenant_id', $tenant->id)->where('active', true)
                 ->whereIn('code', ['mother', 'father'])->pluck('id', 'code')->all();
-            $recipients = $db->table('clubora.billing_recipients')->where('tenant_id', $tenant->id)->pluck('email_field', 'id')->all();
+            $recipients = $db->table('clubora.billing_recipients')->where('tenant_id', $tenant->id)->where('active', true)->pluck('email_field', 'id')->all();
             $registrations = Registration::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)
                 ->whereNull('accepted_at')->whereDoesntHave('status', fn ($q) => $q->whereIn('workflow_key', ['accepted', 'rejected']))
                 ->orderBy('id')->lockForUpdate()->get();
@@ -71,7 +86,7 @@ final class RegistrationRepresentativeMigration
                 $source = hash_hmac('sha256', json_encode([$r->only(['id','revision','status_id']), $values], JSON_THROW_ON_ERROR), (string) config('app.key'));
                 $fingerprints[] = $source;
                 $payload = $r->applicant_encrypted ? json_decode(Crypt::decryptString($r->applicant_encrypted), true, flags: JSON_THROW_ON_ERROR) : [];
-                $marker = ['version' => 1, 'state' => $plan['action'] === 'convert' ? 'converted' : 'review', 'reasons' => $plan['reasons']];
+                $marker = ['version' => 2, 'state' => $plan['action'] === 'convert' ? 'converted' : 'review', 'reasons' => $plan['reasons']];
                 if (($payload['representatives_migration'] ?? null) === $marker && $plan['action'] === 'review') { $counts['unchanged']++; continue; }
                 if ($plan['action'] === 'convert') {
                     $payload['representatives'] = $plan['values']['representatives'];

@@ -1,7 +1,7 @@
 <?php
 return [
     'title' => 'Migrationsfälle',
-    'rules_help' => 'Firmen und volljährige Mitglieder erhalten bei offenen Bestandsfällen Rechnung an Mitglied. Ausgetretene und verstorbene Mitglieder benötigen hier keine Nacharbeit. Fehlende Kontaktdaten werden dabei nicht ergänzt; bestehende manuelle Zuordnungen bleiben erhalten.',
+    'rules_help' => 'Firmen sowie Status oder Mitgliederart Lieferant erhalten bei offenen Bestandsfällen Rechnung an Mitglied, ebenso Volljährige. Bei den übrigen aktiven Fällen werden vorhandene Mutter-/Vaterdaten übernommen: bisheriges Rechnung an, sonst Vater, dann Mutter. Inaktive und manuelle Zuordnungen bleiben unverändert.',
     'help' => 'Offene Zuordnungen prüfen und im bestehenden Dossier oder Anmeldeformular bearbeiten. Öffnen verändert keine Daten. Nach dem Speichern die Liste aktualisieren.',
     'kind' => 'Bereich',
     'members' => 'Mitglieder',
@@ -19,7 +19,7 @@ return [
     'mother' => 'Mutter',
     'father' => 'Vater',
     'member_help' => 'Im Dossier gesetzliche Vertretungen prüfen oder erfassen und danach den Rechnungsempfänger ausdrücklich auswählen. Die ursprünglichen Angaben bleiben erhalten.',
-    'registration_help' => 'Gesetzliche Vertretungen und Rechnungsempfänger im Formular prüfen und speichern. Die Anmeldung wird dadurch nicht angenommen.',
+    'registration_help' => 'Vorhandene Mutter-/Vaterdaten werden im Formular vorbelegt. Rechnung an folgt der bisherigen gültigen Auswahl, sonst Vater, dann Mutter. Angaben prüfen und speichern; dies nimmt die Anmeldung nicht an.',
     'open_member' => 'Dossier bearbeiten',
     'open_registration' => 'Anmeldeformular bearbeiten',
     'empty' => 'Keine Fälle für diese Auswahl.',

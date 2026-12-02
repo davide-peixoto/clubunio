@@ -1,7 +1,7 @@
 <?php
 return [
     'title' => 'Migration reviews',
-    'rules_help' => 'Open legacy cases for companies and adult members are assigned to the member. Former and deceased members require no follow-up here. Missing contact details are not filled in; existing manual assignments are preserved.',
+    'rules_help' => 'Open legacy cases for companies, suppliers by status or member type, and adult members are assigned to the member. Other active cases use existing parent details: previous billing recipient, then father, then mother. Inactive records and manual assignments are preserved.',
     'help' => 'Review pending assignments in the existing member record or application form. Opening a record changes no data. Refresh this list after saving.',
     'kind' => 'Area',
     'members' => 'Members',
@@ -19,7 +19,7 @@ return [
     'mother' => 'Mother',
     'father' => 'Father',
     'member_help' => 'Review or add legal representatives in the member record, then explicitly select the billing recipient. Original details are preserved.',
-    'registration_help' => 'Review and save legal representatives and the billing recipient in the form. This does not accept the application.',
+    'registration_help' => 'Existing parent details are prefilled in the form. The billing recipient follows the previous valid selection, otherwise father, then mother. Review and save; this does not accept the application.',
     'open_member' => 'Edit member record',
     'open_registration' => 'Edit application form',
     'empty' => 'No cases match this selection.',

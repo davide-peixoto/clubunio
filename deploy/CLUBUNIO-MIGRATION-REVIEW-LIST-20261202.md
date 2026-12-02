@@ -84,3 +84,13 @@ Firmen und Volljaehrige in offenen Mitgliederfaellen nach eigener Sicherung
 auf self gesetzt, Bestandsluecken unveraendert. Inaktive separat statt Offen;
 PROD jetzt97 offene Mitgliederfaelle,22 Anmeldungen. Die obige1036 ist ein
 historischer Stand. [Regeln, Abnahme und aktuelle Zaehler](CLUBUNIO-BILLING-REVIEW-RULES-20261202.md).
+
+
+## Freigegebener Nachlauf: Eltern und Lieferanten (02.12.2026)
+
+Status/Art Lieferant jetzt ebenfalls wie Firma, ohne Firmenfeld vorauszusetzen.
+Vorhandene Mutter-/Vaterkontakte und bisheriges Rechnung an uebernehmen;
+explizit freigegebener Fallback Vater vor Mutter. Neue Anmeldungsformulare aus
+Legacy-Daten schreibfrei vorbelegt, gespeicherte kanonische Wahl erhalten.
+PROD jetzt86 offene Mitgliederfaelle und1 Anmeldung. Aeltere97-/22-Zaehler
+oben sind historische Staende. [Vertrag und Auslieferung](CLUBUNIO-PARENT-RECIPIENT-RULES-20261202.md).

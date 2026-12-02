@@ -87,3 +87,13 @@ Stage billing-rules-data-stage-1796209742408139697,
 PROD billing-rules-data-prod-1796209808281884939 unter /root/clubunio-releases.
 Evidenz: deploy/evidence/billing-review-rules-20261202; nur Aggregate und
 technische Hashes, keine einzelnen Kontakte oder Plan-HMACs.
+
+
+## Freigegebener Nachlauf: Eltern und Lieferanten (02.12.2026)
+
+Status/Art Lieferant jetzt ebenfalls wie Firma, ohne Firmenfeld vorauszusetzen.
+Vorhandene Mutter-/Vaterkontakte und bisheriges Rechnung an uebernehmen;
+explizit freigegebener Fallback Vater vor Mutter. Neue Anmeldungsformulare aus
+Legacy-Daten schreibfrei vorbelegt, gespeicherte kanonische Wahl erhalten.
+PROD jetzt86 offene Mitgliederfaelle und1 Anmeldung. Aeltere97-/22-Zaehler
+oben sind historische Staende. [Vertrag und Auslieferung](CLUBUNIO-PARENT-RECIPIENT-RULES-20261202.md).

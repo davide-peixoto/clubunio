@@ -1,5 +1,14 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Lieferanten und Eltern-Fallback nachgezogen (02.12.2026)
+
+Status oder Mitgliederart Lieferant wie Firma behandeln; bisherige Mutter-/
+Vaterdaten fuer Mitglieder und Anmeldungen nutzen: alte Rechnungsauswahl,
+sonst Vater, dann Mutter. DEV/Stage/PROD gesichert und nachgezogen. PROD3 weitere
+Lieferanten,8 Mitgliederfaelle und21 Anmeldungen zugeordnet;86 Mitgliederfaelle
+und1 Anmeldung verbleiben. Keine manuelle Wahl ueberschrieben, keine Logins.
+[Regeln, Tests, Zaehler und Rueckweg](CLUBUNIO-PARENT-RECIPIENT-RULES-20261202.md).
+
 ## Offene Bestandsfaelle nach freigegebenen Regeln reduziert (02.12.2026)
 
 Firmen und belegbar Volljaehrige in offenen Mitgliederfaellen gezielt auf

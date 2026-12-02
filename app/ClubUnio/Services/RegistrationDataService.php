@@ -29,7 +29,12 @@ class RegistrationDataService
 
     public function formValues(Registration $r): array
     {
-        return array_intersect_key($this->values($r), array_flip([...self::CORE, ...self::DETAILS])) + ['revision' => $r->revision];
+        $values=$this->values($r);
+        if (!array_key_exists('representatives',$values) && app(RepresentativeService::class)->enabled(Tenant::findOrFail($r->tenant_id))) {
+            $draft=app(RegistrationRepresentativeMigration::class)->draft($r,$values);
+            if($draft['action']==='convert')$values=$draft['values'];
+        }
+        return array_intersect_key($values, array_flip([...self::CORE, ...self::DETAILS])) + ['revision' => $r->revision];
     }
 
     public function save(Account $actor, Tenant $tenant, ?int $id, array $input): Registration

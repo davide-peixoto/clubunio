@@ -448,7 +448,7 @@ SQL);
         foreach([[12,'Sponsor Ltd',null,null],[13,null,'2018-01-01',null],[14,null,null,'2020-01-01'],[15,null,null,null]]as[$id,$company,$birth,$exit])$db->table('clubora.members')->insert(['id'=>$id,'tenant_id'=>71,'first_name'=>'Synthetic','last_name'=>'Rules','company'=>$company,'birth_date'=>$birth,'exit_date'=>$exit,'status_id'=>1,'billing_recipient_mode'=>'legacy','billing_recipient_revision'=>1]);
         foreach([11,12,13,14,15]as$id)$db->table('clubora.representative_billing_migrations')->insert(['tenant_id'=>71,'member_id'=>$id,'state'=>'review','reason'=>'invalid_email']);
         $service=app(\App\ClubUnio\Services\BillingReviewRules::class);$plan=$service->run($this->office,$this->tenant);
-        self::assertSame(['self_company'=>1,'self_adult'=>1,'ignored_inactive'=>1,'manual'=>2],$plan['counts']);self::assertSame(0,$plan['changed']);
+        self::assertSame(['self_company'=>1,'self_supplier'=>0,'self_adult'=>1,'ignored_inactive'=>1,'manual'=>2],$plan['counts']);self::assertSame(0,$plan['changed']);
         $db->table('clubora.members')->where('id',11)->update(['birth_date'=>'1999-01-01']);
         try{$service->run($this->office,$this->tenant,$plan['plan_hash']);self::fail('Stale preview accepted');}catch(HttpException $e){self::assertSame(409,$e->getStatusCode());}
         $plan=$service->run($this->office,$this->tenant);$applied=$service->run($this->office,$this->tenant,$plan['plan_hash']);self::assertSame(2,$applied['changed']);
@@ -472,6 +472,46 @@ SQL);
         self::assertSame('self_company',$service->decision((object)array_replace($base,['company'=>'Synthetic supplier','birth_date'=>null]),'2026-12-02'));
         self::assertSame('ignored_inactive',$service->decision((object)array_replace($base,['ends_membership'=>true]),'2026-12-02'));
         self::assertSame('self_adult',$service->decision((object)array_replace($base,['birth_date'=>'2008-02-29']),'2026-02-28'));
+    }
+
+    public function test_parent_intake_preserves_old_nomination_then_falls_back_to_father_then_mother(): void
+    {
+        $migration=app(\App\ClubUnio\Services\RegistrationRepresentativeMigration::class);
+        $values=['first_name'=>'Synthetic','birth_date'=>'2018-01-01','mother_name'=>'Existing mother','mother_email'=>'mother@example.invalid','father_name'=>'Existing father','father_email'=>'father@example.invalid'];
+        $types=['mother'=>3,'father'=>4];
+        $father=$migration->candidate($values,71,123,$types,null);$mother=$migration->candidate($values,71,123,$types,'mother_email');
+        self::assertCount(2,$father['values']['representatives']);
+        foreach($father['values']['representatives']as$row)if($row['relation_type_id']===4)self::assertSame('representative:'.$row['client_key'],$father['values']['billing_recipient_key']);
+        foreach($mother['values']['representatives']as$row)if($row['relation_type_id']===3)self::assertSame('representative:'.$row['client_key'],$mother['values']['billing_recipient_key']);
+        $values['father_email']='';$fallback=$migration->candidate($values,71,123,$types,null);
+        self::assertSame($mother['values']['billing_recipient_key'],$fallback['values']['billing_recipient_key']);
+        $values['billing_recipient_key']='manual-selection';self::assertSame('manual-selection',$migration->candidate($values,71,123,$types,null)['values']['billing_recipient_key']);
+        $values['representatives']=[];self::assertSame('canonical',$migration->candidate($values,71,123,$types,null)['action']);
+    }
+
+    public function test_legacy_application_form_prepares_existing_parents_without_writing_the_registration(): void
+    {
+        $this->db->table('clubora.representative_relation_types')->insert([['id'=>3,'tenant_id'=>71,'code'=>'mother','name_de'=>'Mutter','name_en'=>'Mother','active'=>1],['id'=>4,'tenant_id'=>71,'code'=>'father','name_de'=>'Vater','name_en'=>'Father','active'=>1]]);
+        $r=$this->registration();$r->forceFill(['applicant_encrypted'=>Crypt::encryptString(json_encode(['mother_name'=>'Existing mother','mother_email'=>'mother@example.invalid','father_name'=>'Existing father','father_email'=>'father@example.invalid','billing_recipient_id'=>999]))])->save();
+        $before=$r->applicant_encrypted;$form=app(RegistrationDataService::class)->formValues($r);
+        self::assertCount(2,$form['representatives']);self::assertStringStartsWith('representative:',$form['billing_recipient_key']);
+        self::assertSame($before,$r->fresh()->applicant_encrypted);self::assertSame(1,$r->fresh()->revision);
+    }
+
+    public function test_supplier_status_or_member_type_uses_the_company_rule_without_company_name(): void
+    {
+        $db=$this->db;$db->statement('ALTER TABLE clubora.members ADD COLUMN billing_recipient_revision integer default 1');
+        $db->statement('CREATE TABLE clubora.representative_billing_migrations(id integer primary key,tenant_id integer,member_id integer,state text,reason text)');
+        $db->statement('CREATE TABLE clubora.object_changes(id integer primary key,tenant_id integer,actor_id integer,object_type text,object_id integer,before_value text,after_value text)');
+        foreach(['member_types','member_statuses']as$table)$db->table('clubora.'.$table)->insert(['id'=>3,'tenant_id'=>71,'code'=>'supplier','name'=>'Supplier','active'=>1]);
+        foreach([[12,3,1],[13,1,3]]as[$id,$status,$type]){
+            $db->table('clubora.members')->insert(['id'=>$id,'tenant_id'=>71,'first_name'=>'Synthetic','last_name'=>'Supplier','status_id'=>$status,'type_id'=>$type,'billing_recipient_mode'=>'legacy','billing_recipient_revision'=>1]);
+            $db->table('clubora.representative_billing_migrations')->insert(['tenant_id'=>71,'member_id'=>$id,'state'=>'review','reason'=>'invalid_birth_date']);
+        }
+        $service=app(\App\ClubUnio\Services\BillingReviewRules::class);$plan=$service->run($this->office,$this->tenant);self::assertSame(2,$plan['counts']['self_supplier']);
+        self::assertSame(2,$service->run($this->office,$this->tenant,$plan['plan_hash'])['changed']);
+        self::assertSame(2,$db->table('clubora.members')->whereIn('id',[12,13])->where('billing_recipient_mode','self')->count());
+        foreach([12,13]as$id)self::assertArrayHasKey('self',app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->options(Member::findOrFail($id)));
     }
 
 }
