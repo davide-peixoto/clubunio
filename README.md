@@ -1,5 +1,13 @@
 # ClubUnio
 
+## PROD-Supportzugriff korrigiert (02.12.2026)
+
+Fehlende Middleware-Einbindung nachgezogen: Der Wechsel von der Plattform
+in den SV-Sissach-Supportmodus und zur Bexio-Verbindung funktioniert jetzt.
+Frische PROD-Kopie, Release-Gate und echter Browser geprueft; keine Rollen-
+oder Fachdatenaenderung. Bexio-OAuth bleibt offen.
+[Nachweis und Rueckweg](deploy/CLUBUNIO-OWNER-PROD-WIRING-20261202.md).
+
 ## Meta-App fuer Social Media vorbereitet (02.12.2026)
 
 Facebook Pages API sowie Lese-, Publishing- und Insights-Capabilities bei Meta

@@ -1,5 +1,14 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## PROD: Owner-Support bis zur Bexio-Verbindung (02.12.2026)
+
+- [x] Fehlende Middleware-Einbindung gezielt installiert, native Loginpolicy erhalten.
+- [x] Frische PROD-Kopie und Release-Gate:257 Erhaltungspruefungen,
+  Merge/Wiederholung0Writes; echter Browser erreicht Bexio-Seite im Supportmodus.
+- [ ] Betreiber schliesst Bexio-OAuth ab; danach einmaliger historischer
+  Rechnungsabgleich im bereits autorisierten Umfang. Noch kein Import ausgefuehrt.
+[Nachweis und Rueckweg](CLUBUNIO-OWNER-PROD-WIRING-20261202.md).
+
 ## Freigabezentrale: Kontext statt blossen IDs (02.12.2026)
 
 - [x] Alle vier vorhandenen Queues mit fachlichen Angaben und identischer

@@ -28,3 +28,17 @@ laden, ebenfalls ueber den Release-Gate-Ablauf. Keine Datenbank restaurieren.
 Abnahme nach Promotion: Plattform -> SV Sissach -> Verein als Support oeffnen
 mit administrativem Vollzugriff -> `/integrations/bexio`. Die eigentliche
 Bexio-OAuth-Freigabe bleibt eine eigene Benutzeraktion.
+
+## Ausgeliefert und nativ abgenommen
+
+Am02.12.2026 um17:08 CET ueber Release-Gate aktiviert. Beleg:
+`/root/clubunio-svs-production/release-checks/9c89ca2f45124b87812f145b579a4f71/apply-9700b229334d4bf3957af8336c190df6/proof.json`.
+Schema unveraendert,257 native Erhaltungspruefungen, Kopiemerge0/0,
+Wiederholung0Writes und keine Runtimeabweichung. Kein Live-Delta.
+Originale verschluesselt gesichert; nur zwei Middleware-Einbindungen installiert.
+Eigene zusaetzliche QA-Datenbank nach Abschluss entfernt.
+
+Echte bestehende Plattform-/Supportsitzung im Chrome-Browser: Bexio-Seite
+erreichbar, Owner-Banner fuer SV Sissach sichtbar, Konfiguration vorhanden,
+Verbindung noch nicht hergestellt. Keine Clubrechte oder MFA-Einstellungen
+veraendert. Benutzer uebernimmt OAuth-Anmeldung; kein Historienimport ausgefuehrt.

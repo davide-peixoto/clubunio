@@ -1,5 +1,13 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## PROD-Supportzugriff korrigiert (02.12.2026)
+
+Nur PROD: Web-/Filament-Middleware des vorhandenen Owner-Supports eingebunden.
+Kopie3 Tests/22 Assertions, lokal16 Tests/466 Assertions, Release-Gate257
+Erhaltungspruefungen und echte Bexio-Seite im Browser erfolgreich. Keine DDL,
+Rollen- oder Providerfreigabe; OAuth-Anmeldung noch offen.
+[Belege und Rueckweg](CLUBUNIO-OWNER-PROD-WIRING-20261202.md).
+
 ## Freigabezentrale: Kontextlisten ausgeliefert (02.12.2026)
 
 Sieben gezielte Dateien auf DEV/Stage/PROD, bestehende native Sprachwerte und
