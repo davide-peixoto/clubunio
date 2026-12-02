@@ -4,7 +4,7 @@ from pathlib import Path
 
 def main():
     assert os.geteuid()==0 and socket.getfqdn()=='vps.clubunio.com'
-    assert len(sys.argv)==4 and sys.argv[1] in ['dev','stage','prod'] and sys.argv[2] in ['prepare','apply']
+    assert len(sys.argv)==4 and sys.argv[1] in ['dev','stage','prod'] and sys.argv[2] in ['prepare','rehearse','apply']
     env,mode,pin=sys.argv[1:]; database='clubunio_'+env
     home=Path('/root/clubunio-releases/pending-'+env+'-20261202'); home.mkdir(mode=0o700,parents=True,exist_ok=True);os.umask(0o077)
     ddl=(home/'migrations.sql').read_bytes().decode(); assert hashlib.sha256(ddl.encode()).hexdigest()==pin
@@ -22,7 +22,11 @@ def main():
         assert not (home/'applied.json').exists()
         sql(database,ddl); result={'database':database,'ddl_sha256':pin,'applied':True}
         (home/'applied.json').write_text(json.dumps(result,indent=2));print(json.dumps(result));return
-    assert not (home/'backup-verified.json').exists()
+    if mode=='prepare':assert not (home/'backup-verified.json').exists()
+    else:
+        assert not (home/'applied.json').exists()
+        old=json.loads((home/'backup-verified.json').read_text());assert old['cipher_sha256']==hashlib.sha256((home/'database.dump.enc').read_bytes()).hexdigest()
+        (home/'backup-verified-before-minimal-grants.json').write_text(json.dumps(old,indent=2))
     key=Path('/root/clubunio-backups/master.key');assert key.is_file() and not key.is_symlink()
     cipher=home/'database.dump.enc'
     if cipher.exists():

@@ -1,0 +1,10 @@
+{
+  "database": "clubunio_stage",
+  "ddl_sha256": "2b6c78cd3ebe64c6702031829bcc322c20af26f12993500ce31583a0c2b9621b",
+  "cipher_sha256": "0781d65d07ee348b0d9f5d4d660bea893592ecd6b2fbfa4a35b5f56fd4ca05f8",
+  "decode_verified": true,
+  "restore_verified": true,
+  "live_rollback_verified": true,
+  "tables_before": 297,
+  "tables_after": 337
+}

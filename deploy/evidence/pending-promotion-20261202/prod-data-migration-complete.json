@@ -1,0 +1,42 @@
+{
+  "target": "prod",
+  "results": [
+    {
+      "tenant_id": 12,
+      "actor_id": 106,
+      "pages": 25,
+      "member_counts": {
+        "self": 921,
+        "reuse": 0,
+        "copy": 499,
+        "review": 1036,
+        "already_migrated": 0,
+        "ledger_review": 0,
+        "conflict": 0
+      },
+      "member_verify": {
+        "self": 0,
+        "reuse": 0,
+        "copy": 0,
+        "review": 0,
+        "already_migrated": 1420,
+        "ledger_review": 1036,
+        "conflict": 0
+      },
+      "registrations_applied": {
+        "converted": 0,
+        "review": 22,
+        "canonical": 0,
+        "unchanged": 0
+      },
+      "registrations_verify": {
+        "converted": 0,
+        "review": 0,
+        "canonical": 0,
+        "unchanged": 22
+      }
+    }
+  ],
+  "external_calls": false,
+  "login_grants": false
+}

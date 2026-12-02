@@ -61,3 +61,15 @@ Buildkandidaten, verteilte Buildnummern nicht wiederverwenden.
 Belege: [Controller](evidence/mobile-training-restore-dev-20261202/controllers.json),
 [Installation](evidence/mobile-training-restore-dev-20261202/installed.json),
 [Route](evidence/mobile-training-restore-dev-20261202/route.json).
+
+
+## Nachzug02.12.2026
+
+Stage/PROD im freigegebenen Nachzug installiert. Trainings-Restore je42 native
+Controller- und25 Regressionchecks mit Rollback; synthetische Providerfixture,
+keine persoenliche MFA-/Geraeteabnahme. Core-Android0.1.0+22 jetzt ebenfalls
+lokal gebaut: com.my.clubunio.core, SHA256
+0eb694e4ca721eaa47ce36c505e875b533ad9db46f24b46087dc03c9b563f77d.
+SVS-Test2.0.0+3 weiterhin vorhanden. Keine Verteilung, Storeaktion oder
+Updatekatalogaenderung ohne erreichbaren Test-/Livelink. iOS auf Mac offen.
+[Promotionsnachweis](CLUBUNIO-PENDING-PROMOTION-20261202.md).

@@ -1,6 +1,6 @@
 <?php
 
-/** Explicit metadata-only history staging on an installed DEV/Stage release. Never called by installation. */
+/** Explicit metadata-only history staging on an installed DEV/Stage or explicitly reviewed PROD release. Never called by installation. */
 final class MaterialInventoryStageHistory
 {
     public static function hasBusinessEvents(array $events): bool
@@ -64,10 +64,10 @@ final class MaterialInventoryStageHistory
         }
     }
 
-    public static function assertTarget(string $target, string $driver, string $database, string $role, string $tenantTable, string $url): void
+    public static function assertTarget(string $target, string $driver, string $database, string $role, string $tenantTable, string $url, bool $productionReview = false): void
     {
-        $urls = ['dev' => 'https://dev.clubunio.ch', 'stage' => 'https://stage.clubunio.com'];
-        if (! isset($urls[$target]) || $driver !== 'pgsql' || $database !== 'clubunio_'.$target
+        $urls = ['dev' => 'https://dev.clubunio.ch', 'stage' => 'https://stage.clubunio.com', 'prod' => 'https://app.clubunio.com'];
+        if (! isset($urls[$target]) || ($target === 'prod' && ! $productionReview) || $driver !== 'pgsql' || $database !== 'clubunio_'.$target
             || $role !== 'clubunio_'.$target.'_app' || $tenantTable !== 'clubunio.tenants'
             || rtrim($url, '/') !== $urls[$target]) {
             throw new LogicException('Material history target rejected');
@@ -104,7 +104,8 @@ final class MaterialInventoryStageHistory
     public static function main(array $arguments): int
     {
         $target = $arguments[1] ?? '';
-        if (PHP_SAPI !== 'cli' || ! in_array($target, ['dev', 'stage'], true) || count($arguments) !== 2) {
+        $productionReview = $target === 'prod' && ($arguments[2] ?? '') === '--reviewed-production-20261202';
+        if (PHP_SAPI !== 'cli' || ! in_array($target, ['dev', 'stage', 'prod'], true) || count($arguments) !== ($productionReview ? 3 : 2) || ($target === 'prod' && ! $productionReview)) {
             fwrite(STDERR, "Usage: php tools/material-inventory-stage-history.php dev|stage\n");
             return 2;
         }
@@ -127,7 +128,7 @@ final class MaterialInventoryStageHistory
             if ($db->getDriverName() !== 'pgsql' || $db->transactionLevel() !== 0) throw new LogicException('Clean PostgreSQL runtime required');
             $identity = $db->selectOne('SELECT current_database() AS database, current_user AS role');
             self::assertTarget($target, $db->getDriverName(), $identity->database, $identity->role,
-                (new App\ClubUnio\Models\Tenant)->getTable(), (string) config('app.url'));
+                (new App\ClubUnio\Models\Tenant)->getTable(), (string) config('app.url'), $productionReview);
             $targetVerified = true;
             $httpAttempts = 0;
             Illuminate\Support\Facades\Http::fake(static function () use (&$httpAttempts) {

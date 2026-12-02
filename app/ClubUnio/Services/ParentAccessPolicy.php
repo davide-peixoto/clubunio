@@ -40,10 +40,10 @@ final class ParentAccessPolicy
                 $base = $q instanceof \Illuminate\Database\Eloquent\Builder ? $q->getQuery() : $q;
                 $birth = $base->getGrammar()->wrap($memberAlias.'.birth_date');
                 $today = now('Europe/Zurich')->toDateString();
-                if ($documentSigning) $q->whereRaw($birth." + interval '18 years' > CAST(? AS date)", [$today]);
+                if ($documentSigning) $q->whereRaw($this->birthdayComparison($birth, '>'), [$today]);
                 $q->whereNotNull($memberAlias.'.birth_date')->where($memberAlias.'.birth_date', '<=', $today)
                     ->where(function ($age) use ($linkAlias, $birth, $today) {
-                        $age->whereRaw($birth." + interval '18 years' > CAST(? AS date)", [$today]);
+                        $age->whereRaw($this->birthdayComparison($birth, '>'), [$today]);
                         if (config('clubunio-parent-access.enabled', false)) {
                             $age->orWhere(fn ($adult) => $adult->whereNotNull($linkAlias.'.adult_consent_at')
                                 ->whereNotNull($linkAlias.'.adult_consent_by')->whereIn($linkAlias.'.adult_consent_source', ['member', 'office']));
@@ -131,7 +131,7 @@ final class ParentAccessPolicy
         if (! config('clubunio-parent-access.enabled', false)) {
             $query->where($linkAlias.'.kind', 'parent')->where($linkAlias.'.state', 'approved')
                 ->where($memberAlias.'.birth_date', '<=', $today)
-                ->whereRaw($birth." + interval '18 years' > CAST(? AS date)", [$today]);
+                ->whereRaw($this->birthdayComparison($birth, '>'), [$today]);
             return;
         }
         $mother = $base->getGrammar()->wrap($memberAlias.'.mother_email');
@@ -140,7 +140,7 @@ final class ParentAccessPolicy
             ->whereNotNull($memberAlias.'.birth_date')->where($memberAlias.'.birth_date', '<=', $today)
             ->where(function ($q) use ($linkAlias, $birth, $mother, $father, $today) {
                 $q->where(function ($q) use ($linkAlias, $birth, $mother, $father, $today) {
-                    $q->whereRaw($birth." + interval '18 years' > CAST(? AS date)", [$today])
+                    $q->whereRaw($this->birthdayComparison($birth, '>'), [$today])
                         ->where(fn ($q) => $q->where($linkAlias.'.source', '!=', 'verified_parent_login')
                             ->orWhereExists(function ($proof) use ($linkAlias, $mother, $father) {
                                 $proof->selectRaw('1')->from('clubora.account_parent_email_proofs as parent_proof')
@@ -148,7 +148,7 @@ final class ParentAccessPolicy
                                     ->where(fn ($p) => $p->whereRaw('parent_proof.email = lower(trim('.$mother.'))')
                                         ->orWhereRaw('parent_proof.email = lower(trim('.$father.'))'));
                             }));
-                })->orWhere(fn ($q) => $q->whereRaw($birth." + interval '18 years' <= CAST(? AS date)", [$today])->whereNotNull($linkAlias.'.adult_consent_at')
+                })->orWhere(fn ($q) => $q->whereRaw($this->birthdayComparison($birth, '<='), [$today])->whereNotNull($linkAlias.'.adult_consent_at')
                         ->whereNotNull($linkAlias.'.adult_consent_by')->whereIn($linkAlias.'.adult_consent_source', ['member', 'office']));
             });
     }
@@ -195,5 +195,16 @@ final class ParentAccessPolicy
         $emails = array_filter(array_map(fn ($v) => mb_strtolower(trim((string) $v)), [$member->mother_email ?? null, $member->father_email ?? null]));
         return $emails !== [] && \Illuminate\Support\Facades\DB::connection('clubunio')->table('clubora.account_parent_email_proofs')
             ->where('account_id', $link->account_id)->whereNotNull('verified_at')->whereIn('email', $emails)->exists();
+    }
+
+    /** Keep native PostgreSQL SQL identical; SQLite fixtures use the same leap-day boundary. */
+    private function birthdayComparison(string $birth, string $operator): string
+    {
+        if (! in_array($operator, ['>', '<='], true)) throw new \InvalidArgumentException('Unsupported birthday comparison');
+        if (\Illuminate\Support\Facades\DB::connection('clubunio')->getDriverName() === 'sqlite') {
+            $adult = "CASE WHEN strftime('%m-%d', $birth) = '02-29' THEN date($birth, '+18 years', '-1 day') ELSE date($birth, '+18 years') END";
+            return $adult.' '.$operator.' date(?)';
+        }
+        return $birth." + interval '18 years' ".$operator.' CAST(? AS date)';
     }
 }

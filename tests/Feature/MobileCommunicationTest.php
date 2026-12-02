@@ -105,7 +105,7 @@ CREATE TABLE clubora.accounts (id integer PRIMARY KEY AUTOINCREMENT, username te
 CREATE TABLE clubora.tenant_accounts (tenant_id integer, account_id integer, role text, portal_enabled boolean DEFAULT 1, access_profile_id integer, PRIMARY KEY(tenant_id,account_id));
 CREATE TABLE clubora.members (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, first_name text, last_name text, birth_date text, exit_date text, archived_at text, status_id integer, UNIQUE(tenant_id,id));
 CREATE TABLE clubora.member_statuses (id integer PRIMARY KEY, tenant_id integer, ends_membership boolean);
-CREATE TABLE clubora.account_member_links (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, account_id integer, member_id integer, state text, kind text);
+CREATE TABLE clubora.account_member_links (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, account_id integer, member_id integer, state text, kind text, source text default 'manual');
 CREATE TABLE clubora.seasons (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, legacy_id integer, name text, active boolean DEFAULT 1, starts_on text, ends_on text);
 CREATE TABLE clubora.tenant_settings (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, area text, key text, encrypted_value text, enabled boolean DEFAULT 0);
 CREATE TABLE clubora.teams (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, name text, active boolean DEFAULT 1);
@@ -254,7 +254,8 @@ CREATE TABLE clubora.banks (id integer PRIMARY KEY, tenant_id integer, name text
         $this->getJson($this->url('invoices?member_id='.$other))->assertOk()->assertJsonPath('data.total', 0);
         $this->withToken($this->token($this->admin))->getJson($this->url('invoices?limit=1'))
             ->assertOk()->assertJsonPath('data.total', 4)->assertJsonCount(1, 'data.rows');
-        $this->getJson($this->url('expenses?limit=1&season_id='.$old))->assertOk()->assertJsonPath('data.total', 2)->assertJsonCount(1, 'data.rows');
+        $this->getJson($this->url('expenses?limit=1&season_id='.$old))->assertOk()->assertJsonPath('data.total', 0)->assertJsonCount(0, 'data.rows');
+        $this->getJson($this->url('expenses?limit=1'))->assertOk()->assertJsonPath('data.total', 2)->assertJsonCount(1, 'data.rows');
         $expenses = app(ExpenseService::class)->visible($this->admin, $this->tenant);
         $this->assertSame(2, $expenses->count());
         $this->assertSame(0, (clone $expenses)->where('season_id', $old)->count());
@@ -1213,7 +1214,7 @@ created_at text,finished_at text,UNIQUE(tenant_id,message_id));');
         $message=app(ChatService::class)->send($this->trainer,$this->tenant,$chat,['client_id'=>(string)Str::uuid(),'text'=>'Final source check']);
         $outbox=new \App\ClubUnio\Mobile\MobilePushOutbox;
         $check=new \ReflectionMethod($outbox,'publicationCurrent');
-        $row=(object)['kind'=>'chat','object_id'=>$chat,'event_key'=>'chat.message:'.$message->id];
+        $row=(object)['account_id'=>$this->parent->id,'kind'=>'chat','object_id'=>$chat,'event_key'=>'chat.message:'.$message->id];
         $this->assertTrue($check->invoke($outbox,$this->tenant,$row));
         $wrong=clone $row; $wrong->object_id=$chat+999;
         $this->assertFalse($check->invoke($outbox,$this->tenant,$wrong));

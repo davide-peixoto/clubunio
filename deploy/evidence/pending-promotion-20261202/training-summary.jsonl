@@ -1,0 +1,4 @@
+{"target": "stage", "mode": "controllers", "checks": 42, "rollback": true, "provider_calls": false}
+{"target": "stage", "mode": "smoke", "checks": 25, "rollback": true, "provider_calls": false}
+{"target": "prod", "mode": "controllers", "checks": 42, "rollback": true, "provider_calls": false}
+{"target": "prod", "mode": "smoke", "checks": 25, "rollback": true, "provider_calls": false}

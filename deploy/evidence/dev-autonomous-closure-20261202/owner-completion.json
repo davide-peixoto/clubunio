@@ -1,0 +1,38 @@
+{
+  "exit_code": 0,
+  "seconds": 16.06,
+  "result": {
+    "ok": true,
+    "checks": 26,
+    "labels": [
+      "native_schema",
+      "monitoring_migration",
+      "sample_0",
+      "sample_idempotent_0",
+      "sample_1",
+      "sample_idempotent_1",
+      "sample_2",
+      "sample_idempotent_2",
+      "threshold_alert",
+      "personal_acknowledgement",
+      "recovery",
+      "opening_and_recovery_inbox",
+      "native_time_series",
+      "missing_external_availability_unknown",
+      "new_plan_requires_ownership",
+      "unverified_domain_not_accepted",
+      "no_live_domain_activation",
+      "missing_smtp_unconfigured",
+      "smtp_probe_not_false_success",
+      "native_smtp_api_compatible",
+      "react_contract_de_0",
+      "react_contract_de_1",
+      "react_contract_en_0",
+      "react_contract_en_1",
+      "revocation_denied",
+      "fixture_rollback"
+    ],
+    "rollback": true,
+    "provider_calls": false
+  }
+}

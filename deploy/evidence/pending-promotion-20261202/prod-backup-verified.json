@@ -1,0 +1,10 @@
+{
+  "database": "clubunio_prod",
+  "ddl_sha256": "b9b1c985738528076c6449471c197bacb5d2fc09c334d7dca1ab9e9e59b923f0",
+  "cipher_sha256": "c8cf69aa02bb4a324f7e11d145ab396bb7dcaefa7762de1fcfd11e3f985d9240",
+  "decode_verified": true,
+  "restore_verified": true,
+  "live_rollback_verified": true,
+  "tables_before": 278,
+  "tables_after": 338
+}

@@ -28,3 +28,15 @@ Angaben weiter, damit sie fachlich vervollstaendigt werden koennen. DE/EN.
 Lokale Formen-/Vertreter-/Billingpruefung:112 Tests/644 Assertions gruen.
 Native Vorabpruefung:16 Checks, vollstaendiger Rollback und kein Versand.
 Auslieferung und Bestandszaehler werden nach tatsaechlichem Apply ergaenzt.
+
+
+## Auslieferung und Bestand
+
+02.12.2026: DEV14 konvertiert/0 Review; Stage1:24/1, Stage3:0/25;
+PROD12:0/22. Formular und DE/EN-Hinweise auf allen drei Umgebungen installiert.
+Reviewfaelle bleiben mit Originalangaben sichtbar und muessen fachlich ergaenzt
+werden; keine automatische Annahme oder unterstellte Rechnungsauswahl.
+Native17 Checks je Stage/PROD inklusive Schemaaufbau, Annahmeschutz, Revision,
+Entzug, Idempotenz und Vollrollback; keine Versandversuche. Nachkontrolle ohne
+weitere anwendbare Aenderungen. Mitglieder/Vertreter-Gesamtmigration,
+Sicherungen und Rueckweg: [Promotionsnachweis](CLUBUNIO-PENDING-PROMOTION-20261202.md).

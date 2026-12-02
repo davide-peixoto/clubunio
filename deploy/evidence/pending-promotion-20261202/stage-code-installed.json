@@ -1,0 +1,33 @@
+{
+  "target": "stage",
+  "files": 380,
+  "backup": "/root/clubunio-releases/pending-stage-20261202/code-1796169272871580883",
+  "source_commit": "1129e92da82022d47791a14677b733638f9f80b0",
+  "registration_qa": {
+    "target": "stage",
+    "checks": [
+      "preview_classifies",
+      "preview_no_writes",
+      "preserved_mother_name",
+      "preserved_mother_email",
+      "preserved_mother_mobile",
+      "preserved_billing_recipient_id",
+      "preserved_notes",
+      "preserved_ahv",
+      "no_login_nomination",
+      "explicit_billing_preserved",
+      "no_contact_or_authority_created",
+      "resource_schema_builds",
+      "idempotent",
+      "accepted_untouched",
+      "stale_rejected",
+      "revocation",
+      "no_outbound"
+    ],
+    "rollback": true,
+    "failed": false,
+    "outbound": 0
+  },
+  "route_registered": true,
+  "provider_configuration_preserved": true
+}

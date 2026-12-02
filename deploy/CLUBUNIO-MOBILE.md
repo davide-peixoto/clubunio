@@ -143,3 +143,15 @@ Auf Benutzerauftrag eigener Git-Ursprung https://github.com/davide-peixoto/clubu
 direkt in C:\ClubUnio\mobile eingerichtet. Das Backend ignoriert /mobile/;
 App-Dokumentation/Audit sind im App-Repository eigenstaendig enthalten.
 Keine Projektkopie, kein Submodul, kein Deployment und keine Legacy-Aenderung.
+
+
+## Nachzug02.12.2026
+
+Stage/PROD im freigegebenen Nachzug installiert. Trainings-Restore je42 native
+Controller- und25 Regressionchecks mit Rollback; synthetische Providerfixture,
+keine persoenliche MFA-/Geraeteabnahme. Core-Android0.1.0+22 jetzt ebenfalls
+lokal gebaut: com.my.clubunio.core, SHA256
+0eb694e4ca721eaa47ce36c505e875b533ad9db46f24b46087dc03c9b563f77d.
+SVS-Test2.0.0+3 weiterhin vorhanden. Keine Verteilung, Storeaktion oder
+Updatekatalogaenderung ohne erreichbaren Test-/Livelink. iOS auf Mac offen.
+[Promotionsnachweis](CLUBUNIO-PENDING-PROMOTION-20261202.md).

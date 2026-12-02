@@ -12,7 +12,7 @@ $path=$root.'/bootstrap/cache/config.php';$old=require $path;
 if(($old['app']['url']??null)!==['stage'=>'https://stage.clubunio.com','prod'=>'https://app.clubunio.com'][$target]
  ||($old['database']['connections']['clubunio']['database']??null)!=='clubunio_'.$target)exit(2);
 $app->instance('config',new Illuminate\Config\Repository($old));
-$defaults=[];foreach(glob($root.'/config/*.php')as$file)$defaults[basename($file,'.php')]=require $file;
+$defaults=[];foreach(glob($root.'/config/*.php')as$file)$defaults[basename($file,'.php')]=(static function(string $configFile){return require $configFile;})($file);
 function missingKeys(array $old,array $defaults):array {
  foreach($defaults as$key=>$value){if(!array_key_exists($key,$old))$old[$key]=$value;
   elseif(is_array($old[$key])&&is_array($value)&&!array_is_list($old[$key])&&!array_is_list($value))$old[$key]=missingKeys($old[$key],$value);}
@@ -43,6 +43,8 @@ while($kept&&end($kept)==='')array_pop($kept);
 foreach($owned as$key=>$value)$kept[]=$key.'='.$value;
 $environment=implode($newline,$kept).$newline;
 foreach($protected as$key)if(array_key_exists($key,$old)&&$config[$key]!==$old[$key])throw new LogicException('Protected configuration drift');
+if($path!==$root.'/bootstrap/cache/config.php'||$envPath!==$root.'/.env')throw new LogicException('Configuration target changed');
+if(($argv[4]??'')==='--preview-only'){echo json_encode(['target'=>$target,'write_targets_validated'=>true,'protected_sections_preserved'=>true],JSON_THROW_ON_ERROR).PHP_EOL;exit(0);}
 if(file_put_contents($envPath,$environment,LOCK_EX)!==strlen($environment))throw new RuntimeException('Environment write failed');
 $bytes='<?php return '.var_export($config,true).';'.PHP_EOL;
 if(file_put_contents($path,$bytes,LOCK_EX)!==strlen($bytes))throw new RuntimeException('Cache write failed');

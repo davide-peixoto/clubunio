@@ -1,5 +1,14 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Stage-/PROD-Nachzug und Mitgliederanmeldungen (02.12.2026)
+
+DEV-Abschluss geprueft; Stage17 und PROD21 Migrationen sowie die offenen
+Backendpakete installiert und nativ geprueft. Mitglieder/Anmeldungen auf
+gesetzliche Vertretung vorbereitet, eindeutige Faelle migriert; fachliche
+Reviewfaelle bleiben offen. Formulare DE/EN angepasst, keine neuen Loginrechte.
+[Bestandszahlen, Pruefungen, Sicherungen und verbleibende Abnahmen](CLUBUNIO-PENDING-PROMOTION-20261202.md).
+Fruehere DEV-only-/PROD-unveraendert-Abschnitte sind historische Staende.
+
 ## App-Trainingswiederherstellung auf DEV (02.12.2026)
 
 Einzeltermin-Restore mit Revision, Update-/Restore-Rechten und Platzkonflikt-

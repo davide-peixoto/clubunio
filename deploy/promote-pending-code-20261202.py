@@ -34,7 +34,7 @@ def main():
             if path.suffix=='.php':run([PHP,'-l',str(path)])
     # Source files are non-secret. Encrypt environment and cached configuration in memory.
     key=Path('/root/clubunio-backups/master.key');assert key.is_file()and not key.is_symlink()
-    secrets=['.env','bootstrap/cache/config.php']
+    secrets=['.env','bootstrap/cache/config.php','.env.postgresql.local']
     for name in secrets:
         r=subprocess.run(['openssl','enc','-aes-256-cbc','-salt','-pbkdf2','-iter','200000','-pass','file:'+str(key),'-out',str(backup/(name.replace('/','_')+'.enc'))],input=(root/name).read_bytes(),capture_output=True);assert r.returncode==0
     before=backup/'before';metadata={};changed=[];maintenance=False
@@ -46,7 +46,7 @@ def main():
         else:metadata[name]=None
     # The source backup never contains runtime files or credentials.
     (backup/'metadata.json').write_text(json.dumps(metadata,indent=2));shutil.copy2(home/'manifest.json',backup/'manifest.json')
-    config_stat=(root/'bootstrap/cache/config.php').stat();env_stat=(root/'.env').stat()
+    config_stat=(root/'bootstrap/cache/config.php').stat();env_stat=(root/'.env').stat();pg_stat=(root/'.env.postgresql.local').stat()
     original_protected={name:digest(root/name)for name in m['protected']}
     try:
         assert not (root/'storage/framework/down').exists(),'Another maintenance operation is active'
@@ -74,7 +74,7 @@ def main():
         assert all(digest(root/name)==sha for name,sha in files.items())
         # These files are never regenerated or copied from DEV.
         for name in ['composer.lock','.env.postgresql.local']:
-            if name in original_protected:assert digest(root/name)==original_protected[name]
+            if name in original_protected:assert digest(root/name)==original_protected[name], 'Protected file changed: '+name
         run([PHP,'artisan','up'],True);maintenance=False
         run(['systemctl','reload','php83rc-fpm'])
         receipt={'target':env,'files':len(files),'backup':str(backup),'source_commit':m['source_commit'],'registration_qa':qa,'route_registered':True,'provider_configuration_preserved':True}
@@ -85,7 +85,7 @@ def main():
             if metadata[name]is None:dest.unlink()
             else:
                 shutil.copy2(before/name,dest);os.chown(dest,metadata[name][0],metadata[name][1]);os.chmod(dest,metadata[name][2])
-        for name,st in [('.env',env_stat),('bootstrap/cache/config.php',config_stat)]:
+        for name,st in [('.env',env_stat),('bootstrap/cache/config.php',config_stat),('.env.postgresql.local',pg_stat)]:
             r=subprocess.run(['openssl','enc','-d','-aes-256-cbc','-pbkdf2','-iter','200000','-pass','file:'+str(key),'-in',str(backup/(name.replace('/','_')+'.enc'))],capture_output=True);assert r.returncode==0
             dest=root/name;dest.write_bytes(r.stdout);os.chown(dest,st.st_uid,st.st_gid);os.chmod(dest,st.st_mode&0o7777)
         run([PHP,'artisan','route:cache'],True);run([PHP,'artisan','view:cache'],True)
