@@ -26,8 +26,6 @@ def main():
                 "$native = $request->routeIs('clubunio.verein.oidc.mobile.native');\n            if ($native) app(KeycloakMobilePairingController::class)->validPair($request, true);\n            else app(StrongLoginController::class)->validPair($request);\n            $pair = $request->only(['pair', 'confirmation']) + ['native' => $native];")
             s=change(s,"$linkedBefore = $id !== null || ($club && $config['invites_enabled']","$linkedBefore = $id !== null || ($club")
             s=change(s,"if ($club && $config['invites_enabled']) {","if ($club) {")
-            s=change(s,"if ($id === null && !isset($config['tenant']) && !is_array($pending['pair'] ?? null)) {",
-                "if ($id === null && $config['invites_enabled'] && !isset($config['tenant']) && !is_array($pending['pair'] ?? null)) {")
             s=change(s,"abort_unless($actor?->active && !$actor->api_only && $actor->tenants()->get()",
                 "abort_unless($config['mobile_enabled'] && $actor?->active && !$actor->api_only && $actor->tenants()->get()")
         elif source=='native-assurance.php':
