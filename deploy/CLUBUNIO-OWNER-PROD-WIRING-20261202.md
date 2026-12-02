@@ -42,3 +42,21 @@ Echte bestehende Plattform-/Supportsitzung im Chrome-Browser: Bexio-Seite
 erreichbar, Owner-Banner fuer SV Sissach sichtbar, Konfiguration vorhanden,
 Verbindung noch nicht hergestellt. Keine Clubrechte oder MFA-Einstellungen
 veraendert. Benutzer uebernimmt OAuth-Anmeldung; kein Historienimport ausgefuehrt.
+
+Beim ersten OAuth-Start trat zusaetzlich500 auf: Die erste Kopiepruefung hatte
+ueber absolute Pfade aus der nativen Cachekonfiguration genau fuenf Framework-
+Dateien/Verzeichnisse als root angelegt. Diese exakt erfassten Laufzeitpfade
+wurden auf den bestehenden Runtime-Owner clubunio-prod zurueckgestellt,
+Verzeichnisse0700/Dateien0600; Inhalt unveraendert. Keine pauschale ACL-Aenderung.
+Kopie anschliessend nochmals frisch erstellt, Cache/Limiter/Views/Sessions
+auf private Testpfade umgestellt: erneut3 Tests/22 Assertions erfolgreich und
+keine root-eigenen Dateien mehr im PROD-Frameworkverzeichnis. Zusaetzlicher
+Beleg `isolated-qa-result.txt`, Originalartefakte des Releases unveraendert.
+Fuer weitere native Kopietests immer auch absolute Schreibpfade im
+Konfigurationscache isolieren, nicht nur DB und Standard-Cachetreiber.
+
+Danach echter Browser-POST erfolgreich bis zur Loginseite auth.bexio.com;
+keine OAuth-Freigabe und kein Providerabgleich durch den Agenten ausgefuehrt.
+Die uebernommene Scopekonfiguration enthaelt auch Schreibberechtigungen.
+Anmeldung und Berechtigungsfreigabe werden dem Betreiber uebergeben;
+der angeforderte historische Abgleich bleibt fachlich lesend.
