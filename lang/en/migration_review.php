@@ -1,11 +1,13 @@
 <?php
 return [
     'title' => 'Migration reviews',
+    'rules_help' => 'Open legacy cases for companies and adult members are assigned to the member. Former and deceased members require no follow-up here. Missing contact details are not filled in; existing manual assignments are preserved.',
     'help' => 'Review pending assignments in the existing member record or application form. Opening a record changes no data. Refresh this list after saving.',
     'kind' => 'Area',
     'members' => 'Members',
     'registrations' => 'Applications',
     'state' => 'Progress',
+    'ignored' => 'No longer active',
     'open' => 'Open',
     'resolved' => 'Assignment recorded',
     'reason' => 'Review reason',

@@ -1,0 +1,2 @@
+{"target": "prod", "backup": "/root/clubunio-releases/billing-rules-data-prod-1796209808281884939", "encrypted": true, "decode_verified": true, "restore_verified": true, "cipher_sha256": "c9ecf524b7332d1bd884be38825b40560048132c8417bde14838326d8ee8c833"}
+{"tenant_id": 12, "counts": {"self_company": 66, "self_adult": 70, "ignored_inactive": 803, "manual": 97}, "changed": 136, "remaining": {"self_company": 0, "self_adult": 0, "ignored_inactive": 803, "manual": 97}, "ledger_rewritten": false, "external_work_created": false}

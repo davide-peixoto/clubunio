@@ -1,9 +1,10 @@
 <x-filament-panels::page>
 <div class="cu-workflow">
     <p class="cu-module-note">{{ trans('migration_review.help') }}</p>
+    @if($kind==='members')<p>{{ trans('migration_review.rules_help') }}</p>@endif
     <div class="cu-workflow-section" style="display:flex;flex-wrap:wrap;gap:1rem;align-items:end">
         <label class="cu-workflow-field">{{ trans('migration_review.kind') }}<select wire:model.live="kind">@foreach($kinds as $item)<option value="{{ $item }}">{{ trans('migration_review.'.$item) }}</option>@endforeach</select></label>
-        <label class="cu-workflow-field">{{ trans('migration_review.state') }}<select wire:model.live="state">@foreach(['open','resolved'] as $item)<option value="{{ $item }}">{{ trans('migration_review.'.$item) }} ({{ $report['counts'][$item] }})</option>@endforeach</select></label>
+        <label class="cu-workflow-field">{{ trans('migration_review.state') }}<select wire:model.live="state">@foreach($kind==='members'?['open','resolved','ignored']:['open','resolved'] as $item)<option value="{{ $item }}">{{ trans('migration_review.'.$item) }} ({{ $report['counts'][$item] }})</option>@endforeach</select></label>
         <label class="cu-workflow-field">{{ trans('migration_review.reason') }}<select wire:model.live="reason"><option value="">{{ trans('migration_review.all_reasons') }}</option>@foreach($report['reasons'] as $code)<option value="{{ $code }}">{{ app(\App\ClubUnio\Services\MigrationReviewList::class)->reason($kind,$code) }}</option>@endforeach</select></label>
         <label class="cu-workflow-field">{{ trans('migration_review.search') }}<x-filament::input.wrapper><x-filament::input wire:model.live.debounce.400ms="search" maxlength="100" /></x-filament::input.wrapper></label>
         <x-filament::button color="gray" wire:click="$refresh">{{ trans('migration_review.refresh') }}</x-filament::button>

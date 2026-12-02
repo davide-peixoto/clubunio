@@ -1,5 +1,14 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Offene Bestandsfaelle nach freigegebenen Regeln reduziert (02.12.2026)
+
+Firmen und belegbar Volljaehrige in offenen Mitgliederfaellen gezielt auf
+Rechnung an Mitglied gesetzt; Inaktive aus der offenen Nacharbeit genommen.
+PROD1036→97 offene Mitgliederfaelle;22 Anmeldungen separat unveraendert.
+Keine Daten ergaenzt oder manuellen Zuordnungen ueberschrieben. DEV/Stage/PROD
+gesichert, angewandt und geprueft;117 Tests/684 Assertions, je25 native Checks.
+[Regeln, Bestandszahlen, Sicherungen und Rueckweg](CLUBUNIO-BILLING-REVIEW-RULES-20261202.md).
+
 ## Migrationsfaelle zur manuellen Bearbeitung (02.12.2026)
 
 Arbeitsliste fuer Mitglieder und Anmeldungen auf DEV/Stage/PROD bereitgestellt:

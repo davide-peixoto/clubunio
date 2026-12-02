@@ -76,3 +76,11 @@ Rueckweg: Quellen aus der jeweiligen rootgeschuetzten Sicherung unter
 wiederherstellen, neue Dateien gezielt entfernen, Route-/Viewcache erneuern und
 FPM laden. Kein DB-Restore: manuelle Facharbeit bleibt bestehen. Bereits durch
 Formularspeichern erzeugte resolved-Marker sind additive verschluesselte Metadaten.
+
+
+## Freigegebene Nachbearbeitungsregeln (02.12.2026)
+
+Firmen und Volljaehrige in offenen Mitgliederfaellen nach eigener Sicherung
+auf self gesetzt, Bestandsluecken unveraendert. Inaktive separat statt Offen;
+PROD jetzt97 offene Mitgliederfaelle,22 Anmeldungen. Die obige1036 ist ein
+historischer Stand. [Regeln, Abnahme und aktuelle Zaehler](CLUBUNIO-BILLING-REVIEW-RULES-20261202.md).

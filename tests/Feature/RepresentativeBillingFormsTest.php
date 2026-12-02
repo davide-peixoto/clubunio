@@ -95,7 +95,7 @@ final class RepresentativeBillingFormsTest extends TestCase
 CREATE TABLE clubora.tenants(id integer primary key,slug text,name text,created_at text,updated_at text);
 CREATE TABLE clubora.accounts(id integer primary key,username text,display_name text,active integer default 1,api_only integer default 0,created_at text,updated_at text);
 CREATE TABLE clubora.tenant_accounts(tenant_id integer,account_id integer,role text,portal_enabled integer default 1);
-CREATE TABLE clubora.members(id integer primary key,tenant_id integer,member_number integer,legacy_id integer,company text,first_name text,last_name text,email text,birth_date text,archived_at text,status_id integer,type_id integer,gender_id integer,country_id integer,nationality_id integer,billing_recipient_id integer,billing_recipient_mode text,billing_representative_id integer,created_at text,updated_at text);
+CREATE TABLE clubora.members(id integer primary key,tenant_id integer,member_number integer,legacy_id integer,company text,first_name text,last_name text,email text,birth_date text,archived_at text,exit_date text,status_id integer,type_id integer,gender_id integer,country_id integer,nationality_id integer,billing_recipient_id integer,billing_recipient_mode text,billing_representative_id integer,created_at text,updated_at text);
 CREATE TABLE clubora.canonical_contacts(id integer primary key,tenant_id integer,kind text,name text,email text);
 CREATE TABLE clubora.member_representatives(id integer primary key,tenant_id integer,member_id integer,contact_id integer,relation_type_id integer,is_legal integer,state text,approved_by integer,approved_at text,valid_from text,valid_until text);
 CREATE TABLE clubora.representative_relation_types(id integer primary key,tenant_id integer,code text,name_de text,name_en text,active integer);
@@ -437,6 +437,41 @@ SQL);
         self::assertSame(0,$queue->report($this->office,$this->tenant,'registrations')['total']);
         self::assertSame(1,$queue->report($this->office,$this->tenant,'registrations','resolved')['total']);
         self::assertSame(2,$this->db->table('clubora.canonical_contacts')->count());
+    }
+
+    public function test_approved_review_rules_ignore_inactive_and_preserve_manual_choices_and_missing_data(): void
+    {
+        $db=$this->db;$db->statement('ALTER TABLE clubora.members ADD COLUMN billing_recipient_revision integer default 1');
+        $db->statement('CREATE TABLE clubora.representative_billing_migrations(id integer primary key,tenant_id integer,member_id integer,state text,reason text)');
+        $db->statement('CREATE TABLE clubora.object_changes(id integer primary key,tenant_id integer,actor_id integer,object_type text,object_id integer,before_value text,after_value text)');
+        $db->table('clubora.members')->where('id',11)->update(['billing_recipient_mode'=>'legacy','billing_representative_id'=>null,'birth_date'=>'2000-01-01','email'=>null]);
+        foreach([[12,'Sponsor Ltd',null,null],[13,null,'2018-01-01',null],[14,null,null,'2020-01-01'],[15,null,null,null]]as[$id,$company,$birth,$exit])$db->table('clubora.members')->insert(['id'=>$id,'tenant_id'=>71,'first_name'=>'Synthetic','last_name'=>'Rules','company'=>$company,'birth_date'=>$birth,'exit_date'=>$exit,'status_id'=>1,'billing_recipient_mode'=>'legacy','billing_recipient_revision'=>1]);
+        foreach([11,12,13,14,15]as$id)$db->table('clubora.representative_billing_migrations')->insert(['tenant_id'=>71,'member_id'=>$id,'state'=>'review','reason'=>'invalid_email']);
+        $service=app(\App\ClubUnio\Services\BillingReviewRules::class);$plan=$service->run($this->office,$this->tenant);
+        self::assertSame(['self_company'=>1,'self_adult'=>1,'ignored_inactive'=>1,'manual'=>2],$plan['counts']);self::assertSame(0,$plan['changed']);
+        $db->table('clubora.members')->where('id',11)->update(['birth_date'=>'1999-01-01']);
+        try{$service->run($this->office,$this->tenant,$plan['plan_hash']);self::fail('Stale preview accepted');}catch(HttpException $e){self::assertSame(409,$e->getStatusCode());}
+        $plan=$service->run($this->office,$this->tenant);$applied=$service->run($this->office,$this->tenant,$plan['plan_hash']);self::assertSame(2,$applied['changed']);
+        self::assertNull($db->table('clubora.members')->where('id',11)->value('email'));self::assertNull($db->table('clubora.members')->where('id',12)->value('birth_date'));
+        self::assertSame('legacy',$db->table('clubora.members')->where('id',14)->value('billing_recipient_mode'));
+        self::assertSame(5,$db->table('clubora.representative_billing_migrations')->where('state','review')->count());
+        $again=$service->run($this->office,$this->tenant);self::assertSame(0,$again['counts']['self_company']+$again['counts']['self_adult']);
+        $list=app(\App\ClubUnio\Services\MigrationReviewList::class);self::assertSame(['open'=>2,'resolved'=>2,'ignored'=>1],$list->report($this->office,$this->tenant,'members')['counts']);
+        self::assertSame(14,$list->report($this->office,$this->tenant,'members','ignored')['rows']->first()->id);
+        self::assertSame(2,$db->table('clubora.object_changes')->count());
+    }
+
+    public function test_review_rule_age_boundary_and_company_priority_without_guessing_dates(): void
+    {
+        $service=new \App\ClubUnio\Services\BillingReviewRules;
+        $base=['archived_at'=>null,'company'=>null,'exit_date'=>null,'ends_membership'=>false,'birth_date'=>'2008-12-02'];
+        self::assertSame('self_adult',$service->decision((object)$base,'2026-12-02'));
+        self::assertSame('manual',$service->decision((object)array_replace($base,['birth_date'=>'2008-12-03']),'2026-12-02'));
+        self::assertSame('manual',$service->decision((object)array_replace($base,['birth_date'=>null]),'2026-12-02'));
+        self::assertSame('manual',$service->decision((object)array_replace($base,['birth_date'=>'2028-01-01']),'2026-12-02'));
+        self::assertSame('self_company',$service->decision((object)array_replace($base,['company'=>'Synthetic supplier','birth_date'=>null]),'2026-12-02'));
+        self::assertSame('ignored_inactive',$service->decision((object)array_replace($base,['ends_membership'=>true]),'2026-12-02'));
+        self::assertSame('self_adult',$service->decision((object)array_replace($base,['birth_date'=>'2008-02-29']),'2026-02-28'));
     }
 
 }

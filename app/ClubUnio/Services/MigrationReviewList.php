@@ -20,15 +20,19 @@ final class MigrationReviewList
     public function report(Account $actor, Tenant $tenant, string $kind, string $state='open', string $search='', string $reason='', int $page=1): array
     {
         abort_unless($this->allowed($actor,$tenant,$kind),403);
-        abort_unless(in_array($state,['open','resolved'],true) && mb_strlen($search)<=100 && mb_strlen($reason)<=80,422);
+        abort_unless(in_array($state,['open','resolved','ignored'],true) && mb_strlen($search)<=100 && mb_strlen($reason)<=80,422);
         $page=max(1,min($page,10000));$search=trim($search);
         if($kind==='members') {
             $query=Member::withoutGlobalScopes()->where('clubora.members.tenant_id',$tenant->id)->whereNull('archived_at')
                 ->join('clubora.representative_billing_migrations as review',function($join){$join->on('review.member_id','=','clubora.members.id')->on('review.tenant_id','=','clubora.members.tenant_id');})
                 ->where('review.state','review');
-            $counts=['open'=>(clone $query)->where('billing_recipient_mode','legacy')->count(),
-                'resolved'=>(clone $query)->whereIn('billing_recipient_mode',['self','representative'])->count()];
-            $query->whereIn('billing_recipient_mode',$state==='open'?['legacy']:['self','representative']);
+            $current=app(MemberAccessService::class)->activeMembers($tenant)->select('clubora.members.id');
+            $active=fn()=> (clone $query)->whereIn('clubora.members.id',clone $current);
+            $counts=['open'=>$active()->where('billing_recipient_mode','legacy')->count(),
+                'resolved'=>$active()->whereIn('billing_recipient_mode',['self','representative'])->count(),
+                'ignored'=>(clone $query)->whereNotIn('clubora.members.id',clone $current)->count()];
+            if($state==='ignored')$query->whereNotIn('clubora.members.id',clone $current);
+            else $query->whereIn('clubora.members.id',clone $current)->whereIn('billing_recipient_mode',$state==='open'?['legacy']:['self','representative']);
             $reasons=(clone $query)->distinct()->pluck('review.reason')->all();
             if($reason!=='')$query->where('review.reason',$reason);
             if($search!=='')$query->where(function($q)use($search){
@@ -39,6 +43,7 @@ final class MigrationReviewList
             $total=$query->count();$page=min($page,max(1,(int)ceil($total/50)));
             $rows=$query->select('clubora.members.*','review.reason as review_reason')->orderBy('last_name')->orderBy('first_name')->orderBy('clubora.members.id')->offset(($page-1)*50)->limit(50)->get();
         }else{
+            abort_unless($state!=='ignored',422);
             // Markers are encrypted. Restrict to this tenant and active application workflow before decrypting.
             $query=Registration::withoutGlobalScopes()->where('tenant_id',$tenant->id)->where('active',true)->whereNull('accepted_at')
                 ->whereDoesntHave('status',fn($q)=>$q->whereIn('workflow_key',['accepted','rejected']));

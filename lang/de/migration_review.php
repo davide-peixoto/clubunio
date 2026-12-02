@@ -1,11 +1,13 @@
 <?php
 return [
     'title' => 'Migrationsfälle',
+    'rules_help' => 'Firmen und volljährige Mitglieder erhalten bei offenen Bestandsfällen Rechnung an Mitglied. Ausgetretene und verstorbene Mitglieder benötigen hier keine Nacharbeit. Fehlende Kontaktdaten werden dabei nicht ergänzt; bestehende manuelle Zuordnungen bleiben erhalten.',
     'help' => 'Offene Zuordnungen prüfen und im bestehenden Dossier oder Anmeldeformular bearbeiten. Öffnen verändert keine Daten. Nach dem Speichern die Liste aktualisieren.',
     'kind' => 'Bereich',
     'members' => 'Mitglieder',
     'registrations' => 'Anmeldungen',
     'state' => 'Bearbeitungsstand',
+    'ignored' => 'Nicht mehr aktiv',
     'open' => 'Offen',
     'resolved' => 'Zuordnung erfasst',
     'reason' => 'Prüfgrund',

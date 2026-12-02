@@ -22,7 +22,7 @@ final class MigrationReviews extends WorkspacePage
         $service=app(MigrationReviewList::class);$actor=Filament::auth()->user();$tenant=Filament::getTenant();
         return parent::canAccess()&&($service->allowed($actor,$tenant,'members')||$service->allowed($actor,$tenant,'registrations'));
     }
-    public function updated($property): void {if(in_array($property,['kind','state','search','reason'],true))$this->reviewPage=1;if(in_array($property,['kind','state'],true))$this->reason='';}
+    public function updated($property): void {if(in_array($property,['kind','state','search','reason'],true))$this->reviewPage=1;if(in_array($property,['kind','state'],true))$this->reason='';if($property==='kind')$this->state='open';}
     protected function getViewData(): array
     {
         [$actor,$tenant]=$this->workspaceContext();$service=app(MigrationReviewList::class);

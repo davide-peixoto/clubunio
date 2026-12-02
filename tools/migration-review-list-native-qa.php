@@ -23,6 +23,18 @@ try{
  $db->table('clubunio.members')->where('id',$id)->update(['billing_recipient_mode'=>'self']);
  $ok($service->report($actor,$tenant,'members')['total']===0,'manual_nomination_leaves_open');$ok($service->report($actor,$tenant,'members','resolved')['total']===1,'manual_nomination_resolved');
  $ok($db->table('clubunio.representative_billing_migrations')->where('tenant_id',$tenant->id)->value('state')==='review','ledger_immutable');
+
+ $db->table('clubunio.members')->where('id',$id)->update(['billing_recipient_mode'=>'legacy','email'=>null]);
+ $rules=app(App\ClubUnio\Services\BillingReviewRules::class);$plan=$rules->run($actor,$tenant);$ok($plan['counts']['self_adult']===1,'adult_rule_preview');
+ $applied=$rules->run($actor,$tenant,$plan['plan_hash']);$ok($applied['changed']===1,'adult_rule_apply');
+ $ok($db->table('clubunio.members')->where('id',$id)->value('email')===null,'missing_contact_preserved');
+ $company=$db->table('clubunio.members')->insertGetId(['tenant_id'=>$tenant->id,'company'=>'Synthetic sponsor','first_name'=>'Synthetic','last_name'=>'Sponsor']);
+ $db->table('clubunio.representative_billing_migrations')->insert(['tenant_id'=>$tenant->id,'member_id'=>$company,'actor_id'=>$actor->id,'source_hash'=>str_repeat('1',64),'state'=>'review','reason'=>'invalid_birth_date']);
+ $plan=$rules->run($actor,$tenant);$ok($plan['counts']['self_company']===1,'company_rule_preview');$ok($rules->run($actor,$tenant,$plan['plan_hash'])['changed']===1,'company_rule_apply');
+ $former=$db->table('clubunio.members')->insertGetId(['tenant_id'=>$tenant->id,'first_name'=>'Synthetic','last_name'=>'Former','exit_date'=>'2000-01-01']);
+ $db->table('clubunio.representative_billing_migrations')->insert(['tenant_id'=>$tenant->id,'member_id'=>$former,'actor_id'=>$actor->id,'source_hash'=>str_repeat('2',64),'state'=>'review','reason'=>'invalid_birth_date']);
+ $plan=$rules->run($actor,$tenant);$ok($plan['counts']['ignored_inactive']===1,'inactive_rule_preview');$ok($service->report($actor,$tenant,'members','ignored')['total']===1,'inactive_separate_list');
+ $ok($service->report($actor,$tenant,'members')['total']===0,'inactive_not_open');$ok($plan['counts']['self_company']+$plan['counts']['self_adult']===0,'rules_idempotent');
  $registration=new Registration;$registration->forceFill(['tenant_id'=>$tenant->id,'first_name'=>'Synthetic','last_name'=>'Applicant','birth_date'=>'2010-01-01','active'=>true,'applicant_encrypted'=>Crypt::encryptString(json_encode(['representatives_migration'=>['state'=>'review','reasons'=>['billing_recipient_key']]]))])->save();
  $ok($service->report($actor,$tenant,'registrations')['total']===1,'application_review');
  Filament::setCurrentPanel(Filament::getPanel('clubunio'));Filament::setTenant($tenant,isQuiet:true);auth('clubunio')->setUser($actor);
