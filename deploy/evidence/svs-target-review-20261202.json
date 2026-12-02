@@ -1,0 +1,81 @@
+{
+  "status": "passed",
+  "review_commit": "f11d9860e9acd0f3d39a1457e06b40e4f7494a14",
+  "old_migrations": 162,
+  "new_migrations": 183,
+  "existing_columns_unchanged": true,
+  "reviewed_constraint_changes": {
+    "audit_actor_foreign_keys": 35,
+    "extended_checks": 2,
+    "added_triggers": [
+      {
+        "tab": "owner_support_sessions",
+        "tgname": "owner_support_audit_actor",
+        "definition": "CREATE TRIGGER owner_support_audit_actor AFTER INSERT ON clubunio.owner_support_sessions FOR EACH ROW EXECUTE FUNCTION clubunio.register_owner_audit_actor()"
+      },
+      {
+        "tab": "tenant_accounts",
+        "tgname": "tenant_accounts_audit_actor",
+        "definition": "CREATE TRIGGER tenant_accounts_audit_actor AFTER INSERT OR UPDATE OF tenant_id, account_id ON clubunio.tenant_accounts FOR EACH ROW EXECUTE FUNCTION clubunio.register_member_audit_actor()"
+      }
+    ]
+  },
+  "mapping_and_baseline_version_unchanged": true,
+  "copy": {
+    "inserted": 7,
+    "updated": 149,
+    "unchanged": 37830,
+    "conflicts": 0,
+    "missing_review": 0
+  },
+  "repeat_writes": 0,
+  "integration_test": {
+    "status": "passed",
+    "local_consent_preserved": true,
+    "parent_proof_preserved": true,
+    "native_tables_unchanged": 95,
+    "account_security_preserved": true,
+    "winter_period_preserved": true,
+    "independent_field_merge": true,
+    "conflict_rollback": true,
+    "live_writes": false
+  },
+  "negative_gates": [
+    "live_without_permit",
+    "old_target_contract",
+    "numeric_precision_drift"
+  ],
+  "runtime_changes": [
+    "app/ClubUnio/Resources/LegacyMaterialReceiptResource.php",
+    "app/ClubUnio/Services/DocumentSeriesService.php",
+    "app/ClubUnio/Services/LegacyMaterialReceiptService.php",
+    "app/ClubUnio/Services/MemberChangeService.php"
+  ],
+  "translations_keys": 3101,
+  "prod_preservation_checks": 81,
+  "live": {
+    "status": "applied",
+    "run_id": "1968328188114fa7855997454265d3f1",
+    "source_manifest_sha256": "096b1dfdc78546e8ae9ef83e48d591c1073033c778e3005d681b56a999cd3995",
+    "backup_sha256": "673af38dc6933c17a351466a8e41e6180493a3dd72a0cb3c6df54bd557bf2172",
+    "direction": "phpmaker_prod_to_clubunio_prod",
+    "mapping_version": "e3a5c7251a07a870f7b5c138620b0920238be8469eeef291ff62c74bf9f8928b",
+    "previous_run_id": 31,
+    "current_run_id": 33,
+    "inserted": 7,
+    "updated": 149,
+    "unchanged": 37830,
+    "missing_review": 0,
+    "conflicts": 0,
+    "platform_admin_unchanged": true,
+    "source_tables": 100,
+    "source_rows": 56242,
+    "completed_utc": "2026-12-02T12:03:43.429646+00:00"
+  },
+  "cleanup": [
+    "clubunio_stage_svs_candidate_a07768cb",
+    "clubunio_svs_rehearsal_a07768cb",
+    "clubunio_svs_rehearsal_d2021201",
+    "clubunio_svs_rehearsal_d2021202"
+  ]
+}

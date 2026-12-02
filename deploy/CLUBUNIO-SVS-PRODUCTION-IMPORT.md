@@ -113,4 +113,4 @@ Meldungen bei fehlgeschlagenen Laeufen. [Sanitisierter Nachweis](evidence/svs-pr
 
 01.12.2026: SV-Sissach-Delta nach geprueftem Schemaabgleich157->162 erfolgreich:7 Inserts/162 Updates/0 Konflikte. Fuenf native Migrationen, bestehende Importfelder/Baseline unveraendert. Kopie3 Inserts/162 Updates, Wiederholung0 Writes; lokale Trainings-/Vorlagen-/Bexio-/Modul-/Vorstanddaten erhalten. Abnahme und Migrationsplan: deploy/CLUBUNIO-SVS-TARGET-REVIEW-20261201.md.
 
-02.12.2026: SV-Sissach-Importvertrag162->183 geprueft. Native Vertreter-/Rechnungs-/Inventar-/Clubhaus-/Plattformdaten ausserhalb des Mappings; Audit-FKs und vier historische Laufzeitadapter geprueft. Mapping/Baseline unveraendert. Abnahme und Migrationsplan: deploy/CLUBUNIO-SVS-TARGET-REVIEW-20261202.md.
+02.12.2026: SV-Sissach-Importvertrag162->183 geprueft; PROD-Delta7 Inserts/149 Updates/0 Konflikte erfolgreich. Native Vertreter-/Rechnungs-/Inventar-/Clubhaus-/Plattformdaten ausserhalb des Mappings; Audit-FKs und vier historische Laufzeitadapter geprueft. Mapping/Baseline unveraendert. Abnahme und Migrationsplan: deploy/CLUBUNIO-SVS-TARGET-REVIEW-20261202.md.

@@ -62,3 +62,17 @@ Rueckweg: Livefreigabe entfernen, Vertrags-/Release-/Runtime-Manifeste aus der
 privaten Reviewakte wiederherstellen. Der alte Vertrag bleibt gegen183 bewusst
 gesperrt. Keine Baseline, Rechnungsentscheidung, Vertreterrechte oder Audits
 zuruecksetzen. Dumps/Nachweise behalten; nur eigene Reviewkopien entfernen.
+
+## Erfolgreicher PROD-Lauf und Nachweise
+
+02.12.2026,13:03:43 Europe/Zurich: Lauf1968328188114fa7855997454265d3f1:
+7 Inserts,149 Updates,37830 unveraendert,0 missing_review,0 Konflikte; Ledger31->33.
+Mappingversion weiterhin e3a5c7251a07a870f7b5c138620b0920238be8469eeef291ff62c74bf9f8928b.
+Kopie7/149/0 Konflikte und Wiederholung0 Writes.95 native Tabellen im erweiterten
+Integrationstest erhalten; Rechnungsempfaenger/Vertretungen separat unveraendert,
+Feldmerge/Konfliktrollback und drei negative Guards bestanden.
+81 Live-Nachkontrollen unveraendert: neue Fach-/Plattformdaten, Rechnungswahl,
+Vertreterbezug, Konten/Rechte, Vorlagen, Trainings-/Hallentermine und Versandtabellen.
+HTTP /up200, Release-/Runtimehashes korrekt, Permit entfernt. Vier eigene
+Reviewkopien entfernt; private Dumps und Nachweise behalten. Kein App-/prod-Ref-Push.
+[Sanitisierter Nachweis](evidence/svs-target-review-20261202.json).
