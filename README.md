@@ -7,8 +7,9 @@ PROD489 Dossiers um1301 fehlende Werte ergaenzt:488 PersonIDs,159 Passnummern,
 Keine Bestandswerte oder Adressen ersetzt. DEV/Stage nur Schema/Code und
 synthetische QA;0 weitere automatische Schreibkandidaten.102 Verbandsfaelle
 zur manuellen Pruefung,42 bisherige Vertreter-Pendenzen unveraendert.
-SFV-Clubdaten und geschuetzter Fotoabruf implementiert; Live-Abnahme benoetigt
-noch aktivierte SFV-Zugangsdaten. [Details, Sicherungen und Rueckweg](deploy/CLUBUNIO-ASSOCIATION-SYNC-20261202.md).
+SFV-Clubdaten/Fotoproxy implementiert;7 SFV-Einstellungen aus PHPMaker-PROD
+verschluesselt uebernommen. Bestehende SFV-API200, neue Clubrouten404;
+SFV-Staging lehnt bestehende Zugangsdaten mit401 ab. Providerfreigabe offen. [Details, Sicherungen und Rueckweg](deploy/CLUBUNIO-ASSOCIATION-SYNC-20261202.md).
 
 ## Zwei bestaetigte Organisationen zugeordnet (02.12.2026)
 

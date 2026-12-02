@@ -93,11 +93,26 @@ API kennt DE/FR/IT, kein Englisch: englische Oberflaeche bleibt Englisch,
 Provider-Bezeichnungen fallen dokumentiert auf Deutsch zurueck. Trainer- und
 Funktionaer-Routen existieren, sind noch nicht in dieser Spieleransicht enthalten.
 
-**Offen fuer Live-Abnahme:** Auf PROD sind0 der drei erforderlichen
-SFV-Konfigurationsschluessel aktiviert. Vereins-ID/Application-Key/Application-Pass
-ueber die geschuetzte Integrationskonfiguration hinterlegen, nicht im Chat.
-Echter Provider-/Fotoabruf ist deshalb noch nicht verifiziert. Ein gueltiger
-API-Zugang und vorhandenes SFV-Foto bleiben Voraussetzung.
+**Zugangsdaten aus PHPMaker-PROD uebernommen:** Nach ausdruecklicher Freigabe
+des Benutzers sieben aktive Einstellungen aus `dbo.iniWhatsApp` der getrennten
+PHPMaker-PROD-SQL-Server-Datenbank ausschliesslich lesend abgerufen:
+API-Basis, Application-Key/-Pass, Vereins-ID, Sprache, Saison und Saisonautomatik.
+Private Prozesspipes, keine Secret-Werte in Konsolenausgaben oder lokalen
+Klartextdateien. Auf ClubUnio-PROD verschluesselt gespeichert, beide Zugangsschluessel
+als geheim markiert und entschluesselt gegen die Quelle verglichen. PHPMaker
+unveraendert; ClubUnio DEV/Stage sowie Zeitplaene unveraendert. Kein Import eines
+fluechtigen SFV-Tokens oder PHPMaker-Cron-Tokens.
+
+**Live-Befund/offene Provider-Voraussetzung:** Die bestehende produktive
+SFV-Basis `https://club-api-services.football.ch` akzeptiert die uebernommenen
+Zugangsdaten: Token200, Spielplan200 und Common-IDs200. Spieler- und
+Funktionaer-Route antworten404 mit leerem Body. Die vom Benutzer verlinkte
+SFV-Staging-Basis antwortet mit diesen Zugangsdaten bereits am Token-Endpunkt401.
+Keine automatische Umstellung der bestehenden produktiven SFV-Basis und kein
+erratener Club-/Spieler-ID-Fallback. Fuer neue Clubdaten/Fotos muss SFV passende
+Zugangsdaten fuer den dokumentierten Dienst oder die neuen Routen am produktiven
+Dienst bereitstellen. Fotoanzeige deshalb weiter nur synthetisch verifiziert;
+kein erfolgreicher Live-Fotoabruf behauptet. Keine Kontaktaufnahme mit SFV erfolgt.
 
 ## Sicherung, Auslieferung und Rueckweg
 
@@ -110,9 +125,14 @@ transaktionaler Spaltenerweiterung. Owner-seitige DDL, keine neuen Laufzeitrecht
 - PROD-Schema: `/root/clubunio-releases/association-schema-prod-1796221525815167195`.
 - PROD-Import486: `/root/clubunio-releases/association-fill-prod-1796221724914541239`.
 - PROD-Import3: `/root/clubunio-releases/association-fill-prod-1796221827774866941`.
+- PROD-SFV-Einstellungen: `/root/clubunio-releases/legacy-sfv-secrets-prod-1796222340907517364`.
 
-Beide Imports besitzen verschluesselten Plan und geprueft entschluesselbares
-Vorherbild. Quellcodepakete je13 Dateien mit Vorherhashes und atomarem Austausch,
+Beide Datenimporte sowie die Schluesseluebernahme besitzen verschluesselten
+Plan/Quelle und geprueft entschluesselbares Vorherbild. Die Schluesseluebernahme
+ist PROD-/Mandant12-gebunden, verwendet frische volle Backoffice-Berechtigung
+wie SettingsService, Mandant-/Zeilensperren, gebundenen Vorher-HMAC und
+Transaktion; Audit enthaelt ausschliesslich Schluesselnamen, keine Werte.
+Quellcodepakete je13 Dateien mit Vorherhashes und atomarem Austausch,
 PHP-Lint, Route-/Viewcache, nativer QA und geschuetzten Runtime-Hashes.
 Native Profilfotoaktionen auf Stage/PROD erhalten. Bei Installationsfehlern
 automatischer Quellrollback; keine automatische Ruecksicherung einer laufenden DB.
@@ -132,5 +152,6 @@ Spalten nicht blind entfernen. Vollrestore nur nach abgestimmtem Wiederanlauf.
 - DE/EN-Katalogpruefung:3078 Schluessel. Gezielte SFV-/Billing-Regression:
   insgesamt64 Tests/723 Assertions gruen.
 - Reale PROD-Verifikation:2456 Dossiers erneut lokal verglichen,0 weitere
-  Schreibkandidaten,42 bestehende Vertreter-Pendenzen. Kein Live-SFV-Aufruf
-  mangels aktivierter Konfiguration; synthetische Tests ersetzen diese Abnahme nicht.
+  Schreibkandidaten,42 bestehende Vertreter-Pendenzen. Live-SFV-Authentifizierung
+  und vorhandene Spielplan-/IDs-Routen200; neue Clubrouten404, Staging-Token401.
+  Synthetische Foto-/Dossierpruefungen ersetzen keine erfolgreiche Live-Abnahme.
