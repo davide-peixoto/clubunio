@@ -1,6 +1,7 @@
 <?php
 /** Native rehearsal only. Identity-provider claims are synthetic; all writes roll back. */
-$root='/home/runcloud/webapps/ClubUnioProd';$home='/root/clubunio-releases/mobile-login-20261202';
+$target=$argv[2]??'prod';if(!in_array($target,['prod','stage'],true))exit(2);
+$root='/home/runcloud/webapps/ClubUnio'.ucfirst($target);$home='/root/clubunio-releases/mobile-login-20261202';
 $database=$argv[1]??'';
 if(PHP_SAPI!=='cli'||!preg_match('/^clubunio_mobile_login_qa_[a-f0-9]{8}$/D',$database))exit(2);
 require $root.'/vendor/autoload.php';
@@ -9,13 +10,15 @@ $app=require $root.'/bootstrap/app.php';$app->make(Illuminate\Contracts\Console\
 use Illuminate\Support\Facades\{DB,Http,Mail,Queue};use Illuminate\Http\Request;use Illuminate\Routing\Route;
 use App\ClubUnio\Http\{PlatformOidcController,KeycloakMobilePairingController};
 use App\ClubUnio\Services\{KeycloakCodeExchange,KeycloakMobileAssurance};
-config(['database.connections.clubunio.database'=>$database,'cache.default'=>'array','cache.limiter'=>'array','session.driver'=>'array','logging.default'=>'null']);DB::purge('clubunio');
+$connection=json_decode(file_get_contents('/root/clubunio-releases/svs-startup-20261202/connection.json'),true,512,JSON_THROW_ON_ERROR);
+$connection['database']=$database;
+config(['database.connections.clubunio'=>$connection,'cache.default'=>'array','cache.limiter'=>'array','session.driver'=>'array','logging.default'=>'null']);DB::purge('clubunio');
 Http::preventStrayRequests();Mail::fake();Queue::fake();$db=DB::connection('clubunio');
 if($db->selectOne('select current_database() d')->d!==$database)throw new LogicException('Copy only');
 $db->beginTransaction();
 try{
  if(config('clubunio-verein-oidc.invites_enabled')!==false||config('clubunio-verein-oidc.mobile_enabled')!==true)throw new LogicException('Exact PROD flags required');
- $origin='https://app.clubunio.com';$proof=bin2hex(random_bytes(32));$pairing=app(KeycloakMobilePairingController::class);
+ $origin=$target==='prod'?'https://app.clubunio.com':'https://stage.clubunio.com';$proof=bin2hex(random_bytes(32));$pairing=app(KeycloakMobilePairingController::class);
  $json=fn($path,$body)=>Request::create($origin.$path,'POST',server:['CONTENT_TYPE'=>'application/json'],content:json_encode($body));
  $pair=$pairing->pair($json('/api/mobile/v1/session/security/begin',['proof_hash'=>hash('sha256',$proof),'native'=>true]),'begin')->getData(true)['data'];
  $start=Request::create($origin.'/vereinslogin/oidc/mobile/native?'.http_build_query($pair));
