@@ -3117,3 +3117,11 @@ Keine Datenmigration oder Auth-/Rechteaenderung. Rueckweg und Abnahme:
 ## PROD-Release und Delta-Vertrag (02.12.2026)
 
 Verbindlicher Release-Wrapper mit frischer PROD-Kopie, geplanter DDL, Delta-Merge/Wiederholung und Schutz lokaler Fachdaten ergaenzt. Exakte Schema-/Runtime-Pins werden erst nach passendem Deployment aktiviert; bestehende Spaltenaenderungen bleiben reviewpflichtig. Aktuelle Owner-Adapter verlangen ein gebundenes Ticket; CI-Schutztests ergaenzt. [Ablauf, Abnahme und Migrationsplan](deploy/CLUBUNIO-PROD-RELEASE-GATE.md).
+# Meta-Social-Vorbereitung 02.12.2026
+
+Pages API und benoetigte Facebook-/Instagram-Capabilities gespeichert;
+Callbacks fuer app.clubunio.com und my.svsissach.ch bei Meta validiert.
+Backendfreigabe fuer PROD/Custom-Domain, Kontoverbindung und Ende-zu-Ende-
+Abnahme weiterhin offen. Keine Runtime-/Schemaaenderung oder Publikation.
+Details: [Meta-App und Migrationsplan](CLUBUNIO-META-SOCIAL-SETUP-20261202.md).
+

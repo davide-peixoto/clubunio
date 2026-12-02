@@ -1,5 +1,12 @@
 # ClubUnio
 
+## Meta-App fuer Social Media vorbereitet (02.12.2026)
+
+Facebook Pages API sowie Lese-, Publishing- und Insights-Capabilities bei Meta
+vorbereitet. Haupt- und Custom-Domain-Callbacks einzeln als gueltig bestaetigt.
+Echter OAuth-/Kontotest und Backendfreigabe bleiben offen; keine Publikation.
+[Stand und Migrationsplan](deploy/CLUBUNIO-META-SOCIAL-SETUP-20261202.md).
+
 ## Freigabezentrale mit fachlichem Kontext (02.12.2026)
 
 Listen/Vorschau zeigen Person, Mannschaft, Saison, Betrag, belegten Ersteller
