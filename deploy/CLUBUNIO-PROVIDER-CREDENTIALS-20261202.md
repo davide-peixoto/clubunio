@@ -81,3 +81,27 @@ release-checks-Beleg. Kein Klartext in Rueckweg/Audit. Gezielte Datenruecknahme
 nur aus before.enc und nur bei unveraendertem Importzustand; nachtraegliche
 Benutzeraenderungen erhalten. Keine pauschale DB-Ruecksicherung. Nach Erfolg
 Transport-Privatschluessel getrennt mit dem bestehenden Backupmaster verschluesseln.
+
+## Erfolgreiche PROD-Uebernahme
+
+02.12.2026:41 Settings neu gespeichert, sieben identische SFV-Werte erhalten;
+alle48 Zielwerte entschluesselt gegen die Quelle geprueft. Nativer OpenAI-Key
+hinterlegt (Projekt-ID fehlt, disabled/unverifiziert), Azure-Profil vorhanden
+und inaktiv. Bestehendes Trainingsmodell erhalten. Alle aktiven Flags bleiben
+wie vorher; keine Provideraufrufe, Jobs, Nachrichten oder Quellschreibzugriffe.
+
+Separate Association-Ausgangspruefung183->184:257 native Erhaltungspruefungen,
+Delta0 Inserts/0 Updates/0 Konflikte, Wiederholung0Writes; bestehende Fachwerte
+erhalten. Credential-Kopie:48 verschluesselte Readbacks und abgewiesener
+Stale-Replay ohne Writes. Danach erster fachlicher apply durch den neuen
+Release-Wrapper: nochmals neue PROD-Kopie,257 Erhaltungspruefungen,95 native
+Integrationstabellen,0 Konflikte/0 Wiederholungswrites; Ticket, Ownertransaktion
+mit Readback vor Commit und exakter Schema-/Runtimeabgleich erfolgreich.
+
+PROD gesund HTTP200. Delta-Ledger33 unveraendert, keine Benutzer-/Rollen-/
+Trainings-/Hallenaenderungen. Importerrelease und Runtimehashes nachkontrolliert,
+Ticket entfernt, eigene Kopie-DBs entfernt. Transport-Keypair mit bestehendem
+Backupmaster verschluesselt, Ruecklesen geprueft und rohe temporaere Keypairdatei
+entfernt. Verschluesselte Sicherungen/Nachweise privat behalten.
+
+[Sanitisierter Nachweis](evidence/provider-credentials-prod-20261202.json).
