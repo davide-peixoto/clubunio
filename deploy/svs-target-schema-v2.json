@@ -1,5 +1,5 @@
 {
-    "columns_sha256": "59a9773dd23b5d768c9b94d6739e092b7b8f14e5876a14f96f9ae3b6fe5ac622",
+    "columns_sha256": "b5d36cdf77b9f02a9248df359783d72fe7afc87f6886fcb924873285b68ce6b5",
     "migrations": [
         "2026_10_11_000001_create_foundation",
         "2026_10_11_000002_add_club_objects",
@@ -136,6 +136,8 @@
         "2026_11_15_002300_support_queue",
         "2026_11_15_002310_support_zammad",
         "2026_11_16_000090_keycloak_account_links",
+        "2026_11_16_000091_keycloak_migrations",
+        "2026_11_16_000092_platform_keycloak_invitations",
         "2026_11_16_003000_tenant_accounting_provider",
         "2026_11_16_003010_erpnext_invoice_transfers",
         "2026_11_16_003020_erpnext_expense_transfers",
@@ -162,6 +164,25 @@
         "2026_11_28_020000_bexio_invoice_import",
         "2026_11_30_010000_mobile_module_releases",
         "2026_11_30_011000_mobile_section_releases",
-        "2026_11_30_030010_club_function_board"
+        "2026_11_30_020010_member_representatives",
+        "2026_11_30_020020_club_chat_groups",
+        "2026_11_30_020030_contribution_basis",
+        "2026_11_30_020040_event_eligibility",
+        "2026_11_30_020050_team_material",
+        "2026_11_30_020060_automatic_team_planning",
+        "2026_11_30_020070_representative_billing",
+        "2026_11_30_030010_club_function_board",
+        "2026_12_01_010010_clubhouse_menu_import",
+        "2026_12_01_010020_clubhouse_requests",
+        "2026_12_01_010030_clubhouse_request_notifications",
+        "2026_12_01_030010_platform_operations",
+        "2026_12_01_030011_owner_support",
+        "2026_12_01_030020_platform_onboarding",
+        "2026_12_01_030030_platform_subscriptions",
+        "2026_12_01_030040_platform_tenant_smtp",
+        "2026_12_01_040010_platform_monitoring",
+        "2026_12_01_040020_platform_provisioning",
+        "2026_12_01_050010_contribution_bexio_adjustments",
+        "2026_12_01_070010_material_inventory"
     ]
 }
