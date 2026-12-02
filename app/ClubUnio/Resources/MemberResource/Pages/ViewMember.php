@@ -14,6 +14,7 @@ use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Facades\Filament;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Component;
 
 class ViewMember extends ViewRecord
 {
@@ -33,7 +34,13 @@ class ViewMember extends ViewRecord
 
     public function getContentTabLabel(): string
     {
-        return 'Stammdaten';
+        return __('Stammdaten');
+    }
+
+    public function getRelationManagersContentComponent(): Component
+    {
+        return parent::getRelationManagersContentComponent()
+            ->extraAttributes(['class' => 'cu-dossier-relations']);
     }
 
     protected function getHeaderActions(): array

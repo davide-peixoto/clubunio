@@ -22,6 +22,11 @@ body { letter-spacing: 0; }
 .fi-ta-row:hover { background:#fafafa; }
 .fi-ta-text { font-variant-numeric:tabular-nums; }
 .fi-btn { border-radius:5px; }
+/* Keep every dossier relation reachable without horizontal tab scrolling. */
+.fi-main .cu-dossier-relations { min-width:0; max-width:100%; }
+.fi-main .cu-dossier-relations > .fi-tabs { width:100%; flex-wrap:wrap; gap:4px; overflow:visible; justify-content:flex-start; }
+.fi-main .cu-dossier-relations > .fi-tabs > .fi-tabs-item { min-width:0; max-width:100%; white-space:normal; text-align:start; }
+.fi-main .cu-dossier-relations > .fi-tabs > .fi-tabs-item .fi-tabs-item-label { overflow-wrap:anywhere; }
 .clubunio-message-body { white-space:pre-wrap; overflow-wrap:anywhere; margin-top:0.5rem; }
 .clubunio-message-section + .clubunio-message-section { margin-top:1.5rem; }
 .clubunio-placeholders { display:flex; flex-wrap:wrap; gap:0.5rem 1rem; margin-top:0.5rem; }

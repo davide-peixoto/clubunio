@@ -1,5 +1,14 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Dossierreiter umgebrochen (02.12.2026)
+
+Drei-Dateien-Layoutdelta auf DEV installiert, Ausgangs-/Zielhashes und PHP-Lint
+geprueft. Dossierbereiche bleiben ohne horizontalen Scrollbalken erreichbar;
+Desktop/1280/Mobile390 im angemeldeten Browser bestaetigt. Neun Tests/207
+Assertions und DE/EN-Pruefung gruen. Keine Daten-/Rechte-/Configcacheaenderung,
+kein Poolneustart. Stage/PROD unveraendert.
+[Sicherung, Migration und Rueckweg](CLUBUNIO-DOSSIER-TABS-20261202.md).
+
 ## Keycloak-Verknuepfungsseiten ausgeliefert (02.12.2026)
 
 DEV zuerst, danach Stage/PROD: kontrastreiche Meldungen, Glass-Buttons und
