@@ -111,4 +111,10 @@ class VereinOidcMemberCallbackTest extends TestCase
         try { $this->finishLogin(true); $this->fail('Revoked account must remain blocked'); }
         catch (HttpExceptionInterface $error) { $this->assertSame(403,$error->getStatusCode()); }
     }
+    public function test_operator_approved_subject_map_does_not_require_a_second_identity_link(): void
+    {
+        config(['clubunio-verein-oidc.invites_enabled'=>false]);
+        $this->app->instance(KeycloakAccountLinks::class,new class { public function accountId(...$args) { return null; } });
+        $this->assertSame(302,$this->finishLogin(true)->getStatusCode());
+    }
 }

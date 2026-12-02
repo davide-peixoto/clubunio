@@ -27,7 +27,8 @@ try{
  $controller=app(PlatformOidcController::class);$response=$controller->start($start);
  if($response->getStatusCode()!==302||parse_url($response->headers->get('Location'),PHP_URL_HOST)!=='auth.clubunio.com')throw new LogicException('Keycloak redirect missing');
  $actor=App\ClubUnio\Models\Account::where('username','davide.peixoto@gmail.com')->where('active',true)->firstOrFail();
- $link=$db->table('clubunio.keycloak_account_links')->where('issuer',config('clubunio-verein-oidc.issuer'))->where('account_id',$actor->id)->first();if(!$link)throw new LogicException('Existing reviewer identity missing');
+ $link=$db->table('clubunio.keycloak_account_links')->where('issuer',config('clubunio-verein-oidc.issuer'))->where('account_id',$actor->id)->first();
+ if(!$link){$subjects=array_keys((array)config('clubunio-verein-oidc.subjects'),(int)$actor->id,true);if(count($subjects)!==1)throw new LogicException('Approved identity missing');$link=(object)['issuer'=>config('clubunio-verein-oidc.issuer'),'subject'=>$subjects[0]];}
  $claims=(object)['iss'=>$link->issuer,'sub'=>$link->subject,'iat'=>time(),'auth_time'=>time(),'exp'=>time()+600,'acr'=>KeycloakMobileAssurance::level()];
  $app->instance(KeycloakCodeExchange::class,new class($claims){public function __construct(private $claims){} public function verify(...$args){return clone $this->claims;}});
  $pending=$session->get('clubunio.oidc.pending');

@@ -115,6 +115,17 @@ SQL);
         $this->assertFalse(KeycloakMobilePairingController::available(self::ORIGIN));
     }
 
+    public function test_operator_approved_subject_map_preserves_exact_identity_binding_without_invitations(): void
+    {
+        config(['clubunio-verein-oidc.invites_enabled'=>false,'clubunio-verein-oidc.subjects'=>['approved-subject'=>42]]);
+        $actor=(new Account)->forceFill(['id'=>42,'password'=>'synthetic-hash']);
+        $claims=(object)['iss'=>config('clubunio-verein-oidc.issuer'),'sub'=>'approved-subject','iat'=>time(),'auth_time'=>time(),'acr'=>'synthetic-mfa'];
+        $assurance=app(\App\ClubUnio\Services\KeycloakMobileAssurance::class);
+        $this->assertNotNull($assurance->stamp($actor,$claims));
+        $claims->sub='unapproved-subject';
+        $this->assertNull($assurance->stamp($actor,$claims));
+    }
+
     private function denied(int $expected, callable $action): void
     {
         try {

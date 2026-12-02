@@ -205,7 +205,8 @@ final class PlatformOidcController
         }
         if ($club && is_array($pending['pair'] ?? null)) {
             abort_unless($config['mobile_enabled'] && $actor?->active
-                && ! $actor->api_only && $links->accountId($claims->iss, $claims->sub) === (int) $actor->id, 403);
+                && ! $actor->api_only && (($config['subjects'][$claims->sub] ?? null) === (int) $actor->id
+                    || $links->accountId($claims->iss, $claims->sub) === (int) $actor->id), 403);
             abort_unless($actor->tenants()->get()->contains(fn ($tenant) => app(MemberAccessService::class)->canEnter($actor, $tenant)), 403);
             $returnSecret = app(KeycloakMobilePairingController::class)->complete($pending['pair'], $actor, $claims, $config['origin']);
             if ($returnSecret !== null) {

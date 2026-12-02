@@ -33,8 +33,12 @@ final class KeycloakMobileAssurance
             return null;
         }
         $issuer = config('clubunio-verein-oidc.issuer');
-        $subject = DB::connection('clubunio')->table('clubora.keycloak_account_links')
-            ->where('issuer', $issuer)->where('account_id', $account->id)->value('subject');
+        $approved = array_keys((array) config('clubunio-verein-oidc.subjects'), (int) $account->id, true);
+        $subject = count($approved) === 1 ? $approved[0] : null;
+        if ($subject === null) {
+            $subject = DB::connection('clubunio')->table('clubora.keycloak_account_links')
+                ->where('issuer', $issuer)->where('account_id', $account->id)->value('subject');
+        }
         if (!is_string($subject) || ($claims !== null && ($claims->iss !== $issuer || $claims->sub !== $subject))) {
             return null;
         }
