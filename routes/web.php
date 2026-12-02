@@ -82,6 +82,7 @@ Route::middleware('auth:clubunio')->group(function () {
     Route::get('/api-docs/openapi.json', [\App\ClubUnio\Http\ApiDocumentationController::class, 'specification'])->name('clubunio.api-docs.specification');
 });
 
+Route::get('/signage', [PublicWebController::class, 'domainSignage'])->middleware('throttle:120,1')->name('clubunio.public.domain-signage');
 Route::get('/signage/{tenant:slug}', [PublicWebController::class, 'signage'])->middleware('throttle:120,1')->name('clubunio.public.signage');
 Route::get('/join/{tenant:slug}', [PublicWebController::class, 'registration'])->middleware('throttle:60,1')->name('clubunio.public.registration');
 Route::post('/join/{tenant:slug}', [PublicWebController::class, 'submit'])->middleware('throttle:5,10')->name('clubunio.public.registration.submit');

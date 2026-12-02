@@ -18,6 +18,14 @@ use Illuminate\Validation\ValidationException;
 
 class PublicWebController
 {
+    public function domainSignage(Request $request)
+    {
+        $tenant = app(\App\ClubUnio\Services\TenantDomainService::class)->current();
+        abort_unless($tenant, 404);
+
+        return $this->signage($request, $tenant);
+    }
+
     public function signage(Request $request, Tenant $tenant)
     {
         app(PublicWebService::class)->authorize($tenant, 'signage');

@@ -8,11 +8,26 @@ use Illuminate\Console\Command;
 
 final class AutomaticTeamPlanningCommand extends Command
 {
-    protected $signature = 'clubunio:automatic-team-planning {tenant?} {teamSeason?} {--all} {--limit=100}';
+    protected $signature = 'clubunio:automatic-team-planning {tenant?} {teamSeason?} {--all} {--limit=100} {--without-notifications}';
 
     public function getDescription(): string { return trans('automatic_planning.command_description'); }
 
     public function handle(AutomaticTeamPlanningService $service): int
+    {
+        if (! $this->option('without-notifications')) return $this->runPlanning($service);
+        $type = \App\ClubUnio\Services\TeamPlanningService::class;
+        $wasBound = app()->bound($type);
+        $previous = app($type);
+        app()->instance($type, new \App\ClubUnio\Services\SilentTeamPlanningService);
+        try {
+            return $this->runPlanning($service);
+        } finally {
+            if ($wasBound) app()->instance($type, $previous);
+            else app()->forgetInstance($type);
+        }
+    }
+
+    private function runPlanning(AutomaticTeamPlanningService $service): int
     {
         if ($this->option('all')) {
             if ($this->argument('tenant') !== null || $this->argument('teamSeason') !== null) {

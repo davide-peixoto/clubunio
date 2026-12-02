@@ -1,0 +1,11 @@
+[Unit]
+Description=ClubUnio PROD SV Sissach SFV updates every six hours
+
+[Timer]
+OnCalendar=*-*-* 02,08,14,20:15:00 Europe/Zurich
+Persistent=true
+AccuracySec=30s
+Unit=clubunio-prod-svs-sfv.service
+
+[Install]
+WantedBy=timers.target
