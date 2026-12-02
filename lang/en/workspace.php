@@ -1,5 +1,8 @@
 <?php
 return [
+    'no_active_lines'=>'No active lines',
+    'person'=>'Person', 'team'=>'Team', 'season'=>'Season', 'created_by'=>'Created / requested by',
+    'created_at'=>'Created on', 'end'=>'End', 'not_recorded'=>'Not recorded', 'review_entry'=>'Review :label',
     'group'=>'My workspace', 'home'=>'My club', 'approvals'=>'Approval centre', 'conflicts'=>'Planning conflicts',
     'intro'=>'Your tasks, events and views for this club.', 'quick'=>'Quick actions', 'favorites'=>'Favourites',
     'favorite_toggle'=>'Toggle favourite: :name', 'modules'=>'My modules', 'recent'=>'Recently used', 'clear_recent'=>'Clear history',

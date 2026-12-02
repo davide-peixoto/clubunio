@@ -1,5 +1,16 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Freigabezentrale: Kontext statt blossen IDs (02.12.2026)
+
+- [x] Alle vier vorhandenen Queues mit fachlichen Angaben und identischer
+  Vorschau, gebuendelten eigenen Lookups, DE/EN und klaren Historienluecken.
+- [x] DEV/Stage/PROD sieben Dateien installiert, keine DDL oder Datenaenderung;
+  Freigabe-/Rechte-/Revisionslogik erhalten.22 Tests/241 Assertions, native
+  READ-ONLY-Abnahmen und PROD-Desktop/Mobile ohne Ueberlauf.
+- [ ] Altbeleg602 gegebenenfalls separat auf Positionsvollstaendigkeit pruefen;
+  keine aktiven Positionen und kein belegter Ersteller vorhanden, nicht geraten.
+[Umfang, Abnahmegrenzen, Sicherungen und Rueckweg](CLUBUNIO-APPROVAL-CONTEXT-20261202.md).
+
 ## Verbandsdaten ergaenzt und SFV-Dossier angebunden (02.12.2026)
 
 PROD489 Dossiers um1301 fehlende Werte ergaenzt:488 PersonIDs,159 Passnummern,

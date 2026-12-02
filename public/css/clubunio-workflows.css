@@ -6,4 +6,5 @@
 
 .dark .cu-workflow{--cu-surface:#172436f5;--cu-border:#334256;--cu-text:#e3ecf8;--cu-muted:#acbdd2}
 .cu-workflow-card>:is(a,span){min-width:0;max-width:100%;overflow-wrap:anywhere}.cu-approval-preview{scroll-margin-top:80px}
+.cu-approval-entry{width:100%;min-width:0}.cu-approval-entry .cu-workflow-heading>div{min-width:0;flex:1}.cu-approval-entry h3{font-size:14px;line-height:1.5;overflow-wrap:anywhere}.cu-approval-entry .cu-module-note{margin:2px 0 0}.cu-approval-entry-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;margin:12px 0 0}.cu-approval-entry-facts>div{min-width:0}.cu-approval-entry-facts dd{font-size:13px;line-height:1.5}.cu-approval-queue>li{align-items:stretch;padding:16px 0}.cu-approval-entry .fi-btn{flex-shrink:0}@media(max-width:420px){.cu-approval-entry-facts{gap:10px}.cu-approval-entry .cu-workflow-heading{align-items:flex-start}}
 @media(max-width:767px){.cu-workflow-cards:has(>.cu-conflict-card){grid-template-columns:minmax(0,1fr)}}

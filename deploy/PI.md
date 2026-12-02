@@ -1,5 +1,13 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Freigabezentrale: Kontextlisten ausgeliefert (02.12.2026)
+
+Sieben gezielte Dateien auf DEV/Stage/PROD, bestehende native Sprachwerte und
+Konfiguration erhalten. DEV8 Spesen in DE/EN nativ gerendert und mit Vorschau
+abgeglichen, alle Queuepruefungen READ ONLY.22 lokale Tests/241 Assertions und
+PROD-Desktop/Mobile gruen; keine echte Freigabe oder Datenmigration durchgefuehrt.
+[Nachweise, Altbeleg-Hinweis und Rueckweg](CLUBUNIO-APPROVAL-CONTEXT-20261202.md).
+
 ## Verbandsdaten ergaenzt und SFV-Dossier angebunden (02.12.2026)
 
 PROD489 Dossiers um1301 fehlende Werte ergaenzt:488 PersonIDs,159 Passnummern,

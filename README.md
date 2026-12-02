@@ -1,5 +1,13 @@
 # ClubUnio
 
+## Freigabezentrale mit fachlichem Kontext (02.12.2026)
+
+Listen/Vorschau zeigen Person, Mannschaft, Saison, Betrag, belegten Ersteller
+und Termine passend zur Queue. Fehlende Historie/Positionen klar gekennzeichnet,
+Rechte und Entscheidungen unveraendert. DEV/Stage/PROD ausgeliefert,22 Tests/
+241 Assertions, native DE/EN-Pruefung und PROD-Desktop/Mobile-Abnahme gruen.
+[Anzeige, Datengrenzen und Rueckweg](deploy/CLUBUNIO-APPROVAL-CONTEXT-20261202.md).
+
 ## Verbandsdaten ergaenzt und SFV-Dossier angebunden (02.12.2026)
 
 PROD489 Dossiers um1301 fehlende Werte ergaenzt:488 PersonIDs,159 Passnummern,
