@@ -221,6 +221,7 @@ class ClubUnioPanelProvider extends PanelProvider
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
+                \App\ClubUnio\Http\OwnerSupportMiddleware::class,
                 \App\ClubUnio\Http\RequireStrongWebSession::class,
                 \App\ClubUnio\Http\UseLanguage::class,
                 AuthenticateSession::class,
