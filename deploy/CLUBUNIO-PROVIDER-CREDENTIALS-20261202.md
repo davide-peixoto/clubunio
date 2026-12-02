@@ -1,0 +1,83 @@
+# Einmalige Schnittstellen-Zugangsdaten auf PROD
+
+Betreiberauftrag02.12.2026: PHPMaker-PROD-Zugangsdaten fuer Bexio, SFV,
+Igloohome, Instagram/Meta sowie ausdruecklich OpenAI und Azure Blob uebernehmen.
+Dies ersetzt die bisherige Sperre nur fuer diesen einmaligen Transfer.
+Der12-Stunden-Delta-Importer bleibt dauerhaft ohne Secret-/Schluesselimport.
+
+## Umfang und sichere Zuordnung
+
+Frischer lesender SQL-Server-SNAPSHOT von iniApp/iniBexio/iniWhatsApp,
+Azure-Account/-Key aus .env.prod.local. Igloohome-Client-ID belegbar aus dem
+bestehenden Bus-Controller gelesen; igCode ist dessen Client-Secret.
+Kein PHPMaker-Bootstrap, Quellschreibzugriff oder Aufruf externer Provider.
+
+Transport ausschliesslich Sodium-Sealed-Box vor der Uebertragung, oeffentlicher
+Schluessel lokal, privater Schluessel ausschliesslich root-privat auf dem VPS.
+Keine Secretwerte in argv, Konsolenausgabe, Dokumentation, SQL-Klartext oder Git.
+SQL enthaelt nur mit dem PROD-APP_KEY verschluesselte Secretwerte. Vorherbilder
+und Verifikationsdaten ebenfalls verschluesselt und zurueckgelesen geprueft.
+
+41 Einstellungswerte vorbereitet, sieben SFV-Werte bereits identisch vorhanden.
+Vorhandenes neues OpenAI-Trainingsmodell erhalten, alten Quellwert separat
+verschluesselt archiviert. Zugehoerige IDs/Verbindungsparameter werden mit den
+Keys abgelegt; Aktivierungs-, Scheduler- und Cron-Konfiguration bleibt erhalten.
+Interne PHPMaker-Cron-Tokens und abgelaufene SFV-Sitzungen werden nicht als neue
+ClubUnio-Zugangskontrolle eingerichtet.
+
+| Ziel | Behandlung |
+| --- | --- |
+| Bexio | Client-ID/-Secret/Scopes und Verbindungsparameter verschluesselt; alte Token/Refresh-Token nur als deaktivierte LEGACY-Werte, kein aktiver OIDC-Grant |
+| SFV | Bereits gesondert autorisierte sieben Einstellungen erhalten; keine neue Providerpruefung in diesem Transfer |
+| Igloohome | Native CLIENT_ID/CLIENT_SECRET plus verschluesselte bisherige Box-/Notfallkonfiguration; keine PIN-Erzeugung oder Boxaktivierung |
+| Instagram / Meta | Vorhandene Token, Secrets und IDs verschluesselt gespeichert; keine Social-Verbindung oder Publikation automatisch aktiviert |
+| OpenAI | API-Key auch in der nativen tenant_ai_connections-Konfiguration; disabled/unverifiziert, Projekt-ID weiterhin erforderlich |
+| Azure Blob | Verschluesselte Settings und natives inaktives Storage-Profil fuer svs-prod-private; keine Umschaltung des Dokumentenroutings oder Blob-Operation |
+| Firebase | Vorhandene Projekt-/Servicekonto-Daten verschluesselt vorbereitet; keine Push-Konfiguration oder Nachrichten geaendert |
+
+Bestehende nichtleere PROD-Werte bleiben erhalten. Abweichende Altwerte werden
+unter LEGACY-Schluesseln gesichert; bestehende LEGACY-Konflikte stoppen den Plan.
+Keine Vermischung von App-, Benutzer- oder Keycloak-Anmeldedaten mit Providerkeys.
+
+## Callbacks und Freigabe
+
+Aus den tatsaechlichen PROD-Routen geprueft:
+
+- Bexio: `https://app.clubunio.com/integrations/bexio/callback`
+- Instagram/Facebook OAuth: `https://app.clubunio.com/social-connect/callback`
+- SFV, Igloohome, OpenAI und Azure Blob benoetigen fuer die verwendete
+  Schluessel-Anbindung keinen OAuth-Callback.
+
+Bexio/Meta-URLs zusaetzlich in den Provider-Apps registrieren und die bestehenden
+PHPMaker-URLs waehrend des Parallelbetriebs erhalten. Es wird keine neue
+Provider-Registrierung oder OAuth-Zustimmung behauptet. WhatsApp-Webhooks sind
+ein eigener Ablauf, nicht diese Social-OAuth-Callbackroute.
+
+## Kopie, Release-Gate und Rueckweg
+
+Separate verschluesselte Quell-/Vorherbilder und frischer vollstaendiger
+PROD-Dump. Erst auf restaurierter Kopie: alle48 Zielwerte entschluesselt gegen
+Quelle vergleichen, aktive Flags unveraendert, native KI-/Azure-Zuordnung
+pruefen. Wiederholung des versiegelten Plans muss stale abweisen und0weitere
+Writes erzeugen. Keine Quell-/Provider-/Benachrichtigungsaktion.
+
+Die bereits zuvor laufende Association-Erweiterung hatte den Ausgangsstand183
+auf184 erhoeht. Separater Review der genau zwei additiven Mitgliedsfelder,
+zweier Formatchecks und eines eindeutigen Index, keine bestehenden Spalten
+oder Mapping-/Baselineaenderungen. Auf frischer PROD-Kopie mit dem eingefrorenen
+Importer, nativer Erhaltung und Wiederholung pruefen; erst danach Zielvertrag
+184 pinnen. Keine Association-Daten erneut fuellen oder vorhandene Fachwerte
+zuruecksetzen.
+
+Anschliessend verpflichtender prod-release-svs-gate.py-Wrapper mit exakt
+versiegelter Live-/Kopie-SQL, Verifikationsprogramm und geplantem Runtime-Stand.
+Er testet vor dem Livekommando nochmals eine neue PROD-Kopie mit Delta und
+Wiederholung. Ownerkommando verlangt gueltiges Wrapper-Ticket; SQL-Plan prueft
+Vorherhashes unter Mandantenlock. Verschluesseltes Zuruecklesen erfolgt noch
+innerhalb derselben Live-Transaktion, erst danach Commit.
+
+Private Akte: `/root/clubunio-releases/provider-keys-20261202` sowie zugehoeriger
+release-checks-Beleg. Kein Klartext in Rueckweg/Audit. Gezielte Datenruecknahme
+nur aus before.enc und nur bei unveraendertem Importzustand; nachtraegliche
+Benutzeraenderungen erhalten. Keine pauschale DB-Ruecksicherung. Nach Erfolg
+Transport-Privatschluessel getrennt mit dem bestehenden Backupmaster verschluesseln.
