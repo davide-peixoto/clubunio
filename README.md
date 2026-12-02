@@ -1,5 +1,13 @@
 # ClubUnio
 
+## Bexio-Historie auf PROD ergaenzt (02.12.2026)
+
+Eigene Verbindung zur Firma Sportverein Sissach bestaetigt.2'937 historische
+Rechnungen mit Originalpositionen und Zahlungssaldo ergaenzt,424 Faelle zur
+Pruefung markiert. PROD-Kopie, Wiederholung, Release-Gate und echter Browser
+geprueft; keine Bexio-Schreibaktionen oder automatische Folgeimporte.
+[Ergebnis, Grenzen und Rueckweg](deploy/CLUBUNIO-BEXIO-HISTORY-PROD-20261202.md).
+
 ## PROD-Supportzugriff korrigiert (02.12.2026)
 
 Fehlende Middleware-Einbindung nachgezogen: Der Wechsel von der Plattform

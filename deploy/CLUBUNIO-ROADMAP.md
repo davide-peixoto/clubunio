@@ -1,12 +1,36 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Einmaliger Bexio-Historienabgleich PROD (02.12.2026)
+
+- [x] Eigene OAuth-Verbindung und Firma Sportverein Sissach bestaetigt.
+- [x]3'361 Rechnungen lesend erfasst, auf PROD-Kopie importiert und wiederholt;
+  2'937 neue Spiegel via Release-Gate nach PROD uebernommen, Browser geprueft.
+- [ ]424 Prueffaelle fachlich klaeren:416 bestehende Bindungen,6 Mitglieder-
+  zuordnungen,2 nicht erreichbare Kontakte;13 nicht gefundene Altverweise erhalten.
+- [ ] Einzelne vorhandene Originalpositionen-Dialoglabels auf native UTF-8-
+  Auslieferung pruefen; Quellfreitexte unveraendert lassen.
+[Ergebnis und Sicherungen](CLUBUNIO-BEXIO-HISTORY-PROD-20261202.md).
+
+## Lieferantenbranding und Store-Reviewvorbereitung (02.12.2026)
+
+- [x] Mobile: globale U-/Powered-by-Signatur, Badge auf Vereinsicons und native
+  Startbildsignatur; Core/SVS-Test Android lokal gebaut. DE/EN-Storeentwuerfe,
+  Screenshotplan und reproduzierbare lokale Grafikexporte vorbereitet.
+- [x] Stage: isolierter synthetischer Demoverein184 mit zwei reservierten,
+  deaktivierten Reviewkonten, Team/Trainings und eigener privater Ablage;
+  Isolation und Wiederholung nativ geprueft. Keine PROD-/Storeaenderung.
+- [ ] Keycloak-Zugang/Verknuepfung, Aktivierung und echte iOS-/Android-Reviewlogins;
+  passender separater Reviewweg fuer feste Vereinsbuilds, neue Screenshots und
+  gemeinsame Storepflege. Keine funktionierenden Reviewlogins behaupten.
+[Nachweis und offene Schritte](CLUBUNIO-STORE-REVIEW-PREPARATION-20261202.md).
+
 ## PROD: Owner-Support bis zur Bexio-Verbindung (02.12.2026)
 
 - [x] Fehlende Middleware-Einbindung gezielt installiert, native Loginpolicy erhalten.
 - [x] Frische PROD-Kopie und Release-Gate:257 Erhaltungspruefungen,
   Merge/Wiederholung0Writes; echter Browser erreicht Bexio-Seite im Supportmodus.
-- [ ] Betreiber schliesst Bexio-OAuth ab; danach einmaliger historischer
-  Rechnungsabgleich im bereits autorisierten Umfang. Noch kein Import ausgefuehrt.
+- [x] Betreiber hat Bexio-OAuth abgeschlossen; einmaliger historischer
+  Rechnungsabgleich erfolgt, Details und verbleibende Prueffaelle oben.
 [Nachweis und Rueckweg](CLUBUNIO-OWNER-PROD-WIRING-20261202.md).
 
 ## Freigabezentrale: Kontext statt blossen IDs (02.12.2026)

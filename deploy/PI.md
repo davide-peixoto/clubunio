@@ -1,5 +1,22 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Bexio-Historie auf PROD (02.12.2026)
+
+2'937 Rechnungen ergaenzt,424 Prueffaelle, vorhandene Rechnungen/Positionen
+erhalten. Eigene PROD-OAuth-Verbindung zur Firma Sportverein Sissach;
+nur GET, keine Sendungen/Zahlungen oder regelmaessigen Bexio-Jobs.
+33 Tests/608 Assertions, Kopie/Wiederholung und Release-Gate erfolgreich.
+[Nachweise und Rueckweg](CLUBUNIO-BEXIO-HISTORY-PROD-20261202.md).
+
+## Store-Review und ClubUnio-Markenpraesenz vorbereitet (02.12.2026)
+
+Nur Stage-Demodaten angelegt: Mandant184, sechs synthetische Mitglieder, ein
+Team/vier Trainings, zwei noch deaktivierte Reviewkonten und eigene Managed-
+Ablage. Native Isolation/read-only gruen; Keycloak-Provisionierung und echte
+Geraetelogins offen. Mobile-Branding/Storeentwuerfe lokal vorbereitet, keine
+PROD-/Storeaenderungen oder neue Updatekatalogfreigabe.
+[Umfang, private Ablage und Abnahme](CLUBUNIO-STORE-REVIEW-PREPARATION-20261202.md).
+
 ## PROD-Supportzugriff korrigiert (02.12.2026)
 
 Nur PROD: Web-/Filament-Middleware des vorhandenen Owner-Supports eingebunden.
