@@ -1,5 +1,14 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## App-Profil: Umgebungswechsel (02.12.2026)
+
+- [x] Admin/Geschaeftsstelle im aktiven Verein: serverseitige, domainbegrenzte Capability.
+- [x] Profil-Einstieg mit frischer Rollenpruefung und bestehenden Core-/Markenzielen.
+- [x] Sitzungen bleiben je Origin getrennt gespeichert; keine vorherige Abmeldung.
+- [x] DEV/Stage/PROD gezielt ausgerollt und rein lesend geprueft; bestehende Authvarianten erhalten.
+- [ ] Neuer App-Build und physische Abnahme mit je eigener Zielsitzung.
+[Vertrag und Rueckweg](CLUBUNIO-PROFILE-ENVIRONMENT-SWITCH.md).
+
 ## Stage-/PROD-Nachzug und Mitgliederanmeldungen (02.12.2026)
 
 DEV-Abschluss geprueft; Stage17 und PROD21 Migrationen sowie die offenen

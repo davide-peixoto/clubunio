@@ -21,6 +21,7 @@ final class MobileAccountController
             'username' => $actor->username, 'name' => $actor->display_name,
             'language' => $language['language'], 'language_policy' => $language['language_policy'], 'language_fallback' => $language['language_fallback'],
             'recovery_tenants' => $this->recoveryTenants($request, $actor),
+            'environment_switch_tenants' => app(MobileEnvironmentSwitch::class)->tenants($request, $actor),
             'keybox_tenants' => app(MobileKeyboxService::class)->profileTenants($actor,
                 app(\App\ClubUnio\Services\TenantDomainService::class)->resolve($request)),
             'keycloak_account_url' => KeycloakAccountConsole::url(),
