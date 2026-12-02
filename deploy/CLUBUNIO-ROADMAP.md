@@ -3124,4 +3124,3 @@ Callbacks fuer app.clubunio.com und my.svsissach.ch bei Meta validiert.
 Backendfreigabe fuer PROD/Custom-Domain, Kontoverbindung und Ende-zu-Ende-
 Abnahme weiterhin offen. Keine Runtime-/Schemaaenderung oder Publikation.
 Details: [Meta-App und Migrationsplan](CLUBUNIO-META-SOCIAL-SETUP-20261202.md).
-
