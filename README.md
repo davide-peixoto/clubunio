@@ -1,5 +1,15 @@
 # ClubUnio
 
+## SV Sissach: PROD-Startpaket umgesetzt (02.12.2026)
+
+SMTP verschluesselt hinterlegt (Versand aus), Custom Domain mit Signage-Alias
+inaktiv vorbereitet, Kiona/Alban als Vereinsadmins aktiviert.28 Mannschaften
+automatisch geplant,374 Termine ergaenzt/14 vorhandene geschuetzt. SFV alle
+sechs Stunden und stille Planung alle15 Minuten aktiv und erfolgreich getestet.
+Aussenplaetze konfliktfrei, Hallentermine unveraendert. PROD-Kopie, Release-Gate
+und verschluesselte Abschlusssicherung geprueft.
+[Ergebnis, offene Schritte und Rueckweg](deploy/CLUBUNIO-SVS-PROD-STARTUP-20261202.md).
+
 ## Bexio-Historie auf PROD ergaenzt (02.12.2026)
 
 Eigene Verbindung zur Firma Sportverein Sissach bestaetigt.2'937 historische
@@ -13,7 +23,7 @@ geprueft; keine Bexio-Schreibaktionen oder automatische Folgeimporte.
 Fehlende Middleware-Einbindung nachgezogen: Der Wechsel von der Plattform
 in den SV-Sissach-Supportmodus und zur Bexio-Verbindung funktioniert jetzt.
 Frische PROD-Kopie, Release-Gate und echter Browser geprueft; keine Rollen-
-oder Fachdatenaenderung. Bexio-OAuth bleibt offen.
+oder Fachdatenaenderung durch diese Korrektur. Bexio-OAuth inzwischen abgeschlossen.
 [Nachweis und Rueckweg](deploy/CLUBUNIO-OWNER-PROD-WIRING-20261202.md).
 
 ## Meta-App fuer Social Media vorbereitet (02.12.2026)

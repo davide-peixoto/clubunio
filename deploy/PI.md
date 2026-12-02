@@ -1,5 +1,15 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## SV Sissach: PROD-Startpaket abgeschlossen (02.12.2026)
+
+Nur PROD: SMTP verschluesselt/Versand aus, Custom Domain und Signage-Alias
+inaktiv vorbereitet, Kiona/Alban als Vereinsadmins verknuepft.28 Mannschaften,
+374 neue Termine/14 geschuetzte bestehende; Aussenplaetze konfliktfrei,
+Hallen unveraendert. Zwei gezielte Timer fuer SFV und stille Terminplanung
+aktiv und erfolgreich ausgefuehrt.26 Tests/134 Assertions, native Kopie,
+Release-Gate und verschluesselte Abschlusssicherung erfolgreich.
+[Nachweise, offene Schritte und Rueckweg](CLUBUNIO-SVS-PROD-STARTUP-20261202.md).
+
 ## Bexio-Historie auf PROD (02.12.2026)
 
 2'937 Rechnungen ergaenzt,424 Prueffaelle, vorhandene Rechnungen/Positionen
@@ -22,7 +32,7 @@ PROD-/Storeaenderungen oder neue Updatekatalogfreigabe.
 Nur PROD: Web-/Filament-Middleware des vorhandenen Owner-Supports eingebunden.
 Kopie3 Tests/22 Assertions, lokal16 Tests/466 Assertions, Release-Gate257
 Erhaltungspruefungen und echte Bexio-Seite im Browser erfolgreich. Keine DDL,
-Rollen- oder Providerfreigabe; OAuth-Anmeldung noch offen.
+Rollen- oder Providerfreigabe durch diese Korrektur; OAuth inzwischen abgeschlossen.
 [Belege und Rueckweg](CLUBUNIO-OWNER-PROD-WIRING-20261202.md).
 
 ## Freigabezentrale: Kontextlisten ausgeliefert (02.12.2026)

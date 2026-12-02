@@ -1,5 +1,23 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## SV Sissach: PROD-Startpaket (02.12.2026)
+
+- [x] SMTP-Werte aus freigegebener PHPMaker-Konfiguration verschluesselt
+  eingetragen; Versand deaktiviert, keine Testmail/Einladung.
+- [x] Kiona Degen und Alban Zeqiri aktiviert und mit bestehenden Keycloak-
+  Identitaeten als Vereinsadmins verknuepft; keine Plattformadmin-Rollen.
+- [x]28 Mannschaften automatische Termine,374 neu/14 vorhandene geschuetzt;
+  Wiederholung0 Aenderungen, Aussenplaetze konfliktfrei, Hallen unveraendert.
+- [x] SFV alle sechs Stunden und stille Terminplanung alle15 Minuten;
+  beide PROD-Probelaufe erfolgreich. Kopie/Release-Gate/Sicherung geprueft.
+- [x] Custom Domain my.svsissach.ch inaktiv und kontextgebundenen /signage-
+  Alias vorbereitet; bisherige zentrale Signage-Adresse weiter erreichbar.
+- [ ] Spaeter DNS/TLS/RunCloud und Custom-Origin-OIDC pruefen, Domain nativ
+  verifizieren und aktivieren; aktuell weiterhin altes Backend an dieser Domain.
+- [ ] Albans E-Mail-Verifikation abschliessen; SMTP-Versand bei Bedarf separat
+  aktivieren und echten Versand pruefen. Bexio-Prueffaelle siehe unten.
+[Betriebsnachweise, Sicherungen und Rueckweg](CLUBUNIO-SVS-PROD-STARTUP-20261202.md).
+
 ## Einmaliger Bexio-Historienabgleich PROD (02.12.2026)
 
 - [x] Eigene OAuth-Verbindung und Firma Sportverein Sissach bestaetigt.
