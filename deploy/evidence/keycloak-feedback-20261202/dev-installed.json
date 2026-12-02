@@ -1,0 +1,8 @@
+{
+  "phase": "dev",
+  "files": 3,
+  "backup": "/root/clubunio-releases/keycloak-feedback-20261202/dev-before-1796201781586435038",
+  "keycloak_ready": true,
+  "auth_configuration_changed": false,
+  "javascript_changed": false
+}

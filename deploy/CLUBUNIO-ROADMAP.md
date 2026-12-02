@@ -1,5 +1,12 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Keycloak-Designkorrektur abgeschlossen (02.12.2026)
+
+DEV zuerst, danach Stage/PROD: kontrastreiche Meldungen, Glass-Buttons und
+mobile Verknuepfungsseiten. DE/EN-Vorschau und echte Fehlerseiten geprueft.
+Keine Authentifizierungslogik oder Migration geaendert.
+[Abnahme und Rueckweg](CLUBUNIO-KEYCLOAK-FEEDBACK-20261202.md).
+
 ## SSO und Inaktivitaetsfrist ausgeliefert (02.12.2026)
 
 - [x] DEV, Stage und PROD: gemeinsamer Cookie-/LoA-Flow, PKCE und MFA erhalten.

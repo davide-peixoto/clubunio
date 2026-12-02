@@ -1,11 +1,11 @@
 {
-  "release": "keycloak-glass-css10-js8-20261125",
+  "release": "keycloak-glass-feedback-v1-20261202",
   "target_theme_root": "/opt/keycloak/themes",
   "files": [
     {
       "source": "deploy/keycloak/themes/clubunio-glass/login/theme.properties",
       "target": "clubunio-glass/login/theme.properties",
-      "sha256": "2e39b7080d9aa4a38a790eb47612e0359f2017475340abf308a14d5e4d0a459f"
+      "sha256": "cd58537e5c98ebbedfa205b361106c806d35638477016eccfbfcbb65a9f57212"
     },
     {
       "source": "deploy/keycloak/themes/clubunio-glass-dev/login/messages/messages_de.properties",
@@ -35,7 +35,7 @@
     {
       "source": "deploy/keycloak/themes/sv-sissach-glass/login/theme.properties",
       "target": "sv-sissach-glass/login/theme.properties",
-      "sha256": "4b463c3e1d4f6f2a6f47ce6fa8d508ca4ea494ab305f18f76041aea4801a1c16"
+      "sha256": "fde27956e7027ad8e7f75ff303e1b05fc5bc2747002daa65342816f27434ddfe"
     },
     {
       "source": "deploy/keycloak/themes/sv-sissach-glass-dev/login/messages/messages_de.properties",
@@ -56,6 +56,11 @@
       "source": "deploy/keycloak/themes/sv-sissach-glass-dev/login/resources/img/svs-logo.png",
       "target": "sv-sissach-glass/login/resources/img/svs-logo.png",
       "sha256": "9c3787321dadfb270a0b678f09e8a7f35b742a37f87188cc6b9708b731aa397f"
+    },
+    {
+      "source": "deploy/keycloak/themes/clubunio-glass-dev/login/resources/css/clubunio-feedback-v1.css",
+      "target": "clubunio-glass/login/resources/css/clubunio-feedback-v1.css",
+      "sha256": "4179c72703ef849ee5e9299f81b09f094f93d922853e4bdb68fceed0c5c1bb41"
     }
   ],
   "client_themes": {

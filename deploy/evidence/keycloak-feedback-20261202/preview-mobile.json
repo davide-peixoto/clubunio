@@ -1,0 +1,66 @@
+[
+  {
+    "bodyFont": "16px",
+    "buttons": [
+      {
+        "color": "rgb(244, 248, 255)",
+        "height": 49.1875,
+        "width": 302
+      },
+      {
+        "color": "rgb(7, 21, 37)",
+        "height": 72.375,
+        "width": 302
+      }
+    ],
+    "heading": "Das Benutzerkonto existiert bereits.",
+    "overflow": false,
+    "viewport": 390
+  },
+  {
+    "bodyFont": "16px",
+    "buttons": [],
+    "heading": "Google verknüpfen",
+    "overflow": false,
+    "viewport": 390
+  },
+  {
+    "bodyFont": "16px",
+    "buttons": [],
+    "heading": "Es ist ein Fehler aufgetreten.",
+    "overflow": false,
+    "viewport": 390
+  },
+  {
+    "bodyFont": "16px",
+    "buttons": [
+      {
+        "color": "rgb(244, 248, 255)",
+        "height": 49.1875,
+        "width": 302
+      },
+      {
+        "color": "rgb(7, 21, 37)",
+        "height": 49.1875,
+        "width": 302
+      }
+    ],
+    "heading": "Account already exists.",
+    "overflow": false,
+    "viewport": 390
+  },
+  {
+    "bodyFont": "16px",
+    "buttons": [],
+    "heading": "Link Google",
+    "overflow": false,
+    "viewport": 390
+  },
+  {
+    "bodyFont": "16px",
+    "buttons": [],
+    "heading": "An error has occurred.",
+    "overflow": false,
+    "viewport": 390
+  }
+]

@@ -1,5 +1,12 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Keycloak-Verknuepfungsseiten ausgeliefert (02.12.2026)
+
+DEV zuerst, danach Stage/PROD: kontrastreiche Meldungen, Glass-Buttons und
+mobile Verknuepfungsseiten. DE/EN-Vorschau und echte Fehlerseiten geprueft.
+Keine Authentifizierungslogik oder Migration geaendert.
+[Abnahme und Rueckweg](CLUBUNIO-KEYCLOAK-FEEDBACK-20261202.md).
+
 ## DEV-/Stage-/PROD-SSO aktiv (02.12.2026)
 
 13 Auth-/Sitzungsdateien je Instanz zusammengefuehrt und installiert,

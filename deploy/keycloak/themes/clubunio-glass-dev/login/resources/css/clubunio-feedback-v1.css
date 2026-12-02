@@ -1,0 +1,118 @@
+/* Feedback and broker pages share the existing glass/club colour tokens. */
+#kc-content .instruction,
+#kc-content #kc-error-message p,
+#kc-content #kc-info-message p {
+    color: #e4edf7;
+    font-size: 1rem;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+#kc-content .instruction { margin: 0 0 1rem; }
+#kc-content .instruction a,
+#kc-content #kc-error-message a,
+#kc-content #kc-info-message a {
+    color: #f2f8ff;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: .18em;
+}
+#kc-content .pf-c-alert {
+    --cu-feedback-background: #112c45;
+    --cu-feedback-border: #78c8fb;
+    --cu-feedback-icon: #b4e1ff;
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    align-items: start;
+    column-gap: .75rem;
+    padding: 1rem;
+    margin: 0 0 1.5rem;
+    border: 1px solid var(--cu-feedback-border);
+    border-inline-start-width: 4px;
+    border-radius: .875rem;
+    background: var(--cu-feedback-background);
+    color: #f4f8ff;
+    box-shadow: 0 8px 24px #00000020;
+}
+#kc-content .pf-c-alert.pf-m-danger {
+    --cu-feedback-background: #351923;
+    --cu-feedback-border: #fb7185;
+    --cu-feedback-icon: #ffabb8;
+}
+#kc-content .pf-c-alert.pf-m-warning {
+    --cu-feedback-background: #362b13;
+    --cu-feedback-border: #f6c76d;
+    --cu-feedback-icon: #ffdc95;
+}
+#kc-content .pf-c-alert.pf-m-success {
+    --cu-feedback-background: #123228;
+    --cu-feedback-border: #69d6a8;
+    --cu-feedback-icon: #a2edca;
+}
+#kc-content .pf-c-alert .pf-c-alert__icon {
+    grid-column: 1;
+    grid-row: 1;
+    margin: .15rem 0 0;
+    color: var(--cu-feedback-icon);
+}
+#kc-content .pf-c-alert .pf-c-alert__title,
+#kc-content .pf-c-alert .kc-feedback-text {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    color: #f4f8ff;
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+#kc-content #kc-register-form > .form-group:has(> #linkAccount) {
+    display: grid;
+    gap: .875rem;
+    margin-bottom: 0;
+}
+#kc-content .pf-c-button.btn-default {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 3rem;
+    margin: 0;
+    padding: .75rem 1rem;
+    border: 1px solid #a9c6dd80;
+    border-radius: .75rem;
+    background: #e0f2fe12;
+    color: #f4f8ff;
+    font: 600 1rem/1.45 system-ui, sans-serif;
+    white-space: normal;
+    text-align: center;
+    text-shadow: none;
+}
+#kc-content .pf-c-button.btn-default::after { border: 0; }
+#kc-content .pf-c-button.btn-default:hover { background: #e0f2fe22; }
+#kc-content #linkAccount {
+    border-color: #d8efff88;
+    background: linear-gradient(180deg, var(--cu-auth-accent), color-mix(in srgb, var(--cu-auth-accent) 72%, var(--cu-auth-brand)));
+    color: #071525;
+    font-weight: 700;
+    box-shadow: inset 0 1px 0 #ffffff66, 0 8px 24px rgb(var(--cu-auth-rgb) / .25);
+}
+#kc-content #linkAccount:hover { filter: brightness(1.08); }
+#kc-content .pf-c-button.btn-default:focus-visible,
+#kc-content .instruction a:focus-visible {
+    outline: 3px solid var(--cu-auth-accent);
+    outline-offset: 4px;
+}
+@media (forced-colors: active) {
+    #kc-content .pf-c-alert,
+    #kc-content .pf-c-button.btn-default,
+    #kc-content #linkAccount {
+        background: Canvas;
+        color: CanvasText;
+        border-color: CanvasText;
+        box-shadow: none;
+    }
+    #kc-content .pf-c-alert .kc-feedback-text,
+    #kc-content .pf-c-alert .pf-c-alert__title,
+    #kc-content .pf-c-alert .pf-c-alert__icon,
+    #kc-content .instruction { color: CanvasText; }
+}

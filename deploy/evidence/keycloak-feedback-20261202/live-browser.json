@@ -1,0 +1,20 @@
+[
+  {
+    "brand": "SV Sissach",
+    "color": "rgb(228, 237, 247)",
+    "feedbackCss": [
+      "https://auth.clubunio.com/resources/qmf7i/login/sv-sissach-glass/css/clubunio-feedback-v1.css"
+    ],
+    "font": "16px",
+    "title": "Es ist ein Fehler aufgetreten."
+  },
+  {
+    "brand": "ClubUnio",
+    "color": "rgb(228, 237, 247)",
+    "feedbackCss": [
+      "https://auth.clubunio.com/resources/qmf7i/login/clubunio-glass/css/clubunio-feedback-v1.css"
+    ],
+    "font": "16px",
+    "title": "Es ist ein Fehler aufgetreten."
+  }
+]
