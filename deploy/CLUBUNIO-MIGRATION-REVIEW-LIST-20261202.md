@@ -100,3 +100,8 @@ Nachlauf02.12.2026: Status oder Mitgliederart Sponsor ausdruecklich wie Firmen/
 Lieferanten freigegeben und auf DEV/Stage/PROD angewandt. Je39 weitere Zuordnungen,
 PROD jetzt47 offene Mitgliederfaelle und1 Anmeldung. Fruehere86 sind historisch.
 [Nachweis und Rueckweg](CLUBUNIO-SPONSOR-REVIEW-RULES-20261202.md).
+
+
+Restanalyse02.12.2026: weitere3 Mitglieder- und1 Anmeldungszuordnung auf PROD
+erledigt. Jetzt44 Mitgliederfaelle, keine Anmeldungs-Migrationsreviews. Keine
+Anmeldungen angenommen. [Aufteilung und Nachweis](CLUBUNIO-REMAINING-REVIEWS-20261202.md).

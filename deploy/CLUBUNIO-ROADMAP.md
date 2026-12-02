@@ -1,5 +1,14 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Restfaelle geprueft und weitere Zuordnungen erledigt (02.12.2026)
+
+PROD3 weitere Mitglieder ueber vollstaendigen Elternkontakt trotz unvollstaendiger
+zweiter Elternangabe zugeordnet; Originale erhalten. Verbleibenden Anmeldungs-
+Migrationsfall ebenfalls erledigt. Jetzt44 Mitgliederfaelle und0 Anmeldungs-
+Reviews:32 ohne Geburtsdatum,12 Minderjaehrige ohne nutzbaren Elternkontakt.
+129 Tests/791 Assertions und je48 native Rollbackchecks; DEV/Stage/PROD
+gesichert nachgezogen. [Analyse, Details und Rueckweg](CLUBUNIO-REMAINING-REVIEWS-20261202.md).
+
 ## Anmeldungsformular und Katalogreferenzen (02.12.2026)
 
 - [x] Bearbeiten sichtbar, Land/Nationalitaet komplett durchsuchbar;

@@ -627,4 +627,16 @@ SQL);
         self::assertSame('legacy',$db->table('clubora.members')->where('id',14)->value('billing_recipient_mode'));
     }
 
+    public function test_complete_parent_can_be_used_without_modifying_incomplete_other_parent_source(): void
+    {
+        $service=new \App\ClubUnio\Services\MemberParentReviewMigration;
+        $source=['mother_name'=>'Original mother','mother_email'=>'invalid-address','mother_mobile'=>'123','father_name'=>'Original father','father_email'=>'father@example.invalid'];
+        $draft=$service->parentDraft($source);self::assertSame(['mother'],$draft['omitted']);self::assertNull($draft['values']['mother_email']);self::assertSame('invalid-address',$source['mother_email']);
+        $candidate=app(\App\ClubUnio\Services\RegistrationRepresentativeMigration::class)->candidate($draft['values'],71,1,['mother'=>3,'father'=>4],'mother_email');
+        self::assertSame('convert',$candidate['action']);self::assertCount(1,$candidate['values']['representatives']);self::assertSame(4,$candidate['values']['representatives'][0]['relation_type_id']);
+        $source=['mother_name'=>'Original mother','mother_email'=>'mother@example.invalid','father_name'=>'','father_email'=>'father@example.invalid'];
+        $draft=$service->parentDraft($source);self::assertSame(['father'],$draft['omitted']);self::assertSame('father@example.invalid',$source['father_email']);
+        $candidate=app(\App\ClubUnio\Services\RegistrationRepresentativeMigration::class)->candidate($draft['values'],71,2,['mother'=>3,'father'=>4],null);self::assertSame(3,$candidate['values']['representatives'][0]['relation_type_id']);
+    }
+
 }
