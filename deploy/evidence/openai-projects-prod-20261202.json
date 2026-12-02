@@ -1,0 +1,9 @@
+{
+    "status": "verified",
+    "club_project_assigned": true,
+    "support_project_assigned": true,
+    "club_key_present": true,
+    "support_key_present": false,
+    "activation_and_budget_unchanged": true,
+    "provider_requests": 0
+}

@@ -105,3 +105,9 @@ Backupmaster verschluesselt, Ruecklesen geprueft und rohe temporaere Keypairdate
 entfernt. Verschluesselte Sicherungen/Nachweise privat behalten.
 
 [Sanitisierter Nachweis](evidence/provider-credentials-prod-20261202.json).
+
+
+## OpenAI-Projektzuordnung nachgetragen
+
+02.12.2026: Benutzer hat getrennte Projekte fuer SV Sissach und ClubUnio Support benannt. Auf PROD-Kopie durch Release-Wrapper geprueft und auf PROD hinterlegt: Vereinsprojekt in tenant_ai_connections, Supportprojekt ausschliesslich in geschuetzter Supportkonfiguration. Vereins-Key erhalten; fuer Support fehlt noch ein eigener Key. Aktivierung, Privacy-Freigabe, Verifikation und Budget unveraendert;0 Provideranfragen. Kopie-/Dateitransformation und Live-Readback bestanden, HTTP200. Private Akte /root/clubunio-releases/openai-projects-20261202; [Nachweis](evidence/openai-projects-prod-20261202.json).
+
