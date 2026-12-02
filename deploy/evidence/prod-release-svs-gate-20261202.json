@@ -1,0 +1,58 @@
+{
+  "status": "passed",
+  "gate_source_commit": "b5797f5d1c3d123d9ec3ffeb9c4d0bfc74fb65f9",
+  "unit_tests": 15,
+  "copy_proof": {
+    "status": "passed",
+    "schema_sha256": "9e47f23ce8c55ea98af6298e77130c083d53d0475dd32e76ae5db322b5aa6be4",
+    "snapshot_sha256": "096b1dfdc78546e8ae9ef83e48d591c1073033c778e3005d681b56a999cd3995",
+    "backup_sha256": "61bdca74cdf2e1e763df8db340151980c97336f5d68c7aec4db96219f9395817",
+    "merge": {
+      "inserted": 0,
+      "updated": 0,
+      "missing_review": 0,
+      "conflicts": 0
+    },
+    "mapping_version": "e3a5c7251a07a870f7b5c138620b0920238be8469eeef291ff62c74bf9f8928b",
+    "repeat_writes": 0,
+    "native_checks": 258,
+    "live_writes": false,
+    "plan_sha256": "8f8536810222c611b66751be9fef897fcddb49453cf73a8cd5d89c9e4cd2d1da",
+    "release_id": "a4eb22ff035b461aad1f8da591efe879",
+    "source_commit": "5bc352ab8914d8cd5b9e21bcb94f839edfa6a4a7",
+    "completed_utc": "2026-12-02T13:24:44.581422+00:00",
+    "gate_sha256": "299c68bd19207b56c53e4d6f722094184c60e6c472ff08ebc0080a16fb30909d",
+    "runtime_baseline_mismatches": []
+  },
+  "native_integration": {
+    "status": "passed",
+    "local_consent_preserved": true,
+    "parent_proof_preserved": true,
+    "native_tables_unchanged": 95,
+    "account_security_preserved": true,
+    "winter_period_preserved": true,
+    "independent_field_merge": true,
+    "conflict_rollback": true,
+    "live_writes": false
+  },
+  "adapter_guards": {
+    "adapter-db.py_without_ticket_rejected": true,
+    "adapter-code.py_without_ticket_rejected": true,
+    "sealed_command_from_wrapper_authorized": true,
+    "unreviewed_argument_rejected": true
+  },
+  "prod_schema_migrations": 183,
+  "copy_schema_migrations": 184,
+  "prod_test_ddl_absent": true,
+  "prod_ledger_unchanged": true,
+  "production_contract_and_release_unchanged": true,
+  "bootstrap_runtime_review": {
+    "status": "passed",
+    "copy_proof": "/root/clubunio-svs-production/release-checks/a4eb22ff035b461aad1f8da591efe879/check-12ac1391abf04f5d951691ada3c9f988/proof.json",
+    "new_keys_per_language": 2,
+    "existing_values_unchanged": true,
+    "schema_or_mapping_changed": false
+  },
+  "temporary_copies_cleaned": true,
+  "live_import_performed": false
+}
