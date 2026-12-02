@@ -46,6 +46,8 @@ class BexioInvoiceImportTest extends TestCase
 
     private array $contacts = [];
 
+    private array $missingContacts = [];
+
     private ?int $failure = null;
 
     private string $connectedAt = '2026-11-28T12:00:00Z';
@@ -142,6 +144,9 @@ SQL);
                 return Http::response(isset($match[2]) ? ['content' => base64_encode('%PDF-1.7 synthetic')] : $this->invoices[(int) $match[1]]);
             }
             if (preg_match('#^/2.0/contact/(\d+)$#', $path, $match)) {
+                if (in_array((int) $match[1], $this->missingContacts, true)) {
+                    return Http::response(['private_provider_body' => 'missing contact'], 404);
+                }
                 return Http::response($this->contacts[(int) $match[1]]);
             }
             if ($path === '/3.0/currencies/1') {
@@ -170,6 +175,48 @@ SQL);
     private function runImport(int $size = 50, int $pages = 2): array
     {
         return app(BexioInvoiceImportService::class)->run($this->actor, $this->tenant, $this->hash, $size, $pages);
+    }
+
+    public function test_missing_historical_contact_is_attention_and_other_invoices_continue(): void
+    {
+        $this->remote(10, ['contact_id' => 6]);
+        $this->remote(11);
+        $this->remote(12, ['contact_id' => 6]);
+        $this->missingContacts = [6];
+        $result = $this->runImport();
+        $this->assertTrue($result['complete']);
+        $this->assertNull($result['error_code']);
+        $this->assertSame(1, $result['imported']);
+        $this->assertSame(2, $result['attention']);
+        $this->assertSame('11', (string) Invoice::sole()->bexio_invoice_id);
+        $this->assertSame(2, $this->db->table('clubora.bexio_invoice_imports')->where('attention_code', 'source_contact_unavailable')->whereNull('invoice_id')->count());
+        $this->assertCount(1, Http::recorded(fn ($request) => str_contains($request->url(), '/contact/6')));
+        $this->runImport();
+        $this->assertSame(1, Invoice::count());
+        $this->assertSame(3, $this->db->table('clubora.bexio_invoice_imports')->count());
+        $this->assertStringNotContainsString('private_provider_body', $this->db->table('clubora.bexio_invoice_import_runs')->latest('id')->value('summary'));
+        Mail::assertNothingSent();
+        Notification::assertNothingSent();
+    }
+
+    public function test_missing_contact_preserves_existing_provider_owned_invoice_and_recovers(): void
+    {
+        $this->remote(10);
+        $this->runImport();
+        $before = Invoice::sole()->getAttributes();
+        $this->missingContacts = [5];
+        $result = $this->runImport();
+        $this->assertTrue($result['complete']);
+        $this->assertSame(1, $result['attention']);
+        $this->assertSame($before, Invoice::sole()->getAttributes());
+        $metadata = $this->db->table('clubora.bexio_invoice_imports')->sole();
+        $this->assertTrue((bool) $metadata->provider_owned);
+        $this->assertSame((int) $before['id'], (int) $metadata->invoice_id);
+        $this->assertSame(101, (int) $metadata->member_id);
+        $this->missingContacts = [];
+        $this->runImport();
+        $this->assertSame('mirrored', $this->db->table('clubora.bexio_invoice_imports')->value('state'));
+        $this->assertSame($before, Invoice::sole()->getAttributes());
     }
 
     public function test_historical_open_and_paid_invoices_use_stable_ids_and_never_notify(): void

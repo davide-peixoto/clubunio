@@ -120,7 +120,24 @@ class BexioInvoiceImportService
                     $detail = $this->client->invoice($tenant, $connectionHash, $id, $deadline);
                     $contactId = BexioInvoiceImportClient::id($detail['contact_id'] ?? null);
                     $currencyId = BexioInvoiceImportClient::id($detail['currency_id'] ?? null);
-                    $contacts[$contactId] ??= $this->client->contact($tenant, $connectionHash, $contactId, $deadline);
+                    if (! array_key_exists($contactId, $contacts)) {
+                        try {
+                            $contacts[$contactId] = $this->client->contact($tenant, $connectionHash, $contactId, $deadline);
+                        } catch (\RuntimeException $error) {
+                            if ($error->getCode() !== 404) {
+                                throw $error;
+                            }
+                            $contacts[$contactId] = null;
+                        }
+                    }
+                    if ($contacts[$contactId] === null) {
+                        $bytes += strlen(json_encode($detail, JSON_THROW_ON_ERROR));
+                        if ($bytes > 16_000_000) {
+                            throw new \RuntimeException('Import batch too large');
+                        }
+                        $batch[] = [$detail, null, null];
+                        continue;
+                    }
                     $currencies[$currencyId] ??= $this->client->currency($tenant, $connectionHash, $currencyId, $deadline);
                     $item = [$detail, $contacts[$contactId], $currencies[$currencyId]];
                     $bytes += strlen(json_encode($item, JSON_THROW_ON_ERROR));
@@ -155,7 +172,9 @@ class BexioInvoiceImportService
                         if (microtime(true) >= $deadline) {
                             throw new \RuntimeException('Import deadline exceeded');
                         }
-                        $outcome = $this->mirror($tenant, $connectionHash, $run, $detail, $contact, $currency, $members);
+                        $outcome = $contact === null
+                            ? $this->missingContact($tenant, $connectionHash, $run, $detail)
+                            : $this->mirror($tenant, $connectionHash, $run, $detail, $contact, $currency, $members);
                         $counts[$outcome]++;
                     }
                     $this->authorize($actor, $tenant, $connectionHash);
@@ -198,6 +217,23 @@ class BexioInvoiceImportService
             'error_code' => $summary['error_code'], 'updated_at' => now()]);
 
         return $summary;
+    }
+
+    private function missingContact(Tenant $tenant, string $hash, int $run, array $detail): string
+    {
+        $identity = ['tenant_id' => $tenant->id, 'connection_hash' => $hash, 'remote_id' => (string) $detail['id']];
+        $old = $this->table('s')->where($identity)->first();
+        $links = Invoice::where('tenant_id', $tenant->id)->where('bexio_invoice_id', (string) $detail['id'])->pluck('id');
+        $this->table('s')->updateOrInsert($identity, [
+            'run_id' => $run, 'state' => 'attention', 'attention_code' => 'source_contact_unavailable',
+            'contact_id' => (string) $detail['contact_id'],
+            'document_nr' => mb_substr((string) ($detail['document_nr'] ?? ''), 0, 255),
+            'invoice_id' => $old?->invoice_id ?? ($links->count() === 1 ? $links->first() : null),
+            'member_id' => $old?->member_id, 'provider_owned' => (bool) ($old?->provider_owned ?? false),
+            'observed_at' => now(), 'updated_at' => now(), 'created_at' => $old?->created_at ?? now(),
+        ]);
+
+        return 'attention';
     }
 
     private function number(mixed $value): ?string
@@ -329,8 +365,9 @@ class BexioInvoiceImportService
             return 'preserved';
         }
         $created = ! $invoice;
-        if ($invoice && $old?->state === 'mirrored' && $old->source_hash === $metadata['source_hash']) {
-            $this->table('s')->where($identity)->update($metadata);
+        if ($invoice && $old && ($old->state === 'mirrored' || $old->attention_code === 'source_contact_unavailable')
+            && $old->source_hash === $metadata['source_hash']) {
+            $this->table('s')->where($identity)->update($metadata + ['state' => 'mirrored', 'attention_code' => null]);
 
             return 'updated';
         }
