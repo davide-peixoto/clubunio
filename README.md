@@ -1,5 +1,12 @@
 # ClubUnio
 
+## Zwei bestaetigte Organisationen zugeordnet (02.12.2026)
+
+PROD: Firma ClubUnio-ID4452 und Verband Mitgliedsnummer918 (ClubUnio-ID3333)
+als Organisation erfasst und Rechnung an Mitglied gesetzt. Urspruengliche
+Namen/Kontakte erhalten,42 Mitglieder-Migrationsfaelle verbleiben.
+[Identitaetspruefung, Sicherung und Rueckweg](deploy/CLUBUNIO-CONFIRMED-ORGANISATIONS-20261202.md).
+
 ## Restfaelle geprueft und weitere Zuordnungen erledigt (02.12.2026)
 
 PROD3 weitere Mitglieder ueber vollstaendigen Elternkontakt trotz unvollstaendiger
