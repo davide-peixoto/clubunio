@@ -1,5 +1,14 @@
 # ClubUnio
 
+## Mobile Anmeldung Stage/PROD korrigiert (02.12.2026)
+
+404 durch Einladungsschalter und alte native Pairing-Anbindung behoben.
+Bestehende Identitaeten funktionieren bei weiterhin deaktivierten neuen
+Einladungen.39 Tests/224 Assertions, frische Kopien, PROD-Releasegate und
+oeffentlicher HTTPS-Einstieg200/302 bis Keycloak erfolgreich. Kein App-Neubau
+noetig; erneute iPhone-Anmeldung noch bestaetigen.
+[Nachweise und Rueckweg](deploy/CLUBUNIO-MOBILE-LOGIN-REPAIR-20261202.md).
+
 ## SV Sissach: PROD-Startpaket umgesetzt (02.12.2026)
 
 SMTP verschluesselt hinterlegt (Versand aus), Custom Domain mit Signage-Alias

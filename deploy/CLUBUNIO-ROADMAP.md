@@ -1,5 +1,18 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## App-Anmeldung Stage/PROD reparieren (02.12.2026)
+
+- [x]404 auf beiden Instanzen reproduziert: mobile Anmeldung faelschlich am
+  Einladungsschalter gekoppelt, dazu alter nativer Pairing-Browserstart.
+- [x] Bestehende Identitaeten getrennt von neuen Einladungen, Sicherheitsregeln
+  erhalten;39 Tests/224 Assertions und beide nativen Kopie-Logins erfolgreich.
+- [x] Stage gezielt installiert und echter HTTPS-Einstieg bis Keycloak geprueft.
+- [x] PROD-Gate erfolgreich:257 Erhaltungspruefungen, konfliktfreies
+  Kopiedelta/Wiederholung0 Writes; drei Dateien gezielt installiert und
+  echter HTTPS-Einstieg bis Keycloak200/302, Health beider Instanzen200.
+- [ ] Benutzer bestaetigt die erneute echte iPhone-Anmeldung/Rueckkehr.
+[Ursache, Nachweise und Rueckweg](CLUBUNIO-MOBILE-LOGIN-REPAIR-20261202.md).
+
 ## SV Sissach: PROD-Startpaket (02.12.2026)
 
 - [x] SMTP-Werte aus freigegebener PHPMaker-Konfiguration verschluesselt

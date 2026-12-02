@@ -1,5 +1,15 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Mobile Login Stage/PROD:404 korrigieren (02.12.2026)
+
+Einladungsschalter und bestehende mobile Anmeldung entkoppelt; nativen Pairing-
+Browserstart unter Erhalt der nativen Sicherheitsanpassungen korrigiert.
+39 Tests/224 Assertions und beide frischen Kopien gruen. Stage/PROD gezielt
+ausgeliefert; HTTPS-Einstieg200/302 bis Keycloak, Health jeweils200. PROD-Gate
+mit257 Erhaltungspruefungen erfolgreich, keine Live-Deltauebernahme. Echte
+iPhone-Abnahme noch vom Benutzer zu bestaetigen; kein App-Neubau erforderlich.
+[Details und Grenzen](CLUBUNIO-MOBILE-LOGIN-REPAIR-20261202.md).
+
 ## SV Sissach: PROD-Startpaket abgeschlossen (02.12.2026)
 
 Nur PROD: SMTP verschluesselt/Versand aus, Custom Domain und Signage-Alias
