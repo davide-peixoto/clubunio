@@ -6,7 +6,8 @@ Drei-Dateien-Layoutdelta auf DEV installiert, Ausgangs-/Zielhashes und PHP-Lint
 geprueft. Dossierbereiche bleiben ohne horizontalen Scrollbalken erreichbar;
 Desktop/1280/Mobile390 im angemeldeten Browser bestaetigt. Neun Tests/207
 Assertions und DE/EN-Pruefung gruen. Keine Daten-/Rechte-/Configcacheaenderung,
-kein Poolneustart. Stage/PROD unveraendert.
+kein Poolneustart. Nachfolgend auch Stage/PROD nach Freigabe ergaenzt und
+im Browser geprueft; native Profilfoto-Erweiterungen und Konfigurationen erhalten.
 [Sicherung, Migration und Rueckweg](CLUBUNIO-DOSSIER-TABS-20261202.md).
 
 ## Keycloak-Verknuepfungsseiten ausgeliefert (02.12.2026)

@@ -1,5 +1,12 @@
 # ClubUnio
 
+## Dossierreiter ohne horizontalen Scrollbalken (02.12.2026)
+
+Auf DEV/Stage/PROD mehrzeilig dargestellt, native Profilfoto-Aktionen erhalten.
+Neun Tests/207 Assertions, DE/EN und angemeldete Browser-/HTTPS-Pruefung gruen.
+Keine Datenmigration oder Rechte-/Konfigurationsaenderung.
+[Auslieferung und Rueckweg](deploy/CLUBUNIO-DOSSIER-TABS-20261202.md).
+
 ## SSO mit einer Stunde Inaktivitaet (02.12.2026)
 
 DEV, Stage und PROD verwenden denselben Keycloak-SSO-Flow. Aktive Interaktion

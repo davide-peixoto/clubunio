@@ -1,13 +1,15 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
-## Mitgliederdossier: Reiterumbruch auf DEV (02.12.2026)
+## Mitgliederdossier: Reiterumbruch auf DEV/Stage/PROD (02.12.2026)
 
 - [x] Aeussere Dossierreiter mehrzeilig statt horizontalem Scrollbalken;
   bestehende Auswahl, Links, Berechtigungen und Vereinsdesign erhalten.
 - [x] Neun Tests/207 Assertions, DE/EN-Pruefung und angemeldeter Browser auf
   Desktop/1280 Pixeln/Mobile390 Pixeln; kein seitlicher Reiterueberlauf.
 - [x] Drei Dateien gezielt auf DEV, Env-/Cache-/Lockbytes unveraendert.
-- [ ] Stage/PROD-Nachzug nur nach Freigabe. Keine Datenmigration erforderlich.
+- [x] Stage/PROD nach Freigabe gezielt ergaenzt; native Profilfoto-Aktionen,
+  ACLs und Konfigurationen erhalten. Browser-/HTTPS-Hashpruefung erfolgreich.
+  Keine Datenmigration, kein Pool-/Cachewechsel erforderlich.
 [Nachweis, Pruefgrenzen und Rueckweg](CLUBUNIO-DOSSIER-TABS-20261202.md).
 
 ## Keycloak-Designkorrektur abgeschlossen (02.12.2026)

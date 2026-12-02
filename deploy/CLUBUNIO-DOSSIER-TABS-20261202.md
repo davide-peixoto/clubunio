@@ -1,6 +1,43 @@
 # Mitgliederdossier: Reiter ohne horizontalen Scrollbalken
 
-Stand 02.12.2026, nur DEV ausgeliefert. Stage/PROD unveraendert.
+Stand 02.12.2026: zuerst DEV, nach ausdruecklicher Freigabe auch Stage und PROD
+ausgeliefert. Die folgenden DEV-Details bleiben historische Erstabnahme.
+
+## Stage und PROD nachgezogen
+
+Je drei Dateien mit eigenen nativen Ausgangshashes geprueft und ergaenzt.
+Keine blinde DEV-Kopie: die zusaetzlichen Profilfoto-/Reviewaktionen im nativen
+ViewMember bleiben bytegleich erhalten. Nur Wrapper, vorhandene Labeluebersetzung,
+CSS-Umbruch und Versionsparameter ergaenzt. PHP-Lint und Datei-ACLs geprueft.
+`.env`, PostgreSQL-Env, Konfigurationscache und Composer-Lock bytegleich;
+keine DB-/Rechte-/Nachrichten-/Provider-/Pool-/Cacheaenderung durch das Deployment.
+
+Stage zuerst angewandt und angemeldet im Browser bestaetigt, danach PROD.
+Beide Desktopansichten zeigen20 Reiter in zwei Zeilen mit2198 Pixel Innen-
+und Scrollbreite. PROD mobil390 Pixel:209 Pixel verbleibende Reiterbreite,
+16 Zeilen, kein seitlicher Reiterueberlauf und alle Buttons im Container.
+PROD-Desktop auch visuell kontrolliert; normale Viewportgroesse wiederhergestellt.
+Keine Mitgliederdaten geaendert, keine neue umfassende Fach-/Schreibabnahme.
+
+Die CSS-Datei ist auf beiden HTTPS-Origins erreichbar und SHA-256-identisch
+mit der freigegebenen Datei. Neuer Cacheparameter und neuer Wrapper sind im
+echten PHP-/Browserablauf sichtbar; kein FPM-Neustart erforderlich.
+Neun lokale Tests/207 Assertions und DE/EN3076 Schluessel erneut gruen.
+
+Sicherungen mit Originalquellen und Installationsbeleg auf dem VPS:
+- `/root/clubunio-releases/dossier-tabs-stage-20261202-1796203114833714781`
+- `/root/clubunio-releases/dossier-tabs-prod-20261202-1796203150191643656`
+
+Werkzeug: `deploy/promote-member-dossier-tabs.py stage|prod check|apply`.
+Es lehnt unbekannte Ausgangsquellen ab, erhaelt native Headeraktionen/ACLs
+und nimmt bei einem Installationsfehler nur eigene unveraenderte Zieldeltas
+zurueck. DEV wurde in diesem Nachzug nicht erneut geaendert.
+Aggregierte Belege: `deploy/evidence/dossier-tabs-20261202.json`.
+
+Migrationsplan: keine DDL, kein Backfill. Fuer spaetere vollstaendige Releases
+den Wrapper und die CSS-Version auch mit den nativen Profilfoto-Erweiterungen
+zusammenfuehren. Rueckweg je Instanz ausschliesslich die drei gesicherten Dateien,
+inzwischen erfolgte fremde Aenderungen vorher abgleichen; keine DB-Ruecknahme.
 
 ## Aenderung
 
@@ -43,7 +80,8 @@ Datei laden. Keine neue Sprache oder Lookup-/Berechtigungswerte.
 Der erste DEV-Aufruf scheiterte kurzzeitig an Chrome-DNS. Windows-Aufloesung
 und HTTP302 bestaetigt, danach derselbe DEV-Tab erfolgreich neu geladen.
 Kein DNS-/Proxy-/Authentifizierungswechsel fuer diese Pruefung vorgenommen.
-Die vom Benutzer gezeigte PROD-Seite wurde nur gelesen, nicht neu ausgeliefert.
+Bei der DEV-Erstabnahme wurde die gezeigte PROD-Seite nur gelesen; der oben
+dokumentierte Nachzug erfolgte erst mit der folgenden ausdruecklichen Freigabe.
 
 ## Deployment und Migration
 
@@ -61,8 +99,8 @@ durch das Deployment. Der Browser bestaetigt neuen Wrapper und CSS-Umbruch.
 Werkzeug: `deploy/release-member-dossier-tabs-dev.sh dev`, nur fuer diese
 fest gepruefte DEV-Ausgangsversion; unbekannte/veraenderte Versionen ablehnen.
 
-Migration: keine DDL/Datenmigration. Spaeterer Stage-/PROD-Nachzug nur nach
-Freigabe und erneutem Quellabgleich; nur diese drei zusammengehoerigen Dateien
-uebernehmen. Fremde Aenderungen bewahren. Rueckweg: genau die drei gesicherten
+Migration: keine DDL/Datenmigration. Stage-/PROD-Nachzug nach Freigabe und
+erneutem Quellabgleich inzwischen abgeschlossen; nur die drei zusammengehoerigen
+Dateien ergaenzt. Fremde Aenderungen bewahren. Rueckweg: genau die drei gesicherten
 Dateien unter Beachtung inzwischen erfolgter Aenderungen wiederherstellen;
 keine Datenbank- oder Benutzerrechte zuruecksetzen.
