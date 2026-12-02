@@ -723,3 +723,7 @@ ClubUnio-Admin-Theme auf auth.clubunio.com erweitert: blaue Navigation,
 abgerundete Arbeitsbereiche, mobiles Layout und korrigiertes Startseitenlogo.
 Keine Datenmigration oder Auth-/Rechteaenderung. Rueckweg und Abnahme:
 [Keycloak-Design](deploy/CLUBUNIO-KEYCLOAK-ADMIN-DESIGN.md).
+
+## PROD-Release und Delta-Vertrag (02.12.2026)
+
+Verbindlicher Release-Wrapper mit frischer PROD-Kopie, geplanter DDL, Delta-Merge/Wiederholung und Schutz lokaler Fachdaten ergaenzt. Exakte Schema-/Runtime-Pins werden erst nach passendem Deployment aktiviert; bestehende Spaltenaenderungen bleiben reviewpflichtig. Aktuelle Owner-Adapter verlangen ein gebundenes Ticket; CI-Schutztests ergaenzt. [Ablauf, Abnahme und Migrationsplan](deploy/CLUBUNIO-PROD-RELEASE-GATE.md).

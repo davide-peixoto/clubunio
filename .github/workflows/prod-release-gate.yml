@@ -1,0 +1,20 @@
+name: PROD release import compatibility
+on:
+  push:
+    paths:
+      - 'tools/*prod-release*'
+      - 'deploy/promote-pending-*.py'
+      - '.github/workflows/prod-release-gate.yml'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release-boundaries:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/test-prod-release-svs-gate.py

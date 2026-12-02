@@ -7,6 +7,10 @@ def main():
     assert os.geteuid()==0 and socket.getfqdn()=='vps.clubunio.com'
     assert len(sys.argv)==3 and sys.argv[1] in ['stage','prod']
     env=sys.argv[1];pin=sys.argv[2];user='clubunio-'+env
+    if env=='prod':
+        ticket=os.environ.get('CLUBUNIO_SVS_RELEASE_TICKET')
+        if not ticket: raise RuntimeError('PROD requires the tested SVS release wrapper; see deploy/CLUBUNIO-PROD-RELEASE-GATE.md')
+        subprocess.run(['/usr/bin/python3','/root/clubunio-svs-production/release-gate/prod-release-svs-gate.py','authorize','--ticket',ticket,'--command-json',json.dumps(['/usr/bin/python3',*sys.argv])],check=True)
     root=Path('/home/runcloud/webapps/ClubUnio'+env.capitalize());home=Path('/root/clubunio-releases/pending-'+env+'-20261202')
     payload=home/'payload.tar.gz';assert hashlib.sha256(payload.read_bytes()).hexdigest()==pin
     m=json.loads((home/'manifest.json').read_text());assert m['target']==env and m['root']==str(root)

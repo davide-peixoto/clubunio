@@ -21,6 +21,21 @@ Nach Releases Doku und Migrationsplan nachfuehren, gezielt testen, Commit&Sync.
 Keine Secrets, .env-Dateien, Uploads, Laufzeitdateien oder vendor committen.
 Vorhandene fremde Aenderungen erhalten und nicht pauschal mitcommitten.
 
+## Verbindliche PROD-Releasepruefung
+
+Vor jedem kuenftigen PROD-Release (auch Code-only, Daten-/Konfigurationspromotion
+und RunCloud-Deployment) den SV-Sissach-Importvertrag im selben Release pruefen.
+Verbindlicher Ablauf: deploy/CLUBUNIO-PROD-RELEASE-GATE.md und
+tools/prod-release-svs-gate.py. Erst Release-Schema auf frischer PROD-Kopie
+inspizieren, exakten geplanten Schema-/Runtime-Stand pruefen und versiegeln,
+dann Delta-Merge/Wiederholung und lokale Fachdatenerhaltung testen. PROD-Deploy
+ueber den geprueften Wrapper ausfuehren; er pinnt den Vertrag erst nach exaktem
+Abgleich des tatsaechlichen Deployments. Kein direktes Nachziehen aus Live,
+kein Abschalten der Delta-Guards. Nicht durch diesen Ablauf gedeckte Aenderungen
+vor dem Deploy separat pruefen. RunCloud-Push allein ist kein Releaseverfahren.
+Release-Beleg und Migrationsplan nachfuehren, Commit&Sync. PHPMaker bleibt nur
+lesende Quelle des bereits freigegebenen Importpfads; keine neuen Providerjobs.
+
 ## Verbindliche Mehrsprachigkeit
 
 Bei jeder neuen oder geaenderten Funktion alle aktivierten Sprachen aus
