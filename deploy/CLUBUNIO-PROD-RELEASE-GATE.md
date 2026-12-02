@@ -127,3 +127,27 @@ eigener GitHub-Workflow `PROD release import compatibility`.
 Native VPS-Abnahme erfolgt mit neuer PROD-Kopie und synthetischer additiver
 Migration (eine native Tabelle mit Zeile und ein lokales Mitgliedsfeld).
 Diese Test-DDL wird niemals auf PROD ausgefuehrt.
+
+### Erfolgreiche Abnahme am 02.12.2026
+
+15 automatisierte Schutztests bestanden. Native VPS-Abnahme mit synthetischer
+additiver Migration nur auf frischen PROD-Kopien: Schema183->184, native Testzeile
+und lokales Mitgliederfeld erhalten.258 Erhaltungspruefungen, Kopiemerge0/0,
+Wiederholung0Writes,95 native Integrationstabellen, Feldmerge/Konfliktrollback
+und Live-ohne-Permit-Abweisung erfolgreich. Owner-DB-/Codeadapter ohne Ticket
+abgelehnt; versiegeltes Kommando vom Wrapper akzeptiert, abweichendes Argument
+abgelehnt. Temporaere Kopie-DBs entfernt, Dumps/Nachweise privat behalten.
+
+PROD bleibt bei183 Migrationen, kein Test-DDL, kein Live-Import, Ledger33
+unveraendert; Zielvertrag/Releasefreigabe unveraendert und HTTP /up200.
+Ein bereits parallel ausgelieferter Registration-UI-Nachzug hatte je zwei neue
+DE/EN-Schluessel: separat exakt gegen die bisherigen Hashes und die Kopieprobe
+geprueft, keine bestehenden Werte geaendert,3103 Schluessel bestanden. Nur diese
+bekannte Runtimeabweichung einmalig geprueft gepinnt; keine automatische
+Uebernahme unbekannter spaeterer Liveaenderungen eingebaut.
+
+Gate root-eigen installiert, verbindlicher Ablauf in kanonischem AGENTS.md,
+Owner-Adapter und CI-Workflow im Projekt aufgenommen. Keine neue Anwendung auf
+PROD deployt; die erste fachliche Nutzung von apply erfolgt beim naechsten
+vorbereiteten Release mit dessen eigenem Plan und erneutem Kopietest.
+[Sanitisierter Nachweis](evidence/prod-release-svs-gate-20261202.json).
