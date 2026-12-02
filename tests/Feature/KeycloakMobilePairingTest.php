@@ -105,6 +105,16 @@ SQL);
             $db->table('clubora.account_security_pairs')->value('proof_hash'));
     }
 
+    public function test_pairing_discovery_follows_mobile_activation_without_requiring_invitations(): void
+    {
+        config(['clubunio-verein-oidc.invites_enabled'=>false]);
+        $this->assertTrue(KeycloakMobilePairingController::available(self::ORIGIN));
+        config(['clubunio-verein-oidc.mobile_enabled'=>false]);
+        $this->assertFalse(KeycloakMobilePairingController::available(self::ORIGIN));
+        config(['clubunio-verein-oidc.mobile_enabled'=>true,'clubunio-verein-oidc.enabled'=>false]);
+        $this->assertFalse(KeycloakMobilePairingController::available(self::ORIGIN));
+    }
+
     private function denied(int $expected, callable $action): void
     {
         try {

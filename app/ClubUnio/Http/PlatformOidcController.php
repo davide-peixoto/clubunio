@@ -46,7 +46,7 @@ final class PlatformOidcController
         }
         abort_unless($config['enabled'] && $request->isSecure() && $request->getSchemeAndHttpHost() === $config['origin'], 404);
         abort_unless($config['client'] && $config['secret'] && is_array($config['subjects'])
-            && ($config['subjects'] || ($club && $config['invites_enabled'])), 503);
+            && ($config['subjects'] || $club), 503);
         return $config + ['guard' => $club ? 'clubunio' : 'platform',
             'callback' => $config['origin'].($club ? '/vereinslogin/oidc/callback' : '/platform/oidc/callback')];
     }
@@ -64,7 +64,7 @@ final class PlatformOidcController
         $platformMigration = $request->routeIs('clubunio.verein.oidc.platform-migration');
         abort_if($platformMigration && !\App\ClubUnio\Services\PlatformAdminKeycloakLink::configured(), 404);
         if ($request->routeIs('clubunio.verein.oidc.mobile.start', 'clubunio.verein.oidc.mobile.native')) {
-            abort_unless($config['mobile_enabled'] && $config['invites_enabled'], 404);
+            abort_unless($config['mobile_enabled'], 404);
             $native = $request->routeIs('clubunio.verein.oidc.mobile.native');
             app(KeycloakMobilePairingController::class)->validPair($request, $native);
             $pair = $request->only(['pair', 'confirmation']) + ['native' => $native];
@@ -167,14 +167,15 @@ final class PlatformOidcController
         $id = $config['subjects'][$claims->sub] ?? null;
         // An unlinked subject's earlier logout cannot yet resolve to a local account.
         // First linking therefore never authorizes a session with the linking token.
-        $linkedBefore = $id !== null || ($club && $config['invites_enabled']
+        $linkedBefore = $id !== null || ($club
             && $links->accountId($claims->iss, $claims->sub) !== null);
-        if ($club && $config['invites_enabled']) {
+        // Disabling new invitations must not revoke an already verified identity link.
+        if ($club) {
             if (is_string($pending['invitation'] ?? null)) {
                 $id = (int) $links->accept($pending['invitation'], $claims, $clubMfa)->id;
             } elseif ($id === null) {
                 $id = $links->accountId($claims->iss, $claims->sub);
-                if ($id === null && !isset($config['tenant']) && !is_array($pending['pair'] ?? null)) {
+                if ($id === null && $config['invites_enabled'] && !isset($config['tenant']) && !is_array($pending['pair'] ?? null)) {
                     $id = app(\App\ClubUnio\Services\PlatformKeycloakMigration::class)->activate($claims, $clubMfa);
                 }
             }
@@ -203,7 +204,7 @@ final class PlatformOidcController
             abort_unless($actor?->active && ! $actor->api_only && app(MemberAccessService::class)->canEnter($actor, $config['tenant']), 403);
         }
         if ($club && is_array($pending['pair'] ?? null)) {
-            abort_unless($config['mobile_enabled'] && $config['invites_enabled'] && $actor?->active
+            abort_unless($config['mobile_enabled'] && $actor?->active
                 && ! $actor->api_only && $links->accountId($claims->iss, $claims->sub) === (int) $actor->id, 403);
             abort_unless($actor->tenants()->get()->contains(fn ($tenant) => app(MemberAccessService::class)->canEnter($actor, $tenant)), 403);
             $returnSecret = app(KeycloakMobilePairingController::class)->complete($pending['pair'], $actor, $claims, $config['origin']);

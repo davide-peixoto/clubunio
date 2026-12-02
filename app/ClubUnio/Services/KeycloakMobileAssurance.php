@@ -12,7 +12,7 @@ final class KeycloakMobileAssurance
         $config = config('clubunio-verein-oidc');
         $level = $config['mobile_mfa_acr'] ?? null;
 
-        return $config['enabled'] && $config['invites_enabled'] && $config['mobile_enabled']
+        return $config['enabled'] && $config['mobile_enabled']
             && is_string($level) && preg_match('/\A[A-Za-z][A-Za-z0-9_.:-]{2,80}\z/', $level) ? $level : null;
     }
 

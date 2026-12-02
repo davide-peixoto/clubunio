@@ -50,6 +50,7 @@ class VereinOidcMemberCallbackTest extends TestCase
             public function accountId(...$args) { return 1; }
         });
         $this->app->instance(KeycloakMobilePairingController::class,new class {
+            public function validPair($request, $native) { if (!$native) throw new \LogicException('Native pairing required'); }
             public function complete(...$args) { return 'synthetic-return-secret'; }
         });
     }
@@ -76,6 +77,38 @@ class VereinOidcMemberCallbackTest extends TestCase
     public function test_target_club_denial_still_blocks_callback_before_native_completion(): void
     {
         try { $this->finishLogin(false); $this->fail('Expected target club denial'); }
+        catch (HttpExceptionInterface $error) { $this->assertSame(403,$error->getStatusCode()); }
+    }
+    public function test_native_start_remains_available_when_new_invitations_are_disabled(): void
+    {
+        config(['clubunio-verein-oidc.invites_enabled'=>false,'clubunio-verein-oidc.subjects'=>[]]);
+        $request=Request::create('https://club.test/vereinslogin/oidc/mobile/native');
+        $request->setRouteResolver(fn()=>(new Route('GET','vereinslogin/oidc/mobile/native',fn()=>null))->name('clubunio.verein.oidc.mobile.native'));
+        $request->setLaravelSession($this->app['session']->driver());
+        $response=app(PlatformOidcController::class)->start($request);
+        $this->assertSame(302,$response->getStatusCode());
+        $this->assertStringContainsString('/protocol/openid-connect/auth?', $response->headers->get('Location'));
+        $this->assertFalse(config('clubunio-verein-oidc.invites_enabled'));
+    }
+    public function test_existing_link_can_finish_native_login_without_invitations_or_static_subject_map(): void
+    {
+        config(['clubunio-verein-oidc.invites_enabled'=>false,'clubunio-verein-oidc.subjects'=>[]]);
+        $response=$this->finishLogin(true);
+        $this->assertSame(302,$response->getStatusCode());
+        $this->assertStringStartsWith('clubunio-auth://signin?', $response->headers->get('Location'));
+    }
+    public function test_unknown_subject_cannot_gain_mobile_access_when_invitations_are_disabled(): void
+    {
+        config(['clubunio-verein-oidc.invites_enabled'=>false,'clubunio-verein-oidc.subjects'=>[]]);
+        $this->app->instance(KeycloakAccountLinks::class,new class { public function accountId(...$args) { return null; } });
+        try { $this->finishLogin(true); $this->fail('Unlinked identity must remain blocked'); }
+        catch (HttpExceptionInterface $error) { $this->assertSame(403,$error->getStatusCode()); }
+    }
+    public function test_revoked_account_cannot_finish_mobile_login_with_an_existing_link(): void
+    {
+        config(['clubunio-verein-oidc.invites_enabled'=>false]);
+        DB::connection('clubunio')->table('clubora.accounts')->where('id',1)->update(['active'=>false]);
+        try { $this->finishLogin(true); $this->fail('Revoked account must remain blocked'); }
         catch (HttpExceptionInterface $error) { $this->assertSame(403,$error->getStatusCode()); }
     }
 }
