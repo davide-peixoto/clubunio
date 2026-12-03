@@ -18,5 +18,14 @@ Keine pauschale Wiederholung historischer Migrationen und keine neue Rechnung.
 Flutter-Quellcode mit gleichem Verhalten; bereits erstellter Androidbuild26
 enthaelt diese spaetere Korrektur noch nicht. Kein Store-Upload.
 
-Gezielte Abnahme und DEV-Release werden nach erfolgreicher Pruefung ergaenzt.
+Abnahme:169 Backendtests/1189 Assertions erfolgreich;28 Flutter-Vertrags-,
+Adapter- und Widgettests erfolgreich. DE/EN3079 Schluessel geprueft.
+DEV:14 exakt gepruefte Dateien installiert,25 native Rollbackchecks erfolgreich,
+0 externe Lieferungen, geschuetzte Konfiguration erhalten. Health und neues
+JavaScript HTTPS200. Cachekennung des oeffentlichen Scripts auf billing-self-v3
+erhoeht, damit ein alter Browsercache die Altersregel nicht weiter ausfuehrt.
+Sicherung: /root/clubunio-releases/billing-self-dev-1796336290071413591.
+[Aggregierter Beleg](evidence/billing-self-dev-20261203.json).
+Die interaktive Chrome-Nachabnahme wartet weiterhin auf die erneut freigegebene
+Browserverbindung; kein nicht ausgefuehrter Browsertest behauptet.
 Stage/PROD werden in diesem DEV-Korrekturpaket nicht veraendert.
