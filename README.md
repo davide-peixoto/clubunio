@@ -912,5 +912,6 @@ vorbereitet, noch kein Instanzdeploy/Store-Release.
 ## 03.12.2026 — Aktualisierung nach Bearbeitung anwendungsweit
 
 Gemeinsame Aktualisierung fuer elf Detailseiten, Finanzsummen und Elternereignisse.
-11 neue Livewire-Tests/128 Assertions bestanden; DEV mit29 nativen Rollbackchecks
-geprueft. Weitere Releaseergebnisse: [Befund und Migrationsplan](deploy/CLUBUNIO-UI-REFRESH-20261203.md).
+12 neue Regressionstests/130 Assertions bestanden; DEV/Stage/PROD mit je29 nativen
+Rollbackchecks geprueft, PROD-Gate mit257 Erhaltungschecks bestanden. Gesamtcheck:
+2171 bestanden,126 fehlgeschlagen,1295 uebersprungen; Folgearbeit dokumentiert. Details: [Befund und Migrationsplan](deploy/CLUBUNIO-UI-REFRESH-20261203.md).

@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-03",
+  "scope": "post-save display refresh",
+  "source_commit": "991c31fd0602b505daaaeeaa5c6d5ec71d34d5f2",
+  "new_policy_tests": {
+    "passed": 12,
+    "assertions": 130
+  },
+  "targeted_regression": {
+    "passed": 84,
+    "skipped": 17,
+    "assertions": 465
+  },
+  "full_suite": {
+    "passed": 2171,
+    "failed": 126,
+    "skipped": 1295,
+    "assertions": 142893,
+    "duration_seconds": 887.67,
+    "refresh_policy_failures": 0,
+    "failing_classes": {
+      "Tests\\Unit\\MemberCardPolicyTest": 1,
+      "Tests\\Unit\\MessageTemplateLanguagesTest": 1,
+      "Tests\\Unit\\PitchPlanningNotificationServiceTest": 5,
+      "Tests\\Unit\\ServiceTranslationsTest": 1,
+      "Tests\\Unit\\ViewTranslationsTest": 2,
+      "Tests\\Feature\\ChatGroupsTest": 28,
+      "Tests\\Feature\\ChatTranslationLanguagesTest": 1,
+      "Tests\\Feature\\DashboardAggregateTest": 1,
+      "Tests\\Feature\\DialogTranslationsTest": 1,
+      "Tests\\Feature\\KeycloakCodeExchangeTest": 4,
+      "Tests\\Feature\\MemberInvoiceContactUiTest": 1,
+      "Tests\\Feature\\MobileCommunicationTest": 70,
+      "Tests\\Feature\\MobileKeyboxEmergencyTest": 1,
+      "Tests\\Feature\\MobileLanguageHeaderTest": 1,
+      "Tests\\Feature\\MobileNotificationReadPerformanceTest": 3,
+      "Tests\\Feature\\MobilePitchControllerTest": 1,
+      "Tests\\Feature\\SvsAccessProfileDefinitionsTest": 1,
+      "Tests\\Feature\\TenantDocumentStorageTest": 1,
+      "Tests\\Feature\\WorkflowApiModulesTest": 1,
+      "Tests\\Feature\\WorkspaceLegacyFormComponentsTest": 1
+    }
+  },
+  "translations": {
+    "locales": [
+      "de",
+      "en"
+    ],
+    "keys": 3078
+  },
+  "release_gate": {
+    "status": "passed",
+    "release_id": "1aea972a4f874de49767402ea1b40125",
+    "schema_sha256": "a5b431f93feaac18e5679e4255569afae46f27eb8be987856e8e3d699c3d118b",
+    "merge": {
+      "inserted": 0,
+      "updated": 0,
+      "missing_review": 0,
+      "conflicts": 0
+    },
+    "repeat_writes": 0,
+    "native_checks": 257,
+    "runtime_baseline_mismatches": []
+  },
+  "targets": {
+    "dev": {
+      "files": 15,
+      "qa": {
+        "target": "dev",
+        "checks": 29,
+        "failed": false,
+        "rollback": true,
+        "outbound": 0
+      },
+      "protected_configuration_preserved": true,
+      "data_migration": false,
+      "http_health": 200
+    },
+    "stage": {
+      "files": 15,
+      "qa": {
+        "target": "stage",
+        "checks": 29,
+        "failed": false,
+        "rollback": true,
+        "outbound": 0
+      },
+      "protected_configuration_preserved": true,
+      "data_migration": false,
+      "http_health": 200
+    },
+    "prod": {
+      "files": 15,
+      "qa": {
+        "target": "prod",
+        "checks": 29,
+        "failed": false,
+        "rollback": true,
+        "outbound": 0
+      },
+      "protected_configuration_preserved": true,
+      "data_migration": false,
+      "http_health": 200
+    }
+  }
+}

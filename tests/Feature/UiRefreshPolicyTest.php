@@ -218,6 +218,16 @@ CREATE TABLE clubora.tenant_accounts(tenant_id integer,account_id integer,role t
         $this->assertSame('Before fixture', RefreshFixtureRecord::find(1)->label);
     }
 
+    public function test_failed_action_does_not_replace_the_displayed_snapshot(): void
+    {
+        $page = Livewire::test(RefreshFixturePage::class, ['record' => 1]);
+        RefreshFixtureRecord::whereKey(1)->update(['label' => 'Concurrent saved fixture']);
+        $action = Action::make('failed');$action->failure();
+        (new \ReflectionMethod($page->instance(), 'afterActionCalled'))->invoke($page->instance(), $action);
+        $this->assertSame('Before fixture', $page->instance()->getRecord()->label);
+        $this->assertSame('Concurrent saved fixture', RefreshFixtureRecord::findOrFail(1)->label);
+    }
+
     public function test_foreign_child_event_is_ignored_and_read_rights_are_rechecked(): void
     {
         $page = Livewire::test(RefreshFixturePage::class, ['record' => 1]);
