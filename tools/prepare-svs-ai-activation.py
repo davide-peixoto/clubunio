@@ -6,7 +6,7 @@ def sha(b):return hashlib.sha256(b).hexdigest()
 def remote(env,code,data=None):
  host='admin@svs-pi-server' if env=='dev' else 'root@vps.clubunio.com'
  cmd=('sudo -n ' if env=='dev' else '')+'python3 -c '+shlex.quote(code)
- r=subprocess.run(['ssh','-o','BatchMode=yes',host,cmd],input=data,capture_output=True)
+ r=subprocess.run(['ssh','-o','BatchMode=yes',host,cmd],input=data if data is not None else b'',capture_output=True)
  if r.returncode:raise RuntimeError('Private remote operation failed on '+env)
  return r.stdout
 def native(env,action,data=None):
