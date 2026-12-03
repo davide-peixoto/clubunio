@@ -7,7 +7,7 @@ if(PHP_SAPI!=='cli'||!in_array($argv[1]??'',['stage','prod'],true))exit(2);
 $target=$argv[1];
 require getcwd().'/vendor/autoload.php';$app=require getcwd().'/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-$db=DB::connection('clubunio');abort_unless(gethostname()==='vps'&&$db->getDatabaseName()==='clubunio_'.$target,403);
+$db=DB::connection('clubunio');abort_unless(in_array(gethostname(),['vps','vps.clubunio.com'],true)&&$db->getDatabaseName()==='clubunio_'.$target,403);
 Http::preventStrayRequests();Mail::fake();Queue::fake();Notification::fake();
 $tenant=Tenant::where('slug','sv-sissach')->sole();
 $membership=$db->table('clubora.tenant_accounts as ta')->join('clubora.accounts as a','a.id','=','ta.account_id')->where('ta.tenant_id',$tenant->id)->where('ta.role','admin')->where('a.active',true)->where('a.api_only',false)->orderBy('a.id')->first(['a.id']);

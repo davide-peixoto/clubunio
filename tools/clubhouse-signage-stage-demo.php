@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\{DB,Http,Mail,Queue,Notification};
 if(PHP_SAPI!=='cli'||count($argv)!==3)exit(2);
 $root='/home/runcloud/webapps/ClubUnioStage';require $root.'/vendor/autoload.php';$app=require $root.'/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-$db=DB::connection('clubunio');abort_unless(gethostname()==='vps'&&$db->getDatabaseName()==='clubunio_stage',403);
+$db=DB::connection('clubunio');abort_unless(in_array(gethostname(),['vps','vps.clubunio.com'],true)&&$db->getDatabaseName()==='clubunio_stage',403);
 $raw=file_get_contents($argv[1]);abort_unless(hash_equals(hash('sha256',$raw),$argv[2]),409);
 $data=json_decode($raw,true,512,JSON_THROW_ON_ERROR);abort_unless(count($data['menus'])===3,409);
 Http::preventStrayRequests();Mail::fake();Queue::fake();Notification::fake();
