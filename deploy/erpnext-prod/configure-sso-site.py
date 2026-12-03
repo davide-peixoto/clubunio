@@ -32,6 +32,8 @@ def configure(payload):
         'redirect_url':'/api/method/frappe.integrations.oauth2_logins.login_via_keycloak',
         'auth_url_data':json.dumps({'response_type':'code','scope':'openid email profile','acr_values':'clubunio-mobile-mfa'})})
     provider.save(ignore_permissions=True)
+    # Keep the initial autoname/keycloak callback; only brand the display label.
+    provider.db_set('provider_name','ClubUnio',update_modified=False)
     frappe.db.commit()
     frappe.clear_cache()
     loaded=frappe.get_doc('User',payload['email'])
