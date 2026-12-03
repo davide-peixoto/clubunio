@@ -268,3 +268,12 @@ bzw. „Hosting and backups in the EU.“ umgestellt. Die entsprechenden
 Standortsaetze der beiden Datenschutzerklaerungen ebenfalls angepasst.
 Keine Infrastrukturmigration; reine Inhaltsaenderung. Statische Sicherung
 auf dem VPS unter /root/clubunio-eu-hosting-*.
+
+
+## Entwicklungsabgleich 03.12.2026
+
+DE/EN um Material, Clubhaus, Veranstaltungen und den aktuellen Planungs-,
+bexio-, KI- und App-Supportstand erweitert. Drei statische Hauptseiten nach
+verbindlichem PROD-Releasegate veroeffentlicht; Formular und Datenschutzseiten
+bytegleich erhalten. Neue Demoaufnahmen warten auf erneute DEV-Anmeldung.
+[Umfang, Pruefungen, Migrationsplan und Rueckweg](CLUBUNIO-MARKETING-UPDATE-20261203.md).

@@ -1,0 +1,35 @@
+{
+  "status": "passed",
+  "schema_sha256": "a5b431f93feaac18e5679e4255569afae46f27eb8be987856e8e3d699c3d118b",
+  "native_checks": 257,
+  "repeat_writes": 0,
+  "live_writes": false,
+  "runtime_baseline_mismatches": [],
+  "merge": {
+    "inserted": 0,
+    "updated": 98,
+    "missing_review": 0,
+    "conflicts": 0
+  },
+  "source_commit": "80b3ef21d8f62a213f2c671b1a78d652f02a3cc5",
+  "release_id": "72377406d9e14a259eac16b71148c1aa",
+  "completed_utc": "2026-12-03T07:33:50.776755+00:00",
+  "release_status": "activated",
+  "website": {
+    "status": "deployed",
+    "files": {
+      "index.html": "e644fcd3e07a961bafe1b393d6e1f24f2db7200d22a7b11632c389048b754311",
+      "de/index.html": "95a9b9c3cf9dabe871a051aec448a1dce008fae4d2fc25ae4e1f14e3b34034a7",
+      "en/index.html": "1551dbd23c26ab8a0b28e3f303fd43c56ec05abe25e1c9ac09e51a38cd1a3b1c"
+    },
+    "protected_unchanged": [
+      "inquiry.php",
+      "inquiry-options.php",
+      "js/clubunio-site-integrations.js",
+      "de/privacy/index.html",
+      "en/privacy/index.html"
+    ],
+    "backup": "/root/clubunio-releases/website-20261203/before",
+    "completed_utc": "2026-12-03T07:33:51.137503+00:00"
+  }
+}

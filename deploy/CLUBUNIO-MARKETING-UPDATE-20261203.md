@@ -34,4 +34,15 @@ PROD-Releasegate mit frischer Kopie, geprueftem Schema und unveraenderter
 History-Runtime; der eigene Installer benoetigt das Wrapper-Ticket.
 Rueckweg: gezielte Wiederherstellung der drei gesicherten HTML-Dateien.
 
-Auslieferungsbeleg wird nach erfolgreichem Gate und HTTPS-Abnahme ergaenzt.
+## Erfolgreich veroeffentlicht
+
+Releasegate inspect/check/apply erfolgreich, exaktes bestehendes Schema und
+History-Runtime bestaetigt. Je 257 Erhaltungspruefungen, konfliktfreies Delta
+nur auf Kopien, Wiederholung 0 Writes. Kein Live-Fachdatenimport.
+Drei HTML-Dateien am 03.12.2026 ausgetauscht und per SHA-256 verifiziert.
+Sicherung: /root/clubunio-releases/website-20261203/before.
+
+clubunio.com/ sowie /de/, /en/ und beide /privacy/-Seiten nach Auslieferung
+HTTP 200, neue DE/EN-Inhalte und Login-/Formularintegration geprueft.
+Live-Chrome zeigt die neuen Funktionskarten korrekt.
+[Sanitisierter Releasebeleg](evidence/marketing-20261203/release.json).
