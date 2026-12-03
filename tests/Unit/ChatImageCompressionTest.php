@@ -25,7 +25,9 @@ final class ChatImageCompressionTest extends TestCase
     {
         $image=imagecreatetruecolor(2400,1600); mt_srand(8123);
         for($y=0;$y<1600;$y++) for($x=0;$x<2400;$x++) imagesetpixel($image,$x,$y,mt_rand(0,0xffffff));
-        $original=$this->bytes($image);
+        // JPEG 95 can exceed the upload limit with Linux GD's sampling defaults.
+        // Keep a large valid input on both codecs; oversize rejection is tested separately.
+        $original=$this->bytes($image,'jpeg',80);
         $this->assertGreaterThan(524288,strlen($original));
         $this->assertLessThanOrEqual(5242880,strlen($original));
         $service=new ChatImageCompression;
