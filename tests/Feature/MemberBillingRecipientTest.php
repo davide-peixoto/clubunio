@@ -96,12 +96,12 @@ SQL);
             ['billing_recipient_key' => $key, 'version' => $this->service()->version($member)]);
     }
 
-    public function test_dropdown_includes_only_legal_contacts_and_self_only_for_adults(): void
+    public function test_dropdown_always_includes_self_and_only_eligible_legal_contacts(): void
     {
         $row = $this->representative();
         $this->representative(['is_legal' => false]);
         $this->representative(['member_id' => 2]);
-        $this->assertSame(['representative:'.$row->id => 'Guardian (Grossmutter)'], $this->service()->options($this->child));
+        $this->assertSame(['self' => trans('billing_recipients.self'), 'representative:'.$row->id => 'Guardian (Grossmutter)'], $this->service()->options($this->child));
         $this->assertArrayHasKey('self', $this->service()->options($this->adult));
     }
 
@@ -136,10 +136,24 @@ SQL);
         $this->assertSame('adult@example.invalid', $this->service()->identity($member)['email']);
     }
 
-    public function test_minor_cannot_select_self(): void
+    public function test_minor_can_select_self_and_uses_own_email(): void
     {
+        $member = $this->nominate('self');
+        $this->assertSame('self', $member->billing_recipient_mode);
+        $this->assertSame('child@example.invalid', $this->service()->identity($member)['email']);
+    }
+
+    public function test_empty_recipient_defaults_to_self_for_missing_birth_date_and_keeps_email_validation(): void
+    {
+        $this->child->forceFill(['birth_date' => null])->save();
+        $this->assertSame('self', $this->service()->selection($this->child));
+        $this->assertArrayHasKey('self', $this->service()->options($this->child));
+        foreach ([null, '', '   '] as $selection) {
+            $this->assertSame('self', $this->service()->validateIntake($this->tenant,
+                ['billing_recipient_key' => $selection, 'email' => 'fixture@example.invalid'], []));
+        }
         $this->expectException(ValidationException::class);
-        $this->nominate('self');
+        $this->service()->validateIntake($this->tenant, ['billing_recipient_key' => 'self', 'email' => null], []);
     }
 
     public function test_foreign_member_representative_cannot_be_nominated(): void
@@ -161,7 +175,7 @@ SQL);
         $row = $this->representative();
         $member = $this->nominate('representative:'.$row->id);
         $row->forceFill([$field => $value])->save();
-        $this->assertSame([], $this->service()->options($this->child));
+        $this->assertSame(['self' => trans('billing_recipients.self')], $this->service()->options($this->child));
         $this->expectException(ValidationException::class);
         $this->service()->identity($member);
     }
@@ -214,7 +228,7 @@ SQL);
     public function test_intake_rejects_duplicate_keys_and_never_uses_first_contact_as_default(): void
     {
         $row = ['client_key' => '00000000-0000-4000-8000-000000000001', 'name' => 'One', 'email' => 'one@example.invalid', 'is_legal' => true];
-        $this->assertSame([], $this->service()->intakeOptions($this->tenant, [$row, $row], '2018-01-01'));
+        $this->assertSame(['self' => trans('billing_recipients.self')], $this->service()->intakeOptions($this->tenant, [$row, $row], '2018-01-01'));
         $this->expectException(ValidationException::class);
         $this->service()->validateIntake($this->tenant, ['billing_recipient_key' => 'representative:'.$row['client_key']], [$row, $row]);
     }

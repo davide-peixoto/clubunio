@@ -37,7 +37,7 @@
                 data-today="{{ now('Europe/Zurich')->toDateString() }}" data-self-label="{{ trans('billing_recipients.self') }}">
                 <option value="">{{ trans('billing_recipients.choose') }}</option>
                 @foreach(app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->intakeOptions($tenant, old('representatives', []), old('birth_date')) as $key => $label)
-                    <option value="{{ $key }}" @selected(old('billing_recipient_key') === $key)>{{ $label }}</option>
+                    <option value="{{ $key }}" @selected((old('billing_recipient_key') ?: 'self') === $key)>{{ $label }}</option>
                 @endforeach
             </select></label>
         </fieldset>

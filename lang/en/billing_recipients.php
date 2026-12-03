@@ -17,7 +17,7 @@ return [
     'self' => 'Member personally',
     'representative' => 'Legal representative',
     'selection_required' => 'Please explicitly select an invoice recipient.',
-    'invalid_self' => 'Select a legal representative for a minor. The invoice recipient needs a valid email address.',
+    'invalid_self' => 'The billing recipient needs a valid email address.',
     'not_available' => 'The selected legal representative is no longer available. Please check approval, validity dates and email.',
     'migration_required' => 'The previous invoice recipient must first be unambiguously assigned to a legal representative.',
     'conflict' => 'The member or representative details have changed. Reopen and review the selection.',

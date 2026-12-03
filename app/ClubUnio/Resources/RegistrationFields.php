@@ -108,7 +108,7 @@ class RegistrationFields
         ];
         $tenant = Filament::getTenant();
         if ($tenant && app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->enabled($tenant)) {
-            $fields[] = Select::make('billing_recipient_key')->label(trans('billing_recipients.label'))
+            $fields[] = Select::make('billing_recipient_key')->label(trans('billing_recipients.label'))->default('self')
                 ->placeholder(trans('billing_recipients.choose'))->required()
                 ->visible(fn (Get $get) => \App\ClubUnio\Models\RegistrationStatus::where('tenant_id', $tenant->id)->find($get('status_id'))?->workflow_key === 'accepted')
                 ->options(function (\App\ClubUnio\Models\Registration $record) use ($tenant) {
@@ -116,7 +116,7 @@ class RegistrationFields
                     return app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->intakeOptions($tenant,
                         $values['representatives'] ?? [], $values['birth_date'] ?? null);
                 })->afterStateHydrated(function (Select $component, \App\ClubUnio\Models\Registration $record) {
-                    $component->state(app(\App\ClubUnio\Services\RegistrationDataService::class)->values($record)['billing_recipient_key'] ?? null);
+                    $component->state((app(\App\ClubUnio\Services\RegistrationDataService::class)->values($record)['billing_recipient_key'] ?? null) ?: 'self');
                 });
         }
         return $fields;

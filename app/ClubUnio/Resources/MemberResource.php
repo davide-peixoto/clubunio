@@ -99,7 +99,7 @@ class MemberResource extends Resource
             ->required(fn (?Member $record) => ! $canonical && $record === null)->visible(! $canonical)->dehydrated(! $canonical);
         if ($canonical) {
             $familyFields[] = RepresentativeFields::intake(Filament::getTenant())->visible(fn (?Member $record) => $record === null);
-            $familyFields[] = Select::make('billing_recipient_key')->label(trans('billing_recipients.label'))->required()->searchable()->live()
+            $familyFields[] = Select::make('billing_recipient_key')->label(trans('billing_recipients.label'))->default('self')->required()->searchable()->live()
                 ->helperText(trans('billing_recipients.help'))
                 ->options(function (Get $get, ?Member $record) {
                     $billing = app(MemberBillingRecipientService::class);
@@ -114,7 +114,7 @@ class MemberResource extends Resource
                     return $billing->options($draft);
                 })
                 ->afterStateHydrated(function (Select $component, ?Member $record) {
-                    if ($record) $component->state(app(MemberBillingRecipientService::class)->selection($record));
+                    $component->state($record ? app(MemberBillingRecipientService::class)->selection($record) : ($component->getState() ?: 'self'));
                 });
         }
 

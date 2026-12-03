@@ -188,11 +188,13 @@ SQL);
         $this->assertSame(91, $this->billing->resolve($this->member));
     }
 
-    public function test_minor_self_selection_cannot_restore_the_old_unguarded_billing_path(): void
+    public function test_minor_self_selection_uses_own_email_and_never_legacy_parent(): void
     {
         $this->table('members')->where('id', 1)->update(['billing_recipient_mode' => 'self', 'billing_representative_id' => null]);
-        $this->reject(fn () => $this->billing->resolve($this->member));
-        $this->reject(fn () => $this->payload->build($this->tenant, $this->member), \RuntimeException::class);
+        $this->assertSame(91, $this->billing->resolve($this->member));
+        $payload = $this->payload->build($this->tenant, $this->member);
+        $this->assertSame('member@example.invalid', $payload['mail']);
+        $this->assertNull($payload['address_addition']);
     }
 
     public function test_flag_off_retains_exact_old_identity_version_projection_and_payload_shape(): void

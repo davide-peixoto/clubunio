@@ -34,6 +34,7 @@ class RegistrationDataService
             $draft=app(RegistrationRepresentativeMigration::class)->draft($r,$values);
             if($draft['action']==='convert')$values=$draft['values'];
         }
+        if (app(MemberBillingRecipientService::class)->enabled(Tenant::findOrFail($r->tenant_id)) && empty($values['billing_recipient_key'])) $values['billing_recipient_key'] = 'self';
         return array_intersect_key($values, array_flip([...self::CORE, ...self::DETAILS])) + ['revision' => $r->revision];
     }
 

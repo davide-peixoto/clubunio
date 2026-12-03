@@ -35,7 +35,7 @@ class GuidedCapture extends WorkspacePage
             if($key==='billing_recipient_id')$q->where('email_field','email');
             $this->data[$key]=$q->orderBy('id')->value('id');
         }
-        if($this->kind==='member')$this->data+=['representatives'=>[],'billing_recipient_key'=>null];
+        if($this->kind==='member')$this->data+=['representatives'=>[],'billing_recipient_key'=>'self'];
         $this->form->fill($this->data);$this->resetValidation();
     }
     public function form(Schema $schema):Schema

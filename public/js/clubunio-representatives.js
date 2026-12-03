@@ -17,14 +17,8 @@ document.querySelectorAll('[data-representatives]').forEach(section => {
     function refreshBilling() {
         if (!billing) return;
         const selected = billing.value;
-        const birth = form.elements.namedItem('birth_date').value;
         const today = billing.dataset.today;
-        const options = [];
-        if (birth) {
-            const [year, month, day] = birth.split('-').map(Number);
-            const anniversary = `${year + 18}-${String(month).padStart(2, '0')}-${String(month === 2 && day === 29 ? 28 : day).padStart(2, '0')}`;
-            if (anniversary <= today) options.push(['self', billing.dataset.selfLabel]);
-        }
+        const options = [['self', billing.dataset.selfLabel]];
         const keys = Array.from(rows.children, row => value(row, 'client_key').toLowerCase());
         Array.from(rows.children).forEach(row => {
             const key = value(row, 'client_key');
@@ -43,7 +37,7 @@ document.querySelectorAll('[data-representatives]').forEach(section => {
         });
         billing.replaceChildren(billing.options[0]);
         options.forEach(([key, label]) => billing.add(new Option(label, key)));
-        billing.value = options.some(([key]) => key === selected) ? selected : '';
+        billing.value = options.some(([key]) => key === selected) ? selected : (selected ? '' : 'self');
     }
     let index = Math.max(-1, ...Array.from(rows.querySelectorAll('[name]'), input => Number(input.name.match(/\[(\d+)\]/)?.[1] ?? -1))) + 1;
     section.querySelector('[data-add-representative]').addEventListener('click', () => {

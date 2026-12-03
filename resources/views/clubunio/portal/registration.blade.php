@@ -37,7 +37,7 @@
 <label>{{ trans('billing_recipients.label') }}<select name="billing_recipient_key">
 <option value="">{{ trans('billing_recipients.choose') }}</option>
 @foreach(app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->intakeOptions($tenant, $values['representatives'] ?? [], $values['birth_date'] ?? null) as $key => $label)
-<option value="{{ $key }}" @selected(old('billing_recipient_key', $values['billing_recipient_key'] ?? '') === $key)>{{ $label }}</option>
+<option value="{{ $key }}" @selected((old('billing_recipient_key', $values['billing_recipient_key'] ?? '') ?: 'self') === $key)>{{ $label }}</option>
 @endforeach</select></label>
 @endif
 <label class="full-width">{{ __('Prüfvermerk') }}<textarea name="reason" required minlength="10" maxlength="500">{{ old('reason') }}</textarea></label>

@@ -137,15 +137,13 @@ SQL);
         return $r;
     }
 
-    public function test_canonical_intake_requires_explicit_billing_despite_a_legacy_lookup(): void
+    public function test_empty_canonical_intake_defaults_to_self_and_never_picks_a_parent(): void
     {
-        try {
-            app(RegistrationDataService::class)->save($this->office, $this->tenant, null,
-                $this->billingIntake(['billing_recipient_key' => null, 'billing_recipient_id' => 1, 'email' => 'legacy@example.invalid']));
-            $this->fail('Legacy lookup was treated as an explicit nomination');
-        } catch (ValidationException $e) { $this->assertArrayHasKey('billing_recipient_key', $e->errors()); }
-        $this->assertSame(0, Registration::count());
-        $this->assertSame(0, MemberRepresentative::count());
+        $this->mock(RegistrationMessageService::class)->shouldReceive('record')->twice();
+        $r=app(RegistrationDataService::class)->save($this->office,$this->tenant,null,
+            $this->billingIntake(['billing_recipient_key'=>null,'billing_recipient_id'=>1,'email'=>'self@example.invalid']));
+        $this->assertSame('self',app(RegistrationDataService::class)->values($r)['billing_recipient_key']);
+        $this->assertSame(0,MemberRepresentative::count());
     }
 
     public function test_billing_selection_is_encrypted_and_does_not_require_a_child_email_or_login(): void
@@ -163,14 +161,12 @@ SQL);
         Http::assertNothingSent(); Mail::assertNothingSent();
     }
 
-    public function test_billing_self_is_rejected_for_u18_and_allowed_on_eighteenth_birthday(): void
+    public function test_billing_self_is_allowed_for_minors_and_adults(): void
     {
-        try {
-            app(RegistrationDataService::class)->save($this->office, $this->tenant, null,
-                $this->billingIntake(['billing_recipient_key' => 'self', 'email' => 'self@example.invalid']));
-            $this->fail('Minor nominated self');
-        } catch (ValidationException $e) { $this->assertArrayHasKey('billing_recipient_key', $e->errors()); }
-        $this->mock(RegistrationMessageService::class)->shouldReceive('record')->twice();
+        $this->mock(RegistrationMessageService::class)->shouldReceive('record')->times(4);
+        $minor=app(RegistrationDataService::class)->save($this->office,$this->tenant,null,
+            $this->billingIntake(['billing_recipient_key'=>'self','email'=>'self@example.invalid']));
+        $this->assertSame('self',app(RegistrationDataService::class)->values($minor)['billing_recipient_key']);
         $r = app(RegistrationDataService::class)->save($this->office, $this->tenant, null,
             $this->billingIntake(['birth_date' => '2008-11-30', 'billing_recipient_key' => 'self',
                 'email' => 'self@example.invalid', 'representatives' => [], 'mother_name' => 'Legacy data retained']));
@@ -211,10 +207,10 @@ SQL);
     {
         $service = app(\App\ClubUnio\Services\MemberBillingRecipientService::class);
         $rows = $this->billingIntake()['representatives'];
-        $this->assertSame([$this->billingIntake()['billing_recipient_key'] => 'Guardian'], $service->intakeOptions($this->tenant, $rows, '2018-01-01'));
+        $this->assertSame(['self'=>trans('billing_recipients.self'),$this->billingIntake()['billing_recipient_key'] => 'Guardian'], $service->intakeOptions($this->tenant, $rows, '2018-01-01'));
         $this->assertArrayHasKey('self', $service->intakeOptions($this->tenant, $rows, '2008-11-30'));
-        $this->assertSame([], $service->intakeOptions($this->tenant, [$this->contact(['is_legal' => false])], '2018-01-01'));
-        $this->assertSame([], $service->intakeOptions($this->tenant, [$this->contact(['valid_until' => '2026-11-29'])], '2018-01-01'));
+        $this->assertSame(['self'=>trans('billing_recipients.self')], $service->intakeOptions($this->tenant, [$this->contact(['is_legal' => false])], '2018-01-01'));
+        $this->assertSame(['self'=>trans('billing_recipients.self')], $service->intakeOptions($this->tenant, [$this->contact(['valid_until' => '2026-11-29'])], '2018-01-01'));
     }
 
     public function test_office_member_creation_returns_map_without_saving_client_keys_or_nominating_billing(): void
@@ -384,7 +380,7 @@ SQL);
             $html->assertSee(trans('billing_recipients.label'))->assertSee(trans('billing_recipients.choose'))
                 ->assertSee('name="billing_recipient_key"', false)->assertSee('name="representatives[0][client_key]"', false)
                 ->assertDontSee('name="billing_recipient_id"', false)->assertDontSee('name="mother_email"', false)
-                ->assertDontSee('value="self"', false)->assertDontSee('billing_recipients.', false);
+                ->assertSee('value="self"', false)->assertDontSee('billing_recipients.', false);
             $this->assertDoesNotMatchRegularExpression('/<option[^>]*value="representative:[^"]*"[^>]*selected/', (string) $html);
         }
     }
@@ -400,7 +396,7 @@ SQL);
         $this->assertContains('billing_recipient_key', $names);
         foreach (['billing_recipient_id','mother_name','mother_email','father_name','father_email'] as $legacy) $this->assertNotContains($legacy, $names);
         $select = \App\ClubUnio\Resources\RepresentativeFields::intakeBilling($this->tenant);
-        $this->assertNull($select->getDefaultState());
+        $this->assertSame('self',$select->getDefaultState());
         $this->assertSame(trans('billing_recipients.label'), $select->getLabel());
         config(['clubunio-representatives.enabled' => false]);
         $legacy = array_map(fn ($field) => $field->getName(), \App\ClubUnio\Resources\RegistrationFields::applicant());

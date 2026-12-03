@@ -64,7 +64,7 @@ class RegistrationProcessForms
             if (app(MemberBillingRecipientService::class)->enabled($tenant)) {
                 $intake=app(RegistrationDataService::class)->values($r);
                 $select('billing_recipient_key',trans('billing_recipients.label'),app(MemberBillingRecipientService::class)->intakeOptions($tenant,$intake['representatives']??[],$intake['birth_date']??null));
-                $values['billing_recipient_key']=$intake['billing_recipient_key']??null;
+                $values['billing_recipient_key']=($intake['billing_recipient_key']??null)?:'self';
             }
         }
         if ($action==='contribution') {

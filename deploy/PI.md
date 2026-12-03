@@ -1,5 +1,23 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Bestaetigte Verbandszuordnungen auf PROD (03.12.2026)
+
+16 direkt bestaetigte Dossiers um53 Felder korrigiert/ergaenzt; erneuter
+Abgleich0Writes. PROD-Gate268 Checks, separate Daten-/Deltawiederholung0Writes,
+346 andere Tabellen erhalten, verschluesselte Sicherung und HTTPS200.
+Zwei bestaetigte Dubletten-Merges wegen Import-/Bexio-Identitaeten noch offen;
+vier unbekannte Quellzuordnungen offen. DEV/Stage und Original-XLS unveraendert.
+[Umfang, Kopieabnahme und Merge-Pendenzen](CLUBUNIO-ASSOCIATION-REVIEWED-20261203.md).
+
+## KI-Menuebilder im Clubhaus (03.12.2026)
+
+Manuelle Bilderstellung mit privater Vorschau, Uebernehmen/Verwerfen und
+Veroeffentlichung ueber den Menue-Snapshot. Vereins-KI samt Budget/Freigabe
+erforderlich; keine automatische Generierung oder Wiederholung. DEV/Stage
+installiert, PROD-Gate in Arbeit. Lokal61 Tests/373 Assertions, DE/EN3079 Keys;
+je26 native Rollbackchecks ohne kostenpflichtige Provideraufrufe. Keine DDL,
+Demo-Inhalte nur DEV/Stage. [Bedienung und Releasebeleg](CLUBUNIO-CLUBHOUSE-MENU-IMAGES-20261203.md).
+
 ## Vollstaendige AHV in berechtigten Dossiers (03.12.2026)
 
 DEV/Stage/PROD: eigene und berechtigt zugeordnete Dossiers zeigen die volle AHV

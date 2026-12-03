@@ -52,7 +52,8 @@ final class RepresentativeFields
 
     public static function intakeBilling(Tenant $tenant): Select
     {
-        return Select::make('billing_recipient_key')->label(trans('billing_recipients.label'))
+        return Select::make('billing_recipient_key')->label(trans('billing_recipients.label'))->default('self')
+            ->afterStateHydrated(fn (Select $component) => $component->state($component->getState() ?: 'self'))
             ->translateLabel(false)
             ->placeholder(trans('billing_recipients.choose'))->required()->live()
             ->options(fn (Get $get) => app(MemberBillingRecipientService::class)->intakeOptions($tenant,

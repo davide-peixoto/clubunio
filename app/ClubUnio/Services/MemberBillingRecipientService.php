@@ -28,17 +28,12 @@ class MemberBillingRecipientService
         return CarbonImmutable::parse($birthDate, 'Europe/Zurich')->addYearsNoOverflow(18)->toDateString() > now('Europe/Zurich')->toDateString();
     }
 
-    private function selfAllowed(?string $birthDate, ?string $company = null): bool
-    {
-        return trim((string)$company)!=='' || (!$this->isMinor($birthDate) && $birthDate!==null && $birthDate!=='');
-    }
-
     public function selection(Member $member): ?string
     {
         return match ($member->billing_recipient_mode) {
             'self' => 'self',
             'representative' => $member->billing_representative_id ? 'representative:'.$member->billing_representative_id : null,
-            default => null,
+            default => 'self',
         };
     }
 
@@ -57,8 +52,7 @@ class MemberBillingRecipientService
 
     public function options(Member $member): array
     {
-        $options = [];
-        if (($this->selfAllowed($member->birth_date?->toDateString(), $member->company) || app(BillingReviewRules::class)->supplierMember($member) || app(BillingReviewRules::class)->sponsorMember($member))) $options['self'] = trans('billing_recipients.self');
+        $options = ['self' => trans('billing_recipients.self')];
         if (! $member->exists) return $options;
         $rows = MemberRepresentative::where('tenant_id', $member->tenant_id)->where('member_id', $member->id)
             ->where('state', 'approved')->where('is_legal', true)->with(['contact', 'relationType'])->orderBy('id')->get();
@@ -74,7 +68,7 @@ class MemberBillingRecipientService
         $tenant = Tenant::findOrFail($member->tenant_id);
         abort_unless($this->enabled($tenant), 503);
         if ($member->billing_recipient_mode === 'self') {
-            if (! ($this->selfAllowed($member->birth_date?->toDateString(), $member->company) || app(BillingReviewRules::class)->supplierMember($member) || app(BillingReviewRules::class)->sponsorMember($member)) || ! filter_var($member->email, FILTER_VALIDATE_EMAIL)) $this->invalid('invalid_self');
+            if (! filter_var($member->email, FILTER_VALIDATE_EMAIL)) $this->invalid('invalid_self');
             return ['recipient_id' => null, 'field' => 'email', 'representative_id' => null,
                 'name' => trim($member->company ?: $member->first_name.' '.$member->last_name), 'email' => trim($member->email)];
         }
@@ -101,9 +95,10 @@ class MemberBillingRecipientService
     public function validateIntake(Tenant $tenant, array $values, array $rows): string
     {
         abort_unless($this->enabled($tenant), 503);
-        $selection = $values['billing_recipient_key'] ?? null;
+        $selection = $values['billing_recipient_key'] ?? 'self';
+        if (is_string($selection) && trim($selection) === '') $selection = 'self';
         if ($selection === 'self') {
-            if (! $this->selfAllowed($values['birth_date'] ?? null, $values['company'] ?? null) || ! filter_var($values['email'] ?? null, FILTER_VALIDATE_EMAIL)) $this->invalid('invalid_self');
+            if (! filter_var($values['email'] ?? null, FILTER_VALIDATE_EMAIL)) $this->invalid('invalid_self');
             return 'self';
         }
         if (! is_string($selection) || ! preg_match('/^representative:([a-zA-Z0-9-]{1,64})$/D', $selection, $match)) $this->invalid();
@@ -120,7 +115,7 @@ class MemberBillingRecipientService
 
     public function intakeOptions(Tenant $tenant, array $rows, ?string $birthDate, ?string $company = null): array
     {
-        $options = $this->selfAllowed($birthDate, $company) ? ['self' => trans('billing_recipients.self')] : [];
+        $options = ['self' => trans('billing_recipients.self')];
         $today = now('Europe/Zurich')->toDateString();
         $counts = array_count_values(array_filter(array_column($rows, 'client_key'), 'is_string'));
         foreach ($rows as $row) {

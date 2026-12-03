@@ -182,7 +182,7 @@ SQL);
     }
 
     #[DataProvider('locales')]
-    public function test_normal_member_create_form_uses_real_intake_options_and_never_autopicks(string $locale): void
+    public function test_normal_member_create_form_defaults_to_self_and_preserves_explicit_nomination(string $locale): void
     {
         app()->setLocale($locale);
         $page = $this->page('member', initial: $this->initial());
@@ -190,8 +190,8 @@ SQL);
         $this->assertInstanceOf(Select::class, $select);
         $this->assertTrue($select->isRequired());
         $this->assertSame(trans('billing_recipients.label'), $select->getLabel());
-        $this->assertSame(['representative:'.self::FIRST => 'First guardian', 'representative:'.self::SECOND => 'Second guardian'], $select->getOptions());
-        $this->assertNull($select->getState());
+        $this->assertSame(['self' => trans('billing_recipients.self'), 'representative:'.self::FIRST => 'First guardian', 'representative:'.self::SECOND => 'Second guardian'], $select->getOptions());
+        $this->assertSame('self', $select->getState());
         $this->assertInstanceOf(Repeater::class, $this->field($page, 'representatives'));
         $this->assertTrue($this->field($page, 'representatives')->isVisible());
         $rowSchema = array_values($this->field($page, 'representatives')->getChildSchemas())[0];
@@ -207,10 +207,10 @@ SQL);
         $page->assertSee(trans('billing_recipients.label'))->assertSee(trans('representatives.add'));
         $page->set('data.birth_date', '1980-01-01');
         $this->assertArrayHasKey('self', $this->field($page, 'billing_recipient_key')->getOptions());
-        $this->assertNull($this->field($page, 'billing_recipient_key')->getState());
+        $this->assertSame('self', $this->field($page, 'billing_recipient_key')->getState());
         $page->set('data.birth_date', '2018-01-01')->set('data.representatives', [self::SECOND => $this->rows()[self::SECOND]]);
-        $this->assertCount(1, $this->field($page, 'billing_recipient_key')->getOptions());
-        $this->assertNull($this->field($page, 'billing_recipient_key')->getState());
+        $this->assertCount(2, $this->field($page, 'billing_recipient_key')->getOptions());
+        $this->assertSame('self', $this->field($page, 'billing_recipient_key')->getState());
     }
 
     #[DataProvider('locales')]
@@ -221,11 +221,11 @@ SQL);
         $page = $this->page('member', $member, $member->getAttributes());
         $select = $this->field($page, 'billing_recipient_key');
         $this->assertSame('representative:101', $select->getState());
-        $this->assertSame(['representative:101' => 'Stored guardian ('.($locale === 'de' ? 'Vertretung' : 'Representative').')'], $select->getOptions());
+        $this->assertSame(['self' => trans('billing_recipients.self'), 'representative:101' => 'Stored guardian ('.($locale === 'de' ? 'Vertretung' : 'Representative').')'], $select->getOptions());
         $this->assertTrue($this->field($page, 'representatives')->isHidden());
         $page->assertSee(trans('billing_recipients.label'))->assertDontSee('Foreign guardian');
         $this->db->table('clubora.member_representatives')->where('id', 101)->update(['state' => 'revoked']);
-        $this->assertSame([], $select->getOptions());
+        $this->assertSame(['self' => trans('billing_recipients.self')], $select->getOptions());
     }
 
     #[DataProvider('locales')]
@@ -242,13 +242,13 @@ SQL);
         $page->set('data.birth_date', '2008-11-30'); // Exactly eighteen on the frozen date.
         $this->assertArrayHasKey('self', $this->field($page, 'billing_recipient_key')->getOptions());
         $page->set('data.birth_date', '2008-12-01');
-        $this->assertArrayNotHasKey('self', $this->field($page, 'billing_recipient_key')->getOptions());
+        $this->assertArrayHasKey('self', $this->field($page, 'billing_recipient_key')->getOptions());
         $page->set('data.birth_date', null);
-        $this->assertArrayNotHasKey('self', $this->field($page, 'billing_recipient_key')->getOptions());
+        $this->assertArrayHasKey('self', $this->field($page, 'billing_recipient_key')->getOptions());
         $page->set('data.company', 'Synthetic organisation');
         $this->assertArrayHasKey('self', $this->field($page, 'billing_recipient_key')->getOptions());
         $page->set('data.company', null);
-        $this->assertArrayNotHasKey('self', $this->field($page, 'billing_recipient_key')->getOptions());
+        $this->assertArrayHasKey('self', $this->field($page, 'billing_recipient_key')->getOptions());
         $this->assertNull($member->fresh()->company);
     }
 
@@ -264,8 +264,8 @@ SQL);
         $this->assertNotNull($second->getComponent(fn ($component) => $component instanceof Repeater && $component->getName() === 'representatives'));
         $select = $second->getComponent(fn ($component) => $component instanceof Select && $component->getName() === 'billing_recipient_key');
         $this->assertSame(trans('billing_recipients.label'), $select->getLabel());
-        $this->assertNull($select->getState());
-        $this->assertCount(2, $select->getOptions());
+        $this->assertSame('self', $select->getState());
+        $this->assertCount(3, $select->getOptions());
         $this->assertNull($this->field($page, 'billing_recipient_id'));
         $this->assertNull($this->field($page, 'mother_email'));
         $this->assertFalse($this->field($page, 'email')->isRequired());
@@ -273,13 +273,13 @@ SQL);
     }
 
     #[DataProvider('locales')]
-    public function test_real_guided_capture_mount_starts_without_automatic_billing_nomination(string $locale): void
+    public function test_real_guided_capture_mount_defaults_to_self(string $locale): void
     {
         app()->setLocale($locale);
         $page = new GuidedCapture;
         $page->kind = 'member';
         $page->mount();
-        $this->assertNull($page->data['billing_recipient_key']);
+        $this->assertSame('self', $page->data['billing_recipient_key']);
         $this->assertSame([], $page->data['representatives']);
         $this->assertArrayNotHasKey('billing_recipient_id', $page->data);
         $this->assertSame(1, (int) $page->data['status_id']);
@@ -294,8 +294,8 @@ SQL);
         $this->assertFalse($this->field($page, 'email')->isRequired());
         $this->assertNull($this->field($page, 'billing_recipient_id'));
         $this->assertNull($this->field($page, 'mother_email'));
-        $this->assertNull($this->field($page, 'billing_recipient_key')->getState());
-        $page->call('validateForm')->assertHasErrors(['data.billing_recipient_key' => 'required']);
+        $this->assertSame('self', $this->field($page, 'billing_recipient_key')->getState());
+        $page->set('data.billing_recipient_key', null)->call('validateForm')->assertHasErrors(['data.billing_recipient_key' => 'required']);
         $page->set('data.billing_recipient_key', 'representative:'.self::SECOND)->call('validateForm')->assertHasNoErrors();
         $this->assertNull($page->instance()->data['email']);
         $page->assertSee(trans('billing_recipients.label'))->assertSee(trans('representatives.title'));
@@ -310,7 +310,7 @@ SQL);
         $select = $this->field($page, 'billing_recipient_key');
         $this->assertTrue($select->isVisible());
         $this->assertSame('representative:'.self::SECOND, $select->getState());
-        $this->assertSame(['representative:'.self::FIRST => 'First guardian', 'representative:'.self::SECOND => 'Second guardian'], $select->getOptions());
+        $this->assertSame(['self' => trans('billing_recipients.self'), 'representative:'.self::FIRST => 'First guardian', 'representative:'.self::SECOND => 'Second guardian'], $select->getOptions());
         $this->assertSame(trans('billing_recipients.label'), $select->getLabel());
         $page->assertSee(trans('billing_recipients.label'));
         $page->set('data.status_id', 2);
@@ -318,8 +318,8 @@ SQL);
         $page->set('data.status_id', 3);
         $this->assertTrue($this->field($page, 'billing_recipient_key')->isHidden());
         $unnominated = $this->page('acceptance', $this->registration(null), ['status_id' => 1]);
-        $this->assertNull($this->field($unnominated, 'billing_recipient_key')->getState());
-        $this->assertCount(2, $this->field($unnominated, 'billing_recipient_key')->getOptions());
+        $this->assertSame('self', $this->field($unnominated, 'billing_recipient_key')->getState());
+        $this->assertCount(3, $this->field($unnominated, 'billing_recipient_key')->getOptions());
     }
 
     #[DataProvider('locales')]
@@ -330,7 +330,7 @@ SQL);
         $page = $this->page('applicant', $record, app(RegistrationDataService::class)->formValues($record));
         $select = $this->field($page, 'billing_recipient_key');
         $this->assertSame('representative:'.self::SECOND, $select->getState());
-        $this->assertSame(['representative:'.self::FIRST => 'First guardian', 'representative:'.self::SECOND => 'Second guardian'], $select->getOptions());
+        $this->assertSame(['self' => trans('billing_recipients.self'), 'representative:'.self::FIRST => 'First guardian', 'representative:'.self::SECOND => 'Second guardian'], $select->getOptions());
         $this->assertSame(['First guardian', 'Second guardian'], array_column($this->field($page, 'representatives')->getState(), 'name'));
     }
 

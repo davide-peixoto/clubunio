@@ -17,7 +17,7 @@ return [
     'self' => 'Mitglied selbst',
     'representative' => 'Gesetzliche Vertretung',
     'selection_required' => 'Bitte einen Rechnungsempfaenger ausdruecklich auswaehlen.',
-    'invalid_self' => 'Bei Minderjaehrigen bitte eine gesetzliche Vertretung waehlen. Der Rechnungsempfaenger benoetigt eine gueltige E-Mail-Adresse.',
+    'invalid_self' => 'Der Rechnungsempfaenger benoetigt eine gueltige E-Mail-Adresse.',
     'not_available' => 'Die ausgewaehlte gesetzliche Vertretung ist nicht mehr verfuegbar. Bitte Freigabe, Geltungsdauer und E-Mail pruefen.',
     'migration_required' => 'Der bisherige Rechnungsempfaenger muss zuerst eindeutig einer gesetzlichen Vertretung zugeordnet werden.',
     'conflict' => 'Die Mitglieds- oder Vertretungsdaten wurden geaendert. Bitte erneut oeffnen und die Auswahl pruefen.',
