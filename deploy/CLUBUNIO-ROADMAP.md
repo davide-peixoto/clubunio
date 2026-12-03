@@ -7,6 +7,14 @@ Lead/Anfragenotiz uebernommen. Dedupe, Wiederholungen und DE/EN geprueft;
 vorhandene Leadangaben/Status erhalten. Private Bridge ohne ERP-Webzugangsdaten.
 [Abnahme, Sicherung und Rueckweg](CLUBUNIO-WEBSITE-CRM-20261203.md).
 
+## Gefuehrte Aufnahme (03.12.2026)
+
+Web/App-Fachablauf mit Trainerfeedback, BO-Aufnahme, Lizenzsperre und separatem
+Beitragsentscheid umgesetzt; additive DEV-Migration nach Restore-/Rollbackprobe.
+Keine automatische Uebernahme offener Altfalle, keine Ruecksetzung abgeschlossener
+Aufnahmen/Rechnungen. Stage/PROD-Promotion weiter offen und fuer PROD nur ueber
+den verbindlichen SVS-Release-Gate. [Schritte, Nachweise und Rueckweg](CLUBUNIO-ADMISSIONS-20261203.md).
+
 ## ERP-Anmeldung mit ClubUnio beschriftet (03.12.2026)
 
 Button DE/EN: «Anmelden mit ClubUnio» / «Login with ClubUnio».

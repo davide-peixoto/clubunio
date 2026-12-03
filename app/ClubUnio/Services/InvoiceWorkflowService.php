@@ -100,6 +100,7 @@ class InvoiceWorkflowService
             abort_unless($this->editable($actor, $tenant, $invoice, $function) || $cancellable || $archivable, 403);
             $before = $invoice->only(['notes', 'revision', 'workflow_status_id', 'active', 'tax_mode', 'rounding_cents', 'invoice_category_id']);
             $detail = [];
+            if ($operation === 'release') app(AdmissionContributionService::class)->assertInvoice($tenant, $invoice);
             if ($operation === 'header') {
                 $data = Validator::make($input, ['notes' => 'nullable|string|max:4000', 'tax_mode' => 'sometimes|required|in:exempt,inclusive',
                     'invoice_category_id' => 'sometimes|nullable|integer|min:1'])->validate();

@@ -62,6 +62,7 @@ final class MobileRegistrationData
         $r = $this->registration($actor, $tenant, $id); $permissions = app(ModulePermissionService::class);
         $values = app(RegistrationDataService::class)->formValues($r); // Deliberately excludes AHV.
         $dto = $this->summary($r);
+        $dto['HasAdmissionProcess'] = app(\App\ClubUnio\Services\RegistrationProcessService::class)->managed($r) || app(\App\ClubUnio\Services\RegistrationProcessService::class)->enabled($tenant);
         foreach (self::FIELDS as $legacy => $field) { $dto[$legacy] = $values[$field] ?? null; }
         // The original country picker uses codes; IDs remain the canonical server contract.
         foreach (['Land' => 'country_id', 'Nationalitaet' => 'nationality_id'] as $field => $idField) {

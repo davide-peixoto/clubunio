@@ -86,7 +86,7 @@ class ContributionPreview extends Page
             ->action(function (array $data) {
                 $this->batchResults = [];
                 $this->batch = app(ContributionBatchService::class)->preview(Filament::auth()->user(), Filament::getTenant(), (int) $data['season_id']);
-            }), ...ContributionBasisActions::make()];
+            }), \App\ClubUnio\Resources\AdmissionContributionActions::policy(), ...ContributionBasisActions::make()];
     }
 
     public function createDraft(): void

@@ -7,6 +7,13 @@ Lead/Anfragenotiz uebernommen. Dedupe, Wiederholungen und DE/EN geprueft;
 vorhandene Leadangaben/Status erhalten. Private Bridge ohne ERP-Webzugangsdaten.
 [Abnahme, Sicherung und Rueckweg](deploy/CLUBUNIO-WEBSITE-CRM-20261203.md).
 
+## Gefuehrte Aufnahme (03.12.2026)
+
+Sportliche Zusage, endgueltige Aufnahme, Lizenznachweis und saisonbezogener
+Beitragsentscheid getrennt; Webdialoge und persoenliche App/API vorbereitet.
+Nur DEV-Pilot, Stage/PROD unveraendert. Bestehende Aufnahmen und Rechnungen
+bleiben erhalten. [Ablauf, Abnahme und Migrationsplan](deploy/CLUBUNIO-ADMISSIONS-20261203.md).
+
 ## ERP-Anmeldung mit ClubUnio beschriftet (03.12.2026)
 
 Button DE/EN: «Anmelden mit ClubUnio» / «Login with ClubUnio».

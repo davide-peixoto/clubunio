@@ -59,6 +59,10 @@ final class ProfileUi
     public static function actionFunction(string $name): ?string
     {
         return match ($name) {
+            'admissionOverview' => 'view', 'admissionPolicy' => 'configure',
+            'admission_start', 'admission_assign', 'admission_waitlist', 'admission_consent', 'admission_entry', 'admission_reject', 'admission_withdraw', 'admission_reopen' => 'approve',
+            'admission_trial', 'admission_recommend', 'admission_repeat_trial' => 'sport_review',
+            'admission_feedback' => 'trial_feedback', 'admission_accept' => 'accept', 'admission_license' => 'license',
             'complete' => 'complete',
             'view', 'member', 'family', 'details', 'inspect', 'compare', 'dossierHistory', 'timeline', 'history', 'positions', 'viewCustomerCredit',
             'loadView', 'saveView', 'manageView', 'deleteView', 'calculate', 'seasonRun', 'publicDisplay', 'publicForm',
@@ -125,6 +129,8 @@ final class ProfileUi
             return self::allows('team_material', $action->getName());
         }
         $function = self::actionFunction($action->getName());
+        if ($action->getName() === 'admissionContribution') return self::allows('contributions', 'approve') && self::allows('registrations', 'view');
+        if ($action->getName() === 'admissionContributionPolicy') return self::allows('contributions', 'update');
         if ($function === null) {
             return false;
         }

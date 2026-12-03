@@ -40,6 +40,9 @@ class ContributionInvoiceService
         app(ModulePermissionService::class)->authorize($actor, $tenant, 'contributions', 'view');
         $member = app(MemberAccessService::class)->activeMembers($tenant)->findOrFail($memberId);
         $season = Season::where('tenant_id', $tenant->id)->where('active', true)->findOrFail($seasonId);
+        $existingInvoice = Invoice::where('tenant_id', $tenant->id)->where('active', true)->where('member_id', $memberId)->where('season_id', $seasonId)
+            ->whereHas('activeLines', fn ($q) => $q->where('tenant_id', $tenant->id)->where('contribution', true))->get();
+        if ($existingInvoice->count() === 1 && ($frozen = $this->frozen($tenant, $existingInvoice->sole()))) return $frozen;
         $snapshot = app(ContributionPolicyService::class)->snapshot($tenant, $seasonId, [$memberId]);
         $players = $member->teamPlayers()->where('tenant_id', $tenant->id)->where('active', true)->whereHas('teamSeason', fn ($q) => $q->where('tenant_id', $tenant->id)->where('active', true)->where('season_id', $seasonId))->get(['team_season_id', 'invoice_line_id']);
         if ($players->isEmpty()) {
@@ -102,6 +105,11 @@ class ContributionInvoiceService
                 throw (new ModelNotFoundException)->setModel(Member::class, [$id]);
             }
             try {
+                $memberExisting = $existing->get($id, collect());
+                if ($memberExisting->count() === 1) {
+                    $invoice = Invoice::where('tenant_id', $tenant->id)->findOrFail($memberExisting->sole()->invoice_id);
+                    if ($frozen = $this->frozen($tenant, $invoice)) { $rows[] = $frozen; continue; }
+                }
                 $memberPlayers = $players->get($id, collect());
                 $teamBasis = app(ContributionPolicyService::class)->teamBasis($member, $memberPlayers, $snapshot);
                 $matching = $teamBasis ? collect([$teamBasis['rule']]) : $rules->filter(fn ($rule) => $member->birth_date && (int) $rule->gender_id === (int) $member->gender_id
@@ -113,6 +121,19 @@ class ContributionInvoiceService
         }
 
         return $rows;
+    }
+
+    private function frozen(Tenant $tenant, Invoice $invoice): ?array
+    {
+        $service = app(AdmissionContributionService::class);
+        $snapshot = $service->invoiceSnapshot($tenant, $invoice);
+        if (! $snapshot) return null;
+        $service->assertInvoice($tenant, $invoice);
+        $result = $snapshot['calculation'];
+        unset($result['fingerprint']);
+        $result['existing_invoice_id'] = (int) $invoice->id;
+        $result['fingerprint'] = hash('sha256', json_encode($result, JSON_THROW_ON_ERROR));
+        return $result;
     }
 
     private function result(Member $member, Season $season, Collection $rules, Collection $families, Collection $existing, Collection $players, array $basis = []): array
@@ -148,6 +169,11 @@ class ContributionInvoiceService
         if ($basis) {
             $result['contribution_basis'] = $basis;
         }
+        $terms = app(AdmissionContributionService::class)->context(Tenant::findOrFail($member->tenant_id), $member->id, $season->id);
+        if ($terms) {
+            $result = array_replace($result, app(AdmissionContributionService::class)->calculation($terms, $gross, $discount, (bool) $exempt));
+            if (! $exempt) $result['discount_reason'] = trans('admission_contributions.mode.'.($terms['terms']['mode'] ?? 'standard'));
+        }
         $result['fingerprint'] = hash('sha256', json_encode($result, JSON_THROW_ON_ERROR));
 
         return $result;
@@ -168,6 +194,9 @@ class ContributionInvoiceService
             if ($preview['existing_invoice_id']) {
                 return Invoice::where('tenant_id', $tenant->id)->findOrFail($preview['existing_invoice_id']);
             }
+            if ($preview['creation_blocker'] ?? null) {
+                $this->fail(trans('admission_contributions.errors.'.$preview['creation_blocker']));
+            }
             if (! hash_equals($preview['fingerprint'], $fingerprint)) {
                 $this->fail(__('Die Berechnungsgrundlagen wurden geändert. Bitte erneut berechnen.'));
             }
@@ -186,6 +215,7 @@ class ContributionInvoiceService
                 'gross_amount' => $money($preview['gross_cents']), 'discount' => $money($preview['discount_cents']),
                 'net_amount' => $money($preview['net_cents']), 'contribution' => true, 'status_id' => $status->id,
                 'bexio_product_id' => $preview['bexio_product_id']])->save();
+            app(AdmissionContributionService::class)->captureInvoice($actor, $tenant, $invoice, $line, $preview);
             $players = TeamPlayer::where('tenant_id', $tenant->id)->where('member_id', $memberId)->where('active', true)
                 ->whereNull('invoice_line_id')->whereHas('teamSeason', fn ($q) => $q->where('tenant_id', $tenant->id)->where('active', true)->where('season_id', $seasonId))->lockForUpdate()->get();
             foreach ($players as $player) {

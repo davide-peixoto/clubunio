@@ -27,13 +27,15 @@ class RegistrationMessageService
         ];
         $accounts = $db->table('clubora.tenant_accounts as ta')->join('clubora.accounts as a', 'a.id', '=', 'ta.account_id')
             ->where('ta.tenant_id', $tenant->id)->where('a.active', true);
-        if ($event === 'registration.created') {
-            $accounts->whereIn('ta.role', ['office', 'admin']);
+        $processRecipient = str_starts_with($event, 'registration.process.')
+            || (in_array($event, ['registration.review', 'registration.created'], true) && app(RegistrationProcessService::class)->managed($r));
+        if (in_array($event, ['registration.created', 'registration.process.recommend', 'registration.process.license'], true)) {
+            $accounts->whereIn('ta.role', $processRecipient ? ['office', 'admin', 'profile'] : ['office', 'admin']);
         } else {
             $members = app(MemberAccessService::class)->activeMembers($tenant);
-            if ($event === 'registration.review') {
+            if (in_array($event, ['registration.review', 'registration.process.feedback'], true)) {
                 $members->whereKey($r->technical_lead_member_id ?? -1);
-                $accounts->where('ta.role', 'technical_lead');
+                $accounts->whereIn('ta.role', $processRecipient ? ['technical_lead', 'profile'] : ['technical_lead']);
             } elseif (str_starts_with($event, 'registration.staff.') && $r->team_season_id) {
                 $members->whereIn('id', $db->table('clubora.team_staff')->where('tenant_id', $tenant->id)->where('team_season_id', $r->team_season_id)->where('active', true)->select('member_id'));
             } else {
@@ -44,6 +46,17 @@ class RegistrationMessageService
                 ->whereIn('member_id', $members->select('clubora.members.id'))->select('account_id'));
         }
         foreach ($accounts->distinct()->pluck('ta.account_id') as $account) {
+            if ($processRecipient) {
+                $recipient = Account::whereKey($account)->first();
+                if (! $recipient) continue;
+                $permissions = app(ModulePermissionService::class);
+                $allowed = in_array($event, ['registration.review', 'registration.process.feedback'], true)
+                    ? app(RegistrationProcessService::class)->allows($recipient, $tenant, $r, 'recommend')
+                    : ($permissions->allows($recipient, $tenant, 'registrations', 'accept')
+                        || ($event === 'registration.process.license' && $permissions->allows($recipient, $tenant, 'registrations', 'view')
+                            && $permissions->allows($recipient, $tenant, 'contributions', 'approve')));
+                if (! $allowed || ! app(RegistrationProcessService::class)->visible($recipient, $tenant)->whereKey($r->id)->exists()) continue;
+            }
             $message = app(MessageTemplateService::class)->renderForAccount($tenant, $event, 'push', $messageValues, $account);
             if (! $message) {
                 continue;

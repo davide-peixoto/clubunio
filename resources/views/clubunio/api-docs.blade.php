@@ -19,13 +19,14 @@
 </head>
 <body>
     @php($clubhouse = $clubhouse ?? false)
-    @php($surfaceQuery = $pitch ? '?surface=pitch-planning' : ($clubhouse ? '?surface=clubhouse' : ''))
+    @php($surfaceQuery = !empty($admissions) ? '?surface=admissions' : ($pitch ? '?surface=pitch-planning' : ($clubhouse ? '?surface=clubhouse' : '')))
     <header>
         <h1>{{ __('ClubUnio API') }}</h1>
         <span>{{ $tenant->name }}</span>
         <a href="{{ url('/api-docs/openapi.json').$surfaceQuery }}">{{ __('OpenAPI JSON') }}</a>
         <a href="{{ url('/api-docs?surface=pitch-planning') }}">{{ __('Platzplanung API') }}</a>
         <a href="{{ url('/api-docs?surface=clubhouse') }}">{{ trans('clubhouse.api_docs') }}</a>
+        <a href="{{ url('/api-docs?surface=admissions') }}">{{ trans('registration_process.api_docs') }}</a>
         <a href="{{ url('/') }}">{{ __('ClubUnio') }}</a>
     </header>
     <main id="swagger-ui"></main>

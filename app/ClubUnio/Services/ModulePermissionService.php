@@ -15,7 +15,7 @@ final class ModulePermissionService
     private const MODELS = [
         'members' => ['Member', 'MemberNote', 'MemberFunction', 'MemberKey', 'Sponsorship', 'MemberBankAccount', 'CanonicalContact', 'MemberRepresentative'],
         'team_material' => ['TeamMaterial', 'TeamMaterialHandover', 'TeamMaterialEvent'],
-        'registrations' => ['Registration'], 'member_changes' => ['MemberChangeRequest'],
+        'registrations' => ['Registration', 'RegistrationProcess', 'RegistrationTrial', 'RegistrationTrialFeedback'], 'member_changes' => ['MemberChangeRequest'],
         'documents' => ['MemberDocument', 'MaterialReceipt', 'LegacyMaterialReceipt', 'DocumentSeries', 'DocumentSeriesTemplate', 'DocumentSeriesRecipient'],
         'sponsor_runs' => ['SponsorRunEvent', 'SponsorRunParticipant', 'SponsorRunPledge'],
         'families' => ['Family', 'FamilyMember'], 'seasons' => ['Season'],

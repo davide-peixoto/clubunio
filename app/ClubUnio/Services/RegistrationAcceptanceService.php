@@ -19,6 +19,7 @@ class RegistrationAcceptanceService
             throw new \LogicException('Registration acceptance requires the review transaction.');
         }
         abort_unless(app(RegistrationReviewService::class)->canReview($actor, $tenant, $r), 403);
+        app(RegistrationProcessService::class)->assertAcceptanceAllowed($actor, $tenant, $r);
         if (app(MemberBillingRecipientService::class)->enabled($tenant)) {
             $values = app(RegistrationDataService::class)->values($r);
             if (array_key_exists('billing_recipient_key', $input)) $values['billing_recipient_key'] = $input['billing_recipient_key'];

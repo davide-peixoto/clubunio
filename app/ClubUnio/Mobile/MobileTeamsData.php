@@ -178,7 +178,8 @@ final class MobileTeamsData
         $resolved=$this->team($actor,$tenant,$team);
         $row=$this->teamRegistrations($actor,$tenant,$team)->with(['status'=>fn($q)=>$q->withoutGlobalScopes()->where('tenant_id',$tenant->id)])
             ->whereKey($registration)->firstOrFail();
-        if (!$this->privateRegistrations($actor,$tenant)) return $this->basicRegistration($row,$resolved);
+        if (!$this->privateRegistrations($actor,$tenant)) return $this->basicRegistration($row,$resolved) + [
+            'HasAdmissionProcess' => app(\App\ClubUnio\Services\RegistrationProcessService::class)->managed($row) || app(\App\ClubUnio\Services\RegistrationProcessService::class)->enabled($tenant)];
         abort_unless(config('clubunio-mobile.native_registrations_enabled',false),503);
         return app(MobileRegistrationData::class)->details($actor,$tenant,$registration)+['CanReadPrivateDetails'=>true];
     }

@@ -141,6 +141,8 @@ Route::middleware('auth:portal')->group(function () {
     Route::post('/portal/{tenant:slug}/notifications/read-all', [NotificationPortalController::class, 'readAll'])->name('clubunio.portal.notifications.read-all');
     Route::post('/portal/{tenant:slug}/notifications/{notification}/read', [NotificationPortalController::class, 'read'])->whereNumber('notification')->name('clubunio.portal.notifications.read');
     Route::get('/portal/{tenant:slug}/registrations', [RegistrationPortalController::class, 'index'])->name('clubunio.portal.registrations');
+    Route::get('/portal/{tenant:slug}/registrations/{registration}/process', [RegistrationPortalController::class, 'process'])->whereNumber('registration')->name('clubunio.portal.registration.process');
+    Route::post('/portal/{tenant:slug}/registrations/{registration}/process/{operation}', [RegistrationPortalController::class, 'processWrite'])->whereNumber('registration')->whereIn('operation', ['transition', 'trials', 'feedback'])->middleware('throttle:30,1')->name('clubunio.portal.registration.process.write');
     Route::get('/portal/{tenant:slug}/registrations/{registration}', [RegistrationPortalController::class, 'show'])->whereNumber('registration')->name('clubunio.portal.registration');
     Route::post('/portal/{tenant:slug}/registrations/{registration}', [RegistrationPortalController::class, 'update'])->whereNumber('registration')->name('clubunio.portal.registration.update');
     Route::get('/portal/{tenant:slug}/registration-documents/{document}', [RegistrationPortalController::class, 'document'])->whereNumber('document')->name('clubunio.portal.registration.document');

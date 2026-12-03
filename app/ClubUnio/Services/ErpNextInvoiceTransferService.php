@@ -26,6 +26,7 @@ class ErpNextInvoiceTransferService
         DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $revision) {
             $this->lockAndAuthorize($actor, $tenant, 'send');
             $invoice = $this->invoice($tenant, $id);
+            app(AdmissionContributionService::class)->assertInvoice($tenant, $invoice);
             $row = self::query($tenant)->where('invoice_id', $id)->first();
             if ($row) {
                 return;
@@ -62,6 +63,7 @@ class ErpNextInvoiceTransferService
         return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $create) {
             $this->lockAndAuthorize($actor, $tenant, $create ? 'send' : 'view');
             $invoice = $this->invoice($tenant, $id);
+            if ($create) app(AdmissionContributionService::class)->assertInvoice($tenant, $invoice);
             $row = self::query($tenant)->where('invoice_id', $id)->first();
             abort_unless($row, 404);
             $result = $this->syncLocked($tenant, $row, $create ? $invoice : null);
@@ -109,6 +111,7 @@ class ErpNextInvoiceTransferService
             ? $this->client->get($config, 'Sales Invoice', $row->remote_id)
             : $this->client->find($config, 'Sales Invoice', $row->reference);
         if ($remote === null && $invoice !== null) {
+            app(AdmissionContributionService::class)->assertInvoice($tenant, $invoice);
             $payload = $this->payload($config, $tenant, $invoice, $row);
             $remote = $this->client->create($config, 'Sales Invoice', $payload);
             abort_unless((string) ($remote['docstatus'] ?? '') === '0'

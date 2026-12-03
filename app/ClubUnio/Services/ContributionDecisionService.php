@@ -140,9 +140,10 @@ final class ContributionDecisionService
         }
         $choices = $existingLines->count() > 1 ? [] : ($existing ? ['keep'] : []);
         if (! $error && $calculation) {
-            if (! $existing) {
+            if (! $existing && empty($calculation['creation_blocker'])) {
                 $choices[] = 'create';
-            } elseif ($adjustment['editable']) {
+            } elseif ($adjustment['editable'] && empty($calculation['creation_blocker'])
+                && ! app(AdmissionContributionService::class)->invoiceSnapshot($tenant, $invoice)) {
                 $choices[] = 'adjust';
             }
         }

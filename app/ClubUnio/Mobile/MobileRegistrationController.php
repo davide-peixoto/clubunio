@@ -21,6 +21,33 @@ final class MobileRegistrationController implements \Illuminate\Routing\Controll
     public function create(Request $r) { return $this->write($r, fn ($actor, $tenant) => app(MobileRegistrationCommands::class)->intake($actor, $tenant, null, $r->all())); }
     public function intake(Request $r) { return $this->write($r, fn ($actor, $tenant) => app(MobileRegistrationCommands::class)->intake($actor, $tenant, (int) $r->route('registration'), $r->all())); }
     public function review(Request $r) { return $this->write($r, fn ($actor, $tenant) => app(MobileRegistrationCommands::class)->review($actor, $tenant, (int) $r->route('registration'), $r->all())); }
+    public function process(Request $r) {
+        return response()->json(['data' => app(\App\ClubUnio\Services\RegistrationProcessService::class)->view(
+            $r->attributes->get('mobile.actor'), $r->attributes->get('mobile.tenant'), (int) $r->route('registration'))]);
+    }
+    public function processForm(Request $r) {
+        return response()->json(['data' => app(\App\ClubUnio\Services\RegistrationProcessForms::class)->get(
+            $r->attributes->get('mobile.actor'), $r->attributes->get('mobile.tenant'), (int) $r->route('registration'), $r->route('action'))]);
+    }
+    public function processWrite(Request $r) {
+        $data = $this->guarded($r, function ($actor, $tenant) use ($r) {
+            $service = app(\App\ClubUnio\Services\RegistrationProcessService::class);
+            $id = (int) $r->route('registration');
+            return match ($r->route('operation')) {
+                'trials' => $service->saveTrial($actor, $tenant, $id, $r->all()),
+                'feedback' => $service->feedback($actor, $tenant, $id, $r->all()),
+                'contribution' => $this->contribution($actor, $tenant, $id, $r->all()),
+                default => $service->transition($actor, $tenant, $id, $r->all()),
+            };
+        });
+        return response()->json(['data' => $data]);
+    }
+    private function contribution($actor, $tenant, int $id, array $values): array {
+        $facts = app(\App\ClubUnio\Services\RegistrationProcessService::class)->view($actor, $tenant, $id);
+        abort_unless(in_array('contribution', $facts['allowed_actions'], true), 403);
+        app(\App\ClubUnio\Services\AdmissionContributionService::class)->approve($actor, $tenant, $id, $values);
+        return app(\App\ClubUnio\Services\RegistrationProcessService::class)->view($actor, $tenant, $id);
+    }
     public function upload(Request $r) {
         abort_unless(config('clubunio-mobile.uploads_enabled'), 503);
         $upload = $this->guarded($r, function ($actor, $tenant) use ($r) {

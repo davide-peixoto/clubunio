@@ -13,6 +13,11 @@ class Registration extends CatalogModel
         return $this->belongsTo(Member::class, 'technical_lead_member_id');
     }
 
+    public function process()
+    {
+        return $this->hasOne(RegistrationProcess::class);
+    }
+
     public function member()
     {
         return $this->belongsTo(Member::class);

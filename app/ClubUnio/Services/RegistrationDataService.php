@@ -157,6 +157,7 @@ class RegistrationDataService
             }
             $r->forceFill(['applicant_encrypted' => Crypt::encryptString(json_encode($details, JSON_THROW_ON_ERROR)), 'details_complete' => true,
                 'revision' => $id ? $r->revision + 1 : 1])->save();
+            if ($id && $actor) app(RegistrationProcessService::class)->applicantUpdated($actor, $tenant, $r, $old, $valid);
             if ($actor) {
                 DB::connection('clubunio')->table('clubora.object_changes')->insert([
                     'tenant_id' => $tenant->id, 'actor_id' => $actor->id, 'object_type' => 'registrations', 'object_id' => $r->id,
@@ -165,6 +166,7 @@ class RegistrationDataService
                 ]);
             }
             if (! $id) {
+                app(RegistrationProcessService::class)->track($tenant, $r);
                 app(RegistrationMessageService::class)->record($tenant, $r, 'registration.created');
                 app(RegistrationMessageService::class)->record($tenant, $r, 'registration.received');
             }

@@ -45,6 +45,9 @@ final class PermissionCatalog
 
     public static function functions(string $module): array
     {
+        if ($module === 'registrations') return array_intersect_key(self::FUNCTIONS, array_flip(['view', 'create', 'update', 'copy', 'deactivate', 'restore', 'download', 'upload', 'approve', 'send'])) + array_combine(
+            ['sport_review', 'trial_feedback', 'accept', 'license', 'configure'],
+            array_map(fn ($key) => 'registration_process.permissions.'.$key, ['sport_review', 'trial_feedback', 'accept', 'license', 'configure']));
         if ($module === 'material_inventory') return ['view' => 'material_inventory.view', 'manage' => 'material_inventory.manage', 'transfer' => 'material_inventory.transfer', 'inventory' => 'material_inventory.inventory', 'dispose' => 'material_inventory.dispose', 'season_close' => 'material_inventory.season_close'];
         if ($module === 'team_material') return array_intersect_key(self::FUNCTIONS, array_flip(['view', 'create', 'update', 'issue', 'return', 'loss', 'damage', 'replacement', 'carryover', 'catalogs']));
         if ($module === 'clubhouse_hours') return array_intersect_key(self::FUNCTIONS, array_flip(['view', 'update']));
@@ -59,6 +62,7 @@ final class PermissionCatalog
         }
         $extra = match ($module) {
             'invoices', 'expenses', 'credits' => ['download', 'upload', 'export', 'approve', 'send', 'cancel', 'sync'],
+            'contributions' => ['export', 'approve'],
             'registrations', 'member_changes' => ['download', 'upload', 'approve', 'send'],
             'documents' => ['download', 'upload', 'send', 'cancel', 'sync'],
             'seasons', 'teams' => ['transfer', 'export'],

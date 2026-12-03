@@ -20,7 +20,7 @@ class RegistrationPortalController
         $access = app(MemberAccessService::class);
         $actor = $request->user('portal');
         abort_unless($access->canEnter($actor, $tenant)
-            && in_array($access->membership($actor, $tenant)?->role, ['admin', 'office', 'technical_lead'], true), 403);
+            && in_array($access->membership($actor, $tenant)?->role, ['admin', 'office', 'technical_lead', 'trainer'], true), 403);
     }
 
     public function index(Request $request, Tenant $tenant, RegistrationReviewService $service)
@@ -28,7 +28,7 @@ class RegistrationPortalController
         $this->authorize($request, $tenant);
         $data = $request->validate(['q' => 'nullable|string|max:120', 'status' => 'nullable|integer']);
         $q = trim($data['q'] ?? '');
-        $registrations = $service->visible($request->user('portal'), $tenant)->with(['status', 'teamSeason'])
+        $registrations = app(\App\ClubUnio\Services\RegistrationProcessService::class)->visible($request->user('portal'), $tenant)->with(['status', 'teamSeason'])
             ->when($q !== '', fn ($query) => $query->where(fn ($query) => $query->where('first_name', 'ilike', '%'.$q.'%')->orWhere('last_name', 'ilike', '%'.$q.'%')))
             ->when($data['status'] ?? null, fn ($query, $status) => $query->where('status_id', $status))
             ->orderByDesc('id')->paginate(25)->withQueryString();
@@ -42,6 +42,9 @@ class RegistrationPortalController
     {
         $this->authorize($request, $tenant);
         $actor = $request->user('portal');
+        $candidate = app(\App\ClubUnio\Services\RegistrationProcessService::class)->visible($actor, $tenant)->findOrFail($registration);
+        if (app(\App\ClubUnio\Services\RegistrationProcessService::class)->managed($candidate) || app(\App\ClubUnio\Services\RegistrationProcessService::class)->enabled($tenant)) return redirect()->route('clubunio.portal.registration.process', ['tenant' => $tenant->slug, 'registration' => $registration]);
+        abort_if(app(MemberAccessService::class)->membership($actor, $tenant)?->role === 'trainer', 403);
         $r = $service->visible($actor, $tenant)->with(['member', 'status', 'teamSeason'])->findOrFail($registration);
         $values = app(RegistrationDataService::class)->formValues($r);
         $teams = $service->assignableTeams($actor, $tenant)->orderBy('label')->get();
@@ -72,5 +75,31 @@ class RegistrationPortalController
         $this->authorize($request, $tenant);
 
         return $service->openRegistration($request->user('portal'), $tenant, $document, $request->boolean('download'));
+    }
+
+    public function process(Request $request, Tenant $tenant, int $registration)
+    {
+        $this->authorize($request, $tenant);
+        $facts = app(\App\ClubUnio\Services\RegistrationProcessService::class)->view($request->user('portal'), $tenant, $registration);
+        return response()->view('clubunio.portal.registration-process', ['tenant' => $tenant, 'tenants' => collect([$tenant]), 'facts' => $facts])
+            ->header('Cache-Control', 'private, no-store');
+    }
+
+    public function processWrite(Request $request, Tenant $tenant, int $registration, string $operation)
+    {
+        $this->authorize($request, $tenant);
+        $data = $request->except('_token');
+        if ($operation === 'trials') foreach (['starts_at', 'ends_at'] as $field) {
+            $request->validate([$field => 'required|date_format:Y-m-d\TH:i,Y-m-d\TH:i:s']);
+            $data[$field] = \Carbon\CarbonImmutable::parse($data[$field], 'Europe/Zurich')->toIso8601String();
+        }
+        $service = app(\App\ClubUnio\Services\RegistrationProcessService::class);
+        $actor = $request->user('portal');
+        match ($operation) {
+            'trials' => $service->saveTrial($actor, $tenant, $registration, $data),
+            'feedback' => $service->feedback($actor, $tenant, $registration, $data),
+            default => $service->transition($actor, $tenant, $registration, $data),
+        };
+        return redirect()->route('clubunio.portal.registration.process', ['tenant' => $tenant->slug, 'registration' => $registration])->with('saved', true);
     }
 }

@@ -27,6 +27,7 @@ class BexioInvoiceTransferService
         $dispatch->authorize($actor, $tenant);
         abort_if(ErpNextInvoiceTransferService::query($tenant)->where('invoice_id', $id)->exists(), 409, trans('erpnext.errors.already_linked'));
         $invoice = Invoice::where('tenant_id', $tenant->id)->where('active', true)->whereNull('legacy_id')->findOrFail($id);
+        app(AdmissionContributionService::class)->assertInvoice($tenant, $invoice);
         $existing = DB::connection('clubunio')->table('clubora.bexio_sandbox_dispatches')->where('tenant_id', $tenant->id)->where('kind', 'invoice')->where('invoice_id', $id)->first();
         if ($existing) {
             if ($existing->state === 'accepted') {
