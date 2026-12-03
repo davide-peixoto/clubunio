@@ -21,10 +21,11 @@ def main():
     os.umask(0o077)
     release = Path(__file__).resolve().parent
     subprocess.run(['/usr/bin/python3', GATE, 'authorize', '--ticket', os.environ['CLUBUNIO_SVS_RELEASE_TICKET'],
-                    '--command-json', json.dumps(['/usr/bin/python3', str(Path(__file__).resolve())])], check=True)
-    assert not ROOT.exists(), 'Existing deployment must use a separately reviewed update'
+                    '--command-json', json.dumps(['/usr/bin/python3', str(Path(__file__).resolve()), *sys.argv[1:]])], check=True)
+    resuming = sys.argv[1:] == ['--resume-tls']
+    assert resuming or not ROOT.exists(), 'Existing deployment must use a separately reviewed update'
     assert not PROXY.exists()
-    ROOT.mkdir(mode=0o700)
+    ROOT.mkdir(mode=0o700, exist_ok=resuming)
     log = (ROOT/'install-private.log').open('ab')
     def run(cmd, timeout=900, data=None):
         p = subprocess.run(cmd, input=data, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout, cwd=ROOT)
@@ -32,40 +33,55 @@ def main():
         if p.returncode: raise RuntimeError('Command failed: '+Path(cmd[0]).name+'; see private install log')
         return p.stdout.decode()
     baseline = run(['mariadb', '-N', '-e', 'SELECT VERSION();']).strip()
-    for name in FILES: shutil.copyfile(release/name, ROOT/name)
-    password = secrets.token_hex(32)
-    admin = secrets.token_urlsafe(36)
-    (ROOT/'credentials.json').write_text(json.dumps({'site': DOMAIN, 'user': 'Administrator', 'password': admin}))
-    (ROOT/'.env').write_text('ERPNEXT_VERSION=v16.62.0\nDB_PASSWORD='+password+'\nPULL_POLICY=missing\n')
-    run(['apt-get','install','-y','--no-install-recommends','docker.io','docker-compose-v2','certbot'])
-    run(['systemctl','enable','--now','docker'])
-    compose = ['docker','compose','--project-name','clubunio-erp-prod']
-    for name in FILES: compose += ['-f', name]
-    run(compose+['config','--quiet'])
-    images = json.loads((release/'images.expected.json').read_text())
-    lock = {'services':{name:{'image':images['frappe/erpnext:v16.62.0']} for name in ['configurator','backend','frontend','websocket','queue-short','queue-long','scheduler']}}
-    lock['services'].update({'db':{'image':images['mariadb:11.8']},'redis-cache':{'image':images['redis:8.6-alpine']},'redis-queue':{'image':images['redis:8.6-alpine']}})
-    (ROOT/'images.lock.json').write_text(json.dumps(lock,indent=2))
-    compose += ['-f','images.lock.json']
-    run(compose+['pull'], timeout=1800)
-    run(compose+['up','-d','db','redis-cache','redis-queue','configurator'],timeout=300)
-    run(compose+['wait','configurator'],timeout=300)
-    # Passwords are sent to a short-lived process over stdin, never CLI/tool output.
-    code = '''import json,sys,subprocess
-p=json.load(sys.stdin)
-subprocess.run(['bench','new-site',p['site'],'--mariadb-user-host-login-scope=%','--db-root-username=root','--db-root-password='+p['db'],'--admin-password='+p['admin'],'--install-app=erpnext'],check=True)
-'''
-    payload=json.dumps({'site':DOMAIN,'db':password,'admin':admin})
-    run(compose+['run','--rm','-T','backend','python','-c',code],timeout=1800,data=payload.encode())
-    for key,value in [('host_name','https://'+DOMAIN),('language','de'),('time_zone','Europe/Zurich'),('mute_emails','true'),('pause_scheduler','true')]:
-        run(compose+['run','--rm','-T','backend','bench','--site',DOMAIN,'set-config',key,value])
-    run(compose+['up','-d'],timeout=300)
-    for attempt in range(90):
-        p=subprocess.run(['curl','-fsS','-H','Host: '+DOMAIN,'http://127.0.0.1:18080/api/method/ping'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
-        if p.returncode==0 and json.loads(p.stdout).get('message')=='pong': break
-        time.sleep(2)
-    else: raise RuntimeError('Local application health failed')
+    if not resuming:
+        for name in FILES: shutil.copyfile(release/name, ROOT/name)
+        password = secrets.token_hex(32)
+        admin = secrets.token_urlsafe(36)
+        (ROOT/'credentials.json').write_text(json.dumps({'site': DOMAIN, 'user': 'Administrator', 'password': admin}))
+        (ROOT/'.env').write_text('ERPNEXT_VERSION=v16.62.0\nDB_PASSWORD='+password+'\nPULL_POLICY=missing\n')
+        run(['apt-get','install','-y','--no-install-recommends','docker.io','docker-compose-v2','certbot'])
+        run(['systemctl','enable','--now','docker'])
+        compose = ['docker','compose','--project-name','clubunio-erp-prod']
+        for name in FILES: compose += ['-f', name]
+        run(compose+['config','--quiet'])
+        images = json.loads((release/'images.expected.json').read_text())
+        lock = {'services':{name:{'image':images['frappe/erpnext:v16.62.0']} for name in ['configurator','backend','frontend','websocket','queue-short','queue-long','scheduler']}}
+        lock['services'].update({'db':{'image':images['mariadb:11.8']},'redis-cache':{'image':images['redis:8.6-alpine']},'redis-queue':{'image':images['redis:8.6-alpine']}})
+        (ROOT/'images.lock.json').write_text(json.dumps(lock,indent=2))
+        compose += ['-f','images.lock.json']
+        run(compose+['pull'], timeout=1800)
+        run(compose+['up','-d','db','redis-cache','redis-queue','configurator'],timeout=300)
+        run(compose+['wait','configurator'],timeout=300)
+        # Passwords are sent to a short-lived process over stdin, never CLI/tool output.
+        code = '''import json,sys,subprocess
+    p=json.load(sys.stdin)
+    subprocess.run(['bench','new-site',p['site'],'--mariadb-user-host-login-scope=%','--db-root-username=root','--db-root-password='+p['db'],'--admin-password='+p['admin'],'--install-app=erpnext'],check=True)
+    '''
+        payload=json.dumps({'site':DOMAIN,'db':password,'admin':admin})
+        run(compose+['run','--rm','-T','backend','python','-c',code],timeout=1800,data=payload.encode())
+        for key,value in [('host_name','https://'+DOMAIN),('language','de'),('time_zone','Europe/Zurich'),('mute_emails','true'),('pause_scheduler','true')]:
+            run(compose+['run','--rm','-T','backend','bench','--site',DOMAIN,'set-config',key,value])
+        run(compose+['up','-d'],timeout=300)
+        for attempt in range(90):
+            p=subprocess.run(['curl','-fsS','-H','Host: '+DOMAIN,'http://127.0.0.1:18080/api/method/ping'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
+            if p.returncode==0 and json.loads(p.stdout).get('message')=='pong': break
+            time.sleep(2)
+        else: raise RuntimeError('Local application health failed')
+    else:
+        for name in FILES:
+            assert (ROOT/name).read_bytes()==(release/name).read_bytes(), name
+        assert (ROOT/'credentials.json').is_file()
+        compose=['docker','compose','--project-name','clubunio-erp-prod']
+        for name in FILES+['images.lock.json']:compose+=['-f',name]
+        images=json.loads((release/'images.expected.json').read_text())
+        installed=json.loads((ROOT/'images.lock.json').read_text())
+        assert installed['services']['db']['image']==images['mariadb:11.8']
+        assert installed['services']['backend']['image']==images['frappe/erpnext:v16.62.0']
+        assert json.loads(run(['curl','-fsS','-H','Host: '+DOMAIN,'http://127.0.0.1:18080/api/method/ping']))['message']=='pong'
     acme=Path('/opt/clubunio-erpnext-acme');acme.mkdir(mode=0o755)
+    acme.chmod(0o755)
+    for part in [acme/'.well-known',acme/'.well-known/acme-challenge']:
+        part.mkdir(mode=0o755,exist_ok=True);part.chmod(0o755)
     http='server {\n listen 80;\n listen [::]:80;\n server_name '+DOMAIN+';\n location ^~ /.well-known/acme-challenge/ { root '+str(acme)+'; }\n location / { return 301 https://$host$request_uri; }\n}\n'
     PROXY.write_text(http)
     try:
