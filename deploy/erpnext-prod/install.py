@@ -78,7 +78,7 @@ def main():
         assert installed['services']['db']['image']==images['mariadb:11.8']
         assert installed['services']['backend']['image']==images['frappe/erpnext:v16.62.0']
         assert json.loads(run(['curl','-fsS','-H','Host: '+DOMAIN,'http://127.0.0.1:18080/api/method/ping']))['message']=='pong'
-    acme=Path('/opt/clubunio-erpnext-acme');acme.mkdir(mode=0o755)
+    acme=Path('/opt/clubunio-erpnext-acme');acme.mkdir(mode=0o755,exist_ok=True)
     acme.chmod(0o755)
     for part in [acme/'.well-known',acme/'.well-known/acme-challenge']:
         part.mkdir(mode=0o755,exist_ok=True);part.chmod(0o755)
