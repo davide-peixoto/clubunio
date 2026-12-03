@@ -17,10 +17,8 @@ class RegistrationPortalController
 {
     private function authorize(Request $request, Tenant $tenant): void
     {
-        $access = app(MemberAccessService::class);
         $actor = $request->user('portal');
-        abort_unless($access->canEnter($actor, $tenant)
-            && in_array($access->membership($actor, $tenant)?->role, ['admin', 'office', 'technical_lead', 'trainer'], true), 403);
+        abort_unless(app(\App\ClubUnio\Services\RegistrationProcessService::class)->portalAccess($actor, $tenant), 403);
     }
 
     public function index(Request $request, Tenant $tenant, RegistrationReviewService $service)

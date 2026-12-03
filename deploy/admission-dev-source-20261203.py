@@ -19,7 +19,7 @@ def main():
     installed=[];metadata={}
     for name,data in files.items():
         relative=Path(name);dest=root/relative
-        assert not relative.is_absolute() and '..' not in relative.parts and relative.parts[0] in ['app','database','lang','resources','routes','tools']
+        assert not relative.is_absolute() and '..' not in relative.parts and relative.parts[0] in ['app','database','lang','resources','routes','tools','public']
         assert not dest.is_symlink() and dest.resolve().is_relative_to(root) and digest(dest)==m['before'][name], 'Concurrent source change: '+name
         if dest.exists():
             st=dest.stat();metadata[name]=[st.st_uid,st.st_gid,st.st_mode&0o7777];saved=home/'files'/name;saved.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(dest,saved)

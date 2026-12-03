@@ -117,6 +117,31 @@ SQL);
         $this->assertFalse($this->service->visible($this->coach,$this->tenant)->whereKey(100)->exists());
     }
 
+    public function test_portal_menu_and_controller_share_scoped_workflow_entry(): void
+    {
+        $this->assertTrue($this->service->portalAccess($this->coach,$this->tenant));
+        $this->db->table('clubora.registration_process_policies')->update(['enabled'=>false]);
+        request()->attributes->remove(RegistrationProcessService::class.'.enabled.'.$this->tenant->id);
+        $this->assertTrue($this->service->portalAccess($this->coach,$this->tenant));
+        $this->db->table('clubora.registrations')->where('id',100)->update(['team_season_id'=>11]);
+        $this->assertFalse($this->service->portalAccess($this->coach,$this->tenant));
+        $this->db->table('clubora.tenant_accounts')->where('account_id',$this->coach->id)->update(['role'=>'member']);
+        $this->assertFalse($this->service->portalAccess($this->coach,$this->tenant));
+        $this->assertTrue($this->service->portalAccess($this->office,$this->tenant));
+    }
+
+    public function test_invalid_lead_has_a_localized_field_error_and_preserves_the_application(): void
+    {
+        app(MemberAccessService::class)->shouldReceive('activeMembers')->andReturnUsing(fn()=>Member::where('tenant_id',71));
+        foreach(['de','en'] as $locale){
+            app()->setLocale($locale);
+            try{$this->command('assign',['team_season_id'=>10,'technical_lead_member_id'=>9999]);$this->fail('Invalid lead accepted');}
+            catch(ValidationException $error){$this->assertSame([trans('registration_process.errors.invalid_lead')],$error->errors()['process']);}
+            $this->assertSame(1,Registration::findOrFail(100)->revision);
+            $this->assertSame(1,RegistrationProcess::firstOrFail()->revision);
+        }
+    }
+
     public function test_stale_revision_rolls_back_and_feedback_is_encrypted(): void
     {
         $this->trial(); $this->feedback();

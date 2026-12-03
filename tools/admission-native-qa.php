@@ -1,8 +1,13 @@
 <?php
 // Real PostgreSQL services with synthetic records, always rolled back and without outbound delivery.
-if (PHP_SAPI !== 'cli' || ($argv[2] ?? '') !== 'dev') exit(2);
+if (PHP_SAPI !== 'cli' || ! in_array($argv[2] ?? '', ['dev','stage','prod'], true)) exit(2);
+$environment=$argv[2];$copy=$argv[3]??null;
+if($copy!==null&&!preg_match('/^clubunio_admissions_'.preg_quote($environment,'/').'_[a-f0-9]{8}$/D',$copy))exit(2);
 $root = realpath($argv[1] ?? '');
 if (! $root || ! is_file($root.'/vendor/autoload.php')) exit(2);
+$liveRoot=$environment==='dev'?realpath('/var/www/svs-laravel/current'):'/home/runcloud/webapps/ClubUnio'.ucfirst($environment);
+if($copy===null&&$root!==$liveRoot)exit(2);
+if($copy!==null&&!str_starts_with($root,$liveRoot.'/storage/framework/admissions-qa/'))exit(2);
 require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
@@ -12,9 +17,10 @@ use App\ClubUnio\Services\{AdmissionContributionService, ContributionInvoiceServ
 use Illuminate\Support\Facades\{DB, Http, Mail, Notification, Queue};
 use Illuminate\Validation\ValidationException;
 
+if($copy!==null){DB::purge('clubunio');config(['database.connections.clubunio.database'=>$copy,'database.connections.clubunio.url'=>null]);}
 $db = DB::connection('clubunio');
-if ($db->getDriverName() !== 'pgsql' || $db->getDatabaseName() !== 'clubunio_dev'
-    || $db->selectOne('SELECT current_user AS name')->name !== 'clubunio_dev_app'
+if ($db->getDriverName() !== 'pgsql' || $db->getDatabaseName() !== ($copy??'clubunio_'.$environment)
+    || $db->selectOne('SELECT current_user AS name')->name !== 'clubunio_'.$environment.'_app'
     || (new Tenant)->getTable() !== 'clubunio.tenants') exit(2);
 Http::preventStrayRequests(); Mail::fake(); Notification::fake(); Queue::fake();
 config(['cache.default'=>'array']);

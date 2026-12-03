@@ -48,8 +48,11 @@ vorhandene Leadangaben/Status erhalten. Private Bridge ohne ERP-Webzugangsdaten.
 
 Sportliche Zusage, endgueltige Aufnahme, Lizenznachweis und saisonbezogener
 Beitragsentscheid getrennt; Webdialoge und persoenliche App/API vorbereitet.
-Nur DEV-Pilot, Stage/PROD unveraendert. Bestehende Aufnahmen und Rechnungen
-bleiben erhalten. [Ablauf, Abnahme und Migrationsplan](deploy/CLUBUNIO-ADMISSIONS-20261203.md).
+Nur DEV-Pilot, Stage/PROD fuer dieses Paket unveraendert. Demo-Trainerfeedback
+im Browser geprueft, begrenztes Verwaltungstestkonto ohne MFA bereitgestellt.
+Chrome-BO-Abnahme auf Benutzerwunsch spaeter; keine Promotion vor Abschluss.
+Altdatenplan mit Rollback/Wiederholung geprueft, noch nicht dauerhaft angewandt.
+[Ablauf, Abnahme und Migrationsplan](deploy/CLUBUNIO-ADMISSIONS-20261203.md).
 
 ## ERP-Anmeldung mit ClubUnio beschriftet (03.12.2026)
 

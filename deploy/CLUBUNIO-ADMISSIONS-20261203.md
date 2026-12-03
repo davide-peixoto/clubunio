@@ -173,3 +173,127 @@ Vor fachlicher Abnahme: je einen neuen synthetischen Erwachsenen-/U18-Antrag
 mit Geschaeftsstelle, TL und Trainer bedienen; Vertretungsnachweis, Wiederantritt,
 Warteliste, Lizenzrueckfrage und Prozent-/Kooperationsentscheidung pruefen.
 Keine echten Mitglieder oder Verbandseintraege zum Test veraendern.
+
+## Demoabnahme und Migrationsvorbereitung (03.12.2026)
+
+Die folgende Nachpruefung ergaenzt die obige erste DEV-Auslieferung. Der Benutzer
+hat die abschliessende Chrome-Pruefung auf spaeter verschoben. Die bedingte
+Stage-/PROD-Freigabe wird deshalb noch nicht ausgefuehrt. Dieses Paket hat dort
+weder Code, Konfiguration, Schema noch Fachdaten veraendert.
+
+### DEV-Demo und eingeschraenkter Verwaltungszugang
+
+- Mandant `fc-horizon-demo` (19490), ausschliesslich synthetische Daten.
+  Drei wiederverwendbare Faelle: 887 mit absolviertem Probetraining, 888 mit
+  geplantem Probetraining und 891 als U18-Antrag mit gesetzlicher Vertretung.
+  Die Vorbereitung setzt vorhandene Rueckmeldungen oder Entscheide nicht zurueck.
+- Zwei bestehende Demo-Trainer hatten acht Staffzuordnungen zur nicht erkannten
+  Funktion `store_review_coach`. Nur diese Demo-Zuordnungen auf die kanonische
+  Trainerfunktion korrigiert; bestehende Konten, Passwoerter und Mandantenrollen
+  nicht geaendert. Menue und Portalcontroller verwenden jetzt denselben
+  mandanten-/mannschaftsbezogenen Zugang zum gefuehrten Aufnahmeprozess.
+- Auf ausdruecklichen Wunsch ein separates Verwaltungstestkonto
+  `horizon.admission.office@example.invalid` angelegt. Genau ein Demomandant,
+  dynamisches Profil mit 24 Aufnahme-/Mitglieder-/Beitrags-/Rechnungs-/Dokument-
+  Rechten, ohne Plattform-, Benutzer-/Rollen-, Geheimnis-, Simulations- oder
+  Provider-Versandrechte. Kein vollumfaenglicher Administrator. Das bestehende
+  Rollenmodell verlangt fuer dieses Profil kein MFA; die allgemeine MFA-Policy,
+  Keycloak-Realmregeln und reale Benutzerrechte wurden dafuer nicht geaendert.
+  Erneute Inspektion prueft die exakte Rechteauswahl und Identitaetsverknuepfung.
+- Zugangsdaten nur privat unter
+  `C:\Users\Administrator\Documents\ClubUnio-Private\DEV-Aufnahme-Demo-Zugang.json`
+  sowie serverseitig unter `/root/clubunio-review/dev-admission-office/credentials.json`.
+  Lokale ACL nur Administrator/SYSTEM, Remoteverzeichnis0700/Datei0600.
+  Keine Zugangsdaten im Repository oder Releasebeleg.
+- Kanonische Vertretungsfunktion ausschliesslich fuer den Demomandanten ergaenzt.
+  Der begrenzte Owner-Helfer erhaelt alle anderen ENV-/Runtimewerte und ACLs;
+  Sicherung `/root/clubunio-releases/admission-demo-representatives-20261203`.
+  Keine globale `config:cache`-Neuerzeugung ueber die native DB-Konfiguration.
+  Der synthetische TL-Datensatz hat lediglich ein lokales `api_only`-Datenkonto,
+  keine Keycloak-Anmeldung oder ausgegebenen Zugangsdaten.
+
+### Tatsaechlich geprueft und noch offen
+
+- Mit bestehendem Demo-Trainer in Chrome erfolgreich angemeldet, DE/EN-Portal,
+  gefuehrte Antragsliste und Detaildialog geprueft. Trainerfeedback auf Fall887
+  wirklich gespeichert, Erfolgsmeldung und Verlauf aktualisiert. Kein Mitglied
+  erzeugt; Trainer bekam keine BO-Aufnahme- oder Lizenzaktion.
+- Desktop sowie 390x844px geprueft; kein horizontaler Seitenueberlauf.
+  Dabei gefundene rechtsstehende Ueberschrift und uebermaessige Abschnittsabstaende
+  durch eng begrenzte Aufnahme-CSS/Markup-Aenderungen korrigiert. Die optische
+  Nachpruefung dieser letzten Verdichtung ist noch offen; der globale mobile
+  Kopfbereich ist durch diesen Befund nicht als abschliessend abgenommen anzusehen.
+- Danach meldete Chrome fuer DEV `DNS_PROBE_FINISHED_NXDOMAIN`, waehrend Windows-DNS
+  und HTTPS-Healthcheck funktionierten. Kein Browser-Sicherheitsbypass eingesetzt.
+  Auf Benutzerwunsch Chrome spaeter erneut pruefen, nicht auf einen anderen
+  Browser ausweichen. Anmeldung und vollstaendiger BO-Ablauf mit dem neuen Konto
+  sind deshalb noch nicht visuell abgenommen.
+- 63 gezielte Tests /380 Assertions erfolgreich: Prozess, Rollen-/Menuezugang,
+  DE/EN-Validierung eines ungueltigen TL, Altdatenuebernahme und Rechnungssicherheit.
+  Sprachpruefung:3079 DE/EN-Schluessel,0 dokumentierte Literalaltlasten.
+  Die nativen 26 DEV-Fachpruefungen laufen weiterhin mit Rollback und ohne Versand.
+- Abschliessendes DEV-Dateidelta:51 Dateien, Manifest-Pin
+  `2a1f27b6738bb0547dc8bfbc0611b95e1d9596f44269f318c529bc1eb80383f1`;
+  Sicherung `/root/clubunio-releases/admission-dev-source-1796326082037388442`.
+  26/26 native Fachchecks erfolgreich, Testdaten zurueckgerollt, Versand0,
+  geschuetzte Runtime-/Konfigurationsdateien unveraendert.
+- Noch ausstehend: BO/TL/Trainer-Endabnahme fuer Erwachsenen- und U18-Fall,
+  Nachweis der Vertretung/Einwilligung, Warteliste, Wiederantritt, Lizenzrueckfrage,
+  Prozent-/Kooperationsentscheid sowie neuer nativer App-Build/Geraeteabnahme.
+  Ein erfolgreicher Trainer-Teilschritt ersetzt diese Abnahme nicht.
+
+### Sichere Uebernahme bestehender Antraege
+
+`AdmissionLegacyMigrationService` erstellt einen vollstaendigen, gehashten Plan.
+Nur offene, eindeutige Antraege werden als neue Prozesshuelle aufgenommen.
+Historisch akzeptierte/geschlossene/inaktive Antraege bleiben abgeschlossen;
+unklare oder bereits mit einem Mitglied verknuepfte offene Faelle gehen in die
+manuelle Pruefung. Fehlende Annahmezeitpunkte, Probetrainings, Einwilligungen,
+Lizenznachweise oder Beitragsentscheide werden niemals erfunden.
+
+Die Anwendung verlangt frische Konfigurations-/Freigaberechte und exakt denselben
+geprueften Datenstand. Ein konkurrierender Entscheid entwertet den Plan. Der
+verschluesselte Herkunftsverlauf ist nachvollziehbar; eine unveraenderte Wiederholung
+schreibt nichts. Alte Antragsdaten, Mannschaftszuordnungen, Mitglieder und
+Rechnungen werden durch diese Uebernahme nicht umgeschrieben und nichts versendet.
+
+DEV-Probe fuer SV Sissach:14 offene Antraege aufgenommen,55 historische Annahmen
+bewusst uebersprungen; Wiederholung0Writes. Alle urspruenglichen Fachdaten per
+Hashvergleich unveraendert, vollstaendiger Rollback,0 externe Lieferungen.
+Die55 fehlenden historischen Annahmezeitpunkte bleiben als Informationsbefund
+erhalten. **Diese Probe hat keine echten Altantraege dauerhaft uebernommen.**
+
+Lesende Vorinventur: Stage SV Sissach25 offene/56 akzeptierte Antraege, davon ein
+offener mit bestehender Mitgliedsverknuepfung; Stage-Refresh25/56 mit zwei solchen
+Faellen; PROD23/73 mit einem solchen Fall. Dies sind keine freigegebenen
+Migrationsplaene: nach aktueller Sicherung und finalen Lookup-/Fachdatenpruefungen
+erneut planen, die Sonderfaelle separat entscheiden. Keine Daten geraten.
+
+### Weiterer Releaseablauf und vorbereitete Helfer
+
+1. Chrome-BO/TL-Abnahme auf DEV vervollstaendigen; keine echte Mitgliedsanlage
+   oder Verband-/Providerbuchung fuer Testzwecke.
+2. `tools/admission-build-promotion.py` liest native Quellstaende und baut einen
+   mandantenspezifischen Dreiwege-Dateidelta. Konflikte benoetigen explizit an
+   Basis-/Feature-/Native-Hashes gebundene Aufloesungen. Nur committierten Stand
+   fuer eine echte Promotion verwenden; alte Snapshots vor dem Release erneuern.
+3. `deploy/promote-admissions-20261203.py` bereitet verschluesselte Sicherung,
+   vollstaendige Kopierestauration, additive DDL-/Grants-Probe, Kandidatenbootstrap,
+   26 native Fachchecks und Altdatenprobe mit Wiederholung vor. Die CLI
+   `tools/admission-legacy-migration.php` akzeptiert nur feste Umgebungen/Roots/
+   App-DB-Rollen und exakt gepruefte Plaene. Keine Ruecksetzung abgeschlossener Faelle.
+4. Vor PROD den verbindlichen SVS-Gate im selben Release mit frischer PROD-Kopie,
+   versiegeltem exaktem Schema-/Runtimeplan, Delta/Wiederholung und Fachdaten-
+   erhaltung absolvieren. Alle echten PROD-Schreibmodi erfordern das vom Gate
+   autorisierte Ticket; kein direkter Deploy und kein Live-Nachziehen.
+5. Nach nativer Abnahme pro Ziel bewusst aktivieren, geprueften Altplan anwenden,
+   Vorher-/Nachherbelege und Sichtpruefung festhalten. Rechte realer Benutzer
+   unveraendert lassen, keine Nachrichten fuer die Altdatenuebernahme erzeugen.
+
+Stand der neuen Promotionhelfer: Python-Syntax, acht lokale Paket-/Merge-/DDL-/
+Planpruefungen,15 bestehende Gate-Tests und simulierte Owner-Guards geprueft.
+**Noch keine native Stage-/PROD-Kopieprobe und kein dortiger Prepare/Deploy.**
+Linux-ACLs, Composer-Kandidatenpfad, PostgreSQL-Restore/Grants/Trigger, native
+Cache-/FPM-Schritte, Zielkonfiguration und Konkurrenzpruefung muessen vor dem
+Einsatz tatsaechlich auf der isolierten Zielkopie bestaetigt werden. Die lokalen
+Helfertests sind keine Produktionsfreigabe.

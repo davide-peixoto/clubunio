@@ -38,6 +38,16 @@ class RegistrationProcessService
         return $this->installed() && RegistrationProcess::where('tenant_id', $registration->tenant_id)->where('registration_id', $registration->id)->exists();
     }
 
+    public function portalAccess(Account $actor, Tenant $tenant): bool
+    {
+        $access = app(MemberAccessService::class);
+        if (! $access->canEnter($actor, $tenant)) return false;
+        $role = $access->membership($actor, $tenant)?->role;
+        if (in_array($role, ['admin', 'office', 'technical_lead'], true)) return true;
+        return $role === 'trainer' && $this->installed() && ($this->enabled($tenant)
+            || $this->visible($actor, $tenant)->whereHas('process')->exists());
+    }
+
     public function applicantUpdated(Account $actor, Tenant $tenant, Registration $r, array $before, array $after): void
     {
         if (! $this->managed($r)) return;
@@ -228,7 +238,7 @@ class RegistrationProcessService
             switch ($action) {
                 case 'assign':
                     $team = TeamSeason::where('tenant_id', $tenant->id)->where('active', true)->whereHas('team', fn ($q) => $q->where('active', true))->findOrFail($data['team_season_id'] ?? 0);
-                    abort_unless(app(RegistrationReviewService::class)->leaders($tenant)->whereKey($data['technical_lead_member_id'] ?? 0)->exists(), 422, trans('registration_process.invalid_lead'));
+                    if (! app(RegistrationReviewService::class)->leaders($tenant)->whereKey($data['technical_lead_member_id'] ?? 0)->exists()) $this->fail('invalid_lead');
                     $r->team_season_id = $team->id;
                     $r->technical_lead_member_id = $data['technical_lead_member_id'];
                     $p->stage = 'sport_review'; $p->recommended_by = null; $p->recommended_at = null;

@@ -1,18 +1,18 @@
 @extends('clubunio.portal.layout')
-@push('head')<link rel="stylesheet" href="{{ asset('css/clubunio-workflows.css') }}">@endpush
+@push('head')<link rel="stylesheet" href="{{ asset('css/clubunio-workflows.css') }}?v=admissions-20261203-2">@endpush
 @section('content')
-<header class="page-heading"><a href="{{ route('clubunio.portal.registrations', ['tenant'=>$tenant->slug]) }}">{{ trans('Anmeldungen') }}</a><h1>{{ trans('registration_process.title') }}</h1></header>
+<header class="page-heading"><div><a href="{{ route('clubunio.portal.registrations', ['tenant'=>$tenant->slug]) }}">{{ trans('Anmeldungen') }}</a><h1>{{ trans('registration_process.title') }}</h1></div></header>
 @if(session('saved'))<p role="status">{{ trans('registration_process.saved') }}</p>@endif
 @if($errors->any())<div role="alert">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
 @include('clubunio.registration-process')
 @if($facts['process'])
 @php($p = $facts['process'])
-<div class="cu-workflow">
+<div class="cu-workflow cu-admission">
 @if(!in_array($p['stage'], ['accepted','rejected','withdrawn'], true))
 @foreach(['trial','recommend','repeat_trial','consent'] as $action)
 @continue(!in_array($action, $facts['allowed_actions'], true))
 @continue($action === 'trial' && !in_array($p['stage'], ['trial','sport_review'], true))
-<details class="cu-workflow-section"><summary>{{ trans('registration_process.actions.'.$action) }}</summary>
+<details class="cu-admission-section"><summary>{{ trans('registration_process.actions.'.$action) }}</summary>
 @if($action === 'trial')
 @include('clubunio.portal.registration-trial-form', ['trial'=>null])
 @else
@@ -32,7 +32,7 @@
 @if(in_array('trial', $facts['allowed_actions'], true))
 @foreach($facts['trials'] as $trial)
 @continue((int)$trial['team_season_id'] !== (int)$facts['team_season_id'])
-<details class="cu-workflow-section"><summary>{{ trans('registration_process.actions.trial') }} · {{ \Carbon\CarbonImmutable::parse($trial['starts_at'])->tz('Europe/Zurich')->format('d.m.Y H:i') }}</summary>
+<details class="cu-admission-section"><summary>{{ trans('registration_process.actions.trial') }} · {{ \Carbon\CarbonImmutable::parse($trial['starts_at'])->tz('Europe/Zurich')->format('d.m.Y H:i') }}</summary>
 @include('clubunio.portal.registration-trial-form', ['trial'=>$trial])
 </details>
 @endforeach
@@ -41,7 +41,7 @@
 @foreach($facts['trials'] as $trial)
 @continue($trial['state'] !== 'attended' || (int)$trial['team_season_id'] !== (int)$facts['team_season_id'])
 @php($own = collect($trial['feedback'])->firstWhere('account_id', auth('portal')->id()))
-<details class="cu-workflow-section"><summary>{{ trans('registration_process.actions.feedback') }} · {{ \Carbon\CarbonImmutable::parse($trial['starts_at'])->tz('Europe/Zurich')->format('d.m.Y H:i') }}</summary>
+<details class="cu-admission-section"><summary>{{ trans('registration_process.actions.feedback') }} · {{ \Carbon\CarbonImmutable::parse($trial['starts_at'])->tz('Europe/Zurich')->format('d.m.Y H:i') }}</summary>
 <form method="post" class="registration-form" action="{{ route('clubunio.portal.registration.process.write',['tenant'=>$tenant->slug,'registration'=>$facts['registration_id'],'operation'=>'feedback']) }}">@csrf
 @foreach(['revision'=>$p['revision'],'registration_revision'=>$facts['registration_revision'],'trial_id'=>$trial['id'],'trial_revision'=>$trial['revision'],'feedback_revision'=>$own['revision']??0] as $key=>$value)<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endforeach
 <label>{{ trans('registration_process.outcome') }}<select name="outcome" required>@foreach($facts['options']['feedback'] ?? [] as $code=>$label)<option value="{{ $code }}">{{ $label }}</option>@endforeach</select></label>

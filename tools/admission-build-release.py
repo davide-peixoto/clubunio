@@ -8,15 +8,15 @@ MODIFIED = ['app/ClubUnio/'+p for p in ['Api/ApiDocumentation.php','Http/ApiDocu
     'Services/ContributionDecisionService.php', 'Services/ContributionInvoiceService.php', 'Services/ErpNextInvoiceTransferService.php',
     'Services/InvoiceWorkflowService.php', 'Services/MessageEventCatalog.php', 'Services/ModulePermissionService.php',
     'Services/PermissionCatalog.php', 'Services/RegistrationAcceptanceService.php', 'Services/RegistrationDataService.php',
-    'Services/RegistrationMessageService.php', 'Services/RegistrationReviewService.php']] + ['routes/web.php', 'lang/message-templates/en.php','resources/views/clubunio/api-docs.blade.php']
+    'Services/RegistrationMessageService.php', 'Services/RegistrationReviewService.php']] + ['routes/web.php', 'lang/message-templates/en.php','resources/views/clubunio/api-docs.blade.php','resources/views/clubunio/portal/shell.blade.php','public/css/clubunio-workflows.css']
 NEW = ['app/ClubUnio/'+p for p in ['Mobile/MobileAdmissionDocumentation.php','Models/RegistrationProcess.php','Models/RegistrationTrial.php','Models/RegistrationTrialFeedback.php',
     'Resources/AdmissionContributionActions.php','Resources/RegistrationProcessActions.php', 'Services/AdmissionContributionService.php',
-    'Services/RegistrationProcessForms.php','Services/RegistrationProcessService.php']] + [
+    'Services/RegistrationProcessForms.php','Services/RegistrationProcessService.php','Services/AdmissionLegacyMigrationService.php']] + [
     'database/clubunio/2026_12_03_020000_registration_process.php','database/clubunio/2026_12_03_020010_admission_contributions.php',
     'database/clubunio/2026_12_03_020020_admission_invoice_snapshots.php',
     'lang/de/admission_contributions.php','lang/en/admission_contributions.php','lang/de/registration_process.php','lang/en/registration_process.php',
     'resources/views/clubunio/registration-process.blade.php','resources/views/clubunio/portal/registration-process.blade.php',
-    'resources/views/clubunio/portal/registration-trial-form.blade.php','tools/admission-native-qa.php']
+    'resources/views/clubunio/portal/registration-trial-form.blade.php','tools/admission-native-qa.php','tools/admission-legacy-migration.php']
 TABLES=['registration_process_policies','registration_process_options','registration_processes','registration_trials',
     'registration_trial_feedback','registration_process_events','admission_contribution_policies','admission_contribution_terms']
 
