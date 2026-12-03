@@ -7,9 +7,11 @@ try {
     if(PHP_SAPI!=='cli')exit(2);
     require getcwd().'/vendor/autoload.php';$app=require getcwd().'/bootstrap/app.php';$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
     [$action,$env,$database]=array_slice($argv,1);abort_unless(in_array($env,['dev','stage','prod'],true),403);
+    $wire=json_decode(stream_get_contents(STDIN),true,512,JSON_THROW_ON_ERROR);
     if($database!=='-'){
         abort_unless(in_array($action,['test','probe'],true) && preg_match('/^clubunio_ai_rehearsal_[a-f0-9]{8}$/D',$database),403);
-        config(['database.connections.clubunio.url'=>null,'database.connections.clubunio.host'=>'127.0.0.1','database.connections.clubunio.port'=>5432,'database.connections.clubunio.database'=>$database,'database.connections.clubunio.sslmode'=>'disable']);DB::purge('clubunio');
+        abort_unless(($wire['rehearsal_connection']['username']??'')==='userunio',403);
+        config(['database.connections.clubunio.url'=>null,'database.connections.clubunio.host'=>'127.0.0.1','database.connections.clubunio.port'=>5432,'database.connections.clubunio.database'=>$database,'database.connections.clubunio.sslmode'=>'disable','database.connections.clubunio.username'=>'userunio','database.connections.clubunio.password'=>$wire['rehearsal_connection']['password']]);DB::purge('clubunio');
     }
     $db=DB::connection('clubunio');abort_unless($db->getDatabaseName()===($database==='-'?'clubunio_'.$env:$database),403);
     abort_unless($db->selectOne('select current_database() as name')->name===($database==='-'?'clubunio_'.$env:$database),403);
@@ -23,12 +25,12 @@ try {
         echo json_encode(['project_id'=>$c['project'],'api_key'=>$c['key']],JSON_THROW_ON_ERROR);exit;
     }
     if($action==='seal'){
-        $input=json_decode(stream_get_contents(STDIN),true,512,JSON_THROW_ON_ERROR);
+        $input=$wire;
         abort_unless(isset($input['project_id'],$input['api_key']),422);
         echo json_encode(['secret'=>Crypt::encryptString(json_encode($input,JSON_THROW_ON_ERROR)),'before'=>$digest($row)],JSON_THROW_ON_ERROR);exit;
     }
     abort_unless(in_array($action,['test','apply'],true),403);
-    $packet=json_decode(stream_get_contents(STDIN),true,512,JSON_THROW_ON_ERROR);
+    $packet=$wire;
     $input=json_decode(Crypt::decryptString($packet['secret']),true,512,JSON_THROW_ON_ERROR);
     $member=$db->table('clubunio.tenant_accounts as ta')->join('clubunio.accounts as a','a.id','=','ta.account_id')->where('ta.tenant_id',$tenant->id)->where('ta.role','admin')->where('a.active',true)->where('a.api_only',false)->orderBy('a.id')->first(['a.id']);abort_unless($member,403);$actor=Account::findOrFail($member->id);
     $others=fn()=>$ai->table()->where('tenant_id','!=',$tenant->id)->orderBy('tenant_id')->get()->toJson();

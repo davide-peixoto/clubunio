@@ -19,11 +19,16 @@ def main():
    raise RuntimeError('Owner operation failed; no credential output emitted')
   return r.stdout
  code=source.read_text().removeprefix('<?php').replace('clubora.','clubunio.')
+ rehearsal_connection=None
  def native(action,db='-',packet=None):
-  return run(['runuser','-u',actor,'--',php,'-r',code,action,env,db],input=json.dumps(packet or m['packet']).encode(),cwd=root)
+  wire=dict(packet or m['packet'])
+  if db!='-':wire['rehearsal_connection']=rehearsal_connection
+  return run(['runuser','-u',actor,'--',php,'-r',code,action,env,db],input=json.dumps(wire).encode(),cwd=root)
  clone=None
  try:
   if env=='prod' and mode=='test':
+   load="require getcwd().'/vendor/autoload.php';$v=Dotenv\\Dotenv::parse(file_get_contents('/root/clubunio-svs-production/code/.env.postgresql.local'));echo json_encode(['username'=>$v['PGUSER'],'password'=>$v['PGPASSWORD']],JSON_THROW_ON_ERROR);"
+   rehearsal_connection=json.loads(run([php,'-r',load],cwd=root));assert rehearsal_connection['username']=='userunio'
    clone='clubunio_ai_rehearsal_'+uuid.uuid4().hex[:8]
    dump=home/('before-prod-'+uuid.uuid4().hex+'.dump')
    with dump.open('xb') as f:subprocess.run(['runuser','-u','postgres','--','pg_dump','-Fc','--no-owner','--lock-wait-timeout=10s','clubunio_prod'],stdout=f,stderr=subprocess.PIPE,check=True)
