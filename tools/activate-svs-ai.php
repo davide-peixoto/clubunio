@@ -9,7 +9,7 @@ try {
     [$action,$env,$database]=array_slice($argv,1);abort_unless(in_array($env,['dev','stage','prod'],true),403);
     if($database!=='-'){
         abort_unless($action==='test' && preg_match('/^clubunio_ai_rehearsal_[a-f0-9]{8}$/D',$database),403);
-        config(['database.connections.clubunio.url'=>null,'database.connections.clubunio.database'=>$database]);DB::purge('clubunio');
+        config(['database.connections.clubunio.url'=>null,'database.connections.clubunio.host'=>'127.0.0.1','database.connections.clubunio.port'=>5432,'database.connections.clubunio.database'=>$database]);DB::purge('clubunio');
     }
     $db=DB::connection('clubunio');abort_unless($db->getDatabaseName()===($database==='-'?'clubunio_'.$env:$database),403);
     abort_unless($db->selectOne('select current_database() as name')->name===($database==='-'?'clubunio_'.$env:$database),403);
