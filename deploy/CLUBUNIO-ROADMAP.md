@@ -3530,3 +3530,14 @@ OTP-Credentials entfernt. Plattform/weitere Vereine/Stage/PROD ausgeschlossen.
 15 Tests/70 Assertions, Passwort-Only-Pairinglogins und Isolation erfolgreich.
 Fruehere MFA-Anleitung fuer diese Storekonten aufgehoben.
 [Abnahme und Rueckweg](CLUBUNIO-DEV-HORIZON-STORE-REVIEW-20261203.md).
+
+
+## Mobile-Anmeldeanhaenge auf PROD (04.12.2026)
+
+Historischen Lesezugriff auf vorhandene verschluesselte Vereinsquelle begrenzt
+wiederhergestellt; kein Uploadprofil aktiviert, keine Datenmigration.
+PROD-Importvertrags-Gate aktiviert:268 Erhaltungspruefungen, Wiederholung0Writes.
+Drei gemeldete JPEGs und mobiler Datei-Controller nativ erfolgreich geprueft;
+HTTPS200/unauthentifiziert401. Mobile Signatur unter der Navigation und kompakte
+Anhangsaktionen separat im Mobile-Repository, Darstellung braucht neuen App-Build.
+[Releasebeleg und Abnahme](CLUBUNIO-REGISTRATION-ATTACHMENT-RESTORE-20261204.md).
