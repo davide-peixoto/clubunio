@@ -105,6 +105,12 @@ subprocess.run(['bench','new-site',p['site'],'--mariadb-user-host-login-scope=%'
     renewal.parent.mkdir(parents=True,exist_ok=True)
     renewal.write_text('#!/bin/sh\n/usr/local/sbin/nginx-rc -t && /bin/systemctl reload nginx-rc\n');renewal.chmod(0o700)
     (ROOT/'compose-command.json').write_text(json.dumps(compose))
+    shutil.copyfile(release/'backup.py',ROOT/'backup.py')
+    run(['/usr/bin/python3',str(ROOT/'backup.py')],timeout=600)
+    service=Path('/etc/systemd/system/clubunio-erpnext-backup.service')
+    service.write_text('[Unit]\nDescription=Encrypted ClubUnio ERPNext backup\nAfter=docker.service\n[Service]\nType=oneshot\nUMask=0077\nExecStart=/usr/bin/python3 /opt/clubunio-erpnext-prod/backup.py\n')
+    Path('/etc/systemd/system/clubunio-erpnext-backup.timer').write_text('[Unit]\nDescription=Daily ClubUnio ERPNext backup\n[Timer]\nOnCalendar=*-*-* 03:40:00 Europe/Zurich\nPersistent=true\nRandomizedDelaySec=300\n[Install]\nWantedBy=timers.target\n')
+    run(['systemctl','daemon-reload']);run(['systemctl','enable','--now','clubunio-erpnext-backup.timer'])
     proof={'status':'software_ready','domain':DOMAIN,'images':images,'runcloud_mariadb':baseline,'company_setup':False,'smtp_configured':False,'website_connected':False,'scheduler_paused':True}
     (ROOT/'deployed.json').write_text(json.dumps(proof,indent=2))
     print(json.dumps(proof))
