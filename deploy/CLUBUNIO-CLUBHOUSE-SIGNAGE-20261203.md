@@ -1,5 +1,34 @@
 # Clubhaus Signage
 
+## Aktueller Nachzug: Groesse und oeffentliche DEV-Demo (03.12.2026)
+
+Auf ausdruecklichen Benutzerauftrag Vorschau wie bestehende Sport-Signage:
+720px Hoehe, maximal80dvh, mindestens540px; mobil weiterhin flexibel.
+Sehr flache Browserfenster erhalten kompaktere Abstaende und ohne Foto eine
+erreichbare Angebots-/Preisansicht. Stylesheet-Version3 vermeidet Altcache.
+
+Zusaetzlicher Clubhaus-Aktivierungsschalter entfernt. Die bestehende
+oeffentliche Signage-Freigabe bleibt der gemeinsame Zugangsschutz; ein alter
+`enabled:false`-Wert im Clubhaus-Setting blockiert den Screen nicht mehr.
+Entwuerfe bleiben privat, Menuefreigaben weiterhin getrennt nach Ausgabekanal.
+
+SV Sissach DEV/Mandant4: Karten21/22/23 ausdruecklich NUR fuer `signage`
+veroeffentlicht (Revision4), insgesamt20 Artikel und vier DEMO-Partnerlogos.
+Keine Veroeffentlichung dieser Karten in Web-/App-Kanaelen. Bestandskarte6,
+andere Vereinsdaten und Stage/PROD unveraendert. Datenaenderung ueber
+`tools/publish-clubhouse-signage-demo-dev.php`: Host-/DB-/Mandantenpruefung,
+exakte Hashpins der zuvor vorbereiteten Karten, private Vorherdatei,
+Transaktion, native Berechtigungen/Audit und Wiederholungsmarker.
+Rueckweg der Demofreigabe: nur Karten21/22/23 ueber Menueverwaltung entziehen;
+keine Datenbankwiederherstellung. Keine DDL.
+
+Oeffentlicher Link ohne Anmeldung:
+`https://dev.clubunio.ch/signage/sv-sissach?mode=clubhouse&locale=de` (EN:locale=en).
+Beide Sprachen HTTPS200 und echter Chrome-Aufruf ohne Login bestaetigt.
+Nachzug: sieben Fachtests/40 Assertions, 15 native Rollbackchecks und
+Uebersetzungskataloge gruen. Die frueheren Abschnitte mit Schalter AUS und
+unveroeffentlichten Demokarten beschreiben den vorherigen Stand.
+
 ## Umfang und Bedienung
 
 Zusaetzlicher Clubhaus-Anzeigemodus entsprechend dem Figma-Mockup:

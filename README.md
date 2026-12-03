@@ -15,7 +15,9 @@ Tagesangebot, Speisen/Getraenke, heutige Spiele und rotierende Sponsorenleiste
 im ClubUnio-/aktivierten Vereinsdesign. DE/EN, eigener Freigabekanal und
 geschuetzte Entwurfsvorschau; 20 SV-Sissach-Demoartikel vorbereitet.
 56 lokale Tests, 15 native Rollbackchecks und 24 Browserlayouts erfolgreich.
-Nur DEV, oeffentliche Clubhaus-Ausgabe aus; Stage/PROD unveraendert.
+Nur DEV: Vorschaugroesse an bestehende Signage angeglichen; oeffentliche
+Clubhaus-Ausgabe mit 20 Demoartikeln und vier DEMO-Logos aktiv, ohne separaten
+Aktivierungsschalter. Stage/PROD unveraendert.
 [Bedienung, Release und Migrationsplan](deploy/CLUBUNIO-CLUBHOUSE-SIGNAGE-20261203.md).
 
 ## Aufnahme und Kontodatenschutz auf allen Instanzen (03.12.2026)

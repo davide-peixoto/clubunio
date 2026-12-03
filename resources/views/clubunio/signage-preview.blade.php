@@ -1,7 +1,7 @@
 <x-filament-panels::page>
     <link rel="stylesheet" href="{{ asset('css/clubunio-signage.css') }}?v=67">
     <script src="{{ asset('js/clubunio-signage.js') }}?v=66" defer></script>
-    <link rel="stylesheet" href="{{ asset('css/clubunio-clubhouse-signage.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('css/clubunio-clubhouse-signage.css') }}?v=3">
     <script src="{{ asset('js/clubunio-clubhouse-signage.js') }}?v=1" defer></script>
     <div class="sg-preview-controls">
         <label>{{ trans('clubhouse_signage.mode') }} <select wire:model.live="displayMode"><option value="sports">{{ trans('clubhouse_signage.sports') }}</option><option value="clubhouse">{{ trans('clubhouse_signage.title') }}</option></select></label>

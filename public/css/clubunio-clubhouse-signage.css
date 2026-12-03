@@ -55,6 +55,11 @@
 .chs-warning{padding:.4cqw .8cqw;background:#604b16;color:#fff2cc;font-size:1.1cqw;flex:none}
 .chs-empty{color:#b9c5d2;font-size:1.4cqw;padding:1cqw 0}
 @media(min-width:701px){.chs-menu-day .chs-menu-pages{column-count:2;column-gap:3cqw}.chs-menu-day .chs-menu-row{display:inline-flex;width:100%}}
+@media(max-height:500px) and (min-width:701px){
+ .chs-board{padding:12px;gap:8px}.chs-header{padding-bottom:8px}.chs-main>section{gap:6px}
+ .chs-food{display:none}.chs-feature{overflow:auto}.chs-feature>h2{font-size:2.2cqw}.chs-offer-price strong{font-size:2.5cqw}
+ .chs-sponsors{min-height:0;padding:.65cqw 1cqw}
+}
 @media(max-width:700px){
  .chs-board,.sg-preview>.chs-board{height:auto;max-height:none;min-height:100dvh;aspect-ratio:auto;padding:24px 18px;gap:22px;overflow:visible;font-size:16px}
  .chs-header{grid-template-columns:1fr auto;gap:14px;padding-bottom:16px}.chs-welcome{grid-column:1/-1;grid-row:2}.chs-welcome h1{font-size:26px}.chs-welcome p{font-size:14px}
