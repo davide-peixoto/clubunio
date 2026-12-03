@@ -3,7 +3,7 @@ import base64,hashlib,json,pathlib,shlex,subprocess,sys,tempfile
 NAMES=['app/ClubUnio/Pages/GuidedCapture.php', 'app/ClubUnio/Resources/MemberResource.php', 'app/ClubUnio/Resources/RegistrationFields.php', 'app/ClubUnio/Resources/RepresentativeFields.php', 'app/ClubUnio/Services/MemberBillingRecipientService.php', 'app/ClubUnio/Services/RegistrationDataService.php', 'app/ClubUnio/Services/RegistrationProcessForms.php', 'lang/de/billing_recipients.php', 'lang/en/billing_recipients.php', 'public/js/clubunio-representatives.js', 'resources/views/clubunio/public/registration.blade.php', 'resources/views/clubunio/portal/registration.blade.php', 'tools/billing-self-native-qa.php', 'resources/views/clubunio/public/representatives.blade.php']
 
 def main():
-    env,commit=sys.argv[1:];assert env in ['dev','stage','prod']
+    env,commit=sys.argv[1:3];base_ref=sys.argv[3] if len(sys.argv)>3 else commit+'^';assert env in ['dev','stage','prod']
     commit=subprocess.check_output(['git','rev-parse',commit]).decode().strip();assert len(commit)==40
     dev=env=='dev';host='admin@svs-pi-server'if dev else'root@vps.clubunio.com';root='/var/www/svs-laravel/current'if dev else'/home/runcloud/webapps/ClubUnio'+env.capitalize()
     def content(ref,n):
@@ -13,7 +13,7 @@ def main():
     native=json.loads(subprocess.check_output(['ssh',host,('sudo -n 'if dev else'')+'python3 -c '+shlex.quote(code)]));files={};before={}
     work=pathlib.Path('storage/framework/testing/billing-self-20261203');work.mkdir(parents=True,exist_ok=True)
     for n in NAMES:
-        actual=base64.b64decode(native[n])if native[n]is not None else None;base=content(commit+'^',n);feature=content(commit,n);assert feature is not None
+        actual=base64.b64decode(native[n])if native[n]is not None else None;base=content(base_ref,n);feature=content(commit,n);assert feature is not None
         if base is None:
             assert actual is None or actual.replace(b'\r\n',b'\n')==feature,'Unexpected existing new file';out=feature
         else:

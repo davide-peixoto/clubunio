@@ -28,4 +28,21 @@ Sicherung: /root/clubunio-releases/billing-self-dev-1796336290071413591.
 [Aggregierter Beleg](evidence/billing-self-dev-20261203.json).
 Die interaktive Chrome-Nachabnahme wartet weiterhin auf die erneut freigegebene
 Browserverbindung; kein nicht ausgefuehrter Browsertest behauptet.
-Stage/PROD werden in diesem DEV-Korrekturpaket nicht veraendert.
+Der obige Zwischenstand betraf DEV; die anschliessende Promotion ist unten dokumentiert.
+
+## Stage/PROD und Android27 abgeschlossen
+
+Nach ausdruecklicher Freigabe14 exakt gepruefte Runtime-Dateien je Stage/PROD
+installiert. Je25 native Checks erfolgreich, Rollback und0 externe Lieferungen;
+Konfiguration/ACLs erhalten, keine Datenmigration. Beide Healthchecks HTTPS200.
+PROD-Release b309c2f71fcf417eb9fceb5cfd8f9006: frische Kopie, Schema188/unveraendert,
+16 History-Runtimehashes ohne Abweichung, Delta-Wiederholung0Writes, native
+Fachdatenerhaltung erfolgreich; Vertrag nach exaktem Deployment aktiviert.
+Kein Live-Import und kein direkter RunCloud-Push.
+
+Android0.1.0(27) signiert/validiert: Paketcom.my.clubunio.core, PROD-Origin,
+12 native64-Bit-Bibliotheken mit16KiB-Alignment, keine breiten Speicherrechte.
+Artefakt mobile/build/candidates/20261203/clubunio-0.1.0-27.aab.
+Kein Store-Upload/Katalogwechsel. iOS-Neubuild benoetigt den Mac-Signierweg;
+Geraeteabnahme und erneute interaktive Browserabnahme bleiben separat offen.
+[Promotionsbeleg](evidence/billing-self-promotion-20261203.json).

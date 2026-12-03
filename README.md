@@ -1,5 +1,12 @@
 # ClubUnio
 
+## Rechnung an Mitglied selbst auf allen Instanzen (03.12.2026)
+
+Altersunabhaengige Auswahl und Standard fuer leere Formulare auf DEV/Stage/PROD.
+Je25 native Checks, PROD-Kopie/Datenerhaltung und Wiederholung0Writes erfolgreich.
+Android27 signiert/validiert, kein Store-Upload; iOS-Neubuild am Mac offen.
+[Release und Abnahme](deploy/CLUBUNIO-BILLING-SELF-20261203.md).
+
 ## Bestaetigte Verbandszuordnungen auf PROD (03.12.2026)
 
 16 direkt bestaetigte Dossiers um53 Felder korrigiert/ergaenzt; erneuter
