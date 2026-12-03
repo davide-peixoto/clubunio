@@ -93,6 +93,37 @@ SQL);
         return app(RepresentativeService::class)->save($this->office, $this->tenant, $this->child, $id, $this->officeInput($extra));
     }
 
+    public function test_representative_tab_uses_the_real_scoped_table_query(): void
+    {
+        \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('clubunio'));
+        $this->actingAs($this->office, 'clubunio');
+        \Filament\Facades\Filament::setTenant($this->tenant);
+        $representative = $this->save();
+        $db = DB::connection('clubunio');
+        $foreign = (array) $db->table('clubora.member_representatives')->where('id', $representative->id)->first();
+        $db->table('clubora.member_representatives')->insert(array_replace($foreign, ['id'=>9001,'tenant_id'=>99]));
+        $otherMember = array_replace($foreign, ['id'=>9002,'member_id'=>99]);
+        $db->table('clubora.member_representatives')->insert($otherMember);
+        $manager = new \App\ClubUnio\Resources\Relations\RepresentativesRelationManager;
+        $manager->ownerRecord = $this->child;
+        $manager->pageClass = \App\ClubUnio\Resources\MemberResource\Pages\ViewMember::class;
+        foreach (['de','en'] as $locale) {
+            app()->setLocale($locale);
+            $table = $manager->table(\Filament\Tables\Table::make($manager)->relationship(fn () => $this->child->representatives()));
+            $rows = $table->getQuery()->get();
+            $this->assertSame([$representative->id], $rows->pluck('id')->all());
+            $this->assertTrue($rows->sole()->relationLoaded('contact'));
+            $this->assertTrue($rows->sole()->relationLoaded('relationType'));
+            $this->assertSame('Guardian', $rows->sole()->contact->name);
+            \Livewire\Livewire::test(\App\ClubUnio\Resources\Relations\RepresentativesRelationManager::class,
+                ['ownerRecord'=>$this->child, 'pageClass'=>\App\ClubUnio\Resources\MemberResource\Pages\ViewMember::class])
+                ->assertStatus(200)->assertSee('Guardian')->assertSee(trans('representatives.add'));
+        }
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        $this->actingAs($this->parent, 'clubunio');
+        $manager->table(\Filament\Tables\Table::make($manager));
+    }
+
     private function verify(?Account $account = null, string $email = 'guardian@example.invalid'): void
     {
         app(ParentAccessService::class)->verifiedLogin($account ?? $this->parent, (object) [

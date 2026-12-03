@@ -43,7 +43,7 @@ class RepresentativesRelationManager extends RelationManager
         $this->authorizeMember();
         $tenant = Filament::getTenant();
         $save = fn (?int $id, array $data) => app(RepresentativeService::class)->save(Filament::auth()->user(), $tenant, $this->getOwnerRecord(), $id, $data);
-        return $table->modifyQueryUsing(fn ($q) => $q->where('tenant_id', $tenant->id)->with(['contact', 'relationType']))
+        return $table->modifyQueryUsing(fn ($query) => $query->where('tenant_id', $tenant->id)->with(['contact', 'relationType']))
             ->columns([TextColumn::make('contact.name')->label(trans('representatives.name'))->wrap(),
                 TextColumn::make('contact.contact_name')->label(trans('representatives.contact_name'))->wrap(),
                 TextColumn::make('relationType.label')->label(trans('representatives.relation_type_id')),
