@@ -1,5 +1,14 @@
 # ClubUnio
 
+## Ba-Absagen in der PROD-Platzplanung nachgefuehrt (03.12.2026)
+
+Fuenf migrierte Dezemberabsagen als datierte Platzfreigaben uebernommen:
+Kunstrasen01./08./15.12., Halle24./31.12. Wochenzeiten, Mannschaftstermine
+und geschuetzte Altlinks erhalten, keine erneuten Benachrichtigungen.
+Frische PROD-Kopie, Wiederholung0Writes,68 Tests/716 Assertions und
+Release-Gate268 Erhaltungschecks erfolgreich; Liveprojektion und HTTPS200.
+[Ursache, Umfang und Rueckweg](deploy/CLUBUNIO-BA-TRAINING-CANCELLATIONS-20261203.md).
+
 ## Clubhaus Signage auf DEV (03.12.2026)
 
 Tagesangebot, Speisen/Getraenke, heutige Spiele und rotierende Sponsorenleiste
@@ -11,10 +20,10 @@ Nur DEV, oeffentliche Clubhaus-Ausgabe aus; Stage/PROD unveraendert.
 
 ## Aufnahme und Kontodatenschutz auf allen Instanzen (03.12.2026)
 
-DEV186, Stage187, PROD188 Migrationen; je45 native Rollbackchecks erfolgreich.
+DEV186, Stage187, PROD188 Migrationen; je53 native Rollbackchecks erfolgreich.
 PROD-Gate268 Datenerhaltungschecks, Kopiedelta konfliktfrei/Wiederholung0Writes;
 kein Live-Import, Health und DE/EN-Datenschutzseiten200. Chrome-Endabnahme wegen
-DNS-Fehler und neuer nativer App-Build separat offen. Keine automatische
+DNS-Fehler separat offen. Android26 lokal signiert/validiert; Geraeteabnahme offen. Keine automatische
 Altantragsuebernahme oder Storeveroeffentlichung. [Releasebeleg](deploy/CLUBUNIO-ADMISSION-PRIVACY-RELEASE-20261203.md).
 
 ## Eindeutige Verbandsdaten auf PROD uebernommen (03.12.2026)

@@ -79,4 +79,21 @@ Die vier weiterhin separat gesperrten Providerchecks sind der echte private Azur
 Upload-Roundtrip und drei historische Sponsor-/Dokumenten-Liveabnahmen. Sie laufen
 bewusst nicht mit umgebogenen Sicherheitsfences oder fremden Fachdaten. Die normale
 Windows-Suite blieb gruen (2342 bestanden,1296 Opt-in-Skips im ersten Nachlauf);
-der abschliessende Linuxlauf wird nach seinem Abschluss gesondert nachgetragen.
+der abschliessende Linuxlauf ist unten dokumentiert.
+
+## Abschliessender Stand
+
+Linux auf committiertem Stand ea3a1341: 2343 Tests bestanden, 148355 Assertions,
+0 Fehler, 1296 explizite Opt-in-Skips. Davon sind 1292 anhand von Testklasse und
+Testname durch die tatsaechlich erfolgreichen Zusatzlaeufe abgedeckt. Die vier
+oben genannten echten Providerchecks bleiben separat offen.
+PostgreSQL: 1270 bestanden / 21299 Assertions / ein Live-Skip; native DDL/Views:
+35 / 274; historische Adapter: 10 / 52; Zwei-Verbindungsrennen: 14 / 249.
+Der isolierte Testcluster und der eigene SSH-Tunnel wurden gestoppt.
+
+Beide Anwendungsfehler sind auf DEV, Stage und PROD behoben. Abschliessend je
+53 native Rollbackchecks ohne Provider-Versand. PROD-Gate fuer diese Korrekturen:
+02600797dc9748b08844b0a69c2f97a5; fuer den nachfolgenden Aufnahmedialog:
+7e49ae0edfcf475785f99c8455ddf0dd. Je 268 Erhaltungschecks, Delta-Wiederholung
+0 Writes, aktivierter exakter Runtime-Stand; kein Live-Import.
+[Aggregierter Beleg](evidence/final-acceptance-release-20261203.json).

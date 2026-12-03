@@ -1,5 +1,15 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## PROD: bestaetigte Ba-Absagen geben datierte Belegung frei (03.12.2026)
+
+Fuenf neue Ausnahmen fuer01./08./15.12. Kunstrasen und24./31.12. Halle;
+zehn Auditzeilen, keine Wochenplan-/Mannschaftstermin-/Altlinkaenderung.
+346 andere Tabellen auf Kopie erhalten, Wiederholung0Writes und automatische
+Ba-Planung ohne Neuerzeugung.68 Tests/716 Assertions, DE/EN3079 Schluessel,
+PROD-Gate268 Erhaltungschecks und native Liveprojektion/HTTPS200 erfolgreich.
+Nur PROD-Datenkorrektur, kein Code-/Schema-/ACL-/Provider-/Nachrichtenrollout.
+[Abnahme, Sicherung und Rueckweg](CLUBUNIO-BA-TRAINING-CANCELLATIONS-20261203.md).
+
 ## Clubhaus Signage auf DEV (03.12.2026)
 
 18 SHA-gepruefte Runtime-Dateien gezielt installiert, keine DDL/Konfiguration.
@@ -12,10 +22,10 @@ Stage/PROD unveraendert. [Release und Migrationsplan](CLUBUNIO-CLUBHOUSE-SIGNAGE
 
 ## Aufnahme und Kontodatenschutz auf DEV/Stage/PROD (03.12.2026)
 
-DEV186, Stage187, PROD188 Migrationen; je45 native Rollbackchecks erfolgreich.
+DEV186, Stage187, PROD188 Migrationen; je53 native Rollbackchecks erfolgreich.
 PROD-Gate268 Datenerhaltungschecks, Kopiedelta konfliktfrei/Wiederholung0Writes;
 kein Live-Import, Health und DE/EN-Datenschutzseiten200. Chrome-Endabnahme wegen
-DNS-Fehler und neuer nativer App-Build separat offen. Keine automatische
+DNS-Fehler separat offen. Android26 lokal signiert/validiert; Geraeteabnahme offen. Keine automatische
 Altantragsuebernahme oder Storeveroeffentlichung. [Releasebeleg](CLUBUNIO-ADMISSION-PRIVACY-RELEASE-20261203.md).
 
 ## Clubhaus-Demokarten SV Sissach (03.12.2026)

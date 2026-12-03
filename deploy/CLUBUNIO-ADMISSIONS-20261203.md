@@ -1,5 +1,10 @@
 # Gefuehrter Aufnahmeprozess
 
+Abschluss 03.12.: Das Dialogfolgepaket61126e6a ist inzwischen auch auf Stage/PROD
+installiert; aeltere DEV-only-Angaben weiter unten dokumentieren den damaligen
+Zwischenstand. Final je53 native Checks erfolgreich. Keine automatische
+Altantragskonvertierung. [Release](CLUBUNIO-ADMISSION-PRIVACY-RELEASE-20261203.md).
+
 ## Nachtrag: Backendrelease abgeschlossen (03.12.2026)
 
 Nach erneuter ausdruecklicher Benutzerfreigabe auf DEV/Stage/PROD ausgeliefert.

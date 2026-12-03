@@ -1,5 +1,20 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Migrierte Ba-Absagen in der Platzplanung (03.12.2026)
+
+- [x] Ursache nachgewiesen: Absagestatus vorhanden, datierte Platzfreigaben
+  fehlen; geschuetzte Altlinks liefern keinen automatischen Herkunftsnachweis.
+- [x] Bestaetigte fuenf Dezembervorkommen explizit ueber regulaeren Planner
+  abgesagt, Wochenzeiten/Mannschaftstermine/geschuetzte Quelllinks erhalten.
+- [x] Frische Kopie:346 andere Tabellen unveraendert, Wiederholung0Writes,
+  automatische Ba-Planung erzeugt nichts neu; alte Meldungen nicht veroeffentlicht.
+- [x]68 Regressionstests/716 Assertions, DE/EN und PROD-Gate268 Erhaltungschecks;
+  nativer Livekalender/Signage-Projektion ohne die Belegungen, HTTPS200.
+
+Kein allgemeines Raten historischer Links, keine Schema-/Mapper-/Baseline-
+aenderung und kein Delta-Livemerge. DEV/Stage unveraendert.
+[Genauer Umfang, Sicherungen und Rueckweg](CLUBUNIO-BA-TRAINING-CANCELLATIONS-20261203.md).
+
 ## Clubhaus Signage auf DEV (03.12.2026)
 
 - [x] TV-Modus mit Tagesangebot, Preisen, Tagesspielen und Sponsorenrotation.
@@ -15,10 +30,10 @@ Keine DDL, Bestandsdaten erhalten; oeffentlicher DEV-Clubhaus-Schalter aus.
 
 ## Aufnahme und Kontodatenschutz ausgeliefert (03.12.2026)
 
-DEV186, Stage187, PROD188 Migrationen; je45 native Rollbackchecks erfolgreich.
+DEV186, Stage187, PROD188 Migrationen; je53 native Rollbackchecks erfolgreich.
 PROD-Gate268 Datenerhaltungschecks, Kopiedelta konfliktfrei/Wiederholung0Writes;
 kein Live-Import, Health und DE/EN-Datenschutzseiten200. Chrome-Endabnahme wegen
-DNS-Fehler und neuer nativer App-Build separat offen. Keine automatische
+DNS-Fehler separat offen. Android26 lokal signiert/validiert; Geraeteabnahme offen. Keine automatische
 Altantragsuebernahme oder Storeveroeffentlichung. [Releasebeleg](CLUBUNIO-ADMISSION-PRIVACY-RELEASE-20261203.md).
 
 ## Clubhaus-Demokarten SV Sissach auf DEV (03.12.2026)
