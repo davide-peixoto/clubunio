@@ -31,7 +31,6 @@ class PublicWebController
         app(PublicWebService::class)->authorize($tenant, 'signage');
         if ($request->query('mode') === 'clubhouse') {
             $signage = app(\App\ClubUnio\Services\ClubhouseSignage::class);
-            abort_unless($signage->settings($tenant)['enabled'], 404);
             $zone = app(\App\ClubUnio\Services\ClubhouseHours::class)->timezone($tenant);
             $date = now($zone)->toDateString();
             $locale = $request->query('locale');

@@ -28,6 +28,19 @@ try{
         if(locale==='de'&&['club','clubunio'].includes(variant)&&[1920,390].includes(width))await page.screenshot({path:resolve(out,`${locale}-${variant}-${width}.png`),fullPage:true});
         results.push({locale,variant,width,...stats});await page.close();
     }
+    // Preview dimensions must match the existing sports display at the same viewport.
+    for(const [width,height] of [[1920,1080],[1280,720]]){
+        const page=await browser.newPage({viewport:{width,height}});
+        let html=await readFile(resolve(out,'de-club.html'),'utf8');
+        html=html.replace('</head>','<link rel="stylesheet" href="/css/clubunio-signage.css"></head>')
+            .replace('<body class="chs-kiosk">','<body style="margin:0"><div class="sg-preview"><div class="sg-board"></div></div><div class="sg-preview">')
+            .replace('</body>','</div></body>');
+        await page.route('**/preview',route=>route.fulfill({contentType:'text/html',body:html}));
+        await page.goto('http://127.0.0.1:8096/preview');await page.waitForFunction(()=>!!window.ClubhouseSignage);
+        const dimensions=await page.evaluate(()=>({sports:document.querySelector('.sg-board').getBoundingClientRect().height,clubhouse:document.querySelector('.chs-board').getBoundingClientRect().height}));
+        assert.equal(dimensions.clubhouse,dimensions.sports,`Preview sizes differ: ${JSON.stringify(dimensions)}`);
+        await page.close();
+    }
     // Exercise the real player timers: pagination, network failure, recovery, permission withdrawal.
     const page=await browser.newPage({viewport:{width:1920,height:1080}});await page.clock.install();
     const html=await readFile(resolve(out,'de-club.html'),'utf8');let status=200,requests=0;
@@ -41,5 +54,5 @@ try{
     status=404;await page.clock.fastForward(60000);await page.waitForFunction(()=>!document.querySelector('.chs-board'));
     assert.ok(requests>=5);await page.close();
     await writeFile(resolve(out,'browser-results.json'),JSON.stringify({layouts:results,rotation:true,stale:true,recovery:true,withdrawal:true},null,2));
-    console.log(`${results.length} layouts passed; pagination, stale state, recovery and withdrawal passed.`);
+    console.log(`${results.length} layouts and 2 matching preview sizes passed; pagination, stale state, recovery and withdrawal passed.`);
 }finally{await browser.close();}

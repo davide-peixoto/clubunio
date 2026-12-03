@@ -80,7 +80,8 @@ class ClubhouseSignageTest extends TestCase
         $result=$s->display($this->club,'2026-11-24',$this->admin,true);
         $this->assertSame('Bratwurst',$result['featured']['name']);$this->assertSame('/images/food.png',$result['image']);
         $this->assertSame(['Current'],array_column($result['sponsors'],'name'));
-        $this->assertFalse($s->settings($this->otherClub)['enabled']);
+        $this->assertTrue($s->settings($this->otherClub)['enabled']);
+        $this->assertSame([],$s->settings($this->otherClub)['sponsors']);
         $this->assertSame(1,DB::connection('clubunio')->table('clubora.setting_changes')->count());
         $this->expectException(ValidationException::class);$s->save($this->admin,$this->club,$input);
     }
@@ -118,14 +119,17 @@ class ClubhouseSignageTest extends TestCase
         }
     }
 
-    public function test_public_screen_requires_both_gates_and_ignores_draft_query(): void
+    public function test_public_screen_uses_existing_signage_gate_without_extra_activation_and_ignores_draft_query(): void
     {
         app(\App\ClubUnio\Services\TenantDomainService::class)->shouldReceive('brand')->andReturn(null);
-        $this->mock(\App\ClubUnio\Services\PublicWebService::class)->shouldReceive('authorize')->withArgs(fn($t,$s)=>$t->is($this->club)&&$s==='signage');
+        $publicAllowed=false;
+        $this->mock(\App\ClubUnio\Services\PublicWebService::class)->shouldReceive('authorize')->withArgs(fn($t,$s)=>$t->is($this->club)&&$s==='signage')
+            ->andReturnUsing(function()use(&$publicAllowed){abort_unless($publicAllowed,404);});
         $request=\Illuminate\Http\Request::create('https://example.test/signage/synthetic-club?mode=clubhouse&locale=en&previewDrafts=1');
         try{(new \App\ClubUnio\Http\PublicWebController)->signage($request,$this->club);$this->fail('Disabled screen exposed');}
         catch(\Symfony\Component\HttpKernel\Exception\HttpException $e){$this->assertSame(404,$e->getStatusCode());}
-        $this->card();app(ClubhouseSignage::class)->save($this->admin,$this->club,$this->settings());
+        $publicAllowed=true;
+        $this->card();
         $this->mock(\App\ClubUnio\Services\SignageService::class)->shouldReceive('publicDisplay')->once()->andReturn(['competitions'=>collect()]);
         $response=(new \App\ClubUnio\Http\PublicWebController)->signage($request,$this->club);
         $this->assertStringContainsString('Welcome to the clubhouse',$response->getContent());

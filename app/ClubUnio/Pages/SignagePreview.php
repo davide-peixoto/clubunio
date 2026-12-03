@@ -80,7 +80,6 @@ class SignagePreview extends Page
                 + ['version'=>app(\App\ClubUnio\Services\ClubhouseSignage::class)->version(Filament::getTenant())])
             ->schema([
                 Hidden::make('version'),
-                \Filament\Forms\Components\Toggle::make('enabled')->label(trans('clubhouse_signage.enabled'))->helperText(trans('clubhouse_signage.publish_hint')),
                 \Filament\Forms\Components\Select::make('featured')->label(trans('clubhouse_signage.featured'))->searchable()
                     ->options(fn () => app(\App\ClubUnio\Services\ClubhouseSignage::class)->featuredChoices(Filament::auth()->user(),Filament::getTenant())),
                 TextInput::make('image')->label(trans('clubhouse_signage.image'))->maxLength(2048)->helperText(trans('clubhouse_signage.safe_image')),

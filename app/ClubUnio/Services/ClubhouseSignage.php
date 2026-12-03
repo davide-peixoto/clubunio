@@ -12,7 +12,7 @@ final class ClubhouseSignage
 
     public function settings(Tenant $tenant): array
     {
-        $defaults = ['enabled'=>false,'featured'=>null,'image'=>null,'sponsors'=>[]];
+        $defaults = ['enabled'=>true,'featured'=>null,'image'=>null,'sponsors'=>[]];
         $row = Setting::where('tenant_id',$tenant->id)->where('area','signage')->where('key',self::KEY)->where('enabled',true)->first();
         try {
             return $row ? array_replace($defaults, $this->validate(json_decode(Crypt::decryptString($row->encrypted_value),true,512,JSON_THROW_ON_ERROR),$tenant,false)) : $defaults;
@@ -29,7 +29,7 @@ final class ClubhouseSignage
     public function validate(array $input, Tenant $tenant, bool $checkFeatured = true): array
     {
         $data = Validator::make($input,[
-            'enabled'=>'required|boolean', 'featured'=>['nullable','string','regex:/^[1-9][0-9]*:[0-9]+:[0-9]+$/D'],
+            'enabled'=>'sometimes|boolean', 'featured'=>['nullable','string','regex:/^[1-9][0-9]*:[0-9]+:[0-9]+$/D'],
             'image'=>'nullable|string|max:2048', 'sponsors'=>'present|array|list|max:100',
             'sponsors.*'=>'array:name,logo,starts_on,ends_on', 'sponsors.*.name'=>'required|string|max:100',
             'sponsors.*.logo'=>'required|string|max:2048', 'sponsors.*.starts_on'=>'nullable|date_format:Y-m-d',
@@ -49,7 +49,8 @@ final class ClubhouseSignage
             $content=$row ? app(ClubhouseMenus::class)->decode($row->structured_content) : null;
             if (!isset($content['sections'][$section]['items'][$item])) throw ValidationException::withMessages(['featured'=>trans('clubhouse_signage.invalid_featured')]);
         }
-        return ['enabled'=>(bool)$data['enabled'],'featured'=>$data['featured'] ?? null,'image'=>$data['image'] ?? null,'sponsors'=>$data['sponsors']];
+        // Compatibility field for older callers; clubhouse uses the existing public signage gate.
+        return ['enabled'=>true,'featured'=>$data['featured'] ?? null,'image'=>$data['image'] ?? null,'sponsors'=>$data['sponsors']];
     }
 
     public function safeImage(string $url, Tenant $tenant): bool
