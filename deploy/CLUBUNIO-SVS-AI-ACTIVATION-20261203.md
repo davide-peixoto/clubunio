@@ -24,14 +24,32 @@ activate.php, owner.py, manifest.json (verschluesseltes Credentialpaket),
 test-ENV.json und apply-ENV.json. PROD-Kopieprobe erfolgreich: Revision5,
 enabled/verified/privacy_reviewed true, Budget USD30, andere Verbindungen und
 Usage unveraendert, Transaktionsrollback und Loeschung der eigenen Kopie.
-Null bezahlte Generierungen. PROD noch im Gate-Verfahren.
+Null bezahlte Generierungen. PROD anschliessend erfolgreich aktiviert (Revision5).
 Die ersten Kopieproben scheiterten an der absichtlich auf PROD beschraenkten
 Runtime-DB-Rolle bzw. dem TLS-Zielnamen; keine Liveaenderung. Die erfolgreiche
 Probe muss current_database() explizit binden und verwendet die vorhandenen
 root-privaten Lab-Zugangsdaten ausschliesslich fuer die neue lokale Kopie.
 PHP laeuft weiter als nativer App-Benutzer. Keine Aenderung an pg_hba, TLS,
 Live-DB-Rollen oder Live-Konfiguration; lokaler Loopback nur fuer die Kopie.
-PROD-Bestand weiterhin deaktiviert/Revision3, echter Verbindungscheck HTTP200.
+Vor der Liveaktivierung blieb PROD deaktiviert/Revision3.
+
+Abschluss04.12.2026 um00:21Uhr Europe/Zurich: alle drei Verbindungen aktiv,
+verifiziert und mit Datenschutzfreigabe. Echte GET /v1/models je HTTP200 und
+Bildmodell gelistet. Gesonderter Vergleich bestaetigt identisches Projekt und
+identischen Key auf DEV/Stage/PROD, ohne Werte/Fingerprints auszugeben.
+Oeffentliche Screens DE/EN HTTP200, keine kostenpflichtige Bildgenerierung.
+
+PROD-Release70fe309ce8b9461585bbabe70875d436 aktiviert; finale Inspektion
+inspect-55e1ca7e1bbf4187afa9d38d8fcb0f41 und Apply
+apply-4731b4af5e364534ab0f7b79dcf4440c unter
+/root/clubunio-svs-production/release-checks/RELEASE/.
+268 native Erhaltungschecks,0 Konflikte, Wiederholung0Writes; Schema unveraendert
+cc94b736fe23b479877d76b512a90ed9f9a01d9f188c32736aa78380b79ac6dc,
+keine Runtime-Baselineabweichung, kein Live-Delta-Import. Kopie3 Inserts/98 Updates.
+Plan fe3b8d11f4c27d6beac590e409f179ee1b1a742094a3434e990d12d61ce82477,
+Quellstand7ccf3de9. Versiegeltes PROD-Paket
+b02b986bb4afc0799abd5f29043d471c6a7006c4d2c83eba8ec96d674d903e9f.
+[Sanitisierter Releasebeleg](evidence/svs-ai-activation-20261204.json).
 
 Rueckweg: Bei Bedarf Vereins-KI zuerst ueber berechtigten Service deaktivieren;
 Credential-/Privacy-Ruecknahme aus root-privatem Before-Datensatz separat unter

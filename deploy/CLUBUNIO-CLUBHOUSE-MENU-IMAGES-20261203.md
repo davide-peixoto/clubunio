@@ -14,13 +14,19 @@ Voraussetzung ist die bestehende Vereins-KI mit geprueftem Projekt,
 Datenschutzfreigabe und Monatsbudget. Keine Zugangsdaten oder Freigaben werden
 automatisch eingerichtet. DE/EN inklusive Kostenhinweis und Fehlertexten.
 
-Read-only-Bestandspruefung SV Sissach: globale KI auf allen Instanzen verfuegbar,
+Ausgangsstand vor der anschliessenden Freigabe: globale KI auf allen Instanzen verfuegbar,
 Vereinsverbindung aber auf DEV/Stage/PROD deaktiviert, Datenschutzfreigabe und
 Verifikation fehlen. DEV/PROD haben einen hinterlegten Schluessel, Stage nicht.
 Keine Geheimnisse ausgegeben oder Konfiguration geaendert. Der Dialog verweist
 bis zur regulaeren Vereins-KI-Freigabe auf deren Einrichtung; echte Bilder sind
 deshalb noch nicht freigegeben. tools/inspect-clubhouse-menu-image-readiness.py
 prueft ausschliesslich diese Statusflags und das Budget.
+
+04.12.2026: Vereins-KI SV Sissach inzwischen auf DEV/Stage/PROD verifiziert,
+Datenschutz bestaetigt und aktiviert. Auf ausdruecklichen Benutzerwunsch nutzen
+alle dasselbe PROD-Projekt/denselben Key; USD30 Budget je Instanz erhalten.
+Echte Verbindungspruefungen HTTP200 inkl. Bildmodell, keine bezahlten Testbilder.
+[Aktivierungsbeleg und Migrationsplan](CLUBUNIO-SVS-AI-ACTIVATION-20261203.md).
 
 ## Kosten, Datenschutz und Speicherung
 

@@ -1,5 +1,13 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## SV Sissach Vereins-KI auf allen Instanzen freigegeben (04.12.2026)
+
+DEV/Stage/PROD verifiziert und aktiviert, Datenschutz bestaetigt; auf expliziten
+Benutzerwunsch identisches PROD-Projekt und gleicher Key, je USD30 Monatsbudget.
+Echte Verbindungen HTTP200 samt Bildmodell; keine kostenpflichtigen Testbilder.
+PROD-Gate268 Erhaltungschecks, Wiederholung0Writes, Schema/Runtime unveraendert.
+[Abnahme, Ausnahme und Rueckweg](CLUBUNIO-SVS-AI-ACTIVATION-20261203.md).
+
 ## Mitgliederdubletten auf PROD zusammengefuehrt (04.12.2026)
 
 3909 auf4816 und4771 auf4794:13 Rechnungen, fuenf Bexio-Verknuepfungen und alle

@@ -1,0 +1,161 @@
+{
+  "release": "svs-ai-activation-20261203",
+  "instances": {
+    "dev": {
+      "test": {
+        "target": "dev",
+        "enabled": true,
+        "verified": true,
+        "privacy_reviewed": true,
+        "budget_microusd": 30000000,
+        "revision": 3,
+        "other_connections_preserved": true,
+        "usage_unchanged": true,
+        "paid_generations": 0,
+        "rollback": true
+      },
+      "apply": {
+        "target": "dev",
+        "enabled": true,
+        "verified": true,
+        "privacy_reviewed": true,
+        "budget_microusd": 30000000,
+        "revision": 3,
+        "other_connections_preserved": true,
+        "usage_unchanged": true,
+        "paid_generations": 0,
+        "rollback": false
+      },
+      "probe": {
+        "target": "dev",
+        "mode": "own",
+        "key_present": true,
+        "enabled": true,
+        "privacy_reviewed": true,
+        "monthly_limit_microusd": 30000000,
+        "revision": 3,
+        "verified": true,
+        "project_present": true,
+        "provider_status": 200,
+        "valid_models": true,
+        "image_model_listed": true,
+        "provider_error_code": null
+      }
+    },
+    "stage": {
+      "test": {
+        "target": "stage",
+        "enabled": true,
+        "verified": true,
+        "privacy_reviewed": true,
+        "budget_microusd": 30000000,
+        "revision": 3,
+        "other_connections_preserved": true,
+        "usage_unchanged": true,
+        "paid_generations": 0,
+        "rollback": true
+      },
+      "apply": {
+        "target": "stage",
+        "enabled": true,
+        "verified": true,
+        "privacy_reviewed": true,
+        "budget_microusd": 30000000,
+        "revision": 3,
+        "other_connections_preserved": true,
+        "usage_unchanged": true,
+        "paid_generations": 0,
+        "rollback": false
+      },
+      "probe": {
+        "target": "stage",
+        "mode": "own",
+        "key_present": true,
+        "enabled": true,
+        "privacy_reviewed": true,
+        "monthly_limit_microusd": 30000000,
+        "revision": 3,
+        "verified": true,
+        "project_present": true,
+        "provider_status": 200,
+        "valid_models": true,
+        "image_model_listed": true,
+        "provider_error_code": null
+      }
+    },
+    "prod": {
+      "test": {
+        "target": "prod",
+        "enabled": true,
+        "verified": true,
+        "privacy_reviewed": true,
+        "budget_microusd": 30000000,
+        "revision": 5,
+        "other_connections_preserved": true,
+        "usage_unchanged": true,
+        "paid_generations": 0,
+        "rollback": true
+      },
+      "apply": {
+        "target": "prod",
+        "enabled": true,
+        "verified": true,
+        "privacy_reviewed": true,
+        "budget_microusd": 30000000,
+        "revision": 5,
+        "other_connections_preserved": true,
+        "usage_unchanged": true,
+        "paid_generations": 0,
+        "rollback": false
+      },
+      "probe": {
+        "target": "prod",
+        "mode": "own",
+        "key_present": true,
+        "enabled": true,
+        "privacy_reviewed": true,
+        "monthly_limit_microusd": 30000000,
+        "revision": 5,
+        "verified": true,
+        "project_present": true,
+        "provider_status": 200,
+        "valid_models": true,
+        "image_model_listed": true,
+        "provider_error_code": null
+      }
+    }
+  },
+  "shared_binding": {
+    "all_three_active": true,
+    "same_project_and_key": true,
+    "per_instance_budget_usd": 30,
+    "credentials_exposed": false
+  },
+  "prod_gate": {
+    "status": "passed",
+    "schema_sha256": "cc94b736fe23b479877d76b512a90ed9f9a01d9f188c32736aa78380b79ac6dc",
+    "snapshot_sha256": "f64a0cc01fb2e9c2e0f83d82b99bbc14b7f4415ce58f641aab5d5e2e8a4f74cd",
+    "backup_sha256": "f232790276170080769ca3f018570cdf4b3748464186d9d82683e614282fec83",
+    "merge": {
+      "inserted": 3,
+      "updated": 98,
+      "missing_review": 0,
+      "conflicts": 0
+    },
+    "mapping_version": "e3a5c7251a07a870f7b5c138620b0920238be8469eeef291ff62c74bf9f8928b",
+    "repeat_writes": 0,
+    "native_checks": 268,
+    "live_writes": false,
+    "plan_sha256": "fe3b8d11f4c27d6beac590e409f179ee1b1a742094a3434e990d12d61ce82477",
+    "release_id": "70fe309ce8b9461585bbabe70875d436",
+    "source_commit": "7ccf3de9f49f633bd12cfc64579a5d2361b2b644",
+    "completed_utc": "2026-12-03T23:21:43.913930+00:00",
+    "gate_sha256": "299c68bd19207b56c53e4d6f722094184c60e6c472ff08ebc0080a16fb30909d",
+    "runtime_baseline_mismatches": []
+  },
+  "prod_activation": {
+    "status": "activated",
+    "proof_sha256": "6686d3a3f9cd533b88d84312be1e88eb8d4c229745a90fdcd6d038266d4cca11",
+    "contract_sha256": "a3f99f539427efc27c9088660d3bd755225c8b6d63aee4739412239ed13c438b"
+  }
+}
