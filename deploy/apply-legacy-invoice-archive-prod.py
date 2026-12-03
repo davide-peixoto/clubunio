@@ -40,13 +40,19 @@ def main():
                 owner, group, mode = 0, pwd.getpwnam('clubunio-prod').pw_gid, 0o640
             tmp = dest.with_name(dest.name+'.invoice-archive-next')
             assert not tmp.exists()
+            if dest.exists():
+                shutil.copy2(dest, tmp)  # Includes native POSIX ACLs, not just mode/uid/gid.
             tmp.write_bytes((HOME/'files'/name).read_bytes())
             os.chown(tmp, owner, group)
             os.chmod(tmp, mode)
+            if dest.exists() and 'system.posix_acl_access' in os.listxattr(dest):
+                assert os.getxattr(tmp, 'system.posix_acl_access') == os.getxattr(dest, 'system.posix_acl_access')
             tmp.replace(dest)
             changed.append(name)
         assert all(sha(Path(p)) == digest for p, digest in protected.items())
         subprocess.run(['systemctl', 'reload', 'php83rc-fpm'], check=True)
+        subprocess.run(['runuser', '-u', 'clubunio-prod', '--', PHP, str(APP/'artisan'), 'list', '--raw'], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(['curl', '--fail', '--silent', '--output', '/dev/null', 'https://app.clubunio.com/up'], check=True)
         (HOME/'applied.json').write_text(json.dumps({'passed': True, 'files': len(changed), 'database_writes': 0, 'config_unchanged': True}))
     except BaseException:
         for name in reversed(changed):
