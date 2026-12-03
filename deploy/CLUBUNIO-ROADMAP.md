@@ -1,5 +1,12 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Websiteanfragen im ERPNext-CRM (03.12.2026)
+
+Formularanfragen werden verschluesselt zwischengespeichert und automatisch als
+Lead/Anfragenotiz uebernommen. Dedupe, Wiederholungen und DE/EN geprueft;
+vorhandene Leadangaben/Status erhalten. Private Bridge ohne ERP-Webzugangsdaten.
+[Abnahme, Sicherung und Rueckweg](CLUBUNIO-WEBSITE-CRM-20261203.md).
+
 ## ERP-Anmeldung mit ClubUnio beschriftet (03.12.2026)
 
 Button DE/EN: «Anmelden mit ClubUnio» / «Login with ClubUnio».
