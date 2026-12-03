@@ -9,8 +9,16 @@ def git(*args):return subprocess.check_output(['git','-C',str(ROOT),*args])
 def remote(code):return subprocess.check_output(['ssh','-o','BatchMode=yes','root@vps.clubunio.com','python3 -c '+shlex.quote(code)])
 def norm(data,n):return data if n.endswith('.png') else data.replace(b'\r\n',b'\n').replace(b'clubora.',b'clubunio.')
 def main():
-    env=sys.argv[1];assert env in ['stage','prod'];OUT.mkdir(parents=True,exist_ok=True)
+    global OUT
+    env=sys.argv[1];assert env in ['stage','prod'];images='--menu-images' in sys.argv
+    if images: OUT=OUT/'images'
+    OUT.mkdir(parents=True,exist_ok=True)
     names=COMMON+[QA]+(['public/images/clubhouse/demo-bratwurst.png'] if env=='stage' else [])
+    if images:
+        names=['app/ClubUnio/Services/ClubhouseMenuImages.php','app/ClubUnio/Http/ClubhouseMenuImageController.php',
+            'app/ClubUnio/Services/ClubhouseMenuContent.php','app/ClubUnio/Services/ClubhouseMenus.php','app/ClubUnio/Services/ClubhouseMenuImports.php',
+            'app/ClubUnio/Services/ClubhouseSignage.php','app/Livewire/ClubUnio/ClubhouseWorkspace.php','resources/views/clubunio/clubhouse/workspace.blade.php',
+            'routes/clubunio-clubhouse.php','lang/de/clubhouse_images.php','lang/en/clubhouse_images.php','tools/clubhouse-menu-image-promotion-qa.php',QA]
     revision=git('rev-parse','HEAD').decode().strip();assert not git('status','--porcelain','--',*names).strip()
     code='''import pathlib,json,base64,hashlib
 r=pathlib.Path(ROOT)
@@ -34,7 +42,7 @@ print(json.dumps(out))
         before[name]=sha(actual) if actual is not None else None
         if actual is not None and norm(actual,name)!=proposed:
             # Apply only the feature delta against the parent of its first commit.
-            base=subprocess.run(['git','-C',str(ROOT),'show','a2235420^:'+name],capture_output=True)
+            base=subprocess.run(['git','-C',str(ROOT),'show',('9351dd50^:' if images else 'a2235420^:')+name],capture_output=True)
             assert base.returncode==0,'Unexpected existing new source '+name
             with tempfile.TemporaryDirectory() as d:
                 paths=[pathlib.Path(d)/s for s in ['native','base','feature']]
@@ -45,9 +53,9 @@ print(json.dumps(out))
                     raise RuntimeError('Review native conflict: '+name)
                 proposed=merged.stdout
         files[name]=base64.b64encode(proposed).decode()
-    payload={'target':env,'source_commit':revision,'files':files,'before':before,'protected':native['protected']}
+    payload={'target':env,'feature':'menu-images' if images else 'signage','source_commit':revision,'files':files,'before':before,'protected':native['protected']}
     target=OUT/('payload-'+env+'.json');target.write_text(json.dumps(payload),encoding='utf-8')
-    home='/root/clubunio-releases/clubhouse-signage-20261203'
+    home='/root/clubunio-releases/'+('clubhouse-menu-images-20261203' if images else 'clubhouse-signage-20261203')
     remote("import pathlib;pathlib.Path("+repr(home)+").mkdir(mode=0o700,exist_ok=True)")
     owner=ROOT/'deploy/promote-clubhouse-signage-20261203.py'
     for local,name in [(target,'payload-'+env+'.json'),(owner,'owner.py')]:subprocess.run(['scp','-q',str(local),'root@vps.clubunio.com:'+home+'/'+name],check=True)

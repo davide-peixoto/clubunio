@@ -8,7 +8,7 @@ def main():
         subprocess.run(['/usr/bin/python3','/root/clubunio-svs-production/release-gate/prod-release-svs-gate.py','authorize','--ticket',ticket,'--command-json',json.dumps(['/usr/bin/python3',str(pathlib.Path(__file__).resolve()),*sys.argv[1:]])],check=True,capture_output=True)
     raw=pathlib.Path(payload).read_bytes();assert hashlib.sha256(raw).hexdigest()==pin
     m=json.loads(raw);assert m['target']==env
-    files={n:base64.b64decode(b) for n,b in m['files'].items()};assert set(files)==set(m['before']) and 15<=len(files)<=18
+    files={n:base64.b64decode(b) for n,b in m['files'].items()};assert set(files)==set(m['before']) and (len(files)==13 if m.get('feature')=='menu-images' else 15<=len(files)<=18)
     assert not any('demo' in n.lower() for n in files) if env=='prod' else True
     root=pathlib.Path('/home/runcloud/webapps/ClubUnio'+env.capitalize());user='clubunio-'+env;php='/RunCloud/Packages/php83rc/bin/php'
     os.umask(0o077);home=pathlib.Path('/root/clubunio-releases/clubhouse-signage-'+env+'-'+str(time.time_ns()));home.mkdir(mode=0o700)
@@ -40,19 +40,24 @@ def main():
                 temp.chmod(0o644 if n.startswith('public/') else 0o640)
                 run(['setfacl','-m','u:'+user+':r--,g:users-rc:---',str(temp)])
             os.replace(temp,dest);installed.append(n)
+        run([php,'artisan','route:cache'],True)
         run([php,'artisan','view:cache'],True)
         raw_qa=run([php,'tools/clubhouse-signage-promotion-qa.php',env],True)
         (home/'qa-output-private.log').write_bytes(raw_qa)
         qa=json.loads(raw_qa);assert qa['rollback'] and qa['menus_unchanged'] and qa['settings_unchanged']
+        if m.get('feature')=='menu-images':
+            raw_images=run([php,'tools/clubhouse-menu-image-promotion-qa.php',env],True)
+            (home/'image-qa-output-private.log').write_bytes(raw_images)
+            image_qa=json.loads(raw_images);assert image_qa['rollback'] and image_qa['paid_calls']==0
         assert all(digest(root/n)==h for n,h in m['protected'].items())
         assert all(digest(root/n)==hashlib.sha256(b).hexdigest() for n,b in files.items())
         run(['systemctl','reload','php83rc-fpm'])
-        result={'target':env,'files':len(files),'source_commit':m['source_commit'],'backup':str(home),'qa':qa,'data_migration':False,'configuration_unchanged':True}
+        result={'target':env,'files':len(files),'source_commit':m['source_commit'],'backup':str(home),'qa':qa,'image_qa':image_qa if m.get('feature')=='menu-images' else None,'data_migration':False,'configuration_unchanged':True}
         (home/'complete.json').write_text(json.dumps(result,indent=2));print(json.dumps(result))
     except BaseException:
         for n in reversed(installed):
             dest=root/n;assert digest(dest)==hashlib.sha256(files[n]).hexdigest(),'Concurrent rollback source'
             if metadata[n] is None:dest.unlink()
             else:shutil.copy2(home/'before'/n,dest);os.chown(dest,*metadata[n][:2]);os.chmod(dest,metadata[n][2])
-        run([php,'artisan','view:cache'],True);run(['systemctl','reload','php83rc-fpm']);raise
+        run([php,'artisan','route:cache'],True);run([php,'artisan','view:cache'],True);run(['systemctl','reload','php83rc-fpm']);raise
 if __name__=='__main__':main()
