@@ -30,6 +30,9 @@ def main():
    run(['runuser','-u','postgres','--','createdb','-O','userunio',clone])
    run(['runuser','-u','postgres','--','psql','-X','-v','ON_ERROR_STOP=1','-d',clone,'-c','REVOKE ALL ON DATABASE '+clone+' FROM PUBLIC'])
    with dump.open('rb') as f:run(['runuser','-u','postgres','--','pg_restore','--exit-on-error','--role=userunio','--no-owner','--no-privileges','-d',clone],stdin=f)
+   role=json.loads(native('role'))['role'];assert __import__('re').fullmatch('[a-z_][a-z0-9_]*',role)
+   sql='GRANT CONNECT ON DATABASE '+clone+' TO '+role+'; GRANT USAGE ON SCHEMA clubunio TO '+role+'; GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA clubunio TO '+role+'; GRANT USAGE,SELECT,UPDATE ON ALL SEQUENCES IN SCHEMA clubunio TO '+role+';'
+   run(['runuser','-u','postgres','--','psql','-X','-v','ON_ERROR_STOP=1','-d',clone,'-c',sql])
   if mode=='apply':
    backup=native('backup');assert hashlib.sha256(backup).hexdigest()==m['packet']['before'];(home/('connection-before-'+env+'.json')).write_bytes(backup)
   result=json.loads(native(mode,clone or '-'));assert all(hashlib.sha256((root/n).read_bytes()).hexdigest()==h for n,h in m['protected'].items());(home/(mode+'-'+env+'.json')).write_text(json.dumps(result,indent=2));print(json.dumps(result))
