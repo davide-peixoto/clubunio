@@ -1,5 +1,13 @@
 # ClubUnio
 
+## Clubhaus Signage auf Stage und PROD (03.12.2026)
+
+Funktion DE/EN uebernommen; Stage mit20 Demoartikeln und vier DEMO-Sponsoren,
+PROD ohne Demo-Menues, Demo-Logos und Demo-Foto. Je15 native Rollbackchecks,
+56 lokale Tests/345 Assertions, HTTPS200. PROD-Release-Gate mit frischer Kopie,
+268 Erhaltungschecks und Wiederholung0Writes erfolgreich; keine DDL/Liveimporte.
+[Release, Trennung und Rueckweg](deploy/CLUBUNIO-CLUBHOUSE-SIGNAGE-PROMOTION-20261203.md).
+
 ## Provider-Nachabnahme erfolgreich (03.12.2026)
 
 Vier echte Providerchecks erfolgreich:42 Azure- und31 native DEV-Assertions.

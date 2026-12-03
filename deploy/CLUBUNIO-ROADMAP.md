@@ -1,5 +1,17 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Clubhaus Signage auf Stage/PROD (03.12.2026)
+
+- [x] Funktion DE/EN mit exakt geprueften Dateien auf Stage und PROD uebernommen.
+- [x] Stage:3 Demokarten/20 Artikel/4 Demo-Sponsoren; bestehende Inhalte erhalten.
+- [x] PROD:keine Demokarten, Demo-Sponsoren oder Demo-Foto installiert.
+- [x] Je15 native Rollbackchecks,56 Fachtests/345 Assertions, HTTPS/Health200.
+- [x] PROD mit frischer Kopie,268 Erhaltungschecks, Wiederholung0Writes und
+  exaktem Schema-/Runtime-Abgleich durch den verbindlichen Wrapper aktiviert.
+
+Keine DDL, keine Live-Delta-Schreibzugriffe. DEV-Demo bleibt erhalten.
+[Freigabe, Migration und Rueckweg](CLUBUNIO-CLUBHOUSE-SIGNAGE-PROMOTION-20261203.md).
+
 ## Provider-Nachabnahme erfolgreich (03.12.2026)
 
 Vier echte Providerchecks erfolgreich:42 Azure- und31 native DEV-Assertions.

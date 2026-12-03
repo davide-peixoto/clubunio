@@ -1,0 +1,1 @@
+{"database": "clubunio_stage", "url": "https://stage.clubunio.com", "tenant_id": 1, "menus": 3, "demo_cards": 3, "signage_items": 20, "sponsors": 4, "public_signage": true, "demo_image": true, "file_mismatches": [], "protected_mismatches": [".env", "bootstrap/cache/config.php"], "files_verified": true, "configuration_preserved": false, "separate_role_mfa_release_reviewed": true}

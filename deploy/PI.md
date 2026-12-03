@@ -1,5 +1,12 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Clubhaus Signage auf Stage/PROD nachgezogen (03.12.2026)
+
+DEV unveraendert mit3 Demokarten/20 Artikeln; Stage zusaetzlich20 Demoartikel,
+PROD nur Funktion ohne Demo-Inhalte/-Foto. Je15 native Fachchecks und HTTPS200;
+PROD-Release-Gate mit268 Erhaltungschecks, frischer Kopie und0 Wiederholwrites.
+Keine DDL oder Betriebsumstellung. [Release und Migrationsplan](CLUBUNIO-CLUBHOUSE-SIGNAGE-PROMOTION-20261203.md).
+
 ## Provider-Nachabnahme erfolgreich (03.12.2026)
 
 Vier echte Providerchecks erfolgreich:42 Azure- und31 native DEV-Assertions.
