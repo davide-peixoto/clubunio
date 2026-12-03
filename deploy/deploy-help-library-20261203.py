@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import uuid
 
 HOME = Path('/root/clubunio-releases/help-library-20261203')
 GATE = '/root/clubunio-svs-production/release-gate/prod-release-svs-gate.py'
@@ -37,7 +38,7 @@ def main():
         assert json.loads((HOME / 'stage-applied.json').read_text())['passed']
     manifest = json.loads((HOME / 'manifest.json').read_text())
     protected = {str(p): sha(p) for p in [root / '.env', root / 'bootstrap/cache/config.php', root / 'bootstrap/cache/routes-v7.php']}
-    backup = HOME / ('before-' + target)
+    backup = HOME / ('before-' + target + '-' + uuid.uuid4().hex)
     backup.mkdir(mode=0o700)
     for name, expected in manifest['baseline'][target].items():
         dest = root / name
@@ -70,9 +71,9 @@ def main():
         assert all(sha(root / name) == value for name, value in manifest['files'].items())
         run(['systemctl', 'reload', 'php83rc-fpm'])
         qa = json.loads(run(['runuser', '-u', 'clubunio-' + target, '--', PHP,
-                             '/dev/stdin', str(root)], (HOME / 'verify-help.php').read_bytes()))
+                             '-r', 'eval("?>".stream_get_contents(STDIN));', str(root)], (HOME / 'verify-help.php').read_bytes()))
         assert qa['passed'] and qa['counts'] == {'app': 34, 'web': 60}
-        report = {'passed': True, 'target': target, 'files': len(changed), 'qa': qa,
+        report = {'passed': True, 'target': target, 'files': len(changed), 'qa': qa, 'backup': str(backup),
                   'config_and_routes_unchanged': True, 'database_writes': 0,
                   'hashes': {name: sha(root / name) for name in changed}}
         (HOME / (target + '-applied.json')).write_text(json.dumps(report, indent=2) + '\n')
