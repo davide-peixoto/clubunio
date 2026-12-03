@@ -1,0 +1,35 @@
+{
+  "release_id": "316f3a20a4504400994738e4b8d2822b",
+  "source_commit": "a56ee0417861980c36afc1b6ed6d936c9ba6122e",
+  "schema_sha256": "cc94b736fe23b479877d76b512a90ed9f9a01d9f188c32736aa78380b79ac6dc",
+  "status": "activated",
+  "migrations": {
+    "dev": 186,
+    "stage": 187,
+    "prod": 188
+  },
+  "native_checks_per_environment": {
+    "admission": 26,
+    "privacy": 19
+  },
+  "preservation_checks": 268,
+  "copy_merge": {
+    "inserted": 3,
+    "updated": 98,
+    "missing_review": 0,
+    "conflicts": 0
+  },
+  "repeat_writes": 0,
+  "live_import_performed": false,
+  "http": {
+    "dev": 200,
+    "stage": 200,
+    "prod": 200
+  },
+  "public_information_languages": [
+    "de",
+    "en"
+  ],
+  "browser_acceptance": "blocked_by_chrome_dns",
+  "mobile_store_build_updated": false
+}

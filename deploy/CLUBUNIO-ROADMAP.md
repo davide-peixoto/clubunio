@@ -1,5 +1,13 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Aufnahme und Kontodatenschutz ausgeliefert (03.12.2026)
+
+DEV186, Stage187, PROD188 Migrationen; je45 native Rollbackchecks erfolgreich.
+PROD-Gate268 Datenerhaltungschecks, Kopiedelta konfliktfrei/Wiederholung0Writes;
+kein Live-Import, Health und DE/EN-Datenschutzseiten200. Chrome-Endabnahme wegen
+DNS-Fehler und neuer nativer App-Build separat offen. Keine automatische
+Altantragsuebernahme oder Storeveroeffentlichung. [Releasebeleg](CLUBUNIO-ADMISSION-PRIVACY-RELEASE-20261203.md).
+
 ## Clubhaus-Demokarten SV Sissach auf DEV (03.12.2026)
 
 Drei unveroeffentlichte DEMO-Karten mit 20 Positionen fuer Softdrinks, Biere

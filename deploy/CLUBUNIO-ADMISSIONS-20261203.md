@@ -1,5 +1,14 @@
 # Gefuehrter Aufnahmeprozess
 
+## Nachtrag: Backendrelease abgeschlossen (03.12.2026)
+
+Nach erneuter ausdruecklicher Benutzerfreigabe auf DEV/Stage/PROD ausgeliefert.
+Je26 Aufnahme-/19 Datenschutzchecks und DE/EN-HTTPS erfolgreich; PROD ueber
+verbindlichen Releasegate mit268 Erhaltungschecks. Fruehere Nicht-ausgeliefert-
+Angaben unten beschreiben den damaligen Stand. Visuelle BO/TL-Endabnahme,
+nativer App-Build und Altantragsuebernahme bleiben separat offen.
+[Exakter Releasebeleg und Rueckweg](CLUBUNIO-ADMISSION-PRIVACY-RELEASE-20261203.md).
+
 ## Umfang und Bedienung
 
 Aufnahme, sportlicher Entscheid, Lizenz und Beitrag sind getrennt. Unter

@@ -35,3 +35,37 @@ Zusaetzliche PostgreSQL-Tests laufen auf eigenem localhost16483-Cluster mit Sche
 und synthetischen Daten, ohne Mitgliederkopie. Die1295 bisher uebersprungenen Tests
 werden nicht pauschal als bestanden ausgewiesen. Laufende Ergebnisse separat
 nachfuehren; Fixtures explizit korrigieren, keine produktiven Guards abschwaechen.
+
+## Ausgeliefert und verifiziert
+
+DEV186, Stage187, PROD188 Migrationen. Je26 Aufnahme- und19 Datenschutzchecks
+bestanden, alle synthetischen Schreibvorgaenge zurueckgerollt, Providerzugriff0.
+Healthcheck und oeffentliche DE/EN-Datenschutzseiten auf allen drei Instanzen200.
+63 gezielte lokale Tests/404 Assertions erfolgreich,3079 DE/EN-Schluessel sowie
+15 Schutztests des Releasegates erfolgreich.
+
+PROD-Release316f3a20a4504400994738e4b8d2822b, Quellea56ee041.
+Prospektiver und tatsaechlicher Schemahash:
+`cc94b736fe23b479877d76b512a90ed9f9a01d9f188c32736aa78380b79ac6dc`.
+Bestehende Schemaelemente vollstaendig erhalten:120 neue Spalten in elf neuen
+Tabellen, vier Migrationen,88 Constraints,30 Indizes sowie ein Unveraenderlichkeits-
+trigger mit Funktion. Frische PROD-Kopie, Restore, Delta3 Inserts/98 Updates nur
+auf Kopie,0 Konflikte, Wiederholung0Writes,268 Erhaltungschecks. Kein Live-Import.
+Tatsaechliche Runtime ohne Ausgangsabweichung geprueft, Importvertrag erst nach
+exaktem Deployabgleich aktiviert; vorhandene Verbandskorrekturen erhalten.
+
+Bei der ersten DEV-Probe wurde der Code automatisch zurueckgesetzt, weil die
+synthetische HTTP-Anfrage localhost statt des konfigurierten zentralen Hosts
+verwendete. Fixture korrigiert, erneute19 Checks gruen. Stage-Nachlauf erkannte
+eine fehlende oeffentliche Route durch falsche Feature-Commitreihenfolge.
+Chronologische Paketkomposition und verbindliche native Routenpruefung ergaenzt;
+gezielte Stage-Korrektur mit45 Checks und DE/EN-HTTPS nachgewiesen. PROD erhielt
+ausschliesslich das korrigierte Paket.
+
+Private Sicherungen: `/root/clubunio-releases/admission-privacy-ENV-20261203/`
+(verschluesselte Vollsicherung und Restorebeleg), Quellvorherbilder separat unter
+`admission-privacy-source-ENV-ZEIT/`. PROD-Nachweis im release-checks-Verzeichnis
+des genannten Releases. Kein pauschaler Datenrestore/Droppen neuer Tabellen als
+Rueckweg; Antraege, Einwilligungen und lokale Fachentscheidungen erhalten.
+
+[Sanitisierter Releasebeleg](evidence/admission-privacy-release-20261203.json).

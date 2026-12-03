@@ -1,5 +1,13 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Aufnahme und Kontodatenschutz auf DEV/Stage/PROD (03.12.2026)
+
+DEV186, Stage187, PROD188 Migrationen; je45 native Rollbackchecks erfolgreich.
+PROD-Gate268 Datenerhaltungschecks, Kopiedelta konfliktfrei/Wiederholung0Writes;
+kein Live-Import, Health und DE/EN-Datenschutzseiten200. Chrome-Endabnahme wegen
+DNS-Fehler und neuer nativer App-Build separat offen. Keine automatische
+Altantragsuebernahme oder Storeveroeffentlichung. [Releasebeleg](CLUBUNIO-ADMISSION-PRIVACY-RELEASE-20261203.md).
+
 ## Clubhaus-Demokarten SV Sissach (03.12.2026)
 
 Nur DEV/Mandant4: Karten21/22/23 mit 20 Demoartikeln als Entwurf ohne Kanaele

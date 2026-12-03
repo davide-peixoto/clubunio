@@ -1,5 +1,13 @@
 # ClubUnio
 
+## Aufnahme und Kontodatenschutz auf allen Instanzen (03.12.2026)
+
+DEV186, Stage187, PROD188 Migrationen; je45 native Rollbackchecks erfolgreich.
+PROD-Gate268 Datenerhaltungschecks, Kopiedelta konfliktfrei/Wiederholung0Writes;
+kein Live-Import, Health und DE/EN-Datenschutzseiten200. Chrome-Endabnahme wegen
+DNS-Fehler und neuer nativer App-Build separat offen. Keine automatische
+Altantragsuebernahme oder Storeveroeffentlichung. [Releasebeleg](deploy/CLUBUNIO-ADMISSION-PRIVACY-RELEASE-20261203.md).
+
 ## Eindeutige Verbandsdaten auf PROD uebernommen (03.12.2026)
 
 Nach ausdruecklicher Freigabe81 Dossiers um216 Angaben korrigiert/ergaenzt,
