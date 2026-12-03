@@ -56,7 +56,7 @@ def source_conflicts(rows):
     if len({base.date(r.get('Geburtsdatum'))for _,_,r in rows}-{None})>1:conflicts.append('birth_date')
     return conflicts
 
-def candidate(identity,m):
+def candidate(identity,m,authoritative_birth_date=False):
     s=identity
     if m.get('company'):return None
     evidence=[];conflicts=[]
@@ -82,19 +82,22 @@ def candidate(identity,m):
     name_ok=bool(surname and relation)
     if not (same_dob or name_ok or id_match or contact):return None
     similarity=(difflib.SequenceMatcher(None,' '.join(tokens(s['first'])),' '.join(tokens(m.get('first_name')))).ratio()+difflib.SequenceMatcher(None,' '.join(tokens(s['last'])),' '.join(tokens(m.get('last_name')))).ratio())/2
-    strong=(same_dob and (name_ok or full_reversed)) or (id_match and(name_ok or same_dob)) or (name_ok and not m.get('birth_date') and contact)
+    verified_date_correction=authoritative_birth_date and name_ok and (id_match or contact)
+    strong=(same_dob and (name_ok or full_reversed)) or (id_match and(name_ok or same_dob)) or (name_ok and not m.get('birth_date') and contact) or verified_date_correction
     plausible=strong or (name_ok and(id_match or contact or same_dob)) or (name_ok and not conflicts) or(same_dob and similarity>=0.70) or(id_match and similarity>=0.60)
     if not plausible:return None
     score=50*same_dob+30*id_match+15*contact+20*name_ok+5*full_reversed+similarity
-    return {'member_id':m['id'],'strong':strong and not conflicts,'evidence':evidence,'conflicts':conflicts,'score':round(score,4),'similarity':round(similarity,4)}
+    blocking=[c for c in conflicts if not(c=='birth_date_differs' and verified_date_correction)]
+    if verified_date_correction and 'birth_date_differs' in conflicts:evidence.append('federation_birth_date_authorised')
+    return {'member_id':m['id'],'strong':strong and not blocking,'evidence':evidence,'conflicts':conflicts,'score':round(score,4),'similarity':round(similarity,4)}
 
-def compare_group(rows,members,indexed=None):
+def compare_group(rows,members,indexed=None,authoritative_birth_date=False):
     identity=source_identity(rows)
     index,byid=indexed or build_index(members);ids=set()
     for key,values in [('dob',[identity['dob']]),('surname',[tokens(identity['last'])]),('person',identity['person']),('pass',identity['pass']),('js',identity['js']),('ahv_hash',identity['ahv_hash']),('email',identity['emails']),('phone',identity['phones'])]:
         for v in values:
             if v:ids.update(index[(key,v)])
-    candidates=sorted((c for id in ids if(c:=candidate(identity,byid[id]))),key=lambda c:(-c['score'],c['member_id']))
+    candidates=sorted((c for id in ids if(c:=candidate(identity,byid[id],authoritative_birth_date))),key=lambda c:(-c['score'],c['member_id']))
     strong=[c for c in candidates if c['strong']]
     if len(strong)>1:
         corroborated=[c for c in strong if any(x in c['evidence']for x in ['person_id_exact','pass_number_exact','js_number_exact','ahv_hash_exact'])]
