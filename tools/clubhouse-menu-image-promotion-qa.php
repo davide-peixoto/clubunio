@@ -23,7 +23,7 @@ try{
     $menu=$menus->save($actor,$tenant,null,['title_de'=>'QA Bild','title_en'=>'QA image','body_de'=>null,'body_en'=>null,'valid_from'=>$date,'valid_until'=>$date,'channels'=>['signage'],
         'structured_content'=>['version'=>1,'sections'=>[['title'=>'QA','items'=>[['name'=>'Bratwurst','description'=>'With fries','price_chf'=>'14.50','allergens'=>[],'dietary'=>[]]]]]]]);
     $input=['request_id'=>(string)Str::uuid(),'revision'=>1,'item'=>'0:0','cost_consent'=>true];
-    $id=$images->generate($actor,$tenant,$menu,$input);$check($images->generate($actor,$tenant,$menu,$input)===$id);Http::assertSentCount(1);$checks++;
+    $id=$images->generate($actor,$tenant,$menu,$input);$check($images->generate($actor,$tenant,$menu,$input)===$id);$check(Http::recorded()->count()===1);
     $check($images->preview($actor,$tenant,$id)['state']==='preview');$check(str_starts_with($images->bytes($tenant,$id),"\x89PNG"));
     try{$images->publicBytes($tenant,$id);throw new RuntimeException('Private image exposed');}catch(\Symfony\Component\HttpKernel\Exception\HttpException $e){$check($e->getStatusCode()===404);}
     $images->accept($actor,$tenant,$id);$row=$menus->get($actor,$tenant,$menu);$check($row['status']==='draft'&&$row['revision']===2);

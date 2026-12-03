@@ -17,6 +17,8 @@ def main():
     shutil.copy2(source,backup/'source.json');stat=(root/'bootstrap/cache/config.php').stat();changed=[]
     def run(args):
         result=subprocess.run(args,cwd=root,capture_output=True)
+        if result.stderr:
+            with (backup/'private-stderr.log').open('ab') as log:log.write(result.stderr)
         if result.returncode:
             (backup/'private-error.log').write_bytes(result.stdout+result.stderr)
             raise RuntimeError('DEV install check failed: '+args[-1])
@@ -34,7 +36,7 @@ def main():
         run(php+['artisan','view:cache'])
         qa=run(php+['tools/clubhouse-signage-native-qa.php','dev']);assert json.loads(qa)['rollback'] is True
         if 'tools/clubhouse-menu-image-native-qa.php' in manifest['files']:
-            image_qa=run(php+['tools/clubhouse-menu-image-native-qa.php']);assert json.loads(image_qa)['rollback'] is True
+            image_qa=run(php+['tools/clubhouse-menu-image-native-qa.php']);(backup/'image-qa-output-private.log').write_text(image_qa);assert json.loads(image_qa)['rollback'] is True
             (backup/'image-qa.json').write_text(image_qa)
         for name,sha in manifest['protected'].items():assert digest(root/name)==sha
         run(['systemctl','reload','php8.3-fpm'])
