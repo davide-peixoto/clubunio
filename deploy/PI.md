@@ -1,5 +1,12 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Provider-Nachabnahme erfolgreich (03.12.2026)
+
+Vier echte Providerchecks erfolgreich:42 Azure- und31 native DEV-Assertions.
+Keine neue Rechnung/Versand/Zahlung, keine Runtime-Promotion. Chrome-Datenschutz
+DE/EN sichtbar; interaktive DEV-Abnahme wartet auf Login/MFA.
+[Nachweis und Grenzen](CLUBUNIO-PROVIDER-BROWSER-ACCEPTANCE-20261203.md).
+
 ## Passwort vor MFA nur einmal (03.12.2026)
 
 Web-Rollen-Step-up verwendet die bestehende Fuenf-Minuten-Frische statt

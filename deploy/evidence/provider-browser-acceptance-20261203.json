@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-03",
+  "providerChecks": {
+    "azureUploadRoundtrip": {
+      "passed": true,
+      "assertions": 42,
+      "database": "isolated-synthetic-QA",
+      "realProvider": true,
+      "syntheticBlobDeleted": true,
+      "databaseRolledBack": true
+    },
+    "nativeDevHistoricalSponsor": {
+      "passed": 3,
+      "assertions": 31,
+      "originalPdf": true,
+      "sandboxPdf": true,
+      "filledWebPages": true,
+      "newInvoiceOrSendInvoked": false
+    }
+  },
+  "browser": {
+    "devPrivacyDE": "passed",
+    "devPrivacyEN": "passed",
+    "authenticatedInteractiveAcceptance": "pending-login-MFA"
+  },
+  "runtimeChanges": false,
+  "stageProdChanges": false,
+  "isolatedClusterStopped": true,
+  "ownTunnelClosed": true,
+  "translationsVerified": 3079
+}

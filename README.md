@@ -1,5 +1,12 @@
 # ClubUnio
 
+## Provider-Nachabnahme erfolgreich (03.12.2026)
+
+Vier echte Providerchecks erfolgreich:42 Azure- und31 native DEV-Assertions.
+Keine neue Rechnung/Versand/Zahlung, keine Runtime-Promotion. Chrome-Datenschutz
+DE/EN sichtbar; interaktive DEV-Abnahme wartet auf Login/MFA.
+[Nachweis und Grenzen](deploy/CLUBUNIO-PROVIDER-BROWSER-ACCEPTANCE-20261203.md).
+
 ## Ba-Absagen in der PROD-Platzplanung nachgefuehrt (03.12.2026)
 
 Fuenf migrierte Dezemberabsagen als datierte Platzfreigaben uebernommen:

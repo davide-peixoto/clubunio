@@ -97,3 +97,10 @@ Beide Anwendungsfehler sind auf DEV, Stage und PROD behoben. Abschliessend je
 7e49ae0edfcf475785f99c8455ddf0dd. Je 268 Erhaltungschecks, Delta-Wiederholung
 0 Writes, aktivierter exakter Runtime-Stand; kein Live-Import.
 [Aggregierter Beleg](evidence/final-acceptance-release-20261203.json).
+
+## Provider-Nachabnahme abgeschlossen
+
+Die vier zuvor offenen Livechecks sind nach expliziter Freigabe erfolgreich:
+42 Azure-Assertions und31 Assertions auf nativer DEV-Runtime. Die historischen
+Angaben oben beschreiben den damaligen Stand. Browserlogin/MFA weiterhin offen.
+[Nachweis und Testanpassungen](CLUBUNIO-PROVIDER-BROWSER-ACCEPTANCE-20261203.md).
