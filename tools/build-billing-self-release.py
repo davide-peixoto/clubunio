@@ -1,6 +1,6 @@
 """Build a committed, feature-only native delta; prepare and upload, never deploy."""
 import base64,hashlib,json,pathlib,shlex,subprocess,sys,tempfile
-NAMES=['app/ClubUnio/Pages/GuidedCapture.php', 'app/ClubUnio/Resources/MemberResource.php', 'app/ClubUnio/Resources/RegistrationFields.php', 'app/ClubUnio/Resources/RepresentativeFields.php', 'app/ClubUnio/Services/MemberBillingRecipientService.php', 'app/ClubUnio/Services/RegistrationDataService.php', 'app/ClubUnio/Services/RegistrationProcessForms.php', 'lang/de/billing_recipients.php', 'lang/en/billing_recipients.php', 'public/js/clubunio-representatives.js', 'resources/views/clubunio/public/registration.blade.php', 'resources/views/clubunio/portal/registration.blade.php', 'tools/billing-self-native-qa.php']
+NAMES=['app/ClubUnio/Pages/GuidedCapture.php', 'app/ClubUnio/Resources/MemberResource.php', 'app/ClubUnio/Resources/RegistrationFields.php', 'app/ClubUnio/Resources/RepresentativeFields.php', 'app/ClubUnio/Services/MemberBillingRecipientService.php', 'app/ClubUnio/Services/RegistrationDataService.php', 'app/ClubUnio/Services/RegistrationProcessForms.php', 'lang/de/billing_recipients.php', 'lang/en/billing_recipients.php', 'public/js/clubunio-representatives.js', 'resources/views/clubunio/public/registration.blade.php', 'resources/views/clubunio/portal/registration.blade.php', 'tools/billing-self-native-qa.php', 'resources/views/clubunio/public/representatives.blade.php']
 
 def main():
     env,commit=sys.argv[1:];assert env in ['dev','stage','prod']
