@@ -40,7 +40,7 @@ def main():
                 else:run(['setfacl','-m','u:'+user+':r--,g:users-rc:---',str(temp)])
             os.replace(temp,dest);installed.append(n)
         run([php,'artisan','view:clear'],True)
-        qa=json.loads(run([php,'tools/registration-attachment-read-native-qa.php',str(root),env],True));assert not qa['failed']and qa['rollback']and qa['outbound']==0
+        qa=json.loads(run([php,'tools/registration-attachment-read-qa.php',str(root)],True,input_bytes=json.dumps(m['qa']).encode()));assert not qa['failed']and qa['rollback']and qa['provider_writes']==0 and qa['reads']==len(m['qa']['documents'])
         assert all(digest(root/n)==h for n,h in protected.items()),'Protected configuration changed'
         assert all(digest(root/n)==hashlib.sha256(b).hexdigest()for n,b in files.items())
         run(['systemctl','reload','php8.3-fpm'if dev else'php83rc-fpm'])
