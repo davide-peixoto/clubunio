@@ -96,6 +96,9 @@ final class PitchConcurrencyDatabase
             }
             (require database_path('clubunio/2026_11_04_001500_pitch_planning.php'))->up();
             (require database_path('clubunio/2026_11_04_001600_pitch_planning_notifications.php'))->up();
+            // Rebuild this optional column with the fixture-local foreign key.
+            // LIKE already copies it on current schemas, but never copies its FK.
+            $pdo->exec("ALTER TABLE $schema.training_slots DROP COLUMN IF EXISTS area_id");
             (require database_path('clubunio/2026_11_04_001700_pitch_weekly_areas.php'))->up();
             (require database_path('clubunio/2026_11_04_001800_pitch_request_idempotency.php'))->up();
             $foreign = $pdo->query("SELECT count(*) FROM pg_constraint c JOIN pg_class t ON t.oid=c.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace JOIN pg_class r ON r.oid=c.confrelid JOIN pg_namespace rn ON rn.oid=r.relnamespace WHERE n.nspname='$schema' AND rn.nspname <> '$schema'")->fetchColumn();

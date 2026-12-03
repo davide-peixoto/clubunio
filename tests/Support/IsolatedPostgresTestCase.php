@@ -6,8 +6,9 @@ use Illuminate\Support\Facades\{DB, Http};
 /** Synthetic-only cluster, explicitly fenced away from every application database. */
 abstract class IsolatedPostgresTestCase extends \Tests\TestCase
 {
-    public static function boot(\Tests\TestCase $test)
+    public static function boot(?\Tests\TestCase $test = null)
     {
+        if (getenv('CLUBUNIO_TEST_DB') !== '1') throw new \LogicException('Explicit PostgreSQL test opt-in required');
         $path = getenv('CLUBUNIO_ISOLATED_PG_CONFIG');
         if (!$path || !is_file($path)) throw new \LogicException('Private isolated QA connection required');
         $connection = json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
@@ -16,7 +17,7 @@ abstract class IsolatedPostgresTestCase extends \Tests\TestCase
             throw new \LogicException('Isolated QA endpoint required');
         }
         $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
-        $test->traitsUsedByTest = array_flip(class_uses_recursive($test::class));
+        if ($test) $test->traitsUsedByTest = array_flip(class_uses_recursive($test::class));
         $app->afterBootstrapping(\Illuminate\Foundation\Bootstrap\LoadConfiguration::class, function () use ($connection) {
             config(['clubunio.connection' => $connection, 'database.connections.clubunio' => $connection,
                 'clubunio.outbound_enabled' => false, 'mail.default' => 'array', 'queue.default' => 'sync']);
