@@ -1,6 +1,6 @@
 """Prepare feature-only merges; never deploy, activate tenants or accept conflicts implicitly."""
 import base64,hashlib,json,pathlib,shlex,subprocess,tempfile,sys
-COMMITS=['89849bbb','de5b8150','be7da36b']
+COMMITS=['de5b8150','89849bbb','be7da36b']
 PREFIXES=('app/','database/clubunio/','lang/','resources/','routes/','public/')
 def git(*args):return subprocess.check_output(['git',*args])
 def content(ref,name):
@@ -49,8 +49,13 @@ def main():
                 added=[line[1:] for line in delta.splitlines(True) if line.startswith(b'+') and not line.startswith(b'+++')]
                 assert len(added)==1 and b"'privacy_controls_available'" in added[0]
                 anchor=b"            'password_change' => !config('clubunio-verein-oidc.only'),"
-                assert normalized.count(anchor)==1 and b"'privacy_controls_available'" not in normalized
-                out=normalized.replace(anchor,added[0].replace(b'clubora.',b'clubunio.')+anchor,1);rc=0
+                assert normalized.count(anchor)==1
+                if b"'privacy_controls_available'" in normalized:
+                    assert normalized.count(added[0].replace(b'clubora.',b'clubunio.').strip())==1
+                    out=normalized
+                else:
+                    out=normalized.replace(anchor,added[0].replace(b'clubora.',b'clubunio.')+anchor,1)
+                rc=0
                 review={'file':name,'native_sha256':hashlib.sha256(actual).hexdigest(),'candidate_sha256':hashlib.sha256(out).hexdigest(),'policy':'privacy flag only; native photo/push/account behavior preserved'}
                 (folder/('review-'+env+'-profile.json')).write_text(json.dumps(review))
             if rc:
@@ -58,5 +63,8 @@ def main():
         if out==normalized:continue
         files[name]=base64.b64encode(out).decode();before[name]=hashlib.sha256(actual).hexdigest()if actual is not None else None
     result={'target':env,'source_commit':git('rev-parse','HEAD').decode().strip(),'feature_commits':effective_commits,'before':before,'files':files,'conflicts':conflicts}
+    routes=base64.b64decode(files.get('routes/web.php') or native['routes/web.php'])
+    assert b"/account-deletion/{locale?}" in routes,'Privacy route lost during feature composition'
+    assert b"registrations/{registration}/process" in routes,'Admission route lost during feature composition'
     (folder/('candidate-'+env+'.json')).write_text(json.dumps(result));print(json.dumps({'target':env,'changed_files':len(files),'conflicts':conflicts}))
 if __name__=='__main__':main()
