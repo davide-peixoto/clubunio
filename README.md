@@ -9,6 +9,16 @@ Zwei bestaetigte Dubletten-Merges wegen Import-/Bexio-Identitaeten noch offen;
 vier unbekannte Quellzuordnungen offen. DEV/Stage und Original-XLS unveraendert.
 [Umfang, Kopieabnahme und Merge-Pendenzen](deploy/CLUBUNIO-ASSOCIATION-REVIEWED-20261203.md).
 
+
+## Bestaetigte Verbandszuordnungen auf PROD (03.12.2026)
+
+16 direkt bestaetigte Dossiers um53 Felder korrigiert/ergaenzt; erneuter
+Abgleich0Writes. PROD-Gate268 Checks, separate Daten-/Deltawiederholung0Writes,
+346 andere Tabellen erhalten, verschluesselte Sicherung und HTTPS200.
+Zwei bestaetigte Dubletten-Merges wegen Import-/Bexio-Identitaeten noch offen;
+vier unbekannte Quellzuordnungen offen. DEV/Stage und Original-XLS unveraendert.
+[Umfang, Kopieabnahme und Merge-Pendenzen](deploy/CLUBUNIO-ASSOCIATION-REVIEWED-20261203.md).
+
 ## KI-Menuebilder im Clubhaus (03.12.2026)
 
 Manuelle Bilderstellung mit privater Vorschau, Uebernehmen/Verwerfen und
