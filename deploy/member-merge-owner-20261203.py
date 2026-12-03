@@ -64,8 +64,8 @@ def main():
     # Native source package is additive and exact; a different concurrent deploy stops.
     source=json.loads((h/'source.json').read_text())
     assert all((sha(A/n)if(A/n).exists()else None)==v for n,v in source['before'].items())
-    def signer(snapshots,bindings):
-        raw=base64.b64encode(json.dumps({'snapshots':snapshots,'bindings':bindings}).encode()).decode()
+    def signer(snapshots,bindings,redirects):
+        raw=base64.b64encode(json.dumps({'snapshots':snapshots,'bindings':bindings,'redirects':redirects}).encode()).decode()
         text=r'''<?php require ROOT.'/vendor/autoload.php';$app=require ROOT.'/bootstrap/app.php';$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();require ALIAS;
         $t=App\ClubUnio\Models\Tenant::findOrFail(12);$a=App\ClubUnio\Models\Account::findOrFail(106);
         abort_unless($a->active&&!$a->api_only&&$a->hasUnrestrictedBackofficeAccess($t),403);
@@ -73,7 +73,10 @@ def main():
         $d=json_decode(base64_decode(DATA),true,512,JSON_THROW_ON_ERROR);$o=[];
         foreach($d['snapshots']as$id=>$s){$aliases=[];foreach($d['bindings'][$id]as$b)$aliases[]=App\ClubUnio\Services\MemberMergeAliases::seal($b);
         $o[$id]=['cipher'=>Illuminate\Support\Facades\Crypt::encryptString(json_encode($s,JSON_THROW_ON_ERROR)),'aliases'=>$aliases];}
-        echo json_encode($o,JSON_THROW_ON_ERROR);'''
+        $key=hash_hmac('sha256','svs-import-baseline-v1',app('encrypter')->getKey(),true);
+        $hash=function($v)use($key){ksort($v);return hash_hmac('sha256',json_encode($v,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_PRESERVE_ZERO_FRACTION),$key);};
+        $redirects=[];foreach($d['redirects']as$r){abort_unless(hash_equals($r['state']['identity_hash'],$hash($r['before_identity'])),409);$r['new_hash']=$hash($r['after_identity']);$redirects[]=$r;}
+        echo json_encode(['members'=>$o,'redirects'=>$redirects],JSON_THROW_ON_ERROR);'''
         text=text.replace('ROOT',json.dumps(str(A))).replace('ALIAS',json.dumps(str(h/'MemberMergeAliases.php'))).replace('DATA',json.dumps(raw))
         return json.loads(run([PHP],text.encode()))
     def native_qa(db):
@@ -104,15 +107,33 @@ def main():
                 for num in [a['legacy_id'],a['member_number']]:
                     if a['bexio_contact_id'] and num:pairs.add((connection,str(a['bexio_contact_id']),str(num)))
             bindings[old]=[{'tenant_id':12,'source_id':old,'target_id':new,'connection_hash':ch,'contact_id':contact,'contact_number':number}for ch,contact,number in sorted(pairs)]
-        signed=signer(snapshots,bindings)
+        mapping=json.loads((R/'code/deploy/svs-import-mapping-v2.json').read_text());redirects=[]
+        for table,contract in mapping.items():
+            member_cols=[r['col']for r in refs if r['tab']==table]
+            if not set(member_cols)&set(contract['identity']+contract['pk']):continue
+            for row in before.get(table,[]):
+                after_row=dict(row)
+                for col in member_cols:
+                    if after_row.get(col)in PAIRS:after_row[col]=PAIRS[after_row[col]]
+                identity={k:row[k]for k in contract['identity']};new_identity={k:after_row[k]for k in contract['identity']}
+                pk={k:row[k]for k in contract['pk']};new_pk={k:after_row[k]for k in contract['pk']}
+                if identity==new_identity and pk==new_pk:continue
+                states=rows(db,"select * from migration_control.svs_state where entity="+quoted(table)+" and target_pk="+quoted(json.dumps(pk))+'::jsonb')
+                if not states:continue
+                assert len(states)==1
+                redirects.append({'state':states[0],'before_identity':identity,'after_identity':new_identity,'new_pk':new_pk})
+        sealed=signer(snapshots,bindings,redirects);signed=sealed['members'];redirects=sealed['redirects']
         role='clubunio_prod_app'if db=='clubunio_prod'else'userunio'
-        commands=['BEGIN;',"SET LOCAL lock_timeout='5s'; SET LOCAL statement_timeout='60s';",'SELECT pg_advisory_xact_lock(2026112201);']
+        commands=['BEGIN;',"SET LOCAL lock_timeout='5s'; SET LOCAL statement_timeout='60s';",'SELECT pg_advisory_xact_lock(2026112201);','SELECT id FROM clubunio.tenants WHERE id=12 FOR UPDATE;']
         commands+=['LOCK TABLE '+','.join('clubunio.'+t for t in sorted(predicates))+',migration_control.svs_state IN SHARE ROW EXCLUSIVE MODE;','SELECT id FROM clubunio.accounts WHERE id=106 FOR SHARE;','SELECT account_id FROM clubunio.tenant_accounts WHERE tenant_id=12 AND account_id=106 FOR SHARE;','SET LOCAL ROLE '+role+';']
-        body=assert_sql("current_database()="+quoted(db))
+        body=assert_sql("current_database()="+quoted(db))+assert_sql('current_user='+quoted(role))
+        body+=assert_sql("NOT EXISTS(select 1 from clubunio.sync_work_items where tenant_id=12 and state='running' and lease_until>now() and operation in('invoice_import','member_contact'))")
+        body+=assert_sql("NOT EXISTS(select 1 from clubunio.bexio_invoice_import_runs where tenant_id=12 and state='running' and created_at>now()-interval '2 minutes')")
         body+=assert_sql("EXISTS(select 1 from clubunio.accounts a join clubunio.tenant_accounts t on t.account_id=a.id where a.id=106 and a.active and not a.api_only and t.tenant_id=12 and t.role in('admin','office'))")
         for t,p in predicates.items():
             q="(select encode(sha256(convert_to(coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t))::text,'[]'),'UTF8')),'hex') from clubunio."+t+' t where tenant_id=12 AND ('+p+'))'
             body+=assert_sql(q+'='+quoted(plan['fingerprints'][t]))
+        target_fills={}
         # Prevent duplicate family/event business identities; the actual pairs have none.
         for old,new in PAIRS.items():
             for t,key in [('family_members','family_id'),('team_participations','event_id')]:
@@ -130,6 +151,7 @@ def main():
                     body+='UPDATE clubunio.'+t+' SET object_id='+str(new)+' WHERE tenant_id=12 AND object_id='+str(old)+' AND ('+p+');\n'
             body+='DELETE FROM clubunio.members WHERE tenant_id=12 AND id='+str(old)+';\n'
             fills={f:members[old][f]for f in ['email','street','house_number','postal_code','city','country_id','nationality_id','gender_id','phone_private','phone_business','mobile','website','pass_number','sfv_person_id','js_number','ahv_encrypted','legacy_photo','legacy_photo2']if members[old].get(f)not in[None,'']and members[new].get(f)in[None,'']}
+            target_fills[new]=fills
             for f,v in fills.items():
                 typ='bigint'if f.endswith('_id')and f!='sfv_person_id'else'text'
                 body+='UPDATE clubunio.members SET '+f+'='+quoted(v)+'::'+typ+' WHERE tenant_id=12 AND id='+str(new)+';\n'
@@ -139,12 +161,24 @@ def main():
         commands+=['DO $merge$ BEGIN\n'+body+'END $merge$;','RESET ROLE;']
         # Explicit identity redirects only. All field baseline bytes and mapping versions stay exact.
         for old,new in PAIRS.items():commands+=['UPDATE migration_control.svs_state SET target_pk=jsonb_set(target_pk,\'{id}\',to_jsonb('+str(new)+'::bigint)) WHERE entity=\'members\' AND (target_pk->>\'id\')::bigint='+str(old)+';']
+        for r in redirects:
+            state=r['state'];table=state['entity'];oldhash=state['identity_hash']
+            guard="EXISTS(select 1 from migration_control.svs_state t where t.entity="+quoted(table)+" and t.identity_hash="+quoted(oldhash)+" and to_jsonb(t)="+quoted(json.dumps(state))+'::jsonb)'
+            commands+=['DO $guard$ BEGIN '+assert_sql(guard)+' END $guard$;']
+            commands+=['UPDATE migration_control.svs_state SET identity_hash='+quoted(r['new_hash'])+',target_pk='+quoted(json.dumps(r['new_pk']))+'::jsonb WHERE entity='+quoted(table)+' AND identity_hash='+quoted(oldhash)+';']
         commands+=['COMMIT;']
         sql(db,'\n'.join(commands))
         ledger_after=rows(db,"select * from migration_control.svs_state where entity='members' and (target_pk->>'id')::bigint in("+idlist+") order by identity_hash")
         for old,new in zip(ledger_before,ledger_after):
             pk=dict(old['target_pk']);pk['id']=PAIRS.get(int(pk['id']),int(pk['id']));assert new==dict(old,target_pk=pk)
+        for r in redirects:
+            state=r['state'];got=rows(db,"select * from migration_control.svs_state where entity="+quoted(state['entity'])+" and identity_hash="+quoted(r['new_hash']))
+            assert len(got)==1 and got[0]==dict(state,identity_hash=r['new_hash'],target_pk=r['new_pk'])
         after=snapshot(db)
+        after_members={r['id']:r for r in after['members']}
+        assert set(after_members)==set(PAIRS.values())
+        for target,fills in target_fills.items():
+            assert after_members[target]==dict(members[target],**fills),'Unexpected target dossier change'
         # Every dependent row keeps its ID and contents, except member reference and one roster history flag.
         moved={};inactive=0
         for t,oldrows in before.items():
@@ -159,7 +193,7 @@ def main():
                     if any(x['member_id']==PAIRS[old['member_id']]and x['team_season_id']==old['team_season_id']and x['active']for x in oldrows):desired['active']=False;inactive+=1
                 expected_rows.append(desired)
             assert sorted(json.dumps(r,sort_keys=True)for r in actual)==sorted(json.dumps(r,sort_keys=True)for r in expected_rows),'Unexpected dependent data change: '+t
-        return {'merged_members':2,'moved_rows':moved,'overlapping_player_rows_retained_inactive':inactive,'ledger_identity_redirects':2,'field_baselines_preserved':True,'outbound':0}
+        return {'merged_members':2,'moved_rows':moved,'overlapping_player_rows_retained_inactive':inactive,'ledger_member_redirects':2,'ledger_dependent_identity_redirects':len(redirects),'field_baselines_preserved':True,'filled_target_fields':{str(k):list(v)for k,v in target_fills.items()},'outbound':0}
     def verify(db):
         assert rows(db,'select count(*) as n from clubunio.members where tenant_id=12 and id in('+oldlist+')')[0]['n']==0
         assert rows(db,"select count(*) as n from clubunio.object_changes where tenant_id=12 and object_type='members' and after_value->>'operation'='member_merge_20261203' and object_id in("+','.join(map(str,PAIRS.values()))+')')[0]['n']==2
@@ -203,6 +237,7 @@ def main():
             temp.write_bytes(raw)
             if not dest.exists():temp.chmod(0o640);run(['setfacl','-m','u:clubunio-prod:r--,g:users-rc:---',str(temp)])
             os.replace(temp,dest);installed.append(n)
+        run(['systemctl','reload','php83rc-fpm'])
         try:
             live=merge('clubunio_prod');verify('clubunio_prod');live['native_qa']=native_qa('clubunio_prod')
             run(['systemctl','reload','php83rc-fpm'])
