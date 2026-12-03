@@ -106,6 +106,13 @@ Vorab-Sicherungs-SHA256:
 Private Fachbelege `applied.json` und `live-verified.json` in obiger Akte;
 eigene Kopie-Datenbanken entfernt, Sicherungen und Pruefbelege behalten.
 
+Doku-Provenienz: Abschlusscommit `ca2cd863` enthaelt neben diesem Bericht und
+den drei Ba-Statusabschnitten auch parallel bereits vorgemerkte Abnahmedoku
+zu Admission/Privacy/PostgreSQL samt `final-acceptance-release-20261203.json`.
+Diese fremden Inhalte wurden unveraendert mit erfasst; sie sind kein Bestandteil
+der hier beschriebenen Ba-Pruefung. Der versiegelte technische Ba-Release
+bleibt ausschliesslich an Quellcommit `85edbce5` und obigen Gate-Beleg gebunden.
+
 Rueckweg nur nach erneuter fachlicher Freigabe und aktuellem Revisions-/Hash-
 Abgleich der fuenf Ausnahmen: eine spaeter anderweitig verwendete Flaeche darf
 nicht durch pauschales Wiederherstellen belegt werden. Vorher Konflikt- und
