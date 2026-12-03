@@ -1,5 +1,15 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Eindeutige Verbandsdaten auf PROD uebernommen (03.12.2026)
+
+Nach ausdruecklicher Freigabe81 Dossiers um216 Angaben korrigiert/ergaenzt,
+darunter zehn Geburtsdaten,78 PersonIDs und eine fehlende eigene E-Mail.
+Bestehende E-Mails, Namen, Adressen und Nominierungen erhalten. Kopieabnahme
+mit Datenwiederholung0Writes und erhaltenen Korrekturen nach Delta-Merge.
+PROD-Gate257 Erhaltungschecks gruen, Schema/Runtime unveraendert, HTTPS200;
+DEV/Stage unveraendert.22 Quellfaelle und gezielte Kennnummernausnahmen offen.
+[Freigabe, Abnahme und Rueckweg](CLUBUNIO-ASSOCIATION-AUTHORISED-20261203.md).
+
 ## Gesamtcheck bereinigt und in CI abgesichert (03.12.2026)
 
 Alle126 zuvor fehlgeschlagenen Tests bereinigt. Vollstaendige Suite auf Windows
