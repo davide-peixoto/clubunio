@@ -38,15 +38,35 @@ ueberschneidungsfreien Gesamttotal addiert. Vollstaendiger Neulauf:2299 bestande
 147546 Assertions in609.51s. Alle zuvor126 fehlgeschlagenen Checks bereinigt.
 Die uebersprungenen PostgreSQL-/Opt-in-Checks gelten weiterhin nicht als abgenommen.
 Zusaetzlicher CI-Workflow offline-regression.yml fuer den ganzen Standardlauf
-vorbereitet; keine Live-Zugangsdaten, kein Datenbank-Opt-in. Bestehende native
+aktiv und erfolgreich ausgefuehrt; keine Live-Zugangsdaten, kein Datenbank-Opt-in. Bestehende native
 Plattform- und Releasepruefungen bleiben separat.
-DEV:14 Quelldateien installiert,17 native Rollbackchecks bestanden. Synthetischer
+DEV, Stage und PROD:je14 Quelldateien installiert,je17 native Rollbackchecks bestanden. Synthetischer
 Mandant, ein/20Teams,3/41Chats, konstante Abfragen, keine unnoetigen Writes,
 Read-Scope entfernt, naechster Aufruf verweigert entzogenem Konto den Zugriff,
 DE/EN-Katalogeintraege vorhanden. Keine Provideraufrufe, keine Migration/Datenpromotion.
 
-Stage/PROD-Abschluss erfolgt nach nativer Abnahme und verbindlichem PROD-Gate.
+PROD-Release179ffd2bff5d41f3b53aca2ac6d29dab erfolgreich aktiviert:
+257 Erhaltungschecks, Kopiemerge0/0/Konflikte0, Wiederholung0Writes.
+Schema184Migrationen unveraendert, SHA256
+`a5b431f93feaac18e5679e4255569afae46f27eb8be987856e8e3d699c3d118b`,
+keine Runtimeabweichung. Alle drei HTTPS-Healthchecks200.
+Native Dateihashes auf DEV/Stage nach dem Commit erneut gegen das Paket verifiziert.
+
+Der erste Linux-CI-Lauf fand zusaetzlich eine Codec-Abhaengigkeit in der Testbild-
+Erzeugung: JPEG95 ergab dort9.29MB und damit eine ungueltige Eingabe vor dem
+Produktaufruf. JPEG80 erzeugt weiterhin ein grosses Rauschbild im gueltigen Bereich.
+Input-/Outputlimits, Reencoding, Determinismus und der separate Oversize-Rejection-
+Test bleiben erhalten. Sieben Bildtests/36Assertions lokal bestanden.
+Vollstaendiger Linux-Neulauf erfolgreich:2299 bestanden,0 fehlgeschlagen,
+1295 uebersprungen,147358 Assertions in212.24s. Separater Plattformlauf einschliesslich
+disposable PostgreSQL-Abnahmen ebenfalls erfolgreich. Die Uebersprungenen gelten
+weiterhin nicht pauschal als abgenommen; beide Suiten werden nicht addiert.
+[Linux-Gesamtlauf](https://github.com/davide-peixoto/clubunio/actions/runs/47154723341),
+[Plattformlauf](https://github.com/davide-peixoto/clubunio/actions/runs/47154723300).
+
 Owner-Adapter prueft Vorherhashes und geschuetzte Konfiguration, erhaelt vorhandene
 Datei-ACLs und stellt bei fehlgeschlagener QA automatisch die vorherigen Quellen her.
 Native Schema-Normalisierung bleibt erhalten; keine parallelen lokalen Features
 wie neue Aufnahme-/Datenschutzmigrationen werden mit diesem Paket aktiviert.
+
+[Maschinenlesbarer Abnahmebeleg](evidence/suite-fixes-20261203.json).

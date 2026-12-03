@@ -1,4 +1,4 @@
-# Aktualisierung nach Bearbeiten — 03.12.2026
+# Aktualisierung nach Bearbeiten â€” 03.12.2026
 
 ## Befund und Korrektur
 
@@ -45,7 +45,12 @@ Schema vor/nach unveraendert (184 Migrationen), SHA256
 `a5b431f93feaac18e5679e4255569afae46f27eb8be987856e8e3d699c3d118b`,
 257 Erhaltungschecks, Merge0/0/Konflikte0, Wiederholung0Writes, keine Runtimeabweichung.
 
-## Offene Befunde aus dem Gesamtcheck
+## Historischer Gesamtcheck und anschliessende Bereinigung
+
+**Nachtrag:** Die nachfolgenden126 Testfehler sind inzwischen bereinigt. Windows-
+und Linux-Gesamtlauf mit je2299 bestandenen Tests und0Fehlern abgeschlossen.
+[Abnahme und CI-Nachweis](CLUBUNIO-SUITE-FIXES-20261203.md). Die folgende Liste
+dokumentiert den urspruenglichen Befund.
 
 Die komplette Suite wurde ebenfalls ausgefuehrt: 2171 bestanden,126 fehlgeschlagen,
 1295 uebersprungen,142893 Assertions (887.67s). Kein Fehler im neuen

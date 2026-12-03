@@ -1,5 +1,14 @@
 # ClubUnio
 
+## Gesamtcheck bereinigt und in CI abgesichert (03.12.2026)
+
+Alle126 zuvor fehlgeschlagenen Tests bereinigt. Vollstaendige Suite auf Windows
+und Linux:je2299 bestanden,0Fehler;1295 Opt-in-Checks weiterhin uebersprungen.
+Gesamte Regression jetzt automatisch in CI, separater Plattform-/PostgreSQL-Lauf
+ebenfalls gruen. DEV/Stage/PROD mit je17 nativen Rollbackchecks, PROD-Gate mit257
+Erhaltungschecks bestanden; keine Datenmigration, alle Healthchecks200.
+[Ursachen, Abnahme, CI und Rueckweg](deploy/CLUBUNIO-SUITE-FIXES-20261203.md).
+
 ## Mitgliederdossier nach Speichern aktuell (03.12.2026)
 
 Nach erfolgreicher Bearbeitung werden die bestehende Seiteninstanz und geladene
@@ -914,4 +923,4 @@ vorbereitet, noch kein Instanzdeploy/Store-Release.
 Gemeinsame Aktualisierung fuer elf Detailseiten, Finanzsummen und Elternereignisse.
 12 neue Regressionstests/130 Assertions bestanden; DEV/Stage/PROD mit je29 nativen
 Rollbackchecks geprueft, PROD-Gate mit257 Erhaltungschecks bestanden. Gesamtcheck:
-2171 bestanden,126 fehlgeschlagen,1295 uebersprungen; Folgearbeit dokumentiert. Details: [Befund und Migrationsplan](deploy/CLUBUNIO-UI-REFRESH-20261203.md).
+Die anschliessend gefundenen126 Testfehler sind bereinigt; kompletter Windows-/Linux-Lauf mit je2299 bestandenen Tests,0Fehlern und1295 uebersprungenen Checks. Details: [Befund und Migrationsplan](deploy/CLUBUNIO-UI-REFRESH-20261203.md).
