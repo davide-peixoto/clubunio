@@ -75,3 +75,29 @@ DE/EN-Pruefung und Python-Kompilierung pruefen; echte persoenliche
 Browseranmeldung ist im maschinenlesbaren Beleg separat ausgewiesen.
 
 [Releasebeleg](evidence/erpnext-sso-20261203/release.json).
+
+## Anzeigename ClubUnio (03.12.2026)
+
+Produktiv aktiviert:257 Gate-Erhaltungspruefungen, Wiederholung0Writes,
+DE/EN-Texte auf der echten HTTPS-Loginseite erfolgreich geprueft.
+
+Anmeldebutton DE: **Anmelden mit ClubUnio**, EN: **Login with ClubUnio**.
+Nur `Social Login Key/keycloak.provider_name` auf `ClubUnio` gesetzt, ohne
+die technischen IDs umzubenennen. Providertyp, Callback, Client-ID, MFA-ACR,
+Signup-Sperre und verschluesselte Zugangsdaten bleiben identisch. Alle anderen
+Providerfelder und dessen Auth-Datensaetze vor/nach dem Update exakt verglichen.
+Bestehende Frappe-Uebersetzung `Login with {0}` verwendet; keine neuen UI-Literale.
+
+`brand-login.py --check` prueft nativ beide Sprachvarianten ohne Schreibzugriff.
+Der Livebefehl verlangt ein versiegeltes Gate-Ticket, aktualisiert nur den
+Anzeigenamen und leert Dokument-/Website-Caches. HTTPS prueft beide Sprachseiten,
+alle sichtbaren Providerlinks sowie Client, Callback und MFA-ACR. Kein Neustart.
+Die initiale SSO-Einrichtung setzt den Anzeigenamen erst nach dem technischen
+Autoname `keycloak`, damit auch neue Installationen denselben Callback behalten.
+
+Release-ID `23873875e8a34b6cbefe5c40d907c706`, Quellstand
+`e079e1ed6cb38b36785243240038ef247a84152a`. Frische ClubUnio-PROD-Kopie:
+184 Migrationen, Schemahash `a5b431f93feaac18e5679e4255569afae46f27eb8be987856e8e3d699c3d118b`,
+keine Runtime-Abweichung. Rueckweg ausschliesslich den Anzeigenamen im
+erneut geprueften Release auf `Keycloak` setzen; keine Benutzer-/IdP-Aenderung.
+[Sanitisierter Nachweis](evidence/erpnext-login-label-20261203.json).

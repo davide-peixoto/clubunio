@@ -1,5 +1,11 @@
 # ClubUnio
 
+## ERP-Anmeldung mit ClubUnio beschriftet (03.12.2026)
+
+Button DE/EN: «Anmelden mit ClubUnio» / «Login with ClubUnio».
+Nur Anzeigename angepasst; Provider-ID, Callback, MFA und Zugangsdaten erhalten.
+[Abnahme und Release](deploy/CLUBUNIO-ERPNEXT-KEYCLOAK-20261203.md#anzeigename-clubunio-03122026).
+
 ## ERPNext: Schweizer Paket produktiv (03.12.2026)
 
 Swiss Accounting Software0.0.6 nach nativer Kopieabnahme und PROD-Gate installiert.
