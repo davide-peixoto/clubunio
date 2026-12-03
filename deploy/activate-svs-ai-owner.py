@@ -14,7 +14,9 @@ def main():
   subprocess.run(['/usr/bin/python3','/root/clubunio-svs-production/release-gate/prod-release-svs-gate.py','authorize','--ticket',ticket,'--command-json',json.dumps(['/usr/bin/python3',str(pathlib.Path(__file__).resolve()),*sys.argv[1:]])],capture_output=True,check=True)
  def run(args,**kw):
   r=subprocess.run(args,capture_output=True,**kw)
-  if r.returncode:raise RuntimeError('Owner operation failed; no credential output emitted')
+  if r.returncode:
+   (home/'error-private.log').write_bytes(r.stdout+r.stderr)
+   raise RuntimeError('Owner operation failed; no credential output emitted')
   return r.stdout
  code=source.read_text().removeprefix('<?php').replace('clubora.','clubunio.')
  def native(action,db='-',packet=None):
@@ -23,7 +25,7 @@ def main():
  try:
   if env=='prod' and mode=='test':
    clone='clubunio_ai_rehearsal_'+uuid.uuid4().hex[:8]
-   dump=home/'before-prod.dump'
+   dump=home/('before-prod-'+uuid.uuid4().hex+'.dump')
    with dump.open('xb') as f:subprocess.run(['runuser','-u','postgres','--','pg_dump','-Fc','--no-owner','--lock-wait-timeout=10s','clubunio_prod'],stdout=f,stderr=subprocess.PIPE,check=True)
    run(['runuser','-u','postgres','--','createdb','-O','userunio',clone])
    run(['runuser','-u','postgres','--','psql','-X','-v','ON_ERROR_STOP=1','-d',clone,'-c','REVOKE ALL ON DATABASE '+clone+' FROM PUBLIC'])
