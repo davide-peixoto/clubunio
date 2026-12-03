@@ -110,7 +110,12 @@ def main():
 '''
         PROXY.write_text(http+ssl)
         run(['/usr/local/sbin/nginx-rc','-t']);run(['systemctl','reload','nginx-rc'])
-        assert json.loads(run(['curl','-fsS','https://'+DOMAIN+'/api/method/ping']))['message']=='pong'
+        # nginx reload is asynchronous; old workers may briefly serve the default vhost.
+        for attempt in range(45):
+            probe=subprocess.run(['curl','--connect-timeout','5','--max-time','10','-fsS','https://'+DOMAIN+'/api/method/ping'],stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+            if probe.returncode==0 and json.loads(probe.stdout).get('message')=='pong': break
+            time.sleep(2)
+        else: raise RuntimeError('Verified public HTTPS health failed after nginx reload')
     except BaseException:
         PROXY.unlink(missing_ok=True)
         subprocess.run(['/usr/local/sbin/nginx-rc','-t'],stdout=log,stderr=log,check=True)
