@@ -80,7 +80,7 @@ Apply erfolgreich aktiviert:268 Erhaltungschecks und0 Runtime-Ausgangsabweichung
 Die erneute fachliche Owner-Kopieprobe und anschliessend der Live-Merge sind
 erfolgreich; beide Altdossiers entfernt, beide Ziele vorhanden. Je15 native
 Alias-/Belegpruefungen auf Kopie und Live bestanden. Passnummer und zweites
-Altbild am Ziel4816 aus leeren Feldern des Altdossiers erhalten; alle zuvor
+Altbild aus dem Altdossier in zuvor leere Zielfelder von4816 uebernommen; alle zuvor
 befuellten Zielwerte unveraendert. Nach Deployment beide Quelldateien exakt
 gegen das versiegelte Paket geprueft, Importfreigabe aktiv, HTTPS /up200.
 Code-/Owner-Stand c7b8a75b9b6c8ba5706b8ace7964b184eeb18102.
