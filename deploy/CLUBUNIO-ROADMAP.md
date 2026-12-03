@@ -1,5 +1,17 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Hilfebibliothek App/Web erweitern (03.12.2026)
+
+- [x] Neue Einstellungen und Abläufe anhand des aktuellen Fachstands ergänzt:
+  34 App-/60 Web-Anleitungen jeweils DE/EN, stabile bestehende Themen-IDs.
+- [x] Modulfreigaben, Material, Clubhaus, Trainingsänderungen, Vertretungen,
+  Check-in, Support/Updates und neue Verwaltungsabläufe mit konkreten Schritten.
+- [x] Bestehende Chat-/Materialrückgabeanleitung angepasst; Bildübersichten lokal
+  reproduziert, Übersetzungen und bestehende Hilfekatalogtests geprüft.
+- [ ] Geprüfte Kataloge und Medien auf DEV/Stage ausliefern und nativ abnehmen;
+  PROD erst über das verbindliche Release-Gate. Noch kein Live-Rollout.
+[Inhalt, Quellen, Prüfungen und Migrationsweg](CLUBUNIO-WIKI.md).
+
 ## App-Anmeldung Stage/PROD reparieren (02.12.2026)
 
 - [x]404 auf beiden Instanzen reproduziert: mobile Anmeldung faelschlich am

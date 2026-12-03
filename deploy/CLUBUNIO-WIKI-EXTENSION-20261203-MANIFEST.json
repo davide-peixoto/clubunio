@@ -1,0 +1,292 @@
+{
+  "format": 1,
+  "status": "prepared_locally_not_deployed",
+  "date": "2026-12-03",
+  "videos_published": false,
+  "guide_counts_per_locale": {
+    "app": 34,
+    "web": 60
+  },
+  "assets": [
+    {
+      "path": "de/app/account_security.png",
+      "bytes": 36790,
+      "sha256": "5cf03d431184986925924cfea490b5116410196ff654253579794719ba9d6849"
+    },
+    {
+      "path": "de/app/chat.png",
+      "bytes": 41403,
+      "sha256": "077744868c7220b5ac8c1862b9e2b43a9da3d4e9b62fe7c35845ea1a91428c49"
+    },
+    {
+      "path": "de/app/clubhouse_requests.png",
+      "bytes": 35146,
+      "sha256": "d75c9cd91643f58a7ed5f9aee68a194ad3950b91c0aa67ee7bd2313d640c9a4c"
+    },
+    {
+      "path": "de/app/event_checkin.png",
+      "bytes": 33067,
+      "sha256": "41184f241a2e7015ec51ce4fb73c1d7401fb99130a02fe9bce6fd43171f48591"
+    },
+    {
+      "path": "de/app/material_inventory.png",
+      "bytes": 33821,
+      "sha256": "5cfd97d1c213f89dc44576599712aca7f222633cdfdb8871ce01823e01fe97ac"
+    },
+    {
+      "path": "de/app/module_availability.png",
+      "bytes": 32935,
+      "sha256": "dc434108bf73f182802d91f99f86f3fba38aae9d09119a1149b59fafcb750360"
+    },
+    {
+      "path": "de/app/representatives_billing.png",
+      "bytes": 34956,
+      "sha256": "34e9d62852bf07937a9d6f35898b5d75f4bd5dd0102cd9a6d8a31a3fce166a23"
+    },
+    {
+      "path": "de/app/sports_facility_sections.png",
+      "bytes": 33212,
+      "sha256": "0b0d05ff09eb881d3345a7079cb9b9f95c7888d0cec305b55e568809cb486544"
+    },
+    {
+      "path": "de/app/support_updates.png",
+      "bytes": 35780,
+      "sha256": "376a6161508a8487e16a42e2bad5f3a8ec2f060acb4747bee4186b36c899c8ad"
+    },
+    {
+      "path": "de/app/training_changes.png",
+      "bytes": 31287,
+      "sha256": "44993f8577a261eb4ae6a5b87666697fcfa2a6fe88d0e8e660afcaccd4dc3bc5"
+    },
+    {
+      "path": "de/web/account_security.png",
+      "bytes": 37897,
+      "sha256": "0bc34a1b539d416d910f62e7114bdc2fe46f038e9fcefa5bbb28126635eda0e7"
+    },
+    {
+      "path": "de/web/approval_context.png",
+      "bytes": 36097,
+      "sha256": "3cee34fadc17fcf7c6e1f381500aea8477d2b1e8d0666825720d3bb168b4aa66"
+    },
+    {
+      "path": "de/web/chat.png",
+      "bytes": 37025,
+      "sha256": "bce2402b9acf1936fafcf74a7315ba5989d465c6852a5b17dab88a287e83be5a"
+    },
+    {
+      "path": "de/web/clubhouse_menu_import.png",
+      "bytes": 36246,
+      "sha256": "fb90184c16702511c3ee5787a8b149ee72c0a3c79b9de780bdae99b6589223da"
+    },
+    {
+      "path": "de/web/clubhouse_requests.png",
+      "bytes": 36297,
+      "sha256": "333190538d5ea76bc472641e1273ab8a45cd96e8a9d90e801dbbaf066a5f2246"
+    },
+    {
+      "path": "de/web/contribution_decisions.png",
+      "bytes": 35306,
+      "sha256": "e8a547549dc294a737317bbb88d14d7d9e195778662a91599d861d9ea845e52f"
+    },
+    {
+      "path": "de/web/event_checkin.png",
+      "bytes": 34194,
+      "sha256": "6a8acd9c623a261fe0b5b2a71ec74417ed8a15db71ce422eb5d75e03484e8949"
+    },
+    {
+      "path": "de/web/material_inventory.png",
+      "bytes": 35005,
+      "sha256": "20f54cf80a86fb795437a43f04f18eed670050ffff80e41096180ed868e93073"
+    },
+    {
+      "path": "de/web/material_returns.png",
+      "bytes": 37031,
+      "sha256": "2fa2a00abf24f6bbfd8ccaf980393c0b4e810038c62d340cb6760458422c15c0"
+    },
+    {
+      "path": "de/web/material_stocktaking.png",
+      "bytes": 37039,
+      "sha256": "77f0161d3cb2eafb48bc53273e9c8c4572e638c16283eacb3f1114226c5befa1"
+    },
+    {
+      "path": "de/web/migration_reviews.png",
+      "bytes": 34876,
+      "sha256": "21eb7615fdee6a5e723ec9a21d069a4a34c3f5b978cf6922d14a8b2e350066c4"
+    },
+    {
+      "path": "de/web/module_availability.png",
+      "bytes": 34082,
+      "sha256": "116ac65637372c26aa32ae0f1cd6d37a9e59f6ca4b182891e0e6d969b423606f"
+    },
+    {
+      "path": "de/web/module_management.png",
+      "bytes": 37344,
+      "sha256": "ca48c8ac612f37f4408fbce062e6618a617da48652f64b501d3a0e2ce0e3d054"
+    },
+    {
+      "path": "de/web/owner_workspace.png",
+      "bytes": 36199,
+      "sha256": "3f05c378a2a5c71038f5ba79f5040748e43ff7a79acec30ef904175aa3021ebd"
+    },
+    {
+      "path": "de/web/provider_settings.png",
+      "bytes": 35797,
+      "sha256": "29a9c247b8e18a6c6c548a7f4abd7ca08c617ae018a78cf9cbce60123b3f0d9b"
+    },
+    {
+      "path": "de/web/representatives_billing.png",
+      "bytes": 36164,
+      "sha256": "10badefb30d76e15d0af7e0467dbd0270f8ebfc564408fc5793220cb5b2e5711"
+    },
+    {
+      "path": "de/web/team_automation.png",
+      "bytes": 34289,
+      "sha256": "ea32271b72ef288fcaca238a57ca305f3efc559b003d3fc8749afbe1bbbcf55d"
+    },
+    {
+      "path": "de/web/training_changes.png",
+      "bytes": 32413,
+      "sha256": "702cc2f9e8476b1b57303bd35a276282b9e979cef73eec01aa90c493cf37c315"
+    },
+    {
+      "path": "en/app/account_security.png",
+      "bytes": 34559,
+      "sha256": "1d89b71f0c3975575578ace0ae06ac0a71572268ee63e03f19ff430345bae966"
+    },
+    {
+      "path": "en/app/chat.png",
+      "bytes": 38765,
+      "sha256": "83bff05c64083fa0b3367c57640c50ffec311bbc8de8cc3dc32538ee928d29e5"
+    },
+    {
+      "path": "en/app/clubhouse_requests.png",
+      "bytes": 31061,
+      "sha256": "dd642ebe5ae15d1383642fefb3e571fbdf50975d9889140449ffeaa6a8dae381"
+    },
+    {
+      "path": "en/app/event_checkin.png",
+      "bytes": 32507,
+      "sha256": "5b7657de1a4c40e483ea8a2e17e7e02f3c76171de1ed1706595338593e3da042"
+    },
+    {
+      "path": "en/app/material_inventory.png",
+      "bytes": 31009,
+      "sha256": "f1c93f24ff189858536c57085914e1e7c3efaa02c9261aca1d328085bde29ec6"
+    },
+    {
+      "path": "en/app/module_availability.png",
+      "bytes": 32354,
+      "sha256": "542ae64624118651357e55557abb30925888f3713568a30b849507baebca6e99"
+    },
+    {
+      "path": "en/app/representatives_billing.png",
+      "bytes": 31852,
+      "sha256": "0204c340b1d40d703ff920a40b5f0eebb3ed50853a5b6b25def13210ae80fd8e"
+    },
+    {
+      "path": "en/app/sports_facility_sections.png",
+      "bytes": 34572,
+      "sha256": "99bd38700bfd3377fede39bb9ec48588ef55ef6b7f90c45eabde86959bd1d972"
+    },
+    {
+      "path": "en/app/support_updates.png",
+      "bytes": 33026,
+      "sha256": "17e45e13343ca745bbac4be22deeaa618bb477790a8e96f53a2e57368a7e4efb"
+    },
+    {
+      "path": "en/app/training_changes.png",
+      "bytes": 31456,
+      "sha256": "48f34bb1dadd12020b1d28bcc570e9fe816682140c15593c96235751921e00f2"
+    },
+    {
+      "path": "en/web/account_security.png",
+      "bytes": 36109,
+      "sha256": "9c1d9700ac1ad024481116650c9675a89f11a0b47077c02caddd16977b7a56e0"
+    },
+    {
+      "path": "en/web/approval_context.png",
+      "bytes": 34291,
+      "sha256": "111cc57c3ec60876dd97263a7aa640abaf975613535a71b37a45c29addf1ebda"
+    },
+    {
+      "path": "en/web/chat.png",
+      "bytes": 37019,
+      "sha256": "037c99d8c0bf97d06f26e79f126d9d81fcfcb5bae4163cf51070afeba73467c5"
+    },
+    {
+      "path": "en/web/clubhouse_menu_import.png",
+      "bytes": 33982,
+      "sha256": "5f9fa92782a6fc0a7eb46f753437194d87f09bf02871d3739a870303b897d375"
+    },
+    {
+      "path": "en/web/clubhouse_requests.png",
+      "bytes": 32539,
+      "sha256": "60db57384794037a9766a0fead40d0be3ceec496089978fa7147aec3368586f3"
+    },
+    {
+      "path": "en/web/contribution_decisions.png",
+      "bytes": 36657,
+      "sha256": "f38cba4d802efcec7e48d6bc604bec43f4c6dad388334df7641981a842133bae"
+    },
+    {
+      "path": "en/web/event_checkin.png",
+      "bytes": 34003,
+      "sha256": "c7505eed1663e77031d4a6b7ad467d4ff0b66ff31d36c49ff2bc88081f357cfa"
+    },
+    {
+      "path": "en/web/material_inventory.png",
+      "bytes": 32498,
+      "sha256": "14722120d2bd0fc3de70e2facf8a540532bb2bd065323fb458d651d8fb6db6be"
+    },
+    {
+      "path": "en/web/material_returns.png",
+      "bytes": 32551,
+      "sha256": "f54a4df0ac8a9e7720c94e554736f143c746b2faa7f2b51055b2a86e9fb1d5a3"
+    },
+    {
+      "path": "en/web/material_stocktaking.png",
+      "bytes": 37531,
+      "sha256": "35866d6e97c3a7b248019aeec61c389fa7f654a536cd5bc7708a86ff05270ce2"
+    },
+    {
+      "path": "en/web/migration_reviews.png",
+      "bytes": 34391,
+      "sha256": "df7cbf854ab4207d983875f933fe4593e5e04f87596f126cd28e61713ccb5c16"
+    },
+    {
+      "path": "en/web/module_availability.png",
+      "bytes": 33842,
+      "sha256": "8b02c660eb80533470c988526f363d47087cb8453e67f6cd55338cdc64fdd382"
+    },
+    {
+      "path": "en/web/module_management.png",
+      "bytes": 34864,
+      "sha256": "d507c7963f6a9ee2f32c6a2449f63691561dceea0849c46d64a96cdd294a1d81"
+    },
+    {
+      "path": "en/web/owner_workspace.png",
+      "bytes": 36969,
+      "sha256": "0066d5b8b6009122eacbee4b5be95b1459c2d33870213d384d30fc202fffc88e"
+    },
+    {
+      "path": "en/web/provider_settings.png",
+      "bytes": 35978,
+      "sha256": "83bc9c7cdd17072beb1b438adea872cb12c367d5f556a62357d6ee7927c9765f"
+    },
+    {
+      "path": "en/web/representatives_billing.png",
+      "bytes": 33340,
+      "sha256": "a319515a7fee4caf49d6e09aea7756da476e6ce288c8a4b8f9659daeeea58f73"
+    },
+    {
+      "path": "en/web/team_automation.png",
+      "bytes": 35311,
+      "sha256": "4e41bf616fc8cc405ff2c699567e6cf2c08a8da002753fbe98415f153deea8bd"
+    },
+    {
+      "path": "en/web/training_changes.png",
+      "bytes": 32937,
+      "sha256": "dd083f6e498461e1177069759279ff570b3d7b093b8d4461a169dc69bfb9a746"
+    }
+  ]
+}

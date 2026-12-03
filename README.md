@@ -1,5 +1,12 @@
 # ClubUnio
 
+## Hilfebibliothek für App und Web erweitert (03.12.2026)
+
+Lokal 34 App-/60 Web-Anleitungen jeweils DE/EN: neue Modulfreigaben, Material,
+Clubhaus, Trainingsänderungen, Vertretungen, Check-in und Verwaltungsabläufe.
+Schrittbilder reproduziert; bestehende Chat-/Materialhilfe nachgeführt.
+Live-Auslieferung noch offen. [Umfang und Migrationsweg](deploy/CLUBUNIO-WIKI.md).
+
 ## Mobile Anmeldung Stage/PROD korrigiert (02.12.2026)
 
 404 durch Einladungsschalter und alte native Pairing-Anbindung behoben.

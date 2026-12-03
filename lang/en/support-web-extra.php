@@ -289,11 +289,11 @@ return [
     ],
     'material_returns' => [
         'title' => 'Track material issue and returns',
-        'intro' => 'Material receipts and return bookings document physical issue and return.',
+        'intro' => 'Material receipts and return bookings document physical issue and return. Once the club has switched, use shared equipment management for this workflow.',
         'steps' => [
             [
                 'title' => 'Open the receipt',
-                'body' => 'Open Material receipts or Material returns. Choose the correct member and an issued or confirmed receipt.',
+                'body' => 'For a club that has switched, open Equipment and the linked issue receipt. Otherwise use the available Material receipts or Material returns. Select the correct member and supporting record.',
             ],
             [
                 'title' => 'Check the line',
@@ -310,7 +310,7 @@ return [
         ],
         'notes' => [
             'Partial returns are possible. Total returns must not exceed the issued quantity.',
-            'A return does not silently alter the original receipt and is not a general warehouse stock transaction.',
+            'The original receipt is preserved. In shared equipment management, a recorded return changes the affected stock with an audit trail; do not record a second return in the old workflow.',
         ],
     ],
     'sponsor_runs' => [
@@ -675,6 +675,360 @@ return [
         'notes' => [
             'Saving a template does not itself send a circular message.',
             'Sample-data previews do not replace checking actual recipients.',
+        ],
+    ],
+
+    // Feature guidance updated 2026-12-03; availability remains permission- and release-dependent.
+    'material_inventory' => [
+        'title' => 'Receive, confirm and return equipment',
+        'intro' => 'Shared equipment management connects personal issues, team stock and handover receipts.',
+        'steps' => [
+            [
+                'title' => 'Select stock',
+                'body' => 'Open Equipment and select your personal stock or an authorised team. Check the item, size, quantity and, where applicable, shirt number and kit set.',
+            ],
+            [
+                'title' => 'Review the handover',
+                'body' => 'Open the linked receipt and check the items and prints actually received. Confirm receipt only after checking; report differences to the equipment manager.',
+            ],
+            [
+                'title' => 'Arrange a return',
+                'body' => 'Discuss partial returns, condition and missing items with the responsible person. Authorised managers record the return; then check the remaining stock and receipt.',
+            ],
+        ],
+        'notes' => [
+            'Receipt confirmation is not a handwritten signature. Coaches cannot automatically confirm on behalf of players.',
+            'The new equipment module requires club release and a compatible app build. Historical documents remain available; a new season does not automatically settle outstanding issues.',
+        ],
+    ],
+    'clubhouse_requests' => [
+        'title' => 'Clubhouse: menus, enquiries and reservations',
+        'intro' => 'The clubhouse combines published information with personal enquiries and enabled reservation options.',
+        'steps' => [
+            [
+                'title' => 'Check the offer',
+                'body' => 'Open Clubhouse and check the published menu and its validity. Ask the clubhouse team about missing allergen information or prices.',
+            ],
+            [
+                'title' => 'Create an enquiry',
+                'body' => 'Open the available enquiry area and describe your request. For a reservation, select a resource, start, end and required details; check the date and time zone before submitting.',
+            ],
+            [
+                'title' => 'Follow the response',
+                'body' => 'Reopen your enquiry and check its status and requests for information. Add requested details to the existing conversation. Only a confirmed reservation occupies the resource.',
+            ],
+        ],
+        'notes' => [
+            'Acknowledgement of an enquiry is not a reservation confirmation. General enquiries do not reserve capacity even when confirmed.',
+            'Visibility and actions depend on club release, permission and app version. If submission is uncertain, check existing enquiries first.',
+        ],
+    ],
+    'training_changes' => [
+        'title' => 'Cancel and restore individual training sessions',
+        'intro' => 'Dated training changes apply to the selected session. Check the team, date and current state before each action.',
+        'steps' => [
+            [
+                'title' => 'Open the session',
+                'body' => 'Open team planning and the affected training session. Distinguish the individual date from the recurring weekly schedule and check the occupied area.',
+            ],
+            [
+                'title' => 'Confirm cancellation',
+                'body' => 'Use the available cancellation action and provide the required details. Then check the session status. Linked training releases its corresponding dated pitch occupancy.',
+            ],
+            [
+                'title' => 'Check restoration',
+                'body' => 'Choose restoration on the cancelled session if available. The system checks new bookings and closures again. If there is a conflict, agree another time or area with the planning team.',
+            ],
+        ],
+        'notes' => [
+            'Cancelling an individual session preserves the weekly schedule. Unrelated bookings are not removed.',
+            'Restoration requires its own permissions and an available feature version; the app entry may require a new build. Reload after a conflict or stale state.',
+        ],
+    ],
+    'representatives_billing' => [
+        'title' => 'Distinguish legal representatives from invoice recipients',
+        'intro' => 'Contact details, invoice receipt and access to a child profile are checked separately.',
+        'steps' => [
+            [
+                'title' => 'Select the person',
+                'body' => 'Open the correct member or membership application. For families, check each child separately and review the existing legal representatives.',
+            ],
+            [
+                'title' => 'Check the recipient',
+                'body' => 'In the available form, explicitly select the member or the appropriate representative as invoice recipient. Check names and usable contact details; clarify missing information first.',
+            ],
+            [
+                'title' => 'Save and verify',
+                'body' => 'Save only confirmed information, then check the stored selection. If you cannot edit it, ask the club office for the specific correction.',
+            ],
+        ],
+        'notes' => [
+            'An invoice recipient does not automatically receive a login or access to the child profile. Parent access also depends on verified links and the applicable age policy.',
+            'Selecting a contact does not automatically correct or resend existing invoices. Do not guess unknown dates of birth or contact details.',
+        ],
+    ],
+    'event_checkin' => [
+        'title' => 'Use an event QR code to confirm attendance',
+        'intro' => 'Registering for an event and confirming attendance are separate actions.',
+        'steps' => [
+            [
+                'title' => 'Check the event',
+                'body' => 'Open the correct event and check the date and your registration. Authorised organisers check the check-in window and use the corresponding QR poster.',
+            ],
+            [
+                'title' => 'Open the QR code',
+                'body' => 'Scan the event QR code with your device and open the offered app entry. Check the club and event. Sign in with your own account if required.',
+            ],
+            [
+                'title' => 'Confirm attendance',
+                'body' => 'Explicitly confirm your own attendance within the enabled time window. Check the saved status after the response; if a request times out, reload first.',
+            ],
+        ],
+        'notes' => [
+            'Scanning alone does not confirm attendance or replace event registration. Do not use another person’s account to check in.',
+            'The app entry requires a compatible native build and configured app links. Contact the organiser on site if the entry is unavailable.',
+        ],
+    ],
+    'module_availability' => [
+        'title' => 'Understand missing modules and pilot access',
+        'intro' => 'Menu entries depend on the club, module release, app profile and your functional permission.',
+        'steps' => [
+            [
+                'title' => 'Check the club context',
+                'body' => 'Check the selected club and account. Reopen the app to load current releases. Do not compare views from different clubs.',
+            ],
+            [
+                'title' => 'Clarify the release',
+                'body' => 'Ask your club administrator whether the module is off, in pilot mode or enabled for everyone eligible. A pilot can include selected roles, profiles or test accounts only.',
+            ],
+            [
+                'title' => 'Report the specific access issue',
+                'body' => 'Tell support the module, club, app version and action performed. An old app build may still show a blocked icon; that does not grant access to its data.',
+            ],
+        ],
+        'notes' => [
+            'A module release does not replace data or administrative permissions. App releases do not disable all corresponding web modules.',
+            'Chat translation, facility status and pitch reservations can be released separately. An available help article is not proof of release.',
+        ],
+    ],
+    'account_security' => [
+        'title' => 'Sign-in, additional verification and session expiry',
+        'intro' => 'Web and app use club sign-in; an additional verification step may be required by your role and enabled security policy.',
+        'steps' => [
+            [
+                'title' => 'Use the correct entry',
+                'body' => 'Open the official entry for the intended club and environment. Use your existing account. Disabled invitations for new accounts do not mean you should create a second account.',
+            ],
+            [
+                'title' => 'Complete the security prompt',
+                'body' => 'Follow the sign-in prompts and any additional verification. Never put passwords, one-time codes or recovery codes into a support ticket or chat.',
+            ],
+            [
+                'title' => 'Sign in after expiry',
+                'body' => 'Sign in again after a session expires and reload the affected view. Check the saved state before repeating an action whose outcome was unclear.',
+            ],
+        ],
+        'notes' => [
+            'Web sessions end after one hour of inactivity; the separate overall SSO limit still applies. This web rule does not promise identical native app session duration.',
+            'Additional verification depends on role and enabled policy. If a second factor is lost, contact the responsible administrator through the established recovery process.',
+        ],
+    ],
+    'module_management' => [
+        'title' => 'Manage app module releases as a club administrator',
+        'intro' => 'App → App module releases controls availability for each club without replacing functional permissions.',
+        'steps' => [
+            [
+                'title' => 'Select club and module',
+                'body' => 'Switch to the intended club and open App → App module releases. Check the active module option and intended app profiles.',
+            ],
+            [
+                'title' => 'Define the audience',
+                'body' => 'Choose Off, Pilot or On. For a pilot, select roles, active profiles or explicit test accounts; these selection types are combined with OR. Review the user preview.',
+            ],
+            [
+                'title' => 'Save with a reason',
+                'body' => 'Enter the reason and save. If a version conflict occurs, reload the current state and review your selection again. Verify with an intended account and an excluded account.',
+            ],
+        ],
+        'notes' => [
+            'Sports facility requires the overall release and the relevant section release. Chat translation can be disabled independently of chat.',
+            'Only club administrators change these releases. Pilot access grants no new data permissions; Off does not delete historical chats.',
+        ],
+    ],
+    'material_stocktaking' => [
+        'title' => 'Manage equipment stock, stocktaking and season closure',
+        'intro' => 'Shared equipment management tracks warehouse stock, teams, personal issues and repairs with an auditable history.',
+        'steps' => [
+            [
+                'title' => 'Check items and origin',
+                'body' => 'Open Equipment and check items, quantity or individual tracking, sizes and kit sets. Review historical evidence before accepting opening balances.',
+            ],
+            [
+                'title' => 'Record a movement or count',
+                'body' => 'Select the source and destination of a handover and check the quantity and responsible person. For stocktaking, enter the actual count and a reason; differences are recorded as movements.',
+            ],
+            [
+                'title' => 'Close the season deliberately',
+                'body' => 'Review remaining seasonal issues. Record actual returns or confirm an offered transfer. Then check outstanding personal stock and movement records.',
+            ],
+        ],
+        'notes' => [
+            'Kit sets are summaries, not additional stock. Changing catalogue prints does not alter historical receipts.',
+            'Disposal, stocktaking and season closure require separate permissions. The new system must be released for the club; do not resume old parallel recording workflows.',
+        ],
+    ],
+    'clubhouse_menu_import' => [
+        'title' => 'Import, review and publish clubhouse menus',
+        'intro' => 'A document import creates a reviewable working copy. Only the separate publishing action makes content visible.',
+        'steps' => [
+            [
+                'title' => 'Prepare the document',
+                'body' => 'Open Clubhouse → Menus. Select PDF, DOCX, JPEG or PNG up to 10 MiB. Save old DOC files as DOCX or PDF first and check that AI processing is enabled.',
+            ],
+            [
+                'title' => 'Review the result',
+                'body' => 'Start the import explicitly and open the result for review. Check sections, dishes, prices and declared allergens. Correct uncertain values manually; a missing price or allergen entry is not a reliable zero value.',
+            ],
+            [
+                'title' => 'Apply and publish',
+                'body' => 'Apply the reviewed content to the working copy. Check language version, channel and validity, then publish separately with the required permission. Check the public view afterwards.',
+            ],
+        ],
+        'notes' => [
+            'Document content is not translated automatically. Maintain required language versions explicitly and check the offered content fallback.',
+            'AI processing may incur costs. If the job status is uncertain, check the existing import before starting again. Importing or applying content does not publish it.',
+        ],
+    ],
+    'contribution_decisions' => [
+        'title' => 'Compare season contributions and make an explicit decision',
+        'intro' => 'Where this feature version is available, the decision dialog compares calculated contributions with existing positions.',
+        'steps' => [
+            [
+                'title' => 'Open the calculation',
+                'body' => 'Open the individual calculation or a season-run row. Check the member, season and calculation mode. If several teams exist without a valid default, select the correct team explicitly.',
+            ],
+            [
+                'title' => 'Review the comparison',
+                'body' => 'Compare tariff, gross amount, discount, net amount, existing amount and difference. Read the stated editability reason. Resolve missing tariffs or ambiguous invoices first.',
+            ],
+            [
+                'title' => 'Confirm the decision',
+                'body' => 'Choose a new draft, keep the existing contribution or make a permitted adjustment as offered. If underlying data changes, load a fresh preview and check the saved invoice afterwards.',
+            ],
+        ],
+        'notes' => [
+            'Keeping the existing contribution is the default. Selecting a team changes neither player assignments nor the club-wide season strategy.',
+            'A Bexio invoice is not editable solely because of its local status. Do not bypass blocked external adjustments by cancellation; this decision sends and pays nothing.',
+        ],
+    ],
+    'migration_reviews' => [
+        'title' => 'Resolve member and application migration review cases',
+        'intro' => 'The worklist shows outstanding business reviews and links to the existing editing forms.',
+        'steps' => [
+            [
+                'title' => 'Find the review case',
+                'body' => 'Open the available migration review list for members or applications. Use search and processing state and read the specific review reason.',
+            ],
+            [
+                'title' => 'Add verified details',
+                'body' => 'Open the linked record. Clarify missing birth dates, representatives or invoice recipients using reliable information. For applications, check country, nationality and gender in the offered selection lists.',
+            ],
+            [
+                'title' => 'Verify the result',
+                'body' => 'Save the correction and reload the worklist. Check the current reason and processing state. Leave unresolved information open and refer it to the responsible person.',
+            ],
+        ],
+        'notes' => [
+            'Unknown historical selection values require an explicit new selection. Do not guess personal details or automatically replace existing free text.',
+            'The list does not authorise a new import. Existing manual corrections and historical evidence remain preserved.',
+        ],
+    ],
+    'approval_context' => [
+        'title' => 'Review business context in the approval centre',
+        'intro' => 'Lists and previews show relevant details such as person, team, season, amount, creator and dates.',
+        'steps' => [
+            [
+                'title' => 'Select the item',
+                'body' => 'Open the approval centre and the appropriate queue. Check the business context rather than relying on a technical number alone.',
+            ],
+            [
+                'title' => 'Compare the preview',
+                'body' => 'Open the item and compare amounts, positions and affected people with the supporting evidence. Note explicit gaps in history, positions or creator information.',
+            ],
+            [
+                'title' => 'Make a reasoned decision',
+                'body' => 'Use the offered decision only after review and provide the required details. If the item has changed in the meantime, reload and review the current version.',
+            ],
+        ],
+        'notes' => [
+            'A missing historical creator is not guessed. Clarify incomplete evidence before approving it.',
+            'Additional context grants no extra decision permissions and does not trigger an automatic payment.',
+        ],
+    ],
+    'team_automation' => [
+        'title' => 'Check automatic team scheduling',
+        'intro' => 'Automatic planning adds sessions only according to enabled club and team settings.',
+        'steps' => [
+            [
+                'title' => 'Check the foundations',
+                'body' => 'Open season and team planning. Check the active schedule, team assignment and regular or indoor training times.',
+            ],
+            [
+                'title' => 'Configure automation deliberately',
+                'body' => 'Review the offered automatic scheduling setting for each team. Enable only the intended scope, then check the dated sessions.',
+            ],
+            [
+                'title' => 'Resolve conflicts',
+                'body' => 'Check the calendar, existing manual sessions and pitch conflicts. Resolve differences through the provided editing actions; do not start a second planning run to bypass uncertain results.',
+            ],
+        ],
+        'notes' => [
+            'Configured automation does not mean a scheduled background process is active on every environment. Ask the administrator about operational status.',
+            'Association synchronisation and scheduling are separate workflows. Synchronisation does not authorise overwriting existing manual data.',
+        ],
+    ],
+    'provider_settings' => [
+        'title' => 'Configure integrations, delivery and language variants',
+        'intro' => 'Stored credentials, a successful connection and functional release are separate steps.',
+        'steps' => [
+            [
+                'title' => 'Check the club and connection',
+                'body' => 'Open the authorised club or integration settings and select the correct provider. Check the displayed connection state and, where relevant, the connected company.',
+            ],
+            [
+                'title' => 'Enable the specific function',
+                'body' => 'For SMTP, check delivery status; for AI, budget and feature release; for social media, the specific account connection. Use only the offered checks and consider their possible effects.',
+            ],
+            [
+                'title' => 'Check language and result',
+                'body' => 'Maintain required German and English versions of dynamic templates and lookups and check the documented fallback. Verify the displayed state after saving.',
+            ],
+        ],
+        'notes' => [
+            'A stored key enables neither delivery nor publishing nor automatic follow-up imports. Additional OAuth authorisation may be required.',
+            'Free text and imported originals are not translated automatically. Never copy keys or credentials into help content or support tickets.',
+        ],
+    ],
+    'owner_workspace' => [
+        'title' => 'Use the platform workspace and club-specific support',
+        'intro' => 'The platform workspace combines authorised club management, setup, migration and operational overviews.',
+        'steps' => [
+            [
+                'title' => 'Select the club deliberately',
+                'body' => 'Open the platform workspace with an authorised account. Select the club card and check the target club before setup, diagnostics or support access.',
+            ],
+            [
+                'title' => 'Check the workspace',
+                'body' => 'Open the appropriate setup, migration, billing or SMTP area. Review summaries and details; import previews and invoice previews are not yet committed execution.',
+            ],
+            [
+                'title' => 'Check the support context',
+                'body' => 'If needed, start the designated club-specific support mode. Observe the visible context indicator and end the mode after the task. Read-only user diagnostics grant no write permission.',
+            ],
+        ],
+        'notes' => [
+            'Platform functions require separate permissions. Support access is personally audited and is not a general club role.',
+            'Billing previews are not automatic invoicing or real bank payments. Review provider access, domain activation and publication separately.',
         ],
     ],
 ];
