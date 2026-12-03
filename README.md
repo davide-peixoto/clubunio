@@ -1,5 +1,15 @@
 # ClubUnio
 
+## Alte Backend-Rechnungen als Archivansicht (03.12.2026)
+
+PROD:6'360 migrierte Rechnungen abgeschlossener Saisons standardmaessig
+ausgeblendet, ueber Archivfilter/App-Historie weiterhin erreichbar. Bexio-
+Rechnungen und aktuelle Saisons bleiben sichtbar; keine Daten geloescht oder
+Importflags geaendert.58 Tests/851 Assertions und native PROD-Kopie erfolgreich.
+Release-Gate und Browserfilter geprueft; verlorene native Datei-ACLs restauriert,
+Runtime-Bootstrap/HTTPS200 bestaetigt und Deploy-Helfer dagegen gehaertet.
+[Regel, Nachweise und Rueckweg](deploy/CLUBUNIO-LEGACY-INVOICE-ARCHIVE-20261203.md).
+
 ## Hilfebibliothek für App und Web erweitert (03.12.2026)
 
 Stage/PROD: 34 App-/60 Web-Anleitungen jeweils DE/EN: neue Modulfreigaben, Material,

@@ -1,5 +1,20 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Alte migrierte Rechnungen aus Standardansicht nehmen (03.12.2026)
+
+- [x] Betreiber erweitert Freigabe auf alle alten Backend-Rechnungen: positive
+  Migrations-ID, beendete eigene Saison, keine Bexio-ID/-Importprovenienz.
+- [x] Ansichtsfilter statt Loeschung/Quellflag: Backend/Dossiers, Portal und
+  App-Standardliste; Archivfilter beziehungsweise App-Historie bleiben erhalten.
+- [x] Finanzuebersichten angepasst; keine Rechte-, Betrag-, Saldo-, Positions-,
+  Baseline- oder Provideraktion. Aktuelle und Bexio-Rechnungen bleiben sichtbar.
+- [x]58 Tests/851 Assertions, DE/EN und native READ-ONLY-PROD-Kopie:6'360 von
+  9'735 aktiven Belegen archiviert,3'375 sichtbar, mit Archivfilter alle erreichbar.
+- [x] PROD-Gate257 Erhaltungspruefungen, Wiederholung0 Writes; verlorene Datei-
+  ACLs separat ueber Gate restauriert und Deploy-Helfer gehaertet. Bootstrap
+  als App-Benutzer, HTTPS200 und Browserfilter3'375/9'735/3'375 erfolgreich.
+[Umfang, Release und Rueckweg](CLUBUNIO-LEGACY-INVOICE-ARCHIVE-20261203.md).
+
 ## Hilfebibliothek App/Web erweitern (03.12.2026)
 
 - [x] Neue Einstellungen und Abläufe anhand des aktuellen Fachstands ergänzt:

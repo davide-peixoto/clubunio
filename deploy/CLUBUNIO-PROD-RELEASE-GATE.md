@@ -37,6 +37,9 @@ bleibt streng; der Release liefert ihm rechtzeitig den geprueften Zielvertrag.
 7. Bestehende Release-/HTTP-/Rollen-/DE/EN-Abnahme, Beleg und Migrationsplan
    nachfuehren, Commit&Sync. Die Datenmigration des Releases muss selbst in
    dessen Owner-Skripten geprueft sein; das Gate ersetzt keine Fachabnahme.
+   Bei Dateiaustausch auch benannte POSIX-ACLs erhalten, nicht nur Mode/UID/GID.
+   Native Lesbarkeit und Bootstrap als tatsaechlicher App-Benutzer sowie HTTPS
+   nachweisen; eine erfolgreiche root-CLI-Probe ersetzt diese Pruefung nicht.
 
 ## Ausfuehrung
 

@@ -1,5 +1,17 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## PROD: Altbelege als Ansichtsarchiv (03.12.2026)
+
+6'360 migrierte Rechnungen aus abgeschlossenen Saisons ohne Bexio-Verknuepfung
+aus Standardlisten/-uebersichten ausgeblendet. Backend-/Portalfilter und
+bestehende App-Historie blenden sie wieder ein; Rechte und Originale erhalten.
+Code-only, keine Schema-/Baselineaenderung.58 Tests/851 Assertions, DE/EN und
+frische native PROD-Kopie erfolgreich; DEV/Stage nicht ausgerollt.
+PROD-Gate257 Erhaltungspruefungen, Wiederholung0 Writes. Zwischenzeitlichen500
+durch verlorene Datei-ACLs mit separatem Gate behoben; App-Benutzer-Bootstrap,
+HTTPS200 und echter Browserfilter3'375/9'735/3'375 erfolgreich geprueft.
+[Regel, Betriebsnachweis und Rueckweg](CLUBUNIO-LEGACY-INVOICE-ARCHIVE-20261203.md).
+
 ## Hilfebibliothek auf Stage/PROD (03.12.2026)
 
 34 App-/60 Web-Anleitungen jeweils DE/EN mit 56 neuen/geänderten Schrittbildern
