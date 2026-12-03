@@ -924,3 +924,13 @@ Gemeinsame Aktualisierung fuer elf Detailseiten, Finanzsummen und Elternereignis
 12 neue Regressionstests/130 Assertions bestanden; DEV/Stage/PROD mit je29 nativen
 Rollbackchecks geprueft, PROD-Gate mit257 Erhaltungschecks bestanden. Gesamtcheck:
 Die anschliessend gefundenen126 Testfehler sind bereinigt; kompletter Windows-/Linux-Lauf mit je2299 bestandenen Tests,0Fehlern und1295 uebersprungenen Checks. Details: [Befund und Migrationsplan](deploy/CLUBUNIO-UI-REFRESH-20261203.md).
+
+
+## FC Horizon: DEV-Storezugang (03.12.2026)
+
+Zwei dedizierte Apple-/Google-Reviewer mit Keycloak und Trainerrechten nur im
+synthetischen Demoverein19490 eingerichtet. Native HTTPS-Pairinglogins und
+Modulzugriffe erfolgreich; anderer Verein403, Testsitzungen widerrufen.
+Vier fehlende Demomodule und vier kommende Trainings ergaenzt. Keine Stage-/
+PROD-Promotion oder Storeeinreichung; echte Geraeteabnahme bleibt offen.
+[Einrichtung, private Ablage und Reviewanleitung](deploy/CLUBUNIO-DEV-HORIZON-STORE-REVIEW-20261203.md).
