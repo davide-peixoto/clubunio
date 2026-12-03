@@ -94,3 +94,11 @@ alle28 ausgelieferten Dateien und die bisherigen Formular-Hashes/ACLs. Es
 ergaenzt ausschliesslich user:runcloud:r-- fuer inquiry.php und inquiry-options.php,
 erhaelt alle anderen ACL-Eintraege und prueft Lesen/PHP-Syntax als Poolbenutzer.
 SMTP, Captcha-Konfiguration und Dateiinhalte bleiben unveraendert.
+
+Der HTTPS-Abgleich hat ausserdem die24 neuen Bildpfade mit404 erkannt:
+Die private umask des Gate-Prozesses hatte die drei neu angelegten Bildordner
+trotz mkdir(0755) als0700 erstellt. Diese neuen, ausschliesslich oeffentliche
+Demo-JPEGs enthaltenden Ordner werden im Folgepaket explizit auf0755 gesetzt.
+Vorherige Modes/ACLs werden versiegelt, alle28 oeffentlichen Dateien danach
+auch als tatsaechlicher Nginx-Workerbenutzer auf Lesbarkeit geprueft. Keine
+privaten Upload-/Konfigurationsordner werden geaendert.
