@@ -20,7 +20,7 @@ def main():
     assert all(digest(root/n)==h for n,h in m['protected'].items()),'Configuration baseline changed'
     metadata={};installed=[]
     for n,b in files.items():
-        p=pathlib.Path(n);assert not p.is_absolute() and '..' not in p.parts and p.parts[0] in ['app','resources','public','lang','tools']
+        p=pathlib.Path(n);assert not p.is_absolute() and '..' not in p.parts and p.parts[0] in ['app','resources','public','lang','routes','tools']
         dest=root/n;assert not dest.is_symlink() and dest.resolve().is_relative_to(root) and digest(dest)==m['before'][n],'Concurrent source change: '+n
         if dest.exists():
             st=dest.stat();metadata[n]=(st.st_uid,st.st_gid,st.st_mode&0o7777)
