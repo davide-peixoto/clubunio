@@ -13,6 +13,9 @@ class AuthorisedPlanTest(unittest.TestCase):
         p,_,_,_=self.plan([self.member(email=None)]);self.assertEqual([],p['plan'])
     def test_identifier_is_independent_evidence_for_correcting_dob(self):
         p,_,_,_=self.plan([self.member(email=None,sfv_person_id='123')]);self.assertEqual({'birth_date':'2000-01-02'},p['plan'][0]['replace'])
+    def test_invalid_nonblank_placeholder_is_an_authorised_replacement(self):
+        p,_,_,_=self.plan([self.member(birth_date='1899-12-30')]);item=p['plan'][0]
+        self.assertEqual({'birth_date':'2000-01-02'},item['replace']);self.assertNotIn('birth_date',item['fill']);self.assertIn('federation_birth_date_authorised',item['evidence'])
     def test_email_only_fills_empty_field(self):
         p,_,_,_=self.plan([self.member(email=None,birth_date='2000-01-02')]);self.assertEqual('fixture@example.test',p['plan'][0]['fill']['email'])
     def test_existing_email_is_never_replaced(self):

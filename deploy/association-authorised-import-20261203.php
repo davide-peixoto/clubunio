@@ -11,10 +11,14 @@ try {
     require $root.'/vendor/autoload.php';
     $app = require $root.'/bootstrap/app.php';
     $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-    DB::purge('clubunio');config(['database.connections.clubunio.database' => $associationTarget]);
+    DB::purge('clubunio');
+    if ($associationTarget !== 'clubunio_prod') {
+        abort_unless(isset($associationCopyConnection) && ($associationCopyConnection['username'] ?? '') === 'userunio', 409);
+        config(['database.connections.clubunio' => array_replace($associationCopyConnection, ['database' => $associationTarget, 'url' => null])]);
+    } else config(['database.connections.clubunio.database' => $associationTarget]);
     $db = DB::connection('clubunio');
     $identity = $db->selectOne('select current_database() as db, current_user as role');
-    abort_unless($identity->db === $associationTarget && $identity->role === 'clubunio_prod_app', 409);
+    abort_unless($identity->db === $associationTarget && $identity->role === ($associationTarget === 'clubunio_prod' ? 'clubunio_prod_app' : 'userunio'), 409);
     abort_unless(($associationPlan['target'] ?? '') === 'prod' && ($associationPlan['tenant_id'] ?? 0) === 12
         && ($associationPlan['authority']['birth_date'] ?? '') === 'federation_pass_or_id'
         && ($associationPlan['authority']['email'] ?? '') === 'fill_empty_only', 422);
@@ -96,5 +100,8 @@ try {
     }));
     echo json_encode($result, JSON_THROW_ON_ERROR).PHP_EOL;
 } catch (Throwable $e) {
-    fwrite(STDERR, json_encode(['type' => $e::class, 'status' => method_exists($e, 'getStatusCode') ? $e->getStatusCode() : null, 'line' => $e->getLine()]).PHP_EOL);exit(1);
+    fwrite(STDERR, json_encode(['type' => $e::class, 'status' => method_exists($e, 'getStatusCode') ? $e->getStatusCode() : null, 'line' => $e->getLine(),
+        'sqlstate' => $e instanceof Illuminate\Database\QueryException ? ($e->errorInfo[0] ?? null) : null,
+        'query_shape' => $e instanceof Illuminate\Database\QueryException ? $e->getSql() : null,
+        'frames' => array_values(array_map(fn ($f) => basename($f['file'] ?? '').':'.($f['line'] ?? 0), array_filter($e->getTrace(), fn ($f) => ! str_contains($f['file'] ?? '', '/vendor/'))))]).PHP_EOL);exit(1);
 }

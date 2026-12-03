@@ -32,9 +32,12 @@ def main():
     raw=decrypt(home/'data-plan.json.enc');plan=json.loads(raw)
     assert plan['target']=='prod'and plan['tenant_id']==12
     ids=sorted(r['member_id']for r in plan['plan']);assert len(ids)==len(set(ids))and all(isinstance(i,int)and i>0 for i in ids)
+    read_connection=b"<?php require '/root/clubunio-svs-production/code/tools/svs-lab-autoload.php';$app=require '/root/clubunio-svs-production/code/bootstrap/app.php';$app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();echo json_encode(config('database.connections.clubunio'),JSON_THROW_ON_ERROR);"
+    copy_connection=json.loads(run([PHP],read_connection));assert copy_connection['username']=='userunio'
     def apply(db,verify=False):
         prefix="<?php $associationTarget="+json.dumps(db)+";$associationVerifyOnly="+('true'if verify else'false')+";$associationPlan=json_decode(base64_decode('"+base64.b64encode(raw).decode()+"'),true,512,JSON_THROW_ON_ERROR);?>\n"
-        result=run(['runuser','-u','clubunio-prod','--',PHP],prefix.encode()+(home/'association-authorised-import-20261203.php').read_bytes())
+        if db!='clubunio_prod':prefix+="<?php $associationCopyConnection=json_decode(base64_decode('"+base64.b64encode(json.dumps(copy_connection).encode()).decode()+"'),true,512,JSON_THROW_ON_ERROR);?>\n"
+        result=run((['runuser','-u','clubunio-prod','--',PHP]if db=='clubunio_prod'else[PHP]),prefix.encode()+(home/'association-authorised-import-20261203.php').read_bytes())
         return json.loads(result)
     spec=importlib.util.spec_from_file_location('gate',GATE);gate=importlib.util.module_from_spec(spec);spec.loader.exec_module(gate)
     assert hashlib.sha256(GATE.read_bytes()).hexdigest()==package['gate_sha256']
@@ -58,7 +61,6 @@ def main():
             run(['runuser','-u','postgres','--','createdb','-O','userunio',db]);created.append(db);sql(db,'REVOKE ALL ON DATABASE '+db+' FROM PUBLIC')
         run(['runuser','-u','postgres','--','pg_restore','--exit-on-error','--role=userunio','--no-owner','--no-privileges','-d',target],dump)
         assert gate.schema(target,runhome)==live_schema
-        sql(target,'GRANT CONNECT ON DATABASE '+target+' TO clubunio_prod_app;GRANT USAGE ON SCHEMA clubunio TO clubunio_prod_app;GRANT SELECT ON ALL TABLES IN SCHEMA clubunio TO clubunio_prod_app;GRANT UPDATE ON clubunio.members TO clubunio_prod_app;GRANT INSERT ON clubunio.object_changes TO clubunio_prod_app;GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA clubunio TO clubunio_prod_app;')
         before=fingerprints(target,exclude=['members','object_changes'])
         nonselected='select md5(coalesce(string_agg(to_jsonb(t)::text,\'\' order by to_jsonb(t)::text),\'\'))from clubunio.members t where tenant_id<>12 or id not in('+','.join(map(str,ids))+')'
         unaffected=sql(target,nonselected)

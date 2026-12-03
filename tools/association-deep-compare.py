@@ -88,7 +88,7 @@ def candidate(identity,m,authoritative_birth_date=False):
     if not plausible:return None
     score=50*same_dob+30*id_match+15*contact+20*name_ok+5*full_reversed+similarity
     blocking=[c for c in conflicts if not(c=='birth_date_differs' and verified_date_correction)]
-    if verified_date_correction and 'birth_date_differs' in conflicts:evidence.append('federation_birth_date_authorised')
+    if verified_date_correction and str(m.get('birth_date')or'').strip() and base.date(m.get('birth_date'))!=s['dob']:evidence.append('federation_birth_date_authorised')
     return {'member_id':m['id'],'strong':strong and not blocking,'evidence':evidence,'conflicts':conflicts,'score':round(score,4),'similarity':round(similarity,4)}
 
 def compare_group(rows,members,indexed=None,authoritative_birth_date=False):

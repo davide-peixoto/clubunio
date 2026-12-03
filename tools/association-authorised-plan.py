@@ -62,7 +62,7 @@ def build(data,groups,hashes):
             value=next(iter(values))
             if f=='birth_date':
                 if old!=value:
-                    if old:replace[f]=value
+                    if str(m.get('birth_date')or'').strip():replace[f]=value
                     else:fill[f]=value
                 continue
             if f=='ahv':
