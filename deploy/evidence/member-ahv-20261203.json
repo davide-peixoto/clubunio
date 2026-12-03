@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-03",
+  "source_commit": "e3508aa642dd5bb853c3547e4f16bd8f1144fdec",
+  "scope": "Full AHV only in own or explicitly authorized member dossiers",
+  "local_tests": {
+    "tests": 4,
+    "assertions": 11,
+    "translation_keys_de_en": 3079
+  },
+  "environments": {
+    "dev": {
+      "native_checks": 25,
+      "passed": true,
+      "synthetic_fixtures_rolled_back": true,
+      "provider_http_calls": 0,
+      "configuration_preserved": true,
+      "http_up": 200
+    },
+    "stage": {
+      "native_checks": 25,
+      "passed": true,
+      "synthetic_fixtures_rolled_back": true,
+      "provider_http_calls": 0,
+      "configuration_preserved": true,
+      "http_up": 200
+    },
+    "prod": {
+      "native_checks": 25,
+      "passed": true,
+      "synthetic_fixtures_rolled_back": true,
+      "provider_http_calls": 0,
+      "configuration_preserved": true,
+      "http_up": 200
+    }
+  },
+  "prod_gate": {
+    "release_id": "e421dc51777c46bdb6d815f28aa638d1",
+    "activated": true,
+    "schema_sha256": "cc94b736fe23b479877d76b512a90ed9f9a01d9f188c32736aa78380b79ac6dc",
+    "migrations": 188,
+    "schema_unchanged": true,
+    "native_checks": 268,
+    "repeat_writes": 0,
+    "conflicts": 0,
+    "copy_merge": {
+      "inserted": 3,
+      "updated": 98,
+      "missing_review": 0,
+      "conflicts": 0
+    },
+    "live_import": false,
+    "runtime_baseline_mismatches": []
+  },
+  "personal_test_data": false,
+  "data_migration": false
+}

@@ -1,5 +1,15 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Vollstaendige AHV in berechtigten Dossiers (03.12.2026)
+
+DEV/Stage/PROD: eigene und berechtigt zugeordnete Dossiers zeigen die volle AHV
+im Web und in der vorhandenen App. Eltern-/Teamrechte werden frisch geprueft;
+fremde Dossiers und Kontaktlisten geben keine AHV aus. Speicherung verschluesselt.
+Je25 native Pruefungen, vier lokale Tests/elf Assertions, DE/EN3079 Schluessel,
+PROD-Gate268 Erhaltungschecks und HTTPS200. Kein Schema-/Live-Datenimport;
+Pruef-XLS und manuelle Zuordnungsfaelle unveraendert.
+[Zugriff, Abnahme und Rueckweg](CLUBUNIO-MEMBER-AHV-20261203.md).
+
 ## Clubhaus Signage auf Stage/PROD nachgezogen (03.12.2026)
 
 DEV unveraendert mit3 Demokarten/20 Artikeln; Stage zusaetzlich20 Demoartikel,
