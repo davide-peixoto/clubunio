@@ -1,5 +1,13 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Passwort vor MFA nur einmal (03.12.2026)
+
+Web-Rollen-Step-up verwendet die bestehende Fuenf-Minuten-Frische statt
+max_age=0; Konto-/Subjectbindung und MFA bleiben zwingend. Fehler mit echtem
+DEV-Provider reproduziert, korrigierter MFA-Abschluss signiert geprueft.
+DEV/Stage/PROD je22 native Checks; PROD-Gate268 Erhaltungschecks bestanden.
+[Abnahme, Release und Rueckweg](CLUBUNIO-MFA-STEPUP-20261203.md).
+
 ## PROD: bestaetigte Ba-Absagen geben datierte Belegung frei (03.12.2026)
 
 Fuenf neue Ausnahmen fuer01./08./15.12. Kunstrasen und24./31.12. Halle;

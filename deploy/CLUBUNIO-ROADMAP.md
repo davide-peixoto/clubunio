@@ -1,5 +1,13 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Passwort vor MFA nur einmal (03.12.2026)
+
+Web-Rollen-Step-up verwendet die bestehende Fuenf-Minuten-Frische statt
+max_age=0; Konto-/Subjectbindung und MFA bleiben zwingend. Fehler mit echtem
+DEV-Provider reproduziert, korrigierter MFA-Abschluss signiert geprueft.
+DEV/Stage/PROD je22 native Checks; PROD-Gate268 Erhaltungschecks bestanden.
+[Abnahme, Release und Rueckweg](CLUBUNIO-MFA-STEPUP-20261203.md).
+
 ## Migrierte Ba-Absagen in der Platzplanung (03.12.2026)
 
 - [x] Ursache nachgewiesen: Absagestatus vorhanden, datierte Platzfreigaben
