@@ -167,7 +167,7 @@ class BexioInvoiceImportService
                     abort_unless($cursor?->id === $snapshot?->id && (int) ($cursor?->offset ?? 0) === $offset
                         && (int) ($cursor?->version ?? 0) === (int) ($snapshot?->version ?? 0), 409);
                     $counts = ['imported' => 0, 'updated' => 0, 'preserved' => 0, 'attention' => 0];
-                    $members = $this->memberIndex($tenant);
+                    $members = $this->memberIndex($tenant, $connectionHash);
                     foreach ($batch as [$detail, $contact, $currency]) {
                         if (microtime(true) >= $deadline) {
                             throw new \RuntimeException('Import deadline exceeded');
@@ -246,7 +246,7 @@ class BexioInvoiceImportService
         return $number === '' ? null : $number;
     }
 
-    private function memberIndex(Tenant $tenant): array
+    private function memberIndex(Tenant $tenant, string $connectionHash): array
     {
         $index = ['contacts' => [], 'numbers' => []];
         // Preload once per page, after acquiring the commit lock; retain archived duplicates.
@@ -261,7 +261,7 @@ class BexioInvoiceImportService
             }
         }
 
-        return $index;
+        return app(MemberMergeAliases::class)->index($tenant, $connectionHash, $index);
     }
 
     private function member(array $index, array $contact): array
@@ -276,8 +276,9 @@ class BexioInvoiceImportService
             return [null, $candidates === [] ? 'member_unmatched' : 'member_ambiguous'];
         }
         $member = reset($candidates);
-        if (($this->number($member->legacy_id) !== $number && $this->number($member->member_number) !== $number)
-            || ($member->bexio_contact_id && $this->number($member->bexio_contact_id) !== $contactId)) {
+        $merged = $index['merge_pairs'][$contactId][$number][$member->id] ?? false;
+        if (! $merged && (($this->number($member->legacy_id) !== $number && $this->number($member->member_number) !== $number)
+            || ($member->bexio_contact_id && $this->number($member->bexio_contact_id) !== $contactId))) {
             return [null, 'contact_identity_conflict'];
         }
 
