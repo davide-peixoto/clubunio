@@ -47,7 +47,23 @@ Keine DDL: vorhandene tenant_ai_usage und Settings werden verwendet.
   Simulierter Provider, null kostenpflichtige Aufrufe; Menues/Settings erhalten.
 - Demo-Menues und Sponsoren bleiben ausschliesslich DEV/Stage. Keine neuen
   Demo- oder Providerbilder werden mit diesem Release angelegt.
-- PROD: ausstehend; verbindlicher Release-Gate mit frischer PROD-Kopie vor Deploy.
+- PROD:13 Dateien, Backup /root/clubunio-releases/clubhouse-signage-prod-1796336511778132373.
+  Ebenfalls26 native Checks, null kostenpflichtige Aufrufe. Dateien und geschuetzte
+  Konfiguration exakt nachgeprueft, oeffentlicher Screen DE/EN HTTP200.
+- PROD-Gate aktiviert: Release addaee57422043d0b94e518de52ac269,
+  inspect-310f2411e8844d15b9080f50dedb9a57 und apply-f2064771511f47d6ab2f38ad8a9ff635
+  unter /root/clubunio-svs-production/release-checks/RELEASE/.
+  Schema cc94b736fe23b479877d76b512a90ed9f9a01d9f188c32736aa78380b79ac6dc
+  unveraendert,268 Erhaltungschecks, Wiederholung0Writes, keine Live-Importwrites,
+  keine Runtime-Baselineabweichung. Planhash
+  31897e0421495b1f255d50cca87bc60ba3d756fd0103facd2c324deb9e222213.
+  Quelle vom03.12.2026 21:38:32UTC, Apply abgeschlossen22:21:51UTC.
+  Kopie-Delta3 Inserts/98 Updates,0 Konflikte; ausschliesslich auf der Kopie.
+  PROD weiterhin0 Menues/Sponsoren/ Demo-Foto; Stage3 Karten/20 Artikel/4 Logos.
+
+Paketpins: DEV2c665ad5105aa176b6c15aef35610356ce756b2cd42a25a7d3bcb55800499bcd,
+Stage082cd38c9b626ed8191150c0a8010c874f19330b417821120fed364cdf79200d,
+PROD3ebc1808bd7b97a3d81d4d417b692a04dcdabdbba75fe2499b8036a8ef664fc7.
 
 Quellstand10cf38ee; native Namespacenormalisierung clubora nach clubunio,
 dreiseitiger Dateiabgleich und geschuetzte Konfigurationshashes vor Installation.

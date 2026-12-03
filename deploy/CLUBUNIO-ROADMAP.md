@@ -13,8 +13,9 @@ vier unbekannte Quellzuordnungen offen. DEV/Stage und Original-XLS unveraendert.
 
 Manuelle Bilderstellung mit privater Vorschau, Uebernehmen/Verwerfen und
 Veroeffentlichung ueber den Menue-Snapshot. Vereins-KI samt Budget/Freigabe
-erforderlich; keine automatische Generierung oder Wiederholung. DEV/Stage
-installiert, PROD-Gate in Arbeit. Lokal61 Tests/373 Assertions, DE/EN3079 Keys;
+erforderlich; keine automatische Generierung oder Wiederholung. DEV/Stage/PROD
+installiert, PROD-Gate268 Erhaltungschecks und0 Wiederholwrites.
+Lokal61 Tests/373 Assertions, DE/EN3079 Keys;
 je26 native Rollbackchecks ohne kostenpflichtige Provideraufrufe. Keine DDL,
 Demo-Inhalte nur DEV/Stage. [Bedienung und Releasebeleg](CLUBUNIO-CLUBHOUSE-MENU-IMAGES-20261203.md).
 
