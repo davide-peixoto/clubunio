@@ -1,5 +1,14 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Rechnung an Mitglied nach Geburtsdatum-Korrektur (03.12.2026)
+
+Empfaengerauswahl beruecksichtigt jetzt das aktuelle Geburtsdatum und die Firma
+im Bearbeitungsentwurf. Volljaehrige koennen sofort Mitglied selbst waehlen;
+vorhandene Nominierungen bleiben explizit. DEV/Stage/PROD mit je18 nativen
+Rollbackpruefungen,69 Tests/419 Assertions und DE/EN geprueft. PROD durch
+Release-Gate mit257 Erhaltungschecks,0 Importaenderungen und unveraendertem
+Schema ausgeliefert. [Ursache, Abnahme und Rueckweg](CLUBUNIO-MEMBER-BILLING-DRAFT-20261203.md).
+
 ## Historische Materialdaten abgeglichen (03.12.2026)
 
 DEV/Stage/PROD separat lesend geprueft, 40 PDF-Varianten hashverifiziert.
