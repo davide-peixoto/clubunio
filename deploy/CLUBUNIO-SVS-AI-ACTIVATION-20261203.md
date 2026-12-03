@@ -1,5 +1,45 @@
 # SV Sissach: Vereins-KI-Freigabe (03.12.2026)
 
+## Fortsetzung 04.12.2026 (Europe/Zurich)
+
+Benutzer hat ausdruecklich dasselbe PROD-Projekt und denselben PROD-Key fuer
+DEV/Stage freigegeben und die externe IP-Freigabe bestaetigt. Dies ersetzt fuer
+SV Sissach die bisherige Vorgabe getrennter Projekte pro Umgebung.
+
+Echter PROD-GET /v1/models nun HTTP200, Bildmodell gpt-image-2.5-flare vorhanden.
+Credentials ausschliesslich im Arbeitsspeicher ueber SSH transportiert, auf
+jedem Ziel mit dessen Laravel-Schluessel verschluesselt versiegelt; kein Key in
+Dateiargumenten/Logs/Git/Chat. DEV und Stage erfolgreich mit dem bestehenden
+TenantAiConfiguration-Service verifiziert und aktiviert (Revision3).
+Datenschutzfreigabe true, Monatsbudget unveraendert USD30 je Instanz; die
+ClubUnio-Zaehler gelten je Instanz, OpenAI rechnet das gemeinsame Projekt ab.
+Erneute echte Readbacks auf beiden Zielen HTTP200 inkl. gelistetem Bildmodell.
+Keine Bild-/Textgenerierung, keine neuen Usage-Zeilen. Andere Vereinsverbindungen
+und geschuetzte Runtime-/Konfigurationsdateien unveraendert. Rollbackprobe vor
+Aktivierung je Ziel erfolgreich; verschluesselter Before-Key im root-privaten
+connection-before-ENV.json der Releaseakte, kein unverschluesselter Key-Export.
+
+Releaseakte je Ziel /root/clubunio-releases/svs-ai-activation-20261203/ENV/:
+activate.php, owner.py, manifest.json (verschluesseltes Credentialpaket),
+test-ENV.json und apply-ENV.json. PROD-Kopieprobe erfolgreich: Revision5,
+enabled/verified/privacy_reviewed true, Budget USD30, andere Verbindungen und
+Usage unveraendert, Transaktionsrollback und Loeschung der eigenen Kopie.
+Null bezahlte Generierungen. PROD noch im Gate-Verfahren.
+Die ersten Kopieproben scheiterten an der absichtlich auf PROD beschraenkten
+Runtime-DB-Rolle bzw. dem TLS-Zielnamen; keine Liveaenderung. Die erfolgreiche
+Probe muss current_database() explizit binden und verwendet die vorhandenen
+root-privaten Lab-Zugangsdaten ausschliesslich fuer die neue lokale Kopie.
+PHP laeuft weiter als nativer App-Benutzer. Keine Aenderung an pg_hba, TLS,
+Live-DB-Rollen oder Live-Konfiguration; lokaler Loopback nur fuer die Kopie.
+PROD-Bestand weiterhin deaktiviert/Revision3, echter Verbindungscheck HTTP200.
+
+Rueckweg: Bei Bedarf Vereins-KI zuerst ueber berechtigten Service deaktivieren;
+Credential-/Privacy-Ruecknahme aus root-privatem Before-Datensatz separat unter
+Revision-/Tenantpruefung. Keine KI-Nutzungs-/Auditdaten pauschal entfernen.
+PROD-Ruecknahme erneut durch den verbindlichen Release-Gate pruefen.
+
+Die folgende Ausgangspruefung beschreibt den inzwischen behobenen Blocker.
+
 Benutzerfreigabe: Vereins-KI verifizieren und freigeben, auf DEV/Stage/PROD.
 Datenschutzbestaetigung und gezielte Aktivierung sind damit beauftragt.
 Die Menuebildfunktion ist bereits auf allen drei Instanzen installiert.

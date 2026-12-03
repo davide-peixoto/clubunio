@@ -24,6 +24,11 @@ Projekt und Key-Fingerprint sind pro Instanz eindeutig; getrennte Projekte pro
 Umgebung verwenden. Keys werden Laravel-verschluesselt gespeichert. Kein globaler
 Fallback, Keycache oder Kopieren von DEV-Zugaengen nach Stage/PROD.
 
+Ausdrueckliche Ausnahme SV Sissach vom04.12.2026: Benutzer gibt fuer DEV und
+Stage dasselbe Projekt/denselben Key wie PROD frei. Geschuetzte Uebernahme mit
+Neuverschluesselung je Instanz, bestehende Einzelbudgets bleiben erhalten.
+[Freigabe, Abnahme und Stand](CLUBUNIO-SVS-AI-ACTIVATION-20261203.md).
+
 ## KI-Aufrufe und Kosten
 
 Training nutzt Terra und eigene freigegebene Trainings-Stores. App-Textfunktionen
