@@ -1,5 +1,14 @@
 # ClubUnio
 
+## ERPNext-Produktivsoftware bereitgestellt (03.12.2026)
+
+Eigener ERPNext16.62.0/Frappe16.62.1-Stack auf `erp.clubunio.com`, separate
+MariaDB11.8.10 und Redis8.6.8; RunCloud-MariaDB11.4.13 unveraendert. HTTPS,
+Administratorlogin, leere CRM-APIs und797 Tabellen per Restore geprueft.
+PROD-Gate257 Erhaltungspruefungen, Wiederholung0Writes; ClubUnio unveraendert.
+Firmenassistent bleibt offen; SMTP/Scheduler pausiert und Website nicht umgestellt.
+[Release, offene Einrichtung und Rueckweg](deploy/CLUBUNIO-ERPNEXT-PRODUCTION-20261203.md).
+
 ## Alte Backend-Rechnungen als Archivansicht (03.12.2026)
 
 PROD:6'360 migrierte Rechnungen abgeschlossener Saisons standardmaessig

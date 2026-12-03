@@ -9,6 +9,7 @@ import socket
 import subprocess
 import urllib.parse
 import urllib.request
+import urllib.error
 
 def main():
     assert os.geteuid()==0
@@ -21,10 +22,15 @@ def main():
     versions=run(['exec','-T','backend','bench','version'])
     assert 'erpnext 16.62.0' in versions and 'frappe 16.62.1' in versions
     assert value('Website Settings','disable_signup')=='1'
-    assert run(['exec','-T','backend','bench','--site','erp.clubunio.com','execute','frappe.db.count','--args',json.dumps(['Company'])])=='0'
+    assert json.loads(run(['exec','-T','backend','bench','--site','erp.clubunio.com','execute','frappe.db.sql','--args',json.dumps(['SELECT COUNT(*) FROM `tabCompany`'])]))==[[0]]
     site=json.loads(run(['exec','-T','backend','cat','sites/erp.clubunio.com/site_config.json']))
     assert site.get('mute_emails') and site.get('pause_scheduler')
     host='erp.clubunio.com';origin='https://'+host
+    try:
+        urllib.request.urlopen(origin+'/api/resource/Lead',timeout=30)
+        raise AssertionError('Anonymous lead access must be denied')
+    except urllib.error.HTTPError as error:
+        assert error.code in [401,403]
     jar=http.cookiejar.CookieJar();opener=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
     with opener.open(origin+'/login',timeout=30)as response:
         assert response.status==200 and b'login' in response.read().lower()
