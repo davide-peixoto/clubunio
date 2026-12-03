@@ -54,7 +54,9 @@ final class ClubhouseMenus
             'revision' => $id ? 'required|integer|min:1' : 'prohibited', 'structured_content'=>'sometimes|nullable|array'])->validate();
 
         if (array_key_exists('structured_content', $input)) {
-            $data['structured_content'] = json_encode(app(ClubhouseMenuContent::class)->validate($input['structured_content'] ?? ['version'=>1,'sections'=>[]]), JSON_THROW_ON_ERROR);
+            $content=app(ClubhouseMenuContent::class)->validate($input['structured_content'] ?? ['version'=>1,'sections'=>[]]);
+            app(ClubhouseMenuImages::class)->validateReferences($tenant,$id,$content);
+            $data['structured_content'] = json_encode($content, JSON_THROW_ON_ERROR);
         }
         return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $data) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();

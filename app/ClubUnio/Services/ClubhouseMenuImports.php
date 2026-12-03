@@ -135,6 +135,7 @@ final class ClubhouseMenuImports
     {
         $this->authorize($actor, $tenant);
         $content = app(ClubhouseMenuContent::class)->validate($contentReviewed);
+        app(ClubhouseMenuImages::class)->validateReferences($tenant,$menuId,$content);
 
         return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $menuId, $revision, $importId, $content) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();

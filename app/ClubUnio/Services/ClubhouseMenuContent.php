@@ -35,7 +35,8 @@ final class ClubhouseMenuContent
             'sections.*.title_en' => 'sometimes|nullable|string|max:160',
             'sections.*.category' => 'sometimes|nullable|in:food,softdrinks,beer,other',
             'sections.*.items' => 'present|array|list|max:100',
-            'sections.*.items.*' => 'array:name,name_en,description,description_en,price_chf,allergens,allergens_en,dietary,dietary_en,sold_out',
+            'sections.*.items.*' => 'array:name,name_en,description,description_en,price_chf,allergens,allergens_en,dietary,dietary_en,sold_out,image',
+            'sections.*.items.*.image' => ['sometimes','nullable','string','max:2048','regex:~^/clubhouse-menu-images/[a-z0-9-]+/[a-f0-9-]{36}$~D'],
             'sections.*.items.*.name' => 'required|string|max:200',
             'sections.*.items.*.name_en' => 'sometimes|nullable|string|max:200',
             'sections.*.items.*.description' => 'present|nullable|string|max:2000',
@@ -58,7 +59,7 @@ final class ClubhouseMenuContent
         foreach ($data['sections'] as &$section) {
             foreach (['title_en','category'] as $key) if (empty($section[$key])) unset($section[$key]);
             foreach ($section['items'] as &$item) {
-                foreach (['name_en','description_en','allergens_en','dietary_en'] as $key) {
+                foreach (['name_en','description_en','allergens_en','dietary_en','image'] as $key) {
                     if (array_key_exists($key,$item) && $item[$key] === null) unset($item[$key]);
                 }
                 if (isset($item['sold_out']) && !$item['sold_out']) unset($item['sold_out']);

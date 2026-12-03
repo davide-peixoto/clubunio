@@ -6,6 +6,11 @@ use App\ClubUnio\Http\UseActiveTenant;
 use Filament\Http\Middleware\SetUpPanel;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/clubhouse-menu-images/{tenant:slug}/{image}', [\App\ClubUnio\Http\ClubhouseMenuImageController::class,'show'])
+    ->whereUuid('image')->middleware('throttle:120,1')->name('clubunio.clubhouse.image');
+Route::get('/clubhouse-menu-image-previews/{tenant:slug}/{image}', [\App\ClubUnio\Http\ClubhouseMenuImageController::class,'preview'])
+    ->whereUuid('image')->middleware(['auth:clubunio,portal','throttle:60,1'])->name('clubunio.clubhouse.image-preview');
+
 Route::get('/public/clubhouse/{tenant:slug}', [ClubhouseController::class, 'public'])->middleware('throttle:120,1')->name('clubunio.clubhouse.public');
 Route::get('/public/clubhouse/{tenant:slug}/data', [ClubhouseController::class, 'data'])->middleware('throttle:120,1')->name('clubunio.clubhouse.public.data');
 Route::get('/public/clubhouse/{tenant:slug}/requests/new', [ClubhousePublicRequestController::class, 'form'])

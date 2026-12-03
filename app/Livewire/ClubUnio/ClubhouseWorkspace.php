@@ -65,6 +65,49 @@ final class ClubhouseWorkspace extends Component implements HasActions, HasSchem
 
     public string $previewChannel = 'web';
 
+    #[Locked]
+    public ?string $imagePreviewId = null;
+
+    public function generateMenuImageAction(): Action
+    {
+        return Action::make('generateMenuImage')->label(trans('clubhouse_images.generate'))->icon('heroicon-o-sparkles')
+            ->visible(fn ()=>$this->imagePreviewId===null && $this->can('menus.write'))
+            ->schema(fn(array $arguments)=>[Hidden::make('revision'),Hidden::make('request_id'),
+                Select::make('item')->label(trans('clubhouse_images.dish'))->required()->options(fn()=>app(\App\ClubUnio\Services\ClubhouseMenuImages::class)->choices(...[...$this->context(),(int)$arguments['id']])),
+                Textarea::make('details')->label(trans('clubhouse_images.details'))->maxLength(500),
+                Toggle::make('cost_consent')->label(trans('clubhouse_images.consent'))->helperText(trans('clubhouse_images.cost_hint'))->accepted()->required(),
+            ])->fillForm(function(array $arguments){
+                $row=app(ClubhouseMenus::class)->get(...[...$this->context(),(int)$arguments['id']]);
+                return ['revision'=>$row['revision'],'request_id'=>(string)\Illuminate\Support\Str::uuid()];
+            })->action(fn(array $arguments,array $data)=>FormMutation::run($this,function()use($arguments,$data){
+                try {
+                    $this->imagePreviewId=app(\App\ClubUnio\Services\ClubhouseMenuImages::class)->generate(...[...$this->context(),(int)$arguments['id'],$data]);
+                } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $error) {
+                    if(!in_array($error->getStatusCode(),[409,429,503],true))throw $error;
+                    throw \Illuminate\Validation\ValidationException::withMessages(['item'=>$error->getStatusCode()===503 ? trans('clubhouse_images.configuration_required') : ($error->getMessage() ?: trans('clubhouse.conflict'))]);
+                }
+                $this->tab='menus';
+            }));
+    }
+
+    public function acceptMenuImageAction(): Action
+    {
+        return Action::make('acceptMenuImage')->label(trans('clubhouse_images.accept'))->icon('heroicon-o-check')
+            ->visible(fn ()=>$this->imagePreviewId!==null && $this->can('menus.write'))
+            ->action(fn()=>FormMutation::run($this,function(){
+                app(\App\ClubUnio\Services\ClubhouseMenuImages::class)->accept(...[...$this->context(),$this->imagePreviewId]);$this->imagePreviewId=null;$this->saved();
+            }));
+    }
+
+    public function discardMenuImageAction(): Action
+    {
+        return Action::make('discardMenuImage')->label(trans('clubhouse_images.discard'))->color('gray')
+            ->visible(fn ()=>$this->imagePreviewId!==null && $this->can('menus.write'))
+            ->action(fn()=>FormMutation::run($this,function(){
+                app(\App\ClubUnio\Services\ClubhouseMenuImages::class)->discard(...[...$this->context(),$this->imagePreviewId]);$this->imagePreviewId=null;
+            }));
+    }
+
     private ?array $renderCapabilities = null;
 
     public function mount(int $tenantId, string $guard = 'clubunio', string $initialTab = 'overview', bool $embedded = false): void
@@ -256,6 +299,7 @@ final class ClubhouseWorkspace extends Component implements HasActions, HasSchem
                     Repeater::make('items')->label(trans('clubhouse_import.items'))->default([])->maxItems(100)
                         ->addActionLabel(trans('clubhouse_import.add_item'))->schema([
                             TextInput::make('name')->label(trans('clubhouse_import.name'))->required()->maxLength(200),
+                            Hidden::make('image'),
                             TextInput::make('name_en')->label(trans('clubhouse_signage.name_en'))->maxLength(200),
                             Textarea::make('description')->label(trans('clubhouse_import.description'))->maxLength(2000),
                             Textarea::make('description_en')->label(trans('clubhouse_signage.description_en'))->maxLength(2000),

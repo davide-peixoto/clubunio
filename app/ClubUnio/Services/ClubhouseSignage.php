@@ -119,7 +119,7 @@ final class ClubhouseSignage
         $hours=app(ClubhouseHours::class)->calendar($tenant,$date,$date);
         $brand=app(ReactUi::class)->enabled((int)$tenant->id) ? app(SignageBrandService::class)->design($tenant)
             : ['title'=>'ClubUnio','color'=>'#164b8a','ink'=>'#ffffff','logo'=>'/brand/blue-v1/clubunio-logo-horizontal-white.svg'];
-        return ['sections'=>$sections,'featured'=>$featured,'image'=>$featured ? $settings['image'] : null,'brand'=>$brand,'timezone'=>$zone,'date'=>$date,
+        return ['sections'=>$sections,'featured'=>$featured,'image'=>$featured ? ($featured['image'] ?? $settings['image']) : null,'brand'=>$brand,'timezone'=>$zone,'date'=>$date,
             'hours'=>$hours[0]['intervals'] ?? [],'drafts'=>$drafts,'as_of'=>now($zone)->toIso8601String(),
             'sponsors'=>array_values(array_filter($settings['sponsors'],fn($s)=>(empty($s['starts_on']) || $s['starts_on']<=$date) && (empty($s['ends_on']) || $s['ends_on']>=$date)))];
     }

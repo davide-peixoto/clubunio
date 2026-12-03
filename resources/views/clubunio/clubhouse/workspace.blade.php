@@ -1,5 +1,12 @@
 <div class="cu-clubhouse">
     <link rel="stylesheet" href="{{ asset('css/clubunio-clubhouse.css') }}?v=1">
+    @if($imagePreviewId && $data['capabilities']['menus_write'])
+        <section class="cu-ch-band">
+            <h2>{{ trans('clubhouse_images.preview') }}</h2><p>{{ trans('clubhouse_images.preview_hint') }}</p>
+            <img src="{{ route('clubunio.clubhouse.image-preview',['tenant'=>$tenant->slug,'image'=>$imagePreviewId]) }}" alt="{{ trans('clubhouse_images.preview_alt') }}" style="max-width:100%;width:360px;border-radius:12px">
+            <div class="cu-ch-actions">{{ $this->acceptMenuImageAction }}{{ $this->discardMenuImageAction }}</div>
+        </section>
+    @endif
     @if($screenUrl)<div class="cu-ch-actions"><x-filament::button tag="a" :href="$screenUrl" icon="heroicon-o-tv">{{ trans('clubhouse_signage.settings') }}</x-filament::button></div>@endif
     @if($errors->any())<div role="alert" class="cu-ch-errors">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
     @unless($embedded)<x-filament::tabs class="cu-ch-tabs" :label="trans('clubhouse.sections')">
@@ -79,7 +86,7 @@
                                 {{ ($this->originalImportAction)(['import' => $data['imports'][$menu['id']]['id']]) }}
                             @endif
                         @endif
-                        @if($data['capabilities']['menus_write'] && $menu['status'] !== 'archived'){{ ($this->editMenuAction)(['id' => $menu['id']]) }}{{ ($this->uploadMenuAction)(['id' => $menu['id']]) }}@endif
+                        @if($data['capabilities']['menus_write'] && $menu['status'] !== 'archived'){{ ($this->editMenuAction)(['id' => $menu['id']]) }}{{ ($this->uploadMenuAction)(['id' => $menu['id']]) }}@if(!empty($menu['structured_content']['sections'])){{ ($this->generateMenuImageAction)(['id'=>$menu['id']]) }}@endif @endif
                         @if($data['capabilities']['menus_publish'] && $menu['status'] !== 'archived'){{ ($this->publishAction)(['id' => $menu['id']]) }}@endif
                         @if($data['capabilities']['menus_publish'] && $menu['is_live']){{ ($this->withdrawAction)(['id' => $menu['id']]) }}@endif
                         @if($data['capabilities']['menus_write'])
@@ -91,7 +98,7 @@
                     <details class="cu-ch-preview"><summary>@svg('heroicon-o-eye') {{ trans('clubhouse.preview') }}</summary>
                         <p class="cu-ch-menu-text">{{ (app()->getLocale() === 'en' ? $menu['body_en'] : null) ?: $menu['body_de'] }}</p>
                         @include('clubunio.clubhouse.structured-content', ['structuredContent' => $menu['structured_content'] ?? null])
-                        <small>{{ implode(' · ', array_map(fn($channel) => trans('clubhouse.'.($channel === 'web' ? 'website' : 'app')), $menu['channels'])) }}</small>
+                        <small>{{ implode(' · ', array_map(fn($channel) => $channel === 'signage' ? trans('clubhouse_signage.channel') : trans('clubhouse.'.($channel === 'web' ? 'website' : 'app')), $menu['channels'])) }}</small>
                     </details>
                 </li>
             @empty<li class="cu-ch-empty">{{ trans('clubhouse.no_menus') }}</li>@endforelse</ul>

@@ -10,7 +10,7 @@ def main():
     def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
     for name,sha in manifest['protected'].items():assert digest(root/name)==sha,'Protected source changed'
     for name,sha in manifest['before'].items():
-        p=pathlib.Path(name);assert not p.is_absolute() and '..' not in p.parts and p.parts[0] in ['app','resources','public','lang','tools']
+        p=pathlib.Path(name);assert not p.is_absolute() and '..' not in p.parts and p.parts[0] in ['app','resources','public','lang','tools','routes']
         assert not (root/p).is_symlink() and (root/p).resolve().is_relative_to(root)
         assert digest(root/p)==sha,'Concurrent source change: '+name
     backup=pathlib.Path('/root/clubhouse-signage-dev-'+str(time.time_ns()));backup.mkdir(mode=0o700)
@@ -30,8 +30,12 @@ def main():
             tmp=dest.with_name(dest.name+'.signage-next');tmp.write_bytes(base64.b64decode(data));os.chmod(tmp,0o644);os.chown(tmp,prior.st_uid,prior.st_gid)
             if name.endswith('.php'):run(['php','-l',str(tmp)])
             os.replace(tmp,dest);changed.append(name)
+        run(php+['artisan','route:cache'])
         run(php+['artisan','view:cache'])
         qa=run(php+['tools/clubhouse-signage-native-qa.php','dev']);assert json.loads(qa)['rollback'] is True
+        if 'tools/clubhouse-menu-image-native-qa.php' in manifest['files']:
+            image_qa=run(php+['tools/clubhouse-menu-image-native-qa.php']);assert json.loads(image_qa)['rollback'] is True
+            (backup/'image-qa.json').write_text(image_qa)
         for name,sha in manifest['protected'].items():assert digest(root/name)==sha
         run(['systemctl','reload','php8.3-fpm'])
     except Exception:
@@ -39,7 +43,7 @@ def main():
             dest=root/name;saved=backup/'files'/name
             if saved.exists():shutil.copy2(saved,dest)
             else:dest.unlink()
-        run(php+['artisan','view:cache']);run(['systemctl','reload','php8.3-fpm']);raise
+        run(php+['artisan','route:cache']);run(php+['artisan','view:cache']);run(['systemctl','reload','php8.3-fpm']);raise
     (backup/'result.json').write_text(json.dumps({'qa':json.loads(qa),'revision':manifest['revision'],'files':len(changed)}))
     print(json.dumps({'backup':str(backup),'qa':json.loads(qa),'files':len(changed),'configuration_unchanged':True}))
 if __name__=='__main__':main()

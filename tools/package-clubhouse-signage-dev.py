@@ -27,6 +27,12 @@ def normalize(data,path):
     if path.endswith('.php'):data=data.replace(b'clubora.',b'clubunio.')
     return data.replace(b'\r\n',b'\n') if not path.endswith('.png') else data
 def main():
+    global FILES
+    if '--menu-images' in sys.argv:
+        FILES=['app/ClubUnio/Services/ClubhouseMenuImages.php','app/ClubUnio/Http/ClubhouseMenuImageController.php',
+            'app/ClubUnio/Services/ClubhouseMenuContent.php','app/ClubUnio/Services/ClubhouseMenus.php','app/ClubUnio/Services/ClubhouseMenuImports.php',
+            'app/ClubUnio/Services/ClubhouseSignage.php','app/Livewire/ClubUnio/ClubhouseWorkspace.php','resources/views/clubunio/clubhouse/workspace.blade.php',
+            'routes/clubunio-clubhouse.php','lang/de/clubhouse_images.php','lang/en/clubhouse_images.php','tools/clubhouse-menu-image-native-qa.php']
     revision=git('rev-parse','HEAD').decode().strip()
     assert not git('status','--porcelain','--',*FILES).strip(),'Commit reviewed runtime files first'
     read='import pathlib,json,base64,hashlib; r=pathlib.Path("/var/www/svs-laravel/current").resolve(); names='+repr(FILES)+'; print(json.dumps({"root":str(r),"files":{n:base64.b64encode((r/n).read_bytes()).decode() if (r/n).is_file() else None for n in names},"protected":{n:hashlib.sha256((r/n).read_bytes()).hexdigest() for n in [".env","bootstrap/cache/config.php","composer.lock"]}}))'
