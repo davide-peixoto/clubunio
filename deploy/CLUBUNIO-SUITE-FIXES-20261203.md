@@ -34,7 +34,12 @@ keine Berechtigungspruefung oder produktive Versandgrenze gelockert.
 
 185 Tests der betroffenen Gruppen bestanden (67844 Assertions). Weitere gezielte
 Zwischenpruefungen dokumentieren die Fehlerkorrekturen; sie werden nicht zu einem
-ueberschneidungsfreien Gesamttotal addiert. Vollstaendiger Neulauf noch ausstehend.
+ueberschneidungsfreien Gesamttotal addiert. Vollstaendiger Neulauf:2299 bestanden,0 fehlgeschlagen,1295 uebersprungen,
+147546 Assertions in609.51s. Alle zuvor126 fehlgeschlagenen Checks bereinigt.
+Die uebersprungenen PostgreSQL-/Opt-in-Checks gelten weiterhin nicht als abgenommen.
+Zusaetzlicher CI-Workflow offline-regression.yml fuer den ganzen Standardlauf
+vorbereitet; keine Live-Zugangsdaten, kein Datenbank-Opt-in. Bestehende native
+Plattform- und Releasepruefungen bleiben separat.
 DEV:14 Quelldateien installiert,17 native Rollbackchecks bestanden. Synthetischer
 Mandant, ein/20Teams,3/41Chats, konstante Abfragen, keine unnoetigen Writes,
 Read-Scope entfernt, naechster Aufruf verweigert entzogenem Konto den Zugriff,
