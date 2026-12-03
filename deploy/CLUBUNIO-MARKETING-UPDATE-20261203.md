@@ -102,3 +102,29 @@ Demo-JPEGs enthaltenden Ordner werden im Folgepaket explizit auf0755 gesetzt.
 Vorherige Modes/ACLs werden versiegelt, alle28 oeffentlichen Dateien danach
 auch als tatsaechlicher Nginx-Workerbenutzer auf Lesbarkeit geprueft. Keine
 privaten Upload-/Konfigurationsordner werden geaendert.
+
+
+### Bilder und Berechtigungskorrektur erfolgreich abgeschlossen
+
+Folgepaket website-screens-20261203-v2 via inspect/apply erfolgreich aktiviert;
+exaktes bestehendes Schema/Runtime,257 Erhaltungspruefungen, konfliktfreies
+Kopiedelta und Wiederholung0Writes. Kein Live-Fachdatenimport. Alle28 Dateien
+(24JPEGs,3HTML,CSS) oeffentlich HTTP200 und SHA-256-identisch. Beide
+Datenschutzseiten HTTP200; Inhalte inklusive PHP-/SMTP-/Captcha-Quellen bytegleich.
+Alle oeffentlichen Dateien als Nginx-Benutzer und beide PHP-Skripte als
+konfigurierter FPM-Benutzer lesbar, PHP-Syntax erfolgreich. Ungueltiger HTTPS-
+Formular-POST fuehrt korrekt mit303 nach inquiry=invalid, ohne Mailversand.
+Live-Chrome oeffnet die neue Materialaufnahme in der Lightbox mit geladenem
+Originalbild. Temporare oeffentliche DEV-Signage wieder404.
+
+Rueckweg: die vier vorherigen HTML-/CSS-Dateien aus
+/root/clubunio-releases/website-screens-20261203/before gezielt unter Erhalt
+der dortigen metadata.json-ACLs restaurieren. Versionierte Demo-JPEGs duerfen
+unreferenziert bleiben. Die unabhaengige Formular-Lesereparatur beibehalten;
+deren urspruengliche ACLs und Bildordnermodes sind im privaten v2-Release
+versiegelt, falls ein gesondert gepruefter Rechte-Rueckweg erforderlich ist.
+Keine pauschale Konfigurations-/Datenbankruecknahme.
+
+Belege: [Gate und native Pruefung](evidence/marketing-20261203/screens-release.json),
+[oeffentliche Datei-/Bildpruefung](evidence/marketing-20261203/screens-public-check.json),
+[Formularvalidierung ohne Versand](evidence/marketing-20261203/screens-form-check.json).

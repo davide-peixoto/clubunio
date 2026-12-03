@@ -275,5 +275,6 @@ auf dem VPS unter /root/clubunio-eu-hosting-*.
 DE/EN um Material, Clubhaus, Veranstaltungen und den aktuellen Planungs-,
 bexio-, KI- und App-Supportstand erweitert. Drei statische Hauptseiten nach
 verbindlichem PROD-Releasegate veroeffentlicht; Formular und Datenschutzseiten
-bytegleich erhalten. Neue Demoaufnahmen warten auf erneute DEV-Anmeldung.
+bytegleich erhalten. Nach erneuter DEV-Anmeldung24 neue echte DE/EN-Aufnahmen eingebunden;
+Bilder, Lightbox und native Formular-Leserechte erfolgreich geprueft.
 [Umfang, Pruefungen, Migrationsplan und Rueckweg](CLUBUNIO-MARKETING-UPDATE-20261203.md).
