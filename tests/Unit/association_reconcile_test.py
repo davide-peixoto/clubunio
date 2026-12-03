@@ -23,6 +23,13 @@ class ReconcileTest(unittest.TestCase):
     def test_no_name_only_match(self):
         m=self.member();m['birth_date']=None
         self.assertEqual([],r.reconcile([m],self.source(PersonID='999'))[0])
+    def test_existing_js_number_disambiguates_duplicate_dossiers(self):
+        a=self.member(js_number='123');b=dict(self.member(),id=2)
+        plan=r.reconcile([a,b],self.source(PersonID='999',**{'J+S-Nummer':'123'}))[0]
+        self.assertEqual(1,plan[0]['member_id'])
+    def test_conflicting_corroboration_does_not_choose_a_dossier(self):
+        a=self.member(js_number='123');b=dict(self.member(),id=2,pass_number='456')
+        self.assertEqual([],r.reconcile([a,b],self.source(PersonID='999',Passnummer='456',**{'J+S-Nummer':'123'}))[0])
     def test_missing_birth_date_requires_corroboration(self):
         m=self.member(email='same@example.test');m['birth_date']=None
         p=r.reconcile([m],self.source(PersonID='999',**{'E-Mail Privat':'same@example.test'}))[0]

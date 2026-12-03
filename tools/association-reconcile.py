@@ -72,7 +72,9 @@ def reconcile(members,groups,countries=None):
         if len(candidates)>1:
             passes={identifier(r.get('Passnummer')) for _,_,r in rows}-{None}
             people={identifier(r.get('PersonID')) for _,_,r in rows}-{None}
-            corroborated=[(m,method) for m,method in candidates if identifier(m.get('pass_number')) in passes or identifier(m.get('sfv_person_id')) in people]
+            js_numbers={identifier(r.get('J+S-Nummer')) for _,_,r in rows}-{None}
+            ahv_hashes={hashlib.sha256(v.encode()).hexdigest() for _,_,r in rows if (v:=ahv(r.get('AHV-Nummer')))}
+            corroborated=[(m,method) for m,method in candidates if identifier(m.get('pass_number')) in passes or identifier(m.get('sfv_person_id')) in people or identifier(m.get('js_number')) in js_numbers or m.get('ahv_hash') in ahv_hashes]
             if len(corroborated)==1:
                 candidates=corroborated;stats['duplicate_resolved_by_existing_identifier']+=1
         if len(candidates)!=1:
