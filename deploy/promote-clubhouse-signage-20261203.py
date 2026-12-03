@@ -41,7 +41,9 @@ def main():
                 run(['setfacl','-m','u:'+user+':r--,g:users-rc:---',str(temp)])
             os.replace(temp,dest);installed.append(n)
         run([php,'artisan','view:cache'],True)
-        qa=json.loads(run([php,'tools/clubhouse-signage-promotion-qa.php',env],True));assert qa['rollback'] and qa['menus_unchanged'] and qa['settings_unchanged']
+        raw_qa=run([php,'tools/clubhouse-signage-promotion-qa.php',env],True)
+        (home/'qa-output-private.log').write_bytes(raw_qa)
+        qa=json.loads(raw_qa);assert qa['rollback'] and qa['menus_unchanged'] and qa['settings_unchanged']
         assert all(digest(root/n)==h for n,h in m['protected'].items())
         assert all(digest(root/n)==hashlib.sha256(b).hexdigest() for n,b in files.items())
         run(['systemctl','reload','php83rc-fpm'])
