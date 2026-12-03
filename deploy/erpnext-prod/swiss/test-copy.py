@@ -25,7 +25,7 @@ def main():
     b=Path('/root/clubunio-backups/erpnext-prod');m=json.loads((b/'latest.json').read_text());cipher=(b/m['file']).read_bytes()
     plain=AESGCM((b/'backup.key').read_bytes()).decrypt(cipher[:12],cipher[12:],b'clubunio-erpnext-prod-v1')
     with tarfile.open(fileobj=io.BytesIO(plain),mode='r:gz')as t:
-        sql=gzip.decompress(t.extractfile(max((x for x in t.getmembers()if x.name.endswith('.sql.gz')),key=lambda x:x.name)).read())
+        sql=gzip.decompress(t.extractfile(max((x for x in t.getmembers()if x.name.endswith('.sql.gz')),key=lambda x:(x.mtime,x.name))).read())
         config=json.load(t.extractfile('site/site_config.json'))
     suffix=uuid.uuid4().hex[:12];name='erp_ch_probe_'+suffix;site=name+'.local';network='clubunio-ch-qa-'+suffix;volume=network+'-sites';redis=network+'-redis';container=network+'-app';password=secrets.token_hex(32)
     compose=json.loads((ROOT/'compose-command.json').read_text())
@@ -48,7 +48,7 @@ for name in ['logs','public','private']:(site/name).mkdir()
 os.chdir(str(base));frappe.init(site=p['site'],sites_path=str(base));frappe.connect()
 def facts():
  out={}
- for table in ['User','Has Role','User Social Login','Social Login Key','__Auth','Company','Customer','Lead','Opportunity','Quotation','Sales Invoice','Payment Entry','Bank Transaction']:
+ for table in ['User','Has Role','User Social Login','Social Login Key','__Auth','Company','Account','Cost Center','Fiscal Year','Address','Contact','Dynamic Link','Bank','Bank Account','Customer','Supplier','Lead','Opportunity','Quotation','Sales Invoice','Sales Invoice Item','Payment Entry','Payment Entry Reference','Bank Transaction','GL Entry','Journal Entry','Journal Entry Account']:
   sql_table=table if table=='__Auth'else'tab'+table
   data=frappe.db.sql('SELECT * FROM `'+sql_table+'`',as_dict=True)
   if table=='Has Role':

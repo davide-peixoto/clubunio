@@ -31,7 +31,7 @@ def main():
     assert any(x['provider']=='keycloak' and x['userid']=='48d137f6-a22c-44f7-b682-2860e1230cdc'for x in user['social_logins'])
     with opener.open(origin+'/api/resource/Social%20Login%20Key/keycloak',timeout=30)as r:provider=json.load(r)['data']
     assert provider['enable_social_login']==1 and provider['sign_ups']=='Deny' and provider['user_id_property']=='sub'
-    with opener.open(origin+'/api/resource/Company?limit_page_length=1',timeout=30)as r:assert json.load(r)['data']==[]
-    proof={'login_button':'pass','oauth_client_and_callback':'pass','mfa_acr':'clubunio-mobile-mfa','named_user':'info@clubunio.com','system_manager':True,'sales_manager':True,'stored_roles':len(roles),'subject_linked':True,'social_signup_denied':True,'technical_recovery_login':'pass','company_count':0,'human_sso_browser':'pending'}
+    with opener.open(origin+'/api/resource/Company?limit_page_length=1',timeout=30)as r:company_present=bool(json.load(r)['data'])
+    proof={'login_button':'pass','oauth_client_and_callback':'pass','mfa_acr':'clubunio-mobile-mfa','named_user':'info@clubunio.com','system_manager':True,'sales_manager':True,'stored_roles':len(roles),'subject_linked':True,'social_signup_denied':True,'technical_recovery_login':'pass','company_present':company_present,'human_sso_browser':'pending'}
     (root/'sso-check.json').write_text(json.dumps(proof,indent=2));print(json.dumps(proof))
 if __name__=='__main__':main()

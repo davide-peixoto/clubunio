@@ -25,8 +25,7 @@ def validate(render_pdf=False):
     for name in ['si_qr_on_submit','threshold_payment_difference','assign_unreconciled_transactions_to']:
         f=meta.get_field(name);assert f.hidden and f.read_only,name
     assert meta.get_field('si_qr_on_submit').default=='0'
-    assert frappe.db.count('Company')==0 and frappe.db.count('Payment Entry')==0
-    assert frappe.db.count('Bank Transaction')==0 and frappe.db.count('Sales Invoice')==0
+    counts={name:frappe.db.count(name)for name in ['Company','Payment Entry','Bank Transaction','Sales Invoice']}
     assert frappe.db.get_single_value('Website Settings','disable_signup')==1
     user=frappe.get_doc('User','info@clubunio.com')
     assert user.enabled and user.user_type=='System User' and 'System Manager' in frappe.get_roles(user.name)
@@ -54,4 +53,4 @@ def validate(render_pdf=False):
             text=page.extract_text();assert 'CHF' in text and 'CH-QA-20261203' in text
             assert ('Zahlteil' if lang=='de' else 'Payment part') in text
             pdfs[lang]={'bytes':len(pdf),'pages':1,'a4':True,'local_renderer':True}
-    return {'app':'swiss_accounting_software','payment_paths_blocked':3,'document_event_hooks':0,'scheduled_hooks':0,'catalog_keys':109,'languages':['de','en'],'company_count':0,'payment_entries':0,'bank_transactions':0,'identity_preserved':True,'qr_pdfs':pdfs}
+    return {'app':'swiss_accounting_software','payment_paths_blocked':3,'document_event_hooks':0,'scheduled_hooks':0,'catalog_keys':109,'languages':['de','en'],'company_count':counts['Company'],'payment_entries':counts['Payment Entry'],'bank_transactions':counts['Bank Transaction'],'sales_invoices':counts['Sales Invoice'],'identity_preserved':True,'qr_pdfs':pdfs}

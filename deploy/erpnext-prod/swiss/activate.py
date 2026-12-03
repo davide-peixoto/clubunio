@@ -46,14 +46,14 @@ p=json.load(sys.stdin);base='/home/frappe/frappe-bench/sites'
 os.chdir(base);frappe.init(site='erp.clubunio.com',sites_path=base);frappe.connect()
 def facts():
  out={}
- for t in ['User','Has Role','User Social Login','Social Login Key','__Auth','Company','Customer','Lead','Opportunity','Quotation','Sales Invoice','Payment Entry','Bank Transaction']:
+ for t in ['User','Has Role','User Social Login','Social Login Key','__Auth','Company','Account','Cost Center','Fiscal Year','Address','Contact','Dynamic Link','Bank','Bank Account','Customer','Supplier','Lead','Opportunity','Quotation','Sales Invoice','Sales Invoice Item','Payment Entry','Payment Entry Reference','Bank Transaction','GL Entry','Journal Entry','Journal Entry Account']:
   rows=frappe.db.sql('SELECT * FROM `'+(t if t=='__Auth' else 'tab'+t)+'`',as_dict=True)
   if t=='Has Role':
    for row in rows:
     for field in ['name','creation','modified']:row.pop(field,None)
   out[t]=hashlib.sha256(json.dumps(sorted(json.dumps(dict(r),sort_keys=True,default=str)for r in rows)).encode()).hexdigest()
  return out
-before=facts();assert frappe.db.count('Company')==0
+before=facts()
 assert 'swiss_accounting_software' not in frappe.get_installed_apps()
 frappe.destroy();os.chdir('/home/frappe/frappe-bench')
 pathlib.Path('sites/apps.txt').write_text('frappe'+chr(10)+'erpnext'+chr(10)+'swiss_accounting_software'+chr(10))

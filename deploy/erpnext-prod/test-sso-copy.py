@@ -17,7 +17,7 @@ def main():
     b=Path('/root/clubunio-backups/erpnext-prod');meta=json.loads((b/'latest.json').read_text());cipher=(b/meta['file']).read_bytes()
     plain=AESGCM((b/'backup.key').read_bytes()).decrypt(cipher[:12],cipher[12:],b'clubunio-erpnext-prod-v1')
     with tarfile.open(fileobj=io.BytesIO(plain),mode='r:gz')as tar:
-        dump=gzip.decompress(tar.extractfile(max((m for m in tar.getmembers()if m.name.endswith('.sql.gz')),key=lambda m:m.name)).read())
+        dump=gzip.decompress(tar.extractfile(max((m for m in tar.getmembers()if m.name.endswith('.sql.gz')),key=lambda m:(m.mtime,m.name))).read())
         config=json.load(tar.extractfile('site/site_config.json'))
     name='erp_sso_probe_'+uuid.uuid4().hex[:12];site=name+'.local'
     def db(sql,database=None):

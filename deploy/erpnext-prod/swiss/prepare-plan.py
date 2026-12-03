@@ -18,7 +18,7 @@ proof=json.loads((home/'copy-proof.json').read_text());assert proof['repeat_migr
 plan=json.loads(Path('/root/clubunio-releases/erpnext-sso-20261203/plan.json').read_text())
 plan['release_id']=uuid.uuid4().hex;plan['source_commit']=sys.argv[1]
 plan['artifacts']={}
-for name in ['activate.py','validate.py','test-copy.py','check-sso.py','copy-proof.json','dependencies.json',
+for name in ['activate.py','validate.py','test-copy.py','check-sso.py','check-http.py','verify-restore.py','copy-proof.json','dependencies.json',
              'Dockerfile','patch.py','upstream.json','de.json','ui-strings.json','UPSTREAM-LICENSE']:
     p=home/name;plan['artifacts'][str(p)]=hashlib.sha256(p.read_bytes()).hexdigest()
 plan['commands']=[['/usr/bin/python3',str(home/'activate.py')]]

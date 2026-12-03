@@ -9,8 +9,10 @@ Upstream-LICENSE: GPL-3.0. Kein Vendor-Verzeichnis im ClubUnio-Repository.
 
 Schweizer QR-Rechnungswerkzeuge, QR-Einstellungen, Steuerziffern und manuelle
 CAMT-Dateikonvertierung. QR-PDFs entstehen lokal; keine externe Zahlungs-API.
-Gesellschaft, Adresse, Steuerdaten, Bankkonto und produktive Beleggestaltung
-werden erst nach Bereitstellung der Firmenangaben eingerichtet.
+Fehlende Adresse, Steuerdaten, Bankkonto und produktive Beleggestaltung
+werden erst nach Bereitstellung der Firmenangaben eingerichtet. Bereits
+vorhandene Gesellschaften und Geschaeftsdaten werden vollstaendig erhalten;
+die Installation setzt keinen leeren Mandanten voraus.
 
 `patch.py` entfernt saemtliche Addon-Dokumentereignisse und Zeitplaene.
 Die drei Funktionen fuer automatischen Bankabgleich bzw. Payment-Entry-Erstellung

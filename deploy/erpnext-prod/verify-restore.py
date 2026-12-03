@@ -21,7 +21,7 @@ def main():
     cipher=(target/meta['file']).read_bytes()
     plain=AESGCM((target/'backup.key').read_bytes()).decrypt(cipher[:12],cipher[12:],b'clubunio-erpnext-prod-v1')
     with tarfile.open(fileobj=io.BytesIO(plain),mode='r:gz')as tar:
-        sql=max((m for m in tar.getmembers()if m.name.endswith('.sql.gz')),key=lambda m:m.name)
+        sql=max((m for m in tar.getmembers()if m.name.endswith('.sql.gz')),key=lambda m:(m.mtime,m.name))
         content=gzip.decompress(tar.extractfile(sql).read())
         config=json.load(tar.extractfile('site/site_config.json'))
     assert not re.search(rb'(?im)^\s*(?:USE\s|CREATE\s+DATABASE)',content)
@@ -38,8 +38,9 @@ def main():
         count=lambda database: int(db(("SELECT count(*) FROM information_schema.tables WHERE table_schema='"+database+"';").encode()))
         restored=count(name);original=count(config['db_name'])
         assert restored==original and restored>500
-        assert db(b'SELECT count(*) FROM `tabCompany`;',name)=='0'
-        proof={'restore_verified':True,'tables':restored,'company_count':0,'temporary_database_removed':True}
+        companies=int(db(b'SELECT count(*) FROM `tabCompany`;',name))
+        assert companies==int(db(b'SELECT count(*) FROM `tabCompany`;',config['db_name']))
+        proof={'restore_verified':True,'tables':restored,'company_count':companies,'temporary_database_removed':True}
     finally:
         db(('DROP DATABASE `'+name+'`;').encode())
     (target/'restore-proof.json').write_text(json.dumps(proof,indent=2))
