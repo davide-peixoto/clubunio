@@ -4,7 +4,7 @@ import base64, hashlib, json, pathlib, shlex, subprocess, tempfile
 MODIFIED = ['app/ClubUnio/'+p for p in ['Api/ApiDocumentation.php','Http/ApiDocumentationController.php',
     'Http/RegistrationPortalController.php', 'Mobile/MobileRegistrationController.php', 'Mobile/MobileRegistrationData.php',
     'Mobile/MobileRegistrationRoutes.php', 'Mobile/MobileTeamsData.php', 'Models/Registration.php', 'Pages/ContributionPreview.php',
-    'Resources/ProfileUi.php', 'Resources/RegistrationResource.php', 'Services/BexioInvoiceTransferService.php', 'Services/BexioSandboxDispatchService.php',
+    'Resources/ProfileUi.php', 'Resources/RegistrationResource.php', 'Resources/RegistrationResource/Pages/ListRegistrations.php', 'Services/BexioInvoiceTransferService.php', 'Services/BexioSandboxDispatchService.php',
     'Services/ContributionDecisionService.php', 'Services/ContributionInvoiceService.php', 'Services/ErpNextInvoiceTransferService.php',
     'Services/InvoiceWorkflowService.php', 'Services/MessageEventCatalog.php', 'Services/ModulePermissionService.php',
     'Services/PermissionCatalog.php', 'Services/RegistrationAcceptanceService.php', 'Services/RegistrationDataService.php',

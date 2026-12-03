@@ -74,13 +74,17 @@ vorhandene Leadangaben/Status erhalten. Private Bridge ohne ERP-Webzugangsdaten.
 Web/App-Fachablauf mit Trainerfeedback, BO-Aufnahme, Lizenzsperre und separatem
 Beitragsentscheid umgesetzt; additive DEV-Migration nach Restore-/Rollbackprobe.
 Keine automatische Uebernahme offener Altfalle, keine Ruecksetzung abgeschlossener
-Aufnahmen/Rechnungen. Stage/PROD-Promotion weiter offen und fuer PROD nur ueber
-den verbindlichen SVS-Release-Gate. Demo-Trainerabnahme teilweise erfolgt,
-begrenztes Verwaltungstestkonto bereit. Abschliessende Chrome-BO-Abnahme auf
-Benutzerwunsch verschoben. DEV-Altdatenprobe14 Aufnahmen/55 unveraenderte
+Aufnahmen/Rechnungen. Weitere PROD-Nachlaeufe nur ueber den verbindlichen
+SVS-Release-Gate. Basis inzwischen separat auf Stage/PROD
+ausgeliefert. DEV-Verwaltungsabnahme im integrierten Browser: Erwachsenenaufnahme,
+U18-Einverstaendnis, Lizenz,50%-Entscheid und Warteliste. Drei weitere Dialog-/
+Performance-/Tab-Korrekturen nur DEV,74 Tests/537 Assertions und26 native Checks.
+Volle TL-/U18-Aufnahme-/Geraeteabnahme und Folgepromotion weiter offen.
+DEV-Altdatenprobe14 Aufnahmen/55 unveraenderte
 historische Annahmen, Wiederholung0Writes, vollstaendiger Rollback; noch keine
 dauerhafte Uebernahme. Zielbezogene Promotionhelfer vorbereitet/offline geprueft,
-native Stage-/PROD-Kopieabnahme weiterhin vor jedem Einsatz erforderlich.
+native Stage-/PROD-Kopieabnahme weiterhin vor jedem Einsatz erforderlich. Alte
+Plaene vor dem inzwischen installierten Aufnahmeschema nicht wiederverwenden.
 [Schritte, Nachweise und Rueckweg](CLUBUNIO-ADMISSIONS-20261203.md).
 
 ## ERP-Anmeldung mit ClubUnio beschriftet (03.12.2026)

@@ -63,11 +63,12 @@ vorhandene Leadangaben/Status erhalten. Private Bridge ohne ERP-Webzugangsdaten.
 
 Additive Aufnahme-/Beitragsmigration auf der DEV-Datenbank am VPS nach echter
 Restore- und Rollbackprobe; geschuetzter Dateidelta am Pi und native Fachabnahme.
-Bestehende Fachdaten, ENV, Composer und Providerfreigaben erhalten. Nur DEV,
-Stage/PROD fuer dieses Paket unveraendert. Demo-Trainerzugang/Feedback im Browser
-geprueft; begrenzter Verwaltungszugang und synthetische U18-Vertretung vorbereitet.
-Chrome-BO-Abnahme auf Benutzerwunsch spaeter; Altdatenuebernahme nur mit Rollback
-geprobt. Keine bedingte Stage-/PROD-Promotion vor vollstaendiger Abnahme.
+Bestehende Fachdaten, ENV, Composer und Providerfreigaben erhalten.
+Basis inzwischen separat auf Stage/PROD ausgeliefert. Die fortgesetzte DEV-
+Verwaltungsabnahme im integrierten Browser prueft Aufnahme, U18-Vertretungsnachweis,
+Lizenz,50%-Entscheid und Warteliste. Neue deckende Dialoge, schnellerer Formularaufbau
+und sofortige Tab-Zaehler nur DEV,74 Tests und26 native Checks gruen.
+Altdatenuebernahme nur mit Rollback geprobt; restliche Rollen-/Geraeteabnahme offen.
 [Ablauf, Sicherung und Pilotfreigabe](CLUBUNIO-ADMISSIONS-20261203.md).
 
 ## ERP-Anmeldung mit ClubUnio beschriftet (03.12.2026)

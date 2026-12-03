@@ -14,6 +14,7 @@ class AdmissionContributionActions
     public static function policy(): Action
     {
         return Action::make('admissionContributionPolicy')->label(trans('admission_contributions.policy'))->icon('heroicon-o-adjustments-horizontal')
+            ->extraModalWindowAttributes(['class' => 'cu-admission-modal'])
             ->visible(fn () => app(RegistrationProcessService::class)->installed() && ProfileUi::allows('contributions', 'update'))
             ->schema([Select::make('season_id')->label(trans('contribution_basis.season'))->required()->live()->options(fn () => Season::where('tenant_id', Filament::getTenant()->id)->where('active', true)->orderByDesc('name')->pluck('name', 'id'))
                 ->afterStateUpdated(function ($state, Set $set) { $p = DB::connection('clubunio')->table('clubora.admission_contribution_policies')->where('tenant_id', Filament::getTenant()->id)->where('season_id', $state)->first();
@@ -27,6 +28,7 @@ class AdmissionContributionActions
     public static function approve(): Action
     {
         return Action::make('admissionContribution')->label(trans('admission_contributions.approve'))->icon('heroicon-o-currency-dollar')->slideOver()
+            ->extraModalWindowAttributes(['class' => 'cu-admission-modal'])
             ->visible(fn (Registration $record) => app(RegistrationProcessService::class)->managed($record) && $record->process?->stage === 'accepted'
                 && app(ModulePermissionService::class)->allows(Filament::auth()->user(), Filament::getTenant(), 'contributions', 'approve'))
             ->fillForm(function (Registration $record) { $p = $record->process; $c = app(AdmissionContributionService::class)->context(Filament::getTenant(), $p->member_id, $p->season_id);

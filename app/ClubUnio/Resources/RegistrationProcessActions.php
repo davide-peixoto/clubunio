@@ -2,7 +2,7 @@
 namespace App\ClubUnio\Resources;
 
 use App\ClubUnio\Models\{Registration, RegistrationStatus};
-use App\ClubUnio\Services\{ModulePermissionService, RegistrationDataService, RegistrationProcessService, RegistrationReviewService};
+use App\ClubUnio\Services\{BackofficeReadContext, ModulePermissionService, RegistrationDataService, RegistrationProcessService, RegistrationReviewService};
 use Carbon\CarbonImmutable;
 use Filament\Actions\{Action, ActionGroup};
 use Filament\Facades\Filament;
@@ -14,7 +14,11 @@ class RegistrationProcessActions
 {
     public static function run(object $livewire, \Closure $callback): mixed
     {
-        try { return FormMutation::run($livewire, $callback); }
+        try {
+            $result = FormMutation::run($livewire, $callback);
+            if (method_exists($livewire, 'refreshAdmissionState')) $livewire->refreshAdmissionState();
+            return $result;
+        }
         catch (\Illuminate\Validation\ValidationException $e) {
             \Filament\Notifications\Notification::make()->danger()->title(trans('registration_process.failed'))
                 ->body(collect($e->errors())->flatten()->first())->send();
@@ -22,11 +26,18 @@ class RegistrationProcessActions
         }
     }
     private static function service(): RegistrationProcessService { return app(RegistrationProcessService::class); }
-    private static function facts(Registration $r): array { return self::service()->view(Filament::auth()->user(), Filament::getTenant(), $r->id); }
+    private static function facts(Registration $r): array
+    {
+        // Projection only: discard the permission snapshot before any action can run.
+        return app(BackofficeReadContext::class)->duringRender(
+            fn () => self::service()->view(Filament::auth()->user(), Filament::getTenant(), $r->id)
+        );
+    }
 
     public static function configure(): Action
     {
         return Action::make('admissionPolicy')->label(trans('registration_process.configure'))->icon('heroicon-o-adjustments-horizontal')
+            ->extraModalWindowAttributes(['class' => 'cu-admission-modal'])
             ->visible(fn () => self::service()->installed() && app(ModulePermissionService::class)->allows(Filament::auth()->user(), Filament::getTenant(), 'registrations', 'configure'))
             ->modalDescription(trans('registration_process.enable_hint'))
             ->fillForm(function () { $p = DB::connection('clubunio')->table('clubora.registration_process_policies')->where('tenant_id', Filament::getTenant()->id)->first();
@@ -43,7 +54,7 @@ class RegistrationProcessActions
             $actions[] = Action::make('admission_'.$key)->label(trans('registration_process.actions.'.$key))->slideOver()->icon(match ($key) {
                 'trial' => 'heroicon-o-calendar-days', 'feedback' => 'heroicon-o-chat-bubble-left-right', 'accept' => 'heroicon-o-user-plus',
                 'license' => 'heroicon-o-identification', 'waitlist' => 'heroicon-o-clock', 'reject', 'withdraw' => 'heroicon-o-x-mark', default => 'heroicon-o-check-circle',
-            })->visible(fn (Registration $record) => self::visible($record, $key))
+            })->extraModalWindowAttributes(['class' => 'cu-admission-modal'])->visible(fn (Registration $record) => self::visible($record, $key))
                 ->fillForm(fn (Registration $record) => self::fill($record, $key))
                 ->schema(fn (Registration $record) => self::schema($record, $key))
                 ->action(function (Registration $record, array $data, $livewire) use ($key) {
@@ -58,8 +69,9 @@ class RegistrationProcessActions
                     });
                 });
         }
-        $actions[] = AdmissionContributionActions::approve();
+        $actions[] = AdmissionContributionActions::approve()->extraModalWindowAttributes(['class' => 'cu-admission-modal']);
         return [Action::make('admissionOverview')->label(trans('registration_process.title'))->icon('heroicon-o-queue-list')->button()->outlined()
+            ->extraModalWindowAttributes(['class' => 'cu-admission-modal'])
             ->visible(fn (Registration $record) => self::service()->installed() && (self::service()->enabled(Filament::getTenant()) || self::service()->managed($record)))
             ->slideOver()->modalWidth('5xl')->modalSubmitAction(false)->modalCancelActionLabel(__('Schliessen'))
             ->modalContent(fn (Registration $record) => view('clubunio.registration-process', ['facts' => self::facts($record)])),
@@ -95,7 +107,9 @@ class RegistrationProcessActions
 
     private static function schema(Registration $r, string $key): array
     {
-        $fields = [Hidden::make('revision'), Hidden::make('registration_revision')]; $options = self::facts($r)['options'];
+        $fields = [Hidden::make('revision'), Hidden::make('registration_revision')];
+        $facts = in_array($key, ['consent', 'license', 'trial', 'feedback'], true) ? self::facts($r) : [];
+        $options = $facts['options'] ?? [];
         if ($key === 'assign') $fields = [...$fields,
             Select::make('team_season_id')->label(trans('registration_process.team'))->required()->searchable()->options(fn () => app(RegistrationReviewService::class)->assignableTeams(Filament::auth()->user(), Filament::getTenant())->orderBy('label')->pluck('label', 'id')),
             Select::make('technical_lead_member_id')->label(trans('registration_process.lead'))->required()->searchable()->options(fn () => app(RegistrationReviewService::class)->leaders(Filament::getTenant())->get()->pluck('display_name', 'id'))];
@@ -104,12 +118,12 @@ class RegistrationProcessActions
         if ($key === 'consent') $fields = [...$fields,
             Select::make('applicant_consent')->label(trans('registration_process.consent_label'))->options(array_intersect_key($options['consent'] ?? [], array_flip(['confirmed', 'declined'])))->required(),
             Select::make('consent_source')->label(trans('registration_process.consent_source'))->options(['applicant' => trans('registration_process.applicant'), 'representative' => trans('representatives.title')])->live()->required(),
-            Select::make('consent_representative_key')->label(trans('representatives.title'))->options(self::facts($r)['consent_representatives'])
+            Select::make('consent_representative_key')->label(trans('representatives.title'))->options($facts['consent_representatives'])
                 ->visible(fn (Get $get) => $get('consent_source') === 'representative')->required(fn (Get $get) => $get('consent_source') === 'representative')];
         if ($key === 'license') $fields = [...$fields, Select::make('license_state')->label(trans('registration_process.license_label'))->options($options['license'] ?? [])->required(),
             TextInput::make('license_reference')->label(trans('registration_process.license_reference'))->maxLength(255), Textarea::make('license_note')->label(trans('registration_process.license_note'))->maxLength(2000)];
         if (in_array($key, ['trial', 'feedback'], true)) {
-            $trials = collect(self::facts($r)['trials'])->where('team_season_id', $r->team_season_id);
+            $trials = collect($facts['trials'])->where('team_season_id', $r->team_season_id);
             if ($key === 'feedback') $trials = $trials->where('state', 'attended');
             $fields[] = Select::make('trial_id')->label(trans('registration_process.trial_title'))->options($trials->mapWithKeys(fn ($t) => [$t['id'] => CarbonImmutable::parse($t['starts_at'])->tz('Europe/Zurich')->format('d.m.Y H:i')]))
                 ->required($key === 'feedback')->live()->afterStateUpdated(function ($state, Set $set) use ($trials, $key) {

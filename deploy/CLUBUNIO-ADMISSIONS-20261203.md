@@ -306,3 +306,90 @@ Linux-ACLs, Composer-Kandidatenpfad, PostgreSQL-Restore/Grants/Trigger, native
 Cache-/FPM-Schritte, Zielkonfiguration und Konkurrenzpruefung muessen vor dem
 Einsatz tatsaechlich auf der isolierten Zielkopie bestaetigt werden. Die lokalen
 Helfertests sind keine Produktionsfreigabe.
+
+## Fortgesetzte DEV-Webabnahme im integrierten Browser (03.12.2026)
+
+Nach erneuter Benutzerfreigabe den integrierten Browser statt des weiterhin
+DNS-gestoerten Chrome verwendet. Das separate Demo-Verwaltungskonto konnte sich
+ueber den normalen Keycloak-Login ohne globale MFA-Aenderung anmelden.
+
+Tatsaechlich ueber Webformulare gespeichert, ausschliesslich Mandant19490:
+
+- Fall887: vorhandenes positives Trainerfeedback, sportliche Zusage,
+  dokumentiertes Einverstaendnis der volljaehrigen Person, Eintritt01.12.2026,
+  endgueltige Aufnahme, klar synthetischer Lizenznachweis und expliziter
+  Beitragsentscheid50%. Genau ein neues Demomitglied und eine Mannschaftszuordnung;
+  bis einschliesslich Beitragsfreigabe keine automatische Rechnung erstellt.
+- Fall891: gesetzliche Vertretung als Quelle ausgewaehlt, vorhandene
+  `DEMO Guardian` ueber Dropdown zugeordnet und Einverstaendnis gespeichert.
+  U18-Prozess blieb im Probetraining, ohne voreilige Mitgliedsanlage. Die
+  englische Uebersicht zeigt weiterhin fehlendes Trainerfeedback, sportliche
+  Zusage und Eintritt; der bestaetigte Vertretungsnachweis bleibt erhalten.
+- Fall888: aus Probetraining auf Warteliste, anschliessend ueber `Erneut pruefen`
+  zur sportlichen Pruefung. Keine Mitgliedsanlage. Nach abschliessender Korrektur
+  wechseln Zeile und Tab-Zaehler in derselben Antwort auf Review1/Pool0;
+  kein Reload und kein Zuruecksetzen von Filter, Suche, Sortierung oder aktivem Tab.
+
+DE/EN sowie Desktop und390x844px visuell geprueft. Aufnahmedialog mit deckendem
+Hintergrund, keine durchscheinende Tabelle und kein horizontaler Seitenueberlauf
+(Dokument390px/Viewport390px). Temporare Mobilansicht danach zurueckgesetzt.
+Demokatalog-Namen und eingegebene Nachweise sind Freitexte und bleiben unveraendert.
+Die vorhandene globale Beschriftung `Meine Ansichten` blieb im englischen Rahmen
+sichtbar; kein vollstaendiger neuer Abnahmestempel fuer alle fremden UI-Bereiche.
+
+### Bei der Sichtpruefung korrigiert
+
+1. Transparente Dialogflaeche: eigener `cu-admission-modal`-Hook und deckende
+   helle/dunkle Oberflaeche nur fuer Aufnahme-/Beitragsdialoge.
+2. Tab-Zaehler: neben `cachedTabs` auch das bereits materialisierte `content`-
+   Schema erneuern. Aktionsform und Benutzerfilter bleiben erhalten. Nur auf
+   erfolgreicher Mutation, nicht bei Validierungsfehlern. Der erste Ansatz ohne
+   Content-Invalidierung bestand den echten Wartelisten-Browsertest nicht und
+   wurde vor Abschluss ersetzt; eigener Regressionstest reproduziert den Fehler.
+3. Langsame Formulare: reine Faktenprojektion nutzt den vorhandenen kurzlebigen
+   Renderkontext; unnoetige und doppelte Projektionen bei Schemaaufbau entfernt.
+   Kein neuer dauerhafter Cache. Schreibaktionen, Versionspruefung und Rechte
+   bleiben frisch; nach jeder Projektion wird der Lesekontext wieder entfernt.
+   Stapelaufrufe, Rechteentzug und fehlgeschlagene Mutationen separat getestet.
+
+Native lesende CLI-Vergleichsmessung, kein Browser-SLA:
+
+| Teilabfrage | Vorher | Nachher |
+| --- | --- | --- |
+| U18-Projektion891 |71 Queries /3,002s |18 /0,791s |
+| Zusageformular887 |145 /5,368s |14 /0,621s |
+| Einverstaendnisformular887 |216 /8,063s |28 /1,115s |
+
+Inhalt und Versionsdaten identisch; kein Berechtigungs-Snapshot nach Rueckgabe.
+74 gezielte Tests/537 Assertions gruen, darunter elf neue Formular-/Schema-
+Regressionen mit157 Assertions. DE/EN3079 Schluessel erfolgreich geprueft.
+
+DEV-Dateinachlauf52 Dateien, Manifest-Pin
+`d02407922cd6434170b3719c5ba5a94c333d0de718566f76027b67f130154946`;
+Sicherung `/root/clubunio-releases/admission-dev-source-1796327846381521263`.
+26 native Fachchecks mit vollstaendigem Rollback,0 externen Lieferungen und
+unveraenderten geschuetzten Konfigurationshashes. Separater lesender Helfer
+`tools/admission-demo-web-inspect.php --inspect` bestaetigt elf Bedingungen der
+tatsaechlich gespeicherten Browserdaten, ohne weitere Schreibvorgaenge.
+
+### Migrationsstand nach parallelem Basisrelease
+
+Waehrend dieser DEV-Abnahme wurde das separat autorisierte kombinierte Aufnahme-/
+Datenschutz-Basisrelease auf Stage und PROD ausgeliefert. Nachweis:
+[Aufnahme-/Datenschutzrelease](CLUBUNIO-ADMISSION-PRIVACY-RELEASE-20261203.md),
+Dokumentationscommita0568e21. Das ist keine Auslieferung der hier neu gefundenen
+Dialog-/Performance-/Tab-Korrekturen: dieser Nachlauf hat nur DEV veraendert.
+
+Vor einem Folge-Release die aktuellen nativen Staende neu lesen; die alten
+Vorinventuren und Promotionsplaene mit fehlendem Aufnahmeschema sind ueberholt.
+Die vier vorhandenen Migrationen nicht erneut ausfuehren. Fuer einen Code-only-
+PROD-Nachlauf ebenfalls den verbindlichen SVS-Gate mit frischer Kopie verwenden.
+Die geplante Altdatenuebernahme ist weiterhin **nicht dauerhaft angewandt**;
+sie braucht den frisch geprueften Zielplan einschliesslich manueller Sonderfaelle.
+Keine Historie, Einwilligung, Lizenz oder Rechnung aus Demoergebnissen ableiten.
+
+Noch keine vollstaendige eigene TL-Login-/U18-Aufnahme-/Wiederantritts-
+Browserabnahme, kein nativer App-Build und kein echter Verband-/Provideraufruf.
+Die entsprechenden automatisierten Fachpruefungen ersetzen nicht die noch
+offenen Rollen-/Geraeteschritte. Die urspruengliche bedingte Gesamtuebernahme
+wird nicht als vollstaendig erledigt bezeichnet.
