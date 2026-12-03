@@ -1,5 +1,14 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## PROD: Vertreter im Mitgliederdossier oeffnen (04.12.2026)
+
+Eine Callbackzeile in RepresentativesRelationManager korrigiert, native
+Dateivarianten und POSIX-ACLs erhalten.64 Tests/408 Assertions, DE/EN3079 Keys,
+je13 native Kopie-/Live-Checks READ ONLY, PROD-Gate268 Erhaltungschecks und
+HTTPS200 erfolgreich. Keine DDL/DML oder Konfigurations-/Rechteaenderung;
+DEV/Stage nicht ausgeliefert.
+[Releasebeleg und Rueckweg](CLUBUNIO-REPRESENTATIVE-TAB-20261204.md).
+
 ## SV Sissach Vereins-KI auf allen Instanzen freigegeben (04.12.2026)
 
 DEV/Stage/PROD verifiziert und aktiviert, Datenschutz bestaetigt; auf expliziten

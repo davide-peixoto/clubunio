@@ -1,5 +1,14 @@
 # ClubUnio
 
+## Vertreter-Tab auf PROD korrigiert (04.12.2026)
+
+Null-Fehler beim Oeffnen durch falsch benannten Filament-Queryparameter
+behoben.64 Tests/408 Assertions und je13 native READ-ONLY-Checks auf frischer
+PROD-Kopie und live; befuellte/leere Dossiers in DE/EN vollstaendig gerendert.
+PROD-Gate268 Erhaltungschecks, ACLs erhalten, HTTPS200. Keine Vertreterdaten,
+Rechte oder Konfiguration geaendert.
+[Ursache, Abnahme und Rueckweg](deploy/CLUBUNIO-REPRESENTATIVE-TAB-20261204.md).
+
 ## SV Sissach Vereins-KI auf allen Instanzen freigegeben (04.12.2026)
 
 DEV/Stage/PROD verifiziert und aktiviert, Datenschutz bestaetigt; auf expliziten

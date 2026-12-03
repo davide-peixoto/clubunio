@@ -1,5 +1,18 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Vertreter-Tab: Renderfehler auf PROD beheben (04.12.2026)
+
+- [x] Null-Query im PROD-Log und neuem Regressionstest reproduziert;
+  Filament-Injektionsparameter korrigiert, bestehende Beziehung/Scope erhalten.
+- [x]64 Tests/408 Assertions und DE/EN erfolgreich; sechs bestehende native
+  Opt-in-Checks uebersprungen. Keine neuen UI-Texte.
+- [x] Frische PROD-Kopie und native Liveabnahme mit je13 READ-ONLY-Checks:
+  befuellte/leere Dossiers in DE/EN vollstaendig gerendert, Fremdmandant gesperrt.
+- [x] PROD-Gate268 Erhaltungschecks, Wiederholung0Writes, Schema/Runtime
+  unveraendert. Eine native Datei mit erhaltenen ACLs, Bootstrap als Runtime-
+  Benutzer und HTTPS200; keine Daten-/Rechte-/Konfigurationsmigration.
+[Nachweise und Rueckweg](CLUBUNIO-REPRESENTATIVE-TAB-20261204.md).
+
 ## SV Sissach Vereins-KI auf allen Instanzen freigegeben (04.12.2026)
 
 DEV/Stage/PROD verifiziert und aktiviert, Datenschutz bestaetigt; auf expliziten
