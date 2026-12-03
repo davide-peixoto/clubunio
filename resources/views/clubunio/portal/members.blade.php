@@ -15,7 +15,8 @@
 @forelse($members as $member)
     <tr><td>{{ $member->company ?: trim($member->first_name.' '.$member->last_name) }}</td><td>{{ app(\App\ClubUnio\Services\LookupTranslations::class)->label('member_statuses', ($member->status ?? []), tenant: $tenant->id ?? null) }}</td>
         <td>{{ $member->city }}</td><td>{{ $member->email }}</td><td>{{ $member->mobile }}</td><td>@if(\App\ClubUnio\Resources\ProfileUi::profileAllows(auth('portal')->user(), $tenant, 'invoices', 'view'))<a class="icon-button" href="{{ route('clubunio.portal.invoices',['tenant'=>$tenant->slug,'member'=>$member->id]) }}" title="{{ __('Rechnungen') }}" aria-label="{{ __('Rechnungen') }}">@svg('heroicon-o-document-text')</a>@endif
-        @if(in_array($member->id,$editableMemberIds))<a class="icon-button" href="{{ route('clubunio.portal.member.edit',['tenant'=>$tenant->slug,'member'=>$member->id]) }}" title="{{ __('Mitgliederdaten und Dokumente') }}" aria-label="{{ __('Mitgliederdaten und Dokumente') }}">@svg('heroicon-o-pencil-square')</a>@endif</td></tr>
+        @if(in_array($member->id,$editableMemberIds))<a class="icon-button" href="{{ route('clubunio.portal.member.edit',['tenant'=>$tenant->slug,'member'=>$member->id]) }}" title="{{ __('Mitgliederdaten und Dokumente') }}" aria-label="{{ __('Mitgliederdaten und Dokumente') }}">@svg('heroicon-o-pencil-square')</a>@endif
+        @if(in_array($member->id,$ahvReadableIds ?? []))<a class="icon-button" href="{{ route('clubunio.portal.member.association',['tenant'=>$tenant->slug,'member'=>$member->id]) }}" title="{{ trans('association.dossier') }}" aria-label="{{ trans('association.dossier') }}">@svg('heroicon-o-identification')</a>@endif</td></tr>
 @empty
     @include('clubunio.portal.empty-row', ['columns' => 6, 'icon' => 'heroicon-o-users', 'message' => __('Keine Mitglieder gefunden.')])
 

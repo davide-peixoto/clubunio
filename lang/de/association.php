@@ -1,5 +1,6 @@
 <?php
 return [
+    'dossier' => 'J&S-Mitgliederdaten', 'unreadable' => 'AHV-Nummer kann nicht gelesen werden.',
     'person_id' => 'SFV-PersonID', 'js_number' => 'J&S-Nummer', 'ahv' => 'AHV-Nummer',
     'stored' => 'Verschlüsselt hinterlegt', 'missing' => 'Nicht hinterlegt',
     'action' => 'SFV-Vereinsdaten', 'photo' => 'SFV-Mitgliederfoto',

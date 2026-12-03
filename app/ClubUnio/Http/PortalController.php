@@ -87,8 +87,9 @@ class PortalController
         $tenants = $actor->tenants()->get()->filter(fn ($t) => $access->canEnter($actor, $t));
         $statuses = MemberStatus::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)->orderBy('sort_order')->get(['id', 'tenant_id', 'name']);
         $editableMemberIds = $access->represented($actor, $tenant, false, 'update')->pluck('clubora.members.id')->all();
+        $ahvReadableIds = app(\App\ClubUnio\Services\MemberAhvAccess::class)->readableIds($actor, $tenant, $members->getCollection()->pluck('id')->all());
 
-        return response()->view('clubunio.portal.members', compact('tenant', 'tenants', 'members', 'q', 'statuses', 'editableMemberIds'))
+        return response()->view('clubunio.portal.members', compact('tenant', 'tenants', 'members', 'q', 'statuses', 'editableMemberIds', 'ahvReadableIds'))
             ->header('Cache-Control', 'private, no-store');
     }
 

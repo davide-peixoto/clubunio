@@ -185,8 +185,9 @@ class MemberResource extends Resource
                 ->visible(fn () => app(\App\ClubUnio\Services\SfvMemberService::class)->allowed(Filament::auth()->user(), Filament::getTenant()));
         }
         $entries[] = TextEntry::make('association_ahv_status')->label(trans('association.ahv'))
-            ->state(fn (Member $record) => trans(filled($record->ahv_encrypted) ? 'association.stored' : 'association.missing'))
-            ->visible(fn () => app(\App\ClubUnio\Services\SfvMemberService::class)->allowed(Filament::auth()->user(), Filament::getTenant()));
+            ->state(fn (Member $record) => app(\App\ClubUnio\Services\MemberAhvAccess::class)->values(Filament::auth()->user(), Filament::getTenant(), [$record->id])[$record->id] ?? null)
+            ->placeholder(trans('association.missing'))->copyable()
+            ->visible(fn (Member $record) => in_array($record->id, app(\App\ClubUnio\Services\MemberAhvAccess::class)->readableIds(Filament::auth()->user(), Filament::getTenant(), [$record->id])));
         $byField = collect($entries)->keyBy(fn ($entry) => $entry->getName());
         $groups = [
             'Person' => ['member_number', 'company', 'first_name', 'last_name', 'birth_date', 'gender.name', 'nationality.name', 'pass_number', 'sfv_person_id', 'js_number', 'association_ahv_status'],

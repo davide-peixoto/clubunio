@@ -70,6 +70,8 @@ final class MobileMemberData
                 && in_array('member-id-card-v1', $features, true)
                 && ($own || app(ModulePermissionService::class)->allows($actor, $tenant, 'members', 'view'))];
         if (! $full) { return $dto; }
+        $ahv = app(\App\ClubUnio\Services\MemberAhvAccess::class)->values($actor, $tenant, [$id]);
+        if (array_key_exists($id, $ahv)) $dto['AHVNummer'] = $ahv[$id];
         $dto += ['Firma' => $m->company, 'Geburtsdatum' => $m->birth_date?->format('Y-m-d'), 'Passnummer' => $m->pass_number,
             '_version' => MemberService::version($m)];
         foreach (self::CONTACT as $key => $column) { if ($trainer && $key === 'RechnungAn') continue; $dto[$key] = $m->{$column}; }
