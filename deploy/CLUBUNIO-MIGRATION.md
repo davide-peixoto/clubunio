@@ -1,5 +1,13 @@
 # ClubUnio migration work packages
 
+## Rollen-MFA: Stage-/PROD-Konfigurationsrelease (03.12.2026)
+
+Keine DDL oder Altdatenmigration. Exakte native Portalbedingung und ein
+dauerhaftes Rollen-MFA-Flag; Aufnahme-/Datenschutzmigrationen bereits vorhanden.
+Stage vor PROD, verschluesselte Rueckwegsicherung, je29 native Checks und
+PROD-Gate268 Erhaltungschecks,0Wiederholungsschreibvorgaenge bestanden.
+[Instanznachweise, noch offene Abnahmen und Rueckweg](CLUBUNIO-ROLE-MFA-STAGE-PROD-20261203.md).
+
 ## Materialhistorie: Mengen erst nach Inventurbestaetigung (03.12.2026)
 
 Eigenstaendiger Read-only-Abgleich auf DEV, Stage und dem datenreicheren PROD.

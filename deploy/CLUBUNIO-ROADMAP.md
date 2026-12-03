@@ -1,5 +1,15 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Rollen-MFA auf Stage und PROD aktiviert (03.12.2026)
+
+Vier echte Keycloak-Proben und je29 native Rollbackchecks erfolgreich.
+Bereits verknuepfte Mitglieder koennen auch bei deaktivierten Einladungen
+ins Portal; Admin/Office/TL und Plattform weiterhin zwingend mit MFA.
+PROD-Gate268 Erhaltungschecks, Wiederholung0Writes, Schema unveraendert;
+HTTPS200 und alle drei Policyflags true. DEV unveraendert. Aufnahme und
+Datenschutz waren bereits vollstaendig ausgerollt, nicht erneut migriert.
+[Releasebeleg, Abnahmegrenzen und Rueckweg](CLUBUNIO-ROLE-MFA-STAGE-PROD-20261203.md).
+
 ## Clubhaus Signage auf Stage/PROD (03.12.2026)
 
 - [x] Funktion DE/EN mit exakt geprueften Dateien auf Stage und PROD uebernommen.

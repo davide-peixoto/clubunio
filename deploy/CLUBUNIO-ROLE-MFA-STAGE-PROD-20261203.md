@@ -47,7 +47,7 @@ unveraendert; kein Cache-Neuaufbau gegen fremde Konfigurationsquellen.
 - Alte DEV-QA nahm pauschal301 Sekunden als veraltet an. Auf aktuellem SSO
   gilt dessen konfigurierte Maximalfrische; Test nutzt jetzt `maxAge()+1`.
   Produktive Fristen oder Sessionregeln wurden dafuer nicht abgeschwaecht.
--27 lokale PHP-Tests/118 Assertions, acht Offline-Signatur-/TOTP-Tests,
+-44 lokale PHP-Tests/247 Assertions, acht Offline-Signatur-/TOTP-Tests,
   PHP-Syntax und DE/EN3079 Schluessel erfolgreich.
 
 ## Releaseverfahren und Rueckweg
@@ -71,6 +71,39 @@ Dateien sowie verschluesselte ENV-/Cachevorherbilder wiederherstellen.
 Flag-aus nutzt die bisherige strengere MFA-Anmeldung, keine Faktoren loeschen.
 PROD-Ruecknahme erneut ueber den Releasegate; kein Datenbankrestore.
 
-**Auslieferungsbeleg folgt nach erfolgreichem Stage-/PROD-Lauf.** Diese
-Vorabnahme allein behauptet noch keine aktivierten Runtime-Flags oder
-persoenliche Browser-/physische App-Abnahme.
+## Ausgeliefert und live verifiziert
+
+Stage und PROD aktiviert, jeweils29 native Rollen-/Callback-/Middlewarechecks
+als echter Appbenutzer erfolgreich, alle synthetischen Fachdaten zurueckgerollt.
+Je zwei HTTPS-Loginstarts: Vereinslogin ohne pauschale starke ACR, Plattform
+weiterhin mit starker ACR; PKCE-S256 in beiden Faellen. /up jeweils200.
+Abschliessend alle Runtimeflags gelesen: DEV, Stage und PROD jeweils true;
+DEV weder deployt noch konfiguriert. Keine gemeinsamen Dienste neu gestartet.
+
+Stage-Sicherung `stage-before-1796333961892693328`, PROD-Sicherung
+`prod-before-1796334736411692011` unter dem privaten Releaseverzeichnis.
+ENV-/Configvorherbilder verschluesselt und Entschluesselung bytegleich geprueft.
+Quellstand `e0274cd0151b0e9ca59b3d2562936a7f85f5fd6e`, Planhelfer8797c1b0.
+
+PROD-Gate66fc19de65694b0d9df85b7d0887cee6 erfolgreich: frischer kompletter
+Restore,268 native Erhaltungschecks, Kopiedelta3 Inserts/98 Updates ohne Konflikt,
+Wiederholung0Writes, keine Live-Imports. Schema unveraendert:
+`cc94b736fe23b479877d76b512a90ed9f9a01d9f188c32736aa78380b79ac6dc`.
+Alle16 History-Runtimepins exakt, keine Ausgangsabweichungen; Importvertrag
+erst nach erfolgreichem Ownerdeploy/Hashabgleich gebunden.
+
+Der erste Gateaufruf wartete auf den parallel freigegebenen Clubhaus-Release.
+Anschliessend war der alte Quellsnapshot korrekt als zu alt gesperrt. Den bereits
+frisch exportierten Snapshot dieses erfolgreich abgeschlossenen Releases
+wiederverwendet; dessen Schema und vollstaendige History-Runtime zuvor identisch
+geprueft. Kein neuer Exportjob, keine Umgehung von Frische-/Delta-Guards.
+
+[Stage-Nachweis](evidence/role-mfa-stage-prod-20261203/complete-stage.json),
+[PROD-Nachweis](evidence/role-mfa-stage-prod-20261203/complete-prod.json),
+[PROD-Gate](evidence/role-mfa-stage-prod-20261203/prod-gate.json).
+
+Noch getrennt offen: persoenliche Browser- und physische iOS-/Android-Abnahme,
+neuer freigegebener App-Build fuer die Datenschutzoberflaeche sowie fachlich
+gepruefte Altantrags-/Materialbestandsuebernahme. Kein echter Versand durch QA.
+Aufnahmepolicy auf Stage-SV-Sissach1 und PROD-SV-Sissach12 zudem rein lesend
+als enabled bestaetigt; keine erneute Aktivierung oder Migration dieser Pakete.

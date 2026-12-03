@@ -1,5 +1,14 @@
 # Rollenbezogene MFA
 
+## Aktueller Stand: DEV, Stage und PROD aktiv (03.12.2026)
+
+Rollenpolicy auf allen drei Instanzen aktiv. Stage/PROD je29 native Checks,
+vier echte Providerproben, HTTPS-Einstiege und PROD-Gate268 Erhaltungschecks
+erfolgreich. Geschuetzte Rollen/Plattform bleiben MFA-pflichtig, freiwillige
+Faktoren erhalten. [Release, Nachweise und Rueckweg](CLUBUNIO-ROLE-MFA-STAGE-PROD-20261203.md).
+
+## Historischer DEV-Abschluss
+
 Aktueller Folgeauftrag abgeschlossen: natives Rollen-MFA-Paket mit 29 Checks
 und 55 Regressionstests auf DEV aktiviert, Plattform-OTP-/ACR-Providerabnahme
 erfolgreich. Erster Versuch und Rueckweg bleiben unten historisch dokumentiert.
