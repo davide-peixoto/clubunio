@@ -76,3 +76,21 @@ Bilddateien; kein Schema-/Backend-/App-Release. Erneutes PROD-Gate mit neuer
 Kopie und versiegeltem Installer. Bestehende Dateirechte einschliesslich
 benannter POSIX-ACLs erhalten; Lesbarkeit als Webapp-Benutzer pruefen.
 Auslieferungsnachweis und konkreter Rueckweg folgen nach Gate/HTTPS-Abnahme.
+
+### Native Formularpruefung und gezielte Berechtigungskorrektur
+
+Erster Bilder-Installer hat28 Dateien hashgleich ausgeliefert und deren
+bestehende ACLs erhalten. Die anschliessende native PHP-Pruefung stoppte:
+Beide bereits vorhandenen, root-eigenen Formularskripte haben eine benannte
+users-rc-ACL ohne Rechte. Der konfigurierte PHP-FPM-Benutzer runcloud ist davon
+betroffen; root-Lint wuerde diesen Fehler nicht erkennen. Keine PHP-/SMTP-
+Inhalte durch das Bilderpaket geaendert.
+
+Das Gate hat den Releaseabschluss verweigert. Unter cycle.lock, nach erneutem
+exaktem Schema-/Runtime-/Artefaktabgleich und bestandenem Kopiebeleg wurde die
+unveraenderte vorherige Importfreigabe aus dem Fehlerbeleg bytegenau restauriert;
+kein neuer Vertrag oder Live-Import. Separates versiegeltes Folgepaket prueft
+alle28 ausgelieferten Dateien und die bisherigen Formular-Hashes/ACLs. Es
+ergaenzt ausschliesslich user:runcloud:r-- fuer inquiry.php und inquiry-options.php,
+erhaelt alle anderen ACL-Eintraege und prueft Lesen/PHP-Syntax als Poolbenutzer.
+SMTP, Captcha-Konfiguration und Dateiinhalte bleiben unveraendert.
