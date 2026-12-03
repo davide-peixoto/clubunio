@@ -146,7 +146,7 @@ return json_decode(<<<'JSON'
   "reference_sv_sissach_name": "SV Sissach",
   "reference_sv_sissach_text": "Beim SV Sissach entstand die Idee für ClubUnio. Aus der Arbeit auf dem Trainingsplatz, in der Vereinsorganisation und im Vorstand wurde Schritt für Schritt eine Lösung für den Vereinsalltag. Die Erfahrungen aus Sissach prägen ClubUnio bis heute.",
   "gallery_title": "Backend und App im Einsatz.",
-  "gallery_intro": "Backend-Aufnahmen aus FC Horizon · DEMO und Android-Aufnahmen der App-Masken mit fiktiven Beispieldaten. Die Bilder zeigen den Stand vom November 2026; neuere Funktionen beschreiben wir in den Funktionskarten.",
+  "gallery_intro": "Aktuelle Backend- und öffentliche Signage-Aufnahmen vom 3. Dezember 2026 aus FC Horizon · DEMO. Die Android-Aufnahmen der App-Masken stammen vom November 2026. Alle gezeigten Vereinsdaten sind fiktiv.",
   "screen_social": "Social-Media-Beiträge vorbereiten",
   "screen_veo": "Veo-Aufnahmeplanung",
   "screen_trainer": "Trainerportal",
@@ -209,6 +209,8 @@ return json_decode(<<<'JSON'
   "clubhouse_title": "Das Clubhaus gehört dazu",
   "clubhouse_text": "Öffnungszeiten und Speisekarten pflegen, Anfragen und Reservationen nach Ressourcen und Kapazitäten koordinieren. Dokumente können für eine strukturierte Speisekarte aufbereitet werden; KI-Vorschläge werden vor der Veröffentlichung geprüft.",
   "events_title": "Veranstaltungen mit klaren Regeln",
-  "events_text": "Vereinsveranstaltungen mit Anmeldefristen, Kapazitäten und Teilnahmebedingungen organisieren. Gruppen und Rollen helfen, die passenden Personen zu erreichen und den Überblick zu behalten."
+  "events_text": "Vereinsveranstaltungen mit Anmeldefristen, Kapazitäten und Teilnahmebedingungen organisieren. Gruppen und Rollen helfen, die passenden Personen zu erreichen und den Überblick zu behalten.",
+  "screen_material": "Materialbestände und Übergaben",
+  "screen_clubhouse": "Clubhaus – Speisekarten verwalten"
 }
 JSON, true, 512, JSON_THROW_ON_ERROR);

@@ -146,7 +146,7 @@ return json_decode(<<<'JSON'
   "reference_sv_sissach_name": "SV Sissach",
   "reference_sv_sissach_text": "The idea for ClubUnio began at SV Sissach. Coaching, organising club activities and serving on the board shaped it into a tool for everyday club operations. What we learned in Sissach still shapes ClubUnio today.",
   "gallery_title": "Backend and app in action.",
-  "gallery_intro": "Backend captures from FC Horizon · DEMO and Android captures of real app screens using fictional data. Images show the November 2026 interface; newer features are described in the feature cards.",
+  "gallery_intro": "Current backend and public signage captures from FC Horizon · DEMO, taken on 3 December 2026. Android captures of the app screens date from November 2026. All club data shown is fictional.",
   "screen_social": "Prepare social media posts",
   "screen_veo": "Veo recording plan",
   "screen_trainer": "Coach portal",
@@ -209,6 +209,8 @@ return json_decode(<<<'JSON'
   "clubhouse_title": "Bring your clubhouse into the picture",
   "clubhouse_text": "Maintain opening hours and menus, and coordinate enquiries and reservations by resource and capacity. Documents can be prepared as structured menus; AI suggestions are reviewed before publication.",
   "events_title": "Events with clear rules",
-  "events_text": "Organise club events with registration deadlines, capacities and participation rules. Groups and roles help you reach the right people and keep track of participation."
+  "events_text": "Organise club events with registration deadlines, capacities and participation rules. Groups and roles help you reach the right people and keep track of participation.",
+  "screen_material": "Equipment stock and handovers",
+  "screen_clubhouse": "Clubhouse – manage menus"
 }
 JSON, true, 512, JSON_THROW_ON_ERROR);

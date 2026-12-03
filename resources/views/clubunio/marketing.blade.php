@@ -1,6 +1,6 @@
 @php
 $t = fn ($key, $replace = []) => trans('marketing.'.$key, $replace);
-$screenRoot = '/images/marketing/2026-11-24/'.$locale.'/';
+$screenRoot = '/images/marketing/2026-12-03/'.$locale.'/';
 @endphp
 <!doctype html>
 <html lang="{{ $locale }}">
@@ -10,8 +10,8 @@ $screenRoot = '/images/marketing/2026-11-24/'.$locale.'/';
 <meta name="theme-color" content="#164b8a"><meta property="og:title" content="{{ $t('page_title') }}"><meta property="og:description" content="{{ $t('description') }}"><meta property="og:type" content="website">
 <link rel="canonical" href="{{ route('clubunio.marketing', ['locale' => $locale]) }}">
 @foreach($languages as $code => $name)<link rel="alternate" hreflang="{{ $code }}" href="{{ route('clubunio.marketing', ['locale' => $code]) }}">@endforeach
-<link rel="icon" type="image/svg+xml" href="/brand/blue-v1/clubunio-symbol.svg?v=3"><link rel="stylesheet" href="/css/clubunio-marketing.css?v=20261203">
-<script src="/js/clubunio-marketing.js?v=20261203" defer></script>
+<link rel="icon" type="image/svg+xml" href="/brand/blue-v1/clubunio-symbol.svg?v=3"><link rel="stylesheet" href="/css/clubunio-marketing.css?v=20261203b">
+<script src="/js/clubunio-marketing.js?v=20261203b" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">{{ $t('skip') }}</a>
@@ -20,7 +20,7 @@ $screenRoot = '/images/marketing/2026-11-24/'.$locale.'/';
 <div class="header-actions"><div class="languages" aria-label="{{ $t('language') }}">@foreach($languages as $code => $name)<a lang="{{ $code }}" hreflang="{{ $code }}" href="{{ route('clubunio.marketing', ['locale' => $code]) }}" @if($code === $locale) aria-current="page" @endif>{{ strtoupper($code) }}</a>@endforeach</div><a class="login" href="https://app.clubunio.com">{{ $t('login') }} ↗</a></div></header>
 <main id="main">
 <section class="hero wrap"><div class="hero-copy"><p class="eyebrow"><span></span>{{ $t('eyebrow') }}</p><h1>{{ $t('hero_a') }}<br>{{ $t('hero_b') }}<br><em>{{ $t('hero_c') }}</em></h1><p class="lead">{{ $t('hero_text') }}</p><div class="buttons"><a class="button" href="#inquiry">{{ $t('demo') }} <span>↗</span></a><a class="text-link" href="#features">{{ $t('explore') }} ↓</a></div><p class="hero-note">{{ $t('hero_note') }}</p><p class="small-note">{{ $t('origin') }}</p></div>
-<div class="hero-visual"><div class="visual-top"><span>CLUBUNIO / FC HORIZON</span></div><div class="hero-image"><a href="{{ $screenRoot }}dashboard.jpg" data-lightbox aria-label="{{ $t('enlarge') }} – {{ $t('screen_dashboard') }}"><img src="{{ $screenRoot }}dashboard.jpg" alt="{{ $t('screen_dashboard') }}" width="2290" height="1120" fetchpriority="high"></a></div><div class="visual-bottom"><strong>{{ $t('connected') }}</strong><span>{{ $t('fiction') }}</span></div></div></section>
+<div class="hero-visual"><div class="visual-top"><span>CLUBUNIO / FC HORIZON</span></div><div class="hero-image"><a href="{{ $screenRoot }}dashboard.jpg" data-lightbox aria-label="{{ $t('enlarge') }} – {{ $t('screen_dashboard') }}"><img src="{{ $screenRoot }}dashboard.jpg" alt="{{ $t('screen_dashboard') }}" width="2289" height="1063" fetchpriority="high"></a></div><div class="visual-bottom"><strong>{{ $t('connected') }}</strong><span>{{ $t('fiction') }}</span></div></div></section>
 <div class="connection-strip"><div class="wrap"><span>{{ $t('connected') }}</span><strong>bexio</strong><span class="strip-mark">SFV / ASF</span><span>{{ $t('app_title') }}</span><span>Signage</span></div></div>
 <section class="wrap section" id="features">
     <p class="eyebrow">{{ $t('section_label') }}</p>
@@ -31,7 +31,7 @@ $screenRoot = '/images/marketing/2026-11-24/'.$locale.'/';
             <article class="feature">
                 <h3>{{ $t($key.'_title') }}</h3>
                 <p>{{ $t($key.'_text') }}</p>
-                @if(in_array($key, ['workspace','members','planning','facilities','expenses','tasks','social','veo'], true))
+                @if(in_array($key, ['workspace','members','planning','facilities','expenses','tasks','social','veo','material','clubhouse'], true))
                     @include('clubunio.marketing-screenshot', ['screen' => $key])
                 @endif
             </article>

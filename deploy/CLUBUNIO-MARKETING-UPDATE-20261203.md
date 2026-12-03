@@ -46,3 +46,33 @@ clubunio.com/ sowie /de/, /en/ und beide /privacy/-Seiten nach Auslieferung
 HTTP 200, neue DE/EN-Inhalte und Login-/Formularintegration geprueft.
 Live-Chrome zeigt die neuen Funktionskarten korrekt.
 [Sanitisierter Releasebeleg](evidence/marketing-20261203/release.json).
+
+## Neue Demoaufnahmen nach Betreiberanmeldung
+
+24 neue unverfaelschte JPEGs unter public/images/marketing/2026-12-03/{de,en}:
+je Dashboard, Arbeitsbereich, Mitglieder, Teamplanung, Anlagenplanung, Spesen,
+Aufgaben, Social Media, Veo, Materialverwaltung, Clubhaus und oeffentliche Signage.
+Alle Backendbilder stammen aus der vollstaendigen angemeldeten DEV-Anwendung
+im bereits bestehenden FC-Horizon-Demoverein19490. Dashboard unterhalb der
+persoenlichen Begruessung aufgenommen; Navigation und Topbar bleiben sichtbar.
+Keine Bildretusche, generierten Ersatzmasken oder echten Mitgliederdaten.
+Vorhandene fiktive November-Termine ueber normale Datums-/Listenfilter gewaehlt.
+
+Nur im Demo-Mandanten drei Materialartikel mit Anfangsbestaenden24/30/40,
+eigener Lagerort und DE/EN-Auswahlwerte ueber die bestehenden Fachservices
+angelegt. Zwei zweisprachige Clubhaus-Menueentwuerfe und eine Oeffnungsregel
+ergaenzt, keine Menues veroeffentlicht. Keine echten Nachrichten/Provideraufrufe.
+Signage kurz fuer die Aufnahme oeffentlich und Demo-Wochentag passend gestellt;
+beide vorherigen Werte danach wiederhergestellt. PROD-Fachdaten unveraendert.
+
+Backend/Signage referenzieren die neue Bildserie; native Appbilder behalten
+ihren ausgewiesenen Novemberstand. Material/Clubhaus jetzt direkt bebildert.
+Bildverhaeltnis angepasst, Lightbox DE/Desktop und EN/390px einschliesslich
+Schliessen, geladenem Original und fehlendem horizontalem Ueberlauf geprueft.
+Sprachpruefung und MarketingWebsiteTest3/43 erneut erfolgreich.
+
+Migrationsplan: statisch drei Hauptseiten, Marketing-CSS und24 versionierte
+Bilddateien; kein Schema-/Backend-/App-Release. Erneutes PROD-Gate mit neuer
+Kopie und versiegeltem Installer. Bestehende Dateirechte einschliesslich
+benannter POSIX-ACLs erhalten; Lesbarkeit als Webapp-Benutzer pruefen.
+Auslieferungsnachweis und konkreter Rueckweg folgen nach Gate/HTTPS-Abnahme.

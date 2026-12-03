@@ -19,8 +19,8 @@ final class MarketingWebsiteTest extends TestCase
                 ->assertDontSee('data-price=', false)
                 ->assertSee('id="app"', false)
                 ->assertSee('/images/marketing/2026-11-24/'.$locale.'/app-chat.png', false)
-                ->assertSee('/images/marketing/2026-11-24/'.$locale.'/members.jpg', false)
-                ->assertSee('/images/marketing/2026-11-24/'.$locale.'/planning.jpg', false);
+                ->assertSee('/images/marketing/2026-12-03/'.$locale.'/members.jpg', false)
+                ->assertSee('/images/marketing/2026-12-03/'.$locale.'/planning.jpg', false);
             foreach (config('clubunio-marketing.plans') as $plan) {
                 $response->assertSee('data-inquiry-plan="'.$plan['key'].'"', false);
             }
