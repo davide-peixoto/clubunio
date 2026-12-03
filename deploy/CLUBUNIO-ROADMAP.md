@@ -1,5 +1,14 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Historische Materialdaten abgeglichen (03.12.2026)
+
+DEV/Stage/PROD separat lesend geprueft, 40 PDF-Varianten hashverifiziert.
+PROD: zwoelf bestaetigte historische Uebergaben, sechs offene Quittungen und
+ein Nichtmaterial-Testbeleg; DEV nur ein Testbeleg, Stage keine Altquittung.
+Keine heutigen Bestaende ohne Inventurbestaetigung erfunden. Private Fallliste
+erstellt; Bestandsbuchung bleibt bis zur Verbleib-/Zustandsklaerung offen.
+[Nachweise, Fortsetzung und Rueckweg](CLUBUNIO-MATERIAL-HISTORY-20261203.md).
+
 ## Websiteanfragen im ERPNext-CRM (03.12.2026)
 
 Formularanfragen werden verschluesselt zwischengespeichert und automatisch als

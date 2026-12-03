@@ -1,5 +1,13 @@
 # ClubUnio migration work packages
 
+## Materialhistorie: Mengen erst nach Inventurbestaetigung (03.12.2026)
+
+Eigenstaendiger Read-only-Abgleich auf DEV, Stage und dem datenreicheren PROD.
+Historische Unterschrift nicht mit heutigem Bestand gleichsetzen; Testbelege
+ausschliessen, offene Quittungen und aktuelle Verwahrung getrennt klaeren.
+Private Einzelfallliste erstellt; noch keine Mengenmigration oder Deployments.
+[Instanzzahlen, Nachweise und verbindliche Fortsetzung](CLUBUNIO-MATERIAL-HISTORY-20261203.md).
+
 ## Vereinsmodule: Designprüfung ohne Migration (01.12.2026)
 
 Reines Zwei-Dateien-Webdelta auf DEV: mobile Planungskonflikte einspaltig und
