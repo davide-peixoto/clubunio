@@ -1,5 +1,5 @@
 """Build a pinned, DEV-only file delta from committed source; preserve native edits."""
-import base64, hashlib, json, pathlib, shlex, subprocess, tempfile
+import base64, hashlib, json, pathlib, shlex, subprocess, tempfile, sys
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 FILES='''app/ClubUnio/Services/ClubhouseSignage.php
@@ -32,6 +32,11 @@ def main():
     read='import pathlib,json,base64,hashlib; r=pathlib.Path("/var/www/svs-laravel/current").resolve(); names='+repr(FILES)+'; print(json.dumps({"root":str(r),"files":{n:base64.b64encode((r/n).read_bytes()).decode() if (r/n).is_file() else None for n in names},"protected":{n:hashlib.sha256((r/n).read_bytes()).hexdigest() for n in [".env","bootstrap/cache/config.php","composer.lock"]}}))'
     native=json.loads(ssh('sudo -n python3 -c '+shlex.quote(read)))
     out=ROOT/'storage/app/private/clubhouse-signage-release';out.mkdir(parents=True,exist_ok=True)
+    if '--verify' in sys.argv:
+        installed=json.loads((out/'source.json').read_text(encoding='utf-8'))
+        assert native['root']==installed['root'] and native['protected']==installed['protected']
+        assert native['files']==installed['files'],'Installed source differs from reviewed payload'
+        print(json.dumps({'verified_files':len(FILES),'configuration_unchanged':True,'root':native['root']}));return
     payload={};before={};sources={}
     for name in FILES:
         proposed=normalize(git('show',revision+':'+name),name)

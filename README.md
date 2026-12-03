@@ -1,5 +1,14 @@
 # ClubUnio
 
+## Clubhaus Signage auf DEV (03.12.2026)
+
+Tagesangebot, Speisen/Getraenke, heutige Spiele und rotierende Sponsorenleiste
+im ClubUnio-/aktivierten Vereinsdesign. DE/EN, eigener Freigabekanal und
+geschuetzte Entwurfsvorschau; 20 SV-Sissach-Demoartikel vorbereitet.
+56 lokale Tests, 15 native Rollbackchecks und 24 Browserlayouts erfolgreich.
+Nur DEV, oeffentliche Clubhaus-Ausgabe aus; Stage/PROD unveraendert.
+[Bedienung, Release und Migrationsplan](deploy/CLUBUNIO-CLUBHOUSE-SIGNAGE-20261203.md).
+
 ## Aufnahme und Kontodatenschutz auf allen Instanzen (03.12.2026)
 
 DEV186, Stage187, PROD188 Migrationen; je45 native Rollbackchecks erfolgreich.

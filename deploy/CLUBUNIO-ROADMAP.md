@@ -1,5 +1,18 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Clubhaus Signage auf DEV (03.12.2026)
+
+- [x] TV-Modus mit Tagesangebot, Preisen, Tagesspielen und Sponsorenrotation.
+- [x] ClubUnio-/aktiviertes Vereinsdesign und DE/EN-Menuevarianten.
+- [x] Eigener Signage-Kanal, Publikationssnapshots und geschuetzte Entwurfsvorschau.
+- [x] 20 SV-Sissach-Demoartikel, Tagesangebot und vier DEMO-Logos intern vorbereitet.
+- [x] 56 Fachtests, 15 native Rollbackchecks, 24 Browserlayouts und HTTPS geprueft.
+- [ ] Angemeldete interaktive Vereinsabnahme und echte Sponsorlogos.
+- [ ] Bewusste Karten-/Bildschirmfreigabe; Stage/PROD-Promotion separat.
+
+Keine DDL, Bestandsdaten erhalten; oeffentlicher DEV-Clubhaus-Schalter aus.
+[Release, Daten und Rueckweg](CLUBUNIO-CLUBHOUSE-SIGNAGE-20261203.md).
+
 ## Aufnahme und Kontodatenschutz ausgeliefert (03.12.2026)
 
 DEV186, Stage187, PROD188 Migrationen; je45 native Rollbackchecks erfolgreich.

@@ -1,5 +1,15 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Clubhaus Signage auf DEV (03.12.2026)
+
+18 SHA-gepruefte Runtime-Dateien gezielt installiert, keine DDL/Konfiguration.
+15 native Rollbackchecks, DE/EN-Komponentenrender je20 Artikel/4 DEMO-Sponsoren,
+24 statische Browserlayouts; CSS/JS/bisherige Signage HTTPS200.
+Karten21/22/23 und Tagesangebot fuer interne Vorschau vorbereitet, weiterhin
+Entwuerfe; neuer oeffentlicher Clubhaus-Schalter aus (HTTPS404).
+Dateirueckweg `/root/clubhouse-signage-dev-1796329330508704347`.
+Stage/PROD unveraendert. [Release und Migrationsplan](CLUBUNIO-CLUBHOUSE-SIGNAGE-20261203.md).
+
 ## Aufnahme und Kontodatenschutz auf DEV/Stage/PROD (03.12.2026)
 
 DEV186, Stage187, PROD188 Migrationen; je45 native Rollbackchecks erfolgreich.

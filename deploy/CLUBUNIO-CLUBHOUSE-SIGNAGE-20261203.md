@@ -79,9 +79,42 @@ gezielte Ruecknahme der drei Testkarten und des neuen Settings.
 
 ## Pruefstand
 
-Lokale Fachtests und native DEV-/HTTPS-Abnahme werden nach Ausfuehrung unten
-mit konkreten Ergebnissen nachgefuehrt. Statische Browserabnahme: 24 Layouts
+Lokale Fachtests: 56 Tests / 344 Assertions bestanden. Native DEV-Abnahme:
+15 PostgreSQL-Pruefungen mit vollstaendigem Rollback; Bestandsmenues und
+Einstellungen erhalten. Authentifizierte Livewire-Komponenten mit fluechtiger
+CLI-Sitzung DE/EN nativ gerendert: jeweils 20 Artikel und vier DEMO-Sponsoren,
+3,350 bzw. 3,024 Sekunden. Kein dauerhafter Login und kein Provideraufruf.
+Statische Browserabnahme: 24 Layouts
 DE/EN, ClubUnio/Verein, TV1920/1280 und Mobil390, leere und lange Spiellisten;
 keine abgeschnittenen Zeilen oder horizontalen Ueberlaeufe. Echte Player-Timer:
 Rotation, Netzfehler, Wiederaufnahme und Freigabeentzug erfolgreich.
 Belege lokal unter `storage/app/private/clubhouse-signage-qa/` (nicht committen).
+
+## DEV-Auslieferung und Demodaten
+
+Runtime-Quellcommit `a2235420`, 18 gezielte Dateien auf bestehendem DEV-Release
+`/var/www/svs-laravel/releases/20261128-clubunio-bexio-members-v1` installiert.
+Dateisicherung `/root/clubhouse-signage-dev-1796329330508704347`, SHA-gepinntes
+Manifest `18371f0418ac1938f8976fa96139c85dd4fc30abbdd8da28eed5016b9035ea0c`.
+Bekannte native Git-Quellen aller acht geaenderten Bestandsdateien identifiziert;
+keine fremden Runtime-Aenderungen oder Konfiguration ueberschrieben.
+Viewcache und FPM erneuert. Kein Schema-/Datenbankrefresh und keine Stage-/
+PROD-Aenderung.
+
+SV Sissach DEV/Mandant4: nur DEMO-Karten21/22/23 (20 Positionen) von Revision1
+auf Revision2 ergaenzt: getrennte EN-Artikelnamen/Allergen-/Ernaehrungslisten
+und Kategorien. Eigene Menueentwuerfe bleiben ohne Kanaele/Publikation.
+Neues Setting ausschliesslich fuer diesen DEV-Verein: Tagesangebot
+Bratwurst/Pommes CHF14.50, Demo-Foto, vier klar bezeichnete DEMO-Partner mit
+ClubUnio-Platzhalterlogo. Oeffentliche Aktivierung bleibt AUS.
+Bestandskarte6 unveraendert. Vorbereitung wiederholt:0 neue Karten/0 Updates.
+Private Vorherdatei und Wiederholungsmarker unter
+`storage/app/private/clubhouse-signage-demo-20261203.json[.before]` auf DEV.
+
+HTTPS: Player-CSS200, Player-JS200, bisherige Signage200, gesperrter
+Clubhaus-Player404 wie vorgesehen. Echter Chrome-Einstieg erreicht den
+regulaeren Keycloak-Login; keine angemeldete interaktive Abnahme behauptet.
+Interner Einstieg nach Anmeldung und Vereinsauswahl SV Sissach:
+`/signage-preview?displayMode=clubhouse&previewDrafts=1`.
+Echte Sponsorenlogos und oeffentliche Kartenfreigabe werden bewusst gepflegt;
+DEMO-Logos behaupten keine tatsaechlichen Sponsoringvertraege.
