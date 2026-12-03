@@ -3728,3 +3728,12 @@ ohne Plattformrechte. Regulaere MFA eingerichtet, falscher OTP abgewiesen;
 beide nativen HTTPS-Pairinglogins und sechs API-Lesepfade200, fremder Verein403.
 Geheimnisse nur privat, keine Storeeinreichung; Apple-Anmeldung bleibt offen.
 [Abnahme und MFA-Reviewanleitung](CLUBUNIO-DEV-HORIZON-STORE-REVIEW-20261203.md).
+
+
+## Korrektur: Storekonten ohne MFA (03.12.2026)
+
+Nur zwei exakt gepinnte FC-Horizon-Vereinsadmins auf DEV von MFA ausgenommen;
+OTP-Credentials entfernt. Plattform/weitere Vereine/Stage/PROD ausgeschlossen.
+15 Tests/70 Assertions, Passwort-Only-Pairinglogins und Isolation erfolgreich.
+Fruehere MFA-Anleitung fuer diese Storekonten aufgehoben.
+[Abnahme und Rueckweg](CLUBUNIO-DEV-HORIZON-STORE-REVIEW-20261203.md).

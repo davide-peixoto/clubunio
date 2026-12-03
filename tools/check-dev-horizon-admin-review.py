@@ -1,14 +1,9 @@
-"""Real HTTPS native pairing/Keycloak check, DEV synthetic accounts only. No secrets printed."""
-import json, pathlib, requests, secrets, hashlib, urllib.parse, base64, hmac, struct, time
+"""Password-only native pairing check for the exact DEV Store admin exception; OTP pages fail. No secrets printed."""
+import json, pathlib, requests, secrets, hashlib, urllib.parse
 from bs4 import BeautifulSoup
 creds=json.loads((pathlib.Path.home()/'Documents/ClubUnio-Private/FC-Horizon-DEV-Store-Admin-Zugang.json').read_text())
 origin=creds['origin']; api=origin+'/api/mobile/v1/'
 assert origin=='https://dev.clubunio.ch' and creds['tenant_id']==19490 and len(creds['accounts'])==2
-def totp(secret):
-    key=secret.encode('ascii')
-    digest=hmac.new(key,struct.pack('>Q',int(time.time())//30),hashlib.sha1).digest()
-    offset=digest[-1]&15
-    return str((struct.unpack('>I',digest[offset:offset+4])[0]&0x7fffffff)%1000000).zfill(6)
 for entry in creds['accounts']:
     s=requests.Session(); s.headers['Accept']='application/json'
     proof=secrets.token_hex(32)
@@ -25,7 +20,7 @@ for entry in creds['accounts']:
     fields.update(username=entry['username'],password=entry['password'],credentialId='')
     r=s.post(action,data=fields,allow_redirects=False,timeout=30)
     callback=None
-    for i in range(24):
+    for i in range(12):
         if r.is_redirect:
             url=urllib.parse.urljoin(r.url,r.headers['Location'])
             if url.startswith('clubunio-auth://signin'):
@@ -33,41 +28,8 @@ for entry in creds['accounts']:
             assert urllib.parse.urlsplit(url).hostname in ['auth.clubunio.com','dev.clubunio.ch'], 'Unexpected redirect host'
             r=s.get(url,allow_redirects=False,timeout=30)
         else:
-            soup=BeautifulSoup(r.text,'html.parser')
-            setup=soup.find('form',id='kc-totp-settings-form')
-            otp=soup.find('form',id='kc-otp-login-form')
-            reauth=soup.find('form',id='kc-form-login')
-            form=setup or otp or reauth
-            assert form is not None, 'Unexpected MFA page: '+str({'path':urllib.parse.urlsplit(r.url).path,'forms':[(f.get('id'),[i.get('name') for i in f.select('input[name]')]) for f in soup.find_all('form')],'alerts':[x.get_text(strip=True) for x in soup.select('.kc-feedback-text')]})
-            action=urllib.parse.urljoin(r.url,form['action'])
-            assert urllib.parse.urlsplit(action).hostname=='auth.clubunio.com'
-            fields={i['name']:i.get('value','') for i in form.select('input[name]')}
-            for btn in form.select('button[name]'):
-                if btn.get('name') not in ['cancel-aia','cancel']:
-                    fields[btn['name']]=btn.get('value','')
-            if reauth:
-                fields['password']=entry['password']
-                if 'username' in fields: fields['username']=entry['username']
-                r=s.post(action,data=fields,allow_redirects=False,timeout=30)
-                continue
-            if setup:
-                secret=fields['totpSecret']
-                entry['totp_secret']=secret
-                entry['totp_secret_base32']=base64.b32encode(secret.encode('ascii')).decode('ascii').rstrip('=')
-                (pathlib.Path.home()/'Documents/ClubUnio-Private/FC-Horizon-DEV-Store-Admin-Zugang.json').write_text(json.dumps(creds,indent=2))
-                fields.update(totp=totp(secret),userLabel='Dedicated Store reviewer')
-            else:
-                assert entry.get('totp_secret'), 'Authenticator recovery needs private seed'
-                # Check that an invalid second factor is rejected before using the correct one.
-                bad=fields.copy(); bad['otp']='000000' if totp(entry['totp_secret'])!='000000' else '999999'
-                invalid=s.post(action,data=bad,allow_redirects=False,timeout=30)
-                assert invalid.status_code==200 and BeautifulSoup(invalid.text,'html.parser').find('form',id='kc-otp-login-form'), 'Invalid OTP was not rejected'
-                form=BeautifulSoup(invalid.text,'html.parser').find('form',id='kc-otp-login-form')
-                action=urllib.parse.urljoin(invalid.url,form['action'])
-                fields={i['name']:i.get('value','') for i in form.select('input[name]')}
-                time.sleep(31-(time.time()%30))  # Fresh time step; never bypass OTP replay protection.
-                fields['otp']=totp(entry['totp_secret'])
-            r=s.post(action,data=fields,allow_redirects=False,timeout=30)
+            title=BeautifulSoup(r.text,'html.parser').find('title')
+            raise RuntimeError('Login did not complete: '+str(r.status_code)+' '+(title.get_text() if title else 'no page title'))
     assert callback and callback['pair'][0]==pair['pair'], 'Missing native callback'
     s.headers['Accept']='application/json'
     r=s.post(api+'session/security/redeem',json={'pair':pair['pair'],'proof':proof,'return_secret':callback['return_secret'][0]},timeout=30)
@@ -80,6 +42,6 @@ for entry in creds['accounts']:
         for path in ['profile','clubs/19490/bootstrap','clubs/19490/my-teams','clubs/19490/planning/events','clubs/19490/members','clubs/19490/expenses','clubs/4/bootstrap']:
             r=s.get(api+path,timeout=30); results[path]=r.status_code
             assert r.status_code==(403 if path=='clubs/4/bootstrap' else 200), (path,r.status_code)
-        print(json.dumps({'store':entry['store'],'native_pairing_login':True,'mfa_completed':True,'endpoints':results,'context_keys':list(context.json().get('data',{}))}))
+        print(json.dumps({'store':entry['store'],'native_pairing_login':True,'mfa_required':False,'endpoints':results,'context_keys':list(context.json().get('data',{}))}))
     finally:
         r=s.delete(api+'session',timeout=30); assert r.status_code==200; print('Test session revoked: '+str(r.status_code))

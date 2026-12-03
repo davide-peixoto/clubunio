@@ -22,10 +22,11 @@ final class RoleMfaPolicy
             return false;
         }
         $db = DB::connection('clubunio');
-        if ($db->table('clubora.platform_admins')->where('account_id', $actor->id)->where('active', true)->exists()
-            || $db->table('clubora.tenant_accounts')->where('account_id', $actor->id)->whereIn('role', self::PROTECTED_ROLES)->exists()) {
+        if ($db->table('clubora.platform_admins')->where('account_id', $actor->id)->where('active', true)->exists()) {
             return true;
         }
+        if (app(StoreReviewMfaException::class)->allows($actor)) return false;
+        if ($db->table('clubora.tenant_accounts')->where('account_id', $actor->id)->whereIn('role', self::PROTECTED_ROLES)->exists()) return true;
         if (! Schema::connection('clubunio')->hasTable('clubora.technical_leads')) {
             return false;
         }

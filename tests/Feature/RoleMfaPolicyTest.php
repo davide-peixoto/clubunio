@@ -41,6 +41,44 @@ SQL);
         return Account::findOrFail(1);
     }
 
+    public function test_store_review_exception_is_bound_to_dev_identity_and_single_demo_club(): void
+    {
+        $db=DB::connection('clubunio');
+        $db->setDatabaseName('clubunio_dev');
+        $db->statement('ALTER TABLE clubora.accounts ADD COLUMN username text');
+        $db->statement('CREATE TABLE clubora.tenants(id integer,slug text)');
+        $username='horizon.review.admin.apple@example.invalid';
+        $db->table('clubora.accounts')->where('id',1)->update(['username'=>$username]);
+        $db->table('clubora.tenants')->insert(['id'=>19490,'slug'=>'fc-horizon-demo']);
+        $db->table('clubora.tenant_accounts')->insert(['tenant_id'=>19490,'account_id'=>1,'role'=>'admin']);
+        $db->table('clubora.keycloak_account_links')->insert(['account_id'=>1,'issuer'=>config('clubunio-verein-oidc.issuer'),'subject'=>'review-subject']);
+        config(['app.url'=>'https://dev.clubunio.ch','clubunio-role-mfa.store_review_exceptions'=>[
+            ['account_id'=>1,'username'=>$username,'subject'=>'review-subject']]]);
+        $this->assertFalse(app(RoleMfaPolicy::class)->mandatory($this->actor()));
+        $this->assertFalse(app(AccountSecurity::class)->requiresStrongLogin($this->actor()));
+        $this->assertTrue(KeycloakWebAssurance::requiresMfa($this->actor(),true));
+        foreach (['platform','other_club','subject','username','club_slug','issuer','disabled_config','stage','prod','other_db'] as $case) {
+            $db->beginTransaction();
+            config(['app.url'=>'https://dev.clubunio.ch','clubunio-role-mfa.store_review_exceptions'=>[
+                ['account_id'=>1,'username'=>$username,'subject'=>'review-subject']]]);
+            $db->setDatabaseName('clubunio_dev');
+            match($case) {
+                'platform'=>$db->table('clubora.platform_admins')->insert(['account_id'=>1,'active'=>true]),
+                'other_club'=>$db->table('clubora.tenant_accounts')->insert(['account_id'=>1,'tenant_id'=>4,'role'=>'member']),
+                'subject'=>$db->table('clubora.keycloak_account_links')->update(['subject'=>'different']),
+                'username'=>$db->table('clubora.accounts')->update(['username'=>'someone@example.invalid']),
+                'club_slug'=>$db->table('clubora.tenants')->update(['slug'=>'real-club']),
+                'issuer'=>$db->table('clubora.keycloak_account_links')->update(['issuer'=>'https://other.invalid/realms/clubunio']),
+                'disabled_config'=>config(['clubunio-role-mfa.store_review_exceptions'=>[]]),
+                'stage'=>config(['app.url'=>'https://stage.clubunio.com']),
+                'prod'=>config(['app.url'=>'https://app.clubunio.com']),
+                'other_db'=>$db->setDatabaseName('clubunio_prod'),
+            };
+            $this->assertTrue(app(RoleMfaPolicy::class)->mandatory($this->actor()),$case);
+            $db->rollBack();
+        }
+    }
+
     public static function roles(): array
     {
         return [['admin', true], ['office', true], ['technical_lead', true], ['trainer', false],

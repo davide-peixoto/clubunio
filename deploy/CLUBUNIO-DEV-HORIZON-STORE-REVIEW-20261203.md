@@ -1,5 +1,10 @@
 # FC Horizon: DEV-Storezugang am 03.12.2026
 
+> Aktuell: Storekonten OHNE MFA auf ausdrueckliche Betreiberkorrektur.
+> Die historische MFA-Einrichtung weiter unten ist aufgehoben;
+> verbindlicher aktueller Stand siehe abschliessenden Korrekturabschnitt.
+
+
 Expliziter Auftrag: Testzugang fuer Storepruefungen im vorhandenen DEV-Demoverein.
 Keine PROD-/Stage-Aenderung, kein Release, keine Storeeinreichung. Gemeinsamer
 Keycloak-Realm nur um zwei dedizierte synthetische Identitaeten erweitert;
@@ -140,3 +145,46 @@ MFA-Anleitung EN (Schluessel nur privat im Store ergaenzen):
 > Add the provided private setup key to a TOTP authenticator: SHA1, 6 digits,
 > 30 seconds. Enter its current code when prompted. No access to platform
 > administration or real clubs is granted. Never use real member data/payments.
+
+
+## Verbindliche Korrektur: Storekonten ohne MFA
+
+Expliziter Folgeauftrag: keine MFA fuer Storekonten. Trainer unveraendert ohne
+Faktor; beide zusaetzlichen Vereinsadmins jetzt durch exakt begrenzte DEV-
+Ausnahme befreit. Keine Plattformrechte ergaenzt. Stage/PROD unveraendert.
+
+Drei Dateien gezielt DEV ausgeliefert: StoreReviewMfaException, RoleMfaPolicy,
+clubunio-role-mfa.php. Native Quellen zuvor gegen Git/schemaadaptierte Basis
+abgeglichen; keine fremden Aenderungen anderer Dateien uebertragen. Private
+Sicherung mit ENV unter /root/clubunio-review/dev-horizon/no-mfa-backup-*.
+Kein Schema-/Import-/PROD-Release. Configcache abschliessend erfolgreich als
+tatsaechlicher FPM-Benutzer www-data gebaut und FPM kontrolliert neu geladen.
+
+Nur DEV-ENV setzt CLUBUNIO_ROLE_MFA_STORE_REVIEW_EXCEPTIONS mit exakter Account-ID,
+synthetischem Benutzernamen und Keycloak-Subject; Standard leer. Service verlangt
+Origin https://dev.clubunio.ch, DB clubunio_dev, aktives persoenliches Konto,
+einzige Vereinsadminmitgliedschaft19490/fc-horizon-demo und exakten Issuer-/
+Subject-Link. Weitere Vereins- oder jede Plattformzuordnung sperrt Ausnahme.
+Plattform-Login erzwingt unveraendert MFA. Keine Wildcard-/Domainfreigabe.
+
+Werkzeug disable-dev-horizon-review-mfa.php --apply prueft diese Grenzen,
+entfernt nur die beiden eigenen OTP-Credentials via Keycloak-API und entfernt
+Seeds aus dem aktuellen privaten Manifest. Passwoerter erhalten, keine
+Required Actions/Mails, Audit im Demoverein. Private Vorherdatei bleibt als
+Beleg; deren frueherer Seed ist nach Credentialentfernung nicht mehr nutzbar.
+prepare-dev-horizon-admin-review.php prueft jetzt Passwort-Only-Zustand und
+kann keine neuen MFA-Konten mehr anlegen. check-dev-horizon-admin-review.py
+akzeptiert ausschliesslich Passwortlogin; OTP-Seiten lassen ihn fehlschlagen.
+
+15 Rollentests/70 Assertions bestanden: exakte Ausnahme funktioniert;
+Plattform, weitere Vereine, falscher Username/Subject/Issuer/Slug, andere
+Umgebung/DB oder leere Konfiguration bleiben geschuetzt.3079 DE/EN-Schluessel
+erfolgreich. Beide echte HTTPS-Native-Pairinglogins ohne Faktor, sechs
+App-Lesepfade200, Kontext nur19490, Fremdmandant4 je403; Sitzungen widerrufen.
+Keine physische Geraeteabnahme und keine neuen Storefelder/Einreichung.
+Apple-Anmeldung bleibt beim Betreiber ausstehend.
+
+Rueckweg: Ausnahmekonfiguration nur DEV entfernen; regulaere Rollen-MFA greift
+sofort wieder, Storeadmins muessen dann ihren Faktor regulär neu einrichten.
+Kompletter Coderueckweg: nur drei gesicherte Dateien/ENV restaurieren,
+www-data-Configcache und FPM erneuern. Globale IdP-Flows/Stage/PROD erhalten.
