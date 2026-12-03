@@ -393,3 +393,41 @@ Browserabnahme, kein nativer App-Build und kein echter Verband-/Provideraufruf.
 Die entsprechenden automatisierten Fachpruefungen ersetzen nicht die noch
 offenen Rollen-/Geraeteschritte. Die urspruengliche bedingte Gesamtuebernahme
 wird nicht als vollstaendig erledigt bezeichnet.
+
+## Separater TL-Testzugang auf DEV (03.12.2026)
+
+Nach ausdruecklicher Benutzerfreigabe `horizon.admission.lead@example.invalid`
+als eigenes Konto24540 angelegt, ausschliesslich im Demomandanten19490.
+Systemrolle und frisch aus Fachzuordnungen ermittelte Rolle beide
+`technical_lead`, Portal aktiv, kein dynamisches Verwaltungsprofil und keine
+Plattformrechte. Eigene Selbstverknuepfung zur bereits synthetisch angelegten
+DEMO-TL-Person85036; deren bestehendes Datenkonto bleibt unveraendert.
+Genau eine aktuelle Demomannschaft, damit die vorbereiteten Antraege zugeordnet
+sind. Keine echte Person, Einladung oder Vereinszuordnung angelegt/geaendert.
+
+Guard-Helfer `tools/prepare-admission-demo-lead.php --inspect|--apply` prueft
+DEV-Datenbank/-Schema, festen Demomandanten/-Datensatz, vorhandene aktuelle
+Teamzuordnung, exakten Keycloak-Issuer und bestehenden Demo-Admin. Die neue
+Keycloak-Identitaet bleibt bis zum erfolgreichen lokalen Konto-/Rollen-/Link-
+Commit deaktiviert. Wiederholungen pruefen die bestehende Identitaet statt
+Passwort, Rolle oder MFA neu zu setzen; unerwartete Teilstaende stoppen.
+
+MFA bleibt verpflichtend, keine Store-Review-Ausnahme oder globale Policyaenderung.
+Keycloak verlangt beim ersten Login `CONFIGURE_TOTP`. Die initiale Einrichtung
+ist noch offen; kein OTP-Seed oder Wiederherstellungscode durch den Helfer erzeugt.
+Deshalb noch keine angemeldete TL-Browserabnahme als erledigt ausweisen.
+
+Acht native lesende Rechtechecks erfolgreich: Demoportal, sichtbarer zugeordneter
+Antrag und sportliche Pruefung erlaubt; endgueltige Aufnahme, Lizenzverwaltung,
+Beitragsfreigabe, Benutzerverwaltung und realer SV-Sissach-Mandant gesperrt.
+Zweiter Inspect bestaetigt effektive Rolle, einzigen Mandanten, MFA-Pflicht und
+Identitaetsbindung. Kein Stage-/PROD-Deploy oder Altdatenlauf durch diese Aktion.
+
+Zugangsdaten nur unter
+`C:\Users\Administrator\Documents\ClubUnio-Private\DEV-Aufnahme-TL-Zugang.json`
+(ACL Administrator/SYSTEM) und
+`/root/clubunio-review/dev-admission-lead/credentials.json` (0700/0600).
+Kein Passwort im Chat, Git oder allgemeinen Releaseprotokoll.
+48 gezielte Rollen-/MFA-/Aufnahmetests mit230 Assertions und DE/EN3079 Schluessel
+erfolgreich. Erneutes `--apply` bestaetigt dasselbe aktive Konto ohne zweite
+Mitgliedschaft oder Passwort-/MFA-Neusetzung.

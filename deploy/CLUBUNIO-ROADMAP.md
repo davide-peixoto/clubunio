@@ -93,6 +93,8 @@ ausgeliefert. DEV-Verwaltungsabnahme im integrierten Browser: Erwachsenenaufnahm
 U18-Einverstaendnis, Lizenz,50%-Entscheid und Warteliste. Drei weitere Dialog-/
 Performance-/Tab-Korrekturen nur DEV,74 Tests/537 Assertions und26 native Checks.
 Volle TL-/U18-Aufnahme-/Geraeteabnahme und Folgepromotion weiter offen.
+Separater TL-Testzugang im DEV-Demo angelegt: aktuelle Fachzuordnung und acht
+Zugriffschecks geprueft; normale MFA-Ersteinrichtung und TL-Browserabnahme offen.
 DEV-Altdatenprobe14 Aufnahmen/55 unveraenderte
 historische Annahmen, Wiederholung0Writes, vollstaendiger Rollback; noch keine
 dauerhafte Uebernahme. Zielbezogene Promotionhelfer vorbereitet/offline geprueft,

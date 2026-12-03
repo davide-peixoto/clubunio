@@ -79,6 +79,8 @@ Verwaltungsabnahme im integrierten Browser prueft Aufnahme, U18-Vertretungsnachw
 Lizenz,50%-Entscheid und Warteliste. Neue deckende Dialoge, schnellerer Formularaufbau
 und sofortige Tab-Zaehler nur DEV,74 Tests und26 native Checks gruen.
 Altdatenuebernahme nur mit Rollback geprobt; restliche Rollen-/Geraeteabnahme offen.
+Eigenes TL-Demokonto nur auf DEV bereit, MFA nicht ausgenommen. Acht native
+Rechtechecks gruen; Erstlogin mit MFA-Einrichtung noch durchzufuehren.
 [Ablauf, Sicherung und Pilotfreigabe](CLUBUNIO-ADMISSIONS-20261203.md).
 
 ## ERP-Anmeldung mit ClubUnio beschriftet (03.12.2026)
