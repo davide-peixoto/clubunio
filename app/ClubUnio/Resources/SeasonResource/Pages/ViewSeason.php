@@ -3,9 +3,9 @@
 namespace App\ClubUnio\Resources\SeasonResource\Pages;
 
 use App\ClubUnio\Resources\SeasonResource;
-use Filament\Resources\Pages\ViewRecord;
+use App\ClubUnio\Resources\DossierViewRecord;
 
-class ViewSeason extends ViewRecord
+class ViewSeason extends DossierViewRecord
 {
     protected static string $resource = SeasonResource::class;
 

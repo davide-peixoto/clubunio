@@ -3,9 +3,9 @@
 namespace App\ClubUnio\Resources\FamilyResource\Pages;
 
 use App\ClubUnio\Resources\FamilyResource;
-use Filament\Resources\Pages\ViewRecord;
+use App\ClubUnio\Resources\DossierViewRecord;
 
-class ViewFamily extends ViewRecord
+class ViewFamily extends DossierViewRecord
 {
     protected static string $resource = FamilyResource::class;
 

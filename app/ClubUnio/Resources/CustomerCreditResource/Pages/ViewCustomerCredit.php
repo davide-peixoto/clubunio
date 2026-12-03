@@ -12,9 +12,9 @@ use Filament\Facades\Filament;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Resources\Pages\ViewRecord;
+use App\ClubUnio\Resources\DossierViewRecord;
 
-class ViewCustomerCredit extends ViewRecord
+class ViewCustomerCredit extends DossierViewRecord
 {
     protected static string $resource = CustomerCreditResource::class;
 

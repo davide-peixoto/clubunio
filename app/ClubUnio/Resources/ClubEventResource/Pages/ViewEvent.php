@@ -4,9 +4,9 @@ namespace App\ClubUnio\Resources\ClubEventResource\Pages;
 
 use App\ClubUnio\Resources\ClubEventResource;
 use App\ClubUnio\Resources\EventCheckinActions;
-use Filament\Resources\Pages\ViewRecord;
+use App\ClubUnio\Resources\DossierViewRecord;
 
-class ViewEvent extends ViewRecord
+class ViewEvent extends DossierViewRecord
 {
     protected static string $resource = ClubEventResource::class;
 

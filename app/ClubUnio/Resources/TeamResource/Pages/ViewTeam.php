@@ -3,9 +3,9 @@
 namespace App\ClubUnio\Resources\TeamResource\Pages;
 
 use App\ClubUnio\Resources\TeamResource;
-use Filament\Resources\Pages\ViewRecord;
+use App\ClubUnio\Resources\DossierViewRecord;
 
-class ViewTeam extends ViewRecord
+class ViewTeam extends DossierViewRecord
 {
     protected static string $resource = TeamResource::class;
 

@@ -13,10 +13,10 @@ use App\ClubUnio\Services\MemberTimeline;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Facades\Filament;
-use Filament\Resources\Pages\ViewRecord;
+use App\ClubUnio\Resources\DossierViewRecord;
 use Filament\Schemas\Components\Component;
 
-class ViewMember extends ViewRecord
+class ViewMember extends DossierViewRecord
 {
     use HasModuleOverview;
 

@@ -75,6 +75,7 @@ abstract class DossierRelationManager extends RelationManager
     protected function financeLinesChanged(): void
     {
         $this->getOwnerRecord()->refresh();
+        $this->dispatch('dossier-record-updated', model: $this->getOwnerRecord()::class, id: (int) $this->getOwnerRecord()->getKey());
         if ($this->seasonContextId !== null || $this->financeContextType !== null) {
             $this->dispatch('season-finance-updated');
         }

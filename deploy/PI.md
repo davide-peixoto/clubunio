@@ -3683,3 +3683,9 @@ eigene Chatkonten unter13, serverseitig vor Chataktionen und Push geprueft.
 19 PHP-Tests/185 Assertions gruen, DE/EN geprueft. Migration und neue App
 vorbereitet, noch kein Instanzdeploy/Store-Release.
 [Vertrag, Bearbeitung, Tests und Aktivierungsplan](CLUBUNIO-ACCOUNT-PRIVACY-20261203.md).
+
+## 03.12.2026 — Aktualisierung nach Bearbeitung anwendungsweit
+
+Gemeinsame Aktualisierung fuer elf Detailseiten, Finanzsummen und Elternereignisse.
+11 neue Livewire-Tests/128 Assertions bestanden; DEV mit29 nativen Rollbackchecks
+geprueft. Weitere Releaseergebnisse: [Befund und Migrationsplan](CLUBUNIO-UI-REFRESH-20261203.md).
