@@ -429,8 +429,13 @@ ALTER TABLE clubora.tenant_accounts ADD COLUMN mobile_profile_id integer;');
         [$child, $season] = $this->invoiceHistoryFixture();
         $id = $this->historyInvoice($child, $season);
         $office = $this->account('office');
+        // This SQLite invoice-rights fixture does not model the PostgreSQL-only AHV projection.
+        // Keep its actor/tenant/member boundary explicit; native AHV access has separate checks.
+        $this->mock(\App\ClubUnio\Services\MemberAhvAccess::class)->shouldReceive('values')
+            ->once()->withArgs(fn ($actor, $tenant, $ids) => $actor->is($office)
+                && $tenant->is($this->tenant) && $ids === [$child])->andReturn([]);
         $this->withToken($this->token($office));
-        $this->getJson($this->url('members/'.$child))->assertOk()->assertJsonPath('data.Member.CanReadInvoices', true);
+        $this->getJson($this->url('members/'.$child))->assertOk()->assertJsonPath('data.Member.CanReadInvoices', true)->assertJsonMissingPath('data.Member.AHVNummer');
         $this->getJson($this->url('members/'.$child.'/invoices'))->assertOk()->assertJsonPath('data.totalRecordCount', 1);
         $this->getJson($this->url('invoices?member_id='.$child))->assertOk()->assertJsonPath('data.total', 1);
         $this->assertSame($id, app(MobileAccess::class)->invoice($office, $this->tenant, $id)->id);
