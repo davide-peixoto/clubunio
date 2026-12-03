@@ -96,11 +96,12 @@ if (CAPTCHA_REQUIRED) {
 
 require_once __DIR__.'/website-crm.php';
 $crm = new \App\ClubUnio\Services\WebsiteCrmOutbox('/var/lib/clubunio-website-crm');
+$crmQueued = false;
 if ($crm->enabled()) {
     try {
         $crm->enqueue($fields + ['interests' => $interests], $locale,
             is_string($_POST['request_id'] ?? null) ? $_POST['request_id'] : null);
-        $finish('success');
+        $crmQueued = true;
     } catch (\Throwable) {
         $finish('failure');
     }
@@ -113,7 +114,7 @@ $user = getenv('CLUBUNIO_MARKETING_SMTP_USERNAME');
 $password = getenv('CLUBUNIO_MARKETING_SMTP_PASSWORD');
 if (!$host || !preg_match('/^[a-z0-9.-]+$/iD', $host) || !filter_var($from, FILTER_VALIDATE_EMAIL)
     || !$user || !$password || $port < 1 || $port > 65535 || !function_exists('curl_init')) {
-    $finish('failure');
+    $finish($crmQueued ? 'success' : 'failure');
 }
 
 $recipient = 'info@clubunio.com';
@@ -146,4 +147,4 @@ curl_setopt_array($smtp, [
 ]);
 $sent = curl_exec($smtp) !== false;
 fclose($stream);
-$finish($sent ? 'success' : 'failure');
+$finish(($crmQueued || $sent) ? 'success' : 'failure');

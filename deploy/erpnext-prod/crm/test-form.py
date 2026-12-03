@@ -22,7 +22,8 @@ with tempfile.TemporaryDirectory(prefix='clubunio-form-qa-')as directory:
     (base/'inquiry-options.php').write_bytes(Path('/home/runcloud/webapps/unio/inquiry-options.php').read_bytes())
     with socket.socket()as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
     log=(base/'http.log').open('wb')
-    server=subprocess.Popen(['/RunCloud/Packages/php83rc/bin/php','-S','127.0.0.1:'+str(port),'-t',str(base)],stdout=log,stderr=log)
+    env={k:v for k,v in os.environ.items()if not k.startswith('CLUBUNIO_MARKETING_SMTP_')and k!='CLUBUNIO_MARKETING_MAIL_FROM'}
+    server=subprocess.Popen(['/RunCloud/Packages/php83rc/bin/php','-S','127.0.0.1:'+str(port),'-t',str(base)],stdout=log,stderr=log,env=env)
     try:
         for i in range(50):
             try:

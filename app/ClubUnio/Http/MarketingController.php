@@ -33,11 +33,12 @@ final class MarketingController
         }
 
         $data = $validator->validated();
+        $crmQueued = false;
         if (config('clubunio-marketing.crm_enabled')) {
             try {
                 (new \App\ClubUnio\Services\WebsiteCrmOutbox(config('clubunio-marketing.crm_outbox')))
                     ->enqueue($data, $locale, is_string($request->input('request_id')) ? $request->input('request_id') : null);
-                return $target->with('marketing_inquiry_sent', true);
+                $crmQueued = true;
             } catch (\Throwable) {
                 return $target->withInput($data)->withErrors(['inquiry' => trans('marketing.inquiry_failure')]);
             }
@@ -59,7 +60,8 @@ final class MarketingController
         if (!config('clubunio-marketing.mail_enabled')
             || !config('mail.mailers.clubunio_marketing.host')
             || !filter_var(config('clubunio-marketing.mail_from'), FILTER_VALIDATE_EMAIL)) {
-            return $target->withInput($data)->withErrors(['inquiry' => trans('marketing.inquiry_failure')]);
+            return $crmQueued ? $target->with('marketing_inquiry_sent', true)
+                : $target->withInput($data)->withErrors(['inquiry' => trans('marketing.inquiry_failure')]);
         }
 
         try {
@@ -69,7 +71,7 @@ final class MarketingController
             $sent = null;
         }
 
-        return $sent
+        return ($crmQueued || $sent)
             ? $target->with('marketing_inquiry_sent', true)
             : $target->withInput($data)->withErrors(['inquiry' => trans('marketing.inquiry_failure')]);
     }

@@ -66,4 +66,16 @@ final class WebsiteCrmOutboxTest extends TestCase
             ->assertSessionHasErrors('inquiry')->assertSessionMissing('marketing_inquiry_sent');
         $this->assertSame([], glob($this->directory.'/*.pending'));
     }
+
+    public function test_existing_mail_notification_is_preserved_alongside_the_crm_record(): void
+    {
+        config(['clubunio-marketing.crm_enabled' => true, 'clubunio-marketing.crm_outbox' => $this->directory,
+            'clubunio-marketing.mail_enabled' => true, 'clubunio-marketing.mail_from' => 'website@example.invalid',
+            'mail.mailers.clubunio_marketing' => ['transport' => 'array', 'host' => 'smtp.example.invalid']]);
+        $mailer = Mail::mailer('clubunio_marketing');
+        $this->post('/en/inquiry', ['club' => 'Example Club', 'name' => 'Test Contact', 'email' => 'qa@example.invalid', 'kind' => 'demo'])
+            ->assertSessionHas('marketing_inquiry_sent', true);
+        $this->assertCount(1, glob($this->directory.'/*.pending'));
+        $this->assertCount(1, $mailer->getSymfonyTransport()->messages());
+    }
 }
