@@ -35,7 +35,14 @@ fuer diese16 Entscheidungen. HTTPS /up200.
 [Sanitisierter Nachweis](evidence/association-reviewed-20261203.json).
 DEV/Stage werden durch diese PROD-spezifischen Datenentscheidungen nicht geaendert.
 
-## Dubletten: gesonderter Merge offen
+## Dubletten: am04.12.2026 zusammengefuehrt
+
+3909 auf4816 und4771 auf4794 erfolgreich auf PROD zusammengefuehrt.
+13 Rechnungen/fuenf Bexio-Verknuepfungen und saemtliche gefundenen Abhaengigkeiten
+erhalten; Altzeilen entfernt, Importidentitaeten/alte Kontakte erhalten,
+Delta-Wiederholung0Writes. [Folgerelease und Nachweis](CLUBUNIO-MEMBER-MERGE-20261203.md).
+
+Die folgende Bestandsanalyse dokumentiert die vor dem Merge geprueften Risiken.
 
 Beide Paare sind anhand gleicher Namen und Geburtsdaten sowie der expliziten
 Benutzerentscheidung bestaetigt. Keine automatische Auswahl des Zieles.
@@ -54,8 +61,8 @@ Die separate Zielvorschau der zwei Dubletten bestaetigt ausserdem eine bereits
 am alten Dossier belegte Passnummer. Daher keine vorgezogene Teiluebernahme der
 Kennnummern: beide Zielzuordnungen bleiben fuer den atomaren Merge vorgemerkt.
 Kein simples DELETE, kein FK-Cascade, keine Feldbaseline zuruecksetzen und
-keine Live-Pausschalimporte. Die beiden Dossiers wurden noch nicht zusammengelegt
-oder geloescht. Dieser Teil ist offen, nicht als erledigt ausweisen.
+keine Live-Pausschalimporte. Diese Voraussetzungen wurden im oben verlinkten Folgerelease geprueft und
+erfuellt; der Merge ist abgeschlossen.
 
 Vier Quellfaelle mit unbekanntem Ziel bleiben unzugeordnet. Pruef-XLS bislang
 nicht ueberschrieben; die expliziten Entscheidungen liegen privat getrennt vom

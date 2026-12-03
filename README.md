@@ -1,5 +1,14 @@
 # ClubUnio
 
+## Mitgliederdubletten auf PROD zusammengefuehrt (04.12.2026)
+
+3909 auf4816 und4771 auf4794:13 Rechnungen, fuenf Bexio-Verknuepfungen und alle
+gefundenen Abhaengigkeiten erhalten; Altzeilen entfernt. Alte Import-/Bexio-
+Identitaeten bleiben am Ziel erhalten.36 Tests/618 Assertions, je15 native
+Pruefungen, PROD-Gate268 Erhaltungschecks und Delta-Wiederholung0Writes gruen.
+Schema188 unveraendert, HTTPS200; DEV/Stage unveraendert.
+[Merge, Historie und Rueckweg](deploy/CLUBUNIO-MEMBER-MERGE-20261203.md).
+
 ## Rechnung an Mitglied selbst auf allen Instanzen (03.12.2026)
 
 Altersunabhaengige Auswahl und Standard fuer leere Formulare auf DEV/Stage/PROD.
@@ -12,7 +21,7 @@ Android27 signiert/validiert, kein Store-Upload; iOS-Neubuild am Mac offen.
 16 direkt bestaetigte Dossiers um53 Felder korrigiert/ergaenzt; erneuter
 Abgleich0Writes. PROD-Gate268 Checks, separate Daten-/Deltawiederholung0Writes,
 346 andere Tabellen erhalten, verschluesselte Sicherung und HTTPS200.
-Zwei bestaetigte Dubletten-Merges wegen Import-/Bexio-Identitaeten noch offen;
+Zwei bestaetigte Dubletten-Merges am04.12.2026 abgeschlossen;
 vier unbekannte Quellzuordnungen offen. DEV/Stage und Original-XLS unveraendert.
 [Umfang, Kopieabnahme und Merge-Pendenzen](deploy/CLUBUNIO-ASSOCIATION-REVIEWED-20261203.md).
 
