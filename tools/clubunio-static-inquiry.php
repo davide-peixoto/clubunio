@@ -22,7 +22,7 @@ if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 10000
 }
 
 $fields = [];
-foreach (['club' => 120, 'name' => 120, 'email' => 254, 'message' => 1200, 'members' => 7, 'plan' => 16, 'kind' => 8] as $key => $limit) {
+foreach (['club' => 120, 'name' => 120, 'email' => 140, 'message' => 1200, 'members' => 7, 'plan' => 16, 'kind' => 8] as $key => $limit) {
     $value = $_POST[$key] ?? '';
     if (!is_string($value) || strlen($value) > 4 * $limit || preg_match('//u', $value) !== 1
         || preg_match_all('/./us', $value) > $limit) {
@@ -91,6 +91,18 @@ if (CAPTCHA_REQUIRED) {
         || !in_array($properties['hostname'] ?? '', ['clubunio.com', 'www.clubunio.com'], true)
         || !is_numeric($score) || $score < 0.5) {
         $finish('captcha');
+    }
+}
+
+require_once __DIR__.'/website-crm.php';
+$crm = new \App\ClubUnio\Services\WebsiteCrmOutbox('/var/lib/clubunio-website-crm');
+if ($crm->enabled()) {
+    try {
+        $crm->enqueue($fields + ['interests' => $interests], $locale,
+            is_string($_POST['request_id'] ?? null) ? $_POST['request_id'] : null);
+        $finish('success');
+    } catch (\Throwable) {
+        $finish('failure');
     }
 }
 

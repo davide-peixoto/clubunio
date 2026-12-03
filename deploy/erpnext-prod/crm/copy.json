@@ -1,0 +1,14 @@
+{
+  "de": {
+    "intro": "Anfrage über die ClubUnio-Webseite",
+    "submitted_at": "Eingegangen (UTC)", "kind": "Anfrage", "club": "Verein", "name": "Kontaktperson", "email": "E-Mail", "members": "Mitgliederzahl", "plan": "Paket", "interests": "Interessen", "message": "Nachricht",
+    "kinds": {"demo": "Demo", "quote": "Angebot", "both": "Demo und Angebot"},
+    "field_label": "Website-Anfrage-ID"
+  },
+  "en": {
+    "intro": "Inquiry from the ClubUnio website",
+    "submitted_at": "Received (UTC)", "kind": "Inquiry", "club": "Club", "name": "Contact person", "email": "Email", "members": "Member count", "plan": "Plan", "interests": "Interests", "message": "Message",
+    "kinds": {"demo": "Demo", "quote": "Quote", "both": "Demo and quote"},
+    "field_label": "Website inquiry ID"
+  }
+}

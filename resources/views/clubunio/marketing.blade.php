@@ -12,6 +12,7 @@ $screenRoot = '/images/marketing/2026-12-03/'.$locale.'/';
 @foreach($languages as $code => $name)<link rel="alternate" hreflang="{{ $code }}" href="{{ route('clubunio.marketing', ['locale' => $code]) }}">@endforeach
 <link rel="icon" type="image/svg+xml" href="/brand/blue-v1/clubunio-symbol.svg?v=3"><link rel="stylesheet" href="/css/clubunio-marketing.css?v=20261203b">
 <script src="/js/clubunio-marketing.js?v=20261203b" defer></script>
+<script src="/js/clubunio-website-crm.js?v=1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">{{ $t('skip') }}</a>

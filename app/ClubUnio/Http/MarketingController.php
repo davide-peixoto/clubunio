@@ -20,7 +20,7 @@ final class MarketingController
             'kind' => ['required', Rule::in(array_keys($kinds))],
             'club' => ['required', 'string', 'max:120'],
             'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:254'],
+            'email' => ['required', 'email', 'max:140'],
             'members' => ['nullable', 'integer', 'min:1', 'max:1000000'],
             'plan' => ['nullable', Rule::in(array_column(config('clubunio-marketing.plans'), 'key'))],
             'interests' => ['nullable', 'array', 'max:7'],
@@ -33,6 +33,15 @@ final class MarketingController
         }
 
         $data = $validator->validated();
+        if (config('clubunio-marketing.crm_enabled')) {
+            try {
+                (new \App\ClubUnio\Services\WebsiteCrmOutbox(config('clubunio-marketing.crm_outbox')))
+                    ->enqueue($data, $locale, is_string($request->input('request_id')) ? $request->input('request_id') : null);
+                return $target->with('marketing_inquiry_sent', true);
+            } catch (\Throwable) {
+                return $target->withInput($data)->withErrors(['inquiry' => trans('marketing.inquiry_failure')]);
+            }
+        }
         $lines = [trans('marketing.inquiry_kind').': '.$kinds[$data['kind']]];
         foreach (['club', 'name', 'email', 'members', 'message'] as $field) {
             if (isset($data[$field])) {

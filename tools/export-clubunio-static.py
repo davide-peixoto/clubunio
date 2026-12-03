@@ -81,6 +81,8 @@ else:
     css = output / 'css/clubunio-marketing.css'
     css.write_text(re.sub(r'@font-face\s*\{[^}]*\}', '', css.read_text(encoding='utf-8'), count=1), encoding='utf-8')
 shutil.copyfile(root / 'tools/clubunio-static-inquiry.php', output / 'inquiry.php')
+shutil.copyfile(root / 'app/ClubUnio/Services/WebsiteCrmOutbox.php', output / 'website-crm.php')
+shutil.copyfile(root / 'public/js/clubunio-website-crm.js', output / 'js/clubunio-website-crm.js')
 shutil.copyfile(root / 'public/js/clubunio-site-integrations.js', output / 'js/clubunio-site-integrations.js')
 if captcha_key:
     endpoint = output / 'inquiry.php'
