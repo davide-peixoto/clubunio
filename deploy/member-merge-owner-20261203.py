@@ -140,7 +140,10 @@ def main():
                 body+=assert_sql('NOT EXISTS(select 1 from clubunio.'+t+' a join clubunio.'+t+' b on a.'+key+'=b.'+key+' and a.tenant_id=b.tenant_id where a.member_id='+str(old)+' and b.member_id='+str(new)+')')
             # Detach source-only billing selection before moving its canonical representative.
             body+="UPDATE clubunio.members SET billing_recipient_mode='self',billing_representative_id=NULL WHERE tenant_id=12 AND id="+str(old)+';\n'
+            body+="EXECUTE 'RESET ROLE';\n"
             body+='DELETE FROM clubunio.representative_billing_migrations WHERE tenant_id=12 AND member_id='+str(old)+';\n'
+            body+="EXECUTE 'SET LOCAL ROLE "+role+"';\n"
+            body+=assert_sql('current_user='+quoted(role))
             # Keep original player rows and legacy keys; overlapping active assignment becomes history.
             body+='UPDATE clubunio.team_players a SET active=false WHERE a.tenant_id=12 AND a.member_id='+str(old)+' AND a.active AND EXISTS(select 1 from clubunio.team_players b where b.tenant_id=12 AND b.member_id='+str(new)+' AND b.team_season_id=a.team_season_id AND b.active);\n'
             for r in refs:
