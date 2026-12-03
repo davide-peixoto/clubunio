@@ -45,7 +45,7 @@ Oeffentliche Selbstregistrierung deaktiviert. Noch keine Gesellschaft angelegt,
 Setup-Wizard nicht abgeschlossen. Das integrierte ERPNext-CRM ist Bestandteil
 des Images. Die eigenstaendige Frappe-CRM-App wurde nicht zusaetzlich installiert.
 Ausgehende Mails sind stummgeschaltet, Site-Scheduler bleibt pausiert.
-Keycloak-Anmeldung und Vertriebsbenutzer sind ein spaeterer Einrichtungsschritt.
+Keycloak und `info@clubunio.com` sind im [SSO-Folgepaket](CLUBUNIO-ERPNEXT-KEYCLOAK-20261203.md) eingerichtet. Weitere Vertriebsbenutzer bleiben ein spaeterer Schritt.
 
 ## Releaseverfahren und Wiederanlauf
 

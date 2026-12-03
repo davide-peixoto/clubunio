@@ -1,5 +1,14 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## ERPNext mit Keycloak und persoenlichem Administrator (03.12.2026)
+
+Nativer Keycloak-Login und `info@clubunio.com` als System-/Vertriebsadministrator
+mit44 Verwaltungsrollen aktiviert. Eigener OIDC-Client, exakter HTTPS-Callback,
+Plattform-MFA-ACR und gesperrtes Social-Signup. Kopie-/HTTP-Pruefungen und
+PROD-Gate257 Erhaltungspruefungen erfolgreich; Sicherung mit797 Tabellen restauriert.
+Firmenassistent offen, keine Website-/SMTP-Umschaltung.
+[Einrichtung, Abnahme und Rueckweg](CLUBUNIO-ERPNEXT-KEYCLOAK-20261203.md).
+
 ## ERPNext-Produktivsoftware bereitgestellt (03.12.2026)
 
 Eigener ERPNext16.62.0/Frappe16.62.1-Stack auf `erp.clubunio.com`, separate
