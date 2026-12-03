@@ -29,6 +29,17 @@ Nachzug: sieben Fachtests/40 Assertions, 15 native Rollbackchecks und
 Uebersetzungskataloge gruen. Die frueheren Abschnitte mit Schalter AUS und
 unveroeffentlichten Demokarten beschreiben den vorherigen Stand.
 
+Nachpruefung: 24 Browserlayouts plus zwei direkte Groessenvergleiche zwischen
+Sport- und Clubhaus-Vorschau erfolgreich (1920x1080 und1280x720; identische
+berechnete Hoehe). Testassets werden im Browserpruefer direkt aus den lokalen
+Originaldateien bedient; kein laufender lokaler HTTP-Server vorausgesetzt.
+Playerrotation, Fehlerstand, Wiederaufnahme und Freigabeentzug weiterhin gruen.
+Finaler DEV-Quellstand `f8358fa9`; Manifest
+`3e111bd699afd823607046ed5221542851f56e9fd82f255283ebc21ca0f3ee5d`,
+Dateisicherung `/root/clubhouse-signage-dev-1796332514755182367`.
+18 installierte Dateien und unveraenderte geschuetzte Konfiguration exakt
+nachgeprueft. Demoveroeffentlichung wiederholt:0Updates, drei Karten erhalten.
+
 ## Umfang und Bedienung
 
 Zusaetzlicher Clubhaus-Anzeigemodus entsprechend dem Figma-Mockup:

@@ -6,10 +6,25 @@ const {chromium}=await import(pathToFileURL(resolve('storage/app/private/clubhou
 const out=resolve('storage/app/private/clubhouse-signage-qa');await mkdir(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CLUBUNIO_CHROMIUM || 'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
 const results=[];
+async function newPage(options){
+    const page=await browser.newPage(options);
+    // Serve the exact local assets in-process: no dependency on a leftover development server.
+    await page.route('http://127.0.0.1:8096/**',async route=>{
+        const path=decodeURIComponent(new URL(route.request().url()).pathname);
+        const file=resolve('public','.'+path);
+        if(!file.startsWith(resolve('public')+'\\'))return route.abort();
+        try{
+            const body=await readFile(file);
+            const contentType=path.endsWith('.js')?'application/javascript':path.endsWith('.css')?'text/css':path.endsWith('.svg')?'image/svg+xml':path.endsWith('.png')?'image/png':'application/octet-stream';
+            await route.fulfill({body,contentType});
+        }catch{await route.fulfill({status:404,body:'Not found'});}
+    });
+    return page;
+}
 try{
     for(const locale of ['de','en'])for(const variant of ['club','clubunio','empty','long'])for(const width of [1920,1280,390]){
         const height=width===1920?1080:width===1280?720:844;
-        const page=await browser.newPage({viewport:{width,height}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+        const page=await newPage({viewport:{width,height}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
         const html=await readFile(resolve(out,`${locale}-${variant}.html`),'utf8');
         await page.route('**/fixture',route=>route.fulfill({contentType:'text/html',body:html}));
         await page.goto('http://127.0.0.1:8096/fixture');await page.waitForFunction(()=>!!window.ClubhouseSignage);
@@ -30,7 +45,7 @@ try{
     }
     // Preview dimensions must match the existing sports display at the same viewport.
     for(const [width,height] of [[1920,1080],[1280,720]]){
-        const page=await browser.newPage({viewport:{width,height}});
+        const page=await newPage({viewport:{width,height}});
         let html=await readFile(resolve(out,'de-club.html'),'utf8');
         html=html.replace('</head>','<link rel="stylesheet" href="/css/clubunio-signage.css"></head>')
             .replace('<body class="chs-kiosk">','<body style="margin:0"><div class="sg-preview"><div class="sg-board"></div></div><div class="sg-preview">')
@@ -42,7 +57,7 @@ try{
         await page.close();
     }
     // Exercise the real player timers: pagination, network failure, recovery, permission withdrawal.
-    const page=await browser.newPage({viewport:{width:1920,height:1080}});await page.clock.install();
+    const page=await newPage({viewport:{width:1920,height:1080}});await page.clock.install();
     const html=await readFile(resolve(out,'de-club.html'),'utf8');let status=200,requests=0;
     await page.route('**/fixture',route=>{requests++;return route.fulfill({status,contentType:'text/html',body:status===200?html:'Unavailable'});});
     await page.goto('http://127.0.0.1:8096/fixture');await page.waitForFunction(()=>!!window.ClubhouseSignage);
