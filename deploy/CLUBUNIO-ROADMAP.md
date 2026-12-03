@@ -1,5 +1,14 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Browserabnahme Stage/PROD: sichere Teilpruefung (03.12.2026)
+
+Datenschutzseiten DE/EN auf beiden Zielen sichtbar geprueft; anonymes
+Aufnahme-Backoffice fuehrt zum richtigen Keycloak-Client mit PKCE. Keine
+realen Daten/Benachrichtigungen veraendert. PROD hat keine Testkonten;
+Freigabe fuer isolierten QA-Mandanten steht aus. Angemeldete Aufnahme-,
+Datenschutz-Schreib- und MFA-Abnahme ausdruecklich noch nicht abgeschlossen.
+[Pruefmatrix, Zugangsblocker und sicherer Folgeablauf](CLUBUNIO-BROWSER-ACCEPTANCE-STAGE-PROD-20261203.md).
+
 ## Rechnung an Mitglied selbst auf allen Instanzen (03.12.2026)
 
 Altersunabhaengige Auswahl und Standard fuer leere Formulare auf DEV/Stage/PROD.
