@@ -10,8 +10,8 @@ $screenRoot = '/images/marketing/2026-11-24/'.$locale.'/';
 <meta name="theme-color" content="#164b8a"><meta property="og:title" content="{{ $t('page_title') }}"><meta property="og:description" content="{{ $t('description') }}"><meta property="og:type" content="website">
 <link rel="canonical" href="{{ route('clubunio.marketing', ['locale' => $locale]) }}">
 @foreach($languages as $code => $name)<link rel="alternate" hreflang="{{ $code }}" href="{{ route('clubunio.marketing', ['locale' => $code]) }}">@endforeach
-<link rel="icon" type="image/svg+xml" href="/brand/blue-v1/clubunio-symbol.svg?v=3"><link rel="stylesheet" href="/css/clubunio-marketing.css?v=20261124">
-<script src="/js/clubunio-marketing.js?v=20261124" defer></script>
+<link rel="icon" type="image/svg+xml" href="/brand/blue-v1/clubunio-symbol.svg?v=3"><link rel="stylesheet" href="/css/clubunio-marketing.css?v=20261203">
+<script src="/js/clubunio-marketing.js?v=20261203" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">{{ $t('skip') }}</a>
@@ -27,7 +27,7 @@ $screenRoot = '/images/marketing/2026-11-24/'.$locale.'/';
     <div class="section-heading"><h2>{{ $t('feature_title') }}</h2><p>{{ $t('feature_intro') }}</p></div>
     <p class="section-intro">{{ $t('backend_note') }}</p>
     <div class="feature-grid backend-features">
-        @foreach(['workspace','members','planning','facilities','expenses','tasks','approvals','trainer','chat','communication','sponsor','storage','social','veo','campaign'] as $key)
+        @foreach(['workspace','members','planning','facilities','expenses','tasks','approvals','trainer','chat','communication','material','clubhouse','events','sponsor','storage','social','veo','campaign'] as $key)
             <article class="feature">
                 <h3>{{ $t($key.'_title') }}</h3>
                 <p>{{ $t($key.'_text') }}</p>
