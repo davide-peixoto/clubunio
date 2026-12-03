@@ -95,7 +95,10 @@ final class PlatformOidcController
             'ui_locales' => app()->getLocale(),
             ...($invitation !== null || $pair !== null || $platformMigration ? ['prompt' => 'login'] : []),
             ...($strong ? ['claims' => json_encode(['id_token' => ['acr' => ['essential' => true, 'values' => [$level]]]], JSON_THROW_ON_ERROR)] : []),
-            ...($freshAuthentication || ! config('clubunio-web-sso.enabled', false) ? ['max_age' => 0] : []),
+            // Role step-up follows a verified first factor: retain the existing
+            // five-minute freshness contract without asking for that factor twice.
+            ...($freshAuthentication || ! config('clubunio-web-sso.enabled', false)
+                ? ['max_age' => $stepUp !== null && $pair === null && config('clubunio-web-sso.enabled', false) ? 300 : 0] : []),
         ]))->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer');
     }
 

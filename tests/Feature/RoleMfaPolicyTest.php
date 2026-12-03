@@ -202,9 +202,21 @@ SQL);
         $request->session()->put('clubunio.oidc.step_up', ['account_id' => 1, 'subject' => 'synthetic-subject', 'expires' => time() + 60]);
         $response = $controller->start($request);
         parse_str(parse_url($response->getTargetUrl(), PHP_URL_QUERY), $params);
-        $this->assertSame('0', $params['max_age']);
+        $this->assertSame('300', $params['max_age']);
+        $this->assertTrue($request->session()->get('clubunio.oidc.pending.fresh_authentication'));
+        $this->assertArrayNotHasKey('prompt', $params);
         $this->assertSame(['synthetic-mfa'], json_decode($params['claims'], true)['id_token']['acr']['values']);
         $this->assertFalse($request->session()->has('clubunio.oidc.step_up'));
+        // Native pairing and the legacy non-SSO contract still force a new password.
+        foreach ([true, false] as $sso) {
+            config(['clubunio-web-sso.enabled' => $sso]);
+            $request->session()->put('clubunio.oidc.step_up', ['account_id' => 1, 'subject' => 'synthetic-subject',
+                'pair' => $sso ? ['pair' => 'synthetic-pair'] : null, 'expires' => time() + 60]);
+            $response = $controller->start($request);
+            parse_str(parse_url($response->getTargetUrl(), PHP_URL_QUERY), $params);
+            $this->assertSame('0', $params['max_age']);
+        }
+
     }
 
     public function test_callback_step_up_is_bound_to_same_actor_and_subject(): void
