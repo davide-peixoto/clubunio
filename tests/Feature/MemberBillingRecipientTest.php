@@ -289,6 +289,43 @@ SQL);
         $this->assertNull($updated->fresh()->billing_representative_id);
     }
 
+    public static function displayLocales(): array { return [['de'], ['en']]; }
+
+    #[DataProvider('displayLocales')]
+    public function test_dossier_refreshes_existing_display_record_and_loaded_relations_after_edit(string $locale): void
+    {
+        app()->setLocale($locale);
+        \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('clubunio'));
+        \Filament\Facades\Filament::setTenant($this->tenant, isQuiet: true);
+        $this->actingAs($this->office, 'clubunio');
+        $db = DB::connection('clubunio');
+        $db->statement('ALTER TABLE clubora.member_statuses ADD COLUMN name text');
+        $db->table('clubora.member_statuses')->insert(['id' => 9, 'tenant_id' => 1, 'name' => 'Updated status', 'active' => 1, 'ends_membership' => 0, 'restores_membership' => 0]);
+        $displayRecord = $this->adult->fresh()->load('status');
+        $page = new \App\ClubUnio\Resources\MemberResource\Pages\ViewMember;
+        $page->record = $displayRecord;
+        $infolist = \App\ClubUnio\Resources\MemberResource::infolist(\Filament\Schemas\Schema::make($page)->record($displayRecord));
+        $birth = $infolist->getComponent(fn ($c) => $c instanceof \Filament\Infolists\Components\TextEntry && $c->getName() === 'birth_date', withHidden: true);
+        $before = $birth->getState();
+        $edit = collect((new \ReflectionMethod($page, 'getHeaderActions'))->invoke($page))
+            ->first(fn ($a) => $a instanceof \Filament\Actions\EditAction)->livewire($page)->record($displayRecord);
+        $updated = app(MemberService::class)->update($this->office, $this->tenant, $displayRecord->id,
+            ['_version' => MemberService::version($displayRecord), 'birth_date' => '1980-02-02', 'first_name' => 'Updated', 'status_id' => 9, 'billing_recipient_key' => 'self']);
+        $this->assertNotSame($updated, $displayRecord);
+        $edit->callAfter();
+        $this->assertSame($displayRecord, $page->getRecord());
+        $this->assertSame('1980-02-02', $page->getRecord()->birth_date->toDateString());
+        $this->assertNotEquals($before, $birth->getState());
+        $this->assertSame('Updated status', $page->getRecord()->status->name);
+        $this->assertStringContainsString('Updated', $page->getTitle());
+        $this->assertSame('self', $page->getRecord()->billing_recipient_mode);
+        $this->assertSame(MemberService::version($updated->fresh()), MemberService::version($page->getRecord()));
+        app(MemberService::class)->update($this->office, $this->tenant, $displayRecord->id,
+            ['_version' => MemberService::version($page->getRecord()), 'city' => 'Second edit', 'billing_recipient_key' => 'self']);
+        $edit->callAfter();
+        $this->assertSame('Second edit', $page->getRecord()->city);
+    }
+
     public function test_guided_capture_validated_payload_creates_the_same_canonical_nomination(): void
     {
         $input = $this->createInput();
