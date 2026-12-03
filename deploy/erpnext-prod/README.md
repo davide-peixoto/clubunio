@@ -1,8 +1,15 @@
 # Isolierte ERPNext-Produktivsoftware
 
+Produktiver CH-Nachzug vom03.12.2026: Swiss Accounting Software0.0.6 im
+getesteten abgeleiteten Image auf allen sieben Appdiensten. Zahlungsautomatisierung
+gesperrt; Gesellschaft/Fachdaten erhalten. Das urspruengliche `images.expected.json`
+beschreibt die Erstinstallation; der aktuelle App-Imagehash steht im
+[CH-Releasebeleg](../CLUBUNIO-ERPNEXT-SWISS-20261203.md).
+
 Ziel: `erp.clubunio.com` auf dem vorhandenen VPS. RunCloud-MariaDB und
-ClubUnio-Fachdaten bleiben unveraendert. Noch keine Gesellschaft, echte
-Geschaeftsdaten, SMTP-Verbindung oder Website-/ClubUnio-API-Anbindung einrichten.
+ClubUnio-Fachdaten bleiben unveraendert. Bestehende ERP-Gesellschaft/Fachdaten
+erhalten. Keine zusaetzlichen Geschaeftsdaten, SMTP-Verbindung oder
+Website-/ClubUnio-API-Anbindung ohne entsprechenden Einrichtungsauftrag anlegen.
 
 ## Quellen und Versionsbindung
 

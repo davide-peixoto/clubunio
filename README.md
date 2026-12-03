@@ -1,5 +1,13 @@
 # ClubUnio
 
+## ERPNext: Schweizer Paket produktiv (03.12.2026)
+
+Swiss Accounting Software0.0.6 nach nativer Kopieabnahme und PROD-Gate installiert.
+Manuelle CH-QR-Werkzeuge mit109 DE/EN-Texten; Zahlungsautomatisierung hart gesperrt.
+36 Regressionstests, QR-PDFs DE/EN, HTTP403-Sperre und Restore von805 Tabellen
+erfolgreich. Vorhandene Gesellschaft und Fachdaten erhalten; ERP-Mail/Scheduler pausiert.
+[Release, Abnahme und Rueckweg](deploy/CLUBUNIO-ERPNEXT-SWISS-20261203.md).
+
 ## ERPNext mit Keycloak und persoenlichem Administrator (03.12.2026)
 
 Nativer Keycloak-Login und `info@clubunio.com` als System-/Vertriebsadministrator

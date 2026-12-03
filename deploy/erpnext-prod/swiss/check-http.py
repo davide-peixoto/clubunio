@@ -16,8 +16,9 @@ with client.open(urllib.request.Request(origin+'/api/method/login',data=urllib.p
     assert json.load(r)['message']=='Logged In'
 for path in ['/assets/swiss_accounting_software/js/sales_invoice.js','/assets/swiss_accounting_software/js/bank_statement_import.js']:
     with client.open(origin+path,timeout=30)as r:assert r.status==200 and len(r.read())>50
-with client.open(origin+'/api/resource/Swiss%20QR%20Bill%20Settings/Swiss%20QR%20Bill%20Settings',timeout=30)as r:
-    settings=json.load(r)['data'];assert not settings.get('si_qr_on_submit')
+query=urllib.parse.urlencode({'fields':json.dumps(['name','si_qr_on_submit']),'limit_page_length':10000})
+with client.open(origin+'/api/resource/Swiss%20QR%20Bill%20Settings?'+query,timeout=30)as r:
+    settings=json.load(r)['data'];assert all(not s.get('si_qr_on_submit')for s in settings)
 url=origin+'/api/method/swiss_accounting_software.camt_erpnext.bank_transaction_auto_match.bank_transaction_auto_match?'+urllib.parse.urlencode({'doc':'{}'})
 try:
     client.open(url,timeout=30);raise AssertionError('Payment endpoint unexpectedly accepted')
