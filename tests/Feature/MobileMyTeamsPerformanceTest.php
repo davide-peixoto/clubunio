@@ -46,7 +46,9 @@ class MobileMyTeamsPerformanceTest extends TestCase
         $this->otherTeam=$this->insert('team_seasons',['team_id'=>$this->insert('teams',['name'=>'Other team']),'season_id'=>$season,'label'=>'Other team']);
         $this->insert('team_players',['team_season_id'=>$this->team,'member_id'=>$this->child]);
         $this->insert('team_staff',['team_season_id'=>$this->team,'member_id'=>$this->members['trainer'],'staff_function_id'=>$this->insert('staff_functions',['code'=>'TRAINER','name'=>'Trainer'])]);
-        $this->insert('training_slots',['team_season_id'=>$this->team,'starts_at'=>'18:00','ends_at'=>'19:30','synthetic_only'=>true]);
+        $period=$this->insert('training_options',['category'=>'period','code'=>'qa-period','name'=>'Synthetic period']);
+        $this->insert('tenant_settings',['area'=>'general','key'=>'SIGNAGE_PERIOD_ID','label'=>'Synthetic active training plan','value_type'=>'integer','encrypted_value'=>Crypt::encryptString((string)$period)]);
+        $this->insert('training_slots',['period_id'=>$period,'team_season_id'=>$this->team,'starts_at'=>'18:00','ends_at'=>'19:30','synthetic_only'=>true]);
         $this->base='/api/mobile/v1/clubs/'.$this->tenant->id;
         $this->withToken($this->tokens['trainer']);
     }

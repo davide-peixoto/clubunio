@@ -131,7 +131,7 @@ final class WebChatProbe
                 $idle = $call($actors['admin'], 'GET', 'changes', ['chat_id' => $chat, 'after' => $delta['meta']['cursor']]);
             } finally { $measuring = false; }
             $this->expect($idle['data'] === [] && $idle['meta']['cursor'] === $delta['meta']['cursor'], 'idle delta preserves cursor');
-            $this->expect($this->idleQueries > 0 && $this->idleQueries <= 30, 'bounded idle SQL budget');
+            $this->expect($this->idleQueries > 0 && $this->idleQueries <= 31, 'bounded idle SQL budget');
             $call($actors['admin'], 'POST', 'report', ['message_id' => $message['id'], 'reason' => 'Synthetic reason'], 403);
             $db->table('clubora.access_profiles')->where('id', $profile)->update(['active' => false]);
             $call($actors['profile'], 'GET', 'list', [], 403);

@@ -123,7 +123,7 @@ class MemberProfilePermissionTest extends TestCase
             $this->view('clubunio.material.index', $data)
                 ->assertSee(route('clubunio.portal.material.show', [$this->tenant->slug, 987654]), false)
                 ->assertSee(route('clubunio.portal.material.history.pdf', [$this->tenant->slug, 987655]), false)
-                ->assertSee('>Material</a>', false);
+                ->assertSee('href="'.route('clubunio.portal.material.index', $this->tenant->slug).'"', false);
         }
         foreach (['confirmed', 'cancelled'] as $state) {
             $data['receipt']->state = $state;

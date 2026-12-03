@@ -272,7 +272,7 @@ class SportsProfilePermissionTest extends TestCase
         $this->grant(['planning.view']);
         $this->assertStringNotContainsString('Kalender exportieren', $this->renderPlanning('calendar', $calendar));
         $this->assertStringNotContainsString('Termin erstellen', $this->renderPlanning('index', $index));
-        $this->assertStringNotContainsString('Vom SFV aktualisieren', $this->renderPlanning('sfv', $sfv));
+        $this->assertStringNotContainsString('SFV-Spielplan abrufen', $this->renderPlanning('sfv', $sfv));
         $this->assertStringNotContainsString('>Übernehmen</a>', $this->renderPlanning('sfv', $sfv));
         $this->grant(['planning.view', 'planning.create', 'planning.export', 'planning.sync', 'bus.view']);
         $this->assertStringContainsString('Termin erstellen', $this->renderPlanning('index', $index));
@@ -280,7 +280,7 @@ class SportsProfilePermissionTest extends TestCase
         $this->assertStringContainsString('Kalender exportieren', $this->renderPlanning('calendar', $calendar));
         $calendar['filters']['buses'] = 1;
         $this->assertStringNotContainsString('Kalender exportieren', $this->renderPlanning('calendar', $calendar));
-        $this->assertStringContainsString('Vom SFV aktualisieren', $this->renderPlanning('sfv', $sfv));
+        $this->assertStringContainsString('SFV-Spielplan abrufen', $this->renderPlanning('sfv', $sfv));
         $this->assertStringContainsString('>Übernehmen</a>', $this->renderPlanning('sfv', $sfv));
         $this->grant(['planning.view', 'planning.export', 'bus.view', 'bus.export']);
         $this->assertStringContainsString('Kalender exportieren', $this->renderPlanning('calendar', $calendar));

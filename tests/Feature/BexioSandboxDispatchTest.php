@@ -560,7 +560,8 @@ class BexioSandboxDispatchTest extends TestCase
     public function test_parent_invoice_discount_release_pdf_guard_and_cancel(): void
     {
         $id = $this->parentInvoice();
-        $this->assertSame(3, $this->invoice['contact_id']);
+        // Canonical invoice recipient remains the member's synchronized contact.
+        $this->assertSame(2, $this->invoice['contact_id']);
         $this->assertStringContainsString('Rabatt CHF 5.00', $this->invoice['positions'][0]['text']);
         $this->assertSame('25.00', $this->invoice['positions'][0]['unit_price']);
         $this->assertSame('released', Invoice::find($id)->workflowStatus->code);

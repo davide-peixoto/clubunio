@@ -1085,8 +1085,10 @@ class TeamPlanningTest extends TestCase
         $past = $this->db->table('seasons')->insertGetId(['tenant_id' => $this->tenant->id, 'name' => 'Past', 'starts_on' => now()->subYears(2)->toDateString(), 'ends_on' => now()->subYear()->toDateString()]);
         $pastTeam = $this->db->table('team_seasons')->insertGetId(['tenant_id' => $this->tenant->id, 'team_id' => $other, 'season_id' => $past, 'label' => 'Past assigned team']);
         $this->db->table('team_players')->insert(['tenant_id' => $this->tenant->id, 'team_season_id' => $pastTeam, 'member_id' => $this->member]);
+        $period = $this->db->table('training_options')->insertGetId(['tenant_id' => $this->tenant->id, 'category' => 'period', 'code' => 'qa-period', 'name' => 'Synthetic period']);
+        $this->db->table('tenant_settings')->insert(['tenant_id' => $this->tenant->id, 'area' => 'general', 'key' => 'SIGNAGE_PERIOD_ID', 'label' => 'Synthetic active training plan', 'value_type' => 'integer', 'encrypted_value' => \Illuminate\Support\Facades\Crypt::encryptString((string) $period)]);
         foreach ([[$this->team, true, false], [$this->team, false, true], [$otherTeam, false, true]] as [$team, $all, $synthetic]) {
-            $this->db->table('training_slots')->insert(['tenant_id' => $this->tenant->id, 'team_season_id' => $team, 'starts_at' => '18:00', 'ends_at' => '19:30', 'all_fields' => $all, 'synthetic_only' => $synthetic]);
+            $this->db->table('training_slots')->insert(['tenant_id' => $this->tenant->id, 'team_season_id' => $team, 'period_id' => $period, 'starts_at' => '18:00', 'ends_at' => '19:30', 'all_fields' => $all, 'synthetic_only' => $synthetic]);
         }
         $login = fn ($a) => $this->postJson('/api/mobile/v1/session', ['username' => $a->username, 'password' => 'fixture', 'device_name' => 'Teams fixture'])->assertOk()->json('data.token');
         $base = '/api/mobile/v1/clubs/'.$this->tenant->id.'/my-teams';

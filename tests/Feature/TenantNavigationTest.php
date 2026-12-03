@@ -167,8 +167,8 @@ class TenantNavigationTest extends TestCase
         foreach (['/bus', '/bus/options', '/planning', '/planning/calendar', '/planning/absences', '/planning/options', '/planning/sfv', '/planning/training-plans'] as $url) {
             $this->get($url)->assertOk()->assertSee('fi-main-sidebar')->assertSee('First club');
         }
-        $this->get('/bus')->assertDontSee('>Teamkalender</a>', false)->assertSee('/bus/options');
-        $this->get('/planning')->assertSee('>Teamkalender</a>', false);
+        $this->get('/bus')->assertDontSee('href="'.route('clubunio.planning.calendar', $this->one->slug).'"', false)->assertSee('/bus/options');
+        $this->get('/planning')->assertSee('href="'.route('clubunio.planning.calendar', $this->one->slug).'"', false);
         $this->get('/bus/'.$this->one->slug.'?q=fixture')->assertRedirect('/bus?q=fixture');
         $this->get('/planning/'.$this->one->slug.'/calendar')->assertRedirect('/planning/calendar');
         $this->assertSame('/planning/events/123', route('clubunio.planning.show', [$this->one->slug, 123], false));

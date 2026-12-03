@@ -38,6 +38,8 @@ class ApiPlatformTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->mock(\App\ClubUnio\Mobile\MalwareScanner::class)->shouldReceive('scan')
+            ->andReturn(['clean' => true, 'version' => 'synthetic-workflow-scanner']);
         if (getenv('CLUBUNIO_TEST_DB') !== '1') {
             $this->markTestSkipped('Opt-in rollback tests');
         }

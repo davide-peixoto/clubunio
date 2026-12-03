@@ -431,7 +431,7 @@ class ApiModulesTest extends TestCase
         }
         $slot = $this->registry->create($this->context, 'training_slots', [
             'team_season_id' => $assignment['id'], 'period_id' => $options['period'], 'weekday_id' => $options['weekday'],
-            'field_id' => $options['field'], 'starts_at' => '18:00', 'ends_at' => '19:30',
+            'field_id' => $options['field'], 'area_id' => null, 'starts_at' => '18:00', 'ends_at' => '19:30',
             'all_fields' => false, 'without_main' => false, 'synthetic_only' => false, 'website_visible' => false, 'active' => true,
         ]);
         $this->assertSame(1, $slot['revision']);

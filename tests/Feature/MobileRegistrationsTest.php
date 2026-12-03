@@ -17,6 +17,8 @@ class MobileRegistrationsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->mock(\App\ClubUnio\Mobile\MalwareScanner::class)->shouldReceive('scan')
+            ->andReturn(['clean' => true, 'version' => 'synthetic-workflow-scanner']);
         if (getenv('CLUBUNIO_TEST_DB') !== '1') { $this->markTestSkipped('Synthetic transaction opt-in required'); }
         config(['clubunio-mobile.enabled' => true, 'clubunio-mobile.native_registrations_enabled' => true,
             'cache.default' => 'array', 'hashing.bcrypt.rounds' => 4]);

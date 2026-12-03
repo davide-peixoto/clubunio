@@ -539,7 +539,7 @@ class ClubUnioTest extends TestCase
         $this->assertSame(1, Invoice::where('tenant_id', $this->own->id)->count());
         $this->assertSame($result[0]['invoice_id'], $service->preview($this->actor, $this->own, $season)['rows'][0]['existing_invoice_id']);
         Livewire::test(ContributionPreview::class)->callAction('seasonRun', data: ['season_id' => $season])
-            ->assertHasNoActionErrors()->assertSee('Bereits vorhanden');
+            ->assertHasNoActionErrors()->assertSee(trans('contribution_decisions.status_existing'));
     }
 
     public function test_invoice_workflow_rejects_foreign_lines_discount_and_import_edits(): void
@@ -681,7 +681,7 @@ class ClubUnioTest extends TestCase
         [$member, $season] = $this->contributionFixture();
         Livewire::test(ContributionPreview::class)
             ->callAction('calculate', data: ['member_id' => $member->id, 'season_id' => $season])->assertHasNoActionErrors()
-            ->assertSee('250.01')->call('createDraft')->assertHasNoErrors()->assertRedirect();
+            ->assertSee('250.01')->set('decisionConfirmed', true)->call('createDraft')->assertHasNoErrors()->assertRedirect();
         $this->get('/clubunio/'.$this->other->slug.'/contribution-preview')->assertNotFound();
         [$trainer] = $this->portalActor('trainer');
         $this->expectException(HttpException::class);
@@ -1101,6 +1101,7 @@ class ClubUnioTest extends TestCase
 
     public function test_facility_import_is_repeatable_without_rewriting_edits(): void
     {
+        $this->db->table('clubora.imports')->insertOrIgnore(['name' => 'facilities-v1']);
         $this->assertSame(['already_imported' => true], app(FacilityImporter::class)->run());
     }
 
@@ -1109,7 +1110,7 @@ class ClubUnioTest extends TestCase
         $ids = $this->facilityFixture();
         $id = $this->db->table('clubora.competitions')->insertGetId(['tenant_id' => $this->own->id, 'plays_on' => now()->toDateString(), 'host_name' => 'Fixture host', 'guest_name' => 'Fixture guest', 'association_match_id' => 123, 'source' => 'SFV']);
         $service = app(FacilityService::class);
-        $data = ['active' => true, 'revision' => 1, 'plays_on' => now()->toDateString(), 'starts_at' => '20:15', 'host_name' => 'Fixture host', 'guest_name' => 'Fixture guest', 'show_on_signage' => true, 'host_room_id' => $ids['room']['1'], 'field_id' => $ids['field']['H']];
+        $data = ['active' => true, 'revision' => 1, 'plays_on' => now()->toDateString(), 'host_name' => 'Fixture host', 'guest_name' => 'Fixture guest', 'show_on_signage' => true, 'host_room_id' => $ids['room']['1']];
         $record = $service->save($this->actor, $this->own, Competition::class, $id, $data);
         $this->assertSame(123, $record->association_match_id);
         $this->assertSame('SFV', $record->source);
@@ -1725,6 +1726,7 @@ class ClubUnioTest extends TestCase
     {
         [$owner,$member] = $this->portalActor('trainer');
         $season = $this->db->table('clubora.seasons')->insertGetId(['tenant_id' => $this->own->id, 'name' => 'Test season']);
+        $this->db->table('clubora.tenant_settings')->updateOrInsert(['tenant_id' => $this->own->id, 'area' => 'general', 'key' => 'SaisonID'], ['label' => 'Synthetic current season', 'value_type' => 'integer', 'encrypted_value' => Crypt::encryptString((string) $season)]);
         $team = $this->db->table('clubora.teams')->insertGetId(['tenant_id' => $this->own->id, 'name' => 'Test team', 'laundry_allowance' => '35.00']);
         $ts = $this->db->table('clubora.team_seasons')->insertGetId(['tenant_id' => $this->own->id, 'team_id' => $team, 'season_id' => $season, 'label' => 'Test team / season']);
         $this->db->table('clubora.team_staff')->insert(['tenant_id' => $this->own->id, 'member_id' => $member->id, 'team_season_id' => $ts]);
@@ -2005,7 +2007,7 @@ class ClubUnioTest extends TestCase
     public function test_sfv_competition_web_preview_apply_and_role_boundary(): void
     {
         [$match,$fields,$service] = $this->sfvCompetitionFixture();
-        $this->get('/sfv-competitions')->assertOk()->assertSee('SFV abrufen');
+        $this->get('/sfv-competitions')->assertOk()->assertSee(__('SFV-Wettkämpfe'));
         Livewire::test(SfvCompetitions::class)->set('match', (string) $match)->call('inspect')->assertHasNoErrors()->assertSee('Field K')->call('apply')->assertHasNoErrors();
         $this->assertSame(1, Competition::where('tenant_id', $this->own->id)->count());
         $this->db->table('clubora.tenant_accounts')->where('tenant_id', $this->own->id)->where('account_id', $this->actor->id)->update(['role' => 'trainer']);
@@ -2336,6 +2338,7 @@ class ClubUnioTest extends TestCase
             ['club_number' => 2, 'name' => 'New name', 'active' => true],
             ['club_number' => 5, 'name' => 'Inactive', 'active' => false],
         ], $result['clubs']);
+        $this->db->table('clubora.imports')->insertOrIgnore(['name' => 'football-clubs-v1']);
         $this->assertSame(['already_imported' => true], app(FootballClubImporter::class)->run());
     }
 
@@ -2611,12 +2614,15 @@ class ClubUnioTest extends TestCase
         $this->actingAs($account, 'portal')->get($url)->assertOk()->assertSee('OWN-MEMBER')->assertDontSee('PRIVATE-MOTHER')->assertDontSee('987654321');
         $access = app(MemberAccessService::class);
         $this->db->table('clubora.member_statuses')->where('id', $status)->update(['ends_membership' => true]);
+        $this->app->instance('request', \Illuminate\Http\Request::create('/'));
         $this->assertFalse($access->canEnter($account, $this->own));
         $this->get($url)->assertForbidden();
         $this->db->table('clubora.member_statuses')->where('id', $status)->update(['ends_membership' => false]);
         $this->db->table('clubora.tenant_accounts')->where('account_id', $account->id)->update(['portal_enabled' => false]);
+        $this->app->instance('request', \Illuminate\Http\Request::create('/'));
         $this->assertFalse($access->canEnter($account, $this->own));
         $account->forceFill(['active' => false])->save();
+        $this->app->instance('request', \Illuminate\Http\Request::create('/'));
         $this->assertFalse($access->canEnter($account, $this->own));
     }
 
@@ -2647,6 +2653,7 @@ class ClubUnioTest extends TestCase
         $invoiceAccess = app(InvoiceAccessService::class);
         $this->assertFalse($invoiceAccess->visible($account, $this->own)->whereKey($childInvoice)->exists());
         $access = app(MemberAccessService::class);
+        $this->app->instance('request', \Illuminate\Http\Request::create('/'));
         $this->assertFalse($access->canEnter($account, $this->own));
         $service = app(AccountLinkService::class);
         $data = ['account_id' => $account->id, 'member_id' => $child->id, 'kind' => 'parent', 'state' => 'approved', 'revision' => 1, 'reason' => 'Synthetic proof checked'];
@@ -2655,6 +2662,7 @@ class ClubUnioTest extends TestCase
         $this->assertSame([$child->id], $access->represented($account, $this->own)->pluck('id')->all());
         $this->assertTrue($invoiceAccess->visible($account, $this->own)->whereKey($childInvoice)->exists());
         $child->forceFill(['birth_date' => '2008-10-11'])->save();
+        $this->app->instance('request', \Illuminate\Http\Request::create('/'));
         $this->assertFalse($access->canEnter($account, $this->own));
         $this->assertFalse($invoiceAccess->visible($account, $this->own)->whereKey($childInvoice)->exists());
         try {
@@ -2665,6 +2673,7 @@ class ClubUnioTest extends TestCase
         }
         $child->forceFill(['birth_date' => '2012-02-29'])->save();
         $service->save($this->actor, $this->own, $id, array_replace($data, ['state' => 'revoked', 'revision' => 2]));
+        $this->app->instance('request', \Illuminate\Http\Request::create('/'));
         $this->assertFalse($access->canEnter($account, $this->own));
         $this->assertSame(2, $this->db->table('clubora.object_changes')->where('object_type', 'account_member_links')->where('object_id', $id)->count());
     }
@@ -2971,8 +2980,11 @@ class ClubUnioTest extends TestCase
         $member = Member::where('tenant_id', $this->own->id)->firstOrFail();
         $this->get('/members/'.$member->id)->assertOk()->assertSee('Stammdaten')->assertSee('Rechnungen')->assertSee('Bankkonten');
         foreach (MemberResource::getRelations() as $manager) {
-            Livewire::test($manager, ['ownerRecord' => $member, 'pageClass' => ViewMember::class])
-                ->loadTable()->assertSuccessful();
+            if ($manager::canViewForRecord($member, ViewMember::class)) {
+                Livewire::test($manager, ['ownerRecord' => $member, 'pageClass' => ViewMember::class])->loadTable()->assertSuccessful();
+            } else {
+                Livewire::test($manager, ['ownerRecord' => $member, 'pageClass' => ViewMember::class])->assertClientError();
+            }
         }
         $foreign = Member::withoutGlobalScopes()->where('tenant_id', $this->other->id)->firstOrFail();
         $this->get('/members/'.$foreign->id)->assertNotFound();
@@ -3054,7 +3066,12 @@ class ClubUnioTest extends TestCase
             $class = 'App\\ClubUnio\\Resources\\'.$name.'Resource';
             $model = 'App\\ClubUnio\\Models\\'.$name;
             foreach ($class::getRelations() as $manager) {
-                Livewire::test($manager, ['ownerRecord' => $model::findOrFail($id), 'pageClass' => $class.'\\Pages\\View'.$name])->loadTable()->assertSuccessful();
+                $record = $model::findOrFail($id); $page = $class.'\\Pages\\View'.$name;
+                if ($manager::canViewForRecord($record, $page)) {
+                    Livewire::test($manager, ['ownerRecord' => $record, 'pageClass' => $page])->loadTable()->assertSuccessful();
+                } else {
+                    Livewire::test($manager, ['ownerRecord' => $record, 'pageClass' => $page])->assertClientError();
+                }
             }
         }
     }

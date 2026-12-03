@@ -60,7 +60,7 @@ final class MobileDirectContactsProbe
                 'foreignStaff'=>'trainer','foreignPlayer'=>'member','child'=>'member','childStaff'=>'trainer',
                 'pendingParent'=>'member','lead'=>'technical_lead','admin'=>'admin','office'=>'office','profile'=>'profile',
                 'inactive'=>'member','api'=>'member','closedPortal'=>'member','ended'=>'member'] as $key=>$role) {
-                $make($key,$role,in_array($key,['player','peer','child','foreignPlayer']) ? '2014-01-01' : '1980-01-01');
+                $make($key,$role,in_array($key,['player','peer','foreignPlayer']) ? now()->subYears(15)->toDateString() : ($key==='child' ? now()->subYears(12)->toDateString() : '1980-01-01'));
             }
             $season=$insert('seasons',['name'=>'Synthetic current','starts_on'=>now()->subMonth()->toDateString(),'ends_on'=>now()->addMonth()->toDateString()]);
             $old=$insert('seasons',['name'=>'Synthetic old']);

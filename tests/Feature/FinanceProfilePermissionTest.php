@@ -48,6 +48,8 @@ class FinanceProfilePermissionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->mock(\App\ClubUnio\Mobile\MalwareScanner::class)->shouldReceive('scan')
+            ->andReturn(['clean' => true, 'version' => 'synthetic-workflow-scanner']);
         if (getenv('CLUBUNIO_TEST_DB') !== '1') {
             $this->markTestSkipped('Transactional opt-in required');
         }
@@ -492,6 +494,7 @@ class FinanceProfilePermissionTest extends TestCase
         $this->actingAs($this->actor, 'portal');
         $data = ['tenant' => $this->tenant, 'tenants' => collect([$this->tenant]), 'errors' => new \Illuminate\Support\ViewErrorBag,
             'q' => '', 'statuses' => collect(), 'seasons' => collect(),
+            'filterOptions' => ['members' => [], 'team_seasons' => [], 'teams' => [], 'seasons' => []],
             'expenses' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, 25)];
         $this->grant(['expenses.view']);
         $html = view('clubunio.portal.expenses', $data)->render();

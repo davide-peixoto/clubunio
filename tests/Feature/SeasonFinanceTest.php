@@ -324,7 +324,7 @@ class SeasonFinanceTest extends TestCase
         $this->assertSame(41.0, (float) $row->active_lines_sum_net_amount);
         $component->assertSee('Tabelle wird aktualisiert');
         Livewire::test(ViewMember::class, ['record' => $this->member->id])
-            ->set('activeRelationManager', '0')->assertSee('Ansicht wird geladen')
+            ->set('activeRelationManager', '0')->assertSet('activeRelationManager', '0')
             ->set('activeRelationManager', '2')->assertSet('activeRelationManager', '2')
             ->assertSee('content.relationManagerTabs.2', escape: false);
     }

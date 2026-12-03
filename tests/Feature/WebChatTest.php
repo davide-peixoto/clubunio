@@ -377,13 +377,15 @@ final class WebChatTest extends TestCase
 
     private function syntheticBinding(Account $actor): string
     {
+        $this->db->table('clubora.tenant_accounts')->where('tenant_id', $this->tenant->id)
+            ->where('account_id', $actor->id)->update(['portal_enabled' => true]);
         $session = (string) Str::uuid(); $device = (string) Str::uuid(); $binding = (string) Str::uuid();
         $this->db->table('clubora.mobile_sessions')->insert(['id' => $session, 'account_id' => $actor->id,
             'token_hash' => hash('sha256', Str::random(64)), 'device_name' => 'Synthetic web chat', 'expires_at' => now()->addHour()->toIso8601String()]);
         $this->db->table('clubora.mobile_push_devices')->insert(['id' => $device, 'proof_hash' => hash('sha256', $device),
             'app_id' => 'ch.clubunio.synthetic', 'platform' => 'android', 'origin' => 'https://synthetic.invalid',
             'token_cipher' => \Illuminate\Support\Facades\Crypt::encryptString('synthetic-not-a-provider-token'), 'token_hash' => hash('sha256', $binding)]);
-        $this->db->table('clubora.mobile_push_bindings')->insert(['id' => $binding, 'device_id' => $device, 'account_id' => $actor->id, 'session_id' => $session]);
+        $this->db->table('clubora.mobile_push_bindings')->insert(['id' => $binding, 'device_id' => $device, 'account_id' => $actor->id, 'session_id' => $session, 'created_at' => now()->subMinute()->toIso8601String()]);
         return $binding;
     }
 
@@ -446,6 +448,10 @@ final class WebChatTest extends TestCase
         $input = ['chat_id' => $chat, 'client_id' => (string) Str::uuid(), 'text' => 'Synthetic private text never in outbox'];
         $message = $this->chatRequest($this->office, 'send', $input, true)->assertOk()->json('data');
         $this->chatRequest($this->office, 'send', $input, true)->assertOk()->assertJsonPath('data.id', $message['id']);
+        $this->assertSame(0, $outbox()->count(), 'Message request records an intent without inline fanout');
+        $publications = app(\App\ClubUnio\Mobile\ChatPushPublications::class);
+        $this->assertTrue($publications->processOne());
+        $this->assertFalse($publications->processOne(), 'Replay creates no duplicate publication');
         $this->assertSame(1, $outbox()->count());
         $row = $outbox()->first();
         $this->assertSame($recipient, $row->binding_id);
@@ -457,6 +463,7 @@ final class WebChatTest extends TestCase
         $this->db->beginTransaction();
         try {
             $this->chatRequest($this->office, 'send', array_replace($input, ['client_id' => $rollbackClient]), true)->assertOk();
+            $this->assertTrue($publications->processOne());
             $this->assertSame(2, $outbox()->count());
         } finally {
             $this->db->rollBack();
@@ -465,10 +472,12 @@ final class WebChatTest extends TestCase
         $this->assertFalse($this->db->table('clubora.chat_messages')->where('tenant_id', $this->tenant->id)->where('client_id', $rollbackClient)->exists());
         $this->chatRequest($this->admin, 'mute', ['chat_id' => $chat, 'muted' => true], true)->assertOk();
         $this->chatRequest($this->office, 'send', array_replace($input, ['client_id' => (string) Str::uuid()]), true)->assertOk();
+        $this->assertTrue($publications->processOne());
         $this->assertSame(1, $outbox()->count());
         $this->chatRequest($this->admin, 'mute', ['chat_id' => $chat, 'muted' => false], true)->assertOk();
         $this->db->table('clubora.mobile_push_bindings')->where('id', $recipient)->update(['revoked_at' => now()->toIso8601String()]);
         $this->chatRequest($this->office, 'send', array_replace($input, ['client_id' => (string) Str::uuid()]), true)->assertOk();
+        $this->assertTrue($publications->processOne());
         $this->assertSame(1, $outbox()->count());
     }
 }

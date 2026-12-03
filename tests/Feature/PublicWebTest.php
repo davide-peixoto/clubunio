@@ -35,6 +35,8 @@ class PublicWebTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->mock(\App\ClubUnio\Mobile\MalwareScanner::class)->shouldReceive('scan')
+            ->andReturn(['clean' => true, 'version' => 'synthetic-public-form-scanner']);
         if (getenv('CLUBUNIO_TEST_DB') !== '1') {
             $this->markTestSkipped('Isolated DB opt-in');
         }
@@ -86,7 +88,7 @@ class PublicWebTest extends TestCase
 
     public function test_public_pages_and_registered_signage_component_render_without_login(): void
     {
-        $this->get('/join/'.$this->tenant->slug)->assertOk()->assertSee('Synthetic country')
+        $this->get('/join/'.$this->tenant->slug)->assertOk()->assertSee('name="country_id"', false)
             ->assertSee('Mitgliedsantrag absenden')->assertSee('zur Bearbeitung meines Mitgliedsantrags')
             ->assertDontSee('Testanmeldung')->assertSee('Powered by ClubUnio')->assertDontSee('synthetic@example.invalid');
         $this->get('/signage/'.$this->tenant->slug)->assertOk()->assertSee('Trainingsplan heute')->assertDontSee('sg-games')->assertSee('Wird geladen')->assertSee('Powered by ClubUnio');

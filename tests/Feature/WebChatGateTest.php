@@ -18,7 +18,7 @@ final class WebChatGateTest extends TestCase
             $this->assertGreaterThan(30, $checks);
             fwrite(STDOUT, "Web chat gate: $checks checks; idle SQL $probe->idleQueries; rollback verified.\n");
         } catch (\Throwable $error) {
-            $this->fail('Web chat gate: '.$probe->stage.' ('.get_class($error).'; private details suppressed)');
+            $this->fail('Web chat gate: '.$probe->stage.' idleSQL='.$probe->idleQueries.' ('.get_class($error).'; private details suppressed)');
         } finally { $this->app->instance('env', $environment); }
     }
 }

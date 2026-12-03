@@ -62,7 +62,7 @@ class ApiIntegrationsUiTest extends TestCase
                 return $actor->active && $actor->tenants()->whereKey($tenant->id)->wherePivot('role', 'admin')->exists();
             }
 
-            public function scopes(): array
+            public function scopes(bool $translateLabels = false): array
             {
                 return ['members:read' => 'Mitglieder lesen', 'teams:read' => 'Teams lesen', 'members:create' => 'Mitglied erstellen']
                     + array_map(fn ($row) => $row[2], ApiTokenService::WEBSITE);

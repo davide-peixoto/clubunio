@@ -95,6 +95,7 @@ class MobileMemberDocumentsTest extends TestCase
         'Strokes' => [[[.1, .4], [.2, .2], [.3, .8], [.9, .4]]]], $changes); }
     private function pendingArchive(): object
     {
+        config(['clubunio-integrations.azure.tenant_slug' => $this->tenant->slug]);
         $this->archiveBytes = $this->original;
         $this->mock(\App\ClubUnio\Services\AzureDocumentReader::class)->shouldReceive('read')->andReturnUsing(fn () => $this->archiveBytes);
         $document = $this->db->table('member_documents')->insertGetId(['tenant_id' => $this->tenant->id, 'member_id' => $this->child, 'document_type_id' => $this->type,
