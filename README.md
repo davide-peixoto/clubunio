@@ -2,10 +2,11 @@
 
 ## Hilfebibliothek für App und Web erweitert (03.12.2026)
 
-Lokal 34 App-/60 Web-Anleitungen jeweils DE/EN: neue Modulfreigaben, Material,
+Stage/PROD: 34 App-/60 Web-Anleitungen jeweils DE/EN: neue Modulfreigaben, Material,
 Clubhaus, Trainingsänderungen, Vertretungen, Check-in und Verwaltungsabläufe.
-Schrittbilder reproduziert; bestehende Chat-/Materialhilfe nachgeführt.
-Live-Auslieferung noch offen. [Umfang und Migrationsweg](deploy/CLUBUNIO-WIKI.md).
+62 Dateien gezielt ausgeliefert, je 766 native und 69 HTTPS-Prüfungen erfolgreich.
+PROD-Release-Gate mit 257 Erhaltungsprüfungen grün; DEV unverändert.
+[Releasebeleg und Rückweg](deploy/CLUBUNIO-HELP-LIBRARY-RELEASE-20261203.md).
 
 ## Mobile Anmeldung Stage/PROD korrigiert (02.12.2026)
 

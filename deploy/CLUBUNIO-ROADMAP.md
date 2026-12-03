@@ -8,8 +8,13 @@
   Check-in, Support/Updates und neue Verwaltungsabläufe mit konkreten Schritten.
 - [x] Bestehende Chat-/Materialrückgabeanleitung angepasst; Bildübersichten lokal
   reproduziert, Übersetzungen und bestehende Hilfekatalogtests geprüft.
-- [ ] Geprüfte Kataloge und Medien auf DEV/Stage ausliefern und nativ abnehmen;
-  PROD erst über das verbindliche Release-Gate. Noch kein Live-Rollout.
+- [x] Auf Benutzerauftrag Stage/PROD gezielt ausgeliefert: je 62 Dateien,
+  766 native und 69 HTTPS-Prüfungen inklusive aller 56 Bildhashes erfolgreich.
+- [x] PROD-Gate: frische Kopien, exaktes Schema/Runtime, 257 Erhaltungsprüfungen,
+  konfliktfreies Kopiedelta, Wiederholung 0 Writes; Importvertrag gebunden.
+- DEV bleibt gemäss gewähltem Zielumfang unverändert. Geräteprüfung der Hilfe
+  bei der nächsten regulären App-Abnahme; kein neuer Build für diese Inhalte.
+[Releasebeleg und Rückweg](CLUBUNIO-HELP-LIBRARY-RELEASE-20261203.md).
 [Inhalt, Quellen, Prüfungen und Migrationsweg](CLUBUNIO-WIKI.md).
 
 ## App-Anmeldung Stage/PROD reparieren (02.12.2026)

@@ -1,5 +1,14 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Hilfebibliothek auf Stage/PROD (03.12.2026)
+
+34 App-/60 Web-Anleitungen jeweils DE/EN mit 56 neuen/geänderten Schrittbildern
+gezielt auf Stage und PROD ausgeliefert. Je 766 native und 69 HTTPS-Prüfungen
+erfolgreich. PROD über verbindliches Release-Gate: Schema/Runtime unverändert,
+257 Erhaltungsprüfungen und Wiederholung 0 Writes; keine Live-Datenpromotion.
+DEV auf dem Pi unverändert. Kein neuer App-Build für die Inhaltsaktualisierung.
+[Release, Nachweise und Rückweg](CLUBUNIO-HELP-LIBRARY-RELEASE-20261203.md).
+
 ## Mobile Login Stage/PROD:404 korrigieren (02.12.2026)
 
 Einladungsschalter und bestehende mobile Anmeldung entkoppelt; nativen Pairing-

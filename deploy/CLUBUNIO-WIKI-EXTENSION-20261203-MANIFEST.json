@@ -1,6 +1,8 @@
 {
   "format": 1,
-  "status": "prepared_locally_not_deployed",
+  "status": "deployed_stage_prod",
+  "targets": ["stage", "prod"],
+  "dev_unchanged": true,
   "date": "2026-12-03",
   "videos_published": false,
   "guide_counts_per_locale": {
