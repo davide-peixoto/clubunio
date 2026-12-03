@@ -87,3 +87,56 @@ und [Google: Sign-in details for review](https://support.google.com/googleplay/a
 Apple verlangt erreichbare Backends und aktiven Demo-Zugang; Google dauerhaft
 gueltigen, wiederverwendbaren und ortsunabhaengigen Zugang mit englischer Anleitung.
 Kein Storefeld in diesem Auftrag geaendert, keine Einreichung ausgeloest.
+
+
+## Vereinsverwaltung fuer Review ergaenzt (03.12.2026)
+
+Ausdrueckliche Folgefreigabe: zusaetzliche Verwaltungs-Testkonten, explizit
+KEINE Plattformrechte. Apple `horizon.review.admin.apple@example.invalid`,
+Google `horizon.review.admin.google@example.invalid`. Je eine einzige
+Mandantenmitgliedschaft19490, Rolle admin; keine platform_admins-Zeile und
+keine Mitgliedschaften in Kundenvereinen. Trainerkonten unveraendert erhalten.
+Je eigenes synthetisches Mitglied/Self-Link/Staffzuordnung, keine echten Daten.
+Stage/PROD unveraendert; zwei weitere dedizierte Identitaeten im gemeinsamen
+Keycloak-Realm ohne Realm-/Client-Adminrollen.
+
+Regulaere MFA fuer Vereinsadmins bleibt zwingend. CONFIGURE_TOTP ueber den
+echten Keycloak-Anmeldeablauf abgeschlossen; sechsstellige TOTP,30 Sekunden,
+HmacSHA1. Kein OTP-/Realm-/Client-Flow abgeschaltet, keine Ausnahmeliste.
+Private Ablage DEV: `/root/clubunio-review/dev-horizon/credentials-admin.json`
+(0600/root); lokale ACL-geschuetzte Betreiberkopie:
+`C:\Users\Administrator\Documents\ClubUnio-Private\FC-Horizon-DEV-Store-Admin-Zugang.json`.
+Enthaelt Passwoerter und Authenticator-Schluessel (roh/Base32), daher niemals
+in Git, Chat, oeffentliche Storetexte oder Screenshots kopieren.
+
+`tools/prepare-dev-horizon-admin-review.php`: feste DEV-/Vereins-/Issuergrenzen,
+Namenskollision stoppt; dry-run vor Anlage, `--apply` nur neue Konten. Wiederholung
+prueft Vereinsadminrolle, genau einen Verein, Plattformausschluss, Subject,
+zwingende MFA und bei hinterlegtem Schluessel tatsaechliches OTP-Credential.
+Kontoanlage ueber Keycloak Admin API, Faktoraufnahme ueber normalen Login.
+
+`tools/check-dev-horizon-admin-review.py`: echter HTTPS-Native-Pairingablauf,
+Passwort-Reauthentifizierung/Step-up, OTP, Rueckgabe und Token-Einloesung.
+Beide Konten erfolgreich: Profil, Vereinsbootstrap, My Teams, Teamplanung,
+Mitglieder und Spesen je200; Kontext nur19490, Fremdmandant4 je403.
+Falscher Einmalcode vor korrektem Faktor jeweils abgewiesen. Replay-Schutz
+beruecksichtigt: neuen30-Sekunden-Schritt abwarten, kein Schutzabbau.
+Testsitzungen danach widerrufen. Native read-only Wiederholung/Isolation,
+PHP-Lint und3079 DE/EN-Schluessel erfolgreich. Keine physische Geraeteabnahme.
+
+Storepflege bleibt offen, da Apple-Anmeldung noch an den Betreiber uebergeben
+ist. Dortige Browserarbeit erst nach Rueckgabe fortsetzen. Google hat bisher
+nur den ungespeicherten Trainerdialog; zusaetzlichen Vereinsadmin mit eigenem
+privatem Passwort UND Base32-Schluessel samt TOTP-Anleitung ergaenzen.
+Nicht behaupten, Vereinsadmin komme ohne MFA hinein. Google-Vollzugriffsangabe
+erst nach Abgleich der tatsaechlich aktivierten App-Module bestaetigen;
+Plattformverwaltung gehoert nicht zur Consumer-App. Fuer Reviewer muss die
+Anleitung ohne Betreiberkontakt funktionieren. Keine Storeeinreichung.
+
+MFA-Anleitung EN (Schluessel nur privat im Store ergaenzen):
+
+> Select Dev in Settings before signing in. Use this club administrator account
+> for FC Horizon DEMO only. Sign in with the password above; re-enter it if asked.
+> Add the provided private setup key to a TOTP authenticator: SHA1, 6 digits,
+> 30 seconds. Enter its current code when prompted. No access to platform
+> administration or real clubs is granted. Never use real member data/payments.

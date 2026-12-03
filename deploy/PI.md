@@ -3709,3 +3709,12 @@ Modulzugriffe erfolgreich; anderer Verein403, Testsitzungen widerrufen.
 Vier fehlende Demomodule und vier kommende Trainings ergaenzt. Keine Stage-/
 PROD-Promotion oder Storeeinreichung; echte Geraeteabnahme bleibt offen.
 [Einrichtung, private Ablage und Reviewanleitung](CLUBUNIO-DEV-HORIZON-STORE-REVIEW-20261203.md).
+
+
+## FC Horizon: Vereinsadmin-Reviewzugang (03.12.2026)
+
+Zwei zusaetzliche Vereinsadmin-Testkonten nur DEV/Mandant19490, ausdruecklich
+ohne Plattformrechte. Regulaere MFA eingerichtet, falscher OTP abgewiesen;
+beide nativen HTTPS-Pairinglogins und sechs API-Lesepfade200, fremder Verein403.
+Geheimnisse nur privat, keine Storeeinreichung; Apple-Anmeldung bleibt offen.
+[Abnahme und MFA-Reviewanleitung](CLUBUNIO-DEV-HORIZON-STORE-REVIEW-20261203.md).
