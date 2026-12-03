@@ -1,5 +1,14 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Mitgliederdossier nach Speichern aktuell (03.12.2026)
+
+Nach erfolgreicher Bearbeitung werden die bestehende Seiteninstanz und geladene
+Beziehungen erneuert: Stammdaten, Titel, Kontaktlinks und Status-/Typbezeichnungen
+zeigen sofort den gespeicherten Stand. DEV/Stage/PROD mit je17 nativen
+Rollbackchecks,71 Tests/437 Assertions und DE/EN geprueft. PROD-Gate mit257
+Erhaltungspruefungen,0 Importaenderungen, Schema unveraendert; HTTPS200.
+[Ursache, Abnahme und Rueckweg](CLUBUNIO-MEMBER-VIEW-REFRESH-20261203.md).
+
 ## Rechnung an Mitglied nach Geburtsdatum-Korrektur (03.12.2026)
 
 Empfaengerauswahl beruecksichtigt jetzt das aktuelle Geburtsdatum und die Firma
