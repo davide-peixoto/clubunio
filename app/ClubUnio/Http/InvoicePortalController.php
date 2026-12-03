@@ -14,9 +14,10 @@ class InvoicePortalController
     public function index(Request $request, Tenant $tenant, InvoiceAccessService $access)
     {
         abort_unless(app(\App\ClubUnio\Services\ExpenseService::class)->portalAllowed($request->user('portal'), $tenant), 403);
-        $data = $request->validate(['q' => 'nullable|string|max:120', 'status' => 'nullable|integer|min:1', 'season' => 'nullable|integer|min:1', 'member' => 'nullable|integer|min:1']);
+        $data = $request->validate(['q' => 'nullable|string|max:120', 'status' => 'nullable|integer|min:1', 'season' => 'nullable|integer|min:1', 'member' => 'nullable|integer|min:1', 'include_archived' => 'nullable|boolean']);
         $q = trim($data['q'] ?? '');
         $invoices = $access->visible($request->user('portal'), $tenant)
+            ->tap(fn ($query) => app(\App\ClubUnio\Services\LegacyInvoiceArchive::class)->apply($query, (bool) ($data['include_archived'] ?? false)))
             ->with(['member', 'status', 'season'])->withSum('activeLines', 'net_amount')
             ->when($data['status'] ?? null, fn ($query, $id) => $query->where('status_id', $id))
             ->when($data['season'] ?? null, fn ($query, $id) => $query->where('season_id', $id))

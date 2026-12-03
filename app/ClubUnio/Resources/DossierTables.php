@@ -18,6 +18,9 @@ class DossierTables
         $text = fn ($name, $label) => TextColumn::make($name)->label($label)->placeholder('–')->wrap();
         $money = fn ($name, $label) => $text($name, $label)->money('CHF', locale: 'de_CH');
         $filters = [TernaryFilter::make('active')->label('Aktiv')->default(true)];
+        if ($kind === 'invoices') {
+            $filters[] = app(\App\ClubUnio\Services\LegacyInvoiceArchive::class)->filter();
+        }
         $actions = [];
         $columns = match ($kind) {
             'trainingSlots' => [$text('period.name', 'Periode'), $text('weekday.name', 'Wochentag'), $text('starts_at', 'Von'), $text('ends_at', 'Bis'), $text('field.name', 'Spielfeld'), $text('room.name', 'Garderobe'), $text('side.name', 'Anlagenseite'), $text('hall', 'Halle')],

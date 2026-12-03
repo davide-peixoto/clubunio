@@ -81,6 +81,7 @@ class DashboardService
             ->leftJoin('clubora.invoice_line_statuses as st', fn ($join) => $join->on('st.id', '=', 'p.status_id')->on('st.tenant_id', '=', 'p.tenant_id'))
             ->leftJoin('clubora.bexio_balances as b', fn ($join) => $join->on('b.object_id', '=', 'i.id')->on('b.tenant_id', '=', 'i.tenant_id')->where('b.object_type', 'invoice'))
             ->where('i.tenant_id', $tenant->id)->where('i.active', true)->groupBy('i.id', 'i.season_id')
+            ->whereNotIn('i.id', app(LegacyInvoiceArchive::class)->archivedIds())
             ->selectRaw("i.id, i.season_id, count(p.id) as position_count, COALESCE(sum(COALESCE(NULLIF(p.net_amount,0),NULLIF(p.gross_amount,0),0)),0) + MAX(i.rounding_cents)/100.0 as amount,
                 count(p.id) FILTER (WHERE st.code IN ('O','T','U')) as open_count, count(p.id) FILTER (WHERE st.code='B') as paid_count,
                 count(p.id) FILTER (WHERE st.code='T') as partial_count,
@@ -102,12 +103,13 @@ class DashboardService
             ->groupBy('s.id', 's.name')->orderByDesc('s.id')->limit(10)->get()->map(fn ($row) => (array) $row)->all();
     }
 
-    public function openInvoices(Account $actor, Tenant $tenant): Builder
+    public function openInvoices(Account $actor, Tenant $tenant, bool $includeArchived = false): Builder
     {
         abort_unless(app(ModulePermissionService::class)->allows($actor, $tenant, 'invoices', 'view')
             || app(ModulePermissionService::class)->allows($actor, $tenant, 'reports', 'view'), 403);
 
-        return $this->scopeOpenInvoices(Invoice::where('tenant_id', $tenant->id)->where('active', true), $tenant);
+        return $this->scopeOpenInvoices(app(LegacyInvoiceArchive::class)->apply(
+            Invoice::where('tenant_id', $tenant->id)->where('active', true), $includeArchived), $tenant);
     }
 
     public function scopeOpenInvoices(Builder $query, Tenant $tenant): Builder
@@ -144,6 +146,7 @@ class DashboardService
             ->leftJoin('clubora.bexio_balances as b',fn($join)=>$join->on('b.object_id','=','i.id')->on('b.tenant_id','=','i.tenant_id')->where('b.object_type','invoice'))
             ->leftJoinSub($lines,'l',fn($join)=>$join->on('l.invoice_id','=','i.id')->on('l.tenant_id','=','i.tenant_id'))
             ->where('i.tenant_id',$tenant->id)->where('i.active',true)
+            ->whereNotIn('i.id', app(LegacyInvoiceArchive::class)->archivedIds())
             ->where(fn($q)=>$q->where('b.remaining_cents','>',0)->orWhere(fn($q)=>$q->whereNull('b.object_id')->where('l.open_count','>',0)))
             ->selectRaw('count(*) as total,COALESCE(sum(COALESCE(b.remaining_cents/100.0,l.amount+i.rounding_cents/100.0)),0) as amount');
     }

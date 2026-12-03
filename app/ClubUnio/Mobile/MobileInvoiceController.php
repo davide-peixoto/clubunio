@@ -23,6 +23,8 @@ final class MobileInvoiceController
             $query->whereIn('member_id', app(MemberAccessService::class)->represented($actor, $tenant, false, 'billing')->select('clubora.members.id'));
         }
 
+        app(\App\ClubUnio\Services\LegacyInvoiceArchive::class)->apply($query, $history);
+
         return app(MobileSeasonScope::class)->invoices($query, $tenant, $history);
     }
 

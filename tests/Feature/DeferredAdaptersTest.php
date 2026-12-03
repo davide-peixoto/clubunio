@@ -52,7 +52,9 @@ CREATE TABLE clubora.tenants(id integer primary key,slug text,name text,created_
 CREATE TABLE clubora.accounts(id integer primary key,username text,active integer,api_only integer,created_at text,updated_at text);
 CREATE TABLE clubora.tenant_accounts(tenant_id integer,account_id integer,role text,portal_enabled integer);
 CREATE TABLE clubora.members(id integer primary key,tenant_id integer,first_name text,last_name text,birth_date text,archived_at text,billing_recipient_id integer,created_at text,updated_at text);
-CREATE TABLE clubora.invoices(id integer primary key,tenant_id integer,member_id integer);
+CREATE TABLE clubora.invoices(id integer primary key,tenant_id integer,member_id integer,legacy_id integer,season_id integer,bexio_invoice_id text);
+CREATE TABLE clubora.seasons(id integer primary key,tenant_id integer,ends_on text);
+CREATE TABLE clubora.bexio_invoice_imports(invoice_id integer,tenant_id integer);
 CREATE TABLE clubora.registrations(id integer primary key,tenant_id integer,email text,first_name text,last_name text,created_at text,updated_at text);
 CREATE TABLE clubunio.members(id integer primary key,tenant_id integer,first_name text,last_name text,birth_date text,archived_at text,billing_recipient_id integer);
 CREATE TABLE clubunio.countries(id integer primary key,tenant_id integer,name text,code text,iso3 text,active integer);

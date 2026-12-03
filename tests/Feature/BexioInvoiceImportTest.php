@@ -79,7 +79,8 @@ CREATE TABLE clubora.tenants (id INTEGER PRIMARY KEY, name TEXT, accounting_prov
 CREATE TABLE clubora.accounts (id INTEGER PRIMARY KEY, active INTEGER);
 CREATE TABLE clubora.tenant_accounts (account_id INTEGER, tenant_id INTEGER, role TEXT);
 CREATE TABLE clubora.members (id INTEGER PRIMARY KEY, tenant_id INTEGER, legacy_id INTEGER, member_number INTEGER, bexio_contact_id TEXT, archived_at TEXT);
-CREATE TABLE clubora.invoices (id INTEGER PRIMARY KEY, tenant_id INTEGER, member_id INTEGER, status_id INTEGER, legacy_id INTEGER, bexio_invoice_id TEXT, active INTEGER DEFAULT 1, tax_mode TEXT, cash_rounding INTEGER, rounding_cents INTEGER, revision INTEGER DEFAULT 1, workflow_status_id INTEGER, created_at TEXT, updated_at TEXT);
+CREATE TABLE clubora.invoices (id INTEGER PRIMARY KEY, tenant_id INTEGER, member_id INTEGER, status_id INTEGER, legacy_id INTEGER, season_id INTEGER, bexio_invoice_id TEXT, active INTEGER DEFAULT 1, tax_mode TEXT, cash_rounding INTEGER, rounding_cents INTEGER, revision INTEGER DEFAULT 1, workflow_status_id INTEGER, created_at TEXT, updated_at TEXT);
+CREATE TABLE clubora.seasons(id INTEGER PRIMARY KEY,tenant_id INTEGER,ends_on TEXT);
 CREATE TABLE clubora.invoice_lines (id INTEGER PRIMARY KEY, tenant_id INTEGER, invoice_id INTEGER, description TEXT, gross_amount NUMERIC, discount NUMERIC, net_amount NUMERIC, status_id INTEGER, active INTEGER, contribution INTEGER, created_at TEXT, updated_at TEXT);
 CREATE TABLE clubora.invoice_statuses (id INTEGER PRIMARY KEY, tenant_id INTEGER, code TEXT, active INTEGER, position_code TEXT);
 CREATE TABLE clubora.invoice_line_statuses (id INTEGER PRIMARY KEY, tenant_id INTEGER, code TEXT, active INTEGER);
