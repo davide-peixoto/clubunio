@@ -34,6 +34,8 @@ use Filament\Http\Middleware\SetUpPanel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/account-deletion/{locale?}', \App\ClubUnio\Http\AccountDeletionInformationController::class)->where('locale', '[a-z]{2}')->name('clubunio.account-deletion');
+
 require __DIR__.'/clubunio-platform.php';
 require __DIR__.'/clubunio-social-insights.php';
 require __DIR__.'/clubunio-clubhouse.php';

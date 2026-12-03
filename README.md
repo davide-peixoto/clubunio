@@ -866,3 +866,13 @@ Verbindlicher Release-Wrapper mit frischer PROD-Kopie, geplanter DDL, Delta-Merg
 ## Schnittstellen-Schluessel auf PROD (02.12.2026)
 
 Einmalig ausdruecklich freigegebene PHPMaker-Keys einschliesslich OpenAI und Azure Blob verschluesselt uebernommen:41 neue Settings,7 vorhandene SFV-Werte erhalten. Auf PROD-Kopie und durch den neuen Release-Wrapper geprueft; keine neuen Jobs/Freigaben/Provideraufrufe. Bexio/Meta benoetigen eigene OAuth-Freigabe; OpenAI-Projekt getrennt fuer Verein/Support hinterlegt (Support-Key noch offen), Azure-Profil inaktiv. [Zuordnung, Callbacks, Abnahme und Rueckweg](deploy/CLUBUNIO-PROVIDER-CREDENTIALS-20261202.md).
+
+
+## 03.12.2026 — Kontoloeschantrag und Kinderchatfreigabe vorbereitet
+
+Persoenlicher, idempotenter Antrag an die Geschaeftsstelle ohne automatische
+Kontosperre/Vereinsaustritt. Separate, widerrufbare Elternentscheidung fuer
+eigene Chatkonten unter13, serverseitig vor Chataktionen und Push geprueft.
+19 PHP-Tests/185 Assertions gruen, DE/EN geprueft. Migration und neue App
+vorbereitet, noch kein Instanzdeploy/Store-Release.
+[Vertrag, Bearbeitung, Tests und Aktivierungsplan](deploy/CLUBUNIO-ACCOUNT-PRIVACY-20261203.md).

@@ -1,6 +1,6 @@
 <x-filament-panels::page>
     <link rel="stylesheet" href="{{ asset('css/clubunio-chat.css') }}?v=2">
-    <script type="module" src="{{ asset('js/clubunio-chat.js') }}?v=groups-2"></script>
+    <script type="module" src="{{ asset('js/clubunio-chat.js') }}?v=privacy-1"></script>
     @php
         $labels = []; foreach (['mention','mention_hint','mention_clear','search_people','no_people','mentions_selected'] as $key) $labels['work_hub.'.$key]=trans('work_hub.'.$key);
         foreach (trans('club_chat_groups') as $key => $value) $labels['club_chat_groups.'.$key] = $value;
@@ -38,6 +38,7 @@
                 <div data-messages></div>
             </div>
             <p class="cu-chat-status" data-status role="status" aria-live="polite"></p>
+            <p class="cu-chat-status" data-chat-safety hidden>{{ trans('account_privacy.chat_safety') }}</p>
             <form class="cu-chat-composer" data-composer hidden>
                 <div class="cu-chat-selection" data-selection hidden></div>
                 <label class="cu-chat-sr" for="cu-chat-text">{{ __('Nachricht') }}</label>

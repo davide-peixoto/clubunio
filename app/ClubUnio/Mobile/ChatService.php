@@ -249,6 +249,7 @@ final class ChatService
         $canSend = $projection['send'] ?? $access->allows($actor, $tenant, 'send');
         $canWrite = $canSend && !($group['archived'] ?? false) && ($chat->kind !== 'announcements' || ($projection['announce'] ?? $access->allows($actor, $tenant, 'announce')));
         return ['id' => (int) $chat->id, 'kind' => $chat->kind, 'title' => $title,
+            'child_safety_notice' => $access->childSafetyNotice($actor,$tenant),
             'can_create_group' => $projection['create_group'] ?? (app(ChatGroups::class)->available($tenant) && $access->allows($actor, $tenant, 'create_group') && $canSend),
             ...($group ? ['group' => $group] : []),
             ...($projection === null ? [] : ['last_message' => $projection['last_message'] ?? null]),
@@ -304,7 +305,7 @@ final class ChatService
     /** Fresh scope/capabilities, even when a delta has no changed message DTOs. */
     public function deltaMeta(Account $actor, Tenant $tenant, object $chat, int $joinedAfter): array
     {
-        return ['delta_version' => 1, 'reply_supported' => true, 'read_receipts_supported'=>true, 'server_time' => now()->toIso8601String(), 'joined_after' => $joinedAfter,
+        return ['child_safety_notice' => app(ChatAccess::class)->childSafetyNotice($actor,$tenant), 'delta_version' => 1, 'reply_supported' => true, 'read_receipts_supported'=>true, 'server_time' => now()->toIso8601String(), 'joined_after' => $joinedAfter,
             'can_moderate' => app(ChatControls::class)->moderator($actor, $tenant, $chat),
             'can_write' => app(ChatAccess::class)->allows($actor, $tenant, 'send') && app(ChatGroups::class)->writable($tenant, $chat) && ($chat->kind !== 'announcements' || app(ChatAccess::class)->allows($actor, $tenant, 'announce'))];
     }

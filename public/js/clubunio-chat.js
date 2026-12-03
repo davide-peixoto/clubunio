@@ -193,7 +193,7 @@ export class ClubUnioChat {
                     if (!this.current(generation)) return;
                     if (delta.meta.reset_required || delta.meta.joined_after !== this.joinedAfter) { await this.select(id); break; }
                     const nearEnd = this.history.scrollHeight - this.history.scrollTop - this.history.clientHeight < 120;
-                    this.cursor = delta.meta.cursor; this.chat.can_write = delta.meta.can_write; this.chat.can_moderate = delta.meta.can_moderate;
+                    this.cursor = delta.meta.cursor; this.chat.can_write = delta.meta.can_write; this.chat.child_safety_notice = delta.meta.child_safety_notice === true; this.chat.can_moderate = delta.meta.can_moderate;
                     this.merge(delta.data.map(change => change.message));
                     this.renderMessages(); if (nearEnd) this.history.scrollTop = this.history.scrollHeight;
                     this.toolbar();
@@ -259,6 +259,7 @@ export class ClubUnioChat {
     }
     toolbar() {
         const chat = this.chat, draft = chat ? this.draft() : null;
+        this.root.querySelector('[data-chat-safety]')?.toggleAttribute('hidden', !chat?.child_safety_notice || this.stopped || this.loading);
         const group = this.root.querySelector('[data-action=group-details]');
         if (group) group.hidden = chat?.kind !== 'group';
         this.form.hidden = !chat || !chat.can_write || !this.cap.send || this.stopped || this.loading;
