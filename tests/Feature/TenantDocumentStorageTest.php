@@ -343,8 +343,9 @@ class TenantDocumentStorageTest extends TestCase
         $tenant = $this->tenant(41);
         $tenant->forceFill(['name' => 'Synthetic tenant', 'platform_revision' => 1]);
         $variables = ['tenant' => $tenant, 'brand' => ['color' => '#123456', 'ink' => '#ffffff', 'title' => 'Test', 'logo' => '/logo.png'],
-            'errors' => new ViewErrorBag, 'storageProfile' => null, 'storageDestinations' => []];
-        foreach (['domains', 'accounts', 'roles', 'profiles', 'changes'] as $key) {
+            'errors' => new ViewErrorBag, 'storageProfile' => null, 'storageDestinations' => [],
+            'metrics' => ['members' => 0, 'errors_7' => 0], 'syncOperations' => []];
+        foreach (['domains', 'accounts', 'roles', 'profiles', 'changes', 'migrationRows'] as $key) {
             $variables[$key] = collect();
         }
         foreach (['de' => 'Nur Zugangsdaten aktualisieren', 'en' => 'Update credentials only'] as $locale => $label) {

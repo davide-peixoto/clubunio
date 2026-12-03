@@ -142,7 +142,7 @@ class WorkspaceLegacyFormComponentsTest extends TestCase
         foreach ([true, false] as $ready) {
             $source = preg_replace('/@extends\([^\n]+\)\r?\n/', '', $this->source('bexio/connection'));
             $html = Blade::render(str_replace(["@section('native-content')", '@endsection'], '', $source), [
-                'tenant' => (object) ['slug' => 'fixture'], 'connected' => false, 'ready' => $ready,
+                'tenant' => (object) ['slug' => 'fixture'], 'connected' => false, 'ready' => $ready, 'active' => true,
                 'callback' => 'https://example.invalid/bexio/callback',
             ]);
             $xpath = $this->xpath($html);

@@ -9,6 +9,9 @@ class MobileKeyboxEmergencyTest extends TestCase
         parent::setUp(); config(['database.connections.clubunio'=>['driver'=>'sqlite','database'=>':memory:','prefix'=>'']]);
         DB::purge('clubunio'); $db=DB::connection('clubunio'); $db->statement("ATTACH DATABASE ':memory:' AS clubora");
         $db->unprepared(<<<'SQL'
+CREATE TABLE clubora.members (id integer primary key,tenant_id integer,status_id integer,archived_at text,exit_date text,birth_date text,mother_email text,father_email text);
+CREATE TABLE clubora.member_statuses (id integer primary key,tenant_id integer,ends_membership boolean);
+CREATE TABLE clubora.account_member_links (tenant_id integer,account_id integer,member_id integer,kind text,state text,source text);
 CREATE TABLE clubora.tenants(id integer primary key,slug text,name text,created_at text,updated_at text);
 CREATE TABLE clubora.accounts(id integer primary key,username text,display_name text,password text,active integer,api_only integer,revision integer default 1,created_at text,updated_at text);
 CREATE TABLE clubora.tenant_accounts(tenant_id integer,account_id integer,role text,portal_enabled integer);

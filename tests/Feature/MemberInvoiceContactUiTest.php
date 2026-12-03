@@ -21,6 +21,6 @@ class MemberInvoiceContactUiTest extends TestCase
     {
         $actions = (new \ReflectionMethod(ViewMember::class, 'getHeaderActions'))->invoke(new ViewMember);
 
-        $this->assertSame(['timeline', 'bexioMemberContact', 'erpnextMemberSync', 'edit'], array_map(fn ($action) => $action->getName(), $actions));
+        $this->assertSame(['sfvMember', 'timeline', 'bexioMemberContact', 'erpnextMemberSync', 'edit'], array_map(fn ($action) => $action->getName(), $actions));
     }
 }

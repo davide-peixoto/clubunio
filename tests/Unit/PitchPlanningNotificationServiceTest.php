@@ -40,10 +40,15 @@ class PitchPlanningNotificationServiceTest extends TestCase
             'clubunio-integrations.test_mail_enabled' => false, 'clubunio-integrations.pitch_planning_test_mail_enabled' => false,
             'clubunio-languages.enabled' => ['de' => 'Deutsch', 'en' => 'English'], 'clubunio-languages.default' => 'de']);
         DB::purge('clubunio');
+        $this->app->instance(\App\ClubUnio\Services\TenantMailSettings::class, new class extends \App\ClubUnio\Services\TenantMailSettings {
+            public function mailer(int $tenantId): \Illuminate\Contracts\Mail\Mailer { return Mail::mailer('clubunio_test'); }
+            public function fromAddress(int $tenantId): string { return 'synthetic@example.invalid'; }
+        });
         $this->db = DB::connection('clubunio');
         $this->db->statement("ATTACH DATABASE ':memory:' AS clubora");
         foreach ([
             'tenants' => 'id integer primary key, name text, default_locale text',
+            'tenant_domains' => 'tenant_id integer, active boolean, ownership_verified boolean, dns_verified boolean, tls_verified boolean',
             'tenant_settings' => 'tenant_id integer, area text, key text, enabled boolean, encrypted_value text',
             'accounts' => 'id integer primary key, username text, preferred_locale text, active boolean, api_only boolean, display_name text',
             'tenant_accounts' => 'tenant_id integer, account_id integer, role text, portal_enabled boolean, unique(tenant_id,account_id)',
@@ -582,7 +587,7 @@ class PitchPlanningNotificationServiceTest extends TestCase
         $this->account(2, 'office');
         $this->record($this->event('requested'));
         config(['clubunio-integrations.test_mail_enabled' => true, 'clubunio-integrations.pitch_planning_test_mail_enabled' => true]);
-        $mailer = \Mockery::mock();
+        $mailer = \Mockery::mock(\Illuminate\Contracts\Mail\Mailer::class);
         $mailer->shouldReceive('send')->once()->ordered()->andReturn(new \stdClass);
         $mailer->shouldReceive('send')->once()->ordered()->andThrow(new \RuntimeException('Synthetic SMTP outcome unknown'));
         Mail::shouldReceive('mailer')->twice()->with('clubunio_test')->andReturn($mailer);
@@ -615,7 +620,7 @@ class PitchPlanningNotificationServiceTest extends TestCase
         $this->account(1, 'admin');
         $this->record($this->event('requested'));
         config(['clubunio-integrations.test_mail_enabled' => true, 'clubunio-integrations.pitch_planning_test_mail_enabled' => true]);
-        $mailer = \Mockery::mock();
+        $mailer = \Mockery::mock(\Illuminate\Contracts\Mail\Mailer::class);
         $mailer->shouldReceive('send')->once()->andReturnNull();
         Mail::shouldReceive('mailer')->once()->with('clubunio_test')->andReturn($mailer);
         $service = app(PitchPlanningNotificationService::class);

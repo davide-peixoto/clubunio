@@ -1,5 +1,6 @@
 <?php
 return [
+    'host_example' => 'club.example.org',
     'title'=>'Domains & provider acceptance','intro'=>'Guide setup, check connections and track every piece of evidence.',
     'acceptance'=>'Provider acceptance','providers'=>['smtp'=>'Email connection','openai'=>'OpenAI connection','domain'=>'Domain & TLS'],
     'states'=>['unconfigured'=>'Not configured','pending'=>'Pending','pass'=>'Passed','fail'=>'Failed'],

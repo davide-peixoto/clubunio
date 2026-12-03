@@ -107,7 +107,15 @@ class ServiceTranslationsTest extends TestCase
         };
         foreach (glob(app_path('ClubUnio/Services/*.php')) as $file) {
             if (in_array(basename($file, '.php'), $excluded, true)) { continue; }
-            foreach ($finder->findInstanceOf($parser->parse(file_get_contents($file)), Node\Expr::class) as $node) {
+            $ast = $parser->parse(file_get_contents($file));
+            $keyHelpers = [];
+            foreach ($finder->findInstanceOf($ast, Node\Stmt\ClassMethod::class) as $method) {
+                $body = implode("\n", array_slice(file($file), $method->getStartLine() - 1, $method->getEndLine() - $method->getStartLine() + 1));
+                if (preg_match("/trans\\('([^']+)'\\.\\$([a-z_]+)\\)/", $body, $match)) {
+                    foreach ($method->params as $index => $parameter) if ($parameter->var->name === $match[2]) $keyHelpers[$method->name->name] = [$match[1], $index];
+                }
+            }
+            foreach ($finder->findInstanceOf($ast, Node\Expr::class) as $node) {
                 $location = basename($file).':'.$node->getStartLine();
                 if ($node instanceof Node\Expr\FuncCall) {
                     $name = $node->name instanceof Node\Name ? $node->name->toString() : ($node->name instanceof Node\Expr\Variable ? '$'.$node->name->name : '');
@@ -119,7 +127,11 @@ class ServiceTranslationsTest extends TestCase
                 }
                 if ($node instanceof Node\Expr\MethodCall && $node->name instanceof Node\Identifier && in_array($node->name->name, ['fail', 'invalid', 'error'], true)
                     && $node->var instanceof Node\Expr\Variable && $node->var->name === 'this') {
-                    $check($node->args[0]->value ?? null, $location);
+                    $helper = $keyHelpers[$node->name->name] ?? null;
+                    $argument = $node->args[$helper[1] ?? 0]->value ?? null;
+                    if ($argument instanceof Node\Scalar\String_ && isset($keyHelpers[$node->name->name])) {
+                        foreach (['de', 'en'] as $locale) $this->assertTrue(app('translator')->hasForLocale($helper[0].$argument->value, $locale), $location);
+                    } else $check($argument, $location);
                 }
             }
         }

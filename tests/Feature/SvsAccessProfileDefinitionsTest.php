@@ -19,7 +19,9 @@ class SvsAccessProfileDefinitionsTest extends TestCase
             }
         }
         $this->assertSame(['field_availability.view', 'field_availability.update'], $profiles['Platzwart']['permissions']);
-        $this->assertEqualsCanonicalizing(array_diff(PermissionCatalog::readOnly(), ['field_availability.view']), $profiles['Geschäftsstelle nur lesen']['permissions']);
+        // Imported profiles are explicit snapshots: new modules must not grant rights implicitly.
+        $snapshot = ['members', 'registrations', 'member_changes', 'documents', 'families', 'seasons', 'teams', 'planning', 'training', 'training_slots', 'competitions', 'invoices', 'expenses', 'contributions', 'credits', 'bexio', 'bus', 'facilities', 'signage', 'announcements', 'events', 'reports', 'catalogs', 'templates'];
+        $this->assertEqualsCanonicalizing(array_map(fn ($module) => $module.'.view', $snapshot), $profiles['Geschäftsstelle nur lesen']['permissions']);
         foreach (['Finanzen bearbeiten', 'Geschäftsstelle'] as $name) {
             foreach (['invoices', 'expenses', 'credits'] as $module) {
                 foreach (['approve', 'send', 'cancel', 'sync'] as $function) {

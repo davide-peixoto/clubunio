@@ -19,6 +19,9 @@ final class MobileNotificationReadPerformanceTest extends TestCase
             public function compileWheres($query) { return str_replace('source.id::text','CAST(source.id AS text)',parent::compileWheres($query)); }
         });
         $this->db->unprepared(<<<'SQL'
+CREATE TABLE clubora.members (id integer primary key,tenant_id integer,status_id integer,archived_at text,exit_date text,birth_date text,mother_email text,father_email text);
+CREATE TABLE clubora.member_statuses (id integer primary key,tenant_id integer,ends_membership boolean);
+CREATE TABLE clubora.account_member_links (tenant_id integer,account_id integer,member_id integer,kind text,state text,source text);
 CREATE TABLE clubora.accounts (id integer PRIMARY KEY,username text,password text,display_name text,active boolean,api_only boolean);
 CREATE TABLE clubora.tenants (id integer PRIMARY KEY,name text);
 CREATE TABLE clubora.tenant_accounts (tenant_id integer,account_id integer,role text,portal_enabled boolean,access_profile_id integer);

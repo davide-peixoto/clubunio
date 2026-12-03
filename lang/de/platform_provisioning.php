@@ -1,5 +1,6 @@
 <?php
 return [
+    'host_example' => 'club.example.org',
     'title'=>'Domains & Provider-Abnahme','intro'=>'Einrichtung führen, Verbindungen prüfen und jeden Nachweis nachvollziehen.',
     'acceptance'=>'Provider-Abnahme','providers'=>['smtp'=>'E-Mail-Verbindung','openai'=>'OpenAI-Verbindung','domain'=>'Domain & TLS'],
     'states'=>['unconfigured'=>'Nicht eingerichtet','pending'=>'Ausstehend','pass'=>'Bestanden','fail'=>'Fehlgeschlagen'],

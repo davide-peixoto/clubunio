@@ -374,7 +374,8 @@ class WorkflowApiModulesTest extends TestCase
                 $this->assertSame([], array_diff($d[$operation.'_required'], $d[$operation.'_fields']));
             }
             $this->assertSame([], array_diff($d['search_fields'], $d['read_fields']));
-            $this->assertSame([], array_diff($d['filter_fields'], $d['read_fields']));
+            // Expense team_id is a service-resolved relation filter, never an expenses column.
+            $this->assertSame($key === 'expenses' ? ['team_id'] : [], array_values(array_diff($d['filter_fields'], $d['read_fields'])));
             foreach (['tenant_id', 'legacy_id', 'applicant_encrypted', 'note_encrypted', 'comment_encrypted', 'original_comment_encrypted', 'storage_reference', 'preview_token', 'bank_account_id', 'notes', 'decision_note', 'reason'] as $private) {
                 $this->assertNotContains($private, $d['read_fields'], $key);
             }

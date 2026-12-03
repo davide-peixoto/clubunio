@@ -102,6 +102,13 @@ final class ChatService
 
     public function conversations(Account $actor, Tenant $tenant): array
     {
+        // Bound access facts to this projection, including direct service callers.
+        // The scope is discarded before a subsequent call or write.
+        return app(ChatAccess::class)->duringRead($actor, $tenant, fn () => $this->conversationList($actor, $tenant));
+    }
+
+    private function conversationList(Account $actor, Tenant $tenant): array
+    {
         $access = app(ChatAccess::class);
         $access->enter($actor, $tenant);
         $systemIds = app(ChatGroups::class)->provision($actor, $tenant);

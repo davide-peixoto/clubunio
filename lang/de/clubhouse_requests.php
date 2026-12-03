@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'permission' => 'Clubhausanfragen',
     'filters' => 'Filter',
     'section' => 'Anfragen & Reservationen',
     'title' => 'Clubhaus-Anfragen', 'navigation_group' => 'Anlagen & Kommunikation',

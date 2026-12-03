@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'permission' => 'Clubhouse requests',
     'filters' => 'Filters',
     'section' => 'Requests & reservations',
     'title' => 'Clubhouse requests', 'navigation_group' => 'Facilities & communication',

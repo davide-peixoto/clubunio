@@ -14,7 +14,7 @@
 <a class="cu-platform-skip" href="#platform-content">{{ trans('platform_redesign.skip') }}</a>
 @isset($actor)
 <aside class="cu-platform-sidebar" id="platform-navigation">
-<a class="cu-platform-logo" href="{{ route('clubunio.platform.owner') }}"><img src="{{ asset('brand/blue-v1/clubunio-logo-horizontal-white.svg') }}" alt="ClubUnio" width="180" height="40"></a>
+<a class="cu-platform-logo" href="{{ route('clubunio.platform.owner') }}"><img src="{{ asset('brand/blue-v1/clubunio-logo-horizontal-white.svg') }}" alt="{{ __('ClubUnio') }}" width="180" height="40"></a>
 <span class="cu-platform-sidebar-label">{{ trans('platform_redesign.owner') }}</span>
 <nav aria-label="{{ trans('platform_redesign.navigation') }}">
 @php($navigation = [
@@ -44,7 +44,7 @@
 <form method="post" action="{{ route('clubunio.platform.logout') }}">@csrf<button>@svg('heroicon-o-arrow-right-on-rectangle') {{ __('Abmelden') }}</button></form>
 </div></details></div>
 @else
-<a href="{{ route('clubunio.platform.index') }}"><img src="{{ asset('brand/blue-v1/clubunio-logo-horizontal.svg') }}" alt="ClubUnio" width="160" height="40"></a>
+<a href="{{ route('clubunio.platform.index') }}"><img src="{{ asset('brand/blue-v1/clubunio-logo-horizontal.svg') }}" alt="{{ __('ClubUnio') }}" width="160" height="40"></a>
 @endisset
 </header>
 <main class="platform-main" id="platform-content" tabindex="-1">

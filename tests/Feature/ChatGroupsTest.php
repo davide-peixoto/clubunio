@@ -32,7 +32,7 @@ CREATE TABLE clubora.tenants (id integer PRIMARY KEY);
 CREATE TABLE clubora.tenant_accounts (tenant_id integer, account_id integer, role text, access_profile_id integer, portal_enabled boolean DEFAULT 0);
 CREATE TABLE clubora.account_roles (code text PRIMARY KEY, active boolean);
 CREATE TABLE clubora.access_profiles (id integer PRIMARY KEY, tenant_id integer, active boolean, permissions text);
-CREATE TABLE clubora.members (id integer PRIMARY KEY, tenant_id integer, status_id integer, archived_at text, exit_date text, birth_date text default '2000-01-01');
+CREATE TABLE clubora.members (mother_email text, father_email text, id integer PRIMARY KEY, tenant_id integer, status_id integer, archived_at text, exit_date text, birth_date text default '2000-01-01');
 CREATE TABLE clubora.member_statuses (id integer PRIMARY KEY, tenant_id integer, ends_membership boolean);
 CREATE TABLE clubora.account_member_links (tenant_id integer, account_id integer, member_id integer, kind text, state text, source text default 'manual');
 CREATE TABLE clubora.chat_conversations (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, kind text, scope_key text, team_season_id integer, event_id integer, created_at text, UNIQUE(tenant_id,scope_key));

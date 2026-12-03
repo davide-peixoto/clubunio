@@ -15,7 +15,11 @@ final class KeycloakCodeExchangeTest extends TestCase
 
     private function fakeProvider(array $overrides = []): void
     {
-        $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
+        $options = [];
+        $config = dirname(PHP_BINARY).'/extras/ssl/openssl.cnf';
+        if (is_file($config)) $options['config'] = $config;
+        $key = openssl_pkey_new($options + ['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
+        $this->assertNotFalse($key, 'Synthetic RSA key generation must succeed');
         $rsa = openssl_pkey_get_details($key)['rsa'];
         $token = JWT::encode($overrides + [
             'iss' => self::ISSUER, 'aud' => 'app-test', 'sub' => 'synthetic-subject',

@@ -103,7 +103,7 @@ CREATE TABLE clubora.mobile_module_options (id integer PRIMARY KEY AUTOINCREMENT
 CREATE TABLE clubora.tenant_domains (id integer PRIMARY KEY, tenant_id integer, host text, active boolean, ownership_verified boolean, dns_verified boolean, tls_verified boolean);
 CREATE TABLE clubora.accounts (id integer PRIMARY KEY AUTOINCREMENT, username text UNIQUE, password text, display_name text, active boolean DEFAULT 1, api_only boolean DEFAULT 0, created_at text, updated_at text);
 CREATE TABLE clubora.tenant_accounts (tenant_id integer, account_id integer, role text, portal_enabled boolean DEFAULT 1, access_profile_id integer, PRIMARY KEY(tenant_id,account_id));
-CREATE TABLE clubora.members (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, first_name text, last_name text, birth_date text, exit_date text, archived_at text, status_id integer, UNIQUE(tenant_id,id));
+CREATE TABLE clubora.members (mother_email text, father_email text, id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, first_name text, last_name text, birth_date text, exit_date text, archived_at text, status_id integer, UNIQUE(tenant_id,id));
 CREATE TABLE clubora.member_statuses (id integer PRIMARY KEY, tenant_id integer, ends_membership boolean);
 CREATE TABLE clubora.account_member_links (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, account_id integer, member_id integer, state text, kind text, source text default 'manual');
 CREATE TABLE clubora.seasons (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, legacy_id integer, name text, active boolean DEFAULT 1, starts_on text, ends_on text);
@@ -115,6 +115,7 @@ CREATE TABLE clubora.staff_functions (id integer PRIMARY KEY, tenant_id integer,
 CREATE TABLE clubora.team_staff (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, team_season_id integer, member_id integer, staff_function_id integer, active boolean DEFAULT 1);
 CREATE TABLE clubora.technical_leads (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, team_season_id integer, member_id integer, active boolean DEFAULT 1);
 CREATE TABLE clubora.team_events (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, team_season_id integer, deleted_at text, UNIQUE(tenant_id,id));
+CREATE TABLE clubora.bexio_invoice_imports (invoice_id integer, tenant_id integer);
 CREATE TABLE clubora.invoices (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, member_id integer, active boolean DEFAULT 1, status_id integer, workflow_status_id integer, bexio_invoice_id integer, legacy_id integer, UNIQUE(tenant_id,id));
 CREATE TABLE clubora.invoice_workflow_statuses (id integer PRIMARY KEY, tenant_id integer, code text, name text);
 CREATE TABLE clubora.invoice_statuses (id integer PRIMARY KEY, tenant_id integer, code text, name text);
@@ -553,7 +554,6 @@ ALTER TABLE clubora.tenant_accounts ADD COLUMN mobile_profile_id integer;');
     {
         [$child, $season, $old] = $this->invoiceHistoryFixture();
         $this->db->statement('ALTER TABLE clubora.members ADD COLUMN email text');
-        $this->db->statement('ALTER TABLE clubora.members ADD COLUMN mother_email text');
         $parentMember = $this->member('Parent contact', '1980-01-01');
         $this->db->table('clubora.members')->where('id', $parentMember)->update(['email' => 'same@example.test']);
         $this->db->table('clubora.members')->where('id', $child)->update(['mother_email' => 'same@example.test']);

@@ -12,7 +12,9 @@ class DashboardAggregateTest extends TestCase
     {
         config(['database.connections.clubunio'=>['driver'=>'sqlite','database'=>':memory:']]);DB::purge('clubunio');
         $db=DB::connection('clubunio');$db->statement("ATTACH DATABASE ':memory:' AS clubora");
-        foreach(['invoices'=>'id INTEGER PRIMARY KEY,tenant_id INTEGER,active INTEGER,rounding_cents INTEGER',
+        foreach(['seasons'=>'id INTEGER PRIMARY KEY,tenant_id INTEGER,ends_on TEXT',
+            'bexio_invoice_imports'=>'invoice_id INTEGER,tenant_id INTEGER',
+            'invoices'=>'id INTEGER PRIMARY KEY,tenant_id INTEGER,active INTEGER,rounding_cents INTEGER,legacy_id INTEGER,season_id INTEGER,bexio_invoice_id TEXT',
             'invoice_lines'=>'id INTEGER PRIMARY KEY,tenant_id INTEGER,invoice_id INTEGER,status_id INTEGER,active INTEGER,net_amount NUMERIC,gross_amount NUMERIC',
             'invoice_line_statuses'=>'id INTEGER PRIMARY KEY,tenant_id INTEGER,code TEXT',
             'bexio_balances'=>'id INTEGER PRIMARY KEY,tenant_id INTEGER,object_id INTEGER,object_type TEXT,remaining_cents INTEGER'] as $table=>$columns)$db->statement('CREATE TABLE clubora.'.$table.' ('.$columns.')');
