@@ -1,5 +1,12 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Clubhaus-Demokarten SV Sissach (03.12.2026)
+
+Nur DEV/Mandant4: Karten21/22/23 mit 20 Demoartikeln als Entwurf ohne Kanaele
+angelegt. Bestandskarte6 erhalten; Wiederholung0Writes an Menuekarten.
+Keine DDL, Konfiguration oder Veroeffentlichung; Stage/PROD unveraendert.
+[Daten und Rueckweg](CLUBUNIO-CLUBHOUSE-DEMO-20261203.md).
+
 ## Eindeutige Verbandsdaten auf PROD uebernommen (03.12.2026)
 
 Nach ausdruecklicher Freigabe81 Dossiers um216 Angaben korrigiert/ergaenzt,

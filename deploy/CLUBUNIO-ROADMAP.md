@@ -1,5 +1,13 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Clubhaus-Demokarten SV Sissach auf DEV (03.12.2026)
+
+Drei unveroeffentlichte DEMO-Karten mit 20 Positionen fuer Softdrinks, Biere
+und kleine Clubhauskueche angelegt; DE/EN, Beispielpreise und Mengen gepflegt.
+Bestandskarte erhalten, Wiederholung ohne neue Datensaetze, keine DDL oder
+Stage-/PROD-Aenderung. Strukturierte Sprachvarianten fuer Signage noch offen.
+[Daten, Pruefung und Rueckweg](CLUBUNIO-CLUBHOUSE-DEMO-20261203.md).
+
 ## Eindeutige Verbandsdaten auf PROD uebernommen (03.12.2026)
 
 Nach ausdruecklicher Freigabe81 Dossiers um216 Angaben korrigiert/ergaenzt,
