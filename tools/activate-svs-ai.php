@@ -8,12 +8,12 @@ try {
     require getcwd().'/vendor/autoload.php';$app=require getcwd().'/bootstrap/app.php';$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
     [$action,$env,$database]=array_slice($argv,1);abort_unless(in_array($env,['dev','stage','prod'],true),403);
     if($database!=='-'){
-        abort_unless($action==='test' && preg_match('/^clubunio_ai_rehearsal_[a-f0-9]{8}$/D',$database),403);
+        abort_unless(in_array($action,['test','probe'],true) && preg_match('/^clubunio_ai_rehearsal_[a-f0-9]{8}$/D',$database),403);
         config(['database.connections.clubunio.url'=>null,'database.connections.clubunio.host'=>'127.0.0.1','database.connections.clubunio.port'=>5432,'database.connections.clubunio.database'=>$database]);DB::purge('clubunio');
     }
     $db=DB::connection('clubunio');abort_unless($db->getDatabaseName()===($database==='-'?'clubunio_'.$env:$database),403);
     abort_unless($db->selectOne('select current_database() as name')->name===($database==='-'?'clubunio_'.$env:$database),403);
-    if($action==='role'){echo json_encode(['role'=>$db->selectOne('select current_user as name')->name],JSON_THROW_ON_ERROR);exit;}
+    if(in_array($action,['role','probe'],true)){echo json_encode(['role'=>$db->selectOne('select current_user as name')->name],JSON_THROW_ON_ERROR);exit;}
     $tenant=Tenant::where('slug','sv-sissach')->sole();$ai=app(TenantAiConfiguration::class);
     $row=$ai->table()->where('tenant_id',$tenant->id)->first();abort_unless($row,409);
     $digest=fn($r)=>hash('sha256',json_encode($r,JSON_THROW_ON_ERROR));
@@ -46,4 +46,4 @@ try {
         if($action==='test')$db->rollBack();else $db->commit();
         echo json_encode($result,JSON_THROW_ON_ERROR);
     }catch(Throwable $e){$db->rollBack();throw $e;}
-}catch(Throwable $e){fwrite(STDERR,json_encode(['failed'=>true,'exception_class'=>get_class($e),'status'=>method_exists($e,'getStatusCode')?$e->getStatusCode():null,'sqlstate'=>$e instanceof \Illuminate\Database\QueryException?($e->errorInfo[0]??null):null,'permission_denied'=>str_contains($e->getMessage(),'permission denied')]));exit(1);}
+}catch(Throwable $e){$reasons=[];foreach(['password authentication failed','no pg_hba.conf entry','Connection refused','does not exist','SSL','timeout','server closed','could not translate','permission denied','invalid connection option','certificate','authentication failed'] as $reason)if(stripos($e->getMessage(),$reason)!==false)$reasons[]=$reason;fwrite(STDERR,json_encode(['failed'=>true,'exception_class'=>get_class($e),'status'=>method_exists($e,'getStatusCode')?$e->getStatusCode():null,'sqlstate'=>$e instanceof \Illuminate\Database\QueryException?($e->errorInfo[0]??null):null,'reasons'=>$reasons]));exit(1);}

@@ -29,6 +29,9 @@ def main():
    with dump.open('xb') as f:subprocess.run(['runuser','-u','postgres','--','pg_dump','-Fc','--no-owner','--lock-wait-timeout=10s','clubunio_prod'],stdout=f,stderr=subprocess.PIPE,check=True)
    run(['runuser','-u','postgres','--','createdb','-O','userunio',clone])
    run(['runuser','-u','postgres','--','psql','-X','-v','ON_ERROR_STOP=1','-d',clone,'-c','REVOKE ALL ON DATABASE '+clone+' FROM PUBLIC'])
+   role=json.loads(native('role'))['role'];assert __import__('re').fullmatch('[a-z_][a-z0-9_]*',role)
+   run(['runuser','-u','postgres','--','psql','-X','-v','ON_ERROR_STOP=1','-d',clone,'-c','GRANT CONNECT ON DATABASE '+clone+' TO '+role])
+   native('probe',clone)
    with dump.open('rb') as f:run(['runuser','-u','postgres','--','pg_restore','--exit-on-error','--role=userunio','--no-owner','--no-privileges','-d',clone],stdin=f)
    role=json.loads(native('role'))['role'];assert __import__('re').fullmatch('[a-z_][a-z0-9_]*',role)
    sql='GRANT CONNECT ON DATABASE '+clone+' TO '+role+'; GRANT USAGE ON SCHEMA clubunio TO '+role+'; GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA clubunio TO '+role+'; GRANT USAGE,SELECT,UPDATE ON ALL SEQUENCES IN SCHEMA clubunio TO '+role+';'
