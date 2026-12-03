@@ -43,6 +43,23 @@ class AzureDocumentReader
         if (($destination !== null) !== (TenantDocumentStorage::parse($folder) !== null)) {
             throw new \RuntimeException('Document storage reference does not match destination', 404);
         }
+
+        return $this->readConfigured($folder, $filename, $destination);
+    }
+
+    /** Existing imported files only; never changes the active upload destination. */
+    public function readLegacyAt(string $folder, string $filename, array $destination): string
+    {
+        if (! in_array($folder, ['upload/anmeldungen/', 'upload/mitglieder/anhaenge/', 'var/member-documents/', 'azure.blob://files/'], true)
+            || ($destination['container'] ?? null) !== 'svs-prod-private') {
+            throw new \RuntimeException('Invalid legacy document destination', 404);
+        }
+
+        return $this->readConfigured($folder, $filename, $destination);
+    }
+
+    private function readConfigured(string $folder, string $filename, ?array $destination): string
+    {
         $path = $this->blobPath($folder, $filename);
         $config = $destination ?? config('clubunio-integrations.azure');
         $container = $config['container'];

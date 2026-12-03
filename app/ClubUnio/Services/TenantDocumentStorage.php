@@ -259,6 +259,22 @@ class TenantDocumentStorage
             abort_if(str_starts_with($folder, 'clubunio/storage/'), 404);
             abort_unless($this->legacyTenant($tenant), 404);
 
+            // Imported files retain their original paths. Reuse the tenant's
+            // already encrypted source credentials for reads only, without
+            // activating the staged profile or enabling legacy uploads.
+            if (config('clubunio-storage.profiles_enabled')
+                && (! config('clubunio-integrations.azure.enabled') || ! config('clubunio-integrations.azure.key'))
+                && in_array($folder, ['upload/anmeldungen/', 'upload/mitglieder/anhaenge/', 'var/member-documents/', 'azure.blob://files/'], true)) {
+                $profiles = $this->profiles($tenant)->where('provider', 'azure')->where('container', 'svs-prod-private');
+                if ($account = config('clubunio-integrations.azure.account')) {
+                    $profiles->where('account', $account);
+                }
+                $matches = $profiles->limit(2)->get();
+                if ($matches->count() === 1) {
+                    return app(AzureDocumentReader::class)->readLegacyAt($folder, $filename, $this->azure($matches->first()));
+                }
+            }
+
             return app(AzureDocumentReader::class)->read($folder, $filename);
         }
         abort_unless(self::storedFilename($filename, $path['namespace']), 404);

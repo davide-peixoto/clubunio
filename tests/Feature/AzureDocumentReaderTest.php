@@ -11,6 +11,30 @@ use Tests\TestCase;
 
 class AzureDocumentReaderTest extends TestCase
 {
+    public function test_imported_profile_reads_are_bounded_gets_without_write_permissions(): void
+    {
+        $history = [];
+        $stack = HandlerStack::create(new MockHandler([new Response(200, [], 'image bytes')]));
+        $stack->push(\GuzzleHttp\Middleware::history($history));
+        $reader = new AzureDocumentReader(new Client(['handler' => $stack]));
+        $destination = ['enabled' => true, 'account' => 'fixturestore', 'key' => base64_encode('fixture-key'), 'container' => 'svs-prod-private'];
+        $this->assertSame('image bytes', $reader->readLegacyAt('upload/anmeldungen/', 'photo.jpeg', $destination));
+        $this->assertCount(1, $history);
+        $this->assertSame('GET', $history[0]['request']->getMethod());
+        parse_str($history[0]['request']->getUri()->getQuery(), $query);
+        $this->assertSame('r', $query['sp']);
+        foreach ([['clubunio/storage/8e48608d-1b48-4286-a957-3824947be97a/registrations/1/2/', $destination],
+            ['upload/anmeldungen/', array_replace($destination, ['container' => 'other-private'])]] as [$folder, $target]) {
+            try {
+                $reader->readLegacyAt($folder, 'photo.jpeg', $target);
+                $this->fail('Non-legacy destination accepted');
+            } catch (\RuntimeException $error) {
+                $this->assertSame(404, $error->getCode());
+            }
+        }
+        $this->assertCount(1, $history);
+    }
+
     public function test_path_mapping_and_unicode_names(): void
     {
         $reader = new AzureDocumentReader;
