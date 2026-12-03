@@ -241,7 +241,7 @@ final class ClubhouseWorkspace extends Component implements HasActions, HasSchem
             ...$this->structuredSchema(),
             DatePicker::make('valid_from')->label(trans('clubhouse.valid_from'))->required(),
             DatePicker::make('valid_until')->label(trans('clubhouse.valid_until'))->required(),
-            CheckboxList::make('channels')->label(trans('clubhouse.channels'))->options(['web' => trans('clubhouse.website'), 'app' => trans('clubhouse.app')])->default(['web', 'app'])];
+            CheckboxList::make('channels')->label(trans('clubhouse.channels'))->options(['web' => trans('clubhouse.website'), 'app' => trans('clubhouse.app'), 'signage' => trans('clubhouse_signage.channel')])->default(['web', 'app'])];
     }
 
     private function structuredSchema(string $prefix = 'structured_content'): array
@@ -250,14 +250,22 @@ final class ClubhouseWorkspace extends Component implements HasActions, HasSchem
             Repeater::make($prefix.'.sections')->label(trans('clubhouse_import.structured'))->default([])->maxItems(30)
                 ->addActionLabel(trans('clubhouse_import.add_section'))->schema([
                     TextInput::make('title')->label(trans('clubhouse_import.section'))->required()->maxLength(160),
+                    TextInput::make('title_en')->label(trans('clubhouse_signage.section_en'))->maxLength(160)->helperText(trans('clubhouse_signage.language_fallback')),
+                    Select::make('category')->label(trans('clubhouse_signage.category'))->default('food')
+                        ->options(collect(['food','softdrinks','beer','other'])->mapWithKeys(fn ($key) => [$key => trans('clubhouse_signage.'.$key)])->all()),
                     Repeater::make('items')->label(trans('clubhouse_import.items'))->default([])->maxItems(100)
                         ->addActionLabel(trans('clubhouse_import.add_item'))->schema([
                             TextInput::make('name')->label(trans('clubhouse_import.name'))->required()->maxLength(200),
+                            TextInput::make('name_en')->label(trans('clubhouse_signage.name_en'))->maxLength(200),
                             Textarea::make('description')->label(trans('clubhouse_import.description'))->maxLength(2000),
+                            Textarea::make('description_en')->label(trans('clubhouse_signage.description_en'))->maxLength(2000),
                             TextInput::make('price_chf')->label(trans('clubhouse_import.price'))->inputMode('decimal')
                                 ->regex('/^(?:0|[1-9][0-9]{0,4})\.[0-9]{2}$/D'),
                             TagsInput::make('allergens')->label(trans('clubhouse_import.allergens'))->default([]),
                             TagsInput::make('dietary')->label(trans('clubhouse_import.dietary'))->default([]),
+                            TagsInput::make('allergens_en')->label(trans('clubhouse_signage.allergens_en'))->default([]),
+                            TagsInput::make('dietary_en')->label(trans('clubhouse_signage.dietary_en'))->default([]),
+                            Toggle::make('sold_out')->label(trans('clubhouse_signage.sold_out'))->default(false),
                         ]),
                 ])];
     }
@@ -474,10 +482,12 @@ final class ClubhouseWorkspace extends Component implements HasActions, HasSchem
         $overview = app(ClubhouseService::class)->overview($tenant, $this->previewChannel);
         $menus = collect($data['menus']);
         $canStartMenuImport = app(\App\ClubUnio\Services\ClubhouseMenuImports::class)->supportsQueuedStart($actor, $tenant);
+        $screenUrl = $this->guard === 'clubunio' && app(\App\ClubUnio\Services\ModulePermissionService::class)->allows($actor,$tenant,'signage','view')
+            ? \App\ClubUnio\Pages\SignagePreview::getUrl(['displayMode'=>'clubhouse'],panel:'clubunio',tenant:$tenant) : null;
         $grants = $data['capabilities']['admin'] ? DB::connection('clubunio')->table('clubora.clubhouse_grants as g')
             ->join('clubora.accounts as a', 'a.id', '=', 'g.account_id')->where('g.tenant_id', $tenant->id)
             ->orderBy('a.display_name')->get(['g.*', 'a.display_name']) : collect();
 
-        return view('clubunio.clubhouse.workspace', compact('tenant', 'data', 'overview', 'menus', 'grants', 'canStartMenuImport'));
+        return view('clubunio.clubhouse.workspace', compact('tenant', 'data', 'overview', 'menus', 'grants', 'canStartMenuImport', 'screenUrl'));
     }
 }

@@ -23,8 +23,8 @@ class SignagePreview extends Page
     use LocalizedTitle;
     protected function getHeaderActions(): array
     {
-        return [Action::make('publicDisplay')->label('Öffentliche Signage')->icon('heroicon-o-arrow-top-right-on-square')
-            ->url(fn () => route('clubunio.public.signage', ['tenant' => Filament::getTenant()->slug]))->openUrlInNewTab(),
+        return [$this->clubhouseSettingsAction(), Action::make('publicDisplay')->label('Öffentliche Signage')->icon('heroicon-o-arrow-top-right-on-square')
+            ->url(fn () => route('clubunio.public.signage', ['tenant' => Filament::getTenant()->slug] + ($this->displayMode === 'clubhouse' ? ['mode'=>'clubhouse','locale'=>app()->getLocale()] : [])))->openUrlInNewTab(),
             Action::make('design')->label('Vereinsdesign')->icon('heroicon-o-swatch')
                 ->visible(fn () => BexioConnectionService::canManage(Filament::auth()->user(), Filament::getTenant()))
                 ->fillForm(function () {
@@ -65,6 +65,37 @@ class SignagePreview extends Page
     public ?string $periodId = null;
 
     public bool $followToday = true;
+
+    #[\Livewire\Attributes\Url]
+    public string $displayMode = 'sports';
+
+    #[\Livewire\Attributes\Url]
+    public bool $previewDrafts = false;
+
+    public function clubhouseSettingsAction(): Action
+    {
+        return Action::make('clubhouseSettings')->label(trans('clubhouse_signage.settings'))->icon('heroicon-o-tv')
+            ->visible(fn () => app(\App\ClubUnio\Services\ClubhouseAccess::class)->allows(Filament::auth()->user(),Filament::getTenant(),'menus.publish'))
+            ->fillForm(fn () => app(\App\ClubUnio\Services\ClubhouseSignage::class)->settings(Filament::getTenant())
+                + ['version'=>app(\App\ClubUnio\Services\ClubhouseSignage::class)->version(Filament::getTenant())])
+            ->schema([
+                Hidden::make('version'),
+                \Filament\Forms\Components\Toggle::make('enabled')->label(trans('clubhouse_signage.enabled'))->helperText(trans('clubhouse_signage.publish_hint')),
+                \Filament\Forms\Components\Select::make('featured')->label(trans('clubhouse_signage.featured'))->searchable()
+                    ->options(fn () => app(\App\ClubUnio\Services\ClubhouseSignage::class)->featuredChoices(Filament::auth()->user(),Filament::getTenant())),
+                TextInput::make('image')->label(trans('clubhouse_signage.image'))->maxLength(2048)->helperText(trans('clubhouse_signage.safe_image')),
+                \Filament\Forms\Components\Repeater::make('sponsors')->label(trans('clubhouse_signage.sponsors'))->default([])->maxItems(100)
+                    ->addActionLabel(trans('clubhouse_signage.add_sponsor'))->schema([
+                        TextInput::make('name')->label(trans('clubhouse_signage.sponsor_name'))->required()->maxLength(100),
+                        TextInput::make('logo')->label(trans('clubhouse_signage.sponsor_logo'))->required()->maxLength(2048),
+                        \Filament\Forms\Components\DatePicker::make('starts_on')->label(trans('clubhouse.valid_from')),
+                        \Filament\Forms\Components\DatePicker::make('ends_on')->label(trans('clubhouse.valid_until')),
+                    ]),
+            ])->action(function(array $data){
+                FormMutation::run($this, fn () => app(\App\ClubUnio\Services\ClubhouseSignage::class)->save(Filament::auth()->user(),Filament::getTenant(),$data));
+                Notification::make()->title(trans('clubhouse.saved'))->success()->send();
+            });
+    }
 
     private ?array $periodChoices = null;
 
@@ -133,7 +164,11 @@ class SignagePreview extends Page
         $periods = $this->periods();
         $active = app(\App\ClubUnio\Services\ActiveTrainingPlan::class)->period(Filament::getTenant());
 
-        return $data + ['periods' => $periods, 'tenant' => Filament::getTenant(), 'brand' => $this->brand(),
+        abort_unless(in_array($this->displayMode,['sports','clubhouse'],true),422);
+        $canPreviewDrafts = app(\App\ClubUnio\Services\ClubhouseAccess::class)->allows(Filament::auth()->user(),Filament::getTenant(),'menus.write');
+        $clubhouse = $this->displayMode === 'clubhouse' && empty($data['selectionError'])
+            ? app(\App\ClubUnio\Services\ClubhouseSignage::class)->display(Filament::getTenant(),$this->date,Filament::auth()->user(),$this->previewDrafts) : null;
+        return $data + compact('clubhouse','canPreviewDrafts') + ['periods' => $periods, 'tenant' => Filament::getTenant(), 'brand' => $this->brand(),
             'activePlan' => $active ? ($periods[$active->id] ?? $active->name) : __('Nicht festgelegt')];
     }
 }

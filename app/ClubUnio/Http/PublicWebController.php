@@ -29,6 +29,21 @@ class PublicWebController
     public function signage(Request $request, Tenant $tenant)
     {
         app(PublicWebService::class)->authorize($tenant, 'signage');
+        if ($request->query('mode') === 'clubhouse') {
+            $signage = app(\App\ClubUnio\Services\ClubhouseSignage::class);
+            abort_unless($signage->settings($tenant)['enabled'], 404);
+            $zone = app(\App\ClubUnio\Services\ClubhouseHours::class)->timezone($tenant);
+            $date = now($zone)->toDateString();
+            $locale = $request->query('locale');
+            if ($locale !== null) {
+                abort_unless(is_string($locale) && array_key_exists($locale, config('clubunio-languages.enabled')), 422);
+                app()->setLocale($locale);
+            }
+            $clubhouse = $signage->display($tenant, $date);
+            $data = app(SignageService::class)->publicDisplay($tenant, ['date'=>$date]);
+            return response()->view('clubunio.public.clubhouse-signage', $data + compact('tenant','clubhouse'))
+                ->header('Cache-Control','no-store')->header('X-Robots-Tag','noindex, nofollow');
+        }
         $periods = TrainingOption::where('tenant_id', $tenant->id)->where('category', 'period')->where('active', true)->orderBy('sort_order')->get();
         $brand = app(SignageBrandService::class)->read($tenant);
         $configured = $periods->firstWhere('id', $brand['period_id'])?->id;

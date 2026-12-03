@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'title'=>'Clubhouse Signage', 'channel'=>'Signage / clubhouse TV',
+    'settings'=>'Clubhouse screen', 'mode'=>'Display mode', 'sports'=>'Sports and facilities',
+    'enabled'=>'Enable the public clubhouse screen',
+    'publish_hint'=>'Only valid menus published for signage are shown. The existing public signage permission is still required.',
+    'featured'=>'Today’s special from the menu', 'image'=>'Photo of today’s special (image URL)',
+    'safe_image'=>'Use a local image under /images/ or /brand/ or an HTTPS image URL without credentials, parameters or fragments.',
+    'invalid_featured'=>'Please choose an existing item belonging to this club.',
+    'sponsors'=>'Sponsor logos in display order', 'add_sponsor'=>'Add sponsor',
+    'sponsor_name'=>'Sponsor name / alternative text', 'sponsor_logo'=>'Logo image URL',
+    'preview_drafts'=>'Use drafts for internal preview',
+    'draft_warning'=>'Internal draft preview – these offers have not been approved for public display.',
+    'welcome'=>'Welcome to the clubhouse', 'tagline'=>'Good food. Great football. Together.',
+    'recommended'=>'TODAY’S SPECIAL', 'food_drinks'=>'Food & drinks', 'today_games'=>'Today on the pitch',
+    'next_game'=>'Next up · :time', 'enjoy'=>'Enjoy!', 'prices'=>'All prices in CHF',
+    'price_on_request'=>'On request', 'no_menu'=>'No offers currently available.',
+    'opening_today'=>'Clubhouse today:', 'no_hours'=>'No opening hours listed',
+    'allergen_info'=>'Allergen information available from our team', 'partners'=>'OUR PARTNERS',
+    'thanks'=>'Thank you for your support', 'stale'=>'Connection interrupted · last available update:',
+    'section_en'=>'Section (English)', 'name_en'=>'Item name (English)',
+    'description_en'=>'Description (English)', 'allergens_en'=>'Allergens (English)',
+    'dietary_en'=>'Dietary information (English)', 'sold_out'=>'Sold out – hide on the screen',
+    'category'=>'Offer category', 'food'=>'Food', 'softdrinks'=>'Soft drinks', 'beer'=>'Beers', 'other'=>'Other offers',
+    'language_fallback'=>'Missing English variants use the original German text. Existing free text is never translated automatically.',
+];

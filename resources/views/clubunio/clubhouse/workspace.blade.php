@@ -1,5 +1,6 @@
 <div class="cu-clubhouse">
     <link rel="stylesheet" href="{{ asset('css/clubunio-clubhouse.css') }}?v=1">
+    @if($screenUrl)<div class="cu-ch-actions"><x-filament::button tag="a" :href="$screenUrl" icon="heroicon-o-tv">{{ trans('clubhouse_signage.settings') }}</x-filament::button></div>@endif
     @if($errors->any())<div role="alert" class="cu-ch-errors">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
     @unless($embedded)<x-filament::tabs class="cu-ch-tabs" :label="trans('clubhouse.sections')">
         @foreach(['overview' => 'heroicon-o-building-storefront', 'hours' => 'heroicon-o-clock', 'menus' => 'heroicon-o-document-text', 'access' => 'heroicon-o-user-group'] as $key => $icon)
