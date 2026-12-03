@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-03",
+  "environment": "DEV",
+  "syntheticMember": 45823,
+  "authenticatedChrome": true,
+  "saveRefresh": {
+    "passed": true,
+    "headingUpdated": true,
+    "infolistUpdated": true,
+    "manualReload": false,
+    "testNameRestored": true
+  },
+  "adultBillingDraft": {
+    "passed": true,
+    "selfOptionVisible": true,
+    "existingMotherSelectionPreserved": true,
+    "draftCancelled": true,
+    "birthDateUnchanged": true
+  },
+  "newApplicationDefects": 0,
+  "runtimeChanges": false,
+  "stageProdChanges": false,
+  "pending": [
+    "reconnect Chrome automation",
+    "demo admission account context",
+    "technical lead MFA/browser acceptance",
+    "responsive continuation"
+  ],
+  "nativeVerification": {
+    "syntheticMemberConfirmed": true,
+    "nameRestored": true,
+    "birthDateUnchangedNull": true
+  }
+}

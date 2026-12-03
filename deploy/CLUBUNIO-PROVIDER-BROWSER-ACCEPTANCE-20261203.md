@@ -50,3 +50,32 @@ Native Android-/iOS-Geraeteabnahme ist ebenfalls separat offen.
 
 DE/EN-Kataloge:3079 Schluessel erfolgreich geprueft.
 [Aggregierter Beleg](evidence/provider-browser-acceptance-20261203.json).
+
+## Fortsetzung nach echter DEV-Anmeldung mit MFA
+
+03.12.: Bestehende Chrome-Sitzung als SV-Sissach-Verwaltung erfolgreich erreicht.
+Nur das vorhandene synthetische Mitglied45823 bearbeitet. Nachname temporaer
+mit Browser-QA-Suffix gespeichert: Dossierueberschrift und sichtbarer
+Nachname in derselben Seiteninstanz korrekt aktualisiert, ohne Reload.
+Anschliessend Originalname ueber denselben Dialog wieder gespeichert; native
+lesende Kontrolle bestaetigt den Ursprungswert.
+
+Geburtsdatum ausschliesslich im Entwurf auf01.01.1990 gesetzt. Im Rechnungstab
+bleibt die bestehende Mutterauswahl erhalten; Dropdown bietet Mitglied selbst
+an. Dialog ohne Speichern geschlossen. Native Kontrolle bestaetigt weiterhin
+leeres Geburtsdatum. Keine Rechnung, Vertretung oder Empfaengernominierung
+geaendert. Keine neue Produktkorrektur noetig, kein Runtime-Deploy.
+
+Aktuelle Sitzung gehoert zum echten SV-Sissach-Mandanten. Die schreibende
+Aufnahmeabnahme mit Faellen887/888/891 verlangt den vorbereiteten Demo-Zugang;
+kein neuer Mandantenzugang erteilt. Der getrennte integrierte Browser erreicht
+DEV wegen DNS-Fehler derzeit nicht. Chrome-Steuerung verlor bei Vorbereitung
+der390x844-Mobilpruefung die Verbindung zum Tab. Reset der temporaeren
+Viewport-Vorgabe wurde versucht, vom getrennten Browser aber nicht bestaetigt;
+kein erfolgreicher neuer Mobilnachweis behauptet. Ein frischer Prueftab und
+Neubindung stellten die Verbindung ebenfalls nicht wieder her.
+
+Offen: Browsersteuerung wieder verbinden, Demo-Aufnahmekontext und getrennte
+TL-Anmeldung/MFA-Einrichtung, verbleibende responsive Fortsetzung. Keine
+vollstaendige neue Rollenabnahme behauptet. Stage/PROD unveraendert.
+[Aggregierter Fortsetzungsbeleg](evidence/dev-browser-followup-20261203.json).
