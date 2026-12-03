@@ -30,7 +30,8 @@ class TenantDocumentStorageTest extends TestCase
 {
     public function test_legacy_reads_reuse_only_the_own_encrypted_source_profile_without_activating_it(): void
     {
-        config(['clubunio-integrations.azure.enabled' => false, 'clubunio-integrations.azure.account' => '', 'clubunio-integrations.azure.key' => '']);
+        config(['clubunio-storage.profiles_enabled' => false, 'clubunio-integrations.azure.enabled' => false,
+            'clubunio-integrations.azure.account' => '', 'clubunio-integrations.azure.key' => '']);
         DB::connection('clubunio')->table('clubora.tenant_storage_profiles')->insert([
             'id' => '8e48608d-1b48-4286-a957-3824947be97a', 'tenant_id' => 1, 'provider' => 'azure',
             'account' => 'fixturestore', 'container' => 'svs-prod-private', 'active' => false,

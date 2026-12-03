@@ -262,8 +262,7 @@ class TenantDocumentStorage
             // Imported files retain their original paths. Reuse the tenant's
             // already encrypted source credentials for reads only, without
             // activating the staged profile or enabling legacy uploads.
-            if (config('clubunio-storage.profiles_enabled')
-                && (! config('clubunio-integrations.azure.enabled') || ! config('clubunio-integrations.azure.key'))
+            if ((! config('clubunio-integrations.azure.enabled') || ! config('clubunio-integrations.azure.key'))
                 && in_array($folder, ['upload/anmeldungen/', 'upload/mitglieder/anhaenge/', 'var/member-documents/', 'azure.blob://files/'], true)) {
                 $profiles = $this->profiles($tenant)->where('provider', 'azure')->where('container', 'svs-prod-private');
                 if ($account = config('clubunio-integrations.azure.account')) {
