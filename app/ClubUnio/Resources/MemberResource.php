@@ -101,9 +101,18 @@ class MemberResource extends Resource
             $familyFields[] = RepresentativeFields::intake(Filament::getTenant())->visible(fn (?Member $record) => $record === null);
             $familyFields[] = Select::make('billing_recipient_key')->label(trans('billing_recipients.label'))->required()->searchable()->live()
                 ->helperText(trans('billing_recipients.help'))
-                ->options(fn (Get $get, ?Member $record) => $record
-                    ? app(MemberBillingRecipientService::class)->options($record)
-                    : app(MemberBillingRecipientService::class)->intakeOptions(Filament::getTenant(), $get('representatives') ?? [], $get('birth_date'), $get('company')))
+                ->options(function (Get $get, ?Member $record) {
+                    $billing = app(MemberBillingRecipientService::class);
+                    if (! $record) return $billing->intakeOptions(Filament::getTenant(), $get('representatives') ?? [], $get('birth_date'), $get('company'));
+                    // Eligibility follows the draft; persisted identity and approved relations remain authoritative.
+                    // Never mutate the record used by the optimistic version check while rendering options.
+                    $draft = clone $record;
+                    $birthDate = $get('birth_date');
+                    $date = is_string($birthDate) ? \DateTimeImmutable::createFromFormat('!Y-m-d', $birthDate) : false;
+                    $draft->forceFill(['birth_date' => $date && $date->format('Y-m-d') === $birthDate ? $birthDate : null,
+                        'company' => $get('company')]);
+                    return $billing->options($draft);
+                })
                 ->afterStateHydrated(function (Select $component, ?Member $record) {
                     if ($record) $component->state(app(MemberBillingRecipientService::class)->selection($record));
                 });

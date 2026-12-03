@@ -278,6 +278,17 @@ SQL);
         $this->assertSame('old@example.invalid', $result->mother_email);
     }
 
+    public function test_corrected_adult_birth_date_and_explicit_self_nomination_save_together(): void
+    {
+        $member = $this->child->fresh();
+        $member->forceFill(['birth_date' => '2028-02-02'])->save();
+        $updated = app(MemberService::class)->update($this->office, $this->tenant, $member->id,
+            ['_version' => MemberService::version($member), 'birth_date' => '1980-02-02', 'billing_recipient_key' => 'self']);
+        $this->assertSame('1980-02-02', $updated->fresh()->birth_date->toDateString());
+        $this->assertSame('self', $updated->fresh()->billing_recipient_mode);
+        $this->assertNull($updated->fresh()->billing_representative_id);
+    }
+
     public function test_guided_capture_validated_payload_creates_the_same_canonical_nomination(): void
     {
         $input = $this->createInput();

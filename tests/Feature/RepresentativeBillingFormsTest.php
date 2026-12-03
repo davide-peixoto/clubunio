@@ -229,6 +229,30 @@ SQL);
     }
 
     #[DataProvider('locales')]
+    public function test_edit_recipient_options_follow_unsaved_birth_date_and_company_without_changing_the_record(string $locale): void
+    {
+        app()->setLocale($locale);
+        $member = Member::findOrFail(11);
+        $savedDate = $member->birth_date->toDateString();
+        $page = $this->page('member', $member, $member->getAttributes());
+        $page->set('data.birth_date', '1980-01-01');
+        $this->assertArrayHasKey('self', $this->field($page, 'billing_recipient_key')->getOptions());
+        $this->assertSame('representative:101', $this->field($page, 'billing_recipient_key')->getState());
+        $this->assertSame($savedDate, $member->fresh()->birth_date->toDateString());
+        $page->set('data.birth_date', '2008-11-30'); // Exactly eighteen on the frozen date.
+        $this->assertArrayHasKey('self', $this->field($page, 'billing_recipient_key')->getOptions());
+        $page->set('data.birth_date', '2008-12-01');
+        $this->assertArrayNotHasKey('self', $this->field($page, 'billing_recipient_key')->getOptions());
+        $page->set('data.birth_date', null);
+        $this->assertArrayNotHasKey('self', $this->field($page, 'billing_recipient_key')->getOptions());
+        $page->set('data.company', 'Synthetic organisation');
+        $this->assertArrayHasKey('self', $this->field($page, 'billing_recipient_key')->getOptions());
+        $page->set('data.company', null);
+        $this->assertArrayNotHasKey('self', $this->field($page, 'billing_recipient_key')->getOptions());
+        $this->assertNull($member->fresh()->company);
+    }
+
+    #[DataProvider('locales')]
     public function test_guided_member_second_step_contains_real_intake_billing_without_legacy_lookup(string $locale): void
     {
         app()->setLocale($locale);
