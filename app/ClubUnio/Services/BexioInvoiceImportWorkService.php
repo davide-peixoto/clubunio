@@ -103,7 +103,12 @@ class BexioInvoiceImportWorkService
 
     public function providerOwned(Account $actor, Tenant $tenant, int $invoiceId): bool
     {
-        app(InvoiceAccessService::class)->visible($actor, $tenant)->findOrFail($invoiceId);
+        // Dossier restoration needs ownership metadata for archived invoices too.
+        // Personal portal access continues to use its active-only invoice scope.
+        $query = app(ModulePermissionService::class)->allows($actor, $tenant, 'invoices', 'view')
+            ? \App\ClubUnio\Models\Invoice::withoutGlobalScopes()->where('tenant_id', $tenant->id)
+            : app(InvoiceAccessService::class)->visible($actor, $tenant);
+        $query->findOrFail($invoiceId);
 
         return app(BexioInvoiceImportService::class)->providerOwned($tenant, $invoiceId);
     }

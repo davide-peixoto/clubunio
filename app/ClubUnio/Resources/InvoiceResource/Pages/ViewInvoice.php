@@ -41,6 +41,7 @@ class ViewInvoice extends DossierViewRecord
 
     protected function importSource(): ?object
     {
+        if (! $this->getRecord()->active) return null;
         if (! $this->importSourceResolved) {
             $this->importSourceResolved = true;
             try {

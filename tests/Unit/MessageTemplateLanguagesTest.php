@@ -13,6 +13,27 @@ class MessageTemplateLanguagesTest extends TestCase
 {
     private Tenant $tenant;
 
+    public function test_template_resource_keeps_tenant_scope_without_inheriting_setting_column_filters(): void
+    {
+        $db = DB::connection('clubunio');
+        $db->statement('CREATE TABLE clubora.tenant_settings (id integer primary key, tenant_id integer, area text, key text)');
+        $db->table('clubora.tenant_settings')->insert([
+            ['id' => 1, 'tenant_id' => 1, 'area' => 'general', 'key' => 'fixture'],
+            ['id' => 2, 'tenant_id' => 1, 'area' => 'mail', 'key' => 'MAIL_FROM'],
+            ['id' => 3, 'tenant_id' => 1, 'area' => 'erpnext', 'key' => 'API_KEY'],
+            ['id' => 4, 'tenant_id' => 2, 'area' => 'general', 'key' => 'foreign'],
+        ]);
+        foreach ([1, 2] as $tenant) $db->table('clubora.message_templates')->insert([
+            'tenant_id' => $tenant, 'event_key' => 'qa.resource.scope', 'channel' => 'push',
+            'locale' => 'de-CH', 'title' => 'Synthetic', 'body' => 'Synthetic', 'active' => true, 'revision' => 1,
+        ]);
+        \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('clubunio'));
+        $this->actingAs(Account::findOrFail(2), 'clubunio');
+        \Filament\Facades\Filament::setTenant($this->tenant);
+        $this->assertSame([1], \App\ClubUnio\Resources\MessageTemplateResource::getEloquentQuery()->where('event_key', 'qa.resource.scope')->pluck('tenant_id')->all());
+        $this->assertSame([1], \App\ClubUnio\Resources\SettingResource::getEloquentQuery()->pluck('id')->all());
+    }
+
     protected function setUp(): void
     {
         parent::setUp();

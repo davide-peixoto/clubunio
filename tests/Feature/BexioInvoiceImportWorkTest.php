@@ -65,6 +65,20 @@ SQL);
             'pages' => 1, 'error_code' => null, 'imported' => 0, 'updated' => 0, 'preserved' => 0, 'attention_total' => 0];
     }
 
+    public function test_archived_invoice_ownership_remains_tenant_scoped(): void
+    {
+        $this->db->statement('CREATE TABLE clubora.invoices(id integer primary key, tenant_id integer, active boolean)');
+        $this->db->table('clubora.invoices')->insert([
+            ['id' => 51, 'tenant_id' => $this->tenant->id, 'active' => false],
+            ['id' => 52, 'tenant_id' => $this->tenant->id + 1, 'active' => false],
+        ]);
+        $this->mock(BexioInvoiceImportService::class)->shouldReceive('providerOwned')->once()
+            ->withArgs(fn ($tenant, $id) => $tenant->id === $this->tenant->id && $id === 51)->andReturnFalse();
+        $this->assertFalse($this->work->providerOwned($this->actor, $this->tenant, 51));
+        $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+        $this->work->providerOwned($this->actor, $this->tenant, 52);
+    }
+
     public function test_queuing_is_idempotent_while_pending_and_does_not_call_provider(): void
     {
         $id = $this->work->request($this->actor, $this->tenant);
