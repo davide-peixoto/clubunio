@@ -5,7 +5,8 @@
 - [x] Saisonwahl, paginierte Pruefung aktiver Saisonspieler und Ausnahmeklassifikation.
 - [x] Einzelbestaetigte Beitragsentwuerfe mit Zustandspruefung und Dublettenschutz.
 - [x] Bestehender Bexio-Status-/Betragscheck mit ausdruecklich begrenztem Pruefumfang.
-- [ ] Native Instanzabnahme und Bereitstellung; bisher nur lokal.
+- [x] DEV/Stage bereitgestellt:je40 native Rollbackchecks, Testdaten0, Versand0,
+  Health200; Konfiguration und PROD-Dateien erhalten. Kein PROD-Release.
 - [ ] Produktiver Bexio-Transfer und vollstaendiger Empfaenger-/Positionsabgleich.
 - [ ] Dauerhafte Auftraege, Hintergrundueberwachung und Planungskorrekturen.
 

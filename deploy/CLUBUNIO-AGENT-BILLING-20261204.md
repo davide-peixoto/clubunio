@@ -1,7 +1,8 @@
 # Rechnungsagent: erster lokaler Ausbau
 
-Stand: 04.12.2026. Lokal implementiert, kein DEV-/Stage-/PROD-Deployment,
-keine echten Rechnungen, Provideraufrufe, Nachrichten oder Zahlungen.
+Stand: 04.12.2026. Auf DEV und Stage bereitgestellt und nativ abgenommen.
+Kein PROD-Deployment, keine echten Provideraufrufe, Nachrichten oder Zahlungen;
+synthetische Rechnungsentwuerfe ausschliesslich in zurueckgerollten Testtransaktionen.
 
 ## Bedienung und Umfang
 
@@ -75,3 +76,58 @@ PostgreSQL-Opt-in- und native Instanzabnahme sind nicht durch lokale Tests erset
 Gezielter Gesamtlauf:159 Tests/1890 Assertions bestanden,26 Opt-in-Tests
 uebersprungen. Neun neue isolierte Rechnungsagententests eingeschlossen.
 DE/EN:3082 JSON-Schluessel geprueft, neue PHP-Kataloge syntaktisch geprueft.
+
+## DEV-/Stage-Release und native Abnahme
+
+Quelle `108261ad`, zehn Dateien pro Instanz. Drei-Wege-Abgleich mit den nativen
+Dateivarianten; JSON-Kataloge nur um die drei neuen Texte ergaenzt, vorhandene
+instanzeigene Texte erhalten. Keine Migration, keine Cache-/ENV-Umschaltung.
+Neue Dateien fuer den jeweiligen Runtimebenutzer lesbar, bestehende ACLs erhalten.
+PHP-FPM nach Abnahme neu geladen, `/up` auf beiden Instanzen HTTP200.
+
+`tools/agent-billing-native-qa.php` ist auf beiden Instanzen vorhanden und hat
+jeweils **40 Checks bestanden**. Lauf ausschliesslich als passende Runtime-Rolle
+auf `clubunio_dev` bzw. `clubunio_stage`; PROD wird vor Bootstrap abgewiesen.
+
+- DE/EN-Saisonwahl, Mandantengrenzen, zwei Pruefseiten mit29 synthetischen
+  Saisonspielern, getrennte Fehlbeitraege, Befreiungen und Klaerfaelle.
+- Keine Rechnung durch Vorschau, keine personenbezogenen Kontakte in Ergebnissen.
+- Trainer, fremde Saison, negativer Cursor, Nullbeitrag und fehlerhafte Berechnung
+  abgewiesen. Geaenderter Betrag blockiert veraltete Bestaetigung.
+- Echter `BackofficeAssistantService::confirm` mit verschluesseltem Vorschlag:
+  fremder Eigentuemer abgewiesen, exakt CHF300.00 als Entwurf erstellt,
+  zweite Bestaetigung erzeugt keine zweite Rechnung. Neue Vorschau derselben
+  Beitragsrechnung blockiert; Pruefliste erkennt den vorhandenen Entwurf.
+- Unverknuepfte Rechnung wird nicht uebertragen oder wiederholt. Deaktivierter
+  Bexio-Pfad wird angezeigt. Simulierte Providerantwort mit passendem Betrag
+  erfolgreich, abweichender Betrag als Fehler erkannt. Keine automatische
+  Statusuebernahme und keine Behauptung eines vollstaendigen Transfers.
+- Deaktiviertes Konto sofort abgewiesen. Mail, Queue, Notifications gefakt,
+  fremde HTTP-Aufrufe verboten. Vollstaendiger Rollback und anschliessend
+  `persistent_fixture_rows=0`, `outbound=0` auf beiden Instanzen.
+
+Dies ist eine native Serviceabnahme, keine Browser-/Loginabnahme oder echte
+Bexio-/KI-Providerabnahme. Testrollen, Konten und Rechnungen bleiben nicht bestehen.
+Sequenzluecken durch PostgreSQL-Rollbacktests sind moeglich und werden nicht korrigiert.
+
+Einige Vorlaeufe haben ausschliesslich Fehler des neuen QA-Skripts aufgedeckt
+(Tabellenname der Nachkontrolle, Pflichtfelder der synthetischen Einstellung,
+PHPUnit-Abhaengigkeit der Mail-Assertion). Das Installationsskript hat diese
+Laeufe automatisch zurueckgenommen; Daten wurden jeweils zurueckgerollt. Der
+abschliessende identische QA-Stand ist auf beiden Instanzen erfolgreich.
+
+Belege: [DEV](evidence/agent-billing-20261204/dev.json),
+[Stage](evidence/agent-billing-20261204/stage.json). Im DEV-Beleg bedeutet
+`prod_files_preserved=false`, dass dort kein PROD-Dateivergleich moeglich war
+(getrennter Host), nicht eine PROD-Aenderung. Der Stage-Beleg bestaetigt den
+tatsaechlichen PROD-Dateivergleich mit `true`.
+
+Private Rueckwegkopien:
+DEV `/root/clubunio-releases/agent-billing-dev-1796389048069093289`,
+Stage `/root/clubunio-releases/agent-billing-stage-1796389112191133087`.
+Ruecknahme nur bei unveraenderten aktuellen Datei-Hashes gemaess Beleg, vorhandene
+Dateien samt Metadaten/ACLs aus `before/` wiederherstellen, neue Dateien nur gemaess
+`metadata.json` entfernen, danach passenden FPM-Dienst neu laden. Keine Fachdatensaetze
+loeschen. `deploy/agent-billing-dev-stage.py` enthaelt den geprueften automatischen
+Fehlerrueckweg; `tools/agent-billing-release.py` bereitet das gezielte Paket vor
+und fuehrt es ausschliesslich fuer DEV/Stage aus.
