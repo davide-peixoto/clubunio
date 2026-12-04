@@ -174,6 +174,9 @@ try {
         $assert(! str_starts_with($full['rows'][0]['status_label'], 'assistant_bexio.'), $locale.'_full_check_translated');
     }
     $assert((string) Invoice::findOrFail($invoice->id)->bexio_invoice_id === '123', 'full_readback_links_once');
+    $assert($db->table('clubunio.object_changes')->where('tenant_id', $tenant->id)->where('object_type', 'invoices')
+        ->where('object_id', $invoice->id)->where('after_value', 'like', '%assistant_bexio_verification%')->exists(), 'full_verification_audited');
+    $assert(! $db->selectOne("SELECT has_table_privilege(current_user,'clubunio.assistant_bexio_transfers','DELETE') AS allowed")->allowed, 'runtime_cannot_delete_transfer_claim');
     $assert($db->table('clubunio.assistant_bexio_transfers')->where('id', $claim)->value('remote_id') === '123', 'uncertain_claim_recovers_by_reading');
     $fullClient->invoice['positions'][0]['text'] = 'Wrong service with same total';
     $full = $reads->execute($admin, $tenant, 'read_bexio_transfer', ['invoice_id' => $invoice->id]);

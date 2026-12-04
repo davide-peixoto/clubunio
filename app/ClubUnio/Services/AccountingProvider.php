@@ -5,6 +5,7 @@ namespace App\ClubUnio\Services;
 use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Tenant;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class AccountingProvider
@@ -58,6 +59,11 @@ class AccountingProvider
         }
         if ($provider !== self::BEXIO) {
             return false;
+        }
+        if (Schema::connection('clubunio')->hasTable('clubora.assistant_bexio_transfers')
+            && $db->table('clubora.assistant_bexio_transfers')->where('tenant_id', $tenant->id)
+                ->whereIn('state', ['running', 'uncertain', 'mismatch'])->exists()) {
+            return true;
         }
 
         return $db->table('clubora.bexio_sandbox_dispatches')

@@ -50,6 +50,7 @@ class AssistantBexioTransferTest extends TestCase
             'invoices' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, member_id INTEGER, active BOOLEAN, legacy_id INTEGER, revision INTEGER, bexio_invoice_id TEXT, updated_at TEXT',
             'invoice_lines' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, invoice_id INTEGER, active BOOLEAN',
             'members' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER',
+            'object_changes' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, actor_id INTEGER, object_type TEXT, object_id INTEGER, after_value TEXT',
             'assistant_bexio_transfers' => 'id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id INTEGER, invoice_id INTEGER, actor_id INTEGER, fingerprint TEXT, connection_hash TEXT, expected_encrypted TEXT, state TEXT, remote_id TEXT, linked_fingerprint TEXT, mismatch_codes TEXT, checked_at TEXT, UNIQUE(tenant_id,invoice_id)',
             'bexio_sandbox_dispatches' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, kind TEXT, invoice_id INTEGER',
             'erpnext_invoice_transfers' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, invoice_id INTEGER',
@@ -159,5 +160,12 @@ class AssistantBexioTransferTest extends TestCase
         self::assertFalse(app(AssistantBexioEnvironment::class)->enabled());
         $this->expectException(HttpException::class);
         app(AssistantBexioEnvironment::class)->authorize();
+    }
+
+    public function test_open_transfer_blocks_accounting_provider_switch(): void
+    {
+        DB::connection('clubunio')->table('clubora.assistant_bexio_transfers')->insert(['tenant_id' => 1, 'invoice_id' => 1, 'state' => 'uncertain']);
+        $method = new \ReflectionMethod(\App\ClubUnio\Services\AccountingProvider::class, 'hasOpenTransfers');
+        self::assertTrue($method->invoke(app(\App\ClubUnio\Services\AccountingProvider::class), $this->tenant, 'bexio'));
     }
 }

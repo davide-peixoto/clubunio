@@ -223,6 +223,11 @@ class AssistantBexioTransfer
             $this->table($tenant)->where('id', $row->id)->update(['state' => $state, 'remote_id' => $remoteId,
                 'mismatch_codes' => json_encode($comparison['mismatches'], JSON_THROW_ON_ERROR), 'checked_at' => now()->toIso8601String(),
                 'linked_fingerprint' => $comparison['verified'] ? $this->local($invoice) : $row->linked_fingerprint]);
+            DB::connection('clubunio')->table('clubora.object_changes')->insert(['tenant_id' => $tenant->id, 'actor_id' => $actor->id,
+                'object_type' => 'invoices', 'object_id' => $id, 'after_value' => json_encode([
+                    'action' => 'assistant_bexio_verification', 'transfer_id' => $row->id, 'remote_id' => $remoteId,
+                    'state' => $state, 'mismatches' => $comparison['mismatches'],
+                ], JSON_THROW_ON_ERROR)]);
 
             return $this->result($id, $state, $comparison['verified'], $comparison['mismatches']);
         });
