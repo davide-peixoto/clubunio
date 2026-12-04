@@ -20,6 +20,7 @@ $digest=function(string $table)use($target):string{
     if(!preg_match('/\A[a-z_]+\z/',$table))throw new LogicException('Invalid fixture table');
     return $target->selectOne('SELECT coalesce(md5(string_agg(to_jsonb(t)::text,\'\' ORDER BY to_jsonb(t)::text)),\'empty\') digest FROM clubunio."'.$table.'" t')->digest;
 };
+$stateDigest=fn()=>$target->selectOne("select md5(coalesce(string_agg(to_jsonb(s)::text,'' order by entity,identity_hash),'')) h from migration_control.svs_state s")->h;
 $source->beginTransaction();$target->beginTransaction();
 try{
     $tenant=$target->table('clubunio.tenants')->where('slug','sv-sissach')->value('id');
@@ -82,12 +83,12 @@ try{
     $member=$target->table('clubunio.members')->where('tenant_id',$tenant)->where('legacy_id',$candidate->legacy_id)->sole();
     $target->table('clubunio.members')->where('id',$member->id)->update(['billing_recipient_mode'=>'self','billing_representative_id'=>null]);
     $beforeMembers=$digest('members');
-    $beforeState=$target->table('migration_control.svs_state')->orderBy('entity')->orderBy('identity_hash')->get()->toJson();
+    $beforeState=$stateDigest();
     $source->table('clubunio.members')->where('id',$candidate->id)->update(['mother_email'=>'delta-review@example.invalid']);
     $head=$target->table('migration_control.svs_runs')->max('id');$denied=false;
     try{$make()->run(true,$receipt->source_hash,$argv[2]);}catch(LogicException $e){$denied=str_contains($e->getMessage(),'conflicts');}
     $assert($denied&&$head===$target->table('migration_control.svs_runs')->max('id'),'Canonical legacy source change must stop atomically');
-    $assert($beforeMembers===$digest('members')&&$beforeState===$target->table('migration_control.svs_state')->orderBy('entity')->orderBy('identity_hash')->get()->toJson(),'Canonical conflict changed data or baseline');
+    $assert($beforeMembers===$digest('members')&&$beforeState===$stateDigest(),'Canonical conflict changed data or baseline');
     $source->table('clubunio.members')->where('id',$candidate->id)->update(['mother_email'=>$candidate->mother_email]);
     // A native trigger side effect must fail inside the merge transaction, not
     // after a live commit. This fixture exists only inside this copy transaction.
