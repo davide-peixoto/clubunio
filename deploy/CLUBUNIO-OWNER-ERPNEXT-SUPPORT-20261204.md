@@ -115,7 +115,9 @@ the worker completed successfully as the real application identity (UID 992).
 Read-only real API checks passed for Customer, Issue, Comment and submitted public
 replies. ClubUnio health and ERPNext login both returned HTTPS 200. New local tables
 remain empty: no real customer or support case was created or bulk exported.
-DEV/Stage have not received this release and remain a separate deployment task.
+DEV/Stage subsequently received the interface with separate accounts and namespaces
+on the Pi ERPNext instance only. PROD remains on its original ERPNext origin.
+See [DEV/Stage Pi release](CLUBUNIO-OWNER-ERPNEXT-PI-20261204.md).
 
 Post-release encrypted backup `20261204T135331Z.aesgcm` was authenticated/decrypted
 and restored into a disposable database:806 tables, existing Company count1,

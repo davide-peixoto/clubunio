@@ -1,5 +1,15 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Owner-ERPNext DEV/Stage am Pi abgeschlossen (04.12.2026)
+
+- [x] Beide Owner-Kunden-/Supportinterfaces ausschliesslich an ERPNext Pi angebunden.
+- [x] Getrennte API-Konten, Namespaces und begrenzte Synchronisationsdienste aktiv.
+- [x] Additive Migration, 345/348 Erhaltungspruefungen, je 15 native und vier API-Checks.
+- [x] Sicherungen verifiziert und Wiederherstellung geprobt; keine Altdaten exportiert.
+- [x] PROD-Dateien/-Konfiguration unveraendert; keine Finanz- oder Nachrichtenfreigabe.
+
+[Release, Migrationsbelege und Wiederanlauf](CLUBUNIO-OWNER-ERPNEXT-PI-20261204.md).
+
 ## Abschluss ohne Versand bis PROD (04.12.2026)
 
 - [x] Zentrale Mail-/Push-/Keycloak-Sperre auf allen Instanzen, je22 native Checks.

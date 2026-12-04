@@ -1,0 +1,7 @@
+{
+  "site": "erp-dev.clubunio.com",
+  "separate_api_users": true,
+  "existing_business_data_preserved": true,
+  "outbound_mail_accounts": 0,
+  "financial_permissions": false
+}

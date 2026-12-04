@@ -1,5 +1,14 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Owner-ERPNext fuer DEV und Stage (04.12.2026)
+
+Beide ClubUnio-Instanzen verwenden jetzt das Owner-Kunden-/Supportinterface mit
+`https://erp-dev.clubunio.com` auf diesem Pi. Getrennte Support-API-Konten und
+Namespaces, keine Finanzberechtigungen. DEV-/Stage-Timer aktiv, je 15 native
+Checks und vier echte API-Lesepruefungen. ERPNext-Kopientest auf isolierter
+RAM-Datenbank bestanden, vorhandene Geschaeftsdaten erhalten. PROD unveraendert.
+[Migration, Sicherungen und Betrieb](CLUBUNIO-OWNER-ERPNEXT-PI-20261204.md).
+
 ## Versandstopp und PROD-Rechnungspruefung (04.12.2026)
 
 DEV/Stage/PROD je22 Read-only-Checks der zentralen Mail-/Push-/Einladungssperre
