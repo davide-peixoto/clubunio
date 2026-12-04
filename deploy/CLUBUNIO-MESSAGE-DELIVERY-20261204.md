@@ -12,7 +12,8 @@ bleiben interne Ereignisse. Gesperrte Worker beanspruchen keine Outbox-Eintraege
 Die Freigabe erfordert gleichzeitig `enabled=true` und den Zeitpunkt
 10.12.2026,00:00Europe/Zurich. Standard ist false, auch wenn ein bestehender
 Konfigurationscache den neuen Schluessel noch nicht kennt. Keine automatische
-Datumsfreigabe oder Nachsendung alter Nachrichten. Eine spaetere Betriebsfreigabe
+Datumsfreigabe. Vor einer spaeteren Freigabe vorhandene Warteschlangen separat
+pruefen; sie werden durch die Sperre nicht geloescht. Die Betriebsfreigabe
 ist ein gesonderter gepruefter Konfigurationsrelease. Keine Secrets/ENV-Aenderung
 oder Datenmigration fuer diese Sperre.
 

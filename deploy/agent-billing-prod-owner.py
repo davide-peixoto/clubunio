@@ -17,8 +17,8 @@ def main():
     assert set(files)=={'app/ClubUnio/Assistant/AssistantBexioEnvironment.php', 'database/clubunio/2026_12_04_090000_assistant_bexio_transfers.php', 'lang/en.json', 'app/ClubUnio/Assistant/AssistantContributionTools.php', 'app/ClubUnio/Assistant/AssistantProvider.php', 'app/ClubUnio/Services/BexioInvoiceTransferService.php', 'tools/agent-billing-native-qa.php', 'app/ClubUnio/Assistant/AssistantReadTools.php', 'lang/en/assistant_billing.php', 'app/ClubUnio/Services/AccountingProvider.php', 'app/ClubUnio/Services/BexioDispatchTrialService.php', 'lang/de/assistant_bexio.php', 'lang/de.json', 'lang/en/assistant_bexio.php', 'app/ClubUnio/Assistant/AssistantActionTools.php', 'app/ClubUnio/Assistant/AssistantBexioTransfer.php', 'lang/de/assistant_billing.php', 'app/ClubUnio/Services/BexioInvoiceVerification.php', 'app/ClubUnio/Assistant/AssistantInvoiceBexioTools.php'} and set(files)==set(m['before'])
     os.umask(0o077);home=Path('/root/clubunio-releases/agent-billing-prod-'+env+'-'+str(time.time_ns()));home.mkdir(mode=0o700)
     def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()if p.is_file()else None
-    def run(args,actor=False):
-        r=subprocess.run((['runuser','-u',user,'--']if actor else[])+args,cwd=root,capture_output=True)
+    def run(args,actor=False,data=None):
+        r=subprocess.run((['runuser','-u',user,'--']if actor else[])+args,cwd=root,capture_output=True,input=data)
         if r.returncode:(home/'private-error.log').write_bytes(r.stdout+r.stderr);raise RuntimeError('Native source validation failed; private diagnostic retained')
         return r.stdout
     protected={n:digest(root/n)for n in ['.env','.env.postgresql.local','bootstrap/cache/config.php','composer.lock']}
@@ -43,7 +43,7 @@ def main():
     decoded=crypt(['openssl','enc','-d','-aes-256-cbc','-pbkdf2','-iter','200000','-pass','file:'+key,'-in',str(cipher)])
     assert hashlib.sha256(decoded).digest()==hashlib.sha256(dump).digest()
     crypt(['pg_restore','--file=/dev/null'],decoded)
-    run(['runuser','-u','postgres','--','psql','-X','-q','-v','ON_ERROR_STOP=1','-d','clubunio_prod','-f',str(ddl)])
+    run(['runuser','-u','postgres','--','psql','-X','-q','-v','ON_ERROR_STOP=1','-d','clubunio_prod'],data=ddl.read_bytes())
     assert query('SELECT count(*)FROM clubunio.assistant_bexio_transfers')=='0'
     try:
         for n,b in sorted(files.items(),key=lambda item:m['before'][item[0]]is not None):
