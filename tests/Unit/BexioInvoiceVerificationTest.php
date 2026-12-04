@@ -93,4 +93,14 @@ class BexioInvoiceVerificationTest extends TestCase
         $remote['total_rounding_difference'] = -0.02;
         self::assertTrue((new BexioInvoiceVerification)->compare($expected, $remote, $contact, '123')['verified']);
     }
+
+    public function test_provider_tax_precision_uses_existing_bounded_tax_policy(): void
+    {
+        [$expected, $remote, $contact] = self::fixture();
+        $expected['tax'] = '0.738911';
+        $remote['total_taxes'] = '0.7389';
+        self::assertTrue((new BexioInvoiceVerification)->compare($expected, $remote, $contact, '123')['verified']);
+        $remote['total_taxes'] = '0.74';
+        self::assertFalse((new BexioInvoiceVerification)->compare($expected, $remote, $contact, '123')['verified']);
+    }
 }

@@ -31,6 +31,17 @@ class BexioInvoiceVerification
         return trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
     }
 
+    private function tax(mixed $actual, string $expected): bool
+    {
+        // Same documented four/six-decimal provider tolerance as InvoiceTaxService::assertRemote.
+        try {
+            return (is_string($actual) || is_int($actual))
+                && BigDecimal::of((string) $actual)->minus($expected)->abs()->isLessThanOrEqualTo('0.0002');
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
     public function contact(array $expected, array $actual): bool
     {
         foreach ($expected as $key => $value) {
@@ -90,7 +101,7 @@ class BexioInvoiceVerification
             }
         }
         if (! $this->decimal($remote['total'] ?? null, $expected['total'])
-            || ! $this->decimal($remote['total_taxes'] ?? null, $expected['tax'])
+            || ! $this->tax($remote['total_taxes'] ?? null, $expected['tax'])
             || ! $this->decimal($remote['total_rounding_difference'] ?? null, $expected['rounding'])) {
             $errors[] = 'amount';
         }

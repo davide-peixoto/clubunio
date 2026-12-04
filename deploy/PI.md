@@ -8,6 +8,16 @@ SVS-Releasevertrag geprueft. DEV/Stage noch nicht ausgerollt; eigene stabile
 Namespaces und private API-Konfiguration erforderlich. Umsetzung und Abnahme:
 [ERPNext Owner-Support](CLUBUNIO-OWNER-ERPNEXT-SUPPORT-20261204.md).
 
+## Anmeldungsprozess ohne Versand auf allen Instanzen (04.12.2026)
+
+DEV auf Pi mit bestehender VPS-DB:69 Bestandsantraege migriert,55 historische
+Aufnahmen abgeschlossen,24 native App-Benutzer-Checks erfolgreich. Stage162/112,
+PROD96/73 mit37/24 Checks; alle Healths200. Zwei additive Migrationen,
+Prozess aktiv, Einladungs- und Anmeldungs-Mailversand explizit aus, keine neuen
+Konten. Originale Daten und Rechte erhalten, kontrollierte Adresse nur vorbereitet.
+PROD-Gate269 Erhaltungschecks, Wiederholung0Writes und Vertrag190 aktiviert.
+[Abnahme, Vorabkorrekturen, Rueckweg und Versandgrenzen](CLUBUNIO-REGISTRATION-PROCESS-PROMOTION-20261204.md).
+
 ## Rechnungsagent auf DEV/Stage (04.12.2026)
 
 Bestehender Assistent um Saison-/Beitragspruefung, bestaetigte Entwurfserstellung

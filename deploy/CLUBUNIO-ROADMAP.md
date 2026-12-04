@@ -24,10 +24,12 @@ Details: [ERPNext Owner-Support](CLUBUNIO-OWNER-ERPNEXT-SUPPORT-20261204.md).
 
 ## Anmeldungsprozess und App-Statuszugang (04.12.2026)
 
-Zugangseinladungen fuer oeffentliche Anmeldungen, Vertreterfreigabe, verifiziertes
-OIDC-Onboarding und Status-only Web/App implementiert. Keine automatischen
-Mitglieder-/Elternrechte und keine E-Mail-Konto-Uebernahme. Isoliert getestet;
-Default aus, keine Live-Aktivierung oder echten Einladungen.
+Zugangseinladungen, Vertreterfreigabe, OIDC und Status-only Web/App installiert.
+DEV/Stage/PROD69/162/96 Bestandsantraege uebernommen;55/112/73 akzeptierte Faelle
+historisch abgeschlossen. Keine automatischen Mitglieder-/Elternrechte,
+E-Mail-Konto-Uebernahme oder neuen Konten. Prozess aktiv, Versand getrennt aus.
+Native24/37/24 Checks,122 lokale Tests und PROD-Gate269 Erhaltungschecks erfolgreich.
+[Release und Rueckweg](CLUBUNIO-REGISTRATION-PROCESS-PROMOTION-20261204.md).
 [Migration, Sicherheitsgrenzen und offene Abnahme](CLUBUNIO-REGISTRATION-APP-ONBOARDING-20261204.md).
 
 ## Restabnahme mit isolierten Stage-Daten

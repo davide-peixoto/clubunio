@@ -7,6 +7,15 @@ expliziten Eskalationen, veroeffentlichten Antworten und Mandantentrennung
 implementiert; lokale und isolierte native Abnahmen bestanden. Release und
 Betrieb: [ERPNext Owner-Support](deploy/CLUBUNIO-OWNER-ERPNEXT-SUPPORT-20261204.md).
 
+## Anmeldungen auf DEV/Stage/PROD migriert (04.12.2026)
+
+69/162/96 Bestandsantraege im gefuehrten Prozess;55/112/73 bereits akzeptierte
+Faelle explizit abgeschlossen, keine weiteren Aufgaben. Originale Stammdaten,
+Konten/Rechte und Dokumente erhalten; keine Einladungen, Mails oder neuen Konten.
+Versand getrennt gesperrt. Native Abnahme24/37/24 Checks,122 lokale Tests,
+PROD-Gate269 Erhaltungschecks und Wiederholung0Writes erfolgreich, HTTPS gesund.
+[Auslieferung, Rueckweg und offene Versandabnahme](deploy/CLUBUNIO-REGISTRATION-PROCESS-PROMOTION-20261204.md).
+
 ## Rechnungsagent: erster lokaler Ausbau (04.12.2026)
 
 Saisonbezogene Beitragsluecken und Ausnahmen, einzeln bestaetigte Entwuerfe und

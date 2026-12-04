@@ -1,7 +1,9 @@
 # Mitgliederanmeldung und App-Zugang
 
-Stand: 04.12.2026. Implementierung und isolierte Tests; **kein Live-Rollout**.
-Keine realen Einladungen oder Provider-Konten angelegt. DEV/Stage/PROD unveraendert.
+Stand:04.12.2026. DEV/Stage/PROD installiert und native Bestandsmigration
+abgeschlossen; **Einladungs- und Anmeldungs-Mailversand bleiben gesperrt**.
+Keine realen Einladungen oder Provider-Konten angelegt.
+[Liveabnahme und Migrationsbeleg](CLUBUNIO-REGISTRATION-PROCESS-PROMOTION-20261204.md).
 
 ## Befund und Ablauf
 
@@ -77,7 +79,7 @@ oder Providerfehlermeldungen in Log-/Kommandoausgaben.
 1. Release/DB sichern. Additive Migration
    `database/clubunio/2026_12_04_000600_registration_applicant_invitations.php`
    zuerst auf isolierter PostgreSQL-Kopie mit geprueftem Schema-Mapping testen.
-   Keine vorhandenen Anmeldungen/Konten werden veraendert; kein Altantrags-Massenlauf.
+   Originale Anmeldungen/Konten werden nicht ueberschrieben; kein Altantrags-Einladungsmassenlauf.
 2. App-Code und Keycloak-E-Mail-Kataloge ausliefern. Das gemeinsame Auth-Theme
    nicht ungeprueft fuer alle Umgebungen aendern. Generische Aktionstexte bleiben
    fuer andere Aktionsmails korrekt; Reset-Mails/Admin-Theme unveraendert.
@@ -88,6 +90,10 @@ oder Providerfehlermeldungen in Log-/Kommandoausgaben.
    OIDC-Client mit erlaubter Rueckkehradresse
    `https://<instanz>/vereinslogin/oidc/start`. Vorhandene Servicecredentials und
    Keycloak-SMTP privat pruefen; keine Passwort-API oder allgemeinen Einladungen einschalten.
+   Versand separat ueber `CLUBUNIO_REGISTRATION_ONBOARDING_SEND_ENABLED` sperren;
+   `CLUBUNIO_REGISTRATION_MESSAGES_ENABLED=false` haelt bestehende Anmeldungs-
+   Outboxen an. `CLUBUNIO_REGISTRATION_ONBOARDING_TEST_ONLY=true` verlangt auch
+   auf PROD eine explizite Testmailbox. Alle drei Werte sind aktuell so gesetzt.
 4. Ausserhalb production ist `CLUBUNIO_REGISTRATION_ONBOARDING_TEST_RECIPIENTS`
    zwingend: ohne explizite Testmailbox weder Versand noch externe Kontoanlage.
    Ausschliesslich neue isolierte Testidentitaeten; danach deaktivieren.
@@ -115,13 +121,15 @@ Neue PHP-Kataloge separat auf Schluessel/Platzhalter geprueft, Hauptkataloge mit
 `php tools/check-translations.php`. App-Statusoberflaeche mit neun Flutter-Tests
 und gezielter Dart-Analyse geprueft. PostgreSQL-abhaengige Alttests ohne Opt-in uebersprungen.
 
-**Offen vor Live-Aktivierung:** native additive DDL-Abnahme; echte Testmail und
-Aktionslink inklusive Theme; Desktop-/Mobile-Sichtpruefung; physische iOS-/Android-
+**Offen vor Versandfreigabe:** echte kontrollierte Testmail und
+Aktionslink inklusive wirksamem Theme-Cache; Desktop-/Mobile-Sichtpruefung; physische iOS-/Android-
 Abnahme durch Benutzer. Bestehende zentrale, lokal unverknuepfte Identitaeten
 bleiben ein manueller Sicherheitsprozess. Automatischer Neuversand abgelaufener
 oder unklar zugestellter Links ist bewusst nicht freigegeben.
 
 English summary: application-specific onboarding and verified new Keycloak
 binding provide status-only web/app access. Representatives require office
-review; existing identities need explicit linking. No member roles, real mail
-or runtime deployment. Native/live acceptance is required before enabling.
+review; existing identities need explicit linking. Runtime/schema deployed to
+DEV/Stage/PROD and historical applications migrated; delivery remains disabled.
+No member roles, real mail or new accounts. Real invitation/device acceptance
+remains required before enabling delivery.

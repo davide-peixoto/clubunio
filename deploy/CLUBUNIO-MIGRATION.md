@@ -1,12 +1,24 @@
 # ClubUnio migration work packages
 
+## Owner ERPNext customer/support: 20261204
+
+Three additive native tables store customer links, Issue links and explicitly
+published replies. Existing club tickets, original conversations and historical
+Zammad handoff data remain intact. Only approved platform escalations leave the
+club boundary. Separate Owner API role excludes finance and reply publication.
+Fresh PostgreSQL and native ERPNext restore rehearsals passed. Release gate,
+runtime acceptance and rollback details:
+[Owner ERPNext support](CLUBUNIO-OWNER-ERPNEXT-SUPPORT-20261204.md).
+
 ## Applicant app onboarding: 20261204
 
-Additive `registration_applicant_invitations` preserves existing registrations,
-accounts and member permissions. No historical bulk invitation or automatic
-email-based linking. Status-only OIDC grants are separate from member access;
-legal representatives require office approval. Feature defaults off; no runtime
-promotion. Native PostgreSQL and real test-recipient acceptance remain required.
+Additive `registration_applicant_invitations` and historical process completion
+deployed to DEV/Stage/PROD:69/162/96 applications,55/112/73 accepted cases closed.
+Original registrations, accounts, rights and documents preserved. No historical
+bulk invitation or automatic email linking; no new accounts or delivery.
+Process enabled; invitation/message delivery disabled independently. Native
+PostgreSQL/copy/replay and PROD gate passed; real controlled invitation and device
+acceptance remain pending before any delivery approval.
 [Migration, activation and rollback](CLUBUNIO-REGISTRATION-APP-ONBOARDING-20261204.md).
 
 ## Restabnahme U18/Finanzfreigabe/Datenschutz: Lauf20261204
