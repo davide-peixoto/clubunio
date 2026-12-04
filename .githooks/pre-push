@@ -1,0 +1,3 @@
+#!/bin/sh
+# Every push must pass the complete local offline suite; never bypass failures.
+exec python tools/pre-push-checks.py
