@@ -1,5 +1,6 @@
 """Prepare exact native variants and additive owner DDL; no application submission or delivery."""
 import base64, hashlib, json, pathlib, runpy, shlex, subprocess, sys, tempfile, uuid
+import onboarding_native_variants
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 remote=runpy.run_path(str(ROOT/'tools/onboarding-runtime-inspect.py'))['remote']
@@ -40,7 +41,11 @@ def prepare(env):
   before[n]=sha(old)if old is not None else None
   new=git(commit if n in CURRENT else 'f4584181',n);base=git('ccfcf652',n);assert new is not None,'Uncommitted release source: '+n
   if old is not None and sha(old)in REVIEWED_NATIVE.get(n,set()):base=old
-  if base is None:
+  if n=='app/ClubUnio/Http/PlatformOidcController.php' and old is not None and sha(old)==onboarding_native_variants.STAGE:
+   out=onboarding_native_variants.adapt(old,new)
+  elif n=='app/ClubUnio/Http/RequireStrongWebSession.php' and old is not None and sha(old)==onboarding_native_variants.WEB:
+   out=onboarding_native_variants.web(old)
+  elif base is None:
    assert old is None or old.replace(b'\r\n',b'\n')==new,'Unexpected pre-existing new file: '+n
    out=new
   else:
@@ -75,7 +80,7 @@ def prepare(env):
  sql+="INSERT INTO clubunio.registration_processes(tenant_id,registration_id,stage,member_id,season_id,accepted_at,completed_at,completion_source) SELECT r.tenant_id,r.id,CASE WHEN r.accepted_at IS NOT NULL OR s.workflow_key='accepted' THEN 'accepted' WHEN s.workflow_key='review' THEN 'sport_review' ELSE s.workflow_key END,r.member_id,ts.season_id,r.accepted_at,CASE WHEN r.accepted_at IS NOT NULL OR s.workflow_key='accepted' THEN now() END,CASE WHEN r.accepted_at IS NOT NULL OR s.workflow_key='accepted' THEN 'historical_accepted' END FROM clubunio.registrations r JOIN clubunio.registration_statuses s ON s.tenant_id=r.tenant_id AND s.id=r.status_id LEFT JOIN clubunio.team_seasons ts ON ts.tenant_id=r.tenant_id AND ts.id=r.team_season_id WHERE r.tenant_id IN ("+ids+") ORDER BY r.id ON CONFLICT(tenant_id,registration_id) DO NOTHING;\n"
  sql+="UPDATE clubunio.registration_processes p SET stage='accepted',completed_at=now(),completion_source='historical_accepted',revision=p.revision+1 FROM clubunio.registrations r JOIN clubunio.registration_statuses s ON s.tenant_id=r.tenant_id AND s.id=r.status_id WHERE p.tenant_id=r.tenant_id AND p.registration_id=r.id AND r.tenant_id IN ("+ids+") AND (r.accepted_at IS NOT NULL OR s.workflow_key='accepted') AND p.completed_at IS NULL;\n"
  sql+="COMMIT;\n"
- ddlfile=WORK/(env+'-migration.sql');ddlfile.write_text(sql,encoding='utf-8')
+ ddlfile=WORK/(env+'-migration.sql');ddlfile.write_bytes(sql.encode('utf-8'))
  payload={'target':env,'root':native['root'],'source_commit':commit,'tenant_ids':COHORT[env],'files':files,'before':before,'protected':native['protected'],'registration_fingerprint':inventory['r'],'ddl_sha256':sha(ddlfile.read_bytes())}
  path=WORK/(env+'-payload.json');path.write_text(json.dumps(payload),encoding='utf-8')
  remote('root@vps.clubunio.com',"from pathlib import Path;import json;p=Path("+repr(HOME)+");p.mkdir(mode=0o700,exist_ok=True);print('{}')")
