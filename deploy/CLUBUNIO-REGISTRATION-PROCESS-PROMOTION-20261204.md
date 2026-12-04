@@ -71,6 +71,8 @@ und DE/EN-Pruefung erfolgreich. Native READ-ONLY-Abnahmen als tatsaechlicher
 App-Benutzer mit DE/EN-Render historisch abgeschlossener Antraege und expliziter
 Versand-/Kontenerzeugungssperre. HTTPS /up200, /login und /application-status
 ohne Anmeldung302 auf allen Instanzen. Alle eigenen SSH-Aufrufe beendet.
+Auch die finale PROD-Kopie-Datenbankbereinigung ist bestaetigt: cleanup.pending
+leer. Nachkontrolle der Datenbankversionen und Testanzahlen im Livebeleg ergaenzt.
 
 Vorabfehler blieben begrenzt: Ein Windows-Zeilenenden-Pin, eine falsche
 Rollenersetzung nur auf der PROD-Kopie und eine PHPUnit-Abhaengigkeit im nativen

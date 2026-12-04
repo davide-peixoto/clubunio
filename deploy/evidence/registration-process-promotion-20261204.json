@@ -3,6 +3,10 @@
   "emails_sent": 0,
   "historical_accounts_created": 0,
   "qa_tenants_changed": false,
+  "migration_counts_at_recheck": {"dev": 189, "stage": 190, "prod": 190},
+  "prod_temporary_databases_cleaned": true,
+  "local_tests": {"passed": 122, "assertions": 556, "gate_tests_passed": 16},
+  "controlled_delivery_test_performed": false,
   "environments": {
     "dev": {
       "target": "dev",
