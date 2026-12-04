@@ -1,5 +1,16 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Bexio-Rechnungsagent DEV/Stage (04.12.2026)
+
+- [x] Bestaetigter Transfer, vor POST dauerhaft gespeicherter eindeutiger Claim.
+- [x] Empfaenger samt Rechnungsanschrift, alle Positionen, Steuer/Waehrung/Betrag pruefen.
+- [x] Unklare Ergebnisse nur lesend klaeren; Audit, Providerwechselsperre und PROD-Grenze.
+- [x] Additive Ledger-Migration, minimale Rechte und je53 native Rollbackchecks.
+- [ ] Eigene Stage-Bexio-Verbindung und kontrollierter echter Test-POST.
+- [ ] Echte Vereinsbuchhaltung/PROD separat freigeben und durch Release-Gate pruefen.
+
+[Abnahme, Grenzen und Rueckweg](CLUBUNIO-AGENT-BEXIO-20261204.md).
+
 ## Owner-Kundenstamm und ERPNext-Support (04.12.2026)
 
 - [x] Aktiven Zammad-Handoff durch ERPNext-Issues ersetzen; historische Daten erhalten.

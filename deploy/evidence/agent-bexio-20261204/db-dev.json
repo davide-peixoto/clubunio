@@ -1,0 +1,11 @@
+{
+  "target": "dev",
+  "applied": true,
+  "schema_backup": "/root/clubunio-releases/agent-bexio-db-dev-1796391682604207571/schema-before.dump.enc",
+  "backup_decode_verified": true,
+  "ddl_rollback_verified": true,
+  "ddl_sha256": "a9929d0cbd95a785d9b7c8a8082d876b1f9fbdc0c9fdc5823cd192b3b02877b7",
+  "new_ledger_rows": 0,
+  "existing_business_data_changed": false,
+  "runtime_delete_truncate_revoked": true
+}

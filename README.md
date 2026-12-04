@@ -1,5 +1,13 @@
 # ClubUnio
 
+## Bexio-Rechnungsagent auf DEV/Stage (04.12.2026)
+
+Bestaetigte Einzeluebertragung intern freigegebener Rechnungen an die Bexio-
+Testfirma, dauerhafte Claims und kompletter Empfaenger-/Positions-/Betragsabgleich.
+Je53 native Rollbackchecks, HTTP200; PROD von diesem Ausbau unberuehrt. Stage
+braucht noch seine eigene Testverbindung; kein echter Provider-POST ausgefuehrt.
+[Umfang, Abnahme und Migration](deploy/CLUBUNIO-AGENT-BEXIO-20261204.md).
+
 ## Owner-Support mit ERPNext (04.12.2026)
 
 Zammad aus aktiver Runtime entfernt. Owner-Kundencockpit und ERPNext-Issues mit

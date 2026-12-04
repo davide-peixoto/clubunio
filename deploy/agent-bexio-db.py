@@ -17,6 +17,7 @@ def main():
     database = 'clubunio_' + env
     assert "current_database()<>'" + database + "'" in sql
     assert sql.count('CREATE TABLE ') == 1 and 'CREATE TABLE clubunio.assistant_bexio_transfers' in sql
+    assert 'REVOKE DELETE,TRUNCATE ON clubunio.assistant_bexio_transfers FROM clubunio_' + env + '_app;' in sql
     assert 'DROP ' not in sql.upper() and sql.rstrip().endswith('COMMIT;')
     os.umask(0o077)
     home = Path('/root/clubunio-releases/agent-bexio-db-' + env + '-' + str(time.time_ns()))
