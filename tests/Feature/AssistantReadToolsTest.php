@@ -176,8 +176,8 @@ class AssistantReadToolsTest extends TestCase
     public function test_definitions_are_strict_flat_function_tools(): void
     {
         $definitions = $this->tools->definitions();
-        $this->assertCount(9, $definitions);
-        $this->assertSame(['read_invoice_bexio_check', 'read_contribution_seasons', 'read_contribution_audit', 'read_daily_briefing', 'read_members', 'read_registrations', 'read_expenses', 'read_invoices', 'read_reservations'], array_column($definitions, 'name'));
+        $this->assertCount(10, $definitions);
+        $this->assertSame(['read_bexio_transfer', 'read_invoice_bexio_check', 'read_contribution_seasons', 'read_contribution_audit', 'read_daily_briefing', 'read_members', 'read_registrations', 'read_expenses', 'read_invoices', 'read_reservations'], array_column($definitions, 'name'));
         foreach ($definitions as $definition) {
             $this->assertSame('function', $definition['type']);
             $this->assertTrue($definition['strict']);

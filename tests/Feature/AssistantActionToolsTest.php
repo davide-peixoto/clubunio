@@ -167,7 +167,7 @@ final class AssistantActionToolsTest extends TestCase
         foreach (array_keys(config('clubunio-languages.enabled')) as $locale) {
             app()->setLocale($locale);
             $definitions = $this->tools->definitions();
-            self::assertCount(8, $definitions);
+            self::assertCount(9, $definitions);
             foreach ($definitions as $definition) {
                 self::assertSame('function', $definition['type']);
                 self::assertTrue($definition['strict']);

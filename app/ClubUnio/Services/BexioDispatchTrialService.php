@@ -2,6 +2,7 @@
 
 namespace App\ClubUnio\Services;
 
+use App\ClubUnio\Assistant\AssistantBexioTransfer;
 use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Expense;
 use App\ClubUnio\Models\ExpenseType;
@@ -15,6 +16,12 @@ use Illuminate\Validation\ValidationException;
 // Shared preparation and isolated simulation. Azure reads happen before database locks.
 class BexioDispatchTrialService
 {
+    /** Read-only domain preparation for the separately gated assistant transfer ledger. */
+    public function invoiceSnapshot(Account $actor, Tenant $tenant, int $id, bool $ownAssistantClaim = false): array
+    {
+        return $this->snapshot($actor, $tenant, 'invoice', $id, false, null, null, $ownAssistantClaim);
+    }
+
     public function validatedRequest(Account $actor, Tenant $tenant, int $id): array
     {
         $this->authorize($actor, $tenant);
@@ -46,7 +53,7 @@ class BexioDispatchTrialService
         throw ValidationException::withMessages(['dispatch' => $message]);
     }
 
-    private function snapshot(Account $actor, Tenant $tenant, string $type, int $id, bool $lock = true, ?array $attachments = null, ?int $sandboxRecipientId = null): array
+    private function snapshot(Account $actor, Tenant $tenant, string $type, int $id, bool $lock = true, ?array $attachments = null, ?int $sandboxRecipientId = null, bool $ownAssistantClaim = false): array
     {
         if ($type === 'invoice') {
             app(BexioInvoiceImportService::class)->assertWritable($tenant, $id);
@@ -56,6 +63,9 @@ class BexioDispatchTrialService
             'invoice' => Invoice::class, 'expense' => Expense::class, default => abort(422)
         };
         $document = $class::where('tenant_id', $tenant->id)->where('active', true)->when($lock, fn ($q) => $q->lockForUpdate())->findOrFail($id);
+        if ($type === 'invoice' && ! $ownAssistantClaim) {
+            abort_if(AssistantBexioTransfer::claimed($tenant, $id), 409, trans('assistant_bexio.claim_exists'));
+        }
         $remote = $document->{$type === 'invoice' ? 'bexio_invoice_id' : 'bexio_bill_id'};
         if (trim((string) $remote) !== '') {
             $this->invalid(__('Bereits mit Bexio verknüpft oder ungeklärte Referenz. Keine Neuanlage.'));
@@ -141,7 +151,9 @@ class BexioDispatchTrialService
         }
         $snapshot = ['version' => 4, 'type' => $type, 'document' => $document->getAttributes(), 'contact' => $member->bexio_contact_id,
             'billing_revision' => $type === 'invoice' ? $member->billing_bexio_revision : null, 'positions' => $positions, 'request' => $request, 'attachments' => $attachments];
-        if ($type === 'invoice') $snapshot += app(BexioBillingRecipientService::class)->invoiceSnapshot($member);
+        if ($type === 'invoice') {
+            $snapshot += app(BexioBillingRecipientService::class)->invoiceSnapshot($member);
+        }
 
         return ['fingerprint' => hash('sha256', json_encode($snapshot, JSON_THROW_ON_ERROR)), 'total_cents' => $total, 'line_count' => count($positions),
             'attachment_count' => count($attachments['files'] ?? []), 'attachment_bytes' => $attachments['bytes'] ?? 0, '_attachments' => $attachments, '_request' => $request];

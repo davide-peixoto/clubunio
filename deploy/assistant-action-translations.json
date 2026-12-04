@@ -51,5 +51,9 @@
   "assistant.action.error.unchanged": {"de": "Die Aktion enthält keine Änderung.", "en": "The action contains no change."},
   "assistant.action.prepare_contribution_draft": {"de": "Mitgliederbeitragsrechnung als Entwurf vorbereiten", "en": "Prepare a membership contribution invoice draft"},
   "assistant.action.label.contribution_cents": {"de": "Beitrag in Rappen (CHF)", "en": "Contribution in cents (CHF)"},
-  "assistant.action.effect.contribution_draft": {"de": "Erstellt einen lokalen Rechnungsentwurf. Keine Freigabe, Bexio-Übertragung, Nachricht oder Zahlung.", "en": "Creates a local invoice draft. No release, Bexio transfer, message or payment."}
+  "assistant.action.effect.contribution_draft": {"de": "Erstellt einen lokalen Rechnungsentwurf. Keine Freigabe, Bexio-Übertragung, Nachricht oder Zahlung.", "en": "Creates a local invoice draft. No release, Bexio transfer, message or payment."},
+  "assistant.action.prepare_bexio_transfer": {"de": "Rechnung an Bexio-Testfirma übertragen und vollständig prüfen", "en": "Transfer invoice to Bexio test company and fully verify"},
+  "assistant.action.label.bexio_contact": {"de": "Bexio-Empfänger-ID", "en": "Bexio recipient ID"},
+  "assistant.action.label.line_count": {"de": "Anzahl Positionen", "en": "Number of positions"},
+  "assistant.action.effect.bexio_transfer": {"de": "Erstellt einen Bexio-Entwurf in SVS Api Test und prüft Empfänger, Positionen und Betrag. Keine Freigabe, E-Mail oder Zahlung. Unklare Versuche werden nicht erneut angelegt.", "en": "Creates a Bexio draft in SVS Api Test and verifies recipient, positions and amount. No issue, email or payment. Uncertain attempts are never recreated."}
 }

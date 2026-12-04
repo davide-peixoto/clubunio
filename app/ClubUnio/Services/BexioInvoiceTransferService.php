@@ -2,6 +2,7 @@
 
 namespace App\ClubUnio\Services;
 
+use App\ClubUnio\Assistant\AssistantBexioTransfer;
 use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Invoice;
 use App\ClubUnio\Models\Tenant;
@@ -21,6 +22,7 @@ class BexioInvoiceTransferService
 
     public function transferNow(Account $actor, Tenant $tenant, int $id, int $revision): object
     {
+        abort_if(AssistantBexioTransfer::claimed($tenant, $id), 409, trans('assistant_bexio.claim_exists'));
         app(BexioInvoiceImportService::class)->assertWritable($tenant, $id);
         app(ModulePermissionService::class)->authorize($actor, $tenant, 'invoices', 'send');
         $dispatch = app(BexioSandboxDispatchService::class);

@@ -37,6 +37,7 @@ class AssistantActionTools
     private const CONTACT = ['email', 'street', 'house_number', 'postal_code', 'city', 'phone_private', 'phone_business', 'mobile'];
 
     private const OPERATIONS = [
+        'prepare_bexio_transfer' => ['invoices', 'send'],
         'prepare_contribution_draft' => ['contributions', 'create'],
         'prepare_member_contact' => ['members', 'update'],
         'prepare_registration_review' => ['registrations', 'approve'],
@@ -77,6 +78,19 @@ class AssistantActionTools
             $this->known($name);
             $actor = $this->authorize($actor, $tenant, $name, $arguments);
             $data = $this->normalize($name, $arguments);
+            if ($name === 'prepare_bexio_transfer') {
+                $prepared = app(AssistantBexioTransfer::class)->prepare($actor, $tenant, $data['id']);
+                if (array_key_exists('_revision', $arguments)) {
+                    $this->checkRevision($arguments['_revision'], $prepared['fingerprint']);
+                }
+
+                return ['operation' => $name, 'arguments' => $data + ['_revision' => $prepared['fingerprint']],
+                    'revision' => $prepared['fingerprint'], 'preview' => ['title' => __('assistant.action.prepare_bexio_transfer'),
+                        'changes' => [$this->change('id', $data['id'], $data['id']), $this->change('subject', $prepared['recipient'], $prepared['recipient']),
+                            $this->change('contribution_cents', null, $prepared['total_cents']), $this->change('bexio_contact', null, $prepared['contact_id']),
+                            $this->change('line_count', null, $prepared['line_count'])],
+                        'effects' => [__('assistant.action.effect.bexio_transfer')]]];
+            }
             $state = $this->inspect($actor, $tenant, $name, $data, false);
             $revision = $this->fingerprint($actor, $tenant, $name, $data, $state['snapshot']);
             if (array_key_exists('_revision', $arguments)) {
@@ -95,6 +109,19 @@ class AssistantActionTools
         $this->known($operation);
         // Reject calls without a prepared snapshot before opening a transaction.
         $this->checkRevision($arguments['_revision'] ?? null, null);
+
+        if ($operation === 'prepare_bexio_transfer') {
+            return $this->freshContext(function () use ($actor, $tenant, $operation, $arguments) {
+                $actor = $this->authorize($actor, $tenant, $operation, $arguments);
+                $data = $this->normalize($operation, $arguments);
+                $result = app(AssistantBexioTransfer::class)->transfer($actor, $tenant, $data['id'], $arguments['_revision']);
+                if (! $result['full_transfer_verified']) {
+                    throw ValidationException::withMessages(['bexio' => trans('assistant_bexio.attention')]);
+                }
+
+                return $result;
+            });
+        }
 
         return $this->freshContext(fn () => DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $operation, $arguments) {
             $tenant = Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();

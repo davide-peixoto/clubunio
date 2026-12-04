@@ -134,6 +134,58 @@ try {
     $client->amount = '301.00';
     $check = $reads->execute($admin, $tenant, 'read_invoice_bexio_check', ['invoice_id' => $invoice->id]);
     $assert($check['rows'][0]['state'] === 'failed', 'simulated_bexio_amount_mismatch_reported');
+    // Full transfer read-back on the real native ledger, with deterministic provider responses.
+    $transfer = app(\App\ClubUnio\Assistant\AssistantBexioTransfer::class);
+    $assert(app(\App\ClubUnio\Assistant\AssistantBexioEnvironment::class)->enabled(), 'transfer_exact_dev_stage_gate');
+    $db->table('clubunio.invoices')->where('id', $invoice->id)->update(['bexio_invoice_id' => null]);
+    $invoice->refresh();
+    $local = (new ReflectionMethod($transfer, 'local'))->invoke($transfer, $invoice);
+    $contact = ['name_1' => 'Synthetic', 'name_2' => 'Player', 'mail' => 'fixture@example.invalid', 'postcode' => '4450'];
+    $payload = ['api_reference' => 'clubunio:'.$tenant->id.':invoice:'.$invoice->id, 'contact_id' => 40, 'currency_id' => 1,
+        'contact_address_manual' => "Synthetic Player\n4450 Sissach", 'mwst_type' => 2, 'mwst_is_net' => true,
+        'is_valid_from' => '2026-12-04', 'is_valid_to' => '2026-12-24',
+        'positions' => [['type' => 'KbPositionCustom', 'unit_id' => 1, 'tax_id' => 2, 'text' => 'Synthetic annual contribution', 'amount' => '1', 'unit_price' => '300.00']]];
+    $expected = ['payload' => $payload, 'contact' => $contact, 'total' => '300.00', 'tax' => '0.000000', 'rounding' => '0', 'local_fingerprint' => $local];
+    app()->instance(\App\ClubUnio\Services\BexioConnectionService::class, new class extends \App\ClubUnio\Services\BexioConnectionService {
+        public function connection(Tenant $tenant): array { return ['fingerprint' => 'synthetic-connection', 'connected_at' => 'synthetic-date']; }
+        public function accessToken(Tenant $tenant, ?string $rejectedToken = null): string { return 'synthetic-token'; }
+    });
+    $fullClient = new class extends \App\ClubUnio\Services\BexioSandboxClient {
+        public array $invoice; public array $contact; public array $items;
+        public function verify(string $token): void {}
+        public function get(string $token, string $path, array $query = []): array {
+            return match ($path) { '/2.0/kb_invoice/123' => $this->invoice, '/2.0/contact/40' => $this->contact, '/2.0/kb_invoice' => $this->items, default => throw new LogicException('Unexpected synthetic read') };
+        }
+        public function send(string $token, string $kind, array $payload = [], ?string $pdf = null, string $filename = 'clubora-sandbox-receipt.pdf', string $mime = 'application/pdf'): array { throw new LogicException('Native rollback test must never POST'); }
+    };
+    $fullClient->contact = ['id' => 40] + $contact;
+    $fullClient->invoice = $payload + ['id' => 123, 'contact_address' => $payload['contact_address_manual'], 'kb_item_status_id' => 7,
+        'total' => '300.00', 'total_taxes' => '0', 'total_rounding_difference' => 0.0];
+    $fullClient->invoice['positions'][0] += ['discount_in_percent' => '0', 'position_total' => '300.000000'];
+    $fullClient->items = [['id' => 123, 'api_reference' => $payload['api_reference']]];
+    app()->instance(\App\ClubUnio\Services\BexioSandboxClient::class, $fullClient);
+    $claim = $db->table('clubunio.assistant_bexio_transfers')->insertGetId(['tenant_id' => $tenant->id, 'invoice_id' => $invoice->id, 'actor_id' => $admin->id,
+        'fingerprint' => str_repeat('a', 64), 'connection_hash' => hash('sha256', "synthetic-connection\0synthetic-date"), 'expected_encrypted' => $encrypt($expected), 'state' => 'uncertain']);
+    $reject(fn () => $transfer->transfer($admin, $tenant, $invoice->id, str_repeat('a', 64)), 'external_transfer_rejects_outer_test_transaction');
+    foreach (['de', 'en'] as $locale) {
+        app()->setLocale($locale);
+        $full = $reads->execute($admin, $tenant, 'read_bexio_transfer', ['invoice_id' => $invoice->id]);
+        $assert($full['full_transfer_verified'] && $full['rows'][0]['state'] === 'verified', $locale.'_full_recipient_positions_amount_check');
+        $assert(! str_starts_with($full['rows'][0]['status_label'], 'assistant_bexio.'), $locale.'_full_check_translated');
+    }
+    $assert((string) Invoice::findOrFail($invoice->id)->bexio_invoice_id === '123', 'full_readback_links_once');
+    $assert($db->table('clubunio.assistant_bexio_transfers')->where('id', $claim)->value('remote_id') === '123', 'uncertain_claim_recovers_by_reading');
+    $fullClient->invoice['positions'][0]['text'] = 'Wrong service with same total';
+    $full = $reads->execute($admin, $tenant, 'read_bexio_transfer', ['invoice_id' => $invoice->id]);
+    $assert(! $full['full_transfer_verified'] && in_array('positions', $full['mismatches'], true), 'same_total_changed_position_blocked');
+    $fullClient->invoice['positions'][0]['text'] = 'Synthetic annual contribution';
+    $fullClient->contact['mail'] = 'wrong@example.invalid';
+    $full = $reads->execute($admin, $tenant, 'read_bexio_transfer', ['invoice_id' => $invoice->id]);
+    $assert(! $full['full_transfer_verified'] && in_array('recipient', $full['mismatches'], true), 'same_contact_id_changed_email_blocked');
+    $fullClient->contact['mail'] = $contact['mail'];
+    $db->table('clubunio.invoices')->where('id', $invoice->id)->increment('revision');
+    $full = $reads->execute($admin, $tenant, 'read_bexio_transfer', ['invoice_id' => $invoice->id]);
+    $assert(! $full['full_transfer_verified'] && $full['rows'][0]['state'] === 'local_changed', 'full_verification_invalidated_by_local_change');
     $db->table('clubunio.accounts')->where('id', $admin->id)->update(['active' => false]);
     $reject(fn () => $reads->execute($admin, $tenant, 'read_contribution_audit', ['season_id' => $season, 'after' => 0]), 'stale_actor_revoked');
     $assert(Http::recorded()->isEmpty() && Queue::pushedJobs() === [] && Notification::sentNotifications() === [], 'no_outbound_delivery');
@@ -147,7 +199,7 @@ try {
         'trace' => array_map(fn ($f) => [basename($f['file'] ?? ''), $f['line'] ?? 0], array_slice($e->getTrace(), 0, 5))]).PHP_EOL);
 } finally { while ($db->transactionLevel()) $db->rollBack(); }
 $persistent = $tenantIds ? $db->table('clubunio.tenants')->whereIn('id', $tenantIds)->count() : 0;
-foreach (['members', 'invoices', 'invoice_lines', 'assistant_conversations', 'assistant_actions', 'bexio_checks', 'tenant_settings', 'object_changes'] as $table) {
+foreach (['members', 'invoices', 'invoice_lines', 'assistant_conversations', 'assistant_actions', 'assistant_bexio_transfers', 'bexio_checks', 'tenant_settings', 'object_changes'] as $table) {
     $persistent += $tenantIds ? $db->table('clubunio.'.$table)->whereIn('tenant_id', $tenantIds)->count() : 0;
 }
 $persistent += $accountIds ? $db->table('clubunio.accounts')->whereIn('id', $accountIds)->count() : 0;
