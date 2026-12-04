@@ -65,8 +65,12 @@ final class SvsDeltaImporter
             if(in_array('tenant_id',array_column($contract['columns'],'name'),true)&&$this->source->table('clubunio.'.$table)->where('tenant_id','<>',$tenant->id)->exists())throw new LogicException('Foreign source tenant');
         }
         $this->source->statement("SET timezone TO 'UTC'");$this->target->statement("SET timezone TO 'UTC'");
+        $ownsTarget=$this->target->transactionLevel()===0;
         $this->target->beginTransaction();
         try{
+            // Compare this transaction's own effects, not unrelated concurrent
+            // native writes. Concurrent source-owned edits still serialize/fail.
+            if($ownsTarget)$this->target->statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
             $this->target->select('SELECT pg_advisory_xact_lock(2026112201)');
             $this->target->statement("SET LOCAL lock_timeout='5s'");
             // Same tenant lock as native representative/billing edits. No ORM events/jobs.
