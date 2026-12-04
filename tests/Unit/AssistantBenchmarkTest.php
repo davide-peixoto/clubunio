@@ -18,7 +18,7 @@ class AssistantBenchmarkTest extends TestCase
             'clubunio-assistant.key' => 'synthetic-unit-key', 'clubunio-assistant.max_output_tokens' => 2000,
             'clubunio-assistant.max_payload_bytes' => 60000, 'clubunio-assistant.model' => 'gpt-6.1-terra']);
         Http::fake(['api.openai.com/*' => Http::response(['status' => 'completed', 'usage' => ['input_tokens' => 1, 'output_tokens' => 1], 'output' => []])]);
-        foreach (['de', 'en'] as $locale) {
+        foreach (['de', 'en'] as $index => $locale) {
             $tools = array_merge((new \App\ClubUnio\Assistant\AssistantReadTools)->definitions(), (new \App\ClubUnio\Assistant\AssistantActionTools)->definitions());
             foreach ($tools as $tool) {
                 $this->assertSame('function', $tool['type']);
@@ -27,7 +27,11 @@ class AssistantBenchmarkTest extends TestCase
                 $this->assertFalse(str_starts_with($tool['name'], 'execute_'));
             }
             (new AssistantProvider)->respond([['role' => 'user', 'content' => 'Synthetic unit input']], $tools, $locale);
-            Http::assertSent(fn ($request) => $request['instructions'] === Benchmark::instructions($locale));
+            Http::assertSentCount($index + 1);
+            $request = Http::recorded()->last()[0];
+            $this->assertSame('https://api.openai.com/v1/responses', $request->url());
+            $this->assertSame(Benchmark::instructions($locale), $request['instructions'],
+                'Benchmark instructions must match the provider for '.$locale);
         }
     }
 
