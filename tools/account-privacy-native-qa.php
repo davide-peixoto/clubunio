@@ -46,12 +46,26 @@ try{
  $deny(fn()=>$s->decide($parent,$t,$id,3,false,$auth),403,'contact_cannot_decide');
  $table('member_representatives')->where('id',$rep)->update(['is_legal'=>true,'right_documents'=>false]);$ok(!$s->allows($child,$t),'document_authority_rechecked');
  $table('member_representatives')->where('id',$rep)->update(['right_documents'=>true]);
+ $table('member_representatives')->where('id',$rep)->update(['valid_until'=>now('Europe/Zurich')->subDay()->toDateString()]);
+ $ok(!$s->allows($child,$t),'expired_guardian_consent_invalidated');
+ $table('member_representatives')->where('id',$rep)->update(['valid_until'=>null,'login_enabled'=>false]);
+ $ok(!$s->allows($child,$t),'disabled_guardian_login_invalidates_consent');
+ $table('member_representatives')->where('id',$rep)->update(['login_enabled'=>true]);
+ $ok($s->allows($child,$t),'restored_current_guardian_evidence');
  $fingerprint=function($n)use($table,$t,$office,$parent,$child){$q=$table($n);if($n==='accounts')$q->whereIn('id',[$office->id,$parent->id,$child->id]);else $q->where('tenant_id',$t->id);return hash('sha256',$q->orderBy('id')->get()->toJson());};
  $before=[];foreach(['accounts','members','account_member_links','tenant_accounts']as$n)$before[$n]=$fingerprint($n);
  $d=app(AccountDeletionRequests::class);$first=$d->submit($parent,$t,$auth);$again=$d->submit($parent,$t,$auth);
  $ok($first['id']===$again['id']&&$table('account_deletion_requests')->where('tenant_id',$t->id)->count()===1,'deletion_request_idempotent');
  $ok($table('support_tickets')->where('tenant_id',$t->id)->count()===1,'single_support_ticket');
  $ok($d->current($parent,$other)===null&&$d->current($child,$t)===null,'request_tenant_actor_isolation');
+ $support=function($actor,$club)use($app,$first){
+  $request=Illuminate\Http\Request::create(rtrim(config('app.url'),'/').'/support/club/'.$club->id,'POST',['operation'=>'close','ticket'=>$first['ticket_id']]);
+  $request->headers->set('Accept','application/json');$request->attributes->set('mobile.actor',$actor);$app->instance('request',$request);
+  return app(\App\ClubUnio\Http\SupportCenterController::class)($request,$club->id);
+ };
+ $deny(fn()=>$support($parent,$t),403,'requester_cannot_close_deletion_ticket');
+ $deny(fn()=>$support($office,$other),403,'office_cannot_close_foreign_tenant_ticket');
+ $ok($support($office,$t)->getStatusCode()===201&&$d->current($parent,$t)['status']==='closed','office_closes_request_without_deleting_account');
  foreach($before as$n=>$hash)$ok($fingerprint($n)===$hash,'deletion_preserves_'.$n);
  $deny(fn()=>$s->decide($child,$t,$id,3,true,fn()=>null),403,'child_cannot_self_approve');
  $table('members')->where('id',$id)->update(['birth_date'=>null]);$ok(!$s->allows($child,$t),'unknown_age_fails_closed');
@@ -59,4 +73,7 @@ try{
  $ok(Http::recorded()->isEmpty(),'zero_provider_http');
 }catch(Throwable $e){$failed=true;fwrite(STDERR,json_encode(['type'=>$e::class,'line'=>$e->getLine(),'check'=>$e instanceof LogicException?$e->getMessage():null]).PHP_EOL);}
 finally{while($db->transactionLevel())$db->rollBack();}
-echo json_encode(['target'=>$target,'checks'=>count($checks),'failed'=>$failed,'rollback'=>true,'outbound'=>0]).PHP_EOL;exit($failed?1:0);
+$persisted=isset($t)?$table('tenants')->whereIn('id',array_filter([$t->id,$other->id??null]))->count():0;
+if(isset($t))foreach(['members','account_member_links','tenant_accounts','account_deletion_requests','support_tickets','notifications','chat_parental_consents']as$name)$persisted+=$table($name)->where('tenant_id',$t->id)->count();
+if($persisted)$failed=true;else$checks[]='rollback_leaves_no_durable_fixture';
+echo json_encode(['target'=>$target,'checks'=>count($checks),'cases'=>$checks,'failed'=>$failed,'rollback'=>true,'persistent_fixture_rows'=>$persisted,'outbound'=>0]).PHP_EOL;exit($failed?1:0);

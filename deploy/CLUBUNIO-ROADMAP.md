@@ -1,5 +1,18 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Restabnahme mit isolierten Stage-Daten
+
+- [x] U18-Aufnahme mit gesetzlicher Vertretung und negativen Consentfaellen.
+- [x] Lizenznachweise, Saisonbeitrag, Freigaben und idempotenter Rechnungsentwurf.
+- [x] Datenschutz: Elternfreigabe/Widerruf, Mandantengrenzen, Office-Ticketabschluss.
+- [x]35/26 native Stage-Checks, vollstaendiger Rollback, Versand0; alte QA-Konten gesperrt.
+- [x] Lokale Regressionen und DE/EN-Formular-Markuppruefung erweitert.
+- [ ] Mobile Browser-Sichtpruefung nach Entsperren des Windows-Desktops.
+- [ ] Echte App-Bedienung auf iOS-/Android-Testgeraeten gemeinsam abnehmen.
+
+Kein Runtime-Deployment erforderlich; DEV/PROD unveraendert.
+[Ergebnisse und genaue Abnahmegrenzen](CLUBUNIO-REMAINING-QA-20261204.md).
+
 ## PROD-Delta: lokale Aenderungen und Vertreter schuetzen (04.12.2026)
 
 - [x] Native Tabellen, lokale Zeilen und additive Felder im Import vor Commit pruefen.

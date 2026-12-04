@@ -1,5 +1,9 @@
 # Isolierte Browserabnahme: Aufnahme, Datenschutz und MFA
 
+Die danach selbstaendig moegliche native Restabnahme von U18, Lizenz/Beitraegen
+und Datenschutz ist separat abgeschlossen: [Stage-Resttests und Sichtblocker](CLUBUNIO-REMAINING-QA-20261204.md).
+Sie ersetzt die unten nicht behauptete Browser-/Geraeteabnahme nicht.
+
 Technische Laufkennung: `browser-acceptance-20261204`. Fortsetzung der
 [vorherigen Teilabnahme](CLUBUNIO-BROWSER-ACCEPTANCE-STAGE-PROD-20261203.md)
 nach ausdruecklicher Freigabe synthetischer Mandanten auf Stage und PROD.

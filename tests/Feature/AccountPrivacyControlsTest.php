@@ -134,8 +134,22 @@ SQL);
             $this->assertSame(200,$response->getStatusCode());
             $this->assertStringContainsString('mailto:info@clubunio.com',$response->getContent());
             $this->assertStringNotContainsString('account_privacy.public_',$response->getContent());
+            $this->assertStringContainsString('<html lang="'.$locale.'">',$response->getContent());
+            $this->assertStringContainsString('name="viewport" content="width=device-width, initial-scale=1"',$response->getContent());
         }
         $this->denied(fn()=>$controller(request(),'fr'),404);
+    }
+
+    public function test_parent_account_disable_or_api_only_revokes_existing_consent_immediately(): void
+    {
+        $s=app(ChatParentalConsent::class);$parent=Account::findOrFail(2);$child=Account::findOrFail(1);$tenant=$this->tenant();
+        $s->decide($parent,$tenant,7,0,true,fn()=>null);
+        foreach ([['active'=>0,'api_only'=>0],['active'=>1,'api_only'=>1]] as $values) {
+            $this->db->table('clubora.accounts')->where('id',2)->update($values);
+            $this->assertFalse($s->allows($child,$tenant));
+            $this->denied(fn()=>$s->decide($parent,$tenant,7,1,true,fn()=>null));
+        }
+        $this->assertSame(1,(int)$this->db->table('clubora.chat_parental_consents')->value('revision'));
     }
 
 }

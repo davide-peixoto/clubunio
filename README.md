@@ -1,5 +1,13 @@
 # ClubUnio
 
+## Restabnahme auf Stage: U18, Beitraege und Datenschutz
+
+35 native Fach- und26 Datenschutzchecks mit vollstaendigem Rollback erfolgreich.
+Lokale Regressionen und DE/EN-Formulare erweitert. Kein echter Versand, keine
+Zahlungen, kein Runtime-/Datenrelease auf DEV oder PROD. Mobile Sichtpruefung
+wartet auf entsperrten Windows-Desktop; echte App-Geraeteabnahme separat.
+[Testmatrix und verbleibende Abnahme](deploy/CLUBUNIO-REMAINING-QA-20261204.md).
+
 ## PROD-Delta erhaelt native Daten und Vertreter (04.12.2026)
 
 Jeder Lauf prueft348 native Tabellen/lokale Datenanteile vor dem Commit;

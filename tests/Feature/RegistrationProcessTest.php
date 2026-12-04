@@ -229,6 +229,23 @@ SQL);
         $this->command('consent',['applicant_consent'=>'confirmed','consent_source'=>'applicant']);
     }
 
+    public function test_current_legal_consent_removes_minor_blocker_but_revalidation_is_mandatory(): void
+    {
+        $representative=['client_key'=>'guardian','name'=>'Synthetic guardian','is_legal'=>true,'valid_from'=>'2026-12-01','valid_until'=>'2026-12-31'];
+        $this->db->table('clubora.registrations')->where('id',100)->update(['birth_date'=>'2015-01-01',
+            'applicant_encrypted'=>Crypt::encryptString(json_encode(['representatives'=>[$representative]],JSON_THROW_ON_ERROR))]);
+        $this->trial(); $this->feedback(); $this->command('recommend');
+        $this->command('entry',['agreed_entry_on'=>'2026-12-03']);
+        $this->assertContains('consent_required',$this->service->view($this->office,$this->tenant,100)['acceptance_blockers']);
+        $this->command('consent',['applicant_consent'=>'confirmed','consent_source'=>'representative','consent_representative_key'=>'guardian']);
+        $this->assertSame([],$this->service->view($this->office,$this->tenant,100)['acceptance_blockers']);
+        foreach ([['is_legal'=>false],['state'=>'revoked'],['revoked'=>true],['valid_from'=>'2027-01-01'],['valid_until'=>'2026-12-02']] as $mutation) {
+            $this->db->table('clubora.registrations')->where('id',100)->update([
+                'applicant_encrypted'=>Crypt::encryptString(json_encode(['representatives'=>[array_replace($representative,$mutation)]],JSON_THROW_ON_ERROR))]);
+            $this->assertContains('consent_required',$this->service->view($this->office,$this->tenant,100)['acceptance_blockers']);
+        }
+    }
+
     public function test_managed_legacy_status_write_is_blocked_and_new_forms_do_not_expose_private_intake(): void
     {
         $this->trial();

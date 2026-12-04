@@ -1,5 +1,14 @@
 # ClubUnio migration work packages
 
+## Restabnahme U18/Finanzfreigabe/Datenschutz: Lauf20261204
+
+Stage:35 native Aufnahme-/Lizenz-/Beitragschecks und26 Datenschutzchecks mit
+vollstaendigem Rollback, keine dauerhaften Testdatensaetze oder echter Versand.
+Keine DDL, kein Quellimport, kein Runtime-Deployment; DEV/PROD unveraendert.
+Elternfreigabe ist keine Mitgliedschaftsfreigabe, geschlossenes Datenschutz-
+Supportticket ist keine Kontoloeschung. Diese Grenzen bei Migration beibehalten.
+[Fachmatrix, Rollbacknachweis und verbleibende Sicht-/Geraeteabnahme](CLUBUNIO-REMAINING-QA-20261204.md).
+
 ## Isolierte Browser-QA-Mandanten: Lauf20261204
 
 Explizit freigegebene synthetische Mandanten auf Stage/PROD, keine DDL und kein

@@ -51,6 +51,7 @@ try {
     }
     $service=app(RegistrationProcessService::class);
     $service->configure($admin,$tenant,['revision'=>0,'enabled'=>true,'license_required'=>true]);
+    $db->table('clubunio.message_templates')->where('tenant_id',$tenant->id)->update(['active'=>false]);
     $r=app(RegistrationDataService::class)->save($admin,$tenant,null,['first_name'=>'Synthetic','last_name'=>'Applicant','birth_date'=>'2000-01-01','email'=>'synthetic@example.invalid',
         'street'=>'Fixture','house_number'=>'1','postal_code'=>'0000','city'=>'Fixture','country_id'=>$country,'nationality_id'=>$country,'gender_id'=>$gender,'representatives'=>[],'billing_recipient_key'=>'self']);
     $assert($service->managed($r),'new_application_tracked');
@@ -115,6 +116,41 @@ try {
     $reject(fn()=>$fees->assertInvoice($tenant,$invoice),'licence_recheck_before_financial_release');
     $reject(fn()=>$command('accept',['member_type_id'=>$type]),'duplicate_acceptance_blocked');
     $assert($db->table('clubunio.members')->where('tenant_id',$tenant->id)->count()===3,'no_duplicate_member');
+
+    // The same real services must admit minors only with current legal evidence.
+    $relation=$insert('representative_relation_types',['code'=>'qa_parent','name_de'=>'Synthetic parent','name_en'=>'Synthetic parent']);
+    $guardianKey=(string)\Illuminate\Support\Str::uuid();
+    $guardian=['client_key'=>$guardianKey,'kind'=>'person','name'=>'Synthetic Guardian','email'=>'guardian@example.invalid',
+        'relation_type_id'=>$relation,'is_legal'=>true,'login_enabled'=>false];
+    $minorInput=['first_name'=>'Synthetic','last_name'=>'Minor','birth_date'=>'2015-01-01','email'=>'minor@example.invalid',
+        'street'=>'Fixture','house_number'=>'1','postal_code'=>'0000','city'=>'Fixture','country_id'=>$country,'nationality_id'=>$country,'gender_id'=>$gender,
+        'representatives'=>[$guardian],'billing_recipient_key'=>'representative:'.$guardianKey];
+    $reject(fn()=>app(RegistrationDataService::class)->save($admin,$tenant,null,array_replace($minorInput,['representatives'=>[]])), 'minor_requires_legal_representative_at_intake');
+    $minor=app(RegistrationDataService::class)->save($admin,$tenant,null,$minorInput);
+    $minorCommand=function($action,$extra=[],$actor=null)use($service,$admin,$tenant,$minor){
+        $facts=$service->view($actor??$admin,$tenant,$minor->id);
+        return $service->transition($actor??$admin,$tenant,$minor->id,$extra+['action'=>$action,'revision'=>$facts['process']['revision'],
+            'registration_revision'=>$facts['registration_revision'],'reason'=>'Synthetic U18 acceptance evidence']);
+    };
+    $minorCommand('assign',['team_season_id'=>$team,'technical_lead_member_id'=>$leadMember]);
+    $facts=$service->view($admin,$tenant,$minor->id);
+    $facts=$service->saveTrial($admin,$tenant,$minor->id,['revision'=>$facts['process']['revision'],'registration_revision'=>$facts['registration_revision'],
+        'reason'=>'Synthetic minor attendance','starts_at'=>now()->subDays(2)->toIso8601String(),'ends_at'=>now()->subDays(2)->addHour()->toIso8601String(),'state'=>'attended']);
+    $trial=$facts['trials'][0];
+    $service->feedback($coach,$tenant,$minor->id,['revision'=>$facts['process']['revision'],'registration_revision'=>$facts['registration_revision'],
+        'trial_id'=>$trial['id'],'trial_revision'=>$trial['revision'],'feedback_revision'=>0,'outcome'=>'recommend','note'=>'Synthetic minor coach assessment']);
+    $minorCommand('recommend',[],$lead);
+    $minorCommand('entry',['agreed_entry_on'=>now('Europe/Zurich')->toDateString()]);
+    $reject(fn()=>$minorCommand('accept',['member_type_id'=>$type]),'minor_cannot_be_accepted_without_consent');
+    $reject(fn()=>$minorCommand('consent',['applicant_consent'=>'confirmed','consent_source'=>'applicant']),'minor_self_consent_rejected');
+    $reject(fn()=>$minorCommand('consent',['applicant_consent'=>'confirmed','consent_source'=>'representative','consent_representative_key'=>(string)\Illuminate\Support\Str::uuid()]),'unknown_guardian_consent_rejected');
+    $minorCommand('consent',['applicant_consent'=>'confirmed','consent_source'=>'representative','consent_representative_key'=>$guardianKey]);
+    $facts=$minorCommand('accept',['member_type_id'=>$type,'billing_recipient_key'=>'representative:'.$guardianKey]);
+    $child=Member::findOrFail($facts['process']['member_id']);
+    $assert($facts['process']['stage']==='accepted','minor_final_acceptance_with_legal_consent');
+    $assert($db->table('clubunio.member_representatives')->where('tenant_id',$tenant->id)->where('member_id',$child->id)->where('is_legal',true)->exists(),'minor_canonical_guardian_transferred');
+    $assert($db->table('clubunio.team_players')->where('tenant_id',$tenant->id)->where('member_id',$child->id)->where('team_season_id',$team)->count()===1,'minor_team_assignment_once');
+    $assert($db->table('clubunio.invoices')->where('tenant_id',$tenant->id)->count()===1,'minor_acceptance_has_no_automatic_invoice');
     $assert(Http::recorded()->isEmpty() && Queue::pushedJobs()===[] && Notification::sentNotifications()===[],'no_outbound_delivery');
 } catch(Throwable $e) {
     $failed=true;
@@ -122,5 +158,10 @@ try {
         'fields'=>$e instanceof ValidationException?array_keys($e->errors()):null,'sqlstate'=>$e instanceof Illuminate\Database\QueryException?($e->errorInfo[0]??null):null,
         'trace'=>array_map(fn($f)=>[basename($f['file']??''),$f['line']??0,($f['class']??'').'::'.($f['function']??'')],array_slice($e->getTrace(),0,12))]).PHP_EOL);
 } finally { while($db->transactionLevel()) $db->rollBack(); }
-echo json_encode(['checks'=>$checks,'failed'=>$failed,'rollback'=>true,'outbound'=>0],JSON_THROW_ON_ERROR).PHP_EOL;
+$persisted=isset($tenant) ? $db->table('clubunio.tenants')->where('id',$tenant->id)->count() : 0;
+if(isset($tenant))foreach(['registrations','members','registration_processes','team_players','invoices'] as $table){
+    $persisted+=$db->table('clubunio.'.$table)->where('tenant_id',$tenant->id)->count();
+}
+if($persisted)$failed=true;else $checks[]='rollback_leaves_no_durable_fixture';
+echo json_encode(['target'=>$environment,'checks'=>$checks,'failed'=>$failed,'rollback'=>true,'persistent_fixture_rows'=>$persisted,'outbound'=>0],JSON_THROW_ON_ERROR).PHP_EOL;
 exit($failed?1:0);
