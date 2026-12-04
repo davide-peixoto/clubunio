@@ -1,5 +1,19 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## PROD-Delta: lokale Aenderungen und Vertreter schuetzen (04.12.2026)
+
+- [x] Native Tabellen, lokale Zeilen und additive Felder im Import vor Commit pruefen.
+- [x] Alte Eltern-/Empfaengermutationen kanonischer Dossiers zur Pruefung stoppen;
+  Vertreter-/Rechnungsmigration nicht erneut ausfuehren, keine Rechte aktivieren.
+- [x]128 Fachtests/1034 Assertions,16 Wrappertests und DE/EN3079 Schluessel.
+- [x] Frische PROD-Kopien, Wiederholung0Writes, Konflikt-/Triggerrollback;
+ 348 interne und268 Release-Erhaltungschecks,95 Integrationstabellen.
+- [x] Wrapper/Importer separat gegated aktiviert; Live-Baseline/Ledger, zehn
+  native Bereiche und private App-Konfiguration unveraendert, HTTPS200.
+
+Kein Live-Delta gestartet;12-Stunden-Takt und Mapping-/Baselineversion bleiben.
+[Abnahme, neue Migrationsregeln und Rueckweg](CLUBUNIO-DELTA-PRESERVATION-20261204.md).
+
 ## Vertreter-Tab: Renderfehler auf PROD beheben (04.12.2026)
 
 - [x] Null-Query im PROD-Log und neuem Regressionstest reproduziert;

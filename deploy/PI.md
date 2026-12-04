@@ -1,5 +1,15 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## PROD: Delta-Schutz fuer lokale Daten und Vertreter (04.12.2026)
+
+Privaten VPS-Importer und Releasewrapper geprueft aktualisiert; kein App-Code,
+keine ENV-/Konfigurationspromotion.348 interne native Erhaltungspruefungen,
+268 Releasechecks und95 Integrationstabellen auf frischen Kopien erfolgreich.
+128 Fachtests/1034 Assertions,16 Wrappertests, DE/EN gruen. Live-Baseline/Ledger
+und zehn native Bereiche unveraendert, Frozen-Hashes exakt, Importfreigabe aktiv,
+HTTPS200. Kein Live-Delta; bestehender12-Stunden-Aufruf unveraendert.
+[Release und Migrationsplan](CLUBUNIO-DELTA-PRESERVATION-20261204.md).
+
 ## PROD: Vertreter im Mitgliederdossier oeffnen (04.12.2026)
 
 Eine Callbackzeile in RepresentativesRelationManager korrigiert, native

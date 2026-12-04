@@ -1,5 +1,15 @@
 # ClubUnio
 
+## PROD-Delta erhaelt native Daten und Vertreter (04.12.2026)
+
+Jeder Lauf prueft348 native Tabellen/lokale Datenanteile vor dem Commit;
+abweichende Alt-Elterndaten kanonischer Dossiers stoppen zur Pruefung.
+Frische PROD-Kopien, Wiederholung0Writes und neue Konflikt-/Seiteneffekttests
+erfolgreich. Importer aktiv, Live-Baseline/Ledger/Konfiguration unveraendert;
+kein Live-Delta gestartet,12-Stunden-Takt unveraendert.128 Fachtests/1034 Assertions,
+16 Wrappertests und DE/EN erfolgreich.
+[Regeln, Abnahme und Rueckweg](deploy/CLUBUNIO-DELTA-PRESERVATION-20261204.md).
+
 ## Vertreter-Tab auf PROD korrigiert (04.12.2026)
 
 Null-Fehler beim Oeffnen durch falsch benannten Filament-Queryparameter

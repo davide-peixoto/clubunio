@@ -70,6 +70,19 @@ Pflichtfelder des privaten JSON-Plans (keine Secrets im Repository):
 | expected_schema_sha256 | nach inspect gepruefter Schemahash; zum ersten inspect weglassbar |
 | expected_runtime | vollstaendige Pfad-/Hashliste wie runtime-files.json, mit explizit geprueften Zielhashes |
 | commands | Argumentarrays, z.B. ["/usr/bin/python3", "/root/clubunio-releases/RELEASE/promote-db.py", "prod", "apply", "DDL-PIN"] |
+| importer_overrides | optional: exakte bestehende Importerpfade auf private versiegelte Kandidatendateien; nur SvsDeltaImporter.php und tools/test-svs-schema-extension.php |
+
+Importerwechsel sind ein eigener ausdruecklich gepruefter Release, kein
+automatischer Schema-/Baselineabgleich. Die Kandidaten muessen in artifacts
+stehen; der Ausgang muss dem freigegebenen release-files.json entsprechen.
+Der Wrapper setzt sie vor den Kopietests in die Laborruntime ein. Erst nach
+erfolgreicher erneuter apply-Kopieprobe und Ownerkommandos installiert er selbst
+genau diese Dateien, sichert Vorherbilder und pinnt abschliessend die neuen
+Releasehashes. Bei Teilfehler bleibt die Importfreigabe gesperrt. Mapping,
+Projektion, Produktionspermit und Zyklus-Runner sind keine erlaubten Overrides.
+Eine Wrapper-Erweiterung vorher separat ueber den bisherigen Wrapper pruefen
+und installieren; ein neuer Wrapper darf seinen eigenen Ausgang nicht ungeprueft
+freigeben. [Delta-/Vertreterschutz und Abnahme](CLUBUNIO-DELTA-PRESERVATION-20261204.md).
 
 Bei der Planerstellung Runtimehashes aus dem geplanten Paket bzw. unveraendertem
 freigegebenem Bestand nehmen. Niemals nach einem beliebigen Live-Deploy neue
