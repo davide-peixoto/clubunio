@@ -19,4 +19,9 @@ Antragstellerdienst, OIDC/Kopplung, Keycloak-Gateway und Mailaktionsvertrag.
 Keine Migration/Runtime-/Konfigurationsaenderung, kein Instanzdeploy notwendig.
 Migrations-/Livefreigabestand des Onboardingpakets bleibt unveraendert.
 
-Vollstaendiger neuer GitHub-Lauf nach Push noch ausstehend.
+Vollstaendiger GitHub-Lauf47327826925 fuer Korrekturcommitc14bc143 erfolgreich:
+2446 Tests bestanden,149236 Assertions,1296 explizite Opt-in-Skips,0 Fehler,
+220,02 Sekunden. Platform owner checks47327826983 ebenfalls erfolgreich.
+[Gruener Gesamtlauf](https://github.com/davide-peixoto/clubunio/actions/runs/47327826925).
+Die alte Fehlermail zu f4584181 bleibt historisch; der neue Lauf prueft die
+tatsaechliche Korrektur und die zusaetzlichen DE/EN-/Vereinsgrenzen.
