@@ -97,4 +97,31 @@ as the app user, and perform a fresh gated code/config release. Keep new tables 
 ERPNext documents to preserve support history; do not drop them or restore a whole
 business database over newer changes. Re-enabling uses the same namespace and refs.
 
-PROD deployment evidence is appended after the sealed release completes.
+## PROD release evidence
+
+Source implementation `7785cb04`, release ID
+`0928deea688a4b7cb9c1a44f6b235d77`, activated 04.12.2026 at 14:53 CET.
+The wrapper completed 272 native preservation checks, zero conflicts, zero
+merge/repeat writes and no runtime-baseline mismatch. All old columns are
+unchanged; 28 columns across the three planned tables and migration 191 were added.
+Approved deployed schema SHA256:
+`511fc43d6a975329bab73399b45e118a16537a2a05504849e0c17dfe5d78d5b7`.
+
+Twenty reviewed native runtime files were installed with existing variants and
+ACLs preserved; the two active Zammad files were removed. The API account, custom
+fields, publication DocType, DE/EN translations and Issue buttons are installed on
+the production ERPNext site. `clubunio-owner-erpnext.timer` is enabled and active;
+the worker completed successfully as the real application identity (UID 992).
+Read-only real API checks passed for Customer, Issue, Comment and submitted public
+replies. ClubUnio health and ERPNext login both returned HTTPS 200. New local tables
+remain empty: no real customer or support case was created or bulk exported.
+DEV/Stage have not received this release and remain a separate deployment task.
+
+Post-release encrypted backup `20261204T135331Z.aesgcm` was authenticated/decrypted
+and restored into a disposable database:806 tables, existing Company count1,
+temporary database removed. The new reply DocType is covered by the normal backup.
+
+Root-private evidence lives under
+`/root/clubunio-releases/owner-erpnext-support-20261204/` and
+`/root/clubunio-svs-production/release-checks/0928deea688a4b7cb9c1a44f6b235d77/`.
+No raw logs, tokens, backups or business data are committed.

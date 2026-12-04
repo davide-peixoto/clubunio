@@ -11,8 +11,9 @@ PROD-Promotion. DEV-Testfirma live lesend bestaetigt; Stage-OAuth fehlt.
 ## ERPNext Owner-Support (04.12.2026)
 
 Owner-ERPNext-Kundencockpit und Issue-Anbindung ersetzen den aktiven Zammad-Pfad.
-PROD-Release wird zuerst auf PostgreSQL-/ERPNext-Kopien und ueber den verbindlichen
-SVS-Releasevertrag geprueft. DEV/Stage noch nicht ausgerollt; eigene stabile
+PROD-Release auf PostgreSQL-/ERPNext-Kopien und ueber den verbindlichen
+SVS-Vertrag geprueft und aktiv:272 Erhaltungschecks, API4Checks und HTTPS200.
+DEV/Stage noch nicht ausgerollt; eigene stabile
 Namespaces und private API-Konfiguration erforderlich. Umsetzung und Abnahme:
 [ERPNext Owner-Support](CLUBUNIO-OWNER-ERPNEXT-SUPPORT-20261204.md).
 

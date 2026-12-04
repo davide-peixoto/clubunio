@@ -12,7 +12,7 @@ braucht noch seine eigene Testverbindung; kein echter Provider-POST ausgefuehrt.
 
 Zammad aus aktiver Runtime entfernt. Owner-Kundencockpit und ERPNext-Issues mit
 expliziten Eskalationen, veroeffentlichten Antworten und Mandantentrennung
-implementiert; lokale und isolierte native Abnahmen bestanden. Release und
+auf PROD aktiv; lokale, native Kopie-, API- und SVS-Releasepruefungen bestanden. Release und
 Betrieb: [ERPNext Owner-Support](deploy/CLUBUNIO-OWNER-ERPNEXT-SUPPORT-20261204.md).
 
 ## Anmeldungen auf DEV/Stage/PROD migriert (04.12.2026)

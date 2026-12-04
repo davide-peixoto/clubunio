@@ -17,7 +17,8 @@
 - [x] Eigenes Owner-Kundencockpit, eindeutige Referenzen und bestaetigte Zuordnung.
 - [x] Nur freigegebene Eskalationen exportieren; Antworten explizit veroeffentlichen.
 - [x] DE/EN, Dublettenschutz, Finanzrechte gesperrt, lokale/native Kopietests.
-- [ ] Gated PROD-Release und Betriebsbeleg abschliessen; DEV/Stage separat nachziehen.
+- [x] PROD: Gate272 Erhaltungschecks, Wiederholung0Writes, echte API4Checks, HTTPS200.
+- [ ] DEV/Stage separat mit eigener Konfiguration nachziehen.
 
 Details: [ERPNext Owner-Support](CLUBUNIO-OWNER-ERPNEXT-SUPPORT-20261204.md).
 
