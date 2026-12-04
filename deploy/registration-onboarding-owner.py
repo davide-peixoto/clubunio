@@ -102,10 +102,13 @@ def main():
     else:run(['setfacl','-m','u:'+user+':r--,g:users-rc:---',str(temp)])
    temp.write_bytes(b);os.replace(temp,dest)
   config_path=root/'bootstrap/cache/config.php'
+  other_code='$c=require $argv[1];unset($c["clubunio-registration-onboarding"]);echo hash("sha256",serialize($c));'
+  other_before=run([php,'-r',other_code,str(config_path)])
   flags={'CLUBUNIO_REGISTRATION_ONBOARDING_ENABLED':'true','CLUBUNIO_REGISTRATION_ONBOARDING_SEND_ENABLED':'false','CLUBUNIO_REGISTRATION_ONBOARDING_TEST_ONLY':'true','CLUBUNIO_REGISTRATION_MESSAGES_ENABLED':'false','CLUBUNIO_REGISTRATION_ONBOARDING_TENANT_IDS':','.join(map(str,data['tenant_ids'])),'CLUBUNIO_REGISTRATION_ONBOARDING_TEST_RECIPIENTS':'admin@svsissach.ch'}
   env_path=root/'.env';lines=env_path.read_text().splitlines();lines=[line for line in lines if line.split('=',1)[0]not in flags];env_path.write_text('\n'.join(lines)+'\n'+'\n'.join(k+'='+v for k,v in flags.items())+'\n')
   code='$p=$argv[1];$c=require $p;$c["clubunio-registration-onboarding"]=["enabled"=>true,"send_enabled"=>false,"messages_enabled"=>false,"test_only"=>true,"tenant_ids"=>json_decode($argv[2],true),"origin"=>$c["clubunio-verein-oidc"]["origin"],"client"=>$c["clubunio-verein-oidc"]["client"],"test_recipients"=>["admin@svsissach.ch"]];file_put_contents($p,"<?php return ".var_export($c,true).";");'
   run([php,'-r',code,str(config_path),json.dumps(data['tenant_ids'])])
+  assert run([php,'-r',other_code,str(config_path)])==other_before,'Unrelated configuration changed'
   actor([php,'artisan','route:cache']);actor([php,'artisan','view:clear'])
   qa=json.loads(actor([php,'tools/registration-onboarding-native-qa.php',str(root),env]));assert qa['outbound']==0 and not qa['failed']
   assert all(sha(root/n)==hashlib.sha256(b).hexdigest()for n,b in files.items())

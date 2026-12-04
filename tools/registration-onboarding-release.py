@@ -8,6 +8,8 @@ WORK=ROOT/'storage/app/private/registration-onboarding-20261204'
 HOME='/root/clubunio-releases/registration-onboarding-20261204'
 COHORT={'dev':[4],'stage':[1,3],'prod':[12]}
 CURRENT={'app/ClubUnio/Resources/RegistrationResource.php','app/ClubUnio/Services/RegistrationApplicantService.php','app/ClubUnio/Services/RegistrationProcessService.php','app/ClubUnio/Services/AdmissionContributionService.php','app/ClubUnio/Services/TestOutboxDispatcher.php','app/ClubUnio/Models/RegistrationProcess.php','config/clubunio-registration-onboarding.php','database/clubunio/2026_12_04_000600_registration_applicant_invitations.php','database/clubunio/2026_12_04_000610_registration_completion.php','lang/de/registration_onboarding.php','lang/en/registration_onboarding.php','resources/views/clubunio/registration-process.blade.php','tools/registration-onboarding-native-qa.php'}
+# Reviewed pre-baseline variant differs only in obsolete invitation/login coupling.
+REVIEWED_NATIVE={'app/ClubUnio/Http/PlatformOidcController.php':{'7b33b3662c1ddd103e78fbea8c00bdf4e739c1a503970267443f270b5a188d5e'}}
 NAMES=[
  'app/ClubUnio/Http/PlatformOidcController.php','app/ClubUnio/Http/PublicWebController.php','app/ClubUnio/Http/RequireStrongWebSession.php','app/ClubUnio/Http/RegistrationApplicantController.php',
  'app/ClubUnio/Mobile/MobileIdentityChallenges.php','app/ClubUnio/Mobile/MobilePublicIntake.php',
@@ -37,6 +39,7 @@ def prepare(env):
   old=base64.b64decode(native['files'][n])if native['files'][n]is not None else None
   before[n]=sha(old)if old is not None else None
   new=git(commit if n in CURRENT else 'f4584181',n);base=git('ccfcf652',n);assert new is not None,'Uncommitted release source: '+n
+  if old is not None and sha(old)in REVIEWED_NATIVE.get(n,set()):base=old
   if base is None:
    assert old is None or old.replace(b'\r\n',b'\n')==new,'Unexpected pre-existing new file: '+n
    out=new
