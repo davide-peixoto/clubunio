@@ -56,3 +56,11 @@ Transportaufrufe vor Datenbank/Netzwerk. Zusammen mit Walletregression21 Tests/
 109 Assertions bestanden, DE/EN3086 Schluessel unveraendert. Native Probe erweitert
 um vier Read-only-Pruefungen; vier bestehende Dateien gezielt auszuliefern.
 Kein Schema-, ENV- oder Cachewechsel. Promotion und Gatebeleg werden nachgetragen.
+
+
+Beim PROD-Nachtrag ausserdem das bereits auf DEV/Stage gepruefte minimale
+Bexio-Unterkontakt-Delta ab72e4d0 einbeziehen: explizit contact_sub_id=null,
+fehlende/abweichende Remote-Werte blockieren die Vollbestaetigung. Drei weitere
+Dateien, Dreiwege-Abgleich gegen3c1f5ddf mit Erhaltung der PROD-Varianten.
+Erweiterte native Rechnungspruefung bleibt vollstaendig simuliert und rollt alle
+Fixtures zurueck. Keine erneute Ledger-Migration oder externe Freigabe.

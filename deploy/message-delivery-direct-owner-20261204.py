@@ -14,7 +14,9 @@ def main():
     payload=Path(payload_name);assert hashlib.sha256(payload.read_bytes()).hexdigest()==pin
     m=json.loads(payload.read_text());assert m['target']==env
     files={n:base64.b64decode(v)for n,v in m['files'].items()}
-    assert set(files)=={'app/ClubUnio/Wallet/AppleWalletPush.php', 'tools/message-delivery-native-qa.php', 'app/ClubUnio/Services/SocialMetaTestPublisher.php', 'app/ClubUnio/Wallet/MemberWalletService.php'} and set(files)==set(m['before'])
+    expected={'app/ClubUnio/Wallet/AppleWalletPush.php','app/ClubUnio/Wallet/MemberWalletService.php','app/ClubUnio/Services/SocialMetaTestPublisher.php','tools/message-delivery-native-qa.php'}
+    if env=='prod':expected|={'app/ClubUnio/Assistant/AssistantBexioTransfer.php','app/ClubUnio/Services/BexioInvoiceVerification.php','tools/agent-billing-native-qa.php'}
+    assert set(files)==expected and set(files)==set(m['before'])
     os.umask(0o077);home=Path('/root/clubunio-releases/message-delivery-direct-'+env+'-'+str(time.time_ns()));home.mkdir(mode=0o700)
     def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()if p.is_file()else None
     def run(args,actor=False):
@@ -40,10 +42,14 @@ def main():
                 else:run(['setfacl','-m','u:'+user+':r--,g:users-rc:---',str(temp)])
             os.replace(temp,dest);installed.append(n)
         qa=json.loads(run([php,'tools/message-delivery-native-qa.php',str(root),env],True));assert not qa['failed']and qa['read_only']and qa['outbound']==0
+        billing=None
+        if env=='prod':
+            billing=json.loads(run([php,'tools/agent-billing-native-qa.php',str(root)],True))
+            assert billing['target']=='prod'and not billing['failed']and billing['rollback']and billing['persistent_fixture_rows']==0 and billing['outbound']==0
         assert all(digest(root/n)==h for n,h in protected.items()),'Protected configuration changed'
         assert all(digest(root/n)==hashlib.sha256(b).hexdigest()for n,b in files.items())
         run(['systemctl','reload','php8.3-fpm'if dev else'php83rc-fpm'])
-        result={'target':env,'files':4,'source_commit':m['source_commit'],'backup':str(home),'qa':qa,'protected_configuration_preserved':True,'data_migration':False}
+        result={'target':env,'files':len(files),'source_commit':m['source_commit'],'backup':str(home),'qa':qa,'billing_qa':billing,'protected_configuration_preserved':True,'data_migration':False}
         (home/'complete.json').write_text(json.dumps(result,indent=2));print(json.dumps(result))
     except BaseException:
         for n in reversed(installed):
