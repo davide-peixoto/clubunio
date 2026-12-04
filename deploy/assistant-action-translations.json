@@ -48,5 +48,8 @@
   "assistant.action.error.business": {"de": "Diese Änderung ist im aktuellen Fachstatus nicht zulässig.", "en": "This change is not allowed in the current business state."},
   "assistant.action.error.conflict": {"de": "Die Reservation kollidiert mit einer Belegung oder Sperre.", "en": "The reservation conflicts with a booking or restriction."},
   "assistant.action.error.recipient": {"de": "Die erforderliche E-Mail-Adresse des Rechnungsempfängers muss erhalten bleiben.", "en": "The required billing recipient email address must be retained."},
-  "assistant.action.error.unchanged": {"de": "Die Aktion enthält keine Änderung.", "en": "The action contains no change."}
+  "assistant.action.error.unchanged": {"de": "Die Aktion enthält keine Änderung.", "en": "The action contains no change."},
+  "assistant.action.prepare_contribution_draft": {"de": "Mitgliederbeitragsrechnung als Entwurf vorbereiten", "en": "Prepare a membership contribution invoice draft"},
+  "assistant.action.label.contribution_cents": {"de": "Beitrag in Rappen (CHF)", "en": "Contribution in cents (CHF)"},
+  "assistant.action.effect.contribution_draft": {"de": "Erstellt einen lokalen Rechnungsentwurf. Keine Freigabe, Bexio-Übertragung, Nachricht oder Zahlung.", "en": "Creates a local invoice draft. No release, Bexio transfer, message or payment."}
 }

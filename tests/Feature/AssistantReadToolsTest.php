@@ -4,10 +4,16 @@ namespace Tests\Feature;
 
 use App\ClubUnio\Assistant\AssistantReadTools;
 use App\ClubUnio\Mobile\MobileReadContext;
-use App\ClubUnio\Models\{Account, Tenant};
-use App\ClubUnio\Services\{BackofficeReadContext, ImpersonationService, ModulePermissionService};
+use App\ClubUnio\Models\Account;
+use App\ClubUnio\Models\Tenant;
+use App\ClubUnio\Services\BackofficeReadContext;
+use App\ClubUnio\Services\ImpersonationService;
+use App\ClubUnio\Services\ModulePermissionService;
 use Carbon\CarbonImmutable as Time;
-use Illuminate\Support\Facades\{DB, Http, Mail};
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
@@ -15,7 +21,9 @@ use Tests\TestCase;
 class AssistantReadToolsTest extends TestCase
 {
     private Account $actor;
+
     private Tenant $tenant;
+
     private AssistantReadTools $tools;
 
     protected function setUp(): void
@@ -168,8 +176,8 @@ class AssistantReadToolsTest extends TestCase
     public function test_definitions_are_strict_flat_function_tools(): void
     {
         $definitions = $this->tools->definitions();
-        $this->assertCount(6, $definitions);
-        $this->assertSame(['read_daily_briefing', 'read_members', 'read_registrations', 'read_expenses', 'read_invoices', 'read_reservations'], array_column($definitions, 'name'));
+        $this->assertCount(9, $definitions);
+        $this->assertSame(['read_invoice_bexio_check', 'read_contribution_seasons', 'read_contribution_audit', 'read_daily_briefing', 'read_members', 'read_registrations', 'read_expenses', 'read_invoices', 'read_reservations'], array_column($definitions, 'name'));
         foreach ($definitions as $definition) {
             $this->assertSame('function', $definition['type']);
             $this->assertTrue($definition['strict']);
@@ -376,14 +384,19 @@ class AssistantReadToolsTest extends TestCase
 
     public function test_each_module_requires_view_and_never_requires_approval(): void
     {
-        $permissions = new class {
+        $permissions = new class
+        {
             public array $denied = [];
+
             public array $calls = [];
+
             public function allows($actor, $tenant, string $module, string $function): bool
             {
                 $this->calls[] = [$module, $function];
+
                 return $function === 'view' && ! in_array($module, $this->denied, true);
             }
+
             public function authorize($actor, $tenant, string $module, string $function): void
             {
                 abort_unless($this->allows($actor, $tenant, $module, $function), 403);
@@ -464,7 +477,7 @@ class AssistantReadToolsTest extends TestCase
             'pitch' => 'filament.clubunio.pages.pitch-planning',
         ];
         foreach ($this->read('daily_briefing')['rows'] as $row) {
-            $request = \Illuminate\Http\Request::create($row['url'], 'GET');
+            $request = Request::create($row['url'], 'GET');
             $this->assertSame($names[$row['module']], $routes->match($request)->getName());
             if ($row['module'] === 'pitch') {
                 $this->assertSame((string) $row['id'], $request->query('booking'));

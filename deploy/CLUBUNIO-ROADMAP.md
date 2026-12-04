@@ -1,5 +1,16 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Rechnungsagent: erster lokaler Ausbau (04.12.2026)
+
+- [x] Saisonwahl, paginierte Pruefung aktiver Saisonspieler und Ausnahmeklassifikation.
+- [x] Einzelbestaetigte Beitragsentwuerfe mit Zustandspruefung und Dublettenschutz.
+- [x] Bestehender Bexio-Status-/Betragscheck mit ausdruecklich begrenztem Pruefumfang.
+- [ ] Native Instanzabnahme und Bereitstellung; bisher nur lokal.
+- [ ] Produktiver Bexio-Transfer und vollstaendiger Empfaenger-/Positionsabgleich.
+- [ ] Dauerhafte Auftraege, Hintergrundueberwachung und Planungskorrekturen.
+
+[Stand, Grenzen und Migration](CLUBUNIO-AGENT-BILLING-20261204.md).
+
 ## Anmeldungsprozess und App-Statuszugang (04.12.2026)
 
 Zugangseinladungen fuer oeffentliche Anmeldungen, Vertreterfreigabe, verifiziertes

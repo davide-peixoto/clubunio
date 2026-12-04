@@ -1,5 +1,13 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Rechnungsagent lokal vorbereitet (04.12.2026)
+
+Bestehender Assistent um Saison-/Beitragspruefung, bestaetigte Entwurfserstellung
+und begrenzte Bexio-Pruefung erweitert. Keine Instanzdateien oder Konfiguration
+geaendert, keine echten Rechnungen oder Provideraufrufe. Native Abnahme und
+Deployment offen; keine DDL erforderlich.
+[Migration, Grenzen und Rueckweg](CLUBUNIO-AGENT-BILLING-20261204.md).
+
 ## PROD: Delta-Schutz fuer lokale Daten und Vertreter (04.12.2026)
 
 Privaten VPS-Importer und Releasewrapper geprueft aktualisiert; kein App-Code,

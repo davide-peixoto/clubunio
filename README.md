@@ -1,5 +1,12 @@
 # ClubUnio
 
+## Rechnungsagent: erster lokaler Ausbau (04.12.2026)
+
+Saisonbezogene Beitragsluecken und Ausnahmen, einzeln bestaetigte Entwuerfe und
+begrenzter Bexio-Status-/Betragscheck im bestehenden Assistenten implementiert.
+Nur lokal; produktive Uebertragung und dauerhafte Arbeitsauftraege noch offen.
+[Umfang, Grenzen und Migrationsplan](deploy/CLUBUNIO-AGENT-BILLING-20261204.md).
+
 ## Restabnahme auf Stage: U18, Beitraege und Datenschutz
 
 35 native Fach- und26 Datenschutzchecks mit vollstaendigem Rollback erfolgreich.
