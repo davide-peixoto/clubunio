@@ -2,6 +2,7 @@
 import base64
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -40,12 +41,22 @@ def check_commit(commit):
     checkout = Path(tempfile.mkdtemp(prefix='pre-push-', dir=home))
     registered = False
     try:
-        subprocess.run(['git', 'worktree', 'add', '--detach', str(checkout), commit], cwd=ROOT, check=True, stdin=subprocess.DEVNULL)
+        subprocess.run(['git', 'worktree', 'add', '--quiet', '--detach', str(checkout), commit], cwd=ROOT, check=True, stdin=subprocess.DEVNULL)
         registered = True
         # Copy only the public template; never reuse private env, caches or vendor.
         (checkout / '.env').write_bytes((checkout / '.env.example').read_bytes())
+        composer = shutil.which('composer')
+        if not composer:
+            raise FileNotFoundError('Composer is required for isolated verification')
+        if os.name == 'nt':
+            phar = Path(composer).with_name('composer.phar')
+            if not phar.is_file():
+                raise FileNotFoundError('composer.phar is required beside the Windows Composer launcher')
+            composer_command = ['php', str(phar)]
+        else:
+            composer_command = [composer]
         for command in [
-            ['composer', 'install', '--no-interaction', '--prefer-dist', '--no-scripts', '--no-progress'],
+            composer_command + ['install', '--no-interaction', '--prefer-dist', '--no-scripts', '--no-progress'],
             ['php', 'tools/check-translations.php'],
             ['php', 'artisan', 'test', '--compact'],
         ]:
@@ -75,6 +86,6 @@ def main():
 if __name__ == '__main__':
     try:
         sys.exit(main())
-    except (OSError, ValueError, subprocess.SubprocessError):
-        print('Push blocked: verification could not be completed.', file=sys.stderr)
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        print('Push blocked: verification could not be completed: ' + str(error), file=sys.stderr)
         sys.exit(1)
