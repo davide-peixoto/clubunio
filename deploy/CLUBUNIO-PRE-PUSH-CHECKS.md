@@ -13,8 +13,17 @@ wie im GitHub-Workflow. SQLite-In-Memory, Array-Cache/-Sessions/-Mail,
 synchrone Queue, PostgreSQL-/Owner-Opt-ins ausgeschaltet. Kein Live-Deploy,
 keine echten Provideranfragen oder Migration durch die Pushvorbereitung.
 
-Fehlende Werkzeuge, Fehler, vorhandener Configcache oder Aenderungen an HEAD/
-getrackten Quellen waehrend des Laufs stoppen den Push. Keine Erfolgscaches,
+Der Hook liest die tatsaechlichen lokalen Commit-IDs aus dem Git-Pushvertrag
+und prueft jede davon in einem temporaeren isolierten Worktree unter
+storage/framework/testing. Composer installiert den gepinnten Lockstand ohne
+Scripts, nur die oeffentliche .env.example wird kopiert, der Testschluessel
+ist prozesslokal zufaellig. Keine privaten Env-/Config-/Vendor-Verzeichnisse
+aus dem gemeinsamen Arbeitsordner uebernehmen. Temporaere Worktrees werden
+gezielt entfernt; laufende fremde Aenderungen bleiben unberuehrt. Manuell
+aufgerufen prueft das Werkzeug HEAD; neue Commits verlangen neue Gesamttests.
+
+Fehlende Werkzeuge, Installations-/Test-/Bereinigungsfehler stoppen den Push.
+Keine Erfolgscaches,
 kein Verkuerzen auf betroffene Tests, kein --no-verify. Vorhandene native
 Opt-in-Skips bleiben ausdrueckliche separate Abnahmen, keine bestaetigte
 PostgreSQL-/Providerfreigabe. Fachlich erforderliche Zusatzpruefungen bleiben.

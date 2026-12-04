@@ -33,7 +33,11 @@ Backend: `python tools/pre-push-checks.py` prueft die Uebersetzungen und die
 vollstaendige Offline-Regression wie GitHub (`php artisan test --compact`),
 explizit mit SQLite-In-Memory und ausgeschalteten nativen Opt-ins. Der lokale
 Git-Hook `.githooks/pre-push` ist mit `git config --local core.hooksPath .githooks`
-zu aktivieren. Nach Aenderungen am geprueften Stand den Gesamtlauf wiederholen.
+zu aktivieren. Der Hook prueft jeden tatsaechlich gepushten Commit in einem
+temporaeren isolierten Worktree unter storage/framework/testing, ausschliesslich
+mit oeffentlicher .env.example und eigenen Dependencies. Laufende fremde
+Aenderungen/private Konfiguration nie fuer eine Pushfreigabe verwenden.
+Nach Aenderungen am geprueften Commit den Gesamtlauf wiederholen.
 Native PostgreSQL-/Provider-/Releasepruefungen bleiben zusaetzlich erforderlich,
 wo die Aenderung sie verlangt; keine Livezugriffe fuer einen Offline-Test.
 
