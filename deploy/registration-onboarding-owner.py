@@ -6,7 +6,7 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else
 
 def main():
  assert os.geteuid()==0 and len(sys.argv)==5
- env,mode,payload_name,pin=sys.argv[1:];assert env in ['dev','stage','prod'] and mode in ['backup','apply','apply-db','apply-code','pause']
+ env,mode,payload_name,pin=sys.argv[1:];assert env in ['dev','stage','prod'] and mode in ['backup','apply','apply-db','apply-code','pause','finish']
  payload=pathlib.Path(payload_name);assert sha(payload)==pin
  data=json.loads(payload.read_text());assert data['target']==env
  vps=socket.getfqdn()=='vps.clubunio.com';dev=env=='dev'
@@ -15,7 +15,7 @@ def main():
   subprocess.run(['/usr/bin/python3','/root/clubunio-svs-production/release-gate/prod-release-svs-gate.py','authorize','--ticket',ticket,'--command-json',json.dumps(['/usr/bin/python3',str(pathlib.Path(__file__).resolve()),*sys.argv[1:]])],check=True,capture_output=True)
  if mode in ['backup','apply-db']:assert vps
  if mode=='apply':assert vps and not dev
- if mode in ['apply-code','pause']:assert dev and not vps
+ if mode in ['apply-code','pause','finish']:assert dev and not vps
  os.umask(0o077);home=HOME/env if vps else pathlib.Path('/root/clubunio-onboarding-20261204');home.mkdir(mode=0o700,parents=True,exist_ok=True)
  def run(args,stdin=None,cwd=None):
   r=subprocess.run(args,input=stdin,capture_output=True,cwd=cwd)
@@ -66,6 +66,18 @@ def main():
  assert str(root).startswith('/var/www/svs-laravel/releases/')if dev else root==pathlib.Path('/home/runcloud/webapps/ClubUnio'+env.capitalize())
  user='www-data'if dev else'clubunio-'+env;php='/usr/bin/php'if dev else'/RunCloud/Packages/php83rc/bin/php'
  def actor(args):return run(['runuser','-u',user,'--',*args],cwd=root)
+ if mode=='finish':
+  assert(root/'storage/framework/down').exists()
+  for n,b64 in data['files'].items():
+   dest=root/n;assert sha(dest)==hashlib.sha256(base64.b64decode(b64)).hexdigest()
+   if data['before'][n] is None:dest.chmod(0o640);os.chown(dest,0,pwd.getpwnam(user).pw_gid)
+  old=json.loads((home/'needs-review.json').read_text());backup=pathlib.Path(old['backup'])
+  check_config='$c=require $argv[1];unset($c["clubunio-registration-onboarding"]);echo hash("sha256",serialize($c));'
+  assert run([php,'-r',check_config,str(backup/'protected/bootstrap/cache/config.php')])==run([php,'-r',check_config,str(root/'bootstrap/cache/config.php')])
+  qa=json.loads(actor([php,'tools/registration-onboarding-native-qa.php',str(root),env]));assert not qa['failed']and qa['outbound']==0
+  actor([php,'artisan','up']);run(['systemctl','reload','php8.3-fpm'])
+  result={'target':env,'files':len(data['files']),'backup':str(backup),'qa':qa,'emails_sent':0,'source_commit':data['source_commit']}
+  (home/'applied.json').write_text(json.dumps(result,indent=2));print(json.dumps(result));return
  for n,h in data['protected'].items():assert sha(root/n)==h,'Concurrent private configuration change'
  files={n:base64.b64decode(b)for n,b in data['files'].items()}
  for n,b in files.items():
@@ -97,7 +109,7 @@ def main():
    temp=dest.with_name('.'+dest.name+'.onboarding-next');assert not temp.exists()
    if dest.exists():shutil.copy2(dest,temp);os.chown(temp,dest.stat().st_uid,dest.stat().st_gid)
    else:
-    temp.touch(mode=0o640)
+    temp.touch(mode=0o640);temp.chmod(0o640)
     if dev:os.chown(temp,0,pwd.getpwnam(user).pw_gid)
     else:run(['setfacl','-m','u:'+user+':r--,g:users-rc:---',str(temp)])
    temp.write_bytes(b);os.replace(temp,dest)

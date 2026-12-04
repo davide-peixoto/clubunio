@@ -43,5 +43,7 @@ foreach(config('clubunio-registration-onboarding.tenant_ids') as $tenantId){
  $counts[]=['tenant_id'=>$tenantId,'registrations'=>$n,'processes'=>$p,'completed'=>$closed->count()];
 }
 $check($db->table('clubunio.registration_applicant_invitations')->whereIn('tenant_id',config('clubunio-registration-onboarding.tenant_ids'))->count()===0);
-Http::assertNothingSent();Mail::assertNothingSent();
+$check(Http::recorded()->isEmpty());
+$check(Mail::sent(\Illuminate\Mail\Mailable::class)->isEmpty());
+$check(Mail::queued(\Illuminate\Mail\Mailable::class)->isEmpty());
 echo json_encode(['checks'=>$checks,'counts'=>$counts,'outbound'=>0,'new_accounts'=>0,'failed'=>false],JSON_THROW_ON_ERROR).PHP_EOL;
