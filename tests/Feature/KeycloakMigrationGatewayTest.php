@@ -36,7 +36,7 @@ final class KeycloakMigrationGatewayTest extends TestCase
         Http::fake([self::BASE.'/realms/test/protocol/openid-connect/token' => Http::response(['access_token' => 'synthetic']),
             $users.'?*' => Http::response([]),
             $users.'/'.self::ID.'/execute-actions-email?*' => Http::response(null, 204),
-            $users.'/'.self::ID => Http::response(['id' => self::ID, 'email' => self::EMAIL, 'emailVerified' => false]),
+            $users.'/'.self::ID => Http::response(['id' => self::ID, 'email' => self::EMAIL, 'emailVerified' => false, 'enabled' => true]),
             $users => Http::response(null, 201, ['Location' => $users.'/'.self::ID])]);
         $gateway = app(KeycloakMigrationGateway::class);
         $this->assertSame(self::ID, $gateway->create(self::EMAIL, ['firstName' => 'Ana', 'lastName' => 'Da Silva']));
@@ -53,7 +53,7 @@ final class KeycloakMigrationGatewayTest extends TestCase
         $profile = ['username' => self::EMAIL, 'email' => self::EMAIL, 'firstName' => 'Preferred',
             'attributes' => ['locale' => ['de']]];
         Http::fake([self::BASE.'/realms/test/protocol/openid-connect/token' => Http::response(['access_token' => 'synthetic']),
-            $user => Http::sequence()->push($profile + ['id' => self::ID, 'emailVerified' => true])->pushStatus(204)]);
+            $user => Http::sequence()->push($profile + ['id' => self::ID, 'emailVerified' => true, 'enabled' => true])->pushStatus(204)]);
         app(KeycloakMigrationGateway::class)->refreshNames(self::ID, self::EMAIL, ['firstName' => 'Original', 'lastName' => 'Da Silva']);
         Http::assertSent(fn ($r) => $r->method() === 'PUT' && $r->url() === $user && $r->data() == $profile + ['lastName' => 'Da Silva']);
         Http::assertSentCount(3);

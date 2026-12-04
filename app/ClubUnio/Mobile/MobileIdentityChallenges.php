@@ -80,10 +80,11 @@ final class MobileIdentityChallenges
 
     public function applications(Account $actor, ?Tenant $bound): array
     {
+        $applications = app(\App\ClubUnio\Services\RegistrationApplicantService::class)->applications($actor, $bound);
         if (!config('clubunio-mobile.public_identity.enabled', false)
-            || !config('clubunio-mobile.public_identity.membership_account_enabled', false)) return [];
+            || !config('clubunio-mobile.public_identity.membership_account_enabled', false)) return $applications;
 
-        return $this->table()->join('clubora.registrations as r', fn ($join) => $join
+        $legacy = $this->table()->join('clubora.registrations as r', fn ($join) => $join
             ->on('r.tenant_id', 'mobile_identity_challenges.tenant_id')->on('r.id', 'mobile_identity_challenges.registration_id'))
             ->join('clubora.tenants as t', 't.id', '=', 'r.tenant_id')
             ->leftJoin('clubora.registration_statuses as s', fn ($join) => $join
@@ -96,6 +97,7 @@ final class MobileIdentityChallenges
             ->when($bound, fn ($q) => $q->where('r.tenant_id', $bound->id))
             ->orderByDesc('r.id')->limit(50)->get(['r.tenant_id', 't.name as club', 's.name as status', 'r.submitted_at'])
             ->map(fn ($row) => (array) $row)->all();
+        return array_merge($applications, $legacy);
     }
     private function resetAllowed(Tenant $tenant, Account $account): bool
     {

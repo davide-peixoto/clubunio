@@ -12,6 +12,9 @@ require __DIR__.'/clubunio-platform-monitoring.php';
 require __DIR__.'/clubunio-platform-import-relations.php';
 require __DIR__.'/clubunio-platform-provisioning.php';
 
+Route::get('/application-status', [\App\ClubUnio\Http\RegistrationApplicantController::class, 'status'])
+    ->middleware(['auth:portal', 'throttle:60,1'])->name('clubunio.applicant.status');
+
 Route::get('/vereinslogin/oidc/start', [\App\ClubUnio\Http\PlatformOidcController::class, 'start'])
     ->middleware('throttle:20,1')->block(10,10)->name('clubunio.verein.oidc.start');
 Route::get('/vereinslogin/oidc/callback', [\App\ClubUnio\Http\PlatformOidcController::class, 'callback'])

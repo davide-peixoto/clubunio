@@ -111,6 +111,7 @@ class PublicWebController
                 foreach ($request->file('identity', []) as $file) {
                     $documents->addPublic($tenant, $r, $form['id'], 'identity', $file);
                 }
+                app(\App\ClubUnio\Services\RegistrationApplicantService::class)->enqueue($tenant, $r);
             });
         } catch (ValidationException $e) {
             throw $e;

@@ -1,5 +1,14 @@
 # ClubUnio migration work packages
 
+## Applicant app onboarding: 20261204
+
+Additive `registration_applicant_invitations` preserves existing registrations,
+accounts and member permissions. No historical bulk invitation or automatic
+email-based linking. Status-only OIDC grants are separate from member access;
+legal representatives require office approval. Feature defaults off; no runtime
+promotion. Native PostgreSQL and real test-recipient acceptance remain required.
+[Migration, activation and rollback](CLUBUNIO-REGISTRATION-APP-ONBOARDING-20261204.md).
+
 ## Restabnahme U18/Finanzfreigabe/Datenschutz: Lauf20261204
 
 Stage:35 native Aufnahme-/Lizenz-/Beitragschecks und26 Datenschutzchecks mit

@@ -129,6 +129,7 @@ class RegistrationResource extends CatalogResource
             SelectFilter::make('status_id')->label('Status')->options(fn () => RegistrationStatus::where('tenant_id', Filament::getTenant()->id)->orderBy('sort_order')->localizedPluck('name', 'id')),
             SelectFilter::make('team_season_id')->label('Mannschaft / Saison')->searchable()->options(fn () => TeamSeason::where('tenant_id', Filament::getTenant()->id)->orderBy('label')->pluck('label', 'id')),
         ])->recordActions([ViewAction::make()->slideOver()->iconButton()->tooltip(__('Details')),
+            ...RegistrationApplicantActions::make(),
             ...RegistrationProcessActions::make(),
             Action::make('duplicates')->label('Dubletten prüfen')->icon('heroicon-o-user-group')->iconButton()->tooltip(__('Dubletten prüfen'))->slideOver()
                 ->modalContent(fn (Registration $record) => view('clubunio.registration-duplicates', ['candidates' => app(RegistrationAcceptanceService::class)->possibleDuplicates(Filament::getTenant(), $record)->with('status')->limit(50)->get()]))

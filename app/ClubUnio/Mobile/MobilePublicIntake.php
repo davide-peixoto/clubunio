@@ -191,6 +191,8 @@ final class MobilePublicIntake
                 $identity->attributes->set('mobile.public.tenant', $tenant);
                 $identity->attributes->set('mobile.public.origin', $claim['origin']);
                 app(MobileIdentityChallenges::class)->request($identity, 'register', (int) $registration->id);
+            } else {
+                app(\App\ClubUnio\Services\RegistrationApplicantService::class)->enqueue($tenant, $registration);
             }
             return ['Submitted'=>true,'PendingAttachments'=>$pending];
         });

@@ -23,6 +23,8 @@ require __DIR__.'/clubunio-console.php';
 require __DIR__.'/clubunio-clubhouse-import-workers.php';
 require __DIR__.'/clubunio-clubhouse-notification-workers.php';
 
+Schedule::command('clubunio:registration-invitations --limit=20')->everyMinute()->withoutOverlapping(10);
+
 Artisan::command('clubunio:keycloak-test-invite {tenant} {account} {--first-name=} {--last-name=}', function () {
     $db = DB::connection('clubunio');
     abort_unless($db->selectOne('SELECT current_database() AS name')->name === 'clubunio_dev', 403);

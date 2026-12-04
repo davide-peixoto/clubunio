@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-04",
+  "scope": "application-only OIDC onboarding and status tracking",
+  "deployment": "none",
+  "real_mail_sent": false,
+  "remote_accounts_created": false,
+  "runtime_environments_changed": [],
+  "php_regression": {
+    "command": "php vendor/phpunit/phpunit/phpunit --filter RegistrationApplicant|KeycloakApplicant|KeycloakMigrationGateway|PlatformOidc|KeycloakMobilePairing|KeycloakSecurityHardening|KeycloakExecuteActionsEmail|MobilePublicIdentity|MobilePublicIntake",
+    "tests": 120,
+    "passed": 111,
+    "assertions": 529,
+    "skipped_opt_in_postgresql_legacy": 9,
+    "failures": 0
+  },
+  "service_tests": {"tests": 18, "assertions": 110, "failures": 0},
+  "translations": {"main_keys": 3079, "languages": ["de", "en"], "new_php_catalog_parity": "passed"},
+  "email_message_format": "Java Properties decoding and MessageFormat HTML/plaintext contract passed",
+  "mobile_agent_checks": {"tests": 9, "targeted_dart_analysis": "clean"},
+  "remaining_acceptance": [
+    "native PostgreSQL additive migration and parallel locks",
+    "controlled test mailbox and real Keycloak setup action",
+    "desktop/mobile visual acceptance",
+    "physical iOS/Android device acceptance by user"
+  ]
+}

@@ -9,6 +9,52 @@ use RuntimeException;
 
 final class KeycloakMigrationGateway
 {
+    public function createApplicant(string $email, array $names, string $locale): ?string
+    {
+        $this->applicantConfiguration($locale);
+        $this->assertApplicantEmail($email);
+        [$http, $users] = $this->users();
+        $existing = $http->get($users, ['email' => $email, 'exact' => 'true'])->throw()->json();
+        if ($existing !== []) {
+            return null;
+        }
+        $response = $http->post($users, ['username' => $email, 'email' => $email, 'enabled' => true,
+            'emailVerified' => false, 'requiredActions' => ['VERIFY_EMAIL', 'UPDATE_PASSWORD', 'CONFIGURE_TOTP'],
+            'attributes' => ['locale' => [$locale]]]
+            + array_intersect_key($names, array_flip(['firstName', 'lastName'])));
+        if ($response->status() === 409) {
+            return null;
+        }
+        $location = (string) $response->header('Location');
+        $subject = str_starts_with($location, $users.'/') ? substr($location, strlen($users) + 1) : '';
+        if ($response->status() !== 201 || !$this->applicantSubject($subject)) {
+            throw new RuntimeException('Keycloak applicant provisioning failed.');
+        }
+
+        return $subject;
+    }
+
+    /** The caller must supply the subject persisted by createApplicant, never an email lookup. */
+    public function inviteApplicant(string $subject, string $email, string $locale): void
+    {
+        $configuration = $this->applicantConfiguration($locale);
+        $this->assertApplicantEmail($email);
+        if (!$this->applicantSubject($subject)) {
+            throw new RuntimeException('Invalid Keycloak applicant subject.');
+        }
+        [$http, $url, $user] = $this->recipient($subject, $email);
+        $actions = ['UPDATE_PASSWORD', 'CONFIGURE_TOTP'];
+        if (($user['emailVerified'] ?? false) !== true) {
+            array_unshift($actions, 'VERIFY_EMAIL');
+        }
+        // Locale belongs to the newly created profile; resends never overwrite user preferences.
+        $query = http_build_query(['lifespan' => 604800, 'client_id' => $configuration['client'],
+            'redirect_uri' => $configuration['origin'].'/vereinslogin/oidc/start'], '', '&', PHP_QUERY_RFC3986);
+        if ($http->put($url.'/execute-actions-email?'.$query, $actions)->status() !== 204) {
+            throw new RuntimeException('Keycloak applicant invitation failed.');
+        }
+    }
+
     public function create(string $email, array $names = []): ?string
     {
         [$http, $users] = $this->users();
@@ -56,7 +102,7 @@ final class KeycloakMigrationGateway
         [$http, $users] = $this->users();
         $url = $users.'/'.rawurlencode($subject);
         $user = $http->get($url)->throw()->json();
-        if (($user['id'] ?? null) !== $subject || ($user['email'] ?? null) !== $email) {
+        if (($user['id'] ?? null) !== $subject || ($user['email'] ?? null) !== $email || ($user['enabled'] ?? null) !== true) {
             throw new RuntimeException('Keycloak recipient changed.');
         }
         return [$http, $url, $user];
@@ -76,6 +122,44 @@ final class KeycloakMigrationGateway
         if ($changed && ($http->put($url, $profile)->status() !== 204)) {
             throw new RuntimeException('Keycloak profile update failed.');
         }
+    }
+
+    private function applicantSubject(string $subject): bool
+    {
+        return preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i', $subject) === 1;
+    }
+
+    private function assertApplicantEmail(string $email): void
+    {
+        if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)
+            || $email !== mb_strtolower(trim($email))) {
+            throw new RuntimeException('Invalid Keycloak applicant email.');
+        }
+    }
+
+    private function applicantConfiguration(string $locale): array
+    {
+        $origin = config('clubunio-registration-onboarding.origin');
+        $client = config('clubunio-registration-onboarding.client');
+        $issuer = config('clubunio-verein-oidc.issuer');
+        if (!array_key_exists($locale, (array) config('clubunio-languages.enabled'))
+            || !is_string($origin) || !$this->httpsOrigin($origin)
+            || !is_string($client) || !preg_match('/\A[a-zA-Z0-9._-]{1,255}\z/', $client)
+            || !is_string($issuer) || !preg_match('~\A(https://[^/]+)/realms/[a-zA-Z0-9_-]+\z~', $issuer, $match)
+            || !$this->httpsOrigin($match[1])) {
+            throw new RuntimeException('Invalid Keycloak applicant configuration.');
+        }
+
+        return compact('origin', 'client');
+    }
+
+    private function httpsOrigin(string $origin): bool
+    {
+        $parts = parse_url($origin);
+        return is_array($parts) && ($parts['scheme'] ?? null) === 'https'
+            && isset($parts['host']) && filter_var($parts['host'], FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)
+            && $origin === 'https://'.$parts['host'].(isset($parts['port']) ? ':'.$parts['port'] : '')
+            && (!isset($parts['port']) || $parts['port'] === 443);
     }
 
     /** @return array{PendingRequest, string} */

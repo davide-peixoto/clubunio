@@ -1,5 +1,13 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Anmeldungsprozess und App-Statuszugang (04.12.2026)
+
+Zugangseinladungen fuer oeffentliche Anmeldungen, Vertreterfreigabe, verifiziertes
+OIDC-Onboarding und Status-only Web/App implementiert. Keine automatischen
+Mitglieder-/Elternrechte und keine E-Mail-Konto-Uebernahme. Isoliert getestet;
+Default aus, keine Live-Aktivierung oder echten Einladungen.
+[Migration, Sicherheitsgrenzen und offene Abnahme](CLUBUNIO-REGISTRATION-APP-ONBOARDING-20261204.md).
+
 ## Restabnahme mit isolierten Stage-Daten
 
 - [x] U18-Aufnahme mit gesetzlicher Vertretung und negativen Consentfaellen.

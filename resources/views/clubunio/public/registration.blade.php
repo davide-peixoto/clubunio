@@ -5,6 +5,9 @@
 <p class="notice">{{ trans('public-registration.test_notice') }}</p>
 @if(session('submitted'))
     <section role="status"><h2>{{ trans('public-registration.received_title') }}</h2><p>{{ trans('public-registration.received_body') }}</p>
+        @if(app(\App\ClubUnio\Services\RegistrationApplicantService::class)->enabled($tenant))
+            <p>{{ trans('registration_onboarding.received_help') }}</p>
+        @endif
         @if(session('uploads_pending'))<p>{{ __('Die Anhänge sind geschützt gespeichert. Ihre Übertragung wird intern geprüft; bitte nicht erneut anmelden.') }}</p>@endif
         <a href="{{ route('clubunio.public.registration', ['tenant'=>$tenant->slug, 'new'=>1]) }}">{{ __('Weitere Anmeldung erfassen') }}</a></section>
 @else
