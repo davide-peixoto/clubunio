@@ -2,6 +2,9 @@
 
 return [
     'enabled' => env('CLUBUNIO_REGISTRATION_ONBOARDING_ENABLED', false),
+    'send_enabled' => env('CLUBUNIO_REGISTRATION_ONBOARDING_SEND_ENABLED', false),
+    'test_only' => env('CLUBUNIO_REGISTRATION_ONBOARDING_TEST_ONLY', true),
+    'messages_enabled' => env('CLUBUNIO_REGISTRATION_MESSAGES_ENABLED', true),
     'tenant_ids' => array_values(array_filter(array_map('intval', explode(',', env('CLUBUNIO_REGISTRATION_ONBOARDING_TENANT_IDS', ''))))),
     'origin' => env('CLUBUNIO_REGISTRATION_ONBOARDING_ORIGIN', env('CLUBUNIO_VEREIN_OIDC_ORIGIN')),
     'client' => env('CLUBUNIO_REGISTRATION_ONBOARDING_CLIENT', env('CLUBUNIO_VEREIN_OIDC_CLIENT')),

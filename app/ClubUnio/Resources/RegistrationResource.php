@@ -114,7 +114,7 @@ class RegistrationResource extends CatalogResource
                 ->color(fn ($state) => match ($state) { 'accepted' => 'success', 'rejected', 'withdrawn' => 'danger', 'pool' => 'warning', default => 'info' }),
             TextColumn::make('process.license_state')->label(trans('registration_process.license_label'))->badge()->toggleable()
                 ->visible(fn () => app(\App\ClubUnio\Services\RegistrationProcessService::class)->installed())
-                ->formatStateUsing(fn ($state) => app(\App\ClubUnio\Services\RegistrationProcessService::class)->options(Filament::getTenant())['license'][$state] ?? trans('registration_process.license.'.$state))
+                ->formatStateUsing(fn ($state, Registration $record) => $record->process?->completed_at ? trans('registration_onboarding.completed') : (app(\App\ClubUnio\Services\RegistrationProcessService::class)->options(Filament::getTenant())['license'][$state] ?? trans('registration_process.license.'.$state)))
                 ->color(fn ($state) => in_array($state, ['confirmed','not_required'], true) ? 'success' : 'warning'),
             TextColumn::make('teamSeason.label')->label('Mannschaft / Saison')->wrap()->placeholder(__('Nicht zugeordnet')),
             TextColumn::make('technicalLead.display_name')->label('Technischer Leiter')->placeholder(__('Nicht zugeordnet')),

@@ -152,7 +152,7 @@ class RegistrationApplicantService
     /** Explicit command invocation only; ambiguous external outcomes never auto-retry. */
     public function dispatch(int $limit = 20): array
     {
-        if (!$this->enabled()) return ['sent' => 0, 'attention' => 0];
+        if (!$this->enabled() || config('clubunio-registration-onboarding.send_enabled', false) !== true) return ['sent' => 0, 'attention' => 0];
         $counts = ['sent' => 0, 'attention' => 0];
         foreach ($this->table()->whereIn('state', ['ready', 'provisioned'])->orderBy('id')->limit(min(50, max(1, $limit)))->pluck('id') as $id) {
             $row = DB::connection('clubunio')->transaction(function () use ($id) {
@@ -160,7 +160,8 @@ class RegistrationApplicantService
                 if (!$row || !in_array($row->state, ['ready', 'provisioned'], true)) return null;
                 if (!$this->current($row)) { $this->attention($id, 'audience_changed'); return false; }
                 $data = json_decode(Crypt::decryptString($row->payload_encrypted), true, 32, JSON_THROW_ON_ERROR);
-                if (!app()->environment('production') && !in_array($data['email'], config('clubunio-registration-onboarding.test_recipients', []), true)) return null;
+                if ((!app()->environment('production') || config('clubunio-registration-onboarding.test_only', true))
+                    && !in_array($data['email'], config('clubunio-registration-onboarding.test_recipients', []), true)) return null;
                 $row->dispatch_key = (string) Str::uuid();
                 $this->table()->where('id', $id)->update(['state' => $row->state === 'ready' ? 'provisioning' : 'sending', 'dispatch_key' => $row->dispatch_key]);
                 return [$row, $data];

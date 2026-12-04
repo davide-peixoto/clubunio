@@ -180,7 +180,7 @@ class RegistrationProcessService
         $consentRepresentatives = $this->allows($actor, $tenant, $r, 'consent') ? $this->legalRepresentatives($r)->pluck('name', 'client_key')->all() : [];
         return ['registration_id' => $r->id, 'registration_revision' => $r->revision, 'name' => trim($r->first_name.' '.$r->last_name), 'consent_representatives' => $consentRepresentatives,
             'team_season_id' => $r->team_season_id, 'team' => $r->teamSeason?->label, 'technical_lead_member_id' => $full ? $r->technical_lead_member_id : null,
-            'enabled' => $this->enabled($tenant), 'process' => $p ? $p->only(['id', 'revision', 'stage', 'license_state', 'applicant_consent', 'member_id', 'season_id']) + [
+            'enabled' => $this->enabled($tenant), 'process' => $p ? $p->only(['id', 'revision', 'stage', 'license_state', 'applicant_consent', 'member_id', 'season_id', 'completed_at', 'completion_source']) + [
                 'license_reference' => $full ? $p->license_reference : null,
                 'consent_source' => $this->allows($actor, $tenant, $r, 'consent') ? $p->consent_source : null,
                 'consent_representative_key' => $this->allows($actor, $tenant, $r, 'consent') ? $p->consent_representative_key : null,
@@ -207,6 +207,7 @@ class RegistrationProcessService
 
     public function available(Account $actor, Tenant $tenant, Registration $r, ?RegistrationProcess $p, string $action): bool
     {
+        if ($p?->completed_at) return false;
         if ($action === 'contribution') return $p?->stage === 'accepted' && in_array($p->license_state, ['confirmed', 'not_required'], true)
             && app(ModulePermissionService::class)->allows($actor, $tenant, 'contributions', 'approve') && app(ModulePermissionService::class)->allows($actor, $tenant, 'registrations', 'view');
         if (! $this->allows($actor, $tenant, $r, $action)) return false;

@@ -2,6 +2,8 @@
 
 return [
     'title' => 'My application status',
+    'completed' => 'Completed',
+    'historical_completed' => 'Completed: this application was already accepted when the process was migrated. No further steps are required.',
     'club' => 'Club', 'applicant' => 'Applicant', 'status' => 'Status',
     'received_help' => 'We prepare a separate account invitation for tracking your application. For minors, the club office checks the legal representative first. Existing accounts are not changed; please contact the club if an invitation is missing.',
     'status_help' => 'Submitting an application does not confirm admission. This page only shows the current status of applications confirmed for your account.',

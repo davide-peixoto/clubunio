@@ -2,6 +2,8 @@
 
 return [
     'title' => 'Status meiner Anmeldung',
+    'completed' => 'Abgeschlossen',
+    'historical_completed' => 'Abgeschlossen: Diese Anmeldung war bei der Prozessumstellung bereits akzeptiert. Es sind keine weiteren Schritte erforderlich.',
     'club' => 'Verein', 'applicant' => 'Angemeldete Person', 'status' => 'Status',
     'received_help' => 'Für den Antragsstatus bereiten wir eine separate Zugangseinladung vor. Bei Minderjährigen prüft die Geschäftsstelle zuerst die gesetzliche Vertretung. Bestehende Zugänge werden nicht verändert; bei fehlender Einladung bitte beim Verein nachfragen.',
     'status_help' => 'Die Anmeldung ist noch keine Aufnahmebestätigung. Hier siehst du ausschliesslich den aktuellen Status der für deinen Zugang bestätigten Anmeldungen.',

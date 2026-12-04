@@ -41,6 +41,7 @@ class AdmissionContributionService
             $actor = $actor->fresh();
             app(ModulePermissionService::class)->authorize($actor, $tenant, 'contributions', 'approve');
             $p = RegistrationProcess::where('tenant_id', $tenant->id)->where('registration_id', $registration)->lockForUpdate()->firstOrFail();
+            if ($p->completed_at) throw ValidationException::withMessages(['process' => trans('registration_process.closed')]);
             if ((int) $p->revision !== (int) $data['process_revision']) $this->fail('stale');
             if ($p->stage !== 'accepted' || ! in_array($p->license_state, ['confirmed', 'not_required'], true)) $this->fail('license_pending');
             $db = DB::connection('clubunio');
@@ -65,7 +66,7 @@ class AdmissionContributionService
     public function context(Tenant $tenant, int $member, int $season): ?array
     {
         if (! app(RegistrationProcessService::class)->installed()) return null;
-        $processes = RegistrationProcess::where('tenant_id', $tenant->id)->where('member_id', $member)->where('season_id', $season)->where('stage', 'accepted')->get();
+        $processes = RegistrationProcess::where('tenant_id', $tenant->id)->where('member_id', $member)->where('season_id', $season)->where('stage', 'accepted')->get()->reject(fn ($process) => $process->completed_at);
         if ($processes->isEmpty()) return null;
         if ($processes->count() !== 1) $this->fail('ambiguous_admission');
         $p = $processes->sole(); $db = DB::connection('clubunio');

@@ -21,7 +21,7 @@ class RegistrationApplicantServiceTest extends TestCase
     {
         parent::setUp();
         config(['database.connections.clubunio' => ['driver'=>'sqlite', 'database'=>':memory:', 'prefix'=>'', 'foreign_key_constraints'=>false],
-            'clubunio-registration-onboarding' => ['enabled'=>true, 'tenant_ids'=>[1], 'origin'=>'https://club.test', 'client'=>'club-test', 'test_recipients'=>['applicant@example.invalid']],
+            'clubunio-registration-onboarding' => ['enabled'=>true, 'send_enabled'=>true, 'test_only'=>true, 'tenant_ids'=>[1], 'origin'=>'https://club.test', 'client'=>'club-test', 'test_recipients'=>['applicant@example.invalid']],
             'clubunio-verein-oidc.issuer'=>self::ISSUER, 'clubunio-verein-oidc.subjects'=>[],
             'clubunio-keycloak-migration.client'=>'synthetic', 'clubunio-keycloak-migration.secret'=>'synthetic']);
         DB::purge('clubunio');
@@ -82,6 +82,14 @@ class RegistrationApplicantServiceTest extends TestCase
     {
         $this->queue(); config(['clubunio-registration-onboarding.test_recipients'=>[]]);
         $this->assertSame(['sent'=>0,'attention'=>0], $this->service()->dispatch());
+        $this->assertSame('ready',$this->service()->table()->value('state')); Http::assertNothingSent();
+    }
+
+    public function test_migration_send_lock_keeps_all_invitations_and_messages_unsent(): void
+    {
+        $this->queue(); config(['clubunio-registration-onboarding.send_enabled'=>false, 'clubunio-registration-onboarding.messages_enabled'=>false]);
+        $this->assertSame(['sent'=>0,'attention'=>0],$this->service()->dispatch());
+        $this->assertSame(['accepted'=>0,'failed'=>0],app(\App\ClubUnio\Services\TestOutboxDispatcher::class)->dispatch('registration_events'));
         $this->assertSame('ready',$this->service()->table()->value('state')); Http::assertNothingSent();
     }
 
