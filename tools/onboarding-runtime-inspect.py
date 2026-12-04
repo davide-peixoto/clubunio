@@ -4,8 +4,8 @@ import json, shlex, subprocess
 SSH = ['ssh', '-T', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=12', '-o', 'ControlMaster=no']
 
 
-def remote(host, code, sudo=False):
-    r = subprocess.run(SSH + [host, ('sudo -n ' if sudo else '') + 'python3 -c ' + shlex.quote(code)], capture_output=True, check=True, timeout=90)
+def remote(host, code, sudo=False, timeout=90):
+    r = subprocess.run(SSH + [host, ('sudo -n ' if sudo else '') + 'python3 -c ' + shlex.quote(code)], capture_output=True, check=True, timeout=timeout)
     return json.loads(r.stdout)
 
 

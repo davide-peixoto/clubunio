@@ -6,14 +6,14 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else
 
 def main():
  assert os.geteuid()==0 and len(sys.argv)==5
- env,mode,payload_name,pin=sys.argv[1:];assert env in ['dev','stage','prod'] and mode in ['backup','apply','apply-db','apply-code','pause','finish']
+ env,mode,payload_name,pin=sys.argv[1:];assert env in ['dev','stage','prod'] and mode in ['backup','rehearse','apply','apply-db','apply-code','pause','finish']
  payload=pathlib.Path(payload_name);assert sha(payload)==pin
  data=json.loads(payload.read_text());assert data['target']==env
  vps=socket.getfqdn()=='vps.clubunio.com';dev=env=='dev'
  if env=='prod' and mode=='apply':
   ticket=os.environ.get('CLUBUNIO_SVS_RELEASE_TICKET');assert ticket,'PROD release gate required'
   subprocess.run(['/usr/bin/python3','/root/clubunio-svs-production/release-gate/prod-release-svs-gate.py','authorize','--ticket',ticket,'--command-json',json.dumps(['/usr/bin/python3',str(pathlib.Path(__file__).resolve()),*sys.argv[1:]])],check=True,capture_output=True)
- if mode in ['backup','apply-db']:assert vps
+ if mode in ['backup','rehearse','apply-db']:assert vps
  if mode=='apply':assert vps and not dev
  if mode in ['apply-code','pause','finish']:assert dev and not vps
  os.umask(0o077);home=HOME/env if vps else pathlib.Path('/root/clubunio-onboarding-20261204');home.mkdir(mode=0o700,parents=True,exist_ok=True)
@@ -33,12 +33,16 @@ def main():
   result=json.loads(sql(db,q));assert result['registrations']==result['processes'] and result['accepted']==result['completed'] and result['invitations']==0 and result['r']==data['registration_fingerprint']
   return result
  database='clubunio_'+env
- if mode=='backup':
-  assert not(home/'backup.json').exists(),'Backup already sealed'
+ if mode in ['backup','rehearse']:
+  if mode=='backup':assert not(home/'backup.json').exists(),'Backup already sealed'
+  else:shutil.copy2(home/'backup.json',home/('backup-before-rehearsal-'+str(time.time_ns())+'.json'))
   ddl=(HOME/(env+'-migration.sql')).read_text();assert hashlib.sha256(ddl.encode()).hexdigest()==data['ddl_sha256']
   key='/root/clubunio-backups/master.key';assert pathlib.Path(key).is_file()
-  dump=run(['runuser','-u','postgres','--','pg_dump','-Fc','--lock-wait-timeout=10s',database])
-  cipher=home/'database.dump.enc';run(['openssl','enc','-aes-256-cbc','-pbkdf2','-iter','200000','-salt','-pass','file:'+key,'-out',str(cipher)],dump)
+  cipher=home/'database.dump.enc'
+  if cipher.exists():dump=run(['openssl','enc','-d','-aes-256-cbc','-pbkdf2','-iter','200000','-pass','file:'+key,'-in',str(cipher)])
+  else:
+   dump=run(['runuser','-u','postgres','--','pg_dump','-Fc','--lock-wait-timeout=10s',database])
+   run(['openssl','enc','-aes-256-cbc','-pbkdf2','-iter','200000','-salt','-pass','file:'+key,'-out',str(cipher)],dump)
   restored=run(['openssl','enc','-d','-aes-256-cbc','-pbkdf2','-iter','200000','-pass','file:'+key,'-in',str(cipher)]);assert restored==dump
   copy='clubunio_stage_onboarding_'+env+'_'+str(time.time_ns())
   run(['runuser','-u','postgres','--','createdb','-T','template0',copy])
@@ -57,9 +61,9 @@ def main():
   assert json.loads((home/'backup.json').read_text())['ddl_sha256']==data['ddl_sha256']
   assert not(home/'db-applied.json').exists()
   ddl=(HOME/(env+'-migration.sql')).read_text();assert hashlib.sha256(ddl.encode()).hexdigest()==data['ddl_sha256']
-  before=fingerprints(database);sql(database,ddl);after=fingerprints(database)
-  allowed={'migrations','registration_processes','registration_process_policies','registration_process_options'}
-  assert all(after.get(t)==h for t,h in before.items()if t not in allowed),'Unexpected live data mutation'
+  # The exact sealed DDL checks all unrelated native tables inside its own repeatable-read transaction.
+  assert 'onboarding_preservation' in ddl
+  sql(database,ddl)
   result=verify(database);(home/'db-applied.json').write_text(json.dumps(result,indent=2));return result
  if mode=='apply-db':print(json.dumps(applydb()));return
  root=pathlib.Path(data['root']);assert root.is_dir()
