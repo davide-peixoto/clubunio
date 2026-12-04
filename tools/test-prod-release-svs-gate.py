@@ -109,6 +109,28 @@ class ReleaseGateTest(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, 'Copy DDL differs'):
                     gate.load_plan(path)
 
+    def test_importer_override_requires_existing_allowlisted_sealed_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            root, plan, path = self.plan_fixture(d)
+            relative='app/ClubUnio/Services/SvsDeltaImporter.php'
+            original=root/'code'/relative
+            original.parent.mkdir(parents=True)
+            original.write_text('approved original')
+            (root/'release-files.json').write_text(json.dumps({relative:gate.sha(original)}))
+            candidate=root/'candidate.php';candidate.write_text('reviewed candidate')
+            plan['artifacts'][str(candidate)]=gate.sha(candidate)
+            plan['importer_overrides']={relative:str(candidate)}
+            with patch.object(gate,'ROOT',root),patch.object(gate,'private',side_effect=Path),patch.object(gate,'freshness',return_value='fresh'):
+                path.write_text(json.dumps(plan));gate.load_plan(path)
+                original.write_text('unreviewed live edit')
+                with self.assertRaisesRegex(RuntimeError,'starting file differs'):gate.load_plan(path)
+                plan['importer_overrides']={'deploy/svs-import-mapping-v2.json':str(candidate)}
+                path.write_text(json.dumps(plan))
+                with self.assertRaisesRegex(RuntimeError,'allowed-path review'):gate.load_plan(path)
+                plan['importer_overrides']={relative:str(root/'unsealed.php')}
+                path.write_text(json.dumps(plan))
+                with self.assertRaisesRegex(RuntimeError,'sealed existing'):gate.load_plan(path)
+
     def test_modified_artifact_and_incomplete_runtime_manifest_are_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             root, plan, path = self.plan_fixture(d)

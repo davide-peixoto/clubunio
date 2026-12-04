@@ -24,6 +24,7 @@ APP = Path('/home/runcloud/webapps/ClubUnioProd')
 PHP = '/RunCloud/Packages/php83rc/bin/php'
 CONTRACT = 'deploy/svs-target-schema-v2.json'
 TOKEN = '__CLUBUNIO_REHEARSAL_DATABASE__'
+IMPORTER_REVIEW_PATHS = {'app/ClubUnio/Services/SvsDeltaImporter.php', 'tools/test-svs-schema-extension.php'}
 COLUMN_SQL = """select table_name,ordinal_position::integer as ordinal_position,column_name,data_type,is_nullable,column_default,is_identity,numeric_precision::integer as numeric_precision,numeric_scale::integer as numeric_scale,character_maximum_length::integer as character_maximum_length,datetime_precision::integer as datetime_precision,collation_name from information_schema.columns where table_schema='clubunio' order by table_name,ordinal_position"""
 
 
@@ -146,6 +147,12 @@ def load_plan(path, inspect=False):
     freshness(snapshot)
     for file, expected in p['artifacts'].items():
         require(re.fullmatch('[a-f0-9]{64}', expected) and sha(private(file)) == expected, 'Release artifact changed')
+    overrides = p.get('importer_overrides', {})
+    require(isinstance(overrides, dict) and set(overrides) <= IMPORTER_REVIEW_PATHS, 'Importer override requires separate allowed-path review')
+    release = json.loads((ROOT / 'release-files.json').read_text()) if overrides else {}
+    for relative, candidate in overrides.items():
+        require(relative in release and candidate in p['artifacts'], 'Importer override must replace a sealed existing release file')
+        require(sha(ROOT / 'code' / relative) == release[relative], 'Importer starting file differs from approved release')
     if p['migration_sql']:
         require(p['migration_sql'] in p['artifacts'], 'DDL must be a sealed artifact')
         text = private(p['migration_sql']).read_text()
@@ -238,6 +245,8 @@ def rehearse(p, snapshot, home, inspect=False):
         require(digest(after) == p['expected_schema_sha256'], 'Unreviewed prospective schema change')
         lab = home / 'code'
         shutil.copytree(ROOT / 'code', lab, symlinks=True)
+        for relative, candidate in p.get('importer_overrides', {}).items():
+            shutil.copy2(private(candidate), lab / relative)
         write(lab / CONTRACT, contract(after))
         env = os.environ.copy()
         env.pop('CLUBUNIO_SVS_PRODUCTION_PERMIT', None)
@@ -281,8 +290,22 @@ def activate(p, home, original):
         shutil.copy2(ROOT / name, home / (name + '.before'))
     shutil.copy2(ROOT / 'code' / CONTRACT, home / 'target-contract.before.json')
     (ROOT / 'live-enabled.json').unlink()
+    for relative, candidate in p.get('importer_overrides', {}).items():
+        destination = ROOT / 'code' / relative
+        backup = home / 'importer-before' / relative
+        backup.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(destination, backup)
+        temporary = destination.with_name(destination.name + '.release-next')
+        require(not temporary.exists() and not destination.is_symlink(), 'Unsafe importer destination')
+        shutil.copy2(destination, temporary)
+        temporary.write_bytes(private(candidate).read_bytes())
+        require(sha(temporary) == p['artifacts'][candidate], 'Importer candidate differs from copy-tested artifact')
+        temporary.replace(destination)
     write(ROOT / 'code' / CONTRACT, json.loads((home / 'target-contract.json').read_text()))
     release = json.loads((ROOT / 'release-files.json').read_text())
+    for relative, candidate in p.get('importer_overrides', {}).items():
+        require(sha(ROOT / 'code' / relative) == p['artifacts'][candidate], 'Installed importer differs from copy-tested artifact')
+        release[relative] = p['artifacts'][candidate]
     release[CONTRACT] = sha(ROOT / 'code' / CONTRACT)
     write(ROOT / 'release-files.json', release)
     write(ROOT / 'runtime-files.json', p['expected_runtime'])
