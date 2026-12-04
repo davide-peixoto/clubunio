@@ -1,15 +1,5 @@
 # ClubUnio migration work packages
 
-## Owner ERPNext customer/support: 20261204
-
-Three additive native tables store customer links, Issue links and explicitly
-published replies. Existing club tickets, original conversations and historical
-Zammad handoff data remain intact. Only approved platform escalations leave the
-club boundary. Separate Owner API role excludes finance and reply publication.
-Fresh PostgreSQL and native ERPNext restore rehearsals passed. Release gate,
-runtime acceptance and rollback details:
-[Owner ERPNext support](CLUBUNIO-OWNER-ERPNEXT-SUPPORT-20261204.md).
-
 ## Applicant app onboarding: 20261204
 
 Additive `registration_applicant_invitations` and historical process completion
