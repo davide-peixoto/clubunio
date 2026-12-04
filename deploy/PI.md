@@ -2,13 +2,18 @@
 
 ## Versandstopp und PROD-Rechnungspruefung (04.12.2026)
 
-DEV/Stage/PROD je18 Read-only-Checks der zentralen Mail-/Push-/Einladungssperre
+DEV/Stage/PROD je22 Read-only-Checks der zentralen Mail-/Push-/Einladungssperre
 bestanden, HTTPS200. Freigabe weiterhin false, fruehestens10.12.2026 und nur
 manuell nach gepruefter Outbox. Bestehende native Konfiguration erhalten.
-Rechnungspruefung/Transferledger zusaetzlich auf PROD:54 native Checks,
+Rechnungspruefung/Transferledger zusaetzlich auf PROD:55 native Checks,
 Migration192,273 Gate-Erhaltungschecks und Wiederholung0Writes; keine reale
 Nachricht oder externe Rechnungsuebertragung. [Versand](CLUBUNIO-MESSAGE-DELIVERY-20261204.md),
 [PROD-Auslieferung und gepruefter Wiederanlauf](CLUBUNIO-AGENT-BILLING-PROD-20261204.md).
+
+Direkte Apple-Wallet-/Meta-Transporte ebenfalls gesperrt; PROD-Unterkontakt-
+pruefung nachgezogen. Android0.1.0(29) intern verfuegbar, DEV/Stage-Katalog29.
+Kein oeffentlicher App-Release oder PROD-Updatebanner.
+[Android-Abnahme und Testzugang](https://github.com/davide-peixoto/clubunio_mobile/blob/main/docs/REGRESSION-ANDROID29-20261204.md).
 
 ## Bexio-Rechnungsagent DEV/Stage (04.12.2026)
 

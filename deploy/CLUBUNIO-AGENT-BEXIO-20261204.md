@@ -1,5 +1,14 @@
 # Rechnungsagent: Bexio-Transfer und vollstaendiger Abgleich auf DEV/Stage
 
+
+## Nachtrag: sichere Infrastruktur auch auf PROD
+
+Lokale Rechnungspruefung, Ledger und Unterkontakt-Abgleich inzwischen additiv
+auf PROD installiert, zuletzt55 native Rollbackchecks. Die echte externe
+Transferfunktion bleibt gesperrt. Die folgenden DEV-/Stage-Angaben beschreiben
+die urspruenglichen Ausbaustufen und deren eigene Testverbindungen.
+[PROD-Gate, Sicherung und aktuelle Abnahme](CLUBUNIO-AGENT-BILLING-PROD-20261204.md).
+
 Stand04.12.2026. Funktionsquelle `0ea2104a`, Audit-/Providersperre `8f7c9083`, Steuerpraezision `e129f9ca`.
 DEV und Stage:15 Dateien gezielt bereitgestellt; abschliessende Dreidateien-
 Nachpruefung ab72e4d0 mit je54 nativen Checks bestanden,

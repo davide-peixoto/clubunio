@@ -2,16 +2,21 @@
 
 ## Prelaunch delivery hold and PROD billing checks: 20261204
 
-Central mail/push/Keycloak invitation hold deployed to DEV/Stage/PROD with18
+Central mail/push/Keycloak invitation hold deployed to DEV/Stage/PROD with22
 read-only runtime checks each and HTTPS200. No ENV/cache migration or automatic
 date activation; earliest manual delivery release10 December2026 after queue review.
 PROD receives local contribution/invoice audit, confirmed drafts and an empty
-transfer ledger with restricted app grants. Migration192,54 native rollback
+transfer ledger with restricted app grants. Migration192,55 native rollback
 checks,273 import-contract preservation checks and repeat0writes passed.
 Real PROD Bexio transfers remain disabled. No live source merge or real messages.
 Encrypted verified backup, ACL-preserving source variants and exact wrapper pins.
 [Delivery hold](CLUBUNIO-MESSAGE-DELIVERY-20261204.md),
 [PROD evidence, corrected pre-DDL failure and verified recovery](CLUBUNIO-AGENT-BILLING-PROD-20261204.md).
+
+Direct Apple Wallet and Meta transports are held too; PROD subcontact comparison
+now included. Android0.1.0(29) is available to the existing internal group; DEV/Stage
+catalogs updated. Public release and active PROD app catalog unchanged.
+[Android release evidence](https://github.com/davide-peixoto/clubunio_mobile/blob/main/docs/REGRESSION-ANDROID29-20261204.md).
 
 ## Owner ERPNext customer/support: 20261204
 

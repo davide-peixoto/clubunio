@@ -2,15 +2,20 @@
 
 ## Abschluss ohne Versand bis PROD (04.12.2026)
 
-- [x] Zentrale Mail-/Push-/Keycloak-Sperre auf allen Instanzen, je18 native Checks.
+- [x] Zentrale Mail-/Push-/Keycloak-Sperre auf allen Instanzen, je22 native Checks.
 - [x] Keine Datumsautomatik; Freigabe fruehestens10.12., vorher Outbox pruefen.
 - [x] Lokale Rechnungspruefung und persistente Transferbelege auf PROD,
-  Migration192,54 native Checks, Gate273 Erhaltungschecks, Wiederholung0Writes.
+  Migration192,55 native Checks, Gate273 Erhaltungschecks, Wiederholung0Writes.
 - [x] Quellvarianten, Fach-/Rechnungshistorie und bestehende Konfiguration erhalten.
 - [ ] Echte Stage-Testverbindung/Transferabnahme und spaetere produktive Bexio-Freigabe.
 
 [Versand](CLUBUNIO-MESSAGE-DELIVERY-20261204.md),
 [Migration, Sicherung, Abnahme und Wiederanlauf](CLUBUNIO-AGENT-BILLING-PROD-20261204.md).
+
+Direkte Apple-Wallet-/Meta-Transporte ebenfalls gesperrt; PROD-Unterkontakt-
+pruefung nachgezogen. Android0.1.0(29) intern verfuegbar, DEV/Stage-Katalog29.
+Kein oeffentlicher App-Release oder PROD-Updatebanner.
+[Android-Abnahme und Testzugang](https://github.com/davide-peixoto/clubunio_mobile/blob/main/docs/REGRESSION-ANDROID29-20261204.md).
 
 ## Bexio-Rechnungsagent DEV/Stage (04.12.2026)
 

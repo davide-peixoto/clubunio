@@ -54,13 +54,25 @@ Bestehende Plattform-/Providerfreigaben werden dadurch nicht erweitert.
 Zwei neue Offlinefaelle pruefen verbotene Walletmethodenaufrufe sowie direkte
 Transportaufrufe vor Datenbank/Netzwerk. Zusammen mit Walletregression21 Tests/
 109 Assertions bestanden, DE/EN3086 Schluessel unveraendert. Native Probe erweitert
-um vier Read-only-Pruefungen; vier bestehende Dateien gezielt auszuliefern.
-Kein Schema-, ENV- oder Cachewechsel. Promotion und Gatebeleg werden nachgetragen.
+um vier Read-only-Pruefungen. DEV/Stage je vier gezielte Dateien, PROD sieben
+einschliesslich des folgenden Bexio-Deltas installiert. Alle Instanzen je22
+Read-only-Checks, HTTPS200, Versand0. Kein Schema-, ENV- oder Cachewechsel.
 
 
 Beim PROD-Nachtrag ausserdem das bereits auf DEV/Stage gepruefte minimale
-Bexio-Unterkontakt-Delta ab72e4d0 einbeziehen: explizit contact_sub_id=null,
+Bexio-Unterkontakt-Delta ab72e4d0 uebernommen: explizit contact_sub_id=null,
 fehlende/abweichende Remote-Werte blockieren die Vollbestaetigung. Drei weitere
 Dateien, Dreiwege-Abgleich gegen3c1f5ddf mit Erhaltung der PROD-Varianten.
 Erweiterte native Rechnungspruefung bleibt vollstaendig simuliert und rollt alle
 Fixtures zurueck. Keine erneute Ledger-Migration oder externe Freigabe.
+
+
+PROD-Gate6f613cf7cbda43008b319ad17e070257 aktiviert am04.12.2026,
+16:40 CET:273 Erhaltungschecks, Konflikte0, Delta-/Wiederholung0Writes,
+Schema192 unveraendert. Zusaetzlich55 native Rechnungschecks mit Rollback,
+persistente Fixtures0, reale externe Transferfunktion weiterhin gesperrt.
+[Abschliessender sanitiserter Livebeleg](evidence/message-delivery-direct-20261204/live.json).
+Vorherbilder der Nachtraege stehen in diesem Beleg. Ruecknahme dieses Nachtrags
+zuerst aus dessen eigenen Sicherungen, dann gegebenenfalls die anfaengliche
+Versandsperre; PROD jeweils nur ueber einen neuen verbindlichen Release-Gate.
+Keine ganze Datenbank zurueckspielen und keine wartenden Ereignisse loeschen.

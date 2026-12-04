@@ -70,3 +70,14 @@ Assertions bestanden,1296 ausdrueckliche native Opt-ins uebersprungen.
 Verbindliche Pruefung des tatsaechlichen Push-Commits bleibt zusaetzlich aktiv.
 [Sanitisierter Livebeleg und Rueckwegpfad](evidence/agent-billing-prod-20261204/live.json),
 [Wiederanlaufbeleg](evidence/agent-billing-prod-20261204/recovery.json).
+
+
+## Abschliessender Unterkontakt-Abgleich
+
+Bexio-Unterkontakt muss explizit null sein; fehlende oder abweichende Remote-
+Angaben blockieren die volle Empfaengerbestaetigung. Drei gezielte Dateien aus
+ab72e4d0 am04.12.2026 nachgezogen, bestehende PROD-Varianten erhalten. Jetzt55
+native Rechnungschecks, Rollback und persistente Fixtures0, kein echter POST.
+Code-only-Gate6f613cf7cbda43008b319ad17e070257:273 Erhaltungschecks,
+Wiederholung0Writes, Schema192 unveraendert. Externe PROD-Transfers bleiben aus.
+[Exakter kombinierter Code-Nachtrag und aktuelle Belege](CLUBUNIO-MESSAGE-DELIVERY-20261204.md#direkte-wallet--und-meta-transporte).

@@ -3,12 +3,17 @@
 ## Versand gesperrt und Rechnungspruefung auf PROD (04.12.2026)
 
 Zentrale Sperre fuer Mail, Push und Keycloak-Einladungen auf DEV/Stage/PROD:
-je18 native Checks, HTTPS200, Versand0. Frueheste Freigabe10.12.2026, keine
+je22 native Checks, HTTPS200, Versand0. Frueheste Freigabe10.12.2026, keine
 automatische Datumsumschaltung. Lokale Beitrags-/Rechnungspruefung und
-Transferledger auf PROD:54 native Checks, Gate273 Erhaltungschecks,
+Transferledger auf PROD:55 native Checks, Gate273 Erhaltungschecks,
 Wiederholung0Writes, Migration192. Echte Bexio-Transfers auf PROD bleiben aus.
 [Versandsperre](deploy/CLUBUNIO-MESSAGE-DELIVERY-20261204.md),
 [PROD-Abnahme und Wiederanlauf](deploy/CLUBUNIO-AGENT-BILLING-PROD-20261204.md).
+
+Direkte Apple-Wallet-/Meta-Transporte ebenfalls gesperrt; PROD-Unterkontakt-
+pruefung nachgezogen. Android0.1.0(29) intern verfuegbar, DEV/Stage-Katalog29.
+Kein oeffentlicher App-Release oder PROD-Updatebanner.
+[Android-Abnahme und Testzugang](https://github.com/davide-peixoto/clubunio_mobile/blob/main/docs/REGRESSION-ANDROID29-20261204.md).
 
 ## Bexio-Rechnungsagent auf DEV/Stage (04.12.2026)
 
