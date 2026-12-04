@@ -1,5 +1,15 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Versandstopp und PROD-Rechnungspruefung (04.12.2026)
+
+DEV/Stage/PROD je18 Read-only-Checks der zentralen Mail-/Push-/Einladungssperre
+bestanden, HTTPS200. Freigabe weiterhin false, fruehestens10.12.2026 und nur
+manuell nach gepruefter Outbox. Bestehende native Konfiguration erhalten.
+Rechnungspruefung/Transferledger zusaetzlich auf PROD:54 native Checks,
+Migration192,273 Gate-Erhaltungschecks und Wiederholung0Writes; keine reale
+Nachricht oder externe Rechnungsuebertragung. [Versand](CLUBUNIO-MESSAGE-DELIVERY-20261204.md),
+[PROD-Auslieferung und gepruefter Wiederanlauf](CLUBUNIO-AGENT-BILLING-PROD-20261204.md).
+
 ## Bexio-Rechnungsagent DEV/Stage (04.12.2026)
 
 15 gezielte Dateien pro Instanz, neue Transfer-Ledgertabelle mit minimalen Rechten,

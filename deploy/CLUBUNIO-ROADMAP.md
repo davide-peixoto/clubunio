@@ -1,5 +1,17 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Abschluss ohne Versand bis PROD (04.12.2026)
+
+- [x] Zentrale Mail-/Push-/Keycloak-Sperre auf allen Instanzen, je18 native Checks.
+- [x] Keine Datumsautomatik; Freigabe fruehestens10.12., vorher Outbox pruefen.
+- [x] Lokale Rechnungspruefung und persistente Transferbelege auf PROD,
+  Migration192,54 native Checks, Gate273 Erhaltungschecks, Wiederholung0Writes.
+- [x] Quellvarianten, Fach-/Rechnungshistorie und bestehende Konfiguration erhalten.
+- [ ] Echte Stage-Testverbindung/Transferabnahme und spaetere produktive Bexio-Freigabe.
+
+[Versand](CLUBUNIO-MESSAGE-DELIVERY-20261204.md),
+[Migration, Sicherung, Abnahme und Wiederanlauf](CLUBUNIO-AGENT-BILLING-PROD-20261204.md).
+
 ## Bexio-Rechnungsagent DEV/Stage (04.12.2026)
 
 - [x] Bestaetigter Transfer, vor POST dauerhaft gespeicherter eindeutiger Claim.

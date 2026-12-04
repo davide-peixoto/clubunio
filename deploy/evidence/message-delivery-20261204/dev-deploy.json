@@ -1,0 +1,15 @@
+{
+  "target": "dev",
+  "files": 12,
+  "source_commit": "b383cf9f39cc1b9559d2b079e43eb21187f1dcd8",
+  "backup": "/root/clubunio-releases/message-delivery-dev-1796392811987903087",
+  "qa": {
+    "target": "dev",
+    "checks": 18,
+    "failed": false,
+    "read_only": true,
+    "outbound": 0
+  },
+  "protected_configuration_preserved": true,
+  "data_migration": false
+}

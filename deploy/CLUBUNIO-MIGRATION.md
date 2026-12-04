@@ -1,5 +1,18 @@
 # ClubUnio migration work packages
 
+## Prelaunch delivery hold and PROD billing checks: 20261204
+
+Central mail/push/Keycloak invitation hold deployed to DEV/Stage/PROD with18
+read-only runtime checks each and HTTPS200. No ENV/cache migration or automatic
+date activation; earliest manual delivery release10 December2026 after queue review.
+PROD receives local contribution/invoice audit, confirmed drafts and an empty
+transfer ledger with restricted app grants. Migration192,54 native rollback
+checks,273 import-contract preservation checks and repeat0writes passed.
+Real PROD Bexio transfers remain disabled. No live source merge or real messages.
+Encrypted verified backup, ACL-preserving source variants and exact wrapper pins.
+[Delivery hold](CLUBUNIO-MESSAGE-DELIVERY-20261204.md),
+[PROD evidence, corrected pre-DDL failure and verified recovery](CLUBUNIO-AGENT-BILLING-PROD-20261204.md).
+
 ## Owner ERPNext customer/support: 20261204
 
 Three additive native tables store customer links, Issue links and explicitly

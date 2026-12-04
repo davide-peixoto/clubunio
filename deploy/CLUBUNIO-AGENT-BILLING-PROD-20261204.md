@@ -29,4 +29,44 @@ Bei Codefehlern nur eigene gepinnte Dateien mit ACLs zuruecknehmen. Additives
 Ledger samt Journal erhalten; keine pauschale Datenbankruecknahme ueber neuere
 Fachbearbeitung. Nach Fehlern Gate-Status pruefen und geprueft reparieren.
 
-Abschliessender Livebeleg folgt nach erfolgreicher Promotion.
+## Abgeschlossen
+
+PROD:19 abgeglichene Dateien, Migration192 und leeres Ledger bereitgestellt.
+54 native Checks DE/EN als echte Runtime-Rolle bestanden, vollstaendiger
+Fixture-Rollback und persistente Testdaten0. Zusaetzlich18 Read-only-Pruefungen
+der zentralen Versandsperre, HTTPS200, externe Transfers weiterhin gesperrt.
+Keine Rechnung, Zahlung, Kontaktaenderung oder echte Nachricht ausgeloest.
+
+Gate3cc239e5a69045bd97155491ede9543a aktiviert:273 native
+Erhaltungschecks, Delta-/Wiederholungskopie ohne Konflikte und Wiederholung0Writes.
+Schema SHA256:
+2c27ea69429a43833bbc55b8cbdf1f4f7aa6a91d3efdc58630016c7c183865f1.
+Alle Kopiedatenbanken entfernt, Importfreigabe wieder gueltig an den exakten
+Schema-/Runtime-Stand gebunden. Kein Live-Deltaimport. Konfiguration erhalten.
+
+Der alte Lesesnapshot lief waehrend der Arbeiten aus. Ausschliesslich den
+bestehenden autorisierten Read-only-Exporter erneut ausgefuehrt:100 Tabellen,
+56353 Zeilen, SNAPSHOT-Quelltransaktion zurueckgerollt, abgeschlossener Export
+04.12.2026,14:38:23UTC privat hashgeprueft uebertragen. Keine neuen Providerjobs.
+
+Ein Vorlauf stoppte vor jeder Live-DDL, weil postgres die root-private SQL-Datei
+nicht direkt lesen durfte. Der korrigierte Owner uebergibt dieselben versiegelten
+Bytes ueber stdin; Dateirechte bleiben privat. Zuvor einen Kopie-Rollengrant
+korrigiert, der irrtuemlich den Kopiedatenbanknamen als Rollenpraefix verwendete.
+Kein Vorabfehler veraenderte den Live-Code oder das Live-Schema.
+
+Der Wrapper sperrte nach dem Ownerfehler korrekt den Import. Wiederanlauf:
+exakte vorherige aktivierte Vertrags-/Importer-/Runtimehashes und das alte
+Live-Schema verifiziert, danach vollstaendige frische Kopie mit272 Erhaltungschecks
+und Wiederholung0Writes. Zwischenzeitliche automatische Planungsstatusaenderung
+erhalten. Erst dann die unveraenderte bereits freigegebene Permit-Datei aus dem
+Wrapper-Fehlerbeleg wiederhergestellt; keine neue Freigabe konstruiert. Anschliessend
+erneut regulaeres inspect/seal/apply mit der additiven Migration durchgefuehrt.
+Wiederanlaufhelper verweigert veraendertes Schema/Runtime und erzeugt selbst
+weder Permit, Vertrag noch Live-Datenimport.
+
+Lokale vollstaendige Offline-Grundregression des Codes:2507 Tests/149972
+Assertions bestanden,1296 ausdrueckliche native Opt-ins uebersprungen.
+Verbindliche Pruefung des tatsaechlichen Push-Commits bleibt zusaetzlich aktiv.
+[Sanitisierter Livebeleg und Rueckwegpfad](evidence/agent-billing-prod-20261204/live.json),
+[Wiederanlaufbeleg](evidence/agent-billing-prod-20261204/recovery.json).

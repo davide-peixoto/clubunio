@@ -29,5 +29,14 @@ explizit geoeffnet. Native Tests verwenden diese Ausnahme nicht. Eigene
 Sperrtests pruefen Default, Stichtag, manuelle Freigabe, kaputte Konfiguration,
 SMTP-/Provider-Ausnahmen, beide Einladungen und Worker ohne Datenbankzugriff.
 
-Releasebelege und abschliessende native Pruefwerte folgen nach erfolgreichem
-DEV-/Stage-/PROD-Rollout. Kein echter Versand ist Bestandteil dieser Abnahme.
+DEV, Stage und PROD abgeschlossen: je18 Read-only-Checks als tatsaechlicher
+App-Benutzer bestanden, HTTPS /up jeweils200, Versand0. Sieben gezielte
+Sperrtests/30 Assertions lokal erfolgreich; DE/EN3086 Schluessel konsistent.
+PROD-Gate5293443095fc4d4d8c062cea699610fc aktiviert,272 native
+Erhaltungspruefungen, Wiederholung0Writes, unveraendertes Schema191. Kein
+Live-Deltaimport und keine Daten-/ENV-/Cachemigration.
+
+[Sanitisierte Livebelege](evidence/message-delivery-20261204/live.json).
+Vorherbilder liegen je Instanz im dort ausgewiesenen privaten Releaseordner.
+Eine spaetere Quellruecknahme auf PROD benoetigt wieder den verpflichtenden Gate.
+Kein echter Versand ist Bestandteil dieser Abnahme.

@@ -1,5 +1,15 @@
 # ClubUnio
 
+## Versand gesperrt und Rechnungspruefung auf PROD (04.12.2026)
+
+Zentrale Sperre fuer Mail, Push und Keycloak-Einladungen auf DEV/Stage/PROD:
+je18 native Checks, HTTPS200, Versand0. Frueheste Freigabe10.12.2026, keine
+automatische Datumsumschaltung. Lokale Beitrags-/Rechnungspruefung und
+Transferledger auf PROD:54 native Checks, Gate273 Erhaltungschecks,
+Wiederholung0Writes, Migration192. Echte Bexio-Transfers auf PROD bleiben aus.
+[Versandsperre](deploy/CLUBUNIO-MESSAGE-DELIVERY-20261204.md),
+[PROD-Abnahme und Wiederanlauf](deploy/CLUBUNIO-AGENT-BILLING-PROD-20261204.md).
+
 ## Bexio-Rechnungsagent auf DEV/Stage (04.12.2026)
 
 Bestaetigte Einzeluebertragung intern freigegebener Rechnungen an die Bexio-
