@@ -1,5 +1,9 @@
 # Browserabnahme Aufnahme, Datenschutz und MFA: 03.12.2026
 
+Fortgesetzt nach Betreiberfreigabe mit isolierten QA-Mandanten auf beiden
+Instanzen: [neuer Abnahmebeleg und genaue Restpunkte](CLUBUNIO-BROWSER-QA-20261204.md).
+Der folgende Text bleibt der historische Stand vor dieser Freigabe.
+
 ## Tatsaechlich gepruefter Stand
 
 **Teilabnahme, keine vollstaendige Freigabe der angemeldeten Fachablaeufe.**

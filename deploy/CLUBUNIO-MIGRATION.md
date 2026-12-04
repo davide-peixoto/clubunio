@@ -1,5 +1,15 @@
 # ClubUnio migration work packages
 
+## Isolierte Browser-QA-Mandanten: Lauf20261204
+
+Explizit freigegebene synthetische Mandanten auf Stage/PROD, keine DDL und kein
+neuer Quellabzug. Privater Backup-/Restore-/Erhaltungstest vor Vorbereitung und
+Stilllegung; PROD ueber den verbindlichen Releasegate. Echte Vereine und DEV
+unveraendert. Testkonten anschliessend deaktivieren, Sitzungen widerrufen,
+temporaere Web-Subject-/Vertreterzuordnung entfernen und Versandreste pruefen.
+QA-Historie erhalten, niemals als reale Migrationsdaten weiterverwenden.
+[Ergebnisse, offene Abnahmegrenzen, Isolation und Rueckweg](CLUBUNIO-BROWSER-QA-20261204.md).
+
 ## Rollen-MFA: Stage-/PROD-Konfigurationsrelease (03.12.2026)
 
 Keine DDL oder Altdatenmigration. Exakte native Portalbedingung und ein
