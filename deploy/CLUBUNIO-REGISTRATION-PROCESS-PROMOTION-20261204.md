@@ -91,6 +91,11 @@ weiterhin bewusst gesperrtem Versand offen.
 
 ## Rueckweg
 
+Nachkontrolle des Helfers: `apply-db` ist im Quellcode ausschliesslich fuer DEV
+zugelassen. PROD muss immer `apply` mit Release-Gate-Ticket verwenden. Diese
+zusaetzliche Quellcodeabsicherung veraendert weder das versiegelte historische
+Releaseartefakt noch die bereits korrekt ueber das Gate ausgefuehrte Migration.
+
 Sicherungen/Dateivorherbilder und Code-/Konfigurationsbelege unter
 `/root/clubunio-releases/registration-onboarding-20261204/` (VPS) und
 `/root/clubunio-onboarding-20261204/` (Pi). Gezielte Dateiruecknahme nur gegen

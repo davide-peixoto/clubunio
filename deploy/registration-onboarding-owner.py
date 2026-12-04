@@ -7,6 +7,7 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else
 def main():
  assert os.geteuid()==0 and len(sys.argv)==5
  env,mode,payload_name,pin=sys.argv[1:];assert env in ['dev','stage','prod'] and mode in ['backup','rehearse','apply','apply-db','apply-code','pause','finish']
+ assert mode!='apply-db' or env=='dev','DB-only phase is DEV-only; PROD requires gated apply'
  payload=pathlib.Path(payload_name);assert sha(payload)==pin
  data=json.loads(payload.read_text());assert data['target']==env
  vps=socket.getfqdn()=='vps.clubunio.com';dev=env=='dev'
