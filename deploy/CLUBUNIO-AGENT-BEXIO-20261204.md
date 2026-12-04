@@ -1,7 +1,8 @@
 # Rechnungsagent: Bexio-Transfer und vollstaendiger Abgleich auf DEV/Stage
 
 Stand04.12.2026. Funktionsquelle `0ea2104a`, Audit-/Providersperre `8f7c9083`, Steuerpraezision `e129f9ca`.
-DEV und Stage:15 Dateien gezielt bereitgestellt, je53 native Checks bestanden,
+DEV und Stage:15 Dateien gezielt bereitgestellt; abschliessende Dreidateien-
+Nachpruefung ab72e4d0 mit je54 nativen Checks bestanden,
 Health200. PROD nicht deployt oder migriert. Stage-Installation hat die betroffenen
 PROD-Dateien und dessen Konfiguration unveraendert per Hash bestaetigt.
 
@@ -30,7 +31,7 @@ werden erst nach vollstaendigem Ruecklesen gesetzt; der Vorgang ist auditiert.
 
 - Fixe Testfirma Profil1/Name `SVS Api Test` und unveraenderte eigene OAuth-Bindung.
 - Exakte Dokument-ID und API-Referenz; Rechnungsstatus muss weiterhin Entwurf sein.
-- Bestaetigte Kontakt-ID, alle lokal verwalteten Kontaktfelder, ausgewaehlte
+- Bestaetigte Kontakt-ID, explizit kein fremder Unterkontakt, alle lokal verwalteten Kontaktfelder, ausgewaehlte
   Zustelladresse/E-Mail und die explizit uebertragene Rechnungsanschrift.
 - Saemtliche Positionen in ihrer Reihenfolge: Anzahl, Typ, Text, Menge, Einzelpreis,
   Positionssumme, Artikel-, Einheiten- und Steuer-ID sowie zusaetzliche Rabatte,
@@ -82,7 +83,7 @@ Automatisierte Abnahme:
   Folgeaenderung, PROD-Sperre und Providerwechsel bei offenem Auftrag geprueft.
 - HTTP-Fakes pruefen den echten Transportclient: falsche Firma verhindert POST;
   Timeout fuehrt zu exakt einem Anlageversuch. Keine echten Provider-Schreibaufrufe.
-- Je53 native PostgreSQL-Checks als Runtime-Rolle auf DEV/Stage, DE/EN,
+- Je54 native PostgreSQL-Checks als Runtime-Rolle auf DEV/Stage, DE/EN,
   vollstaendiger Rollback und persistente Fixturezeilen0. Neue Ledger-/Abgleichchecks
   nutzen simulierte Providerantworten. Ein auesserer Test-DB-Transaktionsrahmen wird
   fuer echte Transferausfuehrung absichtlich abgewiesen, damit Claims nicht mit
@@ -130,3 +131,17 @@ Ledger und Migration nicht loeschen. Sobald echte Claims existieren, darf auch
 der alte Bexio-/ERP-Pfad ohne Claim-Sperre nicht wieder freigegeben werden: zuerst
 Transferfunktionen sperren und unklare Belege lesend klaeren. Kein erneuter POST
 durch Quellrollback oder Zuruecksetzen eines Auftragsstatus.
+
+## Abschliessende Unterkontakt-Pruefung
+
+Bexio contact_sub_id muss explizit null sein; abweichende oder fehlende Angaben
+blockieren die Vollbestaetigung. Der neue Transfer sendet contact_sub_id=null.
+Regression und native Fallpruefung fuer einen geaenderten Unterkontakt bei
+gleichbleibender Kontakt-ID/Betrag erfolgreich. Keine erneute Migration.
+Aktuelle Helfer deployen nur dieses Dreidateien-Delta auf der zuvor abgenommenen
+15-Dateien-Basis. Baseline-Belege:
+[DEV](evidence/agent-bexio-20261204/code-baseline-dev.json),
+[Stage](evidence/agent-bexio-20261204/code-baseline-stage.json).
+Die aktuellen dev.json/stage.json belegen die Nachpruefung mit54 Checks.
+Rueckweg zuerst aus diesen aktuellen Dreidateien-Sicherungen, dann gegebenenfalls
+die aelteren Audit-/Funktionseinfuehrungen gemaess obigem Plan.

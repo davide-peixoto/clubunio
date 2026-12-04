@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 
-NAMES = ['app/ClubUnio/Assistant/AssistantActionTools.php', 'app/ClubUnio/Assistant/AssistantReadTools.php', 'app/ClubUnio/Assistant/AssistantProvider.php', 'app/ClubUnio/Assistant/AssistantBexioEnvironment.php', 'app/ClubUnio/Assistant/AssistantBexioTransfer.php', 'app/ClubUnio/Services/AccountingProvider.php', 'app/ClubUnio/Services/BexioInvoiceVerification.php', 'app/ClubUnio/Services/BexioDispatchTrialService.php', 'app/ClubUnio/Services/BexioInvoiceTransferService.php', 'lang/de.json', 'lang/en.json', 'lang/de/assistant_bexio.php', 'lang/en/assistant_bexio.php', 'database/clubunio/2026_12_04_090000_assistant_bexio_transfers.php', 'tools/agent-billing-native-qa.php']
+NAMES = ['app/ClubUnio/Assistant/AssistantBexioTransfer.php', 'app/ClubUnio/Services/BexioInvoiceVerification.php', 'tools/agent-billing-native-qa.php']
 
 
 def main():

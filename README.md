@@ -14,7 +14,7 @@ Wiederholung0Writes, Migration192. Echte Bexio-Transfers auf PROD bleiben aus.
 
 Bestaetigte Einzeluebertragung intern freigegebener Rechnungen an die Bexio-
 Testfirma, dauerhafte Claims und kompletter Empfaenger-/Positions-/Betragsabgleich.
-Je53 native Rollbackchecks, HTTP200; PROD von diesem Ausbau unberuehrt. Stage
+Je54 native Rollbackchecks, HTTP200; PROD von diesem Ausbau unberuehrt. Stage
 braucht noch seine eigene Testverbindung; kein echter Provider-POST ausgefuehrt.
 [Umfang, Abnahme und Migration](deploy/CLUBUNIO-AGENT-BEXIO-20261204.md).
 

@@ -17,7 +17,7 @@
 - [x] Bestaetigter Transfer, vor POST dauerhaft gespeicherter eindeutiger Claim.
 - [x] Empfaenger samt Rechnungsanschrift, alle Positionen, Steuer/Waehrung/Betrag pruefen.
 - [x] Unklare Ergebnisse nur lesend klaeren; Audit, Providerwechselsperre und PROD-Grenze.
-- [x] Additive Ledger-Migration, minimale Rechte und je53 native Rollbackchecks.
+- [x] Additive Ledger-Migration, minimale Rechte und je54 native Rollbackchecks.
 - [ ] Eigene Stage-Bexio-Verbindung und kontrollierter echter Test-POST.
 - [ ] Echte Vereinsbuchhaltung/PROD separat freigeben und durch Release-Gate pruefen.
 

@@ -1,8 +1,8 @@
 {
   "target": "stage",
-  "files": 15,
-  "backup": "/root/clubunio-releases/agent-bexio-stage-1796392346982336288",
-  "source_commit": "e129f9ca185a12abea651db4c30e3f5e89a504af",
+  "files": 3,
+  "backup": "/root/clubunio-releases/agent-bexio-stage-1796397845166494736",
+  "source_commit": "ab72e4d01f8b0d3cecc232f31cb1c9f0b184c44b",
   "qa": {
     "target": "stage",
     "failed": false,
@@ -53,6 +53,7 @@
       "full_verification_audited",
       "runtime_cannot_delete_transfer_claim",
       "uncertain_claim_recovers_by_reading",
+      "unexpected_invoice_subcontact_blocked",
       "same_total_changed_position_blocked",
       "same_contact_id_changed_email_blocked",
       "full_verification_invalidated_by_local_change",
@@ -71,20 +72,8 @@
   "health": 200,
   "data_migration": false,
   "hashes": {
-    "app/ClubUnio/Assistant/AssistantActionTools.php": "9655ab57ad9f9f55d8e733e1c5f29d67499241a2e200d17b55eb74e3b3932b0c",
-    "app/ClubUnio/Assistant/AssistantReadTools.php": "da3d8a6224a36ae072111a00826a07f41b5c9c8ac3f2370e8cf64b0d65e5bbc5",
-    "app/ClubUnio/Assistant/AssistantProvider.php": "16961fa1cd1e079f79edc2f72edbf19763299a38888ad66fcf9e6e84759b0f25",
-    "app/ClubUnio/Assistant/AssistantBexioEnvironment.php": "d16044d38544368e0a85dde489ec2d6aae22789b367e8f3db8581b23c6046036",
-    "app/ClubUnio/Assistant/AssistantBexioTransfer.php": "2fe8c7e5f936a20ecc3c6f3d9db4ac5f2011ce3c627c43c311204485e529aedc",
-    "app/ClubUnio/Services/AccountingProvider.php": "ef48553c887ea54e3d1c666b62a5e72b246dc8a4f233c4b8af7e0bb5621d24b7",
-    "app/ClubUnio/Services/BexioInvoiceVerification.php": "91439a8f1cb2d3ca23c829ea463e808cb5ca3e86af88d74bcad45487e4921be1",
-    "app/ClubUnio/Services/BexioDispatchTrialService.php": "d043a4a926252902147eba7f87561e2dec1fc41685e321e927f81c8a8c03ab32",
-    "app/ClubUnio/Services/BexioInvoiceTransferService.php": "05b7d1c5584aa50a50001c670a3a607ed45bbd53ae04e5641a75f613170e959b",
-    "lang/de.json": "a855e6273ba9bec06473e2835f2e840f09bc3218bc7f7c71c79e156cc25dad78",
-    "lang/en.json": "23e4b8f8190132cae7e8b80f6dbd29942852c2f7aa67c49bce52926b3faf32fd",
-    "lang/de/assistant_bexio.php": "d2fd548e84d87fe82d76acb80bdec0588476eca6c67a2404a3d7db8fdec6c562",
-    "lang/en/assistant_bexio.php": "615e8595a4070eefdbe55e1b5aedbca4eba84dd8fd92b652d96674ffba155c4c",
-    "database/clubunio/2026_12_04_090000_assistant_bexio_transfers.php": "47898ab75e63d01ef83fe5914d0f4e877db2a3449a1021f5a6bd0e2f1544d391",
-    "tools/agent-billing-native-qa.php": "5204dc431b37e83d495eb02f796d3da636768e124838ef26a90460d1c0becd26"
+    "app/ClubUnio/Assistant/AssistantBexioTransfer.php": "11cbb51fb32030d45549d29dc232615508ce7b78787a846842c9150de851aa94",
+    "app/ClubUnio/Services/BexioInvoiceVerification.php": "85e5a79cbf5e47a4b96297591a0bf060d85301ce07a634663ed02204541719fa",
+    "tools/agent-billing-native-qa.php": "dc85c9d6e64bb00699fdd41452cadf285ab602e6c7866e3d492d61794721a8af"
   }
 }

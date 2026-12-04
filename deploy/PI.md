@@ -13,7 +13,7 @@ Nachricht oder externe Rechnungsuebertragung. [Versand](CLUBUNIO-MESSAGE-DELIVER
 ## Bexio-Rechnungsagent DEV/Stage (04.12.2026)
 
 15 gezielte Dateien pro Instanz, neue Transfer-Ledgertabelle mit minimalen Rechten,
-verschluesseltem Schema-Backup und DDL-Rollbackprobe. Je53 native Checks DE/EN,
+verschluesseltem Schema-Backup und DDL-Rollbackprobe. Je54 native Checks DE/EN,
 vollstaendiger Fixture-Rollback, HTTP200. Bestehende Konfiguration erhalten, keine
 PROD-Promotion. DEV-Testfirma live lesend bestaetigt; Stage-OAuth fehlt.
 [Belege, Grenzen und Migration](CLUBUNIO-AGENT-BEXIO-20261204.md).

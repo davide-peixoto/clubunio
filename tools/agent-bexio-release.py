@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 
-NAMES = ['app/ClubUnio/Assistant/AssistantActionTools.php', 'app/ClubUnio/Assistant/AssistantReadTools.php', 'app/ClubUnio/Assistant/AssistantProvider.php', 'app/ClubUnio/Assistant/AssistantBexioEnvironment.php', 'app/ClubUnio/Assistant/AssistantBexioTransfer.php', 'app/ClubUnio/Services/AccountingProvider.php', 'app/ClubUnio/Services/BexioInvoiceVerification.php', 'app/ClubUnio/Services/BexioDispatchTrialService.php', 'app/ClubUnio/Services/BexioInvoiceTransferService.php', 'lang/de.json', 'lang/en.json', 'lang/de/assistant_bexio.php', 'lang/en/assistant_bexio.php', 'database/clubunio/2026_12_04_090000_assistant_bexio_transfers.php', 'tools/agent-billing-native-qa.php']
+NAMES = ['app/ClubUnio/Assistant/AssistantBexioTransfer.php', 'app/ClubUnio/Services/BexioInvoiceVerification.php', 'tools/agent-billing-native-qa.php']
 
 
 def main():
@@ -25,7 +25,7 @@ def main():
         names = NAMES
         code = "from pathlib import Path;import json,base64;r=Path(" + repr(root) + ");print(json.dumps({n:base64.b64encode((r/n).read_bytes()).decode()if(r/n).is_file()else None for n in " + repr(names) + "}))"
         native = json.loads(subprocess.check_output(["ssh", "-o", "BatchMode=yes", host, ("sudo -n " if dev else "") + "python3 -c " + shlex.quote(code)]))
-        feature = subprocess.check_output(["git", "rev-parse", "e129f9ca"]).decode().strip()
+        feature = subprocess.check_output(["git", "rev-parse", "ab72e4d0"]).decode().strip()
         files = {}; before = {}
 
         def content(ref, name):
@@ -35,7 +35,7 @@ def main():
         for n in names:
             actual = base64.b64decode(native[n]) if native[n] is not None else None
             before[n] = hashlib.sha256(actual).hexdigest() if actual is not None else None
-            base = content("8f7c9083", n)
+            base = content("e129f9ca", n)
             new = content(feature, n) if n != "tools/agent-billing-native-qa.php" else Path(n).read_bytes().replace(b"\r\n", b"\n")
             assert new is not None
             if n in ["lang/de.json", "lang/en.json"]:
