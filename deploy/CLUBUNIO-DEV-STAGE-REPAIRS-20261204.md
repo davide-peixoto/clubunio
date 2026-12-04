@@ -36,5 +36,8 @@ Rueckweg: nach aktuellem Hashabgleich ausschliesslich die drei eigenen
 Vorherdateien samt Owner/ACL zuruecknehmen und passenden FPM-Pool neu laden.
 Konfiguration, Daten und fremde Releases niemals pauschal zuruecksetzen.
 
-Android28 wird separat neu gebaut und ausschliesslich intern getestet;
-Bereitstellungsnachweis und Updatekatalog werden im Android-Releasebeleg gefuehrt.
+Android28 ist separat neu gebaut und ausschliesslich intern bereitgestellt;
+DEV/Stage-Updatekatalog28 per HTTPS bestaetigt, PROD-Katalog unveraendert.
+[Android-Releasebeleg](CLUBUNIO-ANDROID28-INTERNAL-20261204.md).
+Nach dem Commit auch vollstaendige GitHub-Offline-Regression47235236548 und
+Platform owner checks47235236377 erfolgreich.
