@@ -4,7 +4,7 @@ namespace App\ClubUnio\Http;
 
 use App\ClubUnio\Models\Tenant;
 use App\ClubUnio\Jobs\TriageSupportTicket;
-use App\ClubUnio\Services\{LanguagePreferences, SupportAccess, ZammadSupport};
+use App\ClubUnio\Services\{LanguagePreferences, SupportAccess, ErpNextSupport};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Crypt, DB};
 use Illuminate\Support\Str;
@@ -56,16 +56,14 @@ final class SupportCenterController
             $response->headers->set('Content-Disposition', $response->headers->makeDisposition('attachment', $file->filename, 'attachment'));
             return $response;
         }
-        if ($request->isMethod('POST') && in_array($request->input('operation'), ['zammad_export', 'zammad_reconcile'], true)) {
-            $zammad = app(ZammadSupport::class);
-            abort_unless($platform && $zammad->enabled(), 403);
-            $export = $request->input('operation') === 'zammad_export';
-            $fields = $request->validate(['ticket' => 'required|uuid',
-                'confirmed' => $export ? 'accepted' : 'prohibited', 'remote_id' => $export ? 'prohibited' : 'required|integer|min:1']);
-            $ok = $export ? $zammad->export($fields['ticket']) : $zammad->reconcile($fields['ticket'], (int) $fields['remote_id']);
+        if ($request->isMethod('POST') && $request->input('operation') === 'erpnext_sync') {
+            $erpnext = app(ErpNextSupport::class);
+            abort_unless($platform && $erpnext->enabled(), 403);
+            $fields = $request->validate(['ticket' => 'required|uuid', 'confirmed' => 'accepted']);
+            $ok = $erpnext->sync($actor,$fields['ticket']);
             if ($request->expectsJson()) return response()->json(['data' => ['linked' => $ok]], $ok ? 200 : 502);
             return redirect()->route('clubunio.platform.support', $this->inboxFilters($request) + ['ticket' => $fields['ticket']])
-                ->with('zammad_result', $ok ? 'linked' : 'attention');
+                ->with('erpnext_result', $ok ? 'linked' : 'attention');
         }
         if ($request->isMethod('POST') && $request->input('operation') === 'ask') {
             $input = $request->validate(['body' => 'required|string|max:500', 'previous_topic' => ['nullable','string',Rule::in(\App\ClubUnio\Services\SupportGuide::TOPICS)]]);
@@ -77,7 +75,7 @@ final class SupportCenterController
         }
         if ($request->isMethod('POST')) {
             abort_unless($platform || $club !== null, 403);
-            $d = $request->validate(['operation' => 'required|in:create,reply,escalate,close,article,assign',
+            $d = $request->validate(['operation' => 'required|in:create,reply,platform_reply,escalate,close,article,assign',
                 'ticket' => 'nullable|uuid', 'subject' => 'nullable|string|max:160', 'body' => 'nullable|string|max:10000',
                 'internal' => 'nullable|boolean', 'audience' => 'nullable|in:public,club,club_staff,platform',
                 'locale' => 'nullable|in:de,en', 'article_id' => 'nullable|integer|min:1', 'published' => 'nullable|boolean',
@@ -87,8 +85,9 @@ final class SupportCenterController
             abort_if(isset($d['diagnostics']) && ($d['operation']!=='create'||!$request->attributes->has('mobile.actor')||$club===null),422);
             if(isset($d['diagnostics'])) $d['diagnostics']=app(\App\ClubUnio\Services\SupportDiagnostics::class)->encode($d['diagnostics'],$actor,(int)$club);
             abort_if(!empty($d['share']) && $d['operation'] !== 'escalate', 422);
-            abort_if(isset($d['attachment']) && !in_array($d['operation'], ['create','reply'], true), 422);
-            $id = $db->transaction(function () use ($db, $tickets, $d, $club, $platform, $staff, $actor, $assignees, $editableArticles, $locale) {
+            abort_if(isset($d['attachment']) && !in_array($d['operation'], ['create','reply','platform_reply'], true), 422);
+            $erpTicket = null;
+            $id = $db->transaction(function () use ($db, $tickets, $d, $club, $platform, $staff, $actor, $assignees, $editableArticles, $locale, &$erpTicket) {
                 $body = trim($d['body'] ?? '');
                 $title = trim($d['subject'] ?? '');
                 $operation = $d['operation'];
@@ -118,10 +117,18 @@ final class SupportCenterController
                     $id = $ticket->id;
                     if ($operation === 'close') {
                         abort_unless($staff || $platform, 403);
+                        abort_if($platform && app(ErpNextSupport::class)->linked($id),409,trans('owner_erpnext.status_in_erp'));
                         $tickets()->where('id', $id)->update(['status' => 'closed']);
                         return $id;
                     }
                     abort_if($ticket->status === 'closed', 409);
+                    if ($operation === 'platform_reply') {
+                        abort_unless($staff && !$platform,403);
+                        $ownerTicket=$db->table('clubora.support_tickets')->where('tenant_id',$club)->where('audience','platform')
+                            ->where('source_id',$ticket->id)->lockForUpdate()->first();
+                        abort_unless($ownerTicket && $ownerTicket->status!=='closed',409,trans('owner_erpnext.closed'));
+                        $id=$ownerTicket->id;$erpTicket=$id;
+                    }
                     if ($operation === 'assign') {
                         abort_unless($staff || $platform, 403);
                         $assignee = $d['assignee_id'] ?? null;
@@ -136,6 +143,7 @@ final class SupportCenterController
                         $id = (string) Str::uuid();
                         $db->table('clubora.support_tickets')->insert(['id' => $id, 'tenant_id' => $club, 'requester_id' => $actor->id,
                             'audience' => 'platform', 'source_id' => $ticket->id, 'subject' => $title]);
+                        $erpTicket=$id;
                     }
                 }
                 abort_unless($body !== '', 422);
@@ -175,8 +183,17 @@ final class SupportCenterController
                 if (in_array($operation, ['create','escalate'], true)) {
                     TriageSupportTicket::enqueue($id, $club, $operation === 'create' ? 'club' : 'platform', $locale);
                 }
-                return $operation === 'escalate' ? $ticket->id : $id;
+                return in_array($operation,['escalate','platform_reply'],true) ? $ticket->id : $id;
             });
+            if ($platform && $id && $d['operation']==='reply') $erpTicket=$id;
+            if ($erpTicket) {
+                try {app(ErpNextSupport::class)->queue($erpTicket);}
+                catch (\Throwable) {
+                    // The local message has committed: never report its acceptance as failed.
+                    if ($db->getSchemaBuilder()->hasTable('clubora.support_erpnext_links'))
+                        $db->table('clubora.support_erpnext_links')->where('ticket_id',$erpTicket)->update(['status'=>'attention','updated_at'=>now()]);
+                }
+            }
             if ($platformWeb) {
                 return redirect()->route('clubunio.platform.support', $id
                     ? $this->inboxFilters($request) + ['ticket' => $id] : ['tab' => 'knowledge']);
@@ -227,6 +244,7 @@ final class SupportCenterController
                 $files = $db->table('clubora.support_attachments')->whereIn('post_id', $posts->pluck('id'))
                     ->get(['id','post_id','filename','mime'])->groupBy('post_id');
                 foreach ($posts as $post) $post->attachments = $files->get($post->id, collect());
+                if ($platform) $posts=$posts->concat(app(ErpNextSupport::class)->replies($selected->id))->sortBy('created_at')->values();
                 if ($platformWeb) {
                     $selected->club_name = $db->table('clubora.support_tickets as ticket')
                         ->join('clubora.tenants as tenant', 'tenant.id', '=', 'ticket.tenant_id')
@@ -235,8 +253,12 @@ final class SupportCenterController
                 if ($staff && !$platform) {
                     $escalation = $db->table('clubora.support_tickets')->where('tenant_id', $club)->where('audience', 'platform')
                         ->where('source_id', $selected->id)->first(['id','status']);
-                    if ($escalation) $updates = $db->table('clubora.support_posts')->where('ticket_id', $escalation->id)
-                        ->where('internal', false)->orderBy('id')->limit(200)->get(['body','created_at']);
+                    if ($escalation) {
+                        $updates = $db->table('clubora.support_posts')->where('ticket_id', $escalation->id)
+                            ->where('internal', false)->orderBy('id')->limit(200)->get(['body','created_at'])
+                            ->concat(app(ErpNextSupport::class)->replies($escalation->id))->sortBy('created_at')->values();
+                        $selected->platform_support_open=$escalation->status!=='closed';
+                    }
                 }
             }
         }
@@ -253,8 +275,10 @@ final class SupportCenterController
                 $data['editableArticles'] = $editableArticles()->orderBy('title')->limit(100)->get();
             }
         }
-        if ($platform && $selected && !$request->expectsJson() && app(ZammadSupport::class)->enabled()) {
-            $data['zammad'] = app(ZammadSupport::class)->detail($selected->id);
+        if ($platform && $selected && !$request->expectsJson()) {
+            $service=app(ErpNextSupport::class);
+            $data['erpnext'] = $service->enabled() ? $service->detail($selected->id) : ['enabled'=>false,'customer_ready'=>false,'status'=>null,'url'=>null];
+            $data['erpnextLinked']=$service->linked($selected->id);
         }
         $view = $platformWeb ? 'clubunio.support.platform-center' : 'clubunio.support.center';
         if ($platformWeb) $data += compact('actor', 'tab', 'filters');

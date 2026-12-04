@@ -26,7 +26,7 @@ CREATE TABLE clubora.accounts (id integer PRIMARY KEY, display_name text, active
 CREATE TABLE clubora.tenants (id integer PRIMARY KEY, name text);
 CREATE TABLE clubora.tenant_accounts (account_id integer, tenant_id integer, role text);
 CREATE TABLE clubora.support_tickets (id text PRIMARY KEY, tenant_id integer, requester_id integer, subject text, status text, audience text, assignee_id integer, created_at text);
-CREATE TABLE clubora.support_posts (id integer PRIMARY KEY, ticket_id text, body text, internal boolean, created_at text);
+CREATE TABLE clubora.support_posts (id integer PRIMARY KEY, ticket_id text, author_id integer, body text, internal boolean, created_at text DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE clubora.support_attachments (id text, post_id integer, filename text, mime text);
 CREATE TABLE clubora.support_articles (id integer PRIMARY KEY, tenant_id integer, audience text, published boolean, locale text, title text, body text, video_url text);
 CREATE TABLE clubora.support_public_requests (id text, tenant_id integer, payload text, created_at text);
@@ -55,6 +55,32 @@ SQL);
             ->assertDontSee('Synthetic own ticket')->assertDontSee('Foreign ticket');
         $this->get('/support/club/1?ticket='.self::OTHER)->assertNotFound();
         $this->get('/support/club/1?q=missing')->assertOk()->assertDontSee('Synthetic own ticket');
+    }
+
+    public function test_office_followup_is_explicitly_routed_to_the_escalation_and_members_cannot_use_it(): void
+    {
+        $db=DB::connection('clubunio');$db->statement('ALTER TABLE clubora.support_tickets ADD COLUMN source_id text');
+        $owner='ec684d38-2953-4514-90f1-d0d2ca28bb4f';
+        $db->table('clubora.support_tickets')->insert(['id'=>$owner,'tenant_id'=>1,'requester_id'=>1,'subject'=>'Owner escalation',
+            'status'=>'open','audience'=>'platform','source_id'=>self::OWN]);
+        $this->actingAs(Account::findOrFail(2),'clubunio')->post('/support/club/1',['operation'=>'platform_reply','ticket'=>self::OWN,'body'=>'Forbidden'])->assertForbidden();
+        $this->actingAs(Account::findOrFail(1),'clubunio')->post('/support/club/1',['operation'=>'platform_reply','ticket'=>self::OWN,'body'=>'Explicit owner follow-up'])->assertRedirect();
+        $this->assertSame('Explicit owner follow-up',$db->table('clubora.support_posts')->where('ticket_id',$owner)->value('body'));
+        $this->assertSame(0,$db->table('clubora.support_posts')->where('ticket_id',self::OWN)->count());
+        $this->post('/support/club/1',['operation'=>'platform_reply','ticket'=>self::OWN,'body'=>'Private note','internal'=>1])->assertForbidden();
+        $this->assertSame(1,$db->table('clubora.support_posts')->where('ticket_id',$owner)->count());
+    }
+
+    public function test_imported_public_answers_are_visible_only_to_the_correct_club_staff(): void
+    {
+        $db=DB::connection('clubunio');$db->statement('ALTER TABLE clubora.support_tickets ADD COLUMN source_id text');
+        $db->unprepared('CREATE TABLE clubora.support_erpnext_replies(id integer PRIMARY KEY,ticket_id text,body text,created_at text)');
+        $owner='ec684d38-2953-4514-90f1-d0d2ca28bb4f';
+        $db->table('clubora.support_tickets')->insert(['id'=>$owner,'tenant_id'=>1,'requester_id'=>1,'subject'=>'Owner escalation',
+            'status'=>'open','audience'=>'platform','source_id'=>self::OWN]);
+        $db->table('clubora.support_erpnext_replies')->insert(['ticket_id'=>$owner,'body'=>'Published ERP answer','created_at'=>now()]);
+        $this->actingAs(Account::findOrFail(1),'clubunio')->get('/support/club/1?ticket='.self::OWN)->assertOk()->assertSee('Published ERP answer')->assertSee('An ClubUnio antworten');
+        $this->actingAs(Account::findOrFail(2),'clubunio')->get('/support/club/1?ticket='.self::OWN)->assertOk()->assertDontSee('Published ERP answer')->assertDontSee('An ClubUnio antworten');
     }
 
     public function test_member_can_use_chat_and_creation_but_not_editorial(): void

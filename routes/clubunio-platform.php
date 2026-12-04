@@ -41,6 +41,7 @@ Route::get('/platform/oidc/callback', [\App\ClubUnio\Http\PlatformOidcController
 Route::get('/vereinslogin/oidc/platform-migration', [\App\ClubUnio\Http\PlatformOidcController::class, 'start'])
     ->middleware('throttle:20,1')->block(10,10)->name('clubunio.verein.oidc.platform-migration');
 Route::prefix('platform')->middleware(RequirePlatformAdministrator::class)->group(function () {
+    Route::match(['get','post'],'/erpnext', \App\ClubUnio\Http\PlatformErpNextController::class)->middleware('throttle:30,1')->name('clubunio.platform.erpnext');
     Route::post('/language', [\App\ClubUnio\Http\PlatformOwnerController::class, 'language'])->middleware('throttle:30,1')->name('clubunio.platform.language');
     Route::get('/owner', [\App\ClubUnio\Http\PlatformOwnerController::class, 'dashboard'])->name('clubunio.platform.owner');
     Route::get('/operations', [\App\ClubUnio\Http\PlatformOwnerController::class, 'operations'])->name('clubunio.platform.operations');

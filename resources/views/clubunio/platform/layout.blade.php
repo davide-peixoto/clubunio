@@ -21,6 +21,7 @@
 ['clubunio.platform.owner', 'platform_redesign.overview', 'heroicon-o-squares-2x2', request()->routeIs('clubunio.platform.owner')],
 ['clubunio.platform.index', 'platform_redesign.clubs', 'heroicon-o-building-office-2', request()->routeIs('clubunio.platform.index','clubunio.platform.show','clubunio.platform.onboarding*','clubunio.platform.smtp*','clubunio.platform.subscription','clubunio.platform.ai*','clubunio.platform.provisioning')],
 ['clubunio.platform.subscriptions', 'platform_redesign.billing', 'heroicon-o-credit-card', request()->routeIs('clubunio.platform.subscriptions*')],
+['clubunio.platform.erpnext', 'owner_erpnext.title', 'heroicon-o-building-office', request()->routeIs('clubunio.platform.erpnext')],
 ['clubunio.platform.operations', 'platform_redesign.operations', 'heroicon-o-signal', request()->routeIs('clubunio.platform.operations*')],
 ['clubunio.platform.monitoring', 'platform_monitoring.title', 'heroicon-o-chart-bar', request()->routeIs('clubunio.platform.monitoring*')],
 ])

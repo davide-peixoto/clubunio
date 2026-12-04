@@ -1,5 +1,13 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## ERPNext Owner-Support (04.12.2026)
+
+Owner-ERPNext-Kundencockpit und Issue-Anbindung ersetzen den aktiven Zammad-Pfad.
+PROD-Release wird zuerst auf PostgreSQL-/ERPNext-Kopien und ueber den verbindlichen
+SVS-Releasevertrag geprueft. DEV/Stage noch nicht ausgerollt; eigene stabile
+Namespaces und private API-Konfiguration erforderlich. Umsetzung und Abnahme:
+[ERPNext Owner-Support](CLUBUNIO-OWNER-ERPNEXT-SUPPORT-20261204.md).
+
 ## Rechnungsagent auf DEV/Stage (04.12.2026)
 
 Bestehender Assistent um Saison-/Beitragspruefung, bestaetigte Entwurfserstellung

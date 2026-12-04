@@ -1,5 +1,12 @@
 # ClubUnio
 
+## Owner-Support mit ERPNext (04.12.2026)
+
+Zammad aus aktiver Runtime entfernt. Owner-Kundencockpit und ERPNext-Issues mit
+expliziten Eskalationen, veroeffentlichten Antworten und Mandantentrennung
+implementiert; lokale und isolierte native Abnahmen bestanden. Release und
+Betrieb: [ERPNext Owner-Support](deploy/CLUBUNIO-OWNER-ERPNEXT-SUPPORT-20261204.md).
+
 ## Rechnungsagent: erster lokaler Ausbau (04.12.2026)
 
 Saisonbezogene Beitragsluecken und Ausnahmen, einzeln bestaetigte Entwuerfe und

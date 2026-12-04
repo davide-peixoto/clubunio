@@ -1,5 +1,15 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Owner-Kundenstamm und ERPNext-Support (04.12.2026)
+
+- [x] Aktiven Zammad-Handoff durch ERPNext-Issues ersetzen; historische Daten erhalten.
+- [x] Eigenes Owner-Kundencockpit, eindeutige Referenzen und bestaetigte Zuordnung.
+- [x] Nur freigegebene Eskalationen exportieren; Antworten explizit veroeffentlichen.
+- [x] DE/EN, Dublettenschutz, Finanzrechte gesperrt, lokale/native Kopietests.
+- [ ] Gated PROD-Release und Betriebsbeleg abschliessen; DEV/Stage separat nachziehen.
+
+Details: [ERPNext Owner-Support](CLUBUNIO-OWNER-ERPNEXT-SUPPORT-20261204.md).
+
 ## Rechnungsagent: erster lokaler Ausbau (04.12.2026)
 
 - [x] Saisonwahl, paginierte Pruefung aktiver Saisonspieler und Ausnahmeklassifikation.
