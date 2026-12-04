@@ -44,7 +44,7 @@ def main():
         qa=json.loads(run([php,'tools/message-delivery-native-qa.php',str(root),env],True));assert not qa['failed']and qa['read_only']and qa['outbound']==0
         billing=None
         if env=='prod':
-            billing=json.loads(run([php,'tools/agent-billing-native-qa.php',str(root)],True))
+            billing=json.loads(run([php,'tools/agent-billing-native-qa.php',str(root),env],True))
             assert billing['target']=='prod'and not billing['failed']and billing['rollback']and billing['persistent_fixture_rows']==0 and billing['outbound']==0
         assert all(digest(root/n)==h for n,h in protected.items()),'Protected configuration changed'
         assert all(digest(root/n)==hashlib.sha256(b).hexdigest()for n,b in files.items())
