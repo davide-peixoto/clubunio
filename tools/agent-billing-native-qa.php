@@ -1,10 +1,10 @@
 <?php
 
-// Explicit DEV/Stage native service checks; synthetic records, outer rollback, no delivery.
-if (PHP_SAPI !== 'cli' || ! in_array($argv[2] ?? '', ['dev', 'stage'], true)) exit(2);
+// Explicit native service checks; synthetic records, outer rollback, no delivery.
+if (PHP_SAPI !== 'cli' || ! in_array($argv[2] ?? '', ['dev', 'stage', 'prod'], true)) exit(2);
 $environment = $argv[2];
 $root = realpath($argv[1] ?? '');
-$expected = $environment === 'dev' ? realpath('/var/www/svs-laravel/current') : '/home/runcloud/webapps/ClubUnioStage';
+$expected = $environment === 'dev' ? realpath('/var/www/svs-laravel/current') : '/home/runcloud/webapps/ClubUnio'.ucfirst($environment);
 if (! $root || $root !== $expected) exit(2);
 require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
@@ -31,6 +31,15 @@ $reject = function (callable $operation, $name) use ($assert) {
 $db->beginTransaction();
 try {
     $db->statement("SET LOCAL statement_timeout='30s'");
+    if ($environment === 'prod') {
+        $assert(! app(\App\ClubUnio\Assistant\AssistantBexioEnvironment::class)->enabled(), 'real_prod_external_transfer_remains_blocked');
+        // Only this CLI process substitutes the environment boundary. All provider
+        // clients below are deterministic fakes; real PROD configuration is retained.
+        app()->instance(\App\ClubUnio\Assistant\AssistantBexioEnvironment::class,
+            new class extends \App\ClubUnio\Assistant\AssistantBexioEnvironment {
+                public function enabled(): bool { return true; }
+            });
+    }
     $tenant = Tenant::create(['slug' => 'agent-billing-qa-'.bin2hex(random_bytes(6)), 'name' => 'Synthetic billing agent QA']);
     $foreign = Tenant::create(['slug' => 'agent-billing-other-'.bin2hex(random_bytes(6)), 'name' => 'Synthetic foreign club']);
     $tenantIds = [$tenant->id, $foreign->id];
