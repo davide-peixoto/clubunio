@@ -3,6 +3,7 @@ import base64
 import os
 from pathlib import Path
 import shutil
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -61,7 +62,9 @@ def check_commit(commit):
             ['php', 'artisan', 'test', '--compact'],
         ]:
             print('Pre-push ' + commit[:12] + ': ' + ' '.join(command), flush=True)
-            result = subprocess.run(command, cwd=checkout, env=env, stdin=subprocess.DEVNULL)
+            # Windows CreateProcess needs the resolved .bat suffix for Composer.
+            executable = shutil.which(command[0], path=env.get('PATH')) or command[0]
+            result = subprocess.run([executable, *command[1:]], cwd=checkout, env=env, stdin=subprocess.DEVNULL)
             if result.returncode:
                 print('Push blocked: fix the failed check and rerun the complete suite.', file=sys.stderr)
                 return 1
