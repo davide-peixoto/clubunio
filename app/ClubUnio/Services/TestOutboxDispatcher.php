@@ -15,6 +15,7 @@ class TestOutboxDispatcher
             throw new \InvalidArgumentException('Unknown outbox');
         }
         $result = ['accepted' => 0, 'failed' => 0];
+        if (! app(MessageDeliveryGate::class)->allowed()) return $result;
         if ($table === 'registration_events' && !config('clubunio-registration-onboarding.messages_enabled', true)) return $result;
         if (! app()->environment(['local', 'testing', 'staging']) || ! config('clubunio-integrations.test_mail_enabled')) {
             return $result;

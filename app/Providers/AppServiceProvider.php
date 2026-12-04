@@ -110,7 +110,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(AccountMemberLink::class, ReadOnlyPolicy::class);
         Gate::policy(InvoiceWorkflowStatus::class, CatalogPolicy::class);
         config(['mail.mailers.clubunio_test' => config('clubunio-integrations.smtp')]);
-        Event::listen(MessageSending::class, TestMailGuard::class);
+        Event::listen(MessageSending::class, \App\ClubUnio\Services\MessageDeliveryGate::class);
+        Event::listen(\Illuminate\Notifications\Events\NotificationSending::class, [\App\ClubUnio\Services\MessageDeliveryGate::class, 'handleNotification']);
         Gate::policy(MessageTemplate::class, ReadOnlyPolicy::class);
         Gate::policy(MessageTemplateRevision::class, ReadOnlyPolicy::class);
         foreach (['ClubFunction', 'Qualification',

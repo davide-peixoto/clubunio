@@ -12,6 +12,7 @@ final class MobilePushFcm
 {
     public function send(array $serverApp, string $registrationToken, MobilePushEnvelope $envelope, ?array $notification = null): array
     {
+        if (! app(\App\ClubUnio\Services\MessageDeliveryGate::class)->allowed()) return ['state' => 'attention', 'code' => 'prelaunch_held'];
         $project = $serverApp['project_id'] ?? '';
         if (! preg_match('/^[a-z][a-z0-9-]{4,61}[a-z0-9]$/D', $project)
             || ! is_string($registrationToken) || strlen($registrationToken) < 20 || strlen($registrationToken) > 4096

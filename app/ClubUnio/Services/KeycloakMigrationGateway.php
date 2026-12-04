@@ -37,6 +37,7 @@ final class KeycloakMigrationGateway
     /** The caller must supply the subject persisted by createApplicant, never an email lookup. */
     public function inviteApplicant(string $subject, string $email, string $locale): void
     {
+        app(MessageDeliveryGate::class)->assertAllowed();
         $configuration = $this->applicantConfiguration($locale);
         $this->assertApplicantEmail($email);
         if (!$this->applicantSubject($subject)) {
@@ -78,6 +79,7 @@ final class KeycloakMigrationGateway
 
     public function invite(string $subject, string $email, array $names = []): void
     {
+        app(MessageDeliveryGate::class)->assertAllowed();
         [$http, $url, $user] = $this->recipient($subject, $email);
         $this->fillMissingNames($http, $url, $user, $names);
         $actions = ['UPDATE_PASSWORD', 'CONFIGURE_TOTP'];

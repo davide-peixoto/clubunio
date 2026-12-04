@@ -10,6 +10,7 @@ final class CampaignMailQueue
 {
     public function enabled(): bool
     {
+        if (! app(MessageDeliveryGate::class)->allowed()) return false;
         return MemberCampaignService::devTestMode() || (app()->environment('staging') && config('app.url') === 'https://stage.clubunio.com'
             && config('clubunio-campaign-mail.enabled') && config('clubunio-integrations.test_mail_enabled'));
     }

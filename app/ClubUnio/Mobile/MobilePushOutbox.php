@@ -115,6 +115,7 @@ final class MobilePushOutbox
     /** Explicit worker operation, never called from message/account requests. */
     public function deliverOne(?string $onlyId = null): bool
     {
+        if (! app(\App\ClubUnio\Services\MessageDeliveryGate::class)->allowed()) return false;
         if ($onlyId !== null && ! Str::isUuid($onlyId)) throw new \InvalidArgumentException('A valid push outbox UUID is required');
         if (! config('clubunio-mobile-push.enabled', false) || ! config('clubunio-mobile-push.delivery_enabled', false)) return false;
         $db = DB::connection('clubunio');
