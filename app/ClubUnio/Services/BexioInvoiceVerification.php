@@ -80,6 +80,9 @@ class BexioInvoiceVerification
             || ! $this->contact($expected['contact'], $contact)) {
             $errors[] = 'recipient';
         }
+        if (! array_key_exists('contact_sub_id', $remote) || $remote['contact_sub_id'] !== null) {
+            $errors[] = 'recipient';
+        }
         if (! is_string($remote['contact_address'] ?? null) || ! is_string($payload['contact_address_manual'] ?? null)
             || trim(preg_replace('/\s+/u', ' ', $remote['contact_address'])) !== trim(preg_replace('/\s+/u', ' ', $payload['contact_address_manual']))) {
             $errors[] = 'recipient';

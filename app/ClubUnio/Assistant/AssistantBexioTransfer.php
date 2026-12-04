@@ -87,6 +87,7 @@ class AssistantBexioTransfer
         $contact = app(BexioContactPayload::class)->build($tenant, $invoice->member);
         $contact['mail_second'] = null;
         $payload = $domain['_request']['payload'];
+        $payload['contact_sub_id'] = null;
         $payload['contact_address_manual'] = implode("\n", array_filter([
             trim(($contact['name_2'] ?? '').' '.($contact['name_1'] ?? '')),
             trim((string) ($contact['address_addition'] ?? '')),

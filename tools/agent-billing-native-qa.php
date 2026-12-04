@@ -151,6 +151,7 @@ try {
     $local = (new ReflectionMethod($transfer, 'local'))->invoke($transfer, $invoice);
     $contact = ['name_1' => 'Synthetic', 'name_2' => 'Player', 'mail' => 'fixture@example.invalid', 'postcode' => '4450'];
     $payload = ['api_reference' => 'clubunio:'.$tenant->id.':invoice:'.$invoice->id, 'contact_id' => 40, 'currency_id' => 1,
+        'contact_sub_id' => null,
         'contact_address_manual' => "Synthetic Player\n4450 Sissach", 'mwst_type' => 2, 'mwst_is_net' => true,
         'is_valid_from' => '2026-12-04', 'is_valid_to' => '2026-12-24',
         'positions' => [['type' => 'KbPositionCustom', 'unit_id' => 1, 'tax_id' => 2, 'text' => 'Synthetic annual contribution', 'amount' => '1', 'unit_price' => '300.00']]];
@@ -187,6 +188,10 @@ try {
         ->where('object_id', $invoice->id)->where('after_value', 'like', '%assistant_bexio_verification%')->exists(), 'full_verification_audited');
     $assert(! $db->selectOne("SELECT has_table_privilege(current_user,'clubunio.assistant_bexio_transfers','DELETE') AS allowed")->allowed, 'runtime_cannot_delete_transfer_claim');
     $assert($db->table('clubunio.assistant_bexio_transfers')->where('id', $claim)->value('remote_id') === '123', 'uncertain_claim_recovers_by_reading');
+    $fullClient->invoice['contact_sub_id'] = 99;
+    $full = $reads->execute($admin, $tenant, 'read_bexio_transfer', ['invoice_id' => $invoice->id]);
+    $assert(! $full['full_transfer_verified'] && in_array('recipient', $full['mismatches'], true), 'unexpected_invoice_subcontact_blocked');
+    $fullClient->invoice['contact_sub_id'] = null;
     $fullClient->invoice['positions'][0]['text'] = 'Wrong service with same total';
     $full = $reads->execute($admin, $tenant, 'read_bexio_transfer', ['invoice_id' => $invoice->id]);
     $assert(! $full['full_transfer_verified'] && in_array('positions', $full['mismatches'], true), 'same_total_changed_position_blocked');

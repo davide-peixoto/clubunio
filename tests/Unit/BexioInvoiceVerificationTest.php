@@ -12,6 +12,7 @@ class BexioInvoiceVerificationTest extends TestCase
     {
         return [
             'wrong contact' => [['contact_id'], 41, 'recipient'],
+            'unexpected invoice subcontact' => [['contact_sub_id'], 99, 'recipient'],
             'overridden invoice address' => [['contact_address'], 'Wrong Address', 'recipient'],
             'wrong reference' => [['api_reference'], 'other', 'identity'],
             'wrong document' => [['id'], 999, 'identity'],
@@ -44,6 +45,7 @@ class BexioInvoiceVerificationTest extends TestCase
         $position = ['type' => 'KbPositionArticle', 'article_id' => 3, 'unit_id' => 1, 'tax_id' => 2,
             'text' => 'Membership &amp; training', 'amount' => '1', 'unit_price' => '10.00'];
         $payload = ['api_reference' => 'clubunio:1:invoice:1', 'contact_id' => 40, 'currency_id' => 1,
+            'contact_sub_id' => null,
             'contact_address_manual' => "Synthetic Player\nSynthetic Parent\n4450 Sissach",
             'mwst_type' => 2, 'mwst_is_net' => true, 'is_valid_from' => '2026-12-04', 'is_valid_to' => '2026-12-24', 'positions' => [$position]];
         $contact = ['id' => 40, 'nr' => '123', 'name_1' => 'Synthetic', 'name_2' => 'Player',
