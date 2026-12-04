@@ -177,21 +177,30 @@ class ReleaseGateTest(unittest.TestCase):
             app.mkdir()
             target = root / 'code' / gate.CONTRACT
             target.write_text('{"old": true}')
+            relative='app/ClubUnio/Services/SvsDeltaImporter.php'
+            importer=root/'code'/relative
+            importer.parent.mkdir(parents=True)
+            importer.write_text('approved importer before')
+            candidate=home/'candidate.php'
+            candidate.write_text('copy-tested importer after')
             (app / 'history.php').write_text('reviewed-runtime')
-            gate.write(root / 'release-files.json', {gate.CONTRACT: gate.sha(target)})
+            gate.write(root / 'release-files.json', {gate.CONTRACT: gate.sha(target),relative:gate.sha(importer)})
             gate.write(root / 'runtime-files.json', {'history.php': 'previous'})
             gate.write(root / 'live-enabled.json', {'direction': 'phpmaker_prod_to_clubunio_prod'})
             wanted = gate.contract(self.shape())
             gate.write(home / 'target-contract.json', wanted)
             gate.write(home / 'proof.json', {'status': 'passed'})
-            p = {'source_commit': 'a' * 40, 'expected_schema_sha256': gate.digest(self.shape()), 'expected_runtime': {'history.php': gate.sha(app / 'history.php')}, 'artifacts': {}}
-            with patch.object(gate, 'ROOT', root), patch.object(gate, 'APP', app), patch.object(gate, 'baseline', return_value={}), patch.object(gate, 'schema', return_value=self.shape()):
+            p = {'source_commit': 'a' * 40, 'expected_schema_sha256': gate.digest(self.shape()), 'expected_runtime': {'history.php': gate.sha(app / 'history.php')}, 'artifacts': {str(candidate):gate.sha(candidate)},'importer_overrides':{relative:str(candidate)}}
+            with patch.object(gate, 'ROOT', root), patch.object(gate, 'APP', app), patch.object(gate, 'baseline', return_value={}), patch.object(gate, 'schema', return_value=self.shape()),patch.object(gate,'private',side_effect=Path):
                 gate.activate(p, home, {})
             self.assertEqual(json.loads(target.read_text()), wanted)
             enabled = json.loads((root / 'live-enabled.json').read_text())
             self.assertEqual(enabled['release_sha256'], gate.sha(root / 'release-files.json'))
             self.assertEqual(enabled['direction'], 'phpmaker_prod_to_clubunio_prod')
             self.assertTrue((home / 'target-contract.before.json').exists())
+            self.assertEqual(importer.read_text(),'copy-tested importer after')
+            self.assertEqual(json.loads((root/'release-files.json').read_text())[relative],gate.sha(candidate))
+            self.assertEqual((home/'importer-before'/relative).read_text(),'approved importer before')
 
 
 if __name__ == '__main__':

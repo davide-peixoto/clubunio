@@ -231,7 +231,7 @@ final class SvsDeltaImporter
         $snapshot=[];
         foreach($tables as $entry){
             $table=$entry->table_name;
-            if(!preg_match('/\A[a-z_]+\z/',$table))throw new LogicException('Unknown native table name');
+            if(!preg_match('/\A[a-z_][a-z0-9_]*\z/',$table))throw new LogicException('Unknown native table name');
             if(!isset($this->mapping[$table])){
                 $snapshot[$table]=['all'=>$this->target->selectOne('select md5(coalesce(string_agg(to_jsonb(t)::text,\'\' order by to_jsonb(t)::text),\'\')) h from clubunio."'.$table.'" t')->h];
                 continue;
@@ -240,11 +240,11 @@ final class SvsDeltaImporter
             // Foreign/native rows in a mapped table have no baseline and are protected in full.
             // Existing import rows allow only mapped columns (including revision/timestamps).
             $keys=[];foreach($contract['pk'] as $key){
-                if(!preg_match('/\A[a-z_]+\z/',$key))throw new LogicException('Unknown native key');
+                if(!preg_match('/\A[a-z_][a-z0-9_]*\z/',$key))throw new LogicException('Unknown native key');
                 $keys[]="'".$key."',t.\"".$key.'"';
             }
             $mapped=array_column($contract['columns'],'name');
-            foreach($mapped as $name)if(!preg_match('/\A[a-z_]+\z/',$name))throw new LogicException('Unknown native column');
+            foreach($mapped as $name)if(!preg_match('/\A[a-z_][a-z0-9_]*\z/',$name))throw new LogicException('Unknown native column');
             $exclude="ARRAY['".implode("','",$mapped)."']::text[]";
             $query='select jsonb_build_object('.implode(',',$keys).')::text pk, md5((case when s.target_pk is not null then to_jsonb(t)-'.$exclude.' else to_jsonb(t) end)::text) h from clubunio."'.$table.'" t left join (select distinct target_pk from migration_control.svs_state where entity=?) s on s.target_pk=jsonb_build_object('.implode(',',$keys).')';
             $snapshot[$table]=[];
