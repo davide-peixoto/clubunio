@@ -27,6 +27,12 @@ try{
   try{if($m==='invite')$gateway->invite('synthetic','recipient@example.invalid');else$gateway->inviteApplicant('synthetic','recipient@example.invalid','de');throw new LogicException('Gateway not blocked');}
   catch(Symfony\Component\HttpKernel\Exception\HttpException $e){$ok($e->getStatusCode()===423);}
  }
+ $ok(app(\App\ClubUnio\Wallet\MemberWalletService::class)->refreshAndNotify()===['refreshed'=>0,'sent'=>0,'failed'=>0,'configured'=>false,'held'=>true]);
+ try{app(\App\ClubUnio\Wallet\AppleWalletPush::class)->send('invalid','invalid');throw new LogicException('APNs not blocked');}
+ catch(Symfony\Component\HttpKernel\Exception\HttpException $e){$ok($e->getStatusCode()===423);}
+ $meta=app(\App\ClubUnio\Services\SocialMetaTestPublisher::class);$ok($meta->target(1,'facebook','https://dev.clubunio.ch')===null);
+ try{$meta->deliver(1,(object)['caption'=>'Synthetic'],'facebook',['id'=>'123456789','token'=>'synthetic']);throw new LogicException('Meta not blocked');}
+ catch(Symfony\Component\HttpKernel\Exception\HttpException $e){$ok($e->getStatusCode()===423);}
  $ok(Http::recorded()->isEmpty());
  config(['clubunio-message-delivery.enabled'=>true,'clubunio-message-delivery.not_before'=>'2026-12-10T00:00:00+01:00']);
  Carbon::setTestNow('2026-12-09T22:59:59Z');$ok(!$gate->allowed());

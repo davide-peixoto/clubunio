@@ -40,3 +40,19 @@ Live-Deltaimport und keine Daten-/ENV-/Cachemigration.
 Vorherbilder liegen je Instanz im dort ausgewiesenen privaten Releaseordner.
 Eine spaetere Quellruecknahme auf PROD benoetigt wieder den verpflichtenden Gate.
 Kein echter Versand ist Bestandteil dieser Abnahme.
+
+
+## Direkte Wallet- und Meta-Transporte
+
+Nachinventur: AppleWalletPush verwendet direkt cURL, der DEV-Meta-Testpublisher
+direkte Graph-API-Aufrufe. Daher auch diese Wege vor Credentials/HTTP sperren.
+Der Walletworker beendet vor Pass-/Registrierungszugriff; Revisionen,
+Registrierungen, Versuche und Wiederholzeiten bleiben erhalten. Meta-Ziel bleibt
+unsichtbar, publish und der separat aufrufbare Transport pruefen unabhaengig.
+Bestehende Plattform-/Providerfreigaben werden dadurch nicht erweitert.
+
+Zwei neue Offlinefaelle pruefen verbotene Walletmethodenaufrufe sowie direkte
+Transportaufrufe vor Datenbank/Netzwerk. Zusammen mit Walletregression21 Tests/
+109 Assertions bestanden, DE/EN3086 Schluessel unveraendert. Native Probe erweitert
+um vier Read-only-Pruefungen; vier bestehende Dateien gezielt auszuliefern.
+Kein Schema-, ENV- oder Cachewechsel. Promotion und Gatebeleg werden nachgetragen.

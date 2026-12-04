@@ -10,6 +10,7 @@ final class SocialMetaTestPublisher
 {
     public function publish(Tenant $tenant, Account $actor, string $id, int $revision, string $channel, ?string $origin = null, ?callable $validate = null): string
     {
+        app(MessageDeliveryGate::class)->assertAllowed();
         $target = $this->target($tenant->id, $channel, $origin);
         abort_unless($target, 403);
         $data = app(SocialStudioData::class);
@@ -40,6 +41,7 @@ final class SocialMetaTestPublisher
 
     public function target(int $tenant, string $channel, ?string $origin = null): ?array
     {
+        if (! app(MessageDeliveryGate::class)->allowed()) return null;
         $origin ??= request()->getSchemeAndHttpHost();
         if (! in_array($channel, SocialStudioData::CHANNELS, true)
             || ! config('clubunio-social.test_enabled') || $origin !== config('clubunio-social.dev_origin')
@@ -55,6 +57,7 @@ final class SocialMetaTestPublisher
 
     public function deliver(int $tenant, object $post, string $channel, array $target): array
     {
+        app(MessageDeliveryGate::class)->assertAllowed();
         $api = 'https://'.($channel === 'instagram' ? 'graph.instagram.com' : 'graph.facebook.com')
             .'/'.config('clubunio-social.version').'/'.$target['id'];
         $http = Http::withToken($target['token'])->acceptJson()->connectTimeout(5)->timeout(20)->withoutRedirecting();

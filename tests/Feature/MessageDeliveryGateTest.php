@@ -82,6 +82,36 @@ class MessageDeliveryGateTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_wallet_worker_does_not_touch_credentials_passes_or_retry_state_when_held(): void
+    {
+        $wallet = $this->getMockBuilder(\App\ClubUnio\Wallet\MemberWalletService::class)
+            ->onlyMethods(['available', 'passes', 'registrations'])->getMock();
+        foreach (['available', 'passes', 'registrations'] as $method) $wallet->expects($this->never())->method($method);
+        $this->assertSame(['refreshed'=>0,'sent'=>0,'failed'=>0,'configured'=>false,'held'=>true], $wallet->refreshAndNotify());
+        try {
+            app(\App\ClubUnio\Wallet\AppleWalletPush::class)->send('invalid', 'invalid');
+            $this->fail('Expected direct APNs block before credential/curl access');
+        } catch (HttpException $e) { $this->assertSame(423, $e->getStatusCode()); }
+        Http::assertNothingSent();
+    }
+
+    public function test_meta_publish_and_direct_transport_are_held_before_database_or_http(): void
+    {
+        $publisher = app(\App\ClubUnio\Services\SocialMetaTestPublisher::class);
+        config(['clubunio-social.test_enabled'=>true,'clubunio-social.dev_origin'=>'https://dev.clubunio.ch',
+            'app.url'=>'https://dev.clubunio.ch','clubunio-social.tenant_id'=>1,
+            'clubunio-social.facebook'=>['id'=>'123456789','token'=>'synthetic']]);
+        $this->assertNull($publisher->target(1,'facebook','https://dev.clubunio.ch'));
+        foreach (['publish','deliver'] as $method) {
+            try {
+                if ($method === 'publish') $publisher->publish(new \App\ClubUnio\Models\Tenant, new \App\ClubUnio\Models\Account, 'synthetic', 1, 'facebook');
+                else $publisher->deliver(1, (object) ['caption'=>'Synthetic'], 'facebook', ['id'=>'123456789','token'=>'synthetic']);
+                $this->fail('Expected prelaunch Meta block');
+            } catch (HttpException $e) { $this->assertSame(423, $e->getStatusCode()); }
+        }
+        Http::assertNothingSent();
+    }
+
     public function test_external_notification_channels_are_held_but_internal_database_events_remain(): void
     {
         $gate=app(MessageDeliveryGate::class);$notification=new Notification;

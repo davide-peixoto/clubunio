@@ -190,6 +190,9 @@ class MemberWalletService
 
     public function refreshAndNotify(int $limit = 200): array
     {
+        if (! app(\App\ClubUnio\Services\MessageDeliveryGate::class)->allowed()) {
+            return ['refreshed' => 0, 'sent' => 0, 'failed' => 0, 'configured' => false, 'held' => true];
+        }
         if (! $this->available()) { return ['refreshed' => 0, 'sent' => 0, 'failed' => 0, 'configured' => false]; }
         $result = ['refreshed' => 0, 'sent' => 0, 'failed' => 0, 'configured' => true];
         $deadline = microtime(true) + 40;
