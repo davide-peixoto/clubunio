@@ -1,14 +1,18 @@
 # ClubUnio
 
-## Korrektur vorbereitet: Registrierung in der App (05.12.2026)
+## Registrierung in der App auf Stage und PROD (05.12.2026)
 
-Betreiberpraezisierung: direkte Keycloak-Selbstregistrierung wieder aus;
-Kontoanlage ueber die App, Freigabe und Rechte im Backend. Passkeys bleiben,
-Keycloak-Passwortreset ist bereits an. Adapter und App-Biometriehinweis in
-Vorbereitung, noch kein Live-Nachzug; Master-Admin-Anmeldung erforderlich.
-[Umfang, Tests und ausstehender Abschluss](deploy/CLUBUNIO-APP-REGISTRATION-CORRECTION-20261205.md).
+Direkte Keycloak-Selbstregistrierung aus; Kontoanlage ueber die App und
+Freigabe/Rechte im Backend. Passkeys, E-Mail-Bestaetigung und Passwortreset an.
+Stage/PROD je33 native Kopiechecks, Gate273 Erhaltungschecks und vier DE/EN-
+Einstiegsproben erfolgreich. Bestehendes Servicekonto ohne neue Rollen verwendet,
+allgemeiner Versand weiter gesperrt. App-Biometrie bleibt pro Geraet im Profil.
+[Abnahme, korrigierter Auslieferungshelfer und Rueckweg](deploy/CLUBUNIO-APP-REGISTRATION-CORRECTION-20261205.md).
 
-## Keycloak-Kontoerstellung und Passkeys aktiv (05.12.2026)
+## Historischer Zwischenschritt: Keycloak-Kontoerstellung (05.12.2026)
+
+Die direkte Realm-Kontoerstellung wurde anschliessend gemaess obiger
+Betreiberpraezisierung wieder ausgeschaltet; Passkeys bleiben aktiv.
 
 Gemeinsamer Realm fuer Stage/PROD und ausdruecklich auch DEV: Kontoerstellung,
 E-Mail-Bestaetigung und Passkeys freigegeben. Keine automatischen Vereinsrechte;

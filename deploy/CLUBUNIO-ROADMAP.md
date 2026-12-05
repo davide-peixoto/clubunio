@@ -6,13 +6,21 @@
 - [x] Vorhandene Benutzer, Rechte und lokale OIDC-only-Passwortsperren erhalten.
 - [x] 91 Backendtests, Keycloak-Kopie und vollstaendige Flutter-Pruefungen bestanden.
 - [x] Native Stage-/PROD-Kopien je32 Checks,352/353 Tabellen und Versand0 geprueft.
-- [ ] PROD-Gate abschliessen, Master-Admin erneut anmelden.
-- [ ] Direkte Realm-Selbstregistrierung abschalten; Stage-/PROD-App-Flags gezielt freigeben.
-- [ ] Live-Einstiege DE/EN abnehmen und den finalen Stand vollstaendig testen/Commit&Sync.
+- [x] Master-Admin-Anmeldung und direkte Realm-Selbstregistrierung aus, Passkeys/Reset erhalten.
+- [x] Abschliessende Stage-/PROD-Kopien je33 Checks mit tatsaechlicher Servicekonfiguration.
+- [x] PROD-Gate e750f1309756482d8f558390f8607a67 aktiviert,273 Checks und0 Wiederholwrites.
+- [x] Stage-/PROD-App-Flags gezielt freigegeben, vier echte DE/EN-Einstiegsproben200.
+- [x] Falschen FPM-Dienstnamen korrigiert, Teilstand exakt geprueft statt Daten zurueckzusetzen.
+
+Native Biometrie bleibt pro Geraet; der neue Einrichtungshinweis kommt erst mit
+einem spaeteren nativen Build. Vollstaendige Offline-Pruefung vor jedem Push bleibt Pflicht.
 
 [Umfang und Abnahmegrenzen](CLUBUNIO-APP-REGISTRATION-CORRECTION-20261205.md).
 
 ## Kontoerstellung und Passkeys im gemeinsamen Realm (05.12.2026)
+
+Historischer Zwischenschritt: direkte Selbstregistrierung danach wieder aus,
+aktueller App-Ablauf und abschliessende Abnahme stehen oben.
 
 - [x] Explizite Realmfreigabe einschliesslich DEV, E-Mail-Bestaetigung bleibt Pflicht.
 - [x] Neue Konten ohne automatische Vereins-/Dossier-/Adminrechte; keine Faktoren kopieren.

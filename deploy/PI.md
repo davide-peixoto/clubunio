@@ -1,14 +1,19 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
-## Realm-Praezisierung vorbereitet (05.12.2026)
+## Realm-Praezisierung und App-Zugang (05.12.2026)
 
-Direkte Keycloak-Selbstregistrierung soll gemaess Betreiberkorrektur wieder aus;
+Direkte Keycloak-Selbstregistrierung ist gemaess Betreiberkorrektur wieder aus;
 Passkeys, E-Mail-Bestaetigung und Passwortreset bleiben an. Das gilt wegen des
 gemeinsamen Realms auch fuer DEV. Der App-Registrierungsadapter wird fuer Stage
-und PROD vorbereitet; keine DEV-App-Konfigurationspromotion. Noch kein Liveabschluss.
-[Vorbereitung und Abnahme](CLUBUNIO-APP-REGISTRATION-CORRECTION-20261205.md).
+und PROD aktiviert; keine DEV-App-Konfigurationspromotion. Je33 native Kopiechecks,
+PROD-Gate273 Checks und echte DE/EN-Einstiege erfolgreich. Passwortreset bereits
+vorhanden, App-Biometrie persoenlicher Geraete-Opt-in. Versand bleibt gesperrt.
+[Abnahme und Betrieb](CLUBUNIO-APP-REGISTRATION-CORRECTION-20261205.md).
 
 ## Gemeinsame Keycloak-Kontoerstellung und Passkeys (05.12.2026)
+
+Historischer Zwischenschritt: direkte Kontoerstellung danach wieder aus,
+Passkeys und E-Mail-Bestaetigung erhalten; massgeblich ist die obige Praezisierung.
 
 Drei explizit freigegebene Realm-Schalter einschliesslich DEV aktiviert, keine
 Pi-/Stage-/PROD-App-Datei oder private App-Konfiguration ersetzt.17 native

@@ -1,16 +1,23 @@
 # ClubUnio migration work packages
 
-## App-only account registration correction: 20261205 (prepared)
+## App-only account registration correction: 20261205 (active)
 
 Operator clarification supersedes direct realm self-registration. Keep passkeys,
 email verification and existing Keycloak password recovery; register through the
 App and explicitly approve inactive accounts/rights in the backend. Adapter,
-idempotent claims and native pilot-aware packages prepared. Stage/PROD copies:
-32 checks each,352/353 native tables unchanged, no provider calls or delivery.
-No live release yet: renewed master-admin authentication and the mandatory PROD
-import-contract gate remain. [Scope and acceptance](CLUBUNIO-APP-REGISTRATION-CORRECTION-20261205.md).
+idempotent claims and native pilot-aware packages active. Stage/PROD copies:
+33 checks each,352/353 native tables unchanged, no fixture provider calls/mail.
+Existing service credentials authenticated with a read-only lookup; no new grants.
+PROD gate e750f1309756482d8f558390f8607a67 activated,273 preservation checks and
+repeat0writes, schema192 unchanged. Four live DE/EN frontdoors passed. Wrong FPM
+unit stopped the first apply; exact candidate/configuration verified before the
+unchanged permit was recovered and the full gate repeated. No live delta.
+[Scope, acceptance and bounded recovery](CLUBUNIO-APP-REGISTRATION-CORRECTION-20261205.md).
 
 ## Keycloak self-registration and passkeys: 20261205
+
+Historical intermediate state: direct self-registration was subsequently disabled;
+the approved App-only process and current acceptance are documented above.
 
 Explicitly approved shared-realm change for Stage/PROD and DEV: identity creation,
 verified email and passkeys. No email-based takeover of existing ClubUnio accounts

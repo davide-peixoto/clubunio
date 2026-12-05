@@ -1,5 +1,10 @@
 # Kontoerstellung und Passkeys im gemeinsamen Keycloak-Realm
 
+Historischer Zwischenstand, durch die Betreiberpraezisierung desselben Tages
+ersetzt: direkte Keycloak-Selbstregistrierung wieder aus, Kontoerstellung ueber
+die App und Rechtefreigabe im Backend. Passkeys, E-Mail-Bestaetigung und Reset
+bleiben aktiv. [Aktueller Release und Abnahme](CLUBUNIO-APP-REGISTRATION-CORRECTION-20261205.md).
+
 Betreiberauftrag05.12.2026: Benutzerkontoerstellung auf Stage und PROD,
 Passkeys und native App-Biometrie fuer PROD. Aufklaerung und gesonderte
 Aktionsfreigabe fuer genau drei Schalter im gemeinsamen Realm clubunio
