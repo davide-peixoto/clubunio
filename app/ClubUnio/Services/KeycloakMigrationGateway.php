@@ -9,6 +9,58 @@ use RuntimeException;
 
 final class KeycloakMigrationGateway
 {
+    /** Only new App-requested identities. Never reset/adopt an existing user. */
+    public function createAppAccount(string $email, array $names, string $password, string $locale): ?string
+    {
+        abort_unless(app(\App\ClubUnio\Mobile\MobileKeycloakRegistration::class)->configured(), 503);
+        $this->applicantConfiguration($locale);
+        $this->assertApplicantEmail($email);
+        abort_unless(mb_strlen($password) >= 12 && strlen($password) <= 72, 422);
+        [$http, $users] = $this->users();
+        if ($http->get($users, ['email' => $email, 'exact' => 'true'])->throw()->json() !== []) return null;
+        $response = $http->post($users, ['username' => $email, 'email' => $email, 'enabled' => true,
+            'emailVerified' => false, 'requiredActions' => ['VERIFY_EMAIL'],
+            'credentials' => [['type' => 'password', 'value' => $password, 'temporary' => false]],
+            'attributes' => ['locale' => [$locale]]]
+            + array_intersect_key($names, array_flip(['firstName', 'lastName'])));
+        if ($response->status() === 409) return null;
+        $location = (string) $response->header('Location');
+        $subject = str_starts_with($location, $users.'/') ? substr($location, strlen($users) + 1) : '';
+        if ($response->status() !== 201 || !$this->applicantSubject($subject)) {
+            throw new RuntimeException('Keycloak app registration outcome requires review.');
+        }
+        return $subject;
+    }
+
+    /** Only called once by the claimed App request, never by a general invitation job. */
+    public function verifyAppAccount(string $requestId): void
+    {
+        abort_unless(app(\App\ClubUnio\Mobile\MobileKeycloakRegistration::class)->configured(), 503);
+        $db = \Illuminate\Support\Facades\DB::connection('clubunio');
+        $claim = $db->table('clubora.mobile_identity_challenges')->where('id',$requestId)->where('purpose','register')
+            ->where('state','pending')->where('delivery_state','sending')->where('expires_at','>',now()->toIso8601String())->first();
+        abort_unless($claim && $claim->account_id && $claim->payload_encrypted, 409);
+        $data = json_decode(\Illuminate\Support\Facades\Crypt::decryptString($claim->payload_encrypted),true,32,JSON_THROW_ON_ERROR);
+        abort_unless(($data['mode'] ?? null) === 'keycloak_app',409);
+        ['subject'=>$subject,'email'=>$email,'locale'=>$locale] = $data;
+        $tenant = \App\ClubUnio\Models\Tenant::findOrFail($claim->tenant_id);
+        app(\App\ClubUnio\Mobile\MobilePublicIdentityPolicy::class)->authorize($tenant,'registration');
+        abort_unless($data['origin'] === config('clubunio-verein-oidc.origin')
+            && hash_equals($claim->email_hash,app(\App\ClubUnio\Mobile\MobileIdentityChallenges::class)->emailHash($email))
+            && $db->table('clubora.keycloak_account_links')->where('issuer',config('clubunio-verein-oidc.issuer'))
+                ->where('subject',$subject)->where('account_id',$claim->account_id)->exists(),409);
+        $configuration = $this->applicantConfiguration($locale);
+        $this->assertApplicantEmail($email);
+        if (!$this->applicantSubject($subject)) throw new RuntimeException('Invalid app account subject.');
+        [$http, $url, $user] = $this->recipient($subject, $email);
+        if (($user['emailVerified'] ?? null) !== false) throw new RuntimeException('App account verification state changed.');
+        // No redirect override: the configured client base URL is already reviewed.
+        $query = http_build_query(['lifespan' => 86400, 'client_id' => $configuration['client']], '', '&', PHP_QUERY_RFC3986);
+        if ($http->put($url.'/send-verify-email?'.$query)->status() !== 204) {
+            throw new RuntimeException('Keycloak app verification outcome requires review.');
+        }
+    }
+
     public function createApplicant(string $email, array $names, string $locale): ?string
     {
         $this->applicantConfiguration($locale);

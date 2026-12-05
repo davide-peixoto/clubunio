@@ -1,5 +1,17 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Praezisierung App-Kontoerstellung (05.12.2026)
+
+- [x] App-Adapter fuer neue Keycloak-Identitaeten und inaktive Backend-Freigabe vorbereitet.
+- [x] Vorhandene Benutzer, Rechte und lokale OIDC-only-Passwortsperren erhalten.
+- [x] 91 Backendtests, Keycloak-Kopie und vollstaendige Flutter-Pruefungen bestanden.
+- [x] Native Stage-/PROD-Kopien je32 Checks,352/353 Tabellen und Versand0 geprueft.
+- [ ] PROD-Gate abschliessen, Master-Admin erneut anmelden.
+- [ ] Direkte Realm-Selbstregistrierung abschalten; Stage-/PROD-App-Flags gezielt freigeben.
+- [ ] Live-Einstiege DE/EN abnehmen und den finalen Stand vollstaendig testen/Commit&Sync.
+
+[Umfang und Abnahmegrenzen](CLUBUNIO-APP-REGISTRATION-CORRECTION-20261205.md).
+
 ## Kontoerstellung und Passkeys im gemeinsamen Realm (05.12.2026)
 
 - [x] Explizite Realmfreigabe einschliesslich DEV, E-Mail-Bestaetigung bleibt Pflicht.

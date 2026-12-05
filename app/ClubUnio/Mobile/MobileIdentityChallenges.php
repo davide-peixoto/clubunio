@@ -26,6 +26,7 @@ final class MobileIdentityChallenges
     }
     public function request(Request $request, string $purpose, ?int $registrationId = null): array
     {
+        abort_if(config('clubunio-verein-oidc.only'), 503);
         abort_unless(in_array($purpose, ['register','reset'], true), 422);
         $tenant = $request->attributes->get('mobile.public.tenant'); $origin = $request->attributes->get('mobile.public.origin');
         app(MobilePublicIdentityPolicy::class)->authorize($tenant, $purpose === 'register' ? 'registration' : 'password_reset');
@@ -266,6 +267,7 @@ final class MobileIdentityChallenges
     }
     public function activate(Request $request): array
     {
+        abort_if(config('clubunio-verein-oidc.only'), 503);
         abort_if(array_diff(array_keys($request->all()), ['token']), 422);
         return DB::connection('clubunio')->transaction(function () use ($request) {
             $tenant=$request->attributes->get('mobile.public.tenant'); Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();

@@ -42,7 +42,13 @@ final class MobilePublicIdentityPolicy
     public function enabled(Tenant $tenant, string $surface): bool
     {
         if (!config('clubunio-mobile.public_identity.enabled', false) || !in_array($tenant->slug, config('clubunio-mobile.public_identity.tenant_slugs', []), true)) { return false; }
+        if ($surface !== 'registration' && in_array($tenant->slug, config('clubunio-mobile.public_identity.registration_only_tenant_slugs', []), true)) return false;
         if ($surface === 'registration' && !app(MobileBootstrapState::class)->registrationActive($tenant)) { return false; }
+        if ($surface === 'registration' && config('clubunio-verein-oidc.only')) {
+            return config('clubunio-mobile.public_identity.registration_enabled') === true
+                && app(MobileKeycloakRegistration::class)->configured();
+        }
+        if (config('clubunio-verein-oidc.only') && in_array($surface, ['password_reset','email_enrollment'], true)) return false;
         if ($surface === 'membership') {
             return config('clubunio-mobile.public_identity.membership_enabled', false) && app(PublicWebService::class)->enabled($tenant, 'registration');
         }
@@ -53,6 +59,7 @@ final class MobilePublicIdentityPolicy
 
     public function membershipAccount(Tenant $tenant): bool
     {
+        if (config('clubunio-verein-oidc.only')) return false;
         return config('clubunio-mobile.public_identity.membership_account_enabled', false)
             && $this->enabled($tenant, 'membership') && $this->enabled($tenant, 'registration');
     }
