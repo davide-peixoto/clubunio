@@ -51,9 +51,9 @@ $c['app']['env']='testing';$c['cache']['default']='array';$c['session']['driver'
     for n,expected in data['before'].items():assert sha(root/n)==expected,'Native source changed: '+n
     for n,expected in data['protected'].items():assert sha(root/n)==expected,'Private configuration changed'
     if action=='rehearse':
-        assert not(folder/'copy-proof.json').exists(),'Fresh release evidence required'
+        assert not(folder/'copy-proof-fpm.json').exists(),'Fresh release evidence required'
         dump=run(['runuser','-u','postgres','--','pg_dump','-Fc','--lock-wait-timeout=10s','clubunio_'+env])
-        cipher=folder/'database.dump.enc'
+        cipher=folder/'database-fpm.dump.enc'
         run(['openssl','enc','-aes-256-cbc','-pbkdf2','-iter','200000','-salt','-pass','file:/root/clubunio-backups/master.key','-out',str(cipher)],dump)
         assert run(['openssl','enc','-d','-aes-256-cbc','-pbkdf2','-iter','200000','-pass','file:/root/clubunio-backups/master.key','-in',str(cipher)])==dump
         name='clubunio_app_identity_qa_'+uuid.uuid4().hex[:8]
@@ -84,7 +84,7 @@ $c['app']['env']='testing';$c['cache']['default']='array';$c['session']['driver'
             assert fingerprints(name)==before,'Copy QA left business changes'
             proof={'passed':True,'target':env,'payload_sha256':payload_pin,'qa_sha256':qa_pin,'native_qa':result,
                    'preserved_tables':len(before),'backup_cipher_sha256':sha(cipher),'owner_sha256':sha(Path(__file__)),'live_writes':False}
-            (folder/'copy-proof.json').write_text(json.dumps(proof,indent=2));print(json.dumps(proof))
+            (folder/'copy-proof-fpm.json').write_text(json.dumps(proof,indent=2));print(json.dumps(proof))
         finally:
             run(['runuser','-u','postgres','--','dropdb',name])
             sql('postgres','DROP ROLE IF EXISTS '+role)
@@ -93,7 +93,7 @@ $c['app']['env']='testing';$c['cache']['default']='array';$c['session']['driver'
     if env=='prod':
         run(['/usr/bin/python3',GATE,'authorize','--ticket',os.environ['CLUBUNIO_SVS_RELEASE_TICKET'],
              '--command-json',json.dumps(['/usr/bin/python3',*sys.argv])])
-    proof=json.loads((folder/'copy-proof.json').read_text())
+    proof=json.loads((folder/'copy-proof-fpm.json').read_text())
     assert proof['passed'] and proof['payload_sha256']==payload_pin and proof['qa_sha256']==qa_pin and proof['owner_sha256']==sha(Path(__file__))
     assert not(folder/'applied.json').exists()
     user='clubunio-'+env
@@ -120,7 +120,7 @@ $c['app']['env']='testing';$c['cache']['default']='array';$c['session']['driver'
     compare=r'''$c=require $argv[1];foreach(['enabled','registration_enabled','keycloak_registration_enabled','origins','tenant_slugs','registration_only_tenant_slugs']as$k)unset($c['clubunio-mobile']['public_identity'][$k]);echo hash('sha256',serialize($c));'''
     assert run([PHP,'-r',compare,str(backup/'bootstrap/cache/config.php')])==run([PHP,'-r',compare,str(root/'bootstrap/cache/config.php')])
     run(['runuser','-u',user,'--',PHP,'artisan','route:cache'],cwd=root)
-    run(['systemctl','reload','php8.3-fpm'])
+    run(['systemctl','reload','php83rc-fpm'])
     # Actual runtime user must read the new source/config and bootstrap successfully.
     code="require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();if(!app(App\\ClubUnio\\Mobile\\MobileKeycloakRegistration::class)->configured())exit(3);echo 'ready';"
     assert run(['runuser','-u',user,'--',PHP,'-r',code],cwd=root)==b'ready'
