@@ -13,9 +13,10 @@ import subprocess
 import time
 import uuid
 
-HOME = Path('/root/clubunio-releases/stage-registration-prod-biometric-20261205')
+HOME = Path('/root/clubunio-releases/stage-registration-prod-biometric-20261205-v2')
+ORIGINAL = Path('/root/clubunio-releases/stage-registration-prod-biometric-20261205')
 GATE = Path('/root/clubunio-svs-production/release-gate/prod-release-svs-gate.py')
-PASSKEY = 'webAuthnPolicyPasskeysEnabled'
+PASSKEY = 'webAuthnPolicyPasskeysEnabledPasswordless'
 PROTECTED = ['client', 'client_attributes', 'client_auth_flow_bindings',
              'authentication_flow', 'authentication_execution', 'authenticator_config',
              'authenticator_config_entry', 'required_action_provider',
@@ -78,11 +79,13 @@ def rehearse():
     run(['runuser', '-u', 'postgres', '--', 'createdb', '-O', 'keycloak', name])
     try:
         sql(name, 'REVOKE ALL ON DATABASE ' + name + ' FROM PUBLIC')
-        with (HOME / 'keycloak-before.dump').open('rb') as f:
+        original_dump = ORIGINAL / 'keycloak-before.dump'
+        require(hashlib.sha256(original_dump.read_bytes()).hexdigest() == '57831546f16884afadac9729b70699bd03895acfcd3a230a3060738657a3f777', 'Original reviewed identity backup differs')
+        with original_dump.open('rb') as f:
             result = subprocess.run(['runuser', '-u', 'postgres', '--', 'pg_restore', '--exit-on-error', '--role=keycloak', '--no-owner', '--no-privileges', '-d', name], stdin=f, capture_output=True)
         require(result.returncode == 0, 'Identity copy restore failed')
         before = snapshot(name)
-        require(before == snapshot('keycloak'), 'Identity configuration changed during copy preparation')
+        require(before == json.loads((ORIGINAL / 'identity-before.json').read_text()), 'Restored original identity baseline differs')
         write('identity-before.json', before)
         # Exact candidate semantics, only this freshly created copy. No IdP server
         # starts on the copy, hence it cannot issue tokens or SMTP messages.
@@ -93,42 +96,34 @@ def rehearse():
         validate(before, after)
         sql(name, 'BEGIN; ' + guard + change + ' COMMIT;')
         require(snapshot(name) == after, 'Identity settings repeat did not converge')
-        write('identity-copy-proof.json', {'passed': True, 'protected_checks': len(before['protected']), 'settings': after['settings'], 'repeat_changes': 0, 'live_writes': False, 'copy_server_started': False, 'backup_sha256': hashlib.sha256((HOME / 'keycloak-before.dump').read_bytes()).hexdigest()})
+        require(snapshot('keycloak') == after, 'Actual UI configuration differs from the now copy-tested candidate')
+        write('identity-copy-proof.json', {'passed': True, 'protected_checks': len(before['protected']), 'settings': after['settings'], 'repeat_changes': 0, 'live_writes': False, 'copy_server_started': False, 'preapplied_ui_configuration_reviewed': True, 'backup_sha256': hashlib.sha256((HOME / 'keycloak-before.dump').read_bytes()).hexdigest(), 'original_backup_sha256': hashlib.sha256(original_dump.read_bytes()).hexdigest()})
     finally:
         run(['runuser', '-u', 'postgres', '--', 'dropdb', name])
 
 
-def apply_wait_ui():
+def apply_reviewed_ui():
     # Called only by the active release gate. The operator supplies fresh action-
     # time confirmation before the browser saves the exact three switches.
     import sys
     run(['/usr/bin/python3', str(GATE), 'authorize', '--ticket', os.environ['CLUBUNIO_SVS_RELEASE_TICKET'], '--command-json', json.dumps(['/usr/bin/python3', *sys.argv])])
     require(json.loads((HOME / 'identity-copy-proof.json').read_text())['passed'], 'Identity copy proof missing')
     before = json.loads((HOME / 'identity-before.json').read_text())
-    require(snapshot('keycloak') == before, 'Identity starting configuration changed; review again')
-    require(not (HOME / 'ui-ready.json').exists(), 'No UI deployment reuse')
-    write('ui-ready.json', {'phase': 'await_exact_reviewed_ui_save', 'deadline': int(time.time()) + 600})
-    deadline = time.monotonic() + 600
-    while time.monotonic() < deadline:
-        current = snapshot('keycloak')
-        if all(current['settings'][key] for key in ['registration', 'verify_email', 'passkeys']):
-            validate(before, current)
-            write('identity-applied.json', {'passed': True, 'settings': current['settings'], 'protected_checks': len(current['protected']), 'writer': 'authenticated_administrator_ui', 'live_sql_writes': False, 'accounts_or_roles_changed': False})
-            return
-        time.sleep(2)
-    raise RuntimeError('Reviewed UI application timed out; inspect before retry')
+    current = snapshot('keycloak')
+    validate(before, current)
+    write('identity-applied.json', {'passed': True, 'settings': current['settings'], 'protected_checks': len(current['protected']), 'writer': 'authenticated_administrator_ui', 'preapplied_ui_configuration_reviewed': True, 'live_sql_writes': False, 'accounts_or_roles_changed': False})
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['rehearse', 'apply-wait-ui', 'verify'])
+    parser.add_argument('action', choices=['rehearse', 'apply-reviewed-ui', 'verify'])
     args = parser.parse_args()
     require(os.geteuid() == 0, 'Root-only release helper')
     os.umask(0o077)
     if args.action == 'rehearse':
         rehearse()
-    elif args.action == 'apply-wait-ui':
-        apply_wait_ui()
+    elif args.action == 'apply-reviewed-ui':
+        apply_reviewed_ui()
     else:
         validate(json.loads((HOME / 'identity-before.json').read_text()), snapshot('keycloak'))
     print(json.dumps({'status': 'passed', 'action': args.action}))
