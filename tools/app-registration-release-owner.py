@@ -10,7 +10,7 @@ import subprocess
 import sys
 import uuid
 
-HOME=Path('/root/clubunio-releases/app-registration-correction-20261205')
+HOME=Path('/root/clubunio-releases/app-registration-final-20261205')
 PHP='/RunCloud/Packages/php83rc/bin/php'
 GATE='/root/clubunio-svs-production/release-gate/prod-release-svs-gate.py'
 
@@ -25,6 +25,8 @@ def main():
     payload=HOME/(env+'-payload.json');assert sha(payload)==payload_pin
     qa=HOME/'app-registration-native-qa.php';assert sha(qa)==qa_pin
     data=json.loads(payload.read_text());assert data['target']==env
+    assert sha(HOME/'identity-service.json')==data['service_credentials_sha256']
+    service=json.loads((HOME/'identity-service.json').read_text())
     root=Path('/home/runcloud/webapps/ClubUnio'+env.capitalize());assert data['root']==str(root)
     def run(args,stdin=None,cwd=None):
         p=subprocess.run(args,input=stdin,capture_output=True,cwd=cwd)
@@ -41,13 +43,15 @@ def main():
 $x['registration_only_tenant_slugs']=array_values(array_unique([...($x['registration_only_tenant_slugs']??[]),...array_diff(['sv-sissach'],$x['tenant_slugs'])]));
 $x['origins']=array_values(array_unique([...$x['origins'],$c['clubunio-verein-oidc']['origin']]));
 $x['tenant_slugs']=array_values(array_unique([...$x['tenant_slugs'],'sv-sissach']));
+$svc=json_decode(file_get_contents($argv[3]),true,32,JSON_THROW_ON_ERROR);
+$c['clubunio-keycloak-migration']['client']=$svc['client'];$c['clubunio-keycloak-migration']['secret']=$svc['secret'];
 if($argv[2]!==''){
 $qa=json_decode(stream_get_contents(STDIN),true,32,JSON_THROW_ON_ERROR);
 foreach($c['database']['connections'] as &$db)if(($db['driver']??'')==='pgsql'){$db['host']='127.0.0.1';$db['port']=5432;$db['database']=$argv[2];$db['username']=$qa['user'];$db['password']=$qa['password'];$db['url']=null;$db['sslmode']='disable';unset($db['sslrootcert']);}
 $c['clubunio']['connection']=$c['database']['connections']['clubunio'];
 $c['app']['env']='testing';$c['cache']['default']='array';$c['session']['driver']='array';$c['logging']['default']='null';$c['queue']['default']='sync';$c['mail']['default']='array';
 }file_put_contents($p,"<?php return ".var_export($c,true).";");'''
-        run([PHP,'-r',code,str(path),testing_db or ''],json.dumps({'user':testing_user,'password':testing_password}).encode())
+        run([PHP,'-r',code,str(path),testing_db or '',str(HOME/'identity-service.json')],json.dumps({'user':testing_user,'password':testing_password}).encode())
     for n,expected in data['before'].items():assert sha(root/n)==expected,'Native source changed: '+n
     for n,expected in data['protected'].items():assert sha(root/n)==expected,'Private configuration changed'
     if action=='rehearse':
@@ -110,6 +114,7 @@ $c['app']['env']='testing';$c['cache']['default']='array';$c['session']['driver'
         temp.write_bytes(base64.b64decode(encoded));os.replace(temp,dest)
     configpatch(root/'bootstrap/cache/config.php')
     flags={'CLUBUNIO_MOBILE_IDENTITY_ENABLED':'true','CLUBUNIO_MOBILE_IDENTITY_REGISTRATION_ENABLED':'true','CLUBUNIO_MOBILE_IDENTITY_KEYCLOAK_REGISTRATION_ENABLED':'true'}
+    flags.update({'CLUBUNIO_KEYCLOAK_MIGRATION_CLIENT':service['client'],'CLUBUNIO_KEYCLOAK_MIGRATION_SECRET':service['secret']})
     code="$c=require $argv[1];echo json_encode(array_intersect_key($c['clubunio-mobile']['public_identity'],array_flip(['origins','tenant_slugs','registration_only_tenant_slugs'])));"
     values=json.loads(run([PHP,'-r',code,str(root/'bootstrap/cache/config.php')]))
     flags['CLUBUNIO_MOBILE_IDENTITY_ORIGINS']=','.join(values['origins']);flags['CLUBUNIO_MOBILE_IDENTITY_TENANT_SLUGS']=','.join(values['tenant_slugs'])
@@ -117,7 +122,7 @@ $c['app']['env']='testing';$c['cache']['default']='array';$c['session']['driver'
     path=root/'.env';lines=[x for x in path.read_text().splitlines()if x.split('=',1)[0]not in flags]
     path.write_text('\n'.join(lines)+'\n'+'\n'.join(k+'='+v for k,v in flags.items())+'\n')
     # Unrelated cached configuration must be byte-equivalent after removing only the exact reviewed keys.
-    compare=r'''$c=require $argv[1];foreach(['enabled','registration_enabled','keycloak_registration_enabled','origins','tenant_slugs','registration_only_tenant_slugs']as$k)unset($c['clubunio-mobile']['public_identity'][$k]);echo hash('sha256',serialize($c));'''
+    compare=r'''$c=require $argv[1];foreach(['enabled','registration_enabled','keycloak_registration_enabled','origins','tenant_slugs','registration_only_tenant_slugs']as$k)unset($c['clubunio-mobile']['public_identity'][$k]);unset($c['clubunio-keycloak-migration']['client'],$c['clubunio-keycloak-migration']['secret']);echo hash('sha256',serialize($c));'''
     assert run([PHP,'-r',compare,str(backup/'bootstrap/cache/config.php')])==run([PHP,'-r',compare,str(root/'bootstrap/cache/config.php')])
     run(['runuser','-u',user,'--',PHP,'artisan','route:cache'],cwd=root)
     run(['systemctl','reload','php83rc-fpm'])

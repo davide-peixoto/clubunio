@@ -14,11 +14,13 @@ use App\ClubUnio\Models\{Account,Tenant};
 use App\ClubUnio\Mobile\{MobileKeycloakRegistration,MobilePublicIdentityPolicy};
 $db=DB::connection('clubunio');
 if($db->getDatabaseName()!==$database || $db->selectOne('select current_database() as n')->n!==$database) exit(3);
+$initialIdentityReady=app(MobileKeycloakRegistration::class)->configured();
 config(['cache.default'=>'array','clubunio-mobile.bootstrap.enabled'=>false,
  'clubunio-keycloak-migration.client'=>'synthetic','clubunio-keycloak-migration.secret'=>'synthetic',
  'clubunio-verein-oidc.issuer'=>'https://keycloak.test/realms/test']);
 Http::preventStrayRequests(); Mail::fake(); $checks=0;
 $check=function($ok)use(&$checks){if(!$ok)throw new RuntimeException('App registration native check failed at '.($checks+1));$checks++;};
+$check($initialIdentityReady);
 $tenant=Tenant::where('slug','sv-sissach')->firstOrFail();
 $origin=config('clubunio-verein-oidc.origin');
 $check(app(MobilePublicIdentityPolicy::class)->enabled($tenant,'registration'));
