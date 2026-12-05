@@ -207,14 +207,23 @@ SQL);
         $this->assertArrayNotHasKey('prompt', $params);
         $this->assertSame(['synthetic-mfa'], json_decode($params['claims'], true)['id_token']['acr']['values']);
         $this->assertFalse($request->session()->has('clubunio.oidc.step_up'));
-        // Native pairing and the legacy non-SSO contract still force a new password.
+        // Mobile step-up reuses the first factor; legacy non-SSO still forces it.
         foreach ([true, false] as $sso) {
             config(['clubunio-web-sso.enabled' => $sso]);
             $request->session()->put('clubunio.oidc.step_up', ['account_id' => 1, 'subject' => 'synthetic-subject',
                 'pair' => $sso ? ['pair' => 'synthetic-pair'] : null, 'expires' => time() + 60]);
             $response = $controller->start($request);
             parse_str(parse_url($response->getTargetUrl(), PHP_URL_QUERY), $params);
+            $this->assertSame($sso ? '300' : '0', $params['max_age']);
+            if ($sso) $this->assertArrayNotHasKey('prompt', $params);
+        }
+        config(['clubunio-web-sso.enabled' => true]);
+        foreach ([false, true] as $force) {
+            $response = $controller->start($request, ['pair' => 'synthetic-pair', 'native' => true], $force);
+            parse_str(parse_url($response->getTargetUrl(), PHP_URL_QUERY), $params);
             $this->assertSame('0', $params['max_age']);
+            $this->assertSame('login', $params['prompt']);
+            $this->assertTrue($request->session()->get('clubunio.oidc.pending.pair.native'));
         }
 
     }

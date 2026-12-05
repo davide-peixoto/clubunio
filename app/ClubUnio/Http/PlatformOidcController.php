@@ -94,12 +94,12 @@ final class PlatformOidcController
             'redirect_uri' => $config['callback'], 'state' => $state, 'nonce' => $nonce,
             'code_challenge' => rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '='), 'code_challenge_method' => 'S256',
             'ui_locales' => app()->getLocale(),
-            ...($forceFreshAuthentication || $invitation !== null || $pair !== null || $platformMigration ? ['prompt' => 'login'] : []),
+            ...($forceFreshAuthentication || $invitation !== null || ($pair !== null && $stepUp === null) || $platformMigration ? ['prompt' => 'login'] : []),
             ...($strong ? ['claims' => json_encode(['id_token' => ['acr' => ['essential' => true, 'values' => [$level]]]], JSON_THROW_ON_ERROR)] : []),
             // Role step-up follows a verified first factor: retain the existing
             // five-minute freshness contract without asking for that factor twice.
             ...($freshAuthentication || ! config('clubunio-web-sso.enabled', false)
-                ? ['max_age' => $stepUp !== null && $pair === null && config('clubunio-web-sso.enabled', false) ? 300 : 0] : []),
+                ? ['max_age' => $stepUp !== null && ! $forceFreshAuthentication && config('clubunio-web-sso.enabled', false) ? 300 : 0] : []),
         ]))->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer');
     }
 

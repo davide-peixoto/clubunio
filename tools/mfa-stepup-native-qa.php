@@ -14,7 +14,8 @@ foreach (['de','en'] as $locale) {
   $r->setRouteResolver(fn()=>(new Illuminate\Routing\Route('GET','/vereinslogin/oidc',fn()=>null))->name('clubunio.verein.oidc.start'));
   if ($mode!=='ordinary') $r->session()->put('clubunio.oidc.step_up',['account_id'=>1,'subject'=>'synthetic-subject','expires'=>time()+60,'pair'=>$mode==='mobile'?['pair'=>'synthetic']:null]);
   $response=app(PlatformOidcController::class)->start($r);parse_str(parse_url($response->getTargetUrl(),PHP_URL_QUERY),$q);
-  $checks[$locale.'-'.$mode.'-age']=$mode==='ordinary'?!isset($q['max_age']):$q['max_age']===($mode==='stepup'?'300':'0');
+  $checks[$locale.'-'.$mode.'-age']=$mode==='ordinary'?!isset($q['max_age']):$q['max_age']===(in_array($mode,['stepup','mobile'],true)?'300':'0');
+  if($mode==='mobile')$checks[$locale.'-'.$mode.'-no-prompt']=!isset($q['prompt']);
   $checks[$locale.'-'.$mode.'-pkce']=($q['code_challenge_method']??null)==='S256';
   if($mode!=='ordinary')$checks[$locale.'-'.$mode.'-mfa']=isset($q['claims'])&&$r->session()->get('clubunio.oidc.pending.fresh_authentication')===true;
  }
