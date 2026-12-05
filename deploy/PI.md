@@ -1,5 +1,12 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Mobiler MFA-Uebergang ohne zweites Passwort (05.12.2026)
+
+Die Web-Korrektur03.12. liess mobile Pairings noch aus. Auch diese Fortsetzung
+nutzt jetzt den gerade verifizierten ersten Faktor; initialer App-Einstieg,
+MFA, Frische, Identitaets- und Geraetebindung bleiben erhalten.
+[Ursache, Abnahme und Auslieferungsstand](CLUBUNIO-MOBILE-MFA-STEPUP-20261205.md).
+
 ## Realm-Praezisierung und App-Zugang (05.12.2026)
 
 Direkte Keycloak-Selbstregistrierung ist gemaess Betreiberkorrektur wieder aus;

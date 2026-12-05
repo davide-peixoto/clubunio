@@ -1,0 +1,8 @@
+{
+  "scope": "DEV provider, synthetic identity, initial and old second request prompt=login, corrected request without prompt",
+  "old_max_age_zero_repeats_password": true,
+  "corrected_stepup_skips_password": true,
+  "corrected_stepup_requires_mfa": true,
+  "signed_mfa_identity_verified": true,
+  "synthetic_user_removed": true
+}

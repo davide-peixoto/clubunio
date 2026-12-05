@@ -1,0 +1,14 @@
+[
+  {
+    "host": "dev.clubunio.ch",
+    "status": 200
+  },
+  {
+    "host": "stage.clubunio.com",
+    "status": 200
+  },
+  {
+    "host": "app.clubunio.com",
+    "status": 200
+  }
+]

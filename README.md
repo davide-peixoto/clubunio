@@ -1,5 +1,12 @@
 # ClubUnio
 
+## Mobiler MFA-Uebergang ohne zweites Passwort (05.12.2026)
+
+Die Web-Korrektur03.12. liess mobile Pairings noch aus. Auch diese Fortsetzung
+nutzt jetzt den gerade verifizierten ersten Faktor; initialer App-Einstieg,
+MFA, Frische, Identitaets- und Geraetebindung bleiben erhalten.
+[Ursache, Abnahme und Auslieferungsstand](deploy/CLUBUNIO-MOBILE-MFA-STEPUP-20261205.md).
+
 ## Registrierung in der App auf Stage und PROD (05.12.2026)
 
 Direkte Keycloak-Selbstregistrierung aus; Kontoanlage ueber die App und
