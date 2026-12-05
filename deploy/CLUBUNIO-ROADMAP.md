@@ -1,5 +1,18 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Kontoerstellung und Passkeys im gemeinsamen Realm (05.12.2026)
+
+- [x] Explizite Realmfreigabe einschliesslich DEV, E-Mail-Bestaetigung bleibt Pflicht.
+- [x] Neue Konten ohne automatische Vereins-/Dossier-/Adminrechte; keine Faktoren kopieren.
+- [x]17 native Identitaetschecks und vier Offline-Schutztests, fuenf App-Biometriefaelle.
+- [x] PROD-Gate273 Erhaltungschecks, Schema192 erhalten, Wiederholung0Writes, kein Live-Delta.
+- [x] Stage/PROD in DE/EN: Registrierung und Passkey-Autofill sichtbar, HTTP200.
+- [x] Engen Pruefhelferfehler separat korrigiert und Abnahme vollstaendig wiederholt.
+
+Allgemeiner Versand bleibt gesperrt. Benutzer richten ihren Passkey selbst ein;
+App-Biometrie braucht eigenen Geraeteprompt im Profil. Keine Store-/App-Auslieferung.
+[Migrationsgrenzen, Abnahme und Rueckweg](CLUBUNIO-IDENTITY-REGISTRATION-PASSKEYS-20261205.md).
+
 ## Owner-ERPNext DEV/Stage am Pi abgeschlossen (04.12.2026)
 
 - [x] Beide Owner-Kunden-/Supportinterfaces ausschliesslich an ERPNext Pi angebunden.

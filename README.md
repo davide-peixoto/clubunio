@@ -1,5 +1,14 @@
 # ClubUnio
 
+## Keycloak-Kontoerstellung und Passkeys aktiv (05.12.2026)
+
+Gemeinsamer Realm fuer Stage/PROD und ausdruecklich auch DEV: Kontoerstellung,
+E-Mail-Bestaetigung und Passkeys freigegeben. Keine automatischen Vereinsrechte;
+bestehende Konten/Faktoren/Rollen erhalten. Native App-Biometrie je Geraet im
+Profil aktivierbar, kein neuer Build.17 Identitaets- und273 PROD-Erhaltungschecks,
+DE/EN-Einstiege200, Wiederholung0Writes; allgemeiner Versand weiter gesperrt.
+[Umfang, Abnahme, korrigierter Pruefhelfer und Rueckweg](deploy/CLUBUNIO-IDENTITY-REGISTRATION-PASSKEYS-20261205.md).
+
 ## Owner-ERPNext auf DEV/Stage am Pi (04.12.2026)
 
 Kunden-/Supportinterface auf DEV und Stage aktiv, ausschliesslich ERPNext Pi

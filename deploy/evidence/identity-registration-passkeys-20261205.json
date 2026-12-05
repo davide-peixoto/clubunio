@@ -1,0 +1,89 @@
+{
+  "status": "activated",
+  "date": "2026-12-05",
+  "source_commit": "10c4256598ef423a9b5d428068d84617b8ff7e0e",
+  "release_id": "644b305e3ca140da9c8adac35194915d",
+  "apply_id": "apply-b959828b822a45b68c4078b0f443aeff",
+  "completed_utc": "2026-12-05T09:36:11.034353+00:00",
+  "shared_realm": "clubunio",
+  "shared_dev_effect_explicitly_approved": true,
+  "settings": {
+    "registration": true,
+    "verify_email": true,
+    "passkeys": true,
+    "user_verification": "required",
+    "discoverable": "required"
+  },
+  "identity_protected_checks": 17,
+  "accounts_or_roles_changed": false,
+  "native_credentials_reset": false,
+  "no_identity_sql_writes": true,
+  "schema_sha256": "2c27ea69429a43833bbc55b8cbdf1f4f7aa6a91d3efdc58630016c7c183865f1",
+  "migrations": 192,
+  "prod_preservation_checks": 273,
+  "copy_merge": {
+    "inserted": 0,
+    "updated": 94,
+    "missing_review": 0,
+    "conflicts": 0
+  },
+  "repeat_writes": 0,
+  "live_delta_executed": false,
+  "backup_sha256": "76866ac9c9a32a4a7bbd0d92b258d2a15093647009bd51cd06025ee8ef56b809",
+  "preapplied_ui_configuration_separately_reviewed": true,
+  "previous_aborted_release_id": "f19966de48e44af3a23ffea02a86b992",
+  "wrong_attribute_check_corrected": true,
+  "existing_import_permit_exactly_restored_before_recheck": true,
+  "general_delivery_allowed": false,
+  "frontdoor": [
+    {
+      "origin": "https://stage.clubunio.com",
+      "locale": "de",
+      "login": 200,
+      "registration_link": true,
+      "passkey_autocomplete": true,
+      "registration_form": true,
+      "submitted_accounts": 0,
+      "sent_messages": 0,
+      "health": 200
+    },
+    {
+      "origin": "https://stage.clubunio.com",
+      "locale": "en",
+      "login": 200,
+      "registration_link": true,
+      "passkey_autocomplete": true,
+      "registration_form": true,
+      "submitted_accounts": 0,
+      "sent_messages": 0,
+      "health": 200
+    },
+    {
+      "origin": "https://app.clubunio.com",
+      "locale": "de",
+      "login": 200,
+      "registration_link": true,
+      "passkey_autocomplete": true,
+      "registration_form": true,
+      "submitted_accounts": 0,
+      "sent_messages": 0,
+      "health": 200
+    },
+    {
+      "origin": "https://app.clubunio.com",
+      "locale": "en",
+      "login": 200,
+      "registration_link": true,
+      "passkey_autocomplete": true,
+      "registration_form": true,
+      "submitted_accounts": 0,
+      "sent_messages": 0,
+      "health": 200
+    }
+  ],
+  "offline_policy_tests": 4,
+  "existing_mobile_biometric_tests": 5,
+  "real_device_acceptance": false,
+  "native_app_build_or_store_publication": false,
+  "full_backend_pre_push_gate": "isolated complete offline suite enforced by .githooks/pre-push"
+}

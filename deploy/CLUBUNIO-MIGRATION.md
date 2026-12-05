@@ -1,5 +1,18 @@
 # ClubUnio migration work packages
 
+## Keycloak self-registration and passkeys: 20261205
+
+Explicitly approved shared-realm change for Stage/PROD and DEV: identity creation,
+verified email and passkeys. No email-based takeover of existing ClubUnio accounts
+or automatic member/parent/admin grants. App biometric opt-in remains per device
+and origin; no native build or store publication.17 identity preservation checks,
+273 PROD import-contract checks, unchanged schema192 and repeat0writes passed.
+Stage/PROD login and registration forms verified in DE/EN; no test accounts/mail.
+Initial wrong policy-attribute check aborted, exact unchanged import permit
+restored after full verification, then corrected policy rehearsed and gated again.
+General delivery hold remains active; existing data, factors and rights preserved.
+[Release, boundaries, evidence and scoped recovery](CLUBUNIO-IDENTITY-REGISTRATION-PASSKEYS-20261205.md).
+
 ## Prelaunch delivery hold and PROD billing checks: 20261204
 
 Central mail/push/Keycloak invitation hold deployed to DEV/Stage/PROD with22

@@ -1,5 +1,14 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Gemeinsame Keycloak-Kontoerstellung und Passkeys (05.12.2026)
+
+Drei explizit freigegebene Realm-Schalter einschliesslich DEV aktiviert, keine
+Pi-/Stage-/PROD-App-Datei oder private App-Konfiguration ersetzt.17 native
+Identitaetschecks,273 PROD-Erhaltungschecks und DE/EN-Einstiege erfolgreich.
+MFA/Passkey-User-Verification und vorhandene Rechte erhalten; Versand gesperrt.
+Native App-Biometrie bereits vorhanden, je Geraet ueber Profil; kein neuer Build.
+[Gate, Sicherungen, Abnahme und Rueckweg](CLUBUNIO-IDENTITY-REGISTRATION-PASSKEYS-20261205.md).
+
 ## Owner-ERPNext fuer DEV und Stage (04.12.2026)
 
 Beide ClubUnio-Instanzen verwenden jetzt das Owner-Kunden-/Supportinterface mit
