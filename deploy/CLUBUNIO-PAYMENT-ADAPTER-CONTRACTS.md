@@ -25,6 +25,14 @@ Der aufrufende Dienst muss Mandant und Verbindung autorisieren und die externe I
 gegen die persistierte Zuordnung pruefen, bevor reale Providerdaten verarbeitet
 werden koennten. Unbekannte Statuswerte werden als `review` behandelt.
 
+## RaiseNow Initialisierungs- und Authentifizierungssimulation
+
+`simulateInitialization` bildet den dokumentierten Zahlungs-POST mit synthetischen
+TWINT-Profilen ab. Der feste Fixturetransport fuehrt keinen HTTP-Aufruf aus.
+Verschluesselte Tokens, fruehe Erneuerung, isolierte Cache-Keys und begrenzte
+401-Behandlung werden offline geprueft. Die App-Checkout-Sperre bleibt erhalten.
+[Umfang, OpenAPI-Typabgleich und Abnahme](CLUBUNIO-RAISENOW-INITIALIZATION-DEV-20261206.md).
+
 ## Dokumentierte Formate
 
 | Adapter | Nachgebildeter Vertrag | Gepruefte Besonderheit |

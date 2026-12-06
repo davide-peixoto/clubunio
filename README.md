@@ -1,5 +1,15 @@
 # ClubUnio
 
+## RaiseNow Initialisierung als DEV Simulation (06.12.2026)
+
+Dokumentierter Zahlungs-POST, getrennte Eingangssimulation und verschluesselt
+gecachte synthetische OAuth-Tokens. Zentraler Simulator fuer vier feste
+CHF-10-Testablaeufe; kein Netzwerk, keine echte Zahlung/Rechnungsbuchung.
+61 gezielte Tests/402 Assertions, DE/EN und 28 native DEV-Rollbackchecks erfolgreich.
+Nur FC Horizon DEMO, keine DB-Migration. Vollstaendige Pre-Push-Pruefung bleibt
+verbindlich; App und PROD unveraendert.
+[Umfang, API-Vertraege und Abnahme](deploy/CLUBUNIO-RAISENOW-INITIALIZATION-DEV-20261206.md).
+
 ## Integrationsframework und App Zahlungssimulation (06.12.2026)
 
 Zentrale Verbindungen pro Mandant, Bexio-/ERPNext-Adapterbruecken und vier

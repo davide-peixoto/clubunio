@@ -1,5 +1,12 @@
 <?php
+
 return [
+    'preview_title' => 'Simulate a RaiseNow payment flow',
+    'preview_description' => 'Synthetic CHF 10.00 test. No real payment, invoice booking or external connection.',
+    'preview_scenario' => 'Test scenario', 'preview_start' => 'Run simulation',
+    'preview_result' => 'Simulation completed: :status. No payment was made.',
+    'preview_connection_required' => 'Enable a RaiseNow simulation connection for this club first.',
+    'scenarios' => ['pending' => 'Pending', 'redirect' => 'Redirect', 'succeeded' => 'Success', 'failed' => 'Failure'],
     'title' => 'Integrations', 'intro' => 'Manage connections and capabilities centrally for each club.',
     'simulation_only' => 'DEV simulation: no real payments or external bookings. Ready means configured for simulations only.',
     'status' => 'Status', 'disabled' => 'Disabled', 'ready' => 'Simulation ready', 'save' => 'Save',

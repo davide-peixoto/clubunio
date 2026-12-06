@@ -26,7 +26,7 @@ final class PaymentAdapterRegistryTest extends TestCase
             $this->assertNull($result['checkout_url']);
             $this->assertSame(12345, $result['amount_minor']);
             $this->assertSame($this->context()['reference'], $result['reference']);
-            $this->assertSame($provider === 'raisenow' ? ['simulation.incoming.read', 'simulation.snapshot'] : ['simulation.checkout', 'simulation.snapshot'], $registry->capabilities($provider));
+            $this->assertSame($provider === 'raisenow' ? ['simulation.incoming.read', 'simulation.snapshot', 'simulation.payment.initialize'] : ['simulation.checkout', 'simulation.snapshot'], $registry->capabilities($provider));
         }
     }
 

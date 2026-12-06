@@ -35,13 +35,16 @@ import hashlib,json,re,socket
 assert socket.gethostname()=='svs-pi-server'
 root=Path('/var/www/svs-laravel/current').resolve()
 assert re.fullmatch('/var/www/svs-laravel/releases/[a-zA-Z0-9-]+',str(root))
-previous=json.loads(Path('PREVIOUS/installed.json').read_text())
+previous={}
+for home in ['/root/clubunio-integration-platform-20261206-retry1','/root/clubunio-integration-platform-20261206-raisenow','/root/clubunio-integration-platform-20261206-raisenow-incoming']:
+ p=Path(home)/'installed.json'
+ if p.is_file():previous.update(json.loads(p.read_text())['manifest'])
 names=NAMES
 protected=['.env','composer.json','composer.lock','bootstrap/cache/config.php','bootstrap/cache/routes-v7.php','app/ClubUnio/Http/RequirePlatformAdministrator.php','app/ClubUnio/Services/PermissionCatalog.php']
 def digest(n):return hashlib.sha256((root/n).read_bytes()).hexdigest() if (root/n).is_file() else None
 for n in names:
  assert not (root/n).is_symlink()
- assert digest(n)==previous['manifest'][n],'Previous installed runtime changed: '+n
+ assert digest(n)==previous.get(n),'Previous installed runtime changed or unexpected new file: '+n
 print(json.dumps({'release':str(root),'files':{n:digest(n) for n in names},'protected':{n:digest(n) for n in protected}}))
 """.replace('PREVIOUS',PREVIOUS).replace('names=NAMES','names='+repr(NAMES))
  baseline=json.loads(subprocess.check_output(SSH+['sudo -n python3 -c '+shlex.quote(code)]))
@@ -66,10 +69,25 @@ def apply():
  subprocess.run(SSH+['sudo -n python3 '+REMOTE+'/install.py'],check=True)
 
 if __name__=='__main__':
- assert len(sys.argv)==2 and sys.argv[1] in ['prepare','apply','prepare-incoming','apply-incoming']
+ assert len(sys.argv)==2 and sys.argv[1] in ['prepare','apply','prepare-incoming','apply-incoming','prepare-development','apply-development']
  if sys.argv[1].endswith('-incoming'):
   PREVIOUS=REMOTE
   REMOTE='/root/clubunio-integration-platform-20261206-raisenow-incoming'
   OUT=ROOT/'storage/framework/testing/raisenow-incoming-dev-release'
   NAMES=['app/ClubUnio/Integrations/Payments/PaymentAdapterRegistry.php','tools/integration-platform-dev-qa.php']
+ if sys.argv[1].endswith('-development'):
+  PREVIOUS='/root/clubunio-integration-platform-20261206-raisenow-incoming'
+  REMOTE='/root/clubunio-integration-platform-20261206-raisenow-development'
+  OUT=ROOT/'storage/framework/testing/raisenow-development-dev-release'
+  NAMES=[
+   'app/ClubUnio/Integrations/Payments/PaymentAdapterRegistry.php',
+   'app/ClubUnio/Integrations/Payments/RaiseNowInitialization.php',
+   'app/ClubUnio/Integrations/Payments/RaiseNowDevelopmentSimulation.php',
+   'app/ClubUnio/Integrations/Payments/RaiseNowOfflineClient.php',
+   'app/ClubUnio/Integrations/Payments/RaiseNowFixtureTransport.php',
+   'app/ClubUnio/Http/PlatformIntegrationsController.php',
+   'lang/de/integrations.php','lang/en/integrations.php',
+   'resources/views/clubunio/platform/integrations.blade.php',
+   'routes/clubunio-platform-integrations.php','tools/integration-platform-dev-qa.php',
+  ]
  prepare() if sys.argv[1].startswith('prepare') else apply()

@@ -32,7 +32,7 @@ try {
  $raiseContext=['mode'=>'simulation','tenant_id'=>$tenantId,'connection_id'=>(int)$row->id,'invoice_id'=>1,'amount_minor'=>2500,'currency'=>'CHF','reference'=>'dev-rollback-probe'];
  $raise=$provider->simulateIncoming('raisenow',$raiseContext);
  $assert($raise['contract_status']==='offline_fixture'&&$raise['checkout_url']===null&&$raise['request']['method']==='GET','raisenow_documented_incoming_read');
- $assert(!in_array('simulation.checkout',$provider->capabilities('raisenow'),true),'raisenow_no_checkout_capability');
+ $assert(!in_array('simulation.checkout',$provider->capabilities('raisenow'),true)&&in_array('simulation.payment.initialize',$provider->capabilities('raisenow'),true),'raisenow_initialization_is_separate_capability');
  $checkoutRejected=false;try{$provider->simulateCheckout('raisenow',$raiseContext);}catch(LogicException){$checkoutRejected=true;}
  $assert($checkoutRejected,'raisenow_checkout_call_rejected');
  $pending=$provider->simulateSnapshot('raisenow',$raiseContext,$raise['response']);
@@ -62,6 +62,33 @@ try {
  $assert($attributes===$invoice->getAttributes(),'invoice_unchanged');
  if($db->getSchemaBuilder()->hasTable('clubunio.integration_payment_attempts')){
   $assert($db->table('clubunio.integration_payment_attempts')->where('tenant_id',$tenantId)->where('reference',$first['reference'])->count()===1,'durable_attempt_idempotency');
+ }
+ $offlineContext=['mode'=>'simulation','tenant_id'=>$tenantId,'connection_id'=>(int)$row->id,'credential_version'=>1];
+ $offlineCredentials=['client_id'=>'fixture-client-native-probe','client_secret'=>'fixture-secret-native-probe'];
+ $tokenFixture=['status'=>200,'json'=>['token_type'=>'Bearer','access_token'=>'fixture-token-native-probe','expires_in'=>3600]];
+ $readRequest=['method'=>'GET','path'=>'/payments/12345678-1234-4234-8234-123456789abc'];
+ $fixtureResponse=['status'=>200,'json'=>['last_status'=>'pending']];
+ $offlineTransport=new App\ClubUnio\Integrations\Payments\RaiseNowFixtureTransport([$tokenFixture,$fixtureResponse,$fixtureResponse]);
+ $offlineCache=new Illuminate\Cache\Repository(new Illuminate\Cache\ArrayStore);
+ $offlineClient=new App\ClubUnio\Integrations\Payments\RaiseNowOfflineClient($offlineTransport,$offlineCache);
+ $offlineClient->request($offlineContext,$offlineCredentials,$readRequest);$offlineClient->request($offlineContext,$offlineCredentials,$readRequest);
+ $recorded=$offlineTransport->requests();
+ $assert(count($recorded)===3&&$recorded[0]['path']==='/oauth2/token'&&$recorded[1]['gzip']&&$recorded[1]['authorization_hash']===$recorded[2]['authorization_hash'],'raisenow_cached_token_and_gzip');
+ $assert(!str_contains(serialize($offlineCache->getStore()),'fixture-token-native-probe'),'raisenow_cached_token_encrypted');
+ $offlineTransport=new App\ClubUnio\Integrations\Payments\RaiseNowFixtureTransport([$tokenFixture,['status'=>401,'json'=>[]],$tokenFixture,['status'=>401,'json'=>[]]]);
+ $offlineClient=new App\ClubUnio\Integrations\Payments\RaiseNowOfflineClient($offlineTransport,new Illuminate\Cache\Repository(new Illuminate\Cache\ArrayStore));
+ $offlineResult=$offlineClient->request($offlineContext,$offlineCredentials,$readRequest);
+ $assert($offlineResult['status_code']===401&&count($offlineTransport->requests())===4,'raisenow_safe_get_401_refresh_once');
+ $offlineTransport=new App\ClubUnio\Integrations\Payments\RaiseNowFixtureTransport([$tokenFixture,['status'=>401,'json'=>[]]]);
+ $offlineClient=new App\ClubUnio\Integrations\Payments\RaiseNowOfflineClient($offlineTransport,new Illuminate\Cache\Repository(new Illuminate\Cache\ArrayStore));
+ $offlineResult=$offlineClient->request($offlineContext,$offlineCredentials,['method'=>'POST','path'=>'/payments','body'=>['test_mode'=>true]]);
+ $assert($offlineResult['status_code']===401&&count($offlineTransport->requests())===2,'raisenow_post_never_retried');
+ $raiseConnection=$db->table('clubunio.integration_connections')->where('tenant_id',$tenantId)->where('provider','raisenow')->where('mode','simulation')->first();
+ $service->save($actor,$tenantId,['provider'=>'raisenow','mode'=>'simulation','status'=>'ready','revision'=>$raiseConnection?->revision??0,'reason'=>'Rollback-only RaiseNow initialization acceptance']);
+ $app->instance('cache.store',new Illuminate\Cache\Repository(new Illuminate\Cache\ArrayStore));
+ foreach(['pending','redirect','succeeded','failed'] as $scenario){
+  $preview=app(App\ClubUnio\Integrations\Payments\RaiseNowDevelopmentSimulation::class)->run($actor,$tenantId,$scenario);
+  $assert($preview['simulation']===true&&$preview['checkout_url']===null&&$preview['amount_minor']===1000&&$preview['scenario']===$scenario,'raisenow_central_preview_'.$scenario);
  }
  $assert(Http::recorded()->isEmpty(),'no_outgoing_http');
  $ok=true;

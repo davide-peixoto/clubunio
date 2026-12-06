@@ -220,6 +220,48 @@ Adapter, vorgeschlagen Stripe, prueft danach die Unabhaengigkeit des Frameworks.
 SV Sissach bleibt ein moeglicher, separat freizugebender Pilot; sein Kundenstart
 ist nicht vom Adapter abhaengig.
 
+### RaiseNow Erweiterung anhand der Integrationsdokumentation
+
+Der bestehende DEV-Adapter simuliert eingehende Zahlungen. Die offizielle Anleitung
+beschreibt darueber hinaus `POST /payments` fuer die Zahlungsinitialisierung.
+Dieser aktive Ablauf ist inzwischen als separate Offline-Simulation implementiert
+und wird nicht mit dem vorhandenen lesenden Vertrag gleichgesetzt. Tokenverwaltung
+und zentraler DEV-Simulator sind ebenfalls implementiert. Produktive Transporte,
+Webhook-Inbox und Backoff bleiben offen.
+[Umsetzung und Abnahme](CLUBUNIO-RAISENOW-INITIALIZATION-DEV-20261206.md).
+
+- Initialisierungsvertrag mit explizit gebundenen `account_uuid` und `profile`,
+  passendem `test_mode`, Betrag in Minor Units, Waehrung und Rueckkehradresse.
+  Die Referenz bleibt in dokumentierten Custom Parameters erhalten.
+- Antwortvertrag fuer `objects.payment_uuid`, `payment_status` und `reason` sowie
+  `action.action_type=none` oder `redirect`. Redirectziele brauchen vor einer
+  spaeteren App-Freigabe eine gepruefte Vertrauensregel. Rueckkehr-Queryparameter
+  bestaetigen keine Zahlung; dafuer werden verifizierte Ereignisse/Statusabfragen verwendet.
+- Transportvorbereitung mit HTTPS und `Accept-Encoding: gzip`. Client Credentials
+  bleiben serverseitig. Bearer Tokens werden pro autorisiertem Credential-Kontext
+  gecacht, anhand von `expires_in` rechtzeitig erneuert und nach 401 kontrolliert
+  ersetzt. Kein OAuth-Refresh-Token-Grant und keine Tokenanforderung je API-Aufruf.
+- Webhooks werden bevorzugt. Suchabfragen sind eventual consistent und daher
+  keine sichere Sofortbestaetigung nach einer Anlage. Ein Abgleich wird gezielt,
+  paginiert und mit begrenzter Parallelitaet ausgefuehrt; temporaere Fehler
+  erhalten zunehmende Wartezeiten statt enger Wiederholungsschleifen.
+- Authentifizierungserneuerung und Wiederholung eines Zahlungsvorgangs bleiben
+  getrennt. Nach unklarem Ergebnis darf kein blinder zweiter Zahlungs-POST entstehen.
+  Die Anfangsstufe startet weder automatische erneute Belastungen noch Abonnemente.
+
+Offline-Abnahme: Token-Wiederverwendung/-Ablauf/401, Pflichtheader, fremdes
+Konto/Profil, Testmodus, Minor Units, Pending ohne Aktion, Redirect, Succeeded,
+Failed, ungueltige Rueckkehrparameter, doppelte Ereignisse, verzoegerte Suchtreffer
+und Backoff. Die Simulation verarbeitet keine echten Karten-/Bankdaten und ruft
+keinen Zahlungsanbieter auf. Die vorhandene App-Checkout-Sperre fuer RaiseNow
+bleibt bis zur separaten Implementierung und Abnahme erhalten.
+
+Aktuelle Grundlagen: [Payment APIs](https://docs.raisenow.com/partner-integrations/payments.md),
+[Authentifizierung](https://docs.raisenow.com/partner-integrations/authentication.md),
+[Pflichtheader](https://docs.raisenow.com/partner-integrations/important-headers.md),
+[Integrationsstrategien](https://docs.raisenow.com/partner-integrations/integration-strategies.md)
+und [Fair Use](https://docs.raisenow.com/partner-integrations/fair-use.md).
+
 ## 7 Verwaltung und Betrieb
 
 Unter Plattform / Mandant / Integrationen verwalten berechtigte Plattformpersonen

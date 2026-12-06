@@ -17,7 +17,7 @@ final class PaymentAdapterRegistry
     {
         $this->adapter($provider);
 
-        return $provider === 'raisenow' ? ['simulation.incoming.read', 'simulation.snapshot'] : ['simulation.checkout', 'simulation.snapshot'];
+        return $provider === 'raisenow' ? ['simulation.incoming.read', 'simulation.snapshot', 'simulation.payment.initialize'] : ['simulation.checkout', 'simulation.snapshot'];
     }
 
     public function simulateCheckout(string $provider, array $context): array
@@ -36,6 +36,15 @@ final class PaymentAdapterRegistry
         }
 
         return $this->simulate($provider, $context);
+    }
+
+    public function simulateInitialization(string $provider, array $context, array $profile, string $scenario = 'pending'): array
+    {
+        if ($provider !== 'raisenow') {
+            throw new LogicException('initialization_contract_unavailable');
+        }
+
+        return (new RaiseNowInitialization)->simulate($context, $profile, $scenario);
     }
 
     private function simulate(string $provider, array $context): array

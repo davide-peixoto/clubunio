@@ -1,5 +1,16 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## RaiseNow Initialisierung und Tokenverwaltung (06.12.2026)
+
+- [x] Synthetischer Initialisierungsvertrag nach aktueller OpenAPI, Account-/Profilbindung und vier Szenarien.
+- [x] Offline-OAuth mit verschluesseltem, isoliertem Cache und begrenzter konkurrierender Erneuerung.
+- [x] Zentraler DEV-Simulator, DE/EN und 61 gezielte Tests/402 Assertions erfolgreich.
+- [x] Native DEV-Auslieferung: 11 Dateien, keine DDL, 28 Rollbackchecks und FC-Horizon-Simulation.
+- [ ] Vollstaendigen isolierten Gesamtlauf und GitHub-Status fuer neuen Commit abnehmen.
+- [ ] Produktive Zugaenge, Webhook-Inbox und Abgleich/Backoff separat umsetzen und abnehmen.
+
+[Umfang, Grenzen und Abnahme](CLUBUNIO-RAISENOW-INITIALIZATION-DEV-20261206.md).
+
 ## Integrationsplattform und Adapter Startpaket (06.12.2026)
 
 - [x] Architektur- und Umsetzungsplan fuer gemeinsame Integrationsgrundlage dokumentiert.

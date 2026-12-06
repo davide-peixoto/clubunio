@@ -1,5 +1,14 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## RaiseNow Initialisierung und Offline OAuth (06.12.2026)
+
+11 begrenzte Runtime-Dateien auf DEV ohne DDL nachgefuehrt. Zentraler Simulator
+mit synthetischem CHF-10-Ablauf und verschluesseltem Token-Cache; kein Netzwerk,
+keine echte Zahlung oder Rechnungsbuchung. 61 gezielte Tests/402 Assertions und
+28 native Rollbackchecks erfolgreich. Nur FC Horizon DEMO19490: RaiseNow8 bereit,
+Stripe3 fuer App unveraendert. Neue Labels DE/EN, keine App-/PROD-Aenderung.
+[Umfang, Sicherung und Abnahme](CLUBUNIO-RAISENOW-INITIALIZATION-DEV-20261206.md).
+
 ## Integrationsframework auf DEV (06.12.2026)
 
 36 Runtime-Dateien und zwei additive Migrationen auf DEV; zentrale Verbindungen

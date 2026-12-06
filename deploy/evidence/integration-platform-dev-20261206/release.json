@@ -132,5 +132,76 @@
     "https_login_status": 200,
     "demo_connection_unchanged": true,
     "scope": "Explicit simulateIncoming for RaiseNow; simulateCheckout rejects incoming-only provider"
+  },
+  "raisenow_development": {
+    "installed": true,
+    "runtime_files": 11,
+    "qa": {
+      "ok": true,
+      "rollback": true,
+      "checks": [
+        "feature_enabled_and_schema_present",
+        "seven_provider_catalog",
+        "disabled_flag_denies",
+        "scoped_simulation_connection",
+        "simulation_has_no_checkout_transport",
+        "connection_write_verified",
+        "foreign_tenant_connection_not_resolved",
+        "raisenow_documented_incoming_read",
+        "raisenow_initialization_is_separate_capability",
+        "raisenow_checkout_call_rejected",
+        "raisenow_pending_not_paid",
+        "raisenow_succeeded_fixture_normalized",
+        "raisenow_foreign_account_rejected",
+        "raisenow_sha512_signature_and_tampering",
+        "revoked_platform_actor_denied",
+        "mobile_simulation_stable_without_transport",
+        "invoice_unchanged",
+        "durable_attempt_idempotency",
+        "raisenow_cached_token_and_gzip",
+        "raisenow_cached_token_encrypted",
+        "raisenow_safe_get_401_refresh_once",
+        "raisenow_post_never_retried",
+        "raisenow_central_preview_pending",
+        "raisenow_central_preview_redirect",
+        "raisenow_central_preview_succeeded",
+        "raisenow_central_preview_failed",
+        "no_outgoing_http",
+        "rollback_no_persistent_configuration"
+      ],
+      "count": 28
+    },
+    "database_changes": false,
+    "https_login": [
+      {
+        "accept_language": "de",
+        "status": 200
+      },
+      {
+        "accept_language": "en",
+        "status": 200
+      }
+    ],
+    "https_payment_unauthenticated_status": 401,
+    "demo_connection": {
+      "tenant_id": 19490,
+      "tenant_name": "FC Horizon \u00b7 DEMO",
+      "connection_id": 8,
+      "provider": "raisenow",
+      "mode": "simulation",
+      "status": "ready"
+    },
+    "mobile_checkout_provider_unchanged": "stripe",
+    "preview": {
+      "scenario": "redirect",
+      "provider_status": "pending",
+      "action_type": "redirect",
+      "amount_minor": 1000,
+      "currency": "CHF",
+      "reference": "dev-init-6e61398a-a096-47dd-aef6-f202d8346ecd",
+      "checkout_url": null
+    },
+    "real_provider_requests": 0,
+    "real_credentials": false
   }
 }

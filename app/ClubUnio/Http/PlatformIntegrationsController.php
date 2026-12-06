@@ -1,13 +1,28 @@
 <?php
+
 namespace App\ClubUnio\Http;
 
-use App\ClubUnio\Integrations\{IntegrationCatalog, IntegrationConnection, IntegrationConnections};
+use App\ClubUnio\Integrations\IntegrationCatalog;
+use App\ClubUnio\Integrations\IntegrationConnection;
+use App\ClubUnio\Integrations\IntegrationConnections;
+use App\ClubUnio\Integrations\Payments\RaiseNowDevelopmentSimulation;
 use App\ClubUnio\Models\Tenant;
 use App\ClubUnio\Services\PlatformAdministrationService;
 use Illuminate\Http\Request;
 
 final class PlatformIntegrationsController
 {
+    public function simulateRaiseNow(Request $request, int $id)
+    {
+        abort_if(array_diff(array_keys($request->except('_token')), ['scenario']), 422);
+        $data = $request->validate(['scenario' => 'required|in:pending,redirect,succeeded,failed']);
+        $actor = $request->user(PlatformOidcController::guard($request));
+        $result = app(RaiseNowDevelopmentSimulation::class)
+            ->run($actor, $id, $data['scenario']);
+
+        return redirect()->route('clubunio.platform.integrations', $id)->with('integration_preview', $result);
+    }
+
     public function __invoke(Request $request, int $id, IntegrationConnections $service, IntegrationCatalog $catalog)
     {
         abort_unless($service->available(), 404);
@@ -18,10 +33,12 @@ final class PlatformIntegrationsController
         if ($request->isMethod('POST')) {
             abort_unless($installed, 503);
             $service->save($actor, $id, $request->only('provider', 'mode', 'status', 'revision', 'reason'));
+
             return redirect()->route('clubunio.platform.integrations', $id)->with('integration_saved', true);
         }
         $providers = $catalog->all();
         $connections = $installed ? IntegrationConnection::where('tenant_id', $id)->where('mode', 'simulation')->get()->keyBy('provider') : collect();
+
         return response()->view('clubunio.platform.integrations', compact('actor', 'tenant', 'providers', 'connections', 'installed'))
             ->header('Cache-Control', 'private, no-store');
     }
