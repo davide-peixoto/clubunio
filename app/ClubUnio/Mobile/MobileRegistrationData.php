@@ -37,8 +37,13 @@ final class MobileRegistrationData
     public function index(Request $request, Account $actor, Tenant $tenant): array
     {
         $this->authorizeReader($actor, $tenant);
-        $d = $request->validate(['q' => 'nullable|string|max:120', 'status' => 'nullable|integer|min:1', 'start' => 'nullable|integer|min:0|max:100000', 'recperpage' => 'nullable|integer|min:1|max:50']);
+        $d = $request->validate(['include_completed' => 'sometimes|boolean', 'q' => 'nullable|string|max:120', 'status' => 'nullable|integer|min:1', 'start' => 'nullable|integer|min:0|max:100000', 'recperpage' => 'nullable|integer|min:1|max:50']);
         $query = $this->review()->visible($actor, $tenant)->with(['status', 'teamSeason']);
+        if (! $request->boolean('include_completed')) {
+            // Apply before counts, status selection and pagination. Status IDs are tenant-specific.
+            $query->where(fn ($q) => $q->whereNull('status_id')->orWhereNotIn('status_id', $this->table($tenant, 'registration_statuses')
+                ->whereIn('workflow_key', ['accepted', 'rejected'])->select('id')));
+        }
         if ($search = trim($d['q'] ?? '')) {
             $pattern = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search).'%';
             $query->where(fn ($q) => $q->where('first_name', 'ilike', $pattern)->orWhere('last_name', 'ilike', $pattern));

@@ -1,5 +1,11 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Abgeschlossene App-Anmeldungen optional (06.12.2026)
+
+SQL-Filter vor Zaehlern/Pagination und expliziter Einschluss bei der App-Suche.
+Kein Loeschen oder Aendern der Aufnahme-/Detailrechte. [Vertrag und Abnahme](CLUBUNIO-REGISTRATION-COMPLETION-20261206.md).
+
+
 ## Worldline Saferpay nach Dokumentationsabgleich (06.12.2026)
 
 ReturnUrl-Objekt korrigiert, kurze Anbieterreferenzen und kontextgebundene IDs.
