@@ -72,3 +72,35 @@ Zwischenstands118c62ff bestand mit2525 Tests/150056 Assertions;1296 bestehende
 native Opt-in-Faelle waren wie vorgeschrieben offline deaktiviert. Der finale
 Push wird nochmals auf seinem exakten Commit vollstaendig isoliert geprueft.
 Kein Versand, keine Keycloak-Rollenvergabe und kein neuer App-Build erforderlich.
+
+## DEV-/Stage-Nachzug am06.12.2026
+
+Auf Betreiberauftrag die technische Korrektur auch auf DEV und Stage installiert.
+Die fuenf beteiligten Berechtigungsdienste waren bereits bytegleich auf allen
+drei Instanzen; es fehlte nur VerifiedMinorParentRepair. Exakt die schon auf
+PROD gepruefte Datei aus60783fc8 (kanonische Native-Schemaabbildung) nachgezogen.
+Kein pauschaler Runtime-Austausch und keine Uebernahme privater Konfiguration.
+
+| Umgebung | Dienst-SHA256 | Native Pruefungen | Datenaktion dieses Nachzugs |
+| --- | --- | --- | --- |
+| DEV | 07accd7c168903ed289cc6ae32dffdb123db6b32961c3b5a5c69237bec01970a | 20 bestanden, HTTPS200 | keine |
+| Stage | 07accd7c168903ed289cc6ae32dffdb123db6b32961c3b5a5c69237bec01970a | 20 bestanden, HTTPS200 | keine |
+| PROD | 07accd7c168903ed289cc6ae32dffdb123db6b32961c3b5a5c69237bec01970a | 20 lesend bestanden, HTTPS200 | keine weitere |
+
+Pruefung als jeweiliger App-Benutzer: PSR-4-Laden, exakte Datei/fuenf Abhaengigkeiten,
+Operatorvertrag, richtige Datenbank, acht native Tabellenschnittstellen und
+bestehende Eltern-/Vertreterkonfiguration. Nachrichtenversand bleibt gesperrt.
+ENV, Konfigurationscache und composer.lock vor/nach Installation identisch.
+Keine echten oder synthetischen Mitgliederfreigaben, Provideraufrufe oder DDL.
+Die persoenliche PROD-Freigabe wird nicht zwischen Umgebungen kopiert.
+
+Installer nimmt nur DEV/Stage an, ersetzt keine abweichende vorhandene Datei,
+prueft vorab Abhaengigkeiten und nimmt seine neue Datei bei Fehlern zurueck.
+Rechte bleiben auf App-Lesen beschraenkt. Private Installationsbelege liegen
+auf DEV unter /tmp/clubunio-minor-parent-sync-20261206/installed-dev-*/complete.json
+und auf dem VPS unter /root/clubunio-releases/minor-parent-sync-20261206/.
+PROD wurde bei diesem Nachzug ausschliesslich lesend geprueft, nicht neu deployt.
+
+Bei kuenftigen Nachzuegen den technischen Stand je Umgebung ausdruecklich
+ausweisen; umgebungsgebundene Fachfreigaben bleiben getrennt. Der verpflichtende
+PROD-Gate gilt unveraendert fuer jede weitere PROD-Aenderung.

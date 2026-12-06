@@ -3690,3 +3690,12 @@ Adresse verwendet, keine neuen Rollen oder Einladungen. Zweimal16 Kopiechecks,
 273 Gate-Erhaltungschecks und zweimal16 Livechecks erfolgreich; Wiederholung
 ohne weitere Aenderung. Bestehende App kann die Ansicht neu laden.
 [Umfang, Abnahme und Migration](CLUBUNIO-VERIFIED-MINOR-PARENT-20261206.md).
+
+
+## Elternzugriffs-Korrektur auf allen Umgebungen (06.12.2026)
+
+DEV und Stage auf denselben geprueften Reparaturdienst wie PROD nachgezogen;
+Dateihash und fuenf Berechtigungsabhaengigkeiten auf allen drei Instanzen gleich.
+Je20 native Checks und HTTPS200, Konfiguration erhalten, Daten-/Provideraktionen0.
+Die persoenliche Freigabe bleibt PROD-spezifisch; kein weiterer PROD-Deploy.
+[Release-Matrix und Abnahme](CLUBUNIO-VERIFIED-MINOR-PARENT-20261206.md).
