@@ -27,3 +27,25 @@ Vollstaendige isolierte Gesamttests vor Push und neuer GitHub-Lauf verbindlich.
 Auslieferung: Backend-Codekorrektur ohne Schema-/Datenmigration, anschliessend
 neuer nativer App-Build erforderlich. Kein Storeupload oder Updatekatalogwechsel.
 Serverauslieferung und konkrete Abnahmen werden im Releasebeleg nachgefuehrt.
+
+## Auslieferung und Abnahme (07.12.2026)
+
+Backend-Quellcommit `0e72865516e12981ae045902a768a914a27e881b` als enger
+Zwei-Dateien-Nachzug auf DEV, Stage und PROD installiert; native Schema-Namespace-
+Anpassung und bestehende Laufzeitaenderungen via exaktem Dreiwegvergleich erhalten.
+Je zehn native read-only Vertragschecks erfolgreich, jeweils Rollback,
+Provideraufrufe0, keine DDL/Fachdaten-/Konfigurationsaenderung. Dateisicherungen
+und exakte Vorherhashes privat; Owner-Helfer erhaelt Dateimetadaten/ACLs.
+
+PROD-Gate `8cee9ea7bfde4ef3a35cc15a7862306b`, Apply
+`c05bb2ca6e6b4092997052b3d188e949`:273 native Erhaltungschecks, keine
+Runtime-Baselineabweichung, Schema unveraendert
+`2c27ea69429a43833bbc55b8cbdf1f4f7aa6a91d3efdc58630016c7c183865f1`.
+Kopiemerge4 Inserts/144 Updates ohne Konflikt, Wiederholung0Writes; ausdruecklich
+kein Live-Delta. Nur lesenden Snapshotexport fuer diese Gateprobe verwendet.
+
+HTTPS /up auf allen drei Umgebungen200, anonymer persoenlicher Context401.
+Keine Stores/Updatekataloge oder nativen Builds geaendert. Der neue App-Quellstand
+braucht einen neuen Build fuer die Checkbox; bestehende Builds erhalten bereits
+die offene Standardliste. Vollstaendige Tests vor jedem Push und GitHub-Status
+sind durch AGENTS verbindlich; keine Aussage zur physischen iPhone-Abnahme.

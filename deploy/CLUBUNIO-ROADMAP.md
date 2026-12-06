@@ -3763,3 +3763,11 @@ mandantengebunden. Keine Migration; Backenddeployment und nativer Build offen.
 Staff Trainer → Assistenten → weitere Funktionen; eigene Teams zuerst, zentrale
 manuelle Vereinsreihenfolge mit Automatik. Keine Schemaänderung; Backenddeploy
 und nativer Build separat. [Umfang und Prüfung](CLUBUNIO-TEAM-ORDER-20261207.md).
+
+
+### Auslieferung Anmeldungsliste (07.12.2026)
+
+- [x] DEV/Stage/PROD mit SQL-Standardfilter, je10 native Checks, HTTPS200.
+- [x] PROD-Gate273 Erhaltungschecks, Wiederholung0Writes, Schema unveraendert.
+- [ ] Nativen App-Build mit Einschluss-Checkbox erstellen und auf Geraet pruefen.
+[Releasebeleg](CLUBUNIO-REGISTRATION-COMPLETION-20261206.md).

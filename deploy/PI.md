@@ -4041,3 +4041,10 @@ mandantengebunden. Keine Migration; Backenddeployment und nativer Build offen.
 Staff Trainer → Assistenten → weitere Funktionen; eigene Teams zuerst, zentrale
 manuelle Vereinsreihenfolge mit Automatik. Keine Schemaänderung; Backenddeploy
 und nativer Build separat. [Umfang und Prüfung](CLUBUNIO-TEAM-ORDER-20261207.md).
+
+
+## App-Anmeldungen ohne abgeschlossene Dossiers (07.12.2026)
+
+Zwei-Dateien-Backendkorrektur auf DEV/Stage/PROD, je10 native Read-only-Checks.
+PROD-Gate273 Erhaltungschecks, Schema unveraendert, kein Live-Delta.
+Neuer App-Build fuer Einschluss-Checkbox. [Abnahme](CLUBUNIO-REGISTRATION-COMPLETION-20261206.md).
