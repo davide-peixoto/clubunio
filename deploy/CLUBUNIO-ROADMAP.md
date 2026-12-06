@@ -3756,3 +3756,10 @@ Status und Typ in Liste/Dossier, Bearbeitung nur Admin/Geschaeftsstelle mit
 frischer API-Rollen-/Katalog-/Versionspruefung. Listenlookups gebuendelt und
 mandantengebunden. Keine Migration; Backenddeployment und nativer Build offen.
 [Umfang und Abnahme](CLUBUNIO-MOBILE-MEMBER-CLASSIFICATION-20261206.md).
+
+
+## My Teams: Vereinsreihenfolge (07.12.2026)
+
+Staff Trainer → Assistenten → weitere Funktionen; eigene Teams zuerst, zentrale
+manuelle Vereinsreihenfolge mit Automatik. Keine Schemaänderung; Backenddeploy
+und nativer Build separat. [Umfang und Prüfung](CLUBUNIO-TEAM-ORDER-20261207.md).

@@ -3084,5 +3084,11 @@
     "assistant.action.prepare_bexio_transfer": "Transfer invoice to Bexio test company and fully verify",
     "assistant.action.label.bexio_contact": "Bexio recipient ID",
     "assistant.action.label.line_count": "Number of positions",
-    "assistant.action.effect.bexio_transfer": "Creates a Bexio draft in SVS Api Test and verifies recipient, positions and amount. No issue, email or payment. Uncertain attempts are never recreated."
+    "assistant.action.effect.bexio_transfer": "Creates a Bexio draft in SVS Api Test and verifies recipient, positions and amount. No issue, email or payment. Uncertain attempts are never recreated.",
+    "Team order in the app": "Team order in the app",
+    "Drag teams into the desired order. Your own teams are still shown first.": "Drag teams into the desired order. Your own teams are still shown first.",
+    "Use automatic team order": "Use automatic team order",
+    "Team list changed. Reload the order.": "Team list changed. Reload the order.",
+    "Invalid team order.": "Invalid team order.",
+    "Teams": "Teams"
 }

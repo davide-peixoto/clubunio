@@ -3084,5 +3084,11 @@
     "assistant.action.prepare_bexio_transfer": "Rechnung an Bexio-Testfirma übertragen und vollständig prüfen",
     "assistant.action.label.bexio_contact": "Bexio-Empfänger-ID",
     "assistant.action.label.line_count": "Anzahl Positionen",
-    "assistant.action.effect.bexio_transfer": "Erstellt einen Bexio-Entwurf in SVS Api Test und prüft Empfänger, Positionen und Betrag. Keine Freigabe, E-Mail oder Zahlung. Unklare Versuche werden nicht erneut angelegt."
+    "assistant.action.effect.bexio_transfer": "Erstellt einen Bexio-Entwurf in SVS Api Test und prüft Empfänger, Positionen und Betrag. Keine Freigabe, E-Mail oder Zahlung. Unklare Versuche werden nicht erneut angelegt.",
+    "Team order in the app": "Teamreihenfolge in der App",
+    "Drag teams into the desired order. Your own teams are still shown first.": "Mannschaften in die gewünschte Reihenfolge ziehen. Eigene Teams bleiben oben.",
+    "Use automatic team order": "Automatische Teamreihenfolge verwenden",
+    "Team list changed. Reload the order.": "Die Mannschaftsliste wurde geändert. Bitte die Reihenfolge neu laden.",
+    "Invalid team order.": "Ungültige Mannschaftsreihenfolge.",
+    "Teams": "Mannschaften"
 }
