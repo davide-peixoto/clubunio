@@ -212,7 +212,8 @@ final class MobileController
         $invoice = app(MobileAccess::class)->invoice($a, $t, (int) $r->route('invoice'));
         return $this->data(['id' => (int) $invoice->id, 'member_id' => (int) $invoice->member_id,
             'status' => $invoice->status?->name, 'total_cents' => app(\App\ClubUnio\Services\InvoiceTaxService::class)->summary($invoice)['total_cents'],
-            'currency' => 'CHF', 'has_pdf' => (bool) $invoice->bexio_invoice_id]);
+            'currency' => 'CHF', 'has_pdf' => (bool) $invoice->bexio_invoice_id,
+            'payment' => app(\App\ClubUnio\Integrations\InvoicePaymentService::class)->metadata($invoice)]);
     }
 
     public function invoicePdf(Request $r)

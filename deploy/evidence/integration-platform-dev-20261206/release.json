@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-06",
+  "target": "dev",
+  "installed": true,
+  "runtime_files": 36,
+  "qa": {
+    "ok": true,
+    "rollback": true,
+    "checks": [
+      "feature_enabled_and_schema_present",
+      "seven_provider_catalog",
+      "disabled_flag_denies",
+      "scoped_simulation_connection",
+      "simulation_has_no_checkout_transport",
+      "connection_write_verified",
+      "foreign_tenant_connection_not_resolved",
+      "raisenow_no_invented_checkout",
+      "revoked_platform_actor_denied",
+      "mobile_simulation_stable_without_transport",
+      "invoice_unchanged",
+      "durable_attempt_idempotency",
+      "no_outgoing_http",
+      "rollback_no_persistent_configuration"
+    ],
+    "count": 14
+  },
+  "config_cache_only": true,
+  "database": "clubunio_dev",
+  "migrations": 2,
+  "backup_restore_tables": 350,
+  "backup_restore_verified": true,
+  "ddl_rollback_rehearsal_verified": true,
+  "https_login": [
+    {
+      "accept_language": "de",
+      "status": 200
+    },
+    {
+      "accept_language": "en",
+      "status": 200
+    }
+  ],
+  "first_attempt": "Files and cache restored after probe used PHPUnit assertion unavailable in production vendor; native probe corrected and new pinned attempt succeeded.",
+  "stage_prod_changed": false,
+  "real_payments": 0,
+  "persistent_test_connections": 1,
+  "demo_connection": {
+    "tenant_id": 19490,
+    "tenant_name": "FC Horizon \u00b7 DEMO",
+    "connection_id": 3,
+    "provider": "stripe",
+    "mode": "simulation",
+    "status": "ready"
+  },
+  "real_tenants_configured": false,
+  "https_payment_unauthenticated_status": 401,
+  "raisenow_followup": {
+    "installed": true,
+    "runtime_files": 6,
+    "qa": {
+      "ok": true,
+      "rollback": true,
+      "checks": [
+        "feature_enabled_and_schema_present",
+        "seven_provider_catalog",
+        "disabled_flag_denies",
+        "scoped_simulation_connection",
+        "simulation_has_no_checkout_transport",
+        "connection_write_verified",
+        "foreign_tenant_connection_not_resolved",
+        "raisenow_documented_incoming_read",
+        "raisenow_no_checkout_capability",
+        "raisenow_pending_not_paid",
+        "raisenow_succeeded_fixture_normalized",
+        "raisenow_foreign_account_rejected",
+        "raisenow_sha512_signature_and_tampering",
+        "revoked_platform_actor_denied",
+        "mobile_simulation_stable_without_transport",
+        "invoice_unchanged",
+        "durable_attempt_idempotency",
+        "no_outgoing_http",
+        "rollback_no_persistent_configuration"
+      ],
+      "count": 19
+    },
+    "database_changes": false,
+    "https_login": [
+      {
+        "accept_language": "de",
+        "status": 200
+      },
+      {
+        "accept_language": "en",
+        "status": 200
+      }
+    ],
+    "https_payment_unauthenticated_status": 401,
+    "demo_connection_unchanged": true,
+    "scope": "Current Hub incoming read fixture and SHA512 verification only; no checkout or live transport"
+  },
+  "raisenow_incoming_facade": {
+    "installed": true,
+    "runtime_files": 2,
+    "qa": {
+      "ok": true,
+      "rollback": true,
+      "checks": [
+        "feature_enabled_and_schema_present",
+        "seven_provider_catalog",
+        "disabled_flag_denies",
+        "scoped_simulation_connection",
+        "simulation_has_no_checkout_transport",
+        "connection_write_verified",
+        "foreign_tenant_connection_not_resolved",
+        "raisenow_documented_incoming_read",
+        "raisenow_no_checkout_capability",
+        "raisenow_checkout_call_rejected",
+        "raisenow_pending_not_paid",
+        "raisenow_succeeded_fixture_normalized",
+        "raisenow_foreign_account_rejected",
+        "raisenow_sha512_signature_and_tampering",
+        "revoked_platform_actor_denied",
+        "mobile_simulation_stable_without_transport",
+        "invoice_unchanged",
+        "durable_attempt_idempotency",
+        "no_outgoing_http",
+        "rollback_no_persistent_configuration"
+      ],
+      "count": 20
+    },
+    "database_changes": false,
+    "https_login_status": 200,
+    "demo_connection_unchanged": true,
+    "scope": "Explicit simulateIncoming for RaiseNow; simulateCheckout rejects incoming-only provider"
+  }
+}

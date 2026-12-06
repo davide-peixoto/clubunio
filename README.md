@@ -1,5 +1,15 @@
 # ClubUnio
 
+## Integrationsframework und App Zahlungssimulation (06.12.2026)
+
+Zentrale Verbindungen pro Mandant, Bexio-/ERPNext-Adapterbruecken und vier
+API-basierte Checkoutsimulationen auf DEV implementiert. RaiseNow-Hub-Eingangsvertrag
+und HMAC auf DEV geprueft, explizite Eingangsfassade mit 20 nativen Checks. App-Aktion Jetzt zahlen mit ehrlicher Simulation ohne
+Zahlung oder Rechnungsbuchung, Figma-Komponente wiederverwendet. Native DEV-Abnahme
+mit 14 Checks und restaurierter Sicherung erfolgreich; Gesamtpruefungen laufen.
+Demo nur FC Horizon; Stage/PROD unveraendert.
+[Umfang, Teststand und Rueckweg](deploy/CLUBUNIO-INTEGRATION-PLATFORM-DEV-20261206.md).
+
 ## Mobiler MFA-Uebergang ohne zweites Passwort (05.12.2026)
 
 Die Web-Korrektur03.12. liess mobile Pairings noch aus. Auch diese Fortsetzung

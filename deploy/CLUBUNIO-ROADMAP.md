@@ -1,5 +1,26 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Integrationsplattform und Adapter Startpaket (06.12.2026)
+
+- [x] Architektur- und Umsetzungsplan fuer gemeinsame Integrationsgrundlage dokumentiert.
+- [x] Bexio-/ERPNext-Bestand, fuenf geplante Zahlungsadapter und Salesgrenzen eingeordnet.
+- [x] RaiseNow als ersten Zahlungsadapter priorisiert; bestehender Einsatz bei SV Sissach beruecksichtigt.
+- [x] Fokus auf technische Entwicklung ohne Anbieter-Testzugaenge und zentrale Plattformverwaltung je Mandant festgelegt.
+- [x] Technische Grundlage mit zentralen Verbindungen und persistenten Simulationsversuchen implementiert.
+- [x] Bexio-/ERPNext-Bruecken sowie vier Zahlungsadapter mit dokumentierten Offlinevertraegen implementiert.
+- [x] App-Aktion Jetzt zahlen und Figma-Komponentenabgleich vorbereitet; RaiseNow-Hub-Eingangsvertrag und HMAC offline geprueft.
+- [x] Native DEV-Auslieferung: 36 Dateien, zwei Migrationen, Restore350 Tabellen und 14 Rollbackchecks; RaiseNow-Nachabnahme20 Checks.
+- [ ] Abschliessende Gesamtpruefungen und GitHub-Status nach Commit-Synchronisation abnehmen.
+- [ ] P0: Bestandsmatrix, RaiseNow-Vertrags-/Kostenpruefung und Produktkarten DE/EN ausarbeiten, Anbieterzugaenge klaeren.
+- [ ] P1 bis P5: Framework, Adapter, Vertrags-/Sandboxpruefungen und Demo umsetzen.
+- [ ] P6: Separat freigegebenen Pilot und Bestandsmigration abnehmen.
+
+DEV-Implementierung im beschriebenen Simulationsumfang abgenommen; Gesamtlauf offen.
+[Implementierung und aktueller Abnahmestand](CLUBUNIO-INTEGRATION-PLATFORM-DEV-20261206.md).
+SV-Sissach-Kundenstart bleibt unabhaengig;
+60 Prozent Vereinsabdeckung ist eine zu validierende Vertriebshypothese.
+[Umfang, Pakete, Abnahme und Migration](CLUBUNIO-INTEGRATION-PLATFORM-PLAN.md).
+
 ## Mobiler MFA-Uebergang ohne zweites Passwort (05.12.2026)
 
 Die Web-Korrektur03.12. liess mobile Pairings noch aus. Auch diese Fortsetzung

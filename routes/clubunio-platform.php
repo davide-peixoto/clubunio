@@ -11,6 +11,7 @@ require __DIR__.'/clubunio-platform-smtp.php';
 require __DIR__.'/clubunio-platform-monitoring.php';
 require __DIR__.'/clubunio-platform-import-relations.php';
 require __DIR__.'/clubunio-platform-provisioning.php';
+require __DIR__.'/clubunio-platform-integrations.php';
 
 Route::get('/application-status', [\App\ClubUnio\Http\RegistrationApplicantController::class, 'status'])
     ->middleware(['auth:portal', 'throttle:60,1'])->name('clubunio.applicant.status');

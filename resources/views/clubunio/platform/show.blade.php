@@ -13,6 +13,7 @@
     if (!in_array($activeSection, $sections, true)) $activeSection = 'monitoring';
 @endphp
 <div class="platform-heading cu-platform-hero"><div><a class="cu-platform-back" href="{{ route('clubunio.platform.index') }}">@svg('heroicon-o-arrow-left') {{ trans('platform_redesign.clubs') }}</a><span class="platform-eyebrow">{{ $tenant->slug }}</span><h1>{{ $tenant->name }}</h1><p>{{ trans('platform_redesign.club_intro') }}</p></div><div class="cu-platform-hero-actions">@includeIf('clubunio.support.owner-launch')</div></div>
+@if(app(\App\ClubUnio\Integrations\IntegrationConnections::class)->available())<p><a href="{{ route('clubunio.platform.integrations', $tenant->id) }}">{{ trans('integrations.title') }}</a></p>@endif
 <div data-platform-workspace>
 <nav class="platform-tabs cu-platform-workspace-tabs" aria-label="{{ trans('platform_redesign.club_workspace') }}">
 @foreach(['monitoring'=>'overview','general'=>'general','infrastructure'=>'infrastructure','accounts'=>'memberships','history'=>'activity'] as $section=>$label)

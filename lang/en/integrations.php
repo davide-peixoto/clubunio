@@ -1,0 +1,10 @@
+<?php
+return [
+    'title' => 'Integrations', 'intro' => 'Manage connections and capabilities centrally for each club.',
+    'simulation_only' => 'DEV simulation: no real payments or external bookings. Ready means configured for simulations only.',
+    'status' => 'Status', 'disabled' => 'Disabled', 'ready' => 'Simulation ready', 'save' => 'Save',
+    'saved' => 'Connection saved.', 'back' => 'Back to club administration', 'capabilities' => 'Planned capabilities',
+    'accounting' => 'Accounting', 'payments' => 'Payments', 'reason' => 'Reason for change',
+    'migration_required' => 'The integration database must be set up first.',
+    'features' => ['payment_incoming_read' => 'Review incoming payments', 'payment_checkout_create' => 'Simulate checkout', 'payment_read' => 'Review payment status', 'accounting_invoice_create_draft' => 'Transfer invoice draft', 'accounting_invoice_read' => 'Read invoice status'],
+];

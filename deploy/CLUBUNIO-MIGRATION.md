@@ -1,5 +1,17 @@
 # ClubUnio migration work packages
 
+## Integrationsframework und Zahlungssimulation auf DEV (06.12.2026)
+
+36 Runtime-Dateien und zwei additive Migrationen auf DEV; zentrale Verbindungen
+pro Mandant und dauerhafte Simulationsversuche. Verschluesselter Restore mit
+350 Tabellen, DDL-Rollbackprobe und 14 native Checks erfolgreich. Nur FC Horizon
+DEMO19490 fuer Stripe-Simulation eingerichtet; kein echter Zahlungstransport.
+RaiseNow-Hub-Eingaenge samt Signatur und separater Fassade nachgefuehrt,
+20 abschliessende native Rollbackchecks bestanden. Bexio-/ERPNext-Bestand erhalten,
+Stage/PROD unveraendert. App-Quellstand benoetigt
+neuen Build. Configcache-Freischaltung faellt bei Neuaufbau auf aus zurueck.
+[Umfang, Tests, Sicherung und Rueckweg](CLUBUNIO-INTEGRATION-PLATFORM-DEV-20261206.md).
+
 ## App-only account registration correction: 20261205 (active)
 
 Operator clarification supersedes direct realm self-registration. Keep passkeys,

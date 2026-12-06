@@ -121,6 +121,7 @@ final class MobileMemberData
             ->map(fn ($invoice) => ['RechnungsID' => (int) $invoice->id, 'MitgliederID' => (int) $invoice->member_id,
                 'SaisonID' => $invoice->season_id, 'SeasonLabel' => $invoice->season?->name, 'StatusLabel' => $invoice->status?->name,
                 'AmountCents' => app(InvoiceTaxService::class)->summary($invoice)['total_cents'], 'Currency' => 'CHF',
+                'payment' => app(\App\ClubUnio\Integrations\InvoicePaymentService::class)->metadata($invoice),
                 'HasPdf' => (bool) preg_match('/^[1-9][0-9]{0,14}$/', (string) $invoice->bexio_invoice_id)])->all(), 'totalRecordCount' => $total];
     }
 

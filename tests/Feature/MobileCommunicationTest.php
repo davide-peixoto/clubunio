@@ -475,7 +475,9 @@ ALTER TABLE clubora.tenant_accounts ADD COLUMN mobile_profile_id integer;');
             ->assertOk()->assertJsonPath('data.total', count($expected))->json('data.rows');
         $this->assertSame(array_reverse($expected), array_column($rows, 'id'));
         $this->assertSame(['id', 'member_id', 'season_id', 'status_id', 'status', 'total_cents', 'currency', 'has_pdf',
-            'document_nr', 'issued_on', 'due_on', 'remaining_cents'], array_keys($rows[0]));
+            'payment', 'document_nr', 'issued_on', 'due_on', 'remaining_cents'], array_keys($rows[0]));
+        $this->assertSame(['eligible' => false, 'available' => false, 'mode' => 'unavailable',
+            'reason' => 'not_configured'], $rows[0]['payment']);
         $this->assertSame(1250, $rows[0]['total_cents']);
         $this->assertSame(50, $rows[0]['remaining_cents']);
         $this->assertNull($rows[0]['document_nr']);
