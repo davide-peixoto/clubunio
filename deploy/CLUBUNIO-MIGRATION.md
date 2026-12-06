@@ -1865,3 +1865,11 @@ ClubUnio-Admin-Theme auf auth.clubunio.com erweitert: blaue Navigation,
 abgerundete Arbeitsbereiche, mobiles Layout und korrigiertes Startseitenlogo.
 Keine Datenmigration oder Auth-/Rechteaenderung. Rueckweg und Abnahme:
 [Keycloak-Design](CLUBUNIO-KEYCLOAK-ADMIN-DESIGN.md).
+
+
+## Mobile Mitgliedstatus/-typ (06.12.2026)
+
+Status und Typ in Liste/Dossier, Bearbeitung nur Admin/Geschaeftsstelle mit
+frischer API-Rollen-/Katalog-/Versionspruefung. Listenlookups gebuendelt und
+mandantengebunden. Keine Migration; Backenddeployment und nativer Build offen.
+[Umfang und Abnahme](CLUBUNIO-MOBILE-MEMBER-CLASSIFICATION-20261206.md).

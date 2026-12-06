@@ -4015,3 +4015,11 @@ Dateihash und fuenf Berechtigungsabhaengigkeiten auf allen drei Instanzen gleich
 Je20 native Checks und HTTPS200, Konfiguration erhalten, Daten-/Provideraktionen0.
 Die persoenliche Freigabe bleibt PROD-spezifisch; kein weiterer PROD-Deploy.
 [Release-Matrix und Abnahme](CLUBUNIO-VERIFIED-MINOR-PARENT-20261206.md).
+
+
+## Mobile Mitgliedstatus/-typ (06.12.2026)
+
+Status und Typ in Liste/Dossier, Bearbeitung nur Admin/Geschaeftsstelle mit
+frischer API-Rollen-/Katalog-/Versionspruefung. Listenlookups gebuendelt und
+mandantengebunden. Keine Migration; Backenddeployment und nativer Build offen.
+[Umfang und Abnahme](CLUBUNIO-MOBILE-MEMBER-CLASSIFICATION-20261206.md).
