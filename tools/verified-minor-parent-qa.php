@@ -15,6 +15,7 @@ if ($input['database'] !== 'clubunio_prod') {
             'username' => $input['copy_user'], 'password' => $input['copy_password']])]);
         Illuminate\Support\Facades\DB::purge($name);
     }
+    config(['clubunio.connection' => config('database.connections.clubunio')]);
 }
 require $argv[2];
 $db = Illuminate\Support\Facades\DB::connection('clubunio');

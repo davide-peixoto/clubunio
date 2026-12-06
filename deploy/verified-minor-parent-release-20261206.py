@@ -73,6 +73,9 @@ def main():
                 sql('postgres', 'DROP ROLE IF EXISTS '+role)
         else:
             assert (home/'rehearse.json').is_file()
+            proof = json.loads((home/'rehearse.json').read_text())
+            assert proof['payload_sha256'] == pin and proof['owner_sha256'] == hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
+            assert proof['first']['changed'] and not proof['repeat']['changed'] and not proof['live_writes']
             appfile.write_bytes(code)
             appfile.chmod(0o640)
             run(['setfacl','-m','u:clubunio-prod:r--,g:users-rc:---',str(appfile)])
@@ -83,6 +86,7 @@ def main():
                 appfile.unlink()
                 raise
         assert all(hashlib.sha256((ROOT/n).read_bytes()).hexdigest()==h for n,h in protected.items())
+        result.update(payload_sha256=pin, owner_sha256=hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest())
         (home/(mode+'.json')).write_text(json.dumps(result,indent=2))
         print(json.dumps(result))
     finally:
