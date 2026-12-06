@@ -9,3 +9,7 @@ Route::match(['GET', 'POST'], '/platform/tenants/{id}/integrations', PlatformInt
 Route::post('/platform/tenants/{id}/integrations/raisenow/simulation', [PlatformIntegrationsController::class, 'simulateRaiseNow'])
     ->whereNumber('id')->middleware([RequirePlatformAdministrator::class, 'throttle:20,1'])
     ->name('clubunio.platform.integrations.raisenow-simulation');
+
+Route::post('/platform/tenants/{id}/integrations/saferpay/simulation', [PlatformIntegrationsController::class, 'simulateSaferpay'])
+    ->whereNumber('id')->middleware([RequirePlatformAdministrator::class, 'throttle:20,1'])
+    ->name('clubunio.platform.integrations.saferpay-simulation');

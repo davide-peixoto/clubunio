@@ -26,7 +26,11 @@ final class PaymentAdapterRegistryTest extends TestCase
             $this->assertNull($result['checkout_url']);
             $this->assertSame(12345, $result['amount_minor']);
             $this->assertSame($this->context()['reference'], $result['reference']);
-            $this->assertSame($provider === 'raisenow' ? ['simulation.incoming.read', 'simulation.snapshot', 'simulation.payment.initialize'] : ['simulation.checkout', 'simulation.snapshot'], $registry->capabilities($provider));
+            $this->assertSame(match ($provider) {
+                'raisenow' => ['simulation.incoming.read', 'simulation.snapshot', 'simulation.payment.initialize'],
+                'saferpay' => ['simulation.checkout', 'simulation.snapshot', 'simulation.lifecycle'],
+                default => ['simulation.checkout', 'simulation.snapshot'],
+            }, $registry->capabilities($provider));
         }
     }
 
@@ -47,7 +51,7 @@ final class PaymentAdapterRegistryTest extends TestCase
         $saferpay = $r->simulateCheckout('saferpay', $c)['request']['body'];
         $this->assertSame('12345', $saferpay['Payment']['Amount']['Value']);
         $this->assertLessThanOrEqual(50, strlen($saferpay['RequestHeader']['RequestId']));
-        $this->assertSame($c['reference'], $saferpay['Payment']['OrderId']);
+        $this->assertSame(\App\ClubUnio\Integrations\Payments\SaferpayAdapter::orderId($c), $saferpay['Payment']['OrderId']);
     }
 
     public function test_snapshot_comparison_rejects_changed_reference_amount_and_currency(): void
@@ -80,6 +84,40 @@ final class PaymentAdapterRegistryTest extends TestCase
         $this->assertSame('paid', $r->simulateSnapshot('saferpay', $c, $fixture)['status']);
         $fixture['Transaction']['Status'] = 'FUTURE_STATUS';
         $this->assertSame('review', $r->simulateSnapshot('saferpay', $c, $fixture)['status']);
+    }
+
+    public function test_saferpay_short_provider_reference_roundtrips_full_invoice_reference_only_in_its_scope(): void
+    {
+        $registry = new PaymentAdapterRegistry;
+        $context = array_replace($this->context(), ['reference' => 'cu-'.str_repeat('a', 64)]);
+        $simulation = $registry->simulateCheckout('saferpay', $context);
+        $this->assertLessThanOrEqual(50, strlen($simulation['request']['body']['Payment']['OrderId']));
+        $this->assertSame(['Url' => 'https://clubunio.invalid/simulation/return'], $simulation['request']['body']['ReturnUrl']);
+        $this->assertSame($context['reference'], $registry->simulateSnapshot('saferpay', $context, $simulation['response'])['reference']);
+        foreach (['tenant_id', 'connection_id', 'invoice_id'] as $field) {
+            try {
+                $registry->simulateSnapshot('saferpay', array_replace($context, [$field => $context[$field] + 1]), $simulation['response']);
+                $this->fail('Foreign Saferpay scope accepted');
+            } catch (InvalidArgumentException $exception) {
+                $this->assertSame('saferpay_transaction_mismatch', $exception->getMessage());
+            }
+        }
+        $snapshot = $simulation['response'];
+        $snapshot['Transaction']['Id'] = 'foreign-transaction';
+        $this->expectException(InvalidArgumentException::class);
+        $registry->simulateSnapshot('saferpay', $context, $snapshot);
+    }
+
+    public function test_saferpay_lifecycle_remains_a_pending_simulation_even_after_synthetic_capture(): void
+    {
+        $registry = new PaymentAdapterRegistry;
+        $result = $registry->simulateLifecycle('saferpay', $this->context(), 'captured');
+        $this->assertTrue($result['simulation']);
+        $this->assertSame('pending', $result['status']);
+        $this->assertNull($result['checkout_url']);
+        $this->assertSame('paid', $result['payment_status']);
+        $this->expectException(LogicException::class);
+        $registry->simulateLifecycle('stripe', $this->context());
     }
 
     public function test_stripe_checkout_complete_does_not_mean_paid(): void

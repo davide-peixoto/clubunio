@@ -136,7 +136,11 @@ Nach Timeout oder unklarem Ergebnis wird zuerst anhand der stabilen Referenz
 gesucht. Ohne sichere Klaerung bleibt erneutes Erstellen gesperrt. Rueckmeldungen
 werden signaturgeprueft oder anhand der Anbieter-API verifiziert; eine Browserrueckkehr
 setzt niemals allein den Bezahltstatus. Periodischer lesender Abgleich faengt
-fehlende oder falsch geordnete Ereignisse auf.
+fehlende oder falsch geordnete Ereignisse auf, soweit der Anbieter diesen erlaubt.
+Saferpay untersagt kontinuierliches Polling: PaymentPage Assert wird gezielt durch
+Browserrueckkehr oder die serverseitige Benachrichtigung ausgeloest. Fehlerbehandlung
+und gezielte Wiederaufnahme folgen den dokumentierten Behavior-/RetryIndicator-
+Regeln; kein generischer Pollingjob fuer diesen Adapter.
 
 Ein Vorgang besitzt genau einen aktiven Ausfuehrer, auch beim Wechsel vom Altpfad
 zum Framework. Rueckerstattungen erfordern eine eigene Berechtigung, Bestaetigung

@@ -1,5 +1,16 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Worldline Saferpay nach Dokumentationsabgleich (06.12.2026)
+
+ReturnUrl-Objekt korrigiert, kurze Anbieterreferenzen und kontextgebundene IDs.
+Sieben synthetische Initialize-/Assert-/Capture-Ablaufe zentral in DE/EN;
+71 gezielte Tests/718 Assertions und 39 native DEV-Rollbackchecks erfolgreich.
+11 Runtime-Dateien ohne DDL ausgeliefert. Nur FC Horizon DEMO19490: Saferpay12
+bereit; App-Auswahl bleibt Stripe. Keine echten Zahlungen oder Rechnungsbuchungen.
+Stage/PROD unveraendert. Der komplette isolierte Gesamtlauf bleibt vor jedem Push
+verbindlich; der GitHub-Status ist fuer die jeweils gepushte Commit-ID zu pruefen.
+[Dokumentationsabgleich, Abnahme und offene Anbieterpruefungen](CLUBUNIO-SAFERPAY-DEV-20261206.md).
+
 ## RaiseNow Initialisierung und Offline OAuth (06.12.2026)
 
 11 begrenzte Runtime-Dateien auf DEV ohne DDL nachgefuehrt. Zentraler Simulator

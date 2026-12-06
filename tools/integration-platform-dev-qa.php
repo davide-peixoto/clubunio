@@ -90,6 +90,23 @@ try {
   $preview=app(App\ClubUnio\Integrations\Payments\RaiseNowDevelopmentSimulation::class)->run($actor,$tenantId,$scenario);
   $assert($preview['simulation']===true&&$preview['checkout_url']===null&&$preview['amount_minor']===1000&&$preview['scenario']===$scenario,'raisenow_central_preview_'.$scenario);
  }
+ $saferConnection=$db->table('clubunio.integration_connections')->where('tenant_id',$tenantId)->where('provider','saferpay')->where('mode','simulation')->first();
+ $saferRow=$service->save($actor,$tenantId,['provider'=>'saferpay','mode'=>'simulation','status'=>'ready','revision'=>$saferConnection?->revision??0,'reason'=>'Rollback-only Saferpay lifecycle acceptance']);
+ foreach(App\ClubUnio\Integrations\Payments\SaferpayPaymentSimulation::SCENARIOS as $scenario){
+  $preview=app(App\ClubUnio\Integrations\Payments\SaferpayDevelopmentSimulation::class)->run($actor,$tenantId,$scenario);
+  $assert($preview['simulation']===true&&$preview['checkout_url']===null&&$preview['amount_minor']===1000&&$preview['scenario']===$scenario,'saferpay_central_preview_'.$scenario);
+ }
+ $saferContext=['mode'=>'simulation','tenant_id'=>$tenantId,'connection_id'=>(int)$saferRow->id,'invoice_id'=>1,'amount_minor'=>2500,'currency'=>'CHF','reference'=>'cu-'.str_repeat('a',64)];
+ $safer=$provider->simulateCheckout('saferpay',$saferContext);
+ $assert(is_array($safer['request']['body']['ReturnUrl'])&&strlen($safer['request']['body']['Payment']['OrderId'])<=50,'saferpay_return_object_and_short_order_id');
+ $safeSnapshot=$provider->simulateSnapshot('saferpay',$saferContext,$safer['response']);
+ $assert($safeSnapshot['reference']===$saferContext['reference']&&$safeSnapshot['status']==='pending','saferpay_full_reference_resolved_and_authorization_pending');
+ $foreign=$saferContext;$foreign['connection_id']++;$rejected=false;
+ try{$provider->simulateSnapshot('saferpay',$foreign,$safer['response']);}catch(InvalidArgumentException){$rejected=true;}
+ $assert($rejected,'saferpay_foreign_connection_rejected');
+ $refundSnapshot=$safer['response'];$refundSnapshot['Transaction']['Type']='REFUND';$refundSnapshot['Transaction']['Status']='CAPTURED';$rejected=false;
+ try{$provider->simulateSnapshot('saferpay',$saferContext,$refundSnapshot);}catch(InvalidArgumentException){$rejected=true;}
+ $assert($rejected,'saferpay_captured_refund_not_invoice_payment');
  $assert(Http::recorded()->isEmpty(),'no_outgoing_http');
  $ok=true;
 } finally {$db->rollBack();}

@@ -6,9 +6,12 @@ use App\ClubUnio\Integrations\IntegrationCatalog;
 use App\ClubUnio\Integrations\IntegrationConnection;
 use App\ClubUnio\Integrations\IntegrationConnections;
 use App\ClubUnio\Integrations\Payments\RaiseNowDevelopmentSimulation;
+use App\ClubUnio\Integrations\Payments\SaferpayDevelopmentSimulation;
+use App\ClubUnio\Integrations\Payments\SaferpayPaymentSimulation;
 use App\ClubUnio\Models\Tenant;
 use App\ClubUnio\Services\PlatformAdministrationService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 final class PlatformIntegrationsController
 {
@@ -21,6 +24,16 @@ final class PlatformIntegrationsController
             ->run($actor, $id, $data['scenario']);
 
         return redirect()->route('clubunio.platform.integrations', $id)->with('integration_preview', $result);
+    }
+
+    public function simulateSaferpay(Request $request, int $id)
+    {
+        abort_if(array_diff(array_keys($request->except('_token')), ['scenario']), 422);
+        $data = $request->validate(['scenario' => ['required', Rule::in(SaferpayPaymentSimulation::SCENARIOS)]]);
+        $actor = $request->user(PlatformOidcController::guard($request));
+        $result = app(SaferpayDevelopmentSimulation::class)->run($actor, $id, $data['scenario']);
+
+        return redirect()->route('clubunio.platform.integrations', $id)->with('saferpay_preview', $result);
     }
 
     public function __invoke(Request $request, int $id, IntegrationConnections $service, IntegrationCatalog $catalog)

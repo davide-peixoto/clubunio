@@ -35,6 +35,12 @@ Verschluesselte Tokens, fruehe Erneuerung, isolierte Cache-Keys und begrenzte
 
 ## Dokumentierte Formate
 
+Saferpay wurde gegen die vom Betreiber verlinkte Worldline-Integration und die
+aktuelle Spec 1.55 erweitert: ReturnUrl-Objekt, kurze mandantengebundene OrderId,
+Initialize/Assert/Capture, strikte PAYMENT-Pruefung und zentrale DE/EN-Simulation.
+Benachrichtigungen loesen nur Assert aus; kontinuierliches Polling ist ausgeschlossen.
+[Abgleich, Tests und Auslieferungsgrenzen](CLUBUNIO-SAFERPAY-DEV-20261206.md).
+
 | Adapter | Nachgebildeter Vertrag | Gepruefte Besonderheit |
 | --- | --- | --- |
 | Stripe | Checkout Session Create und synthetisches Sessionobjekt | `unit_amount` in kleinster Einheit, `client_reference_id`, `payment_status`; `status=complete` allein ist nicht bezahlt |

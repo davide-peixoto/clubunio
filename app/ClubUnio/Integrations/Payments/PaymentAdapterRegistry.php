@@ -17,7 +17,11 @@ final class PaymentAdapterRegistry
     {
         $this->adapter($provider);
 
-        return $provider === 'raisenow' ? ['simulation.incoming.read', 'simulation.snapshot', 'simulation.payment.initialize'] : ['simulation.checkout', 'simulation.snapshot'];
+        return match ($provider) {
+            'raisenow' => ['simulation.incoming.read', 'simulation.snapshot', 'simulation.payment.initialize'],
+            'saferpay' => ['simulation.checkout', 'simulation.snapshot', 'simulation.lifecycle'],
+            default => ['simulation.checkout', 'simulation.snapshot'],
+        };
     }
 
     public function simulateCheckout(string $provider, array $context): array
@@ -47,6 +51,15 @@ final class PaymentAdapterRegistry
         return (new RaiseNowInitialization)->simulate($context, $profile, $scenario);
     }
 
+    public function simulateLifecycle(string $provider, array $context, string $scenario = 'captured'): array
+    {
+        if ($provider !== 'saferpay') {
+            throw new LogicException('lifecycle_contract_unavailable');
+        }
+
+        return (new SaferpayPaymentSimulation)->run($this->validate($context) + ['mode' => 'simulation'], $scenario);
+    }
+
     private function simulate(string $provider, array $context): array
     {
         $context = $this->validate($context);
@@ -69,6 +82,16 @@ final class PaymentAdapterRegistry
     {
         $context = $this->validate($context);
         $value = $this->adapter($provider)->normalize($snapshot);
+        if ($provider === 'saferpay') {
+            // A short provider OrderId avoids truncation by TWINT/iDEAL. Resolve it
+            // back only inside the original server-selected simulation context.
+            $expected = (new SaferpayAdapter)->fixture($context)['Transaction'];
+            if (($value['reference'] ?? null) !== $expected['OrderId']
+                || ($value['external_id'] ?? null) !== $expected['Id']) {
+                throw new InvalidArgumentException('saferpay_transaction_mismatch');
+            }
+            $value['reference'] = $context['reference'];
+        }
         if ($provider === 'raisenow' && (($value['account_uuid'] ?? null) !== RaiseNowAdapter::accountUuid($context)
             || ($value['organisation_uuid'] ?? null) !== RaiseNowAdapter::organisationUuid($context))) {
             throw new InvalidArgumentException('raisenow_account_mismatch');

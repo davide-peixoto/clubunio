@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'saferpay_preview' => [
+        'title' => 'Simulate a Saferpay payment flow',
+        'description' => 'Synthetic CHF 10.00 test: initialization, authorization and capture. No real payment, invoice booking or external connection.',
+        'scenario' => 'Test scenario', 'start' => 'Run Saferpay simulation',
+        'result' => 'Saferpay simulation completed: :status. No payment was made.',
+        'steps' => ':count simulated API steps.',
+        'connection_required' => 'Enable a Saferpay simulation connection for this club first.',
+        'scenarios' => ['initialized' => 'Initialized', 'authorized' => 'Authorized', 'captured' => 'Captured',
+            'already_captured' => 'Already captured', 'pending' => 'Pending', 'cancelled' => 'Cancelled', 'failed' => 'Failure'],
+    ],
     'preview_title' => 'Simulate a RaiseNow payment flow',
     'preview_description' => 'Synthetic CHF 10.00 test. No real payment, invoice booking or external connection.',
     'preview_scenario' => 'Test scenario', 'preview_start' => 'Run simulation',

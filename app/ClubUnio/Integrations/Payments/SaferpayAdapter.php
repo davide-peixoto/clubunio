@@ -16,34 +16,39 @@ final class SaferpayAdapter implements PaymentAdapter
 
     public function request(array $c): array
     {
-        if (strlen($c['reference']) > 80) {
-            throw new \InvalidArgumentException('saferpay_order_reference_too_long');
-        }
-
-        return ['method' => 'POST', 'path' => '/Payment/v1/PaymentPage/Initialize', 'body' => [
-            'RequestHeader' => ['SpecVersion' => '1.55', 'CustomerId' => '000000', 'RequestId' => substr(hash('sha256', 'initialize:'.$c['reference']), 0, 40), 'RetryIndicator' => 0],
-            'TerminalId' => '00000000', 'Payment' => ['Amount' => ['Value' => (string) $c['amount_minor'], 'CurrencyCode' => $c['currency']], 'OrderId' => $c['reference']],
-            'ReturnUrl' => 'https://clubunio.invalid/simulation/return',
-        ]];
+        return (new SaferpayPaymentSimulation)->initialize($c + ['mode' => 'simulation'])['request'];
     }
 
     public function fixture(array $c): array
     {
         // Assert reports AUTHORIZED before Capture. Authorization alone is never paid.
-        return ['Transaction' => ['Id' => 'simulation-saferpay', 'Status' => 'AUTHORIZED',
-            'Amount' => ['Value' => (string) $c['amount_minor'], 'CurrencyCode' => $c['currency']], 'OrderId' => $c['reference']]];
+        return ['Transaction' => ['Type' => 'PAYMENT', 'Id' => self::transactionId($c), 'Status' => 'AUTHORIZED',
+            'Amount' => ['Value' => (string) $c['amount_minor'], 'CurrencyCode' => $c['currency']], 'OrderId' => self::orderId($c)]];
+    }
+
+    public static function orderId(array $context): string
+    {
+        return 'cu-'.substr(hash('sha256', implode(':', [$context['tenant_id'], $context['connection_id'], $context['invoice_id'], $context['reference'], $context['amount_minor'], $context['currency']])), 0, 40);
+    }
+
+    public static function transactionId(array $context): string
+    {
+        return substr(hash('sha256', 'transaction:'.self::orderId($context)), 0, 40);
     }
 
     public function normalize(array $s): array
     {
         $t = $s['Transaction'] ?? [];
+        if (($t['Type'] ?? null) !== 'PAYMENT') {
+            throw new \InvalidArgumentException('saferpay_payment_type_mismatch');
+        }
         $raw = $t['Amount']['Value'] ?? '';
 
         return ['external_id' => $t['Id'] ?? null, 'reference' => $t['OrderId'] ?? null,
             'amount_minor' => is_string($raw) && preg_match('/\A[0-9]{1,12}\z/D', $raw) ? (int) $raw : null,
             'currency' => $t['Amount']['CurrencyCode'] ?? null,
             'status' => match ($t['Status'] ?? '') {
-                'CAPTURED' => 'paid', 'AUTHORIZED' => 'pending', 'CANCELED' => 'cancelled', default => 'review'
+                'CAPTURED' => 'paid', 'AUTHORIZED', 'PENDING' => 'pending', 'CANCELED' => 'cancelled', default => 'review'
             }];
     }
 }

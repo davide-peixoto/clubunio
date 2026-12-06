@@ -108,4 +108,22 @@ final class PaymentVerificationTest extends TestCase
             }
         }
     }
+
+    public function test_saferpay_refund_identity_is_scoped_to_capture_amount_and_prior_balance(): void
+    {
+        $service = new PaymentRefundSimulation;
+        $context = $this->context();
+        $first = $service->request('saferpay', $context, 345, 12345, 0, 'capture:one.id')['request']['body'];
+        $this->assertSame($first, $service->request('saferpay', $context, 345, 12345, 0, 'capture:one.id')['request']['body']);
+        foreach ([[$context, 345, 345, 'capture:one.id'], [$context, 346, 0, 'capture:one.id'],
+            [$context, 345, 0, 'capture:two.id'], [array_replace($context, ['connection_id' => 9]), 345, 0, 'capture:one.id']] as [$scope, $amount, $refunded, $capture]) {
+            $other = $service->request('saferpay', $scope, $amount, 12345, $refunded, $capture)['request']['body'];
+            $this->assertNotSame($first['RequestHeader']['RequestId'], $other['RequestHeader']['RequestId']);
+        }
+        $profile = (new \App\ClubUnio\Integrations\Payments\SaferpayPaymentSimulation)->syntheticProfile($context + ['mode' => 'simulation']);
+        $this->assertSame($profile['customer_id'], $first['RequestHeader']['CustomerId']);
+        $this->assertSame('capture:one.id', $first['CaptureReference']['CaptureId']);
+        $this->assertSame('345', $first['Refund']['Amount']['Value']);
+        $this->assertTrue($first['Refund']['RestrictRefundAmountToCapturedAmount']);
+    }
 }

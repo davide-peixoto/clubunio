@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'saferpay_preview' => [
+        'title' => 'Saferpay-Zahlungsablauf simulieren',
+        'description' => 'Synthetischer Test ueber CHF 10.00: Initialisierung, Autorisierung und Erfassung. Keine echte Zahlung, Rechnungsbuchung oder externe Verbindung.',
+        'scenario' => 'Testfall', 'start' => 'Saferpay-Simulation starten',
+        'result' => 'Saferpay-Simulation abgeschlossen: :status. Es wurde keine Zahlung ausgefuehrt.',
+        'steps' => ':count simulierte API-Schritte.',
+        'connection_required' => 'Zuerst eine Saferpay-Simulationsverbindung fuer diesen Verein aktivieren.',
+        'scenarios' => ['initialized' => 'Initialisiert', 'authorized' => 'Autorisiert', 'captured' => 'Erfasst',
+            'already_captured' => 'Bereits erfasst', 'pending' => 'Ausstehend', 'cancelled' => 'Abgebrochen', 'failed' => 'Fehler'],
+    ],
     'preview_title' => 'RaiseNow-Zahlungsablauf simulieren',
     'preview_description' => 'Synthetischer Test ueber CHF 10.00. Keine echte Zahlung, Rechnungsbuchung oder externe Verbindung.',
     'preview_scenario' => 'Testfall', 'preview_start' => 'Simulation starten',
