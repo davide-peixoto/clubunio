@@ -8,8 +8,13 @@ $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 $input = json_decode(stream_get_contents(STDIN), true, 512, JSON_THROW_ON_ERROR);
 if ($input['database'] !== 'clubunio_prod') {
     if (! preg_match('/\Aclubunio_minor_parent_[a-f0-9]{12}\z/D', $input['database'])) throw new LogicException('Untrusted copy database');
-    config(['database.connections.clubunio.database' => $input['database']]);
-    Illuminate\Support\Facades\DB::purge('clubunio');
+    foreach (config('database.connections') as $name => $connection) {
+        if (($connection['driver'] ?? '') !== 'pgsql') continue;
+        config(['database.connections.'.$name => array_replace($connection, ['database' => $input['database'],
+            'host' => '127.0.0.1', 'port' => 5432, 'url' => null, 'sslmode' => 'disable',
+            'username' => $input['copy_user'], 'password' => $input['copy_password']])]);
+        Illuminate\Support\Facades\DB::purge($name);
+    }
 }
 require $argv[2];
 $db = Illuminate\Support\Facades\DB::connection('clubunio');
@@ -22,6 +27,8 @@ try {
     $operator = App\ClubUnio\Models\Account::findOrFail($input['operator']);
     $member = App\ClubUnio\Models\Member::withoutGlobalScopes()->where('tenant_id', $tenant->id)->findOrFail($input['member']);
     $rep = App\ClubUnio\Models\MemberRepresentative::where('tenant_id', $tenant->id)->findOrFail($input['representative']);
+    $originalContact = $rep->contact()->first()->getAttributes();
+    $billing = [$member->billing_recipient_mode, $member->billing_representative_id, $member->billing_recipient_revision];
     $beforeRole = $db->table('clubunio.tenant_accounts')->where('tenant_id', $tenant->id)->where('account_id', $parent->id)->value('role');
     $protected = [];
     foreach (['right_billing', 'right_documents', 'right_update'] as $field) $protected[$field] = $rep->$field;
@@ -34,8 +41,11 @@ try {
     $check($access->represented($parent, $tenant, false, 'view')->whereKey($member->id)->exists(), 'Child view');
     $check($access->represented($parent, $tenant, false, 'schedule')->whereKey($member->id)->exists(), 'Child schedule');
     $check($db->table('clubunio.account_member_links')->where('tenant_id', $tenant->id)->where('account_id', $parent->id)
-        ->where('member_id', $member->id)->where('kind', 'parent')->where('state', 'approved')->where('representative_id', $rep->id)->count() === 1, 'Single canonical parent link');
+        ->where('member_id', $member->id)->where('kind', 'parent')->where('state', 'approved')->where('representative_id', $first['representative'])->count() === 1, 'Single canonical parent link');
     foreach ($protected as $field => $value) $check($rep->fresh()->$field === $value, 'Other right preserved');
+    if ($first['representative'] !== $rep->id) $check($rep->contact()->first()->getAttributes() === $originalContact, 'Business contact preserved');
+    $freshMember = $member->fresh();
+    $check([$freshMember->billing_recipient_mode, $freshMember->billing_representative_id, $freshMember->billing_recipient_revision] === $billing, 'Invoice recipient preserved');
     $check($db->table('clubunio.tenant_accounts')->where('tenant_id', $tenant->id)->where('account_id', $parent->id)->value('role') === $beforeRole, 'Role preserved');
     $check($db->table('clubunio.account_member_links')->where('tenant_id', $tenant->id)->where('account_id', $parent->id)->where('kind', 'self')->get()->toJson() === $self, 'Own member links preserved');
     $logs = $db->table('clubunio.object_changes')->count();
@@ -48,5 +58,7 @@ try {
     echo json_encode(['checks' => $checks, 'changed' => $first['changed'], 'committed' => $input['commit'], 'delivery' => 0], JSON_THROW_ON_ERROR).PHP_EOL;
 } catch (Throwable $e) {
     if ($db->transactionLevel()) $db->rollBack();
-    throw $e;
+    fwrite(STDERR, json_encode(['class' => get_class($e), 'status' => method_exists($e, 'getStatusCode') ? $e->getStatusCode() : null,
+        'trace' => array_map(fn ($frame) => ['file' => basename($frame['file'] ?? ''), 'line' => $frame['line'] ?? null], array_slice($e->getTrace(), 0, 8))]).PHP_EOL);
+    exit(1);
 }

@@ -129,6 +129,24 @@ SQL);
         }
     }
 
+    public function test_minor_parent_login_preserves_a_different_existing_business_contact(): void
+    {
+        DB::connection('clubunio')->statement('ALTER TABLE clubora.members ADD COLUMN mother_name text');
+        $this->parent->forceFill(['username' => 'guardian@example.invalid', 'display_name' => 'Guardian'])->save();
+        $this->child->forceFill(['mother_email' => 'guardian@example.invalid', 'mother_name' => 'Guardian'])->save();
+        DB::connection('clubunio')->table('clubora.account_parent_email_proofs')->insert(['account_id' => $this->parent->id,
+            'email' => 'guardian@example.invalid', 'verified_at' => now(), 'issuer_hash' => 'fixture']);
+        $rep = $this->save(['email' => 'work@example.invalid', 'login_enabled' => false, 'login_email' => null]);
+        $before = $rep->contact->getAttributes();
+        $repair = app(\App\ClubUnio\Services\VerifiedMinorParentRepair::class);
+        $result = $repair->repair($this->office, $this->tenant, $this->parent, $this->child, $rep->id, 1);
+        $this->assertNotSame($rep->id, $result['representative']);
+        $this->assertSame($before, $rep->contact()->first()->getAttributes());
+        $this->assertFalse($rep->fresh()->login_enabled);
+        $this->assertFalse($repair->repair($this->office, $this->tenant, $this->parent, $this->child, $rep->id, 1)['changed']);
+        $this->assertSame(2, MemberRepresentative::count());
+    }
+
     public function test_minor_parent_repair_cannot_approve_an_adult_child(): void
     {
         $this->child->forceFill(['birth_date' => '2000-01-01'])->save();

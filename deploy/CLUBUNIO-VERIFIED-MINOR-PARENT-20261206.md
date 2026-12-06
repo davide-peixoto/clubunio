@@ -11,8 +11,15 @@ VerifiedMinorParentRepair ist ein interner Operatorservice, kein oeffentlicher
 Endpunkt und keine pauschale Freigabe aller Kontakte. Nur Geschaeftsstelle/Admin
 mit bestehender unbeschraenkter Mitgliederpflege darf eine bestaetigte gesetzliche
 Mutter-/Vatervertretung eines minderjaehrigen aktiven Mitglieds aktivieren.
-Kontaktadresse, bisherige Mutter-/Vateradresse, Konto und bereits verifizierter
-E-Mail-Nachweis muessen uebereinstimmen. Kein neuer Identitaetsnachweis wird erfunden.
+Mutter-/Vateradresse, Konto und bereits verifizierter E-Mail-Nachweis muessen
+uebereinstimmen. Kein neuer Identitaetsnachweis wird erfunden.
+
+Bestandskontakt fuehrt hier eine andere Geschaeftsadresse als der bestaetigte
+Vereinslogin. Sie darf fuer den Login nicht still ersetzt werden: Nur bei exakt
+passendem gesetzlichem Elternnamen (Wortreihenfolge normalisiert) wird eine
+gesonderte bestaetigte Loginvertretung mit Ansicht/Teamplanung eingerichtet.
+Bestehender Kontakt und Rechnungsempfaenger bleiben unveraendert. Wiederholung
+findet diese Vertretung wieder; Mehrdeutigkeit oder Widerruf stoppen weiterhin.
 
 Bestehenden Vertreter ueber RepresentativeService speichern, Ansicht/Teamplanung
 und Login aktivieren, persoenliches Portal ausdruecklich freigeben und regulaere
@@ -29,8 +36,8 @@ Keine automatische Ausweitung auf weitere bestehende Vertretungen.
 
 ## Pruefung und Auslieferung
 
-Drei Offline-Regressionen pruefen begrenzte Rechte, unveraenderte Wiederholung,
-fehlenden E-Mail-Nachweis und Volljaehrigkeit. Gesamtlauf vor jedem Push ueber
+Vier neue Offline-Regressionen pruefen begrenzte Rechte, unveraenderte Wiederholung,
+fehlenden E-Mail-Nachweis, Volljaehrigkeit und unveraenderten Geschaeftskontakt. Gesamtlauf vor jedem Push ueber
 den isolierten Pre-Push-Hook, anschliessend GitHub-Status pruefen.
 
 Ownerhelper prueft zuerst auf vollstaendig frisch restaurierter privater PROD-

@@ -38,11 +38,15 @@ def main():
         run([PHP, '-l', str(source)])
         bootstrap = qa.replace(b"require $argv[2];", ('require '+json.dumps(str(source))+';').encode())
         bootstrap = bootstrap.replace(b'$argv[1]', json.dumps(str(ROOT)).encode())
-        def check(database, commit):
+        def check(database, commit, credentials=None):
             data = dict(m['input'], database=database, commit=commit)
+            if credentials:
+                data.update(copy_user=credentials[0], copy_password=credentials[1])
             # STDIN is the PHP program; provide the sealed numeric operator input inline.
             program = bootstrap.replace(b'stream_get_contents(STDIN)', ('base64_decode('+json.dumps(base64.b64encode(json.dumps(data).encode()).decode())+')').encode())
-            return json.loads(run(['runuser', '-u', 'clubunio-prod', '--', PHP], program))
+            output = run(['runuser', '-u', 'clubunio-prod', '--', PHP], program)
+            (home / ('private-' + mode + '-qa.log')).write_bytes(output)
+            return json.loads(output)
         if mode == 'rehearse':
             copy = 'clubunio_minor_parent_' + uuid.uuid4().hex[:12]
             dump = home / ('copy-before-' + uuid.uuid4().hex + '.dump')
@@ -51,15 +55,22 @@ def main():
                 r = subprocess.run(['runuser','-u','postgres','--','pg_dump','-Fc','--no-owner','--lock-wait-timeout=10s','clubunio_prod'],stdout=out,stderr=subprocess.PIPE)
                 assert r.returncode == 0
             run(['runuser','-u','postgres','--','createdb','-O','userunio',copy])
+            role = copy + '_app'
+            secret = uuid.uuid4().hex + uuid.uuid4().hex
+            def sql(database, query):
+                return run(['runuser','-u','postgres','--','psql','-X','-qAt','-v','ON_ERROR_STOP=1','-d',database],query.encode())
             try:
                 run(['runuser','-u','postgres','--','psql','-X','-q','-v','ON_ERROR_STOP=1','-d',copy,'-c','REVOKE ALL ON DATABASE '+copy+' FROM PUBLIC'])
                 run(['runuser','-u','postgres','--','pg_restore','--exit-on-error','--role=userunio','--no-owner','--no-privileges','-d',copy], dump.read_bytes())
-                first = check(copy, True)
-                repeat = check(copy, False)
+                sql(copy, "CREATE ROLE "+role+" LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION PASSWORD '"+secret+"'")
+                sql(copy, 'GRANT CONNECT ON DATABASE '+copy+' TO '+role+'; GRANT USAGE ON SCHEMA clubunio TO '+role+'; GRANT ALL ON ALL TABLES IN SCHEMA clubunio TO '+role+'; GRANT ALL ON ALL SEQUENCES IN SCHEMA clubunio TO '+role)
+                first = check(copy, True, (role, secret))
+                repeat = check(copy, False, (role, secret))
                 assert first['changed'] and not repeat['changed']
                 result = {'mode': mode, 'first': first, 'repeat': repeat, 'live_writes': False}
             finally:
                 run(['runuser','-u','postgres','--','dropdb',copy])
+                sql('postgres', 'DROP ROLE IF EXISTS '+role)
         else:
             assert (home/'rehearse.json').is_file()
             appfile.write_bytes(code)
