@@ -3974,3 +3974,14 @@ Drei gemeldete JPEGs und mobiler Datei-Controller nativ erfolgreich geprueft;
 HTTPS200/unauthentifiziert401. Mobile Signatur unter der Navigation und kompakte
 Anhangsaktionen separat im Mobile-Repository, Darstellung braucht neuen App-Build.
 [Releasebeleg und Abnahme](CLUBUNIO-REGISTRATION-ATTACHMENT-RESTORE-20261204.md).
+
+
+## Bestaetigter Elternzugriff auf PROD (06.12.2026)
+
+Gezielt beauftragten Elternlogin fuer ein minderjaehriges Kind eingerichtet;
+separate bestaetigte Loginvertretung erhaelt Ansicht/Teamplanung, Geschaefts-
+kontakt und Rechnungsempfaenger bleiben unveraendert. Bestehende verifizierte
+Adresse verwendet, keine neuen Rollen oder Einladungen. Zweimal16 Kopiechecks,
+273 Gate-Erhaltungschecks und zweimal16 Livechecks erfolgreich; Wiederholung
+ohne weitere Aenderung. Bestehende App kann die Ansicht neu laden.
+[Umfang, Abnahme und Migration](CLUBUNIO-VERIFIED-MINOR-PARENT-20261206.md).

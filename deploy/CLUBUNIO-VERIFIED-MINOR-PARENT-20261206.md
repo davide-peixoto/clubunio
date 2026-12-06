@@ -48,5 +48,27 @@ PROD nur durch inspect/apply des verpflichtenden Importvertrags-Gates, ohne DDL.
 Quelldatei neu und mit eingeschraenkter ACL; ENV/Cache/Dependencies bleiben gleich.
 Numerische Zielkennungen nur im privaten Payload, keine Personendaten im Beleg.
 
-Status: vorbereitet. Kopieabnahme, verbindliches PROD-Gate und Liveabnahme folgen.
+Status: PROD aktiviert, Quellcommit12cec417. Frische eigene PROD-Kopie:
+zweimal16 erfolgreiche Pruefungen, erster Durchlauf mit Aenderung nur auf der
+Kopie, Wiederholung ohne weitere Aenderung. Temporaere Datenbankrolle und Kopie
+anschliessend entfernt; Produktionsrollen und pg_hba unveraendert.
+
+Gate45f53d81123c42c7a2613986d79576e9, Abnahme
+apply-15c431f5266844d291190d8d6996ad45/proof.json (root-privat):
+273 Erhaltungspruefungen, Wiederholung0Writes und keine Live-Importwrites.
+Schema192 unveraendert; erwarteter Schemahash
+2c27ea69429a43833bbc55b8cbdf1f4f7aa6a91d3efdc58630016c7c183865f1.
+Geplante Datenkorrektur durch versiegelten Ownerhelper transaktional ausgefuehrt.
+
+Liveabnahme zweimal16 Checks: Freigabe angewendet, erneuter Durchlauf ohne
+Aenderung und mit Rollback. Ansicht/Teamplanung und die Mannschaft wirksam;
+Kontakt, Rechnungsempfaenger, andere Rechte, Kontorolle, Eigenverknuepfungen und
+verifizierter Nachweis erhalten. Quellhash exakt geprueft, HTTPS /up200.
+Die App muss ihre Mitglieder-/Teamplanungsansicht neu laden; Geraeteabnahme
+durch den Benutzer bleibt getrennt von der nativen Berechtigungspruefung.
+
+Gezielte Auswahl:5 Tests/23 Assertions erfolgreich. Die Gesamtsuite des ersten
+Zwischenstands118c62ff bestand mit2525 Tests/150056 Assertions;1296 bestehende
+native Opt-in-Faelle waren wie vorgeschrieben offline deaktiviert. Der finale
+Push wird nochmals auf seinem exakten Commit vollstaendig isoliert geprueft.
 Kein Versand, keine Keycloak-Rollenvergabe und kein neuer App-Build erforderlich.
