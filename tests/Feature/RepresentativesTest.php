@@ -93,6 +93,50 @@ SQL);
         return app(RepresentativeService::class)->save($this->office, $this->tenant, $this->child, $id, $this->officeInput($extra));
     }
 
+    public function test_verified_minor_parent_repair_preserves_other_rights_and_is_idempotent(): void
+    {
+        $this->parent->forceFill(['username' => 'guardian@example.invalid'])->save();
+        $this->child->forceFill(['mother_email' => 'guardian@example.invalid'])->save();
+        DB::connection('clubunio')->table('clubora.account_parent_email_proofs')->insert(['account_id' => $this->parent->id,
+            'email' => 'guardian@example.invalid', 'verified_at' => now(), 'issuer_hash' => 'fixture']);
+        $rep = $this->save(['login_enabled' => false, 'login_email' => null, 'right_view' => false]);
+        // The older fixture predates the native membership primary key.
+        DB::connection('clubunio')->statement('ALTER TABLE clubora.tenant_accounts ADD COLUMN id integer');
+        DB::connection('clubunio')->table('clubora.tenant_accounts')->update(['id' => 1]);
+        DB::connection('clubunio')->table('clubora.tenant_accounts')->where('account_id', $this->parent->id)->update(['id' => 2, 'portal_enabled' => false]);
+        $repair = app(\App\ClubUnio\Services\VerifiedMinorParentRepair::class);
+        $this->assertTrue($repair->repair($this->office, $this->tenant, $this->parent, $this->child, $rep->id, 1)['changed']);
+        $this->assertTrue(app(\App\ClubUnio\Services\MemberAccessService::class)->represented($this->parent, $this->tenant, false, 'schedule')->whereKey($this->child->id)->exists());
+        $this->assertFalse($rep->fresh()->right_billing);
+        $this->assertFalse($rep->fresh()->right_documents);
+        $this->assertFalse($rep->fresh()->right_update);
+        $before = DB::connection('clubunio')->table('clubora.object_changes')->count();
+        $this->assertFalse($repair->repair($this->office, $this->tenant, $this->parent, $this->child, $rep->id, 1)['changed']);
+        $this->assertSame($before, DB::connection('clubunio')->table('clubora.object_changes')->count());
+    }
+
+    public function test_minor_parent_repair_requires_an_existing_verified_email_proof(): void
+    {
+        $this->parent->forceFill(['username' => 'guardian@example.invalid'])->save();
+        $this->child->forceFill(['mother_email' => 'guardian@example.invalid'])->save();
+        $rep = $this->save(['login_enabled' => false, 'login_email' => null]);
+        try {
+            app(\App\ClubUnio\Services\VerifiedMinorParentRepair::class)->repair($this->office, $this->tenant, $this->parent, $this->child, $rep->id, 1);
+            $this->fail('An unverified parent must not gain access');
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+            $this->assertSame(409, $e->getStatusCode());
+            $this->assertFalse($rep->fresh()->login_enabled);
+        }
+    }
+
+    public function test_minor_parent_repair_cannot_approve_an_adult_child(): void
+    {
+        $this->child->forceFill(['birth_date' => '2000-01-01'])->save();
+        $rep = $this->save(['login_enabled' => false, 'login_email' => null]);
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        app(\App\ClubUnio\Services\VerifiedMinorParentRepair::class)->repair($this->office, $this->tenant, $this->parent, $this->child, $rep->id, 1);
+    }
+
     public function test_representative_tab_uses_the_real_scoped_table_query(): void
     {
         \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('clubunio'));
