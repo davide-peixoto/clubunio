@@ -1,0 +1,47 @@
+"""Exercise the real release merge boundary against native-only changes and conflicts."""
+import json
+from pathlib import Path
+import runpy
+import tempfile
+import unittest
+
+MODULE = runpy.run_path(str(Path(__file__).with_name('release-mobile-directory.py')))
+merge = MODULE['merge_source']
+
+
+class NativePackageTest(unittest.TestCase):
+    def test_three_way_preserves_native_only_changes(self):
+        base = b'<?php\n$schema="clubunio";\n$old=1;\n\n$flag=false;\n'
+        native = base.replace(b'$old=1;', b'$old=2;')
+        feature = base.replace(b'$flag=false;', b'$flag=true;')
+        self.assertEqual(merge('app/ClubUnio/Mobile/MobileTeamsData.php', native, base, feature),
+                         native.replace(b'$flag=false;', b'$flag=true;'))
+
+    def test_conflicting_live_change_stops_instead_of_overwriting(self):
+        with tempfile.TemporaryDirectory() as directory:
+            old_work = merge.__globals__['WORK']
+            merge.__globals__['WORK'] = Path(directory)
+            try:
+                with self.assertRaisesRegex(RuntimeError, 'Native three-way conflict'):
+                    merge('app/ClubUnio/Mobile/MobileTeamsData.php', b'flag=native\n', b'flag=old\n', b'flag=new\n')
+            finally:
+                merge.__globals__['WORK'] = old_work
+
+    def test_new_file_cannot_replace_unknown_existing_source(self):
+        with self.assertRaisesRegex(AssertionError, 'Unexpected existing new source'):
+            merge('app/ClubUnio/Resources/TeamOrderAction.php', b'unknown', None, b'new')
+        self.assertEqual(merge('app/ClubUnio/Resources/TeamOrderAction.php', None, None, b'new'), b'new')
+        self.assertEqual(merge('app/ClubUnio/Resources/TeamOrderAction.php', b'new', None, b'new'), b'new')
+
+    def test_catalog_merge_only_adds_reviewed_delta(self):
+        result = merge('lang/de.json', b'{"existing":"native","native-only":"keep"}',
+                       b'{"existing":"old"}', b'{"existing":"old","new":"label"}')
+        self.assertEqual(json.loads(result), {'existing': 'native', 'native-only': 'keep', 'new': 'label'})
+
+    def test_conflicting_catalog_value_stops(self):
+        with self.assertRaisesRegex(AssertionError, 'Native translation conflict'):
+            merge('lang/en.json', b'{"label":"native"}', b'{"label":"old"}', b'{"label":"feature"}')
+
+
+if __name__ == '__main__':
+    unittest.main()

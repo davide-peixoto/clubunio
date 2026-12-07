@@ -52,3 +52,16 @@ Rosterzugriffe. Verbindliche vollständige Tests vor dem Push.
 Quellcodeänderung: Backenddeployment und neuer nativer App-Build sind separat
 bereitzustellen. Keine DEV-/Stage-/PROD-Einstellungen oder Vereinsdaten in diesem
 Arbeitspaket verändert; keine native Geräte-/PostgreSQL-Liveabnahme behauptet.
+
+## Stage-/PROD-Releasevorbereitung
+
+Gezielter Zwölf-Dateien-Nachzug zusammen mit den bereits geprüften mobilen
+Status-/Typ-Feldern. `tools/release-mobile-directory.py` erstellt native
+Dreiwegvarianten; unbekannte Konflikte stoppen. Der Owner-Helfer
+`deploy/mobile-directory-source-20261207.py` prüft jede Umgebung zuerst auf
+einer frischen DB-Kopie, inklusive Speichern/Rücksetzen mit vollständigem
+Rollback und Tabellenfingerprints. Live nur lesende QA als tatsächlicher
+App-Benutzer, bestehende Konfiguration bytegleich erhalten, POSIX-ACLs sichern.
+PROD ausschließlich inspect → versiegeln → apply über das vorgeschriebene Gate.
+Keine DDL und keine bestehende Vereinsreihenfolge im Deployment ändern.
+Abnahme und Releasebelege werden nach tatsächlicher Auslieferung ergänzt.
