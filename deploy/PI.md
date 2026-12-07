@@ -1,5 +1,14 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Separater Marketing-Relaunch auf dem VPS (07.12.2026)
+
+Die öffentliche DE/EN-Webseite wurde über das PROD-Release-Gate auf der
+eigenständigen RunCloud-Webapp `unio` verdichtet und veröffentlicht. Fünf
+HTML/CSS/JS-Dateien,273 native Kopieprüfungen und öffentliche HTTP-Abnahme grün.
+ERPNext-Anfragen, CAPTCHA, Versand und Datenschutzseiten erhalten. Bestehende
+DEV-/Stage-/PROD-Anwendungsinstanzen gehören nicht zu diesem Upload.
+[Details](CLUBUNIO-WEBSITE-RELAUNCH-20261207.md).
+
 ## Zahlungsanbieter-Sandbox auf DEV und Stage (07.12.2026)
 
 Stripe, SumUp und Worldline Saferpay: zentrale mandantengebundene Konfiguration,

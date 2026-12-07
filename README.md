@@ -1,5 +1,14 @@
 # ClubUnio
 
+## Kompakter Website-Relaunch (07.12.2026)
+
+clubunio.com: neuer DE/EN-Auftritt nach editierbaren Figma-Konzepten, vier
+interaktive Themenwelten und rund60% weniger Text. App/KI, Integrationen,
+Baselbieter Herkunft und Angebote bleiben sichtbar. Bestehende Formularübergabe
+an ERPNext erhalten. Vollständige Offline-Regression und PROD-Gate bestanden;
+fünf öffentliche Dateien veröffentlicht,273 native Prüfungen und HTTPS-Abnahme
+grün. [Releasebeleg](deploy/CLUBUNIO-WEBSITE-RELAUNCH-20261207.md).
+
 ## Zahlungsanbieter-Sandbox auf DEV und Stage (07.12.2026)
 
 Stripe, SumUp und Worldline Saferpay: zentrale mandantengebundene Konfiguration,

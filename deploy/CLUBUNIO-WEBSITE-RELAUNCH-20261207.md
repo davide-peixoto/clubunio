@@ -43,4 +43,32 @@ Siehe [bestehender CRM-Vertrag](CLUBUNIO-WEBSITE-CRM-20261203.md).
   PROD-Release-Gate mit frischer Kopie. Dateiaustausch erhält benannte ACLs;
   Lesbarkeit als FPM-/Nginx-Benutzer, HTTPS und geschützte Hashes nachweisen.
 
-Veröffentlichungsbeleg wird nach erfolgreichem Gate/HTTP-Abgleich ergänzt.
+## Veröffentlichungsbeleg
+
+Veröffentlicht am07.12.2026 um20:10 Uhr (Europe/Zurich) über den geprüften
+Wrapper. Codecommit `31c99b461eb99b43ba228a29af963c50ce3a4868`, Release
+`f0cfb52e5f33488ea98546d204cebe16`. Private Belege:
+`/root/clubunio-releases/website-relaunch-20261207/` und
+`/root/clubunio-svs-production/release-checks/f0cfb52e5f33488ea98546d204cebe16/apply-942c32354334469caa2818b209312325/proof.json`.
+
+- Vollständige isolierte Offline-Prüfung: 2799 bestanden/154128 Assertions,
+  1296 vorgesehene native Opt-in-Fälle deaktiviert; Dauer668,56s. Übersetzungen:
+  3092 Schlüssel DE/EN. Zusätzlich24 gezielte UI-/Sprach-/CRM-Tests grün.
+- Gate:273 native Datenerhaltungsprüfungen, Wiederholung0Writes, keine
+  Runtime-Abweichungen und kein Live-Fachimport. Schemahash unverändert:
+  `2c27ea69429a43833bbc55b8cbdf1f4f7aa6a91d3efdc58630016c7c183865f1`.
+- Genau5 öffentliche Dateien installiert: Root/DE/EN, neues Stylesheet und
+  Marketing-JavaScript. Bestehende benannte ACLs erhalten; neue öffentliche
+  CSS-Datei für FPM/Nginx lesbar. Alle3 PHP-Intake-Dateien als FPM-Benutzer
+  gelintet; CRM-Timer aktiv und letzter Dienstlauf erfolgreich.
+- Geschützte7 Dateien inklusive beider Datenschutzseiten byte- und ACL-identisch.
+  Private Outbox/Bridge und SMTP-/Google-Konfiguration nicht verändert.
+- HTTPS: Root, beide Sprachrouten, beide Datenschutzrouten, alle5 deployten
+  Dateien und20 verlinkte Demo-Bilder samt Favicon geprüft. Öffentliche Bytes
+  passen zum geprüften Paket. Live-Chrome: Themenwechsel und Angebotsformular
+  mit vorausgewählter Anfrageart funktionieren; keine echte Anfrage versendet.
+- Textumfang von1851 auf753 Wörter einschliesslich aufklappbarer Inhalte
+  reduziert (rund59%). Ausführliche technische Modulbeschreibungen entfallen.
+- Rückweg: private Vorherbilder unter `before/` plus `preflight-before/`, jeweils
+  Metadaten/ACLs. Auch ein späterer Rückweg wird über den verbindlichen Wrapper
+  geprüft; keine manuelle Umgehung der Release-/Delta-Guards.

@@ -1,5 +1,14 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Marketing-Webseite verdichtet und veröffentlicht (07.12.2026)
+
+DE/EN-Relaunch auf der separaten Webapp `unio`: vier Themenwelten,
+Produkteinblicke auf Wunsch, App/KI und persönliches Angebot. Editierbare
+Desktop-/Mobilkonzepte in Figma; rund60% weniger Text. Anfragevertrag samt
+ERPNext, CAPTCHA und SMTP erhalten.273 native Gate-Prüfungen und öffentliche
+Abnahme grün; keine Daten-/Schemaänderung und kein Live-Import.
+[Releasebeleg und Rückweg](CLUBUNIO-WEBSITE-RELAUNCH-20261207.md).
+
 ## Zahlungsanbieter-Sandbox auf DEV und Stage (07.12.2026)
 
 Stripe, SumUp und Worldline Saferpay: zentrale mandantengebundene Konfiguration,
