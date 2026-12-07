@@ -1,5 +1,27 @@
 # Kompakter Website-Relaunch · 07.12.2026
 
+## Ergänzung: drei sichtbare Produkteinblicke
+
+Auf Wunsch stehen direkt unter dem Einstieg drei ausgewählte bestehende
+Demoaufnahmen: Web-Dashboard, Web-Teamplanung und App-Teamplanung. Desktop:
+eine kompakte Reihe; Mobil: seitliches Scrollen mit Einrastpunkten. Alle Bilder
+bleiben unverzerrt und öffnen sich in der bestehenden Lightbox. Keine zusätzliche
+lange Funktionsbeschreibung. Bestehende DE/EN-Bildbeschriftungen wiederverwendet.
+
+Codecommit `7ed440d41e5248c113a85f3a4ff796a3fee47a11`. Gezielte Sprach-,
+Marketing- und CRM-Prüfung:24 Tests/67159 Assertions bestanden. Chrome-Abnahme:
+drei geladene Bilder, mobile Reihe horizontal scrollbar ohne Seitenüberbreite,
+Dashboard-/App-Lightbox sowie Escape/Fokusrückgabe geprüft. Vier öffentliche
+Dateien im Paket (Root/DE/EN und Stylesheet); acht bestehende Formular-,
+Datenschutz- und JavaScript-Dateien sind per Byte-/ACL-Abgleich geschützt.
+
+Der zusätzliche Upload folgt ebenfalls dem verbindlichen Release-Gate.
+Plan und tatsächliche Abnahmeprotokolle liegen privat unter
+`/root/clubunio-releases/website-shots-20261207/` (`plan.json`, `apply.json`,
+`deployed.json`, `public-check.json`). Release-ID:
+`b578d772fdda4497ae9233e00f88f010`. Gesamttest vor dem Push über den unveränderten
+Pre-push-Hook; Quellenabgleich auf `codex/website-previews-20261207`.
+
 ## Umfang
 
 Die eigenständige Marketing-Webapp `unio` erhält einen kompakten DE/EN-Auftritt.

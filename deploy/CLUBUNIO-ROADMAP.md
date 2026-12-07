@@ -2,6 +2,10 @@
 
 ## Marketing-Webseite verdichtet und veröffentlicht (07.12.2026)
 
+Screenshot-Nachtrag: drei kompakte Vorschauen für Web-Dashboard, Web-Teamplanung
+und App-Teamplanung; bestehende Lightbox und Anfrageverarbeitung erhalten.
+[Zusätzlicher Releasebeleg](CLUBUNIO-WEBSITE-RELAUNCH-20261207.md).
+
 DE/EN-Relaunch auf der separaten Webapp `unio`: vier Themenwelten,
 Produkteinblicke auf Wunsch, App/KI und persönliches Angebot. Editierbare
 Desktop-/Mobilkonzepte in Figma; rund60% weniger Text. Anfragevertrag samt
