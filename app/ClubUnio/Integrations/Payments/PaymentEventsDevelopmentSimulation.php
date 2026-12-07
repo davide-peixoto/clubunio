@@ -17,7 +17,7 @@ final class PaymentEventsDevelopmentSimulation
 
     public function run(Account $actor, int $tenantId, string $provider, string $scenario): array
     {
-        abort_unless(app(IntegrationConnections::class)->available(), 404);
+        abort_unless(app(IntegrationConnections::class)->simulationsAvailable(), 404);
         app(PlatformAdministrationService::class)->authorize($actor);
         abort_unless(app(PaymentIdentityStore::class)->installed(), 503);
         abort_unless(in_array($provider, ['stripe', 'payrexx'], true) && in_array($scenario, self::SCENARIOS, true), 422);
@@ -106,6 +106,7 @@ final class PaymentEventsDevelopmentSimulation
 
     public function replay(Account $actor, int $tenantId, int $eventId, string $reason): void
     {
+        abort_unless(app(IntegrationConnections::class)->simulationsAvailable(), 404);
         abort_unless(app(PaymentIdentityStore::class)->available(), 404);
         app(PlatformAdministrationService::class)->authorize($actor);
         validator(['reason' => $reason], ['reason' => 'required|string|min:10|max:500'])->validate();

@@ -15,6 +15,7 @@ final class PaymentSimulationAttemptsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['clubunio-integration-platform.enabled' => true]);
         config(['database.connections.clubunio' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']]);
         DB::purge('clubunio');
         DB::connection('clubunio')->unprepared("ATTACH DATABASE ':memory:' AS clubora; CREATE TABLE clubora.tenants(id integer primary key); CREATE TABLE clubora.integration_connections(id integer primary key,tenant_id integer,provider text,mode text,status text);");

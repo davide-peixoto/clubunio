@@ -67,7 +67,7 @@ final class PaymentRouting
             'connection_id' => trans('payment_routing.connection'), 'revision' => trans('payment_routing.revision'),
             'reason' => trans('integrations.reason'), 'capabilities' => trans('integrations.capabilities')])->validate();
         $mode = $data['mode'] ?? 'simulation';
-        abort_unless($mode === 'simulation' || app(\App\ClubUnio\Integrations\Payments\Sandbox\SandboxGate::class)->enabled(), 422);
+        abort_unless(($mode === 'simulation' && app(IntegrationConnections::class)->simulationsAvailable()) || ($mode === 'sandbox' && app(\App\ClubUnio\Integrations\Payments\Sandbox\SandboxGate::class)->enabled()), 422);
         abort_if($data['purpose'] === 'default' && $data['online_mode'] === 'inherit', 422);
         $connectionId = $data['connection_id'] ?? null;
         abort_unless($data['online_mode'] === 'enabled' ? $connectionId !== null : $connectionId === null, 422, trans('payment_routing.invalid_connection'));
@@ -134,7 +134,7 @@ final class PaymentRouting
     private function decision(int $tenantId, string $purpose, string $capability, string $currency, bool $lock = false, string $mode = 'simulation'): array
     {
         $deny = fn (string $reason) => ['allowed' => false, 'reason' => $reason, 'purpose' => $purpose, 'connection' => null, 'binding' => []];
-        if (!in_array($mode, ['simulation', 'sandbox'], true) || ($mode === 'sandbox' && !app(\App\ClubUnio\Integrations\Payments\Sandbox\SandboxGate::class)->enabled())) return $deny('unavailable');
+        if (!in_array($mode, ['simulation', 'sandbox'], true) || ($mode === 'simulation' && !app(IntegrationConnections::class)->simulationsAvailable()) || ($mode === 'sandbox' && !app(\App\ClubUnio\Integrations\Payments\Sandbox\SandboxGate::class)->enabled())) return $deny('unavailable');
         if (! app(IntegrationConnections::class)->available() || ! $this->installed()) return $deny('unavailable');
         if (! in_array($purpose, $this->purposes(), true)) return $deny('unknown_purpose');
         if ($currency !== 'CHF') return $deny('unsupported_currency');

@@ -17,6 +17,7 @@ class BexioInvoiceTransferService
         app(BexioSandboxDispatchService::class)->authorize($actor, $tenant);
         abort_if(ErpNextInvoiceTransferService::query($tenant)->where('invoice_id', $id)->exists(), 409, trans('erpnext.errors.already_linked'));
 
+        $this->assertFrameworkBinding($tenant);
         return app(SyncWorkService::class)->run($actor, $tenant, 'invoice_transfer', $id, compact('revision'));
     }
 
@@ -35,6 +36,7 @@ class BexioInvoiceTransferService
             if ($existing->state === 'accepted') {
                 $dispatch->statusDocument($actor, $tenant, 'invoice', $id);
             } elseif ($existing->state === 'ready') {
+                $this->assertFrameworkBinding($tenant);
                 $dispatch->send($actor, $tenant, $existing->id);
             } else {
                 $dispatch->reconcile($actor, $tenant, $existing->id);
@@ -42,6 +44,7 @@ class BexioInvoiceTransferService
             $dispatchId = $existing->id;
         } else {
             abort_unless((int) $invoice->revision === $revision && ! $invoice->bexio_invoice_id && $invoice->workflowStatus?->code === 'released', 409, __('Rechnung zuerst intern freigeben oder neu laden.'));
+            $this->assertFrameworkBinding($tenant);
             $recipient = app(BexioSandboxRecipientService::class)->prepare($actor, $tenant, $invoice);
             abort_unless((int) $invoice->fresh()->revision === $revision, 409, __('Rechnung wurde inzwischen geändert.'));
             $trial = app(BexioDispatchTrialService::class)->preview($actor, $tenant, 'invoice', $id, $recipient);
@@ -50,5 +53,12 @@ class BexioInvoiceTransferService
         }
 
         return DB::connection('clubunio')->table('clubora.bexio_sandbox_dispatches')->where('tenant_id', $tenant->id)->find($dispatchId);
+    }
+
+    private function assertFrameworkBinding(Tenant $tenant): void
+    {
+        if (app(\App\ClubUnio\Integrations\Accounting\AccountingFrameworkGate::class)->enabled()) {
+            app(\App\ClubUnio\Integrations\Accounting\AccountingConnections::class)->assertBound($tenant, 'bexio');
+        }
     }
 }

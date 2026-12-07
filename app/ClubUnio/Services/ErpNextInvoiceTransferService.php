@@ -235,6 +235,9 @@ class ErpNextInvoiceTransferService
         Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
         app(ModulePermissionService::class)->authorize($actor, $tenant, 'invoices', $ability);
         AccountingProvider::require($tenant, 'erpnext');
+        if ($ability === 'send' && app(\App\ClubUnio\Integrations\Accounting\AccountingFrameworkGate::class)->enabled()) {
+            app(\App\ClubUnio\Integrations\Accounting\AccountingConnections::class)->assertBound($tenant, 'erpnext');
+        }
     }
 
     private function invoice(Tenant $tenant, int $id): Invoice

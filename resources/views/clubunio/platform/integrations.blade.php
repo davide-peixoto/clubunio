@@ -5,9 +5,11 @@
 @endpush
 @section('content')
 <div class="cu-integrations">
-<div class="platform-heading cu-platform-hero cu-integrations-hero"><div><span class="platform-eyebrow">{{ $tenant->name }}</span><h1>{{ trans('integrations.title') }}</h1><p>{{ trans('integrations.intro') }}</p></div><a href="{{ route('clubunio.platform.show', $tenant->id) }}">{{ trans('integrations.back') }}</a></div>
-<p class="cu-integrations-notice" role="status">{{ trans('integrations.simulation_only') }}</p>
+<div class="platform-heading cu-platform-hero cu-integrations-hero"><div><span class="platform-eyebrow">{{ $tenant->name }}</span><h1>{{ trans('integrations.title') }}</h1><p>{{ trans(($simulationAvailable ?? false) ? 'integrations.intro' : 'accounting_integrations.intro') }}</p></div><a href="{{ route('clubunio.platform.show', $tenant->id) }}">{{ trans('integrations.back') }}</a></div>
+@if($simulationAvailable ?? false)<p class="cu-integrations-notice" role="status">{{ trans('integrations.simulation_only') }}</p>@elseif($accountingAvailable ?? false)<p class="cu-integrations-notice" role="status">{{ trans('accounting_integrations.notice') }}</p>@endif
+@if(session('accounting_result'))<p class="cu-integrations-feedback" role="status">{{ trans('accounting_integrations.results.'.session('accounting_result')) }}</p>@endif
 @if(session('sandbox_saved'))<p class="cu-integrations-feedback" role="status">{{ trans('payment_sandbox.saved') }}</p>@endif
+@if($simulationAvailable ?? false)
 @if(session('integration_saved'))<p class="cu-integrations-feedback" role="status">{{ trans('integrations.saved') }}</p>@endif
 @if(session('payment_routing_saved'))<p class="cu-integrations-feedback" role="status">{{ trans('payment_routing.saved') }}</p>@endif
 @if(session('payment_event_replayed'))<p class="cu-integrations-feedback" role="status">{{ trans('integrations.events.replayed') }}</p>@endif
@@ -21,6 +23,54 @@
 @if($saferpayPreview = session('saferpay_preview'))
 <p class="cu-integrations-feedback" role="status">{{ trans('integrations.saferpay_preview.result', ['status' => trans('integrations.saferpay_preview.scenarios.'.$saferpayPreview['scenario'])]) }} {{ trans('integrations.saferpay_preview.steps', ['count' => $saferpayPreview['step_count']]) }}</p>
 @endif
+@endif
+@if($accountingAvailable ?? false)
+<section class="cu-integrations-section" aria-labelledby="canonical-accounting-title" data-accounting-connections>
+<header class="cu-integrations-section-heading"><h2 id="canonical-accounting-title">{{ trans('accounting_integrations.title') }}</h2><p>{{ trans('accounting_integrations.description') }}</p></header>
+@if(!$accountingInstalled)
+<p role="status">{{ trans('accounting_integrations.migration_required') }}</p>
+@else
+<div class="cu-integrations-list">
+@foreach($accountingConnections as $accountingProvider => $accountingConnection)
+<details class="cu-integrations-item cu-integrations-provider" @if($errors->any() && old('_accounting_form') && $accountingConnection['selected']) open @endif>
+<summary class="cu-integrations-summary"><strong class="cu-integrations-label">{{ $providers[$accountingProvider]['name'] }}</strong><span class="cu-integrations-value">{{ trans('accounting_integrations.statuses.'.$accountingConnection['status']) }}@if($accountingConnection['selected']) · {{ trans('accounting_integrations.selected') }}@endif</span><span class="cu-integrations-edit">{{ trans('accounting_integrations.details') }}</span></summary>
+<div class="cu-integrations-body">
+<p>{{ trans('accounting_integrations.source_managed') }}</p>
+<p>{{ trans('accounting_integrations.source_availability.'.($accountingConnection['source_available'] ? 'available' : 'missing')) }}</p>
+<p>{{ trans('accounting_integrations.adoption.'.($accountingConnection['adopted'] ? 'adopted' : 'not_adopted')) }}</p>
+<p>{{ trans('accounting_integrations.verification') }}</p>
+<p>{{ trans('accounting_integrations.reference_state.'.($accountingConnection['reference_valid'] ? 'valid' : 'invalid')) }}</p>
+<p>{{ trans('accounting_integrations.revision', ['revision' => $accountingConnection['revision']]) }}</p>
+@if(in_array($accountingConnection['status'], ['stale','invalid'], true))<p>{{ trans('accounting_integrations.binding_review') }}</p>@endif
+</div></details>
+@endforeach
+</div>
+@if(collect($accountingConnections)->contains(fn ($row) => $row['selected']))
+<form method="post" action="{{ route('clubunio.platform.integrations.accounting-adopt', $tenant->id) }}" class="platform-form cu-integrations-form" data-accounting-adopt>
+@csrf
+<p>{{ trans('accounting_integrations.action_help') }}</p>
+<label class="cu-integrations-reason">{{ trans('integrations.reason') }}<input name="reason" value="{{ old('_accounting_form') ? old('reason') : '' }}" required minlength="10" maxlength="500"></label>
+<div class="cu-integrations-actions"><button class="primary">{{ trans('accounting_integrations.adopt_or_check') }}</button></div>
+</form>
+@else<p>{{ trans('accounting_integrations.no_selected_provider') }}</p>@endif
+@endif
+</section>
+@if($platformAccounting ?? null)
+<section class="cu-integrations-section" aria-labelledby="platform-accounting-title" data-accounting-platform-scope>
+<header class="cu-integrations-section-heading"><h2 id="platform-accounting-title">{{ trans('accounting_integrations.platform.title') }}</h2><p>{{ trans('accounting_integrations.platform.description') }}</p></header>
+<details class="cu-integrations-item cu-integrations-provider">
+<summary class="cu-integrations-summary"><strong class="cu-integrations-label">{{ $providers['erpnext']['name'] }}</strong><span class="cu-integrations-value">{{ trans('accounting_integrations.platform.'.(!$platformAccounting['enabled'] ? 'disabled' : ($platformAccounting['configured'] ? 'configured' : 'unconfigured'))) }}</span><span class="cu-integrations-edit">{{ trans('accounting_integrations.details') }}</span></summary>
+<div class="cu-integrations-body">
+<p>{{ trans('accounting_integrations.platform.local_only') }}</p>
+@if($platformAccounting['origin'])<p>{{ trans('accounting_integrations.platform.origin', ['origin' => $platformAccounting['origin']]) }}</p>@endif
+@if($platformAccounting['namespace'])<p>{{ trans('accounting_integrations.platform.namespace', ['namespace' => $platformAccounting['namespace']]) }}</p>@endif
+<p>{{ trans('accounting_integrations.platform.'.($platformAccounting['credential_present'] ? 'credentials_present' : 'credentials_missing')) }}</p>
+</div></details>
+</section>
+@endif
+@endif
+@if(!($simulationAvailable ?? false) && !($accountingAvailable ?? false) && !($sandboxAvailable ?? false))<p role="status">{{ trans('accounting_integrations.unavailable') }}</p>@endif
+@if($simulationAvailable ?? false)
 @if(!$installed)
 <p role="status">{{ trans('integrations.migration_required') }}</p>
 @else
@@ -144,6 +194,8 @@
 </div></section>
 @endforeach
 </div>
+@endif
+@endif
 @if($sandboxAvailable ?? false)
 <details class="cu-integrations-item cu-integrations-sandbox" @if($errors->any() && old('mode') === 'sandbox') open @endif>
 <summary class="cu-integrations-summary cu-integrations-sandbox-heading"><strong class="cu-integrations-label" id="sandbox-connections-title">{{ trans('payment_sandbox.title') }}</strong><span class="cu-integrations-value">{{ trans('integrations.connection_groups.payments') }}</span><span class="cu-integrations-edit">{{ trans('integrations.edit') }}</span></summary>
@@ -209,6 +261,7 @@
 @endif
 </div></details>
 @endif
+@if($simulationAvailable ?? false)
 <details class="cu-integrations-help"><summary>{{ trans('integrations.help_title') }}</summary><div class="cu-integrations-body"><p>{{ trans('payment_routing.connection_help') }}</p><p>{{ trans('payment_routing.accounting_independent') }}</p><p>{{ trans('payment_routing.existing_attempts') }}</p><p>{{ trans('integrations.diagnostics_help') }}</p></div></details>
 @endif
 </div>

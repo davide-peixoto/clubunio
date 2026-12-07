@@ -12,7 +12,8 @@ final class PaymentSimulationAttempts
 {
     public function record(IntegrationConnection $connection, Invoice $invoice, array $result): int
     {
-        if ($connection->mode !== 'simulation' || $connection->status !== 'ready'
+        if (! app(\App\ClubUnio\Integrations\IntegrationConnections::class)->simulationsAvailable()
+            || $connection->mode !== 'simulation' || $connection->status !== 'ready'
             || (int) $connection->tenant_id !== (int) $invoice->tenant_id
             || ($result['simulation'] ?? false) !== true || ($result['status'] ?? null) !== 'pending'
             || ($result['provider'] ?? null) !== $connection->provider

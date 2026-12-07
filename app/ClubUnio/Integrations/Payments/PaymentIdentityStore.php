@@ -379,7 +379,7 @@ final class PaymentIdentityStore
     private function modeAvailable(string $mode): bool
     {
         if ($mode === 'simulation') {
-            return true;
+            return app(IntegrationConnections::class)->simulationsAvailable();
         }
 
         return $mode === 'sandbox' && app(\App\ClubUnio\Integrations\Payments\Sandbox\SandboxGate::class)->enabled();

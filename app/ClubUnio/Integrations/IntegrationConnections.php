@@ -10,8 +10,21 @@ final class IntegrationConnections
 {
     public function available(): bool
     {
-        return config('clubunio-integration-platform.enabled', false)
-            && (app()->environment('local', 'testing') || config('clubunio-integration-platform.development', false));
+        return (bool) config('clubunio-integration-platform.enabled', false);
+    }
+
+    public function simulationsAvailable(): bool
+    {
+        if (! $this->available()) return false;
+        if (app()->environment('local', 'testing')) return true;
+        $url = parse_url((string) config('app.url'));
+
+        return config('clubunio-integration-platform.development', false)
+            && ($url['scheme'] ?? null) === 'https'
+            && in_array($url['host'] ?? null, ['dev.clubunio.ch', 'stage.clubunio.com'], true)
+            && ! isset($url['user']) && ! isset($url['pass']) && ! isset($url['port'])
+            && ! isset($url['query']) && ! isset($url['fragment'])
+            && in_array($url['path'] ?? '', ['', '/'], true);
     }
 
     public function installed(): bool
@@ -30,7 +43,7 @@ final class IntegrationConnections
 
     public function save(Account $actor, int $tenantId, array $input): IntegrationConnection
     {
-        abort_unless($this->available(), 404);
+        abort_unless($this->simulationsAvailable(), 404);
         app(PlatformAdministrationService::class)->authorize($actor);
         $data = Validator::make($input, [
             'provider' => ['required', Rule::in(array_keys(app(IntegrationCatalog::class)->all()))],
@@ -38,6 +51,7 @@ final class IntegrationConnections
             'revision' => 'required|integer|min:0', 'reason' => 'required|string|min:10|max:500',
         ])->validate();
         return DB::connection('clubunio')->transaction(function () use ($actor, $tenantId, $data) {
+            abort_unless($this->simulationsAvailable(), 404);
             app(PlatformAdministrationService::class)->authorize($actor, true);
             Tenant::whereKey($tenantId)->lockForUpdate()->firstOrFail();
             $row = IntegrationConnection::where('tenant_id', $tenantId)->where('provider', $data['provider'])

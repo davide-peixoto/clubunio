@@ -16,7 +16,9 @@ final class InvoicePaymentService
 {
     public function metadata(Invoice $invoice): array
     {
-        if (! app(IntegrationConnections::class)->available()) {
+        if (! app(IntegrationConnections::class)->available()
+            || (! app(IntegrationConnections::class)->simulationsAvailable()
+                && ! app(\App\ClubUnio\Integrations\Payments\Sandbox\SandboxGate::class)->enabled())) {
             return ['eligible' => false, 'available' => false, 'mode' => 'unavailable', 'reason' => 'not_configured'];
         }
         $eligible = $this->open($invoice);
@@ -58,7 +60,7 @@ final class InvoicePaymentService
 
     public function simulate(Invoice $invoice): array
     {
-        abort_unless(app(IntegrationConnections::class)->available(), 409, trans('invoice_payment.not_configured'));
+        abort_unless(app(IntegrationConnections::class)->simulationsAvailable(), 409, trans('invoice_payment.not_configured'));
         abort_unless($this->eligible($invoice), 409, trans('invoice_payment.not_payable'));
         $purpose = app(InvoicePaymentPurpose::class)->purpose($invoice);
         $decision = $purpose ? app(PaymentRouting::class)->resolve((int) $invoice->tenant_id, $purpose) : null;

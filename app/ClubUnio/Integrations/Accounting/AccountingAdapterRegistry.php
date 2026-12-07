@@ -7,7 +7,12 @@ final class AccountingAdapterRegistry
 {
     public function forTenant(Tenant $tenant): AccountingAdapter
     {
-        return match (AccountingProvider::current($tenant)) {
+        $provider = AccountingProvider::current($tenant);
+        if (app(AccountingFrameworkGate::class)->enabled()) {
+            app(AccountingConnections::class)->assertBound($tenant, $provider);
+        }
+
+        return match ($provider) {
             'bexio' => app(BexioAccountingAdapter::class),
             'erpnext' => app(ErpNextAccountingAdapter::class),
             default => abort(409),

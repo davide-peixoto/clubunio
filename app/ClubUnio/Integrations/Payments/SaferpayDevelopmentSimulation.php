@@ -16,7 +16,7 @@ final class SaferpayDevelopmentSimulation
     public function run(Account $actor, int $tenantId, string $scenario): array
     {
         $connections = app(IntegrationConnections::class);
-        abort_unless($connections->available(), 404);
+        abort_unless($connections->simulationsAvailable(), 404);
         app(PlatformAdministrationService::class)->authorize($actor);
         abort_unless($connections->installed(), 503);
         abort_unless(in_array($scenario, SaferpayPaymentSimulation::SCENARIOS, true), 422);

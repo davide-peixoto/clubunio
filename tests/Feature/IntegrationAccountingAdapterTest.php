@@ -62,4 +62,15 @@ final class IntegrationAccountingAdapterTest extends TestCase
             $this->assertSame(409, $e->getStatusCode());
         }
     }
+
+    public function test_registry_enforces_opted_in_accounting_binding_before_resolving_adapter(): void
+    {
+        config(['clubunio-integration-platform.enabled' => true, 'clubunio-accounting-framework.enabled' => true]);
+        $this->app->instance(\App\ClubUnio\Integrations\Accounting\AccountingConnections::class, new class {
+            public function assertBound(Tenant $tenant, string $provider): void { abort(409, 'missing_accounting_binding'); }
+        });
+        $this->mock(BexioInvoiceTransferService::class)->shouldNotReceive('transfer');
+        $this->expectExceptionMessage('missing_accounting_binding');
+        app(AccountingAdapterRegistry::class)->forTenant(Tenant::findOrFail(10));
+    }
 }

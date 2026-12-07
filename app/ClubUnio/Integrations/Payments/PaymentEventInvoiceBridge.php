@@ -12,8 +12,9 @@ final class PaymentEventInvoiceBridge
 {
     public function allowsInvoiceSimulation(IntegrationConnection $connection): bool
     {
+        if (! app(IntegrationConnections::class)->simulationsAvailable()) return false;
         if (! in_array($connection->provider, ['stripe', 'payrexx'], true)
-            || ! app(IntegrationConnections::class)->available() || ! app(PaymentIdentityStore::class)->installed()) {
+            || ! app(IntegrationConnections::class)->simulationsAvailable() || ! app(PaymentIdentityStore::class)->installed()) {
             return true;
         }
         $scope = ['mode' => 'simulation', 'tenant_id' => (int) $connection->tenant_id, 'connection_id' => (int) $connection->id];
@@ -27,7 +28,7 @@ final class PaymentEventInvoiceBridge
     public function record(IntegrationConnection $connection, Invoice $invoice, int $attemptId, array $result): void
     {
         if (! in_array($connection->provider, ['stripe', 'payrexx'], true)
-            || ! app(IntegrationConnections::class)->available()) {
+            || ! app(IntegrationConnections::class)->simulationsAvailable()) {
             return;
         }
         $store = app(PaymentIdentityStore::class);
