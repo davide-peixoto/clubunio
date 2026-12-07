@@ -42,6 +42,26 @@ class BexioInvoiceVerification
         }
     }
 
+    private function rounding(array $expected, array $remote): bool
+    {
+        if ($this->decimal($remote['total_rounding_difference'] ?? null, $expected['rounding'])) {
+            return true;
+        }
+        // The live v2 API also reports zero when CHF rounding is already included
+        // in total_net. Require the exact pre-rounding gross as independent proof,
+        // as in InvoiceTaxService::assertRemote; never waive a nonzero discrepancy.
+        if (! $this->decimal($remote['total_rounding_difference'] ?? null, 0)) {
+            return false;
+        }
+        try {
+            $gross = BigDecimal::of($expected['total'])->minus($expected['rounding']);
+
+            return $this->decimal($remote['total_gross'] ?? null, (string) $gross);
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
     public function contact(array $expected, array $actual): bool
     {
         foreach ($expected as $key => $value) {
@@ -105,7 +125,7 @@ class BexioInvoiceVerification
         }
         if (! $this->decimal($remote['total'] ?? null, $expected['total'])
             || ! $this->tax($remote['total_taxes'] ?? null, $expected['tax'])
-            || ! $this->decimal($remote['total_rounding_difference'] ?? null, $expected['rounding'])) {
+            || ! $this->rounding($expected, $remote)) {
             $errors[] = 'amount';
         }
         $positions = $remote['positions'] ?? null;
@@ -128,7 +148,8 @@ class BexioInvoiceVerification
                 if ($this->text($actual['text'] ?? null) !== $this->text($position['text'])
                     || ! $this->decimal($actual['amount'] ?? null, $position['amount'])
                     || ! $this->decimal($actual['unit_price'] ?? null, $position['unit_price'])
-                    || ! $this->decimal($actual['discount_in_percent'] ?? null, 0)
+                    || ! array_key_exists('discount_in_percent', $actual)
+                    || ($actual['discount_in_percent'] !== null && ! $this->decimal($actual['discount_in_percent'], 0))
                     || ! $this->decimal($actual['position_total'] ?? null, $position['unit_price'])
                     || ! empty($actual['parent_id']) || ! empty($actual['is_optional'])) {
                     $errors[] = 'positions';

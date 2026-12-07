@@ -105,4 +105,42 @@ class BexioInvoiceVerificationTest extends TestCase
         $remote['total_taxes'] = '0.74';
         self::assertFalse((new BexioInvoiceVerification)->compare($expected, $remote, $contact, '123')['verified']);
     }
+
+    public function test_live_v2_null_discount_means_none_but_missing_or_changed_discount_is_rejected(): void
+    {
+        [$expected, $remote, $contact] = self::fixture();
+        $remote['positions'][0]['discount_in_percent'] = null;
+        $verifier = new BexioInvoiceVerification;
+        self::assertTrue($verifier->compare($expected, $remote, $contact, '123')['verified']);
+        foreach (['', '0.000001', '-1', '1'] as $discount) {
+            $remote['positions'][0]['discount_in_percent'] = $discount;
+            self::assertContains('positions', $verifier->compare($expected, $remote, $contact, '123')['mismatches']);
+        }
+        unset($remote['positions'][0]['discount_in_percent']);
+        self::assertContains('positions', $verifier->compare($expected, $remote, $contact, '123')['mismatches']);
+    }
+
+    public function test_live_v2_implicit_rounding_requires_exact_unrounded_gross_and_final_total(): void
+    {
+        [$expected, $remote, $contact] = self::fixture();
+        $expected['rounding'] = '-0.02';
+        $expected['payload']['positions'][0]['unit_price'] = '10.02';
+        $remote['positions'][0]['unit_price'] = '10.020000';
+        $remote['positions'][0]['position_total'] = '10.020000';
+        $remote['positions'][0]['discount_in_percent'] = null;
+        $remote['total_gross'] = '10.020000';
+        $remote['total_net'] = '10.000000';
+        $verifier = new BexioInvoiceVerification;
+        self::assertTrue($verifier->compare($expected, $remote, $contact, '123')['verified']);
+        foreach (['10.00', '10.020001', null] as $gross) {
+            $changed = $remote; $changed['total_gross'] = $gross;
+            self::assertContains('amount', $verifier->compare($expected, $changed, $contact, '123')['mismatches']);
+        }
+        foreach (['0.01', '-0.01', null] as $rounding) {
+            $changed = $remote; $changed['total_rounding_difference'] = $rounding;
+            self::assertContains('amount', $verifier->compare($expected, $changed, $contact, '123')['mismatches']);
+        }
+        $remote['total'] = '10.01';
+        self::assertContains('amount', $verifier->compare($expected, $remote, $contact, '123')['mismatches']);
+    }
 }
