@@ -1,5 +1,23 @@
 # Kompakter Website-Relaunch · 07.12.2026
 
+## App-Vorschau: Startseite
+
+Die dritte sichtbare Vorschau verwendet die bestehende anonymisierte Aufnahme
+`/images/marketing/clubunio-app-demo.png` (961x1637) statt der App-Teamplanung.
+Sie zeigt den Funktionsumfang mit Schnellaktionen, Mitgliedern, Teamplanung und
+Pendenzen. Drei Vorschauen und bestehende Lightbox bleiben erhalten. Die
+Aufnahme ist deutsch; der englische Bildtitel kennzeichnet diesen dokumentierten
+Fallback ausdrücklich als „German demo view“. Keine künstlich übersetzte App-UI.
+
+Gezielte Abnahme:24 Sprach-/Marketing-/CRM-Tests,67176 Assertions grün;
+Home-Screen und Rückkehr aus der Lightbox in Chrome visuell geprüft. Das Paket
+enthält nur Root/DE/EN-HTML; zehn bestehende Dateien inklusive Formulartechnik,
+Datenschutzseiten, CSS und Home-Bild sind byte-/ACL-geschützt. Release-ID
+`5691beda28fe48ccb2ea2ae67df8471d`; Plan und tatsächliche Prüfnachweise unter
+`/root/clubunio-releases/website-app-home-20261207/` (`plan.json`, `apply.json`,
+`deployed.json`, `public-check.json`). Quellenabgleich auf
+`codex/website-app-home-20261207` nach vollständigem Pre-push-Gesamtlauf.
+
 ## Ergänzung: drei sichtbare Produkteinblicke
 
 Auf Wunsch stehen direkt unter dem Einstieg drei ausgewählte bestehende

@@ -283,6 +283,7 @@ return json_decode(<<<'JSON'
   "refresh_offer_title": "Euer Verein. Euer Angebot.",
   "refresh_offer_text": "Nach Mitgliederzahl. Mit Extras nach Wunsch. Wir zeigen euch, was zu eurem Verein passt – persönlich und auf Anfrage.",
   "refresh_extras": "Eigene Domain, Marken-App, individuelles Design, Einführung und Datenübernahme: auf Anfrage. Auch für grössere Vereine erstellen wir ein passendes Angebot.",
-  "refresh_inquiry": "Demo & Angebot anfragen"
+  "refresh_inquiry": "Demo & Angebot anfragen",
+  "screen_app_home": "App – Startseite"
 }
 JSON, true, 512, JSON_THROW_ON_ERROR);

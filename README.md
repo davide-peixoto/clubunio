@@ -3,7 +3,9 @@
 ## Kompakter Website-Relaunch (07.12.2026)
 
 Ergänzung: drei sichtbare Web-/App-Vorschauen direkt unter dem Einstieg,
-mobil seitlich scrollbar und per Lightbox vergrösserbar. [Abnahme/Releaseweg](deploy/CLUBUNIO-WEBSITE-RELAUNCH-20261207.md).
+mobil seitlich scrollbar und per Lightbox vergrösserbar. Die App-Vorschau zeigt
+die anonymisierte Startseite mit Schnellaktionen und Pendenzen.
+[Abnahme/Releaseweg](deploy/CLUBUNIO-WEBSITE-RELAUNCH-20261207.md).
 
 clubunio.com: neuer DE/EN-Auftritt nach editierbaren Figma-Konzepten, vier
 interaktive Themenwelten und rund60% weniger Text. App/KI, Integrationen,

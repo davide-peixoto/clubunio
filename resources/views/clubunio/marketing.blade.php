@@ -29,7 +29,7 @@ $worlds = ['teams' => ['planning','veo'], 'people' => ['members','app_profile'],
 <div class="world-card world-card-bottom"><strong>{{ $t('refresh_joy') }}</strong><p>{{ $t('refresh_together') }}</p><div class="connection-line" aria-hidden="true"></div></div></div></section>
 <section class="wrap proof-strip" aria-label="{{ $t('gallery_title') }}">
     <div class="proof-gallery">
-        @foreach(['dashboard', 'planning', 'app_planning'] as $screen)
+        @foreach(['dashboard', 'planning', 'app_home'] as $screen)
             @include('clubunio.marketing-screenshot', ['screen' => $screen])
         @endforeach
     </div>

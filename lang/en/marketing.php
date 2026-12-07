@@ -283,6 +283,7 @@ return json_decode(<<<'JSON'
   "refresh_offer_title": "Your club. Your offer.",
   "refresh_offer_text": "Based on membership. With extras to suit you. We show you what fits your club – personally, on request.",
   "refresh_extras": "Custom domain, branded app, individual design, onboarding and data migration: on request. We also prepare tailored offers for larger clubs.",
-  "refresh_inquiry": "Request a demo & offer"
+  "refresh_inquiry": "Request a demo & offer",
+  "screen_app_home": "App – Home (German demo view)"
 }
 JSON, true, 512, JSON_THROW_ON_ERROR);
