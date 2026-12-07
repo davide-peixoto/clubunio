@@ -42,8 +42,8 @@ def main():
     def sha(path):
         return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
 
-    def run(args, runtime=False):
-        r = subprocess.run((['runuser', '-u', actor, '--'] if runtime else []) + args, cwd=root, capture_output=True)
+    def run(args, runtime=False, data=None):
+        r = subprocess.run((['runuser', '-u', actor, '--'] if runtime else []) + args, cwd=root, capture_output=True, input=data)
         if r.returncode:
             (home / 'private-error.log').write_bytes(r.stdout + r.stderr)
             raise RuntimeError('Native check failed; private diagnostic retained')
@@ -55,6 +55,16 @@ def main():
     assert all(sha(root / n) == h for n, h in m['before'].items()), 'Concurrent source change'
     config_names = ['.env', 'bootstrap/cache/config.php'] if env == 'prod' else []
     assert set(m['configuration']) == set(config_names)
+    dml = m.get('parameter_changes')
+    if dml:
+        assert env == 'prod' and dml['rows'] == 3
+        for key in ['apply', 'restore']:
+            candidate = Path(dml[key]['candidate'])
+            assert not candidate.is_symlink() and candidate.resolve().is_relative_to(manifest.parent.resolve())
+            assert sha(candidate) == dml[key]['sha256']
+        admin = int(dml['actor_id'])
+        auth = "require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();$t=App\\ClubUnio\\Models\\Tenant::where('slug','sv-sissach')->sole();$a=App\\ClubUnio\\Models\\Account::findOrFail(" + str(admin) + ");abort_unless((int)$t->id===12&&$a->active&&!$a->api_only&&App\\ClubUnio\\Services\\BexioConnectionService::canManage($a,$t)&&$a->hasUnrestrictedBackofficeAccess($t),403);"
+        run([php, '-r', auth], True)
     for n, info in m['configuration'].items():
         p = Path(info['candidate'])
         assert not p.is_symlink() and p.resolve().is_relative_to(manifest.parent.resolve())
@@ -78,6 +88,7 @@ def main():
             run([php, '-l', str(lint)])
     (home / 'metadata.json').write_text(json.dumps(metadata))
     installed = []
+    data_applied = False
     # New classes first, then the environment guard, then its callers, then activation.
     order = sorted(NAMES, key=lambda n: (m['before'][n] is not None, n != 'app/ClubUnio/Assistant/AssistantBexioEnvironment.php')) + config_names
     try:
@@ -98,6 +109,13 @@ def main():
             os.replace(temp, dest)
             installed.append(n)
             run(['test', '-r', str(dest)], True)
+        if dml:
+            run(['runuser', '-u', 'postgres', '--', 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-d', 'clubunio_prod'],
+                data=Path(dml['apply']['candidate']).read_bytes())
+            data_applied = True
+            values = {'BEXIO_LANGUAGE_ID': '1', 'BEXIO_BANK_ACCOUNT_ID': '1', 'BEXIO_INVOICE_DUE_DAYS': str(dml['due_days'])}
+            probe = "require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();foreach(json_decode($argv[1],true)as $key=>$value){$row=App\\ClubUnio\\Models\\Setting::where('tenant_id',12)->where('area','bexio')->where('key',$key)->sole();abort_unless($row->enabled&&Illuminate\\Support\\Facades\\Crypt::decryptString($row->encrypted_value)===$value,409);}"
+            run([php, '-r', probe, json.dumps(values)], True)
         qa = json.loads(run([php, 'tools/agent-billing-native-qa.php', str(root), env], True))
         assert not qa['failed'] and qa['rollback'] and qa['persistent_fixture_rows'] == 0 and qa['outbound'] == 0
         provider = json.loads(run([php, 'tools/agent-bexio-production-qa.php', str(root)], True)) if env == 'prod' else None
@@ -111,7 +129,8 @@ def main():
         url = 'https://app.clubunio.com/up' if env == 'prod' else 'https://stage.clubunio.com/up'
         run(['curl', '--fail', '--silent', '--output', '/dev/null', url])
         receipt = dict(target=env, source_commit=m['source_commit'], backup=str(home), files=len(NAMES),
-                       qa=qa, provider_qa=provider, delivery_qa=delivery, health=200, data_migration=False,
+                       qa=qa, provider_qa=provider, delivery_qa=delivery, health=200, data_migration=data_applied,
+                       configuration_rows_changed=3 if data_applied else 0,
                        enabled_production_tenants=[12] if env == 'prod' else [],
                        hashes={n: sha(root / n) for n in files}, unrelated_configuration_preserved=True,
                        intentional_configuration_changes=config_names)
@@ -127,6 +146,9 @@ def main():
                 shutil.copy2(home / 'before' / n, dest)
                 os.chown(dest, *metadata[n][:2])
                 os.chmod(dest, metadata[n][2])
+        if data_applied:
+            run(['runuser', '-u', 'postgres', '--', 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-d', 'clubunio_prod'],
+                data=Path(dml['restore']['candidate']).read_bytes())
         run(['systemctl', 'reload', 'php83rc-fpm'])
         (home / 'rolled-back.json').write_text(json.dumps({'source_and_configuration_restored': True}))
         raise
