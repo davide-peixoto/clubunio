@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -49,6 +50,22 @@ class StagePromotionTests(unittest.TestCase):
         css = (ROOT/name).read_text(encoding='utf-8')
         self.assertIn('.cu-integrations', css)
         self.assertIn('var(--owner-border)', css)
+
+    def test_new_public_assets_are_readable_and_existing_permissions_are_preserved(self):
+        tree = ast.parse((ROOT/'deploy/install-payment-sandbox-stage.py').read_text())
+        choices = [n.value for n in ast.walk(tree) if isinstance(n, ast.Assign)
+                   and any(isinstance(t, ast.Name) and t.id == 'info' for t in n.targets)
+                   and isinstance(n.value, ast.BoolOp) and isinstance(n.value.op, ast.Or)]
+        self.assertEqual(1, len(choices))
+        expression = compile(ast.Expression(choices[0]), '<installer-permissions>', 'eval')
+        owner = SimpleNamespace(pw_uid=123, pw_gid=456)
+        for name, mode in [('public/css/clubunio-integrations.css',0o644), ('public/js/clubunio-payment-routing.js',0o644),
+                           ('app/ClubUnio/Integrations/Payments/PaymentEventInbox.php',0o640), ('config/clubunio-payment-sandbox.php',0o640)]:
+            metadata = eval(expression, {}, {'name':name, 'entries':{name:None}, 'default_owner':owner})
+            self.assertEqual(mode, metadata['mode'])
+        prior = {'uid':999,'gid':888,'mode':0o640,'acl':'preserve-existing'}
+        name = 'public/css/previous.css'
+        self.assertIs(prior, eval(expression, {}, {'name':name, 'entries':{name:prior}, 'default_owner':owner}))
 
     def seed_gates(self, folder):
         database.HOME = folder

@@ -110,7 +110,8 @@ def main():
         applied = json.loads((HOME / 'ddl-applied.json').read_text())
         assert applied['ok'] and applied['database'] == 'clubunio_stage' and applied['ddl_sha256'] == proof['ddl_sha256']
         for name, data in files.items():
-            info = entries[name] or {'uid': default_owner.pw_uid, 'gid': default_owner.pw_gid, 'mode': 0o640}
+            info = entries[name] or {'uid': default_owner.pw_uid, 'gid': default_owner.pw_gid,
+                'mode': 0o644 if name.startswith(('public/css/', 'public/js/')) else 0o640}
             replace(CURRENT / name, data, info)
             if name.endswith('.php'): run([PHP, '-l', str(CURRENT / name)])
         run([PHP, str(config_patch)])

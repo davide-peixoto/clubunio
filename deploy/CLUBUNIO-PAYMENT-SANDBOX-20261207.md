@@ -80,7 +80,9 @@ Andere Mandanten wurden nicht konfiguriert.
 
 Die Stage-Restoreprobe entdeckte breite DEFAULT PRIVILEGES auf neuen Tabellen.
 Der Helper entzieht diese ausschließlich den acht NEUEN Frameworktabellen und
-vergibt anschließend minimale Rechte. Historische ACLs bleiben unverändert.
+vergibt anschließend minimale Rechte. Historische ACLs bleiben unverändert. Neue öffentliche CSS-/JS-Dateien erhalten
+Leserechte für den Stage-Webserver; neue private Quellen bleiben0640. Ein
+Regressionstest prüft die Rechte und die Erhaltung vorhandener Metadaten.
 Frische Sicherung/Restore/SQL-Rollback und32 Rechteprüfungen danach bestanden.
 
 Codecommit12e09644: vollständiger isolierter Gesamtlauf bestanden (2781 Tests,
@@ -88,7 +90,7 @@ Codecommit12e09644: vollständiger isolierter Gesamtlauf bestanden (2781 Tests,
 der kompakten Integrationsansicht fand der nächste Gesamtlauf einen veralteten
 CSS-Klassentest. Dieser prüft nun Formularzuordnung, CSRF, geschlossene
 Diagnosebereiche und alle Szenarien;36 betroffene Tests/1004 Assertions bestanden.
-Die sieben öffentlichen DEV-Prüfungen und15 Release-/Worker-Tests sind grün.
+Die sieben öffentlichen DEV-Prüfungen und16 Release-/Worker-Tests sind grün.
 Ein zusätzlicher Review fand einen Last-Retry-Race: frische Rückrufe während
 des letzten Leseversuchs oder vor einem Worker-Ausfall konnten im Review enden.
 Die Inbox erhält diese Hinweise nun unter derselben Sperre; alte Hinweise
