@@ -1,5 +1,15 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Zentrale Buchhaltung auf DEV abgenommen (07.12.2026)
+
+Bestehende Bexio-/ERPNext-Verbindungen werden als kanonische Referenzen verwaltet;
+Zugangsdaten bleiben in ihrer bisherigen verschlüsselten Quelle. DEV: 24 native
+Prüfungen und deutsche/englische Verwaltungsansichten mit HTTP 200 bestanden,
+ohne externe Provideraufrufe oder finanzielle Schreibvorgänge der Abnahme.
+Stage und PROD wurden separat auf dem VPS geprüft und ausgeliefert; deren
+Erfolg bezeichnet keine PROD-Instanz auf dem Pi.
+[Gemeinsamer Vertrag und Releasebeleg](CLUBUNIO-ACCOUNTING-PLATFORM-20261207.md).
+
 ## Separater Marketing-Relaunch auf dem VPS (07.12.2026)
 
 Die öffentliche DE/EN-Webseite wurde über das PROD-Release-Gate auf der

@@ -1,5 +1,27 @@
 # ClubUnio migration work packages
 
+## Zentrale Buchhaltungsreferenzen ausgeliefert (07.12.2026)
+
+DEV, Stage und PROD verwenden die zentrale, mandantengebundene Verwaltung der
+bestehenden Bexio-/ERPNext-Anbindungen. PROD migrierte von 192 auf 198 registrierte
+Migrationen: acht neue Tabellen mit 125 Spalten; bestehende Schemaobjekte,
+Trigger und Funktionen blieben erhalten. Der Releasevertrag bestand 281 native
+Erhaltungsprüfungen und die Delta-Wiederholung ohne Schreibvorgänge.
+
+SV Sissach 12: genau eine gültige Bexio-Referenz, deren eigenes Credentialfeld NULL
+bleibt. Alle 20 kanonischen Einstellungen und verschlüsselten Werte blieben
+bitidentisch; die tatsächliche CLI-Wiederholung meldete changed=0. Der separate
+ClubUnio-Plattformdienst ERPNext erhielt keine Vereinszuordnung. Keine
+Tokenkopie, erneute Autorisierung oder externe Übertragung wurde ausgelöst.
+Simulationen und Zahlungs-Sandbox bleiben auf PROD gesperrt.
+
+Der erste R2-Versuch stoppte vor DDL und Quellcodekopie wegen unterschiedlicher
+SQL-Zeilenenden und damit abweichender Prüfsumme; Runtime wurde zurückgesetzt,
+das Schema blieb bei 192. Nach geprüfter Wiederherstellung der identischen alten
+Importfreigabe (273 Prüfungen, Wiederholung0) bestand R3 den vollständigen Gate.
+[Details und Rücknahmevertrag](CLUBUNIO-ACCOUNTING-PLATFORM-20261207.md),
+[Releasebeleg](evidence/accounting-platform-20261207/release.json).
+
 ## Zahlungsanbieter-Sandbox auf DEV und Stage (07.12.2026)
 
 Stripe, SumUp und Worldline Saferpay: zentrale mandantengebundene Konfiguration,

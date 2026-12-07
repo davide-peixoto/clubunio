@@ -1,5 +1,22 @@
 # ClubUnio
 
+## Zentrale Buchhaltung auf DEV, Stage und PROD abgenommen (07.12.2026)
+
+Die Plattformverwaltung übernimmt bestehende Bexio-/ERPNext-Anbindungen als
+kanonische Referenzen, ohne Zugangsdaten zu kopieren oder erneut zu autorisieren.
+PROD: SV Sissach (Mandant 12) mit genau einer gültigen Bexio-Referenz; alle 20
+bestehenden Einstellungen samt verschlüsselten Werten unverändert. Die tatsächliche
+CLI-Wiederholung änderte nichts. ClubUnio-eigenes ERPNext bleibt separat im
+Plattformkontext; die Anzeige bestätigt lokale Konfiguration, keine Liveverbindung.
+
+DEV 24 und Stage 22 native Prüfungen, PROD 24 native Prüfungen sowie die deutschen
+und englischen Verwaltungsansichten (HTTP 200) bestanden. Stage/PROD bestanden
+zusätzlich je acht HTTP-Prüfungen mit den erwarteten Erfolgs- und Sperrantworten.
+Auf PROD sind Simulationen und Zahlungs-Sandbox weiterhin aus; keine Bankzahlung,
+Tokenkopie oder externe Buchhaltungsübertragung gehörte zu dieser Abnahme.
+[Vertrag und Releaseverlauf](deploy/CLUBUNIO-ACCOUNTING-PLATFORM-20261207.md),
+[bereinigter Releasebeleg](deploy/evidence/accounting-platform-20261207/release.json).
+
 ## Kompakter Website-Relaunch (07.12.2026)
 
 Ergänzung: drei sichtbare Web-/App-Vorschauen direkt unter dem Einstieg,

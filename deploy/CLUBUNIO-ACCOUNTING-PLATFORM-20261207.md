@@ -40,7 +40,7 @@ Konfiguration angezeigt, niemals als Verbindung eines Vereins angelegt.
 5. PROD ausschliesslich über `CLUBUNIO-PROD-RELEASE-GATE.md`: frische Kopie,
    exaktes Schema/Runtime-Pin, Delta-Wiederholung und Fachdatenerhaltung.
 
-Live-Inventar vor Vorbereitung: Stage Bexio-Mandant1, PROD SV Sissach12.
+Live-Inventar vor Vorbereitung: Stage Bexio-Mandant1, PROD SV Sissach 12.
 Beide Instanzen besitzen keine ausgewählte Vereins-ERPNext-Verbindung.
 DEV hat neben Bexio4 weitere Testkonfigurationen; fehlende Quellen werden
 nicht erfunden oder durch einen Providerwechsel repariert. Der DEV-Zielplan
@@ -50,9 +50,62 @@ Die Bedienoberfläche übernimmt nur Referenzen und zeigt lokale Gültigkeit;
 sie behauptet keine Liveprüfung beim Anbieter. Vorhandene Fachmodule und
 deren Freigaben werden durch die neue Rechnungsadapterfähigkeit nicht erweitert.
 
-## Stand
+## Stand: ausgeliefert und abgenommen (07.12.2026)
 
-Lokale Umsetzung und Releasevorbereitung laufen. Bisherige fokussierte Gates- und
-Transferprüfung:128 Tests/1757 Assertions; Übernahme/Rotation:12 Tests/84 Assertions;
-acht Offline-Releaseprüfungen grün. Vollständige isolierte Prüfung, native
-Auslieferung und PROD-Abnahme werden erst nach tatsächlichem Erfolg ergänzt.
+DEV, Stage und PROD sind abgenommen. Installierter PROD-Quellstand:
+`0469c7ae5fba96399ff1c00f40d9ad87e7236fad`; der Accounting-Laufzeitumfang
+entspricht `518423c33f5e8b6001d393c11b4f2b34c71dc844` (91 Paketdateien).
+Die vollständige isolierte Offline-Prüfung für 0469 bestand 2829 Tests mit 154705
+Assertions und 1296 bestehenden nativen Opt-in-Skips in 678,83 Sekunden.
+Neun Packaging-Regressionsprüfungen bestanden ebenfalls. Der nachfolgende
+Superset-Stand `e4db7eecb75ed632f2bb227fd57ea85015293bfc` hat beide grünen
+GitHub-Läufe: [Regression](https://github.com/davide-peixoto/clubunio/actions/runs/47915270178)
+und [zweiter Workflow](https://github.com/davide-peixoto/clubunio/actions/runs/47915270213).
+Diese Nachweise gelten für die genannten Quellstände; spätere Dokumentations-
+oder Quelländerungen benötigen vor ihrem Push erneut die vollständige Prüfung.
+
+| Umgebung | Native Abnahme | Verwaltungsansichten | Weitere HTTP-Prüfung |
+| --- | --- | --- | --- |
+| DEV |24 bestanden | DE/EN jeweils 200 | getrennte DEV-Abnahme |
+| Stage |22 bestanden | DE/EN jeweils 200 |8 erwartete Antworten bestanden |
+| PROD |24 bestanden | DE/EN jeweils 200 |8 erwartete Antworten bestanden |
+
+Die HTTP-Prüfung umfasst auch die erwarteten 401/302/404-Sperrantworten;
+sie bedeutet keine Freigabe öffentlicher Zahlungs- oder Verwaltungsaktionen.
+Die native QA verwendet rückgerollte Prüftransaktionen; sie beweist keine
+Liveprüfung der externen Anbieter. Alle hier dokumentierten Abnahmen hatten
+keine echten Provideranfragen oder finanziellen Übertragungen.
+
+PROD übernahm für SV Sissach (Mandant 12) genau eine gültige Bexio-Quellreferenz,
+Revision 1, mit NULL im eigenen Credentialfeld. Alle 20 kanonischen Einstellungen
+und ihre verschlüsselten Werte blieben bitidentisch. Die reale anschliessende
+CLI-Wiederholung meldete changed=0 und unveränderte Tokens. ClubUnio-eigenes
+ERPNext zeigt enabled/configured=true im separaten Plattformkontext; es wurde
+weder einem Verein zugewiesen noch per HTTP geprüft. Der ausgewählte
+Vereinsanbieter bleibt Bexio.
+
+Allgemeines Framework und Accounting sind auf PROD eingeschaltet, Simulationen
+und Zahlungs-Sandbox ausgeschaltet; alle sieben Zahlungstabellen sind leer.
+Es gab keine Bankzahlung, Tokenkopie, erneute Einwilligung oder externe
+Buchhaltungsübertragung. Bestehende fachliche Freigaben bleiben massgebend.
+
+### Releasegate und Wiederanlauf
+
+Der erfolgreiche R3-Gate bestand 281 native Erhaltungsprüfungen; die
+Delta-Wiederholung schrieb nichts. Der Migrationsstand wechselte von 192 auf 198;
+acht Tabellen mit 125 Spalten kamen hinzu. Alte Schemaobjekte, Trigger und
+Funktionen blieben exakt erhalten. Öffentliches Schemafingerprint:
+`f6981f67874197cf35940c502c5517593cc7166f9e4148c0daab9ab0e142466f`.
+
+Der vorangegangene R2-Versuch wurde vor DDL und Quellcodekopie gestoppt:
+Windows-Zeilenenden hatten die SQL-Dateibytes gegenüber dem Manifest verändert.
+Die Runtime wurde erfolgreich zurückgesetzt; das alte Schema blieb bei 192.
+Die identische frühere Importfreigabe wurde erst nach 273 Erhaltungsprüfungen
+und einer Wiederholung ohne Schreibvorgänge wiederhergestellt. Tokens wurden
+dabei nicht zurückgesetzt. Der korrigierte Paketbau schreibt Bytes unverändert,
+hasht die tatsächlichen Auslieferungsbytes und prüft sie vor dem Wartungsmodus.
+Erst danach wurde der vollständige R3-Gate erfolgreich angewendet und aktiviert.
+
+Der [bereinigte JSON-Releasebeleg](evidence/accounting-platform-20261207/release.json)
+enthält ausschliesslich öffentliche Quell-/Schemanachweise und Abnahmeergebnisse,
+keine Zugangsdaten, daraus abgeleiteten Prüfsummen oder Checkout-URLs.

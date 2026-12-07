@@ -1,5 +1,39 @@
 # ClubUnio Integrationsplattform und Adapter Startpaket
 
+## Abgenommener Accounting-Stand (07.12.2026)
+
+Die erste zentrale Buchhaltungsverwaltung ist auf DEV, Stage und PROD
+abgenommen. Der folgende Entwicklungsplan dokumentiert zusätzlich frühere
+Ausbaustände und noch offene Adapterziele; diese sind keine allgemeine
+Produktionsfreigabe für Zahlungsanbieter.
+[Verbindlicher Accounting-Vertrag und Abnahme](CLUBUNIO-ACCOUNTING-PLATFORM-20261207.md).
+
+### Kanonische Referenzen im Modus `accounting`
+
+Die Plattform übernimmt den bereits gewählten Vereinsanbieter als Referenz;
+`tenant_settings` bleibt die einzige kanonische Credentialquelle. Keine
+Secretkopie, automatische Neuautorisierung oder Anbieterumschaltung findet statt.
+Adapter delegieren erste fachlich erlaubte Übertragungen an die bisherigen
+Dienste; deren Firmenbindungen, Rollen, Claims, Journale und Wiederholungsregeln
+bleiben erhalten. Die Anzeige prüft die lokale Referenz, keine Liveverbindung.
+
+Allgemeines Framework und Accounting haben getrennte Freigaben. Die Release-CLI
+kann vor Aktivierung des Accounting-Schalters übernehmen; identische Wiederholung
+ändert weder Revision noch Audit. Die UI benötigt Accounting-Freigabe,
+Plattformadministration und Begründung. Eine manuelle erneute lokale Prüfung
+einer unveränderten übernommenen Verbindung erzeugt einen eigenen Auditbeleg
+in derselben Transaktion, ohne Credential-/Revisionsänderung. Ohne aktiven
+Anbieter wird keine erfolgreiche Neuprüfung vorgetäuscht.
+
+Normale Bexio-Tokenrotation erhält die Referenz; neue Autorisierung oder geänderte
+Quellenbindungen benötigen ausdrückliche Prüfung. Rücknahme entfernt nur die
+neue Referenz, niemals setzt sie ältere OAuth-Tokens zurück. ClubUnio-eigenes
+ERPNext bleibt ein eigener Plattformdienst mit lesender Konfigurationsanzeige,
+keine künstliche Vereinsverbindung. PROD-Frameworkaktivierung öffnet weder
+Simulationen noch Zahlungs-Sandbox oder Paygates.
+
+## Frühere Entwicklungsplanung und weitere Ausbaustufen
+
 Stand: 07.12.2026. Status: Technischer Entwicklungsplan; unabhaengig vom Go-live.
 
 Erster lokaler Implementierungsstand: zentrale Verbindungen, persistente
