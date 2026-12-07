@@ -6,6 +6,7 @@ use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Expense;
 use App\ClubUnio\Models\Invoice;
 use App\ClubUnio\Models\Tenant;
+use App\ClubUnio\Integrations\Accounting\AccountingAdapterRegistry;
 use App\ClubUnio\Services\AccountingProvider;
 use App\ClubUnio\Services\ErpNextExpenseTransferService;
 use App\ClubUnio\Services\ErpNextInvoiceTransferService;
@@ -51,8 +52,9 @@ class ErpNextDocumentActions
                 })
                 ->requiresConfirmation()
                 ->modalDescription($kind === 'invoice' ? trans('erpnext.confirm') : trans('erpnext.expense_confirm'))
-                ->action(fn () => self::run(fn ($actor, $tenant) => app($service)
-                    ->transfer($actor, $tenant, $document()->id, $document()->revision))),
+                ->action(fn () => self::run(fn ($actor, $tenant) => $kind === 'invoice' && $row() === null
+                    ? app(AccountingAdapterRegistry::class)->forTenant($tenant)->transferDraft($actor, $tenant, $document()->id, $document()->revision)
+                    : app($service)->transfer($actor, $tenant, $document()->id, $document()->revision))),
             Action::make('erpNextStatus')
                 ->label(fn () => self::statusLabel($row()))
                 ->color(fn () => ($row()?->status_sync_failed ?? false) ? 'warning' : 'gray')

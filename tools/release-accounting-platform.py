@@ -6,7 +6,8 @@ ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('payment_stage_package',ROOT/'tools/release-payment-sandbox-stage.py')
 base=importlib.util.module_from_spec(spec);spec.loader.exec_module(base)
 EXTRA=['config/clubunio-accounting-framework.php','tools/accounting-integration-native-qa.php']
-SHARED_SERVICES=['app/ClubUnio/Services/BexioInvoiceTransferService.php','app/ClubUnio/Services/ErpNextInvoiceTransferService.php']
+SHARED_SERVICES=['app/ClubUnio/Services/BexioInvoiceTransferService.php','app/ClubUnio/Services/ErpNextInvoiceTransferService.php',
+ 'app/ClubUnio/Resources/InvoiceResource/Pages/ViewInvoice.php','app/ClubUnio/Resources/ErpNextDocumentActions.php']
 
 def sha(data):return hashlib.sha256(data).hexdigest()
 def remote(code,data=None):

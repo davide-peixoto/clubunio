@@ -12,7 +12,7 @@ use App\ClubUnio\Resources\InvoiceResource;
 use App\ClubUnio\Services\AccountingProvider;
 use App\ClubUnio\Services\BexioConnectionService;
 use App\ClubUnio\Services\BexioInvoiceImportWorkService;
-use App\ClubUnio\Services\BexioInvoiceTransferService;
+use App\ClubUnio\Integrations\Accounting\AccountingAdapterRegistry;
 use App\ClubUnio\Services\ErpNextInvoiceTransferService;
 use App\ClubUnio\Services\InvoiceWorkflowService;
 use Filament\Actions\Action;
@@ -116,7 +116,7 @@ class ViewInvoice extends DossierViewRecord
                 ->schema([$revision(), Checkbox::make('sandbox_confirmed')->label('Übertragung an die verbundene Bexio-Organisation bestätigen')->required()->accepted()])
                 ->action(function (array $data) use ($actor, $tenant) {
                     try {
-                        $row = FormMutation::run($this, fn () => app(BexioInvoiceTransferService::class)->transfer($actor(), $tenant(), $this->getRecord()->id, (int) $data['revision']));
+                        $row = FormMutation::run($this, fn () => app(AccountingAdapterRegistry::class)->forTenant($tenant())->transferDraft($actor(), $tenant(), $this->getRecord()->id, (int) $data['revision']));
                     } catch (ValidationException $e) {
                         Notification::make()->title(__('Rechnungsdaten prüfen'))->body(collect($e->errors())->flatten()->first())->warning()->send();
 
