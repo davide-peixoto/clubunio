@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-07",
+  "target": "dev",
+  "scope": "visible integration navigation on club workspace",
+  "native_render_checks": 12,
+  "targeted_tests": 26,
+  "targeted_assertions": 249,
+  "languages": [
+    "de",
+    "en"
+  ],
+  "manifest": {
+    "resources/views/clubunio/platform/show.blade.php": "38119f43447101fb46e544dd33f95b5f15b74bf4871c901968286d3da5c68a5e",
+    "tools/integration-navigation-dev-qa.php": "65b199db4828d3ff4fe136ef0d700c0529827bb5964e94f48394f622e498e4e8"
+  },
+  "checks": [
+    "dev_integrations_already_enabled",
+    "visible_club_navigation_de",
+    "translated_menu_label_de",
+    "overview_quick_action_de",
+    "existing_overview_selection_preserved_de",
+    "react_protocol_keeps_navigation_de",
+    "visible_club_navigation_en",
+    "translated_menu_label_en",
+    "overview_quick_action_en",
+    "existing_overview_selection_preserved_en",
+    "react_protocol_keeps_navigation_en",
+    "no_external_requests"
+  ],
+  "database_changes": false,
+  "payments_executed": false,
+  "authentication": "synthetic console rendering",
+  "runtime_receipt": "/root/clubunio-integration-navigation-dev-20261207"
+}

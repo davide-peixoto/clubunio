@@ -21,6 +21,7 @@ PREVIOUS_HOMES = [
     '/root/clubunio-integration-platform-20261206-raisenow-development',
 ]
 DATABASE_PROOF = None
+EXPECTED_BASELINES = {}
 NAMES = [
     'app/ClubUnio/Integrations/Payments/SaferpayAdapter.php',
     'app/ClubUnio/Integrations/Payments/SaferpayPaymentSimulation.php',
@@ -56,6 +57,7 @@ for home in RELEASE_PREVIOUS_HOMES:
  assert p.is_file(),'Missing prior DEV receipt: '+home
  previous.update(json.loads(p.read_text())['manifest'])
 names=RELEASE_NAMES
+previous.update(RELEASE_EXPECTED_BASELINES)
 protected=['.env','composer.json','composer.lock','bootstrap/cache/config.php','bootstrap/cache/routes-v7.php','app/ClubUnio/Http/RequirePlatformAdministrator.php','app/ClubUnio/Services/PermissionCatalog.php']
 def digest(n):return hashlib.sha256((root/n).read_bytes()).hexdigest() if (root/n).is_file() else None
 for n in names:
@@ -63,7 +65,7 @@ for n in names:
  assert digest(n)==previous.get(n),'Native runtime differs from prior receipt: '+n
 assert not Path(RELEASE_HOME).exists(),'Existing remote release must be reviewed'
 print(json.dumps({'release':str(root),'files':{n:digest(n) for n in names},'protected':{n:digest(n) for n in protected}}))
-'''.replace('RELEASE_NAMES', repr(NAMES)).replace('RELEASE_HOME', repr(REMOTE)).replace('RELEASE_PREVIOUS_HOMES', repr(PREVIOUS_HOMES))
+'''.replace('RELEASE_NAMES', repr(NAMES)).replace('RELEASE_HOME', repr(REMOTE)).replace('RELEASE_PREVIOUS_HOMES', repr(PREVIOUS_HOMES)).replace('RELEASE_EXPECTED_BASELINES', repr(EXPECTED_BASELINES))
     baseline = json.loads(subprocess.check_output(SSH + ['sudo -n python3 -c ' + shlex.quote(code)]))
     files = {name: native((ROOT / name).read_bytes()) for name in NAMES}
     manifest = {name: sha(data) for name, data in files.items()}

@@ -13,17 +13,22 @@
     if (!in_array($activeSection, $sections, true)) $activeSection = 'monitoring';
 @endphp
 <div class="platform-heading cu-platform-hero"><div><a class="cu-platform-back" href="{{ route('clubunio.platform.index') }}">@svg('heroicon-o-arrow-left') {{ trans('platform_redesign.clubs') }}</a><span class="platform-eyebrow">{{ $tenant->slug }}</span><h1>{{ $tenant->name }}</h1><p>{{ trans('platform_redesign.club_intro') }}</p></div><div class="cu-platform-hero-actions">@includeIf('clubunio.support.owner-launch')</div></div>
-@if(app(\App\ClubUnio\Integrations\IntegrationConnections::class)->available())<p><a href="{{ route('clubunio.platform.integrations', $tenant->id) }}">{{ trans('integrations.title') }}</a></p>@endif
 <div data-platform-workspace>
 <nav class="platform-tabs cu-platform-workspace-tabs" aria-label="{{ trans('platform_redesign.club_workspace') }}">
 @foreach(['monitoring'=>'overview','general'=>'general','infrastructure'=>'infrastructure','accounts'=>'memberships','history'=>'activity'] as $section=>$label)
 <a href="{{ route('clubunio.platform.show', ['id'=>$tenant->id, 'section'=>$section]) }}#{{ $section }}" data-platform-section="{{ $section }}" @if($activeSection===$section) aria-current="page" @endif>{{ trans('platform_redesign.'.$label) }}</a>
+@if($section === 'general' && app(\App\ClubUnio\Integrations\IntegrationConnections::class)->available())
+<a href="{{ route('clubunio.platform.integrations', $tenant->id) }}" data-platform-integrations>{{ trans('integrations.title') }}</a>
+@endif
 @endforeach
 </nav>
 <div data-platform-panel="monitoring" @if($activeSection!=='monitoring') hidden @endif>
 @include('clubunio.platform.monitoring')
 <p><a href="{{ route('clubunio.platform.erpnext') }}">{{ trans('owner_erpnext.customers') }}</a></p>
 <section class="platform-section"><h2>{{ trans('platform_redesign.quick_actions') }}</h2><div class="cu-platform-grid cu-platform-action-grid">
+@if(app(\App\ClubUnio\Integrations\IntegrationConnections::class)->available())
+<a class="cu-platform-action-card" href="{{ route('clubunio.platform.integrations', $tenant->id) }}">@svg('heroicon-o-puzzle-piece')<strong>{{ trans('integrations.title') }}</strong><span>{{ trans('integrations.intro') }}</span>@svg('heroicon-o-arrow-up-right')</a>
+@endif
 @foreach([
     ['clubunio.platform.onboarding','platform_owner.onboarding','onboarding_hint','heroicon-o-sparkles'],
     ['clubunio.platform.subscription','platform_owner.subscription','subscription_hint','heroicon-o-credit-card'],

@@ -95,6 +95,30 @@ class PlatformWorkspacePresentationTest extends TestCase
         $this->assertSame(1, $xpath->query('//*[@data-platform-panel="monitoring" and @hidden]')->length);
     }
 
+    public function test_enabled_integrations_have_a_club_scoped_navigation_entry_and_quick_action_in_both_languages(): void
+    {
+        config(['clubunio-integration-platform.enabled' => true, 'clubunio-integration-platform.development' => true]);
+        foreach (['de', 'en'] as $locale) {
+            app()->setLocale($locale);
+            [$xpath, $html] = $this->show(['section' => 'general']);
+            $url = route('clubunio.platform.integrations', 999);
+            $this->assertSame(1, $xpath->query('//nav[contains(@class,"platform-tabs")]/a[@data-platform-integrations and @href="'.$url.'"]')->length);
+            $this->assertSame(trans('integrations.title'), $xpath->query('//a[@data-platform-integrations]')->item(0)->textContent);
+            $this->assertSame(1, $xpath->query('//*[@data-platform-panel="monitoring"]//a[contains(@class,"cu-platform-action-card") and @href="'.$url.'"]')->length);
+            $this->assertSame(1, $xpath->query('//a[@data-platform-section="general" and @aria-current="page"]')->length);
+            $page = app(\App\ClubUnio\Services\PlatformReactPresentation::class)->page($html, app('request'));
+            $this->assertStringContainsString('data-platform-integrations', json_encode($page, JSON_THROW_ON_ERROR));
+        }
+    }
+
+    public function test_disabled_integrations_do_not_offer_an_unavailable_navigation_target(): void
+    {
+        config(['clubunio-integration-platform.enabled' => false]);
+        [$xpath] = $this->show();
+        $url = route('clubunio.platform.integrations', 999);
+        $this->assertSame(0, $xpath->query('//a[@href="'.$url.'"]')->length);
+    }
+
     public function test_invalid_section_is_not_reflected_and_falls_back_to_monitoring(): void
     {
         [$xpath, $html] = $this->show(['section' => '"><script>alert(1)</script>']);

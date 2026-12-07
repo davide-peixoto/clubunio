@@ -1,5 +1,17 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Sichtbarer Integrationseinstieg beim Verein (07.12.2026)
+
+DEV-Vereinsansicht: Integrationen als direkter Reiter nach Allgemein und als
+Schnellzugriff in der Uebersicht. Der bisherige einzelne Link oberhalb der Reiter
+war kein Menueintrag. Vorhandene Plattformrechte und DEV-Funktionsfreigabe bleiben
+Voraussetzung; keine Zahlungs-, Datenbank- oder Konfigurationsaenderung.
+26 gezielte Tests/249 Assertions, Sprachpruefung und12 native DE/EN-Renderchecks
+inklusive React-Protokoll bestanden. Zwei Runtime-Dateien, Quellabweichungen vor
+Auslieferung geprueft; native Layout-Ergaenzung erhalten. Die vollstaendige
+isolierte Regression vor Push und GitHub-Pruefung bleiben verbindlich.
+[Beleg](evidence/payment-routing-dev-20261207/navigation.json).
+
 ## Zahlungsrouting je Verwendungszweck (07.12.2026, DEV)
 
 Verbindliche Vorgabe fuer die Integrationsentwicklung: je Mandant und Umgebung
