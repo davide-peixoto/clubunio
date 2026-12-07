@@ -29,7 +29,7 @@
 @foreach($sandboxConnections as $sandboxProvider => $sandboxConnection)
 <section class="platform-section cu-platform-card" aria-labelledby="sandbox-provider-{{ $sandboxProvider }}">
 <h3 id="sandbox-provider-{{ $sandboxProvider }}">{{ $providers[$sandboxProvider]['name'] }}</h3>
-<p>{{ trans('integrations.'.$sandboxConnection['status']) }} · {{ trans('payment_sandbox.'.($sandboxConnection['configured'] ? 'configured' : 'not_configured')) }}</p>
+<p>{{ trans('integrations.'.$sandboxConnection['status']) }} Â· {{ trans('payment_sandbox.'.($sandboxConnection['configured'] ? 'configured' : 'not_configured')) }}</p>
 @if($sandboxConnection['external_account_id'])<p>{{ trans('payment_sandbox.account', ['account' => $sandboxConnection['external_account_id']]) }}</p>@endif
 @if($sandboxConnection['has_webhook_secret'])<p>{{ trans('payment_sandbox.webhook_configured') }}</p>@endif
 <p id="sandbox-credentials-help-{{ $sandboxProvider }}">{{ trans('payment_sandbox.credentials_help') }}</p>

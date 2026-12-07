@@ -78,6 +78,10 @@ class StagePromotionTests(unittest.TestCase):
             statement=database.ddl('clubunio_stage','userunio',False)
             self.assertEqual(8,statement.count('create table '));self.assertTrue(statement.endswith('ROLLBACK;\n'))
             self.assertNotIn('clubunio_dev',statement);self.assertNotIn('clubora',statement)
+            for table in database.TABLES:
+                self.assertIn('REVOKE ALL ON clubunio.'+table+' FROM clubunio_stage_app;',statement)
+            for table in database.IMMUTABLE:
+                self.assertIn('GRANT SELECT,INSERT ON clubunio.'+table+' TO clubunio_stage_app;',statement)
             payload=json.loads(raw);payload['sql'][0]='UPDATE clubunio.invoices SET active=false;';(Path(path)/'ddl.json').write_text(json.dumps(payload))
             with self.assertRaises(AssertionError):database.ddl('clubunio_stage','userunio')
 

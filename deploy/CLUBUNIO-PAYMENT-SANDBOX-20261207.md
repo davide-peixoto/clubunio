@@ -60,9 +60,34 @@ Owner/ACL, bestehende Stage-Quellen und getrennte Konfiguration. Kein DEV-Dateni
 Die bestehende serverseitige Plattformdarstellung bleibt erhalten; kein React-
 Upgrade ist für das Integrationspaket erforderlich.
 
-Provider-E2E, abschließende vollständige Regression, finaler Stage-Release und
-Commit-/CI-Belege werden nach Abschluss hier ergänzt. Bis dahin ist Stage nicht
-als ausgeliefert oder als abgenommen ausgewiesen.
+DEV-Provider-E2E erfolgreich: Stripe10 bezahlt/11 Kartenablehnung und weiterhin
+offener wiederverwendbarer Checkout; SumUp12 bezahlt/13 fehlgeschlagen; Saferpay21
+3DS+Capture bestätigt/22 abgelehnt. Tatsächliche Webhooks und Browserhinweise
+wurden vom dedizierten Worker verarbeitet, öffentliche Rücksprungseiten angezeigt.
+Der Worker läuft als eigener systemd-Oneshot mit10s-Timer und einem Konto pro
+Durchlauf; es wurde kein allgemeiner Scheduler und kein fremder Providerjob geändert.
+
+Die echten Anbieterchecks fanden zwei Saferpay-Vertragsfehler: doppelter
+Content-Type-Header sowie fehlende verpflichtende Payment.Description. Beides
+ist korrigiert und regressionsgetestet. Nicht eindeutig beantwortete Testintents14/15
+bleiben im Review; beobachtete HTTP400-Validierungsfehler16/17 wurden nach Fix
+mit Audit geschlossen. Es gab keine blinden Create-/Capture-Wiederholungen.
+
+Nur Demo19490: Sandbox allgemeine Rechnungen Stripe38; Standard, Mitglieder und
+Sponsorenlauf ausdrücklich aus. Verifizierte weitere Verbindungen SumUp39 und
+Saferpay44. Payrexx-Simulation und ihr Sponsorenlauf-Routing sind zurückgestellt.
+Andere Mandanten wurden nicht konfiguriert.
+
+Die Stage-Restoreprobe entdeckte breite DEFAULT PRIVILEGES auf neuen Tabellen.
+Der Helper entzieht diese ausschließlich den acht NEUEN Frameworktabellen und
+vergibt anschließend minimale Rechte. Historische ACLs bleiben unverändert.
+Frische Sicherung/Restore/SQL-Rollback und32 Rechteprüfungen danach bestanden.
+
+Codecommit12e09644: vollständiger isolierter Gesamtlauf läuft. Ein vorheriger
+Arbeitslauf hatte2776 erfolgreiche Tests und einen Routing-Tamperfehler (302 statt
+422). Der Controller wurde korrigiert,17 betroffene Tests/149Assertions bestanden;
+keine Assertions oder Skips wurden abgeschwächt. Finaler Stage-Release und neue
+GitHub-Belege stehen bis zum Abschluss der Gates aus.
 
 ## Mobile
 
@@ -70,3 +95,14 @@ Die mobile Abnahme und der feste DEV-Build sind separat im Mobile-Repository
 unter `docs/SANDBOX-INVOICE-PAYMENTS.md` dokumentiert. Ein generischer Scheme
 unterscheidet parallele DEV-/Stage-Installationen nicht eindeutig; die App
 wechselt deswegen keine Umgebung und keinen Mandanten automatisch.
+
+Der DEV-Android-Kandidat com.my.clubunio.dev0.1.0(1) wurde gebaut. Die echte
+Stripe-Checkout-URL enthält einen opaken Fragmentteil; dieser wird in der App
+für Stripe unverändert erlaubt und niemals als Zahlungsbeweis ausgewertet.
+SumUp/Saferpay bleiben fragmentfrei. Der korrigierte APK-Hash lautet
+bdd8cdc5fe3705f822ec6e1a303d0e376c2afc0ff64c07e06229b73d1db0904a.
+Die native Intentdeklaration dieses APK wurde geprüft; Installation/Warm-Intent
+waren beim davor gebauten kompatiblen Kandidaten erfolgreich. Ein sichtbarer
+Kaltstart und der authentifizierte Rechnungsablauf auf dem Gerät sind wegen des
+inzwischen offline befindlichen Emulators noch nicht interaktiv abgenommen.
+Die vollständige mobile Wiederholungsprüfung läuft auf Commit5443462.

@@ -66,6 +66,7 @@ def ddl(database, owner, commit=True):
         privileges = 'SELECT,INSERT' if table in IMMUTABLE else 'SELECT,INSERT,UPDATE'
         grants += ['ALTER TABLE clubunio.' + table + ' OWNER TO ' + owner + ';',
                    'REVOKE ALL ON clubunio.' + table + ' FROM PUBLIC;',
+                   'REVOKE ALL ON clubunio.' + table + ' FROM ' + ROLE + ';',
                    'GRANT ' + privileges + ' ON clubunio.' + table + ' TO ' + ROLE + ';',
                    'GRANT USAGE,SELECT ON SEQUENCE clubunio.' + table + '_id_seq TO ' + ROLE + ';']
     marks = ["INSERT INTO clubunio.migrations(migration,batch) SELECT '" + n + "',COALESCE(MAX(batch),0)+1 FROM clubunio.migrations;" for n in MIGRATIONS]
@@ -77,7 +78,7 @@ def verify(database):
         assert sql(database, 'SELECT count(*) FROM clubunio.' + table) == '0'
         for privilege in ['SELECT', 'INSERT', 'UPDATE', 'DELETE']:
             allowed = privilege in (['SELECT', 'INSERT'] if table in IMMUTABLE else ['SELECT', 'INSERT', 'UPDATE'])
-            assert sql(database, "SELECT has_table_privilege('" + ROLE + "','clubunio." + table + "','" + privilege + "')") == ('t' if allowed else 'f')
+            assert sql(database, "SELECT has_table_privilege('" + ROLE + "','clubunio." + table + "','" + privilege + "')") == ('t' if allowed else 'f'), 'Stage privilege mismatch: ' + table + '/' + privilege
     names = ','.join("'" + n + "'" for n in MIGRATIONS)
     assert sql(database, 'SELECT count(*) FROM clubunio.migrations WHERE migration IN (' + names + ')') == str(len(MIGRATIONS))
     for name in ['sandbox_transaction_scope_fk', 'payment_policy_connection_scope_fk', 'payment_route_attempt_scope_fk']:

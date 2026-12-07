@@ -14,6 +14,9 @@ foreach (['app/ClubUnio','app/Livewire','app/Providers','resources/views'] as $f
     foreach ($files as $file) {
         if (! $file->isFile() || $file->getExtension() !== 'php') { continue; }
         $content = file_get_contents($file->getPathname());
+        if (preg_match('//u', $content) !== 1) {
+            $errors[] = 'Invalid UTF-8 source: '.str_replace($root.'/', '', $file->getPathname());
+        }
         // Blade expressions are inline HTML to PHP's tokenizer; inspect their literal calls too.
         if (str_ends_with($file->getFilename(), '.blade.php')) {
             preg_match_all('/(?:__|@lang)\(\s*((?:\x27(?:\\\\.|[^\x27\\\\])*\x27)|(?:"(?:\\\\.|[^"\\\\])*"))/', $content, $calls);
@@ -67,9 +70,15 @@ $flatten = function (array $values, string $prefix = '') use (&$flatten): array 
     return $result;
 };
 foreach (glob($root.'/lang/en/*.php') as $group) {
+    if (preg_match('//u', file_get_contents($group)) !== 1) {
+        $errors[] = 'Invalid UTF-8 catalog: lang/en/'.basename($group);
+    }
     $expectedGroup = $flatten(require $group);
     foreach (array_keys($config['enabled']) as $locale) {
         $path = $root.'/lang/'.$locale.'/'.basename($group);
+        if (is_file($path) && preg_match('//u', file_get_contents($path)) !== 1) {
+            $errors[] = 'Invalid UTF-8 catalog: lang/'.$locale.'/'.basename($group);
+        }
         $actualGroup = is_file($path) ? $flatten(require $path) : [];
         if (array_diff_key($expectedGroup, $actualGroup) || array_diff_key($actualGroup, $expectedGroup)) {
             $errors[] = $locale.': PHP group keys differ: '.basename($group);
