@@ -1,5 +1,17 @@
 # ClubUnio migration work packages
 
+## Zahlungskonten und dauerhafter Ereigniseingang (07.12.2026)
+
+Drei neue Tabellen verbinden Anbieter-Konten, Zahlungsvorgaenge und verschluesselte
+Ereignishinweise. Stripe/Payrexx mit Lease-Fencing, Dublettenschutz, begrenzten
+Wiederholungen und auditiertem Replay. App-Rechnungsversuche werden bei konfiguriertem
+Konto atomar zugeordnet; deaktivierte Konten sperren Button und POST.
+123 gezielte Tests/1085 Assertions; nach nativer Rechtekorrektur 28/265 erneut geprueft.
+21 Runtime-Dateien und drei additive Tabellen auf DEV, 55 native Rollbackchecks.
+Keine echten Zahlungen oder Anbieter-HTTP-Aufrufe. Gesamtlauf und exakte GitHub-
+Commitpruefung bleiben vor/nach jeder Synchronisation verbindlich.
+[Umfang, Abnahme und Transportgrenzen](CLUBUNIO-PAYMENT-EVENTS-DEV-20261207.md).
+
 ## Worldline Saferpay nach Dokumentationsabgleich (06.12.2026)
 
 ReturnUrl-Objekt korrigiert, kurze Anbieterreferenzen und kontextgebundene IDs.

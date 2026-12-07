@@ -1,6 +1,27 @@
 <?php
 
 return [
+    'events' => [
+        'account_conflict' => 'Die vorhandene Kontenzuordnung passt nicht zum synthetischen Testkonto.',
+        'recent' => 'Letzte simulierte Ereignisse', 'row' => 'Ereignis :id: :status, :attempts Verarbeitungsversuche.',
+        'replay' => 'Erneute Pruefung vormerken', 'replay_reason' => 'Grund fuer die erneute Pruefung',
+        'replayed' => 'Das simulierte Ereignis wurde erneut vorgemerkt. Es wurde keine Zahlung ausgefuehrt.',
+        'title' => 'Dauerhafte Ereignisverarbeitung testen',
+        'description' => 'Synthetischer CHF-10-Test mit gespeicherter Kontenzuordnung, Ereigniseingang und Statusabgleich. Keine externe Verbindung oder Rechnungsbuchung.',
+        'scenario' => 'Testszenario', 'start' => 'Ereignisablauf simulieren',
+        'connection_required' => 'Zuerst eine Stripe- oder Payrexx-Simulationsverbindung fuer diesen Verein aktivieren.',
+        'result' => ':provider-Simulation abgeschlossen: :scenario. Es wurde keine Zahlung ausgefuehrt.',
+        'result_counts' => ':events gespeicherte Ereignisse, :deliveries Zustellungen. Verarbeitungsstatus: :status.',
+        'overview' => 'Simulationseingang: :total Ereignisse, :pending offen, :review zu pruefen.',
+        'scenarios' => ['paid' => 'Bestaetigter Teststand', 'duplicate' => 'Mehrfachzustellung', 'out_of_order' => 'Vertauschte Reihenfolge',
+            'retry' => 'Wiederholung nach temporaerem Fehler', 'unmapped' => 'Unbekannte Transaktion'],
+        'states' => ['pending' => 'Ausstehend', 'processing' => 'In Verarbeitung', 'processed' => 'Verarbeitet', 'retry' => 'Zur Wiederholung vorgemerkt', 'review' => 'Pruefung erforderlich'],
+        'worker_description' => 'Faellige simulierte Zahlungsereignisse ohne Netzwerk oder Finanzbuchung verarbeiten',
+        'invalid_worker_options' => 'Mandant muss positiv sein; das Limit muss zwischen 1 und 100 liegen.',
+        'worker_unavailable' => 'Die DEV-Ereignisverarbeitung ist nicht verfuegbar.',
+        'worker_failed' => 'Ereignisverarbeitung unterbrochen. Dauerhafte Eintraege bleiben fuer die weitere Pruefung erhalten.',
+        'worker_result' => ':count simulierte Ereignisse bearbeitet.',
+    ],
     'saferpay_preview' => [
         'title' => 'Saferpay-Zahlungsablauf simulieren',
         'description' => 'Synthetischer Test ueber CHF 10.00: Initialisierung, Autorisierung und Erfassung. Keine echte Zahlung, Rechnungsbuchung oder externe Verbindung.',

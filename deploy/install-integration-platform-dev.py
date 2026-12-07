@@ -47,7 +47,7 @@ def main():
   assert {m.name for m in archive.getmembers()}==set(manifest)
   for member in archive.getmembers():
    assert member.isfile() and not member.name.startswith('/') and '..' not in Path(member.name).parts
-   assert member.name.startswith(('app/ClubUnio/','config/','database/clubunio/','lang/','resources/views/clubunio/','routes/','tools/'))
+   assert member.name.startswith(('app/ClubUnio/','app/Console/Commands/','config/','database/clubunio/','lang/','resources/views/clubunio/','routes/','tools/'))
    data=archive.extractfile(member).read();assert hashlib.sha256(data).hexdigest()==manifest[member.name]
    files[member.name]=data
  entries={}

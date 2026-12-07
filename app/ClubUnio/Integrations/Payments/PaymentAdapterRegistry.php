@@ -82,6 +82,12 @@ final class PaymentAdapterRegistry
     {
         $context = $this->validate($context);
         $value = $this->adapter($provider)->normalize($snapshot);
+        if (in_array($provider, ['stripe', 'payrexx'], true)) {
+            $expectedId = $provider === 'stripe' ? StripeAdapter::checkoutId($context) : (int) PayrexxAdapter::paymentId($context);
+            if (($value['external_id'] ?? null) !== $expectedId) {
+                throw new InvalidArgumentException('payment_snapshot_identifier_mismatch');
+            }
+        }
         if ($provider === 'saferpay') {
             // A short provider OrderId avoids truncation by TWINT/iDEAL. Resolve it
             // back only inside the original server-selected simulation context.

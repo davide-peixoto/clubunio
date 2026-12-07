@@ -10,6 +10,15 @@ HMAC zusaetzlich offline geprueft; keine Hosted-Checkout-Freigabe. Native DEV-Au
 Die folgenden Zielpakete bleiben massgeblich; eine Simulation erfuellt keine
 Sandbox- oder Produktivabnahme.
 
+## Gemeinsames Zahlungsfundament auf DEV (07.12.2026)
+
+Kontenbindung, unveraenderliche Transaktionszuordnung und dauerhafter
+Ereigniseingang fuer Stripe/Payrexx sind im Simulationsmodus implementiert.
+Rechnungsversuche sind optional angebunden; Lease, Wiederholung, Konflikte,
+Absturz-Rollback und zentraler Replay sind geprueft. Echte HTTP-Transporte und
+oeffentliche Webhooks folgen separat.
+[Implementierung und Abnahme](CLUBUNIO-PAYMENT-EVENTS-DEV-20261207.md).
+
 ## Aktueller Entwicklungsfokus
 
 Vorrang haben Framework, zentrale Integrationsverwaltung pro Mandant und technisch

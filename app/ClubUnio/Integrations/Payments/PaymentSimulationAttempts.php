@@ -28,7 +28,7 @@ final class PaymentSimulationAttempts
         $values = ['invoice_id' => (int) $invoice->id, 'amount_minor' => $result['amount_minor'],
             'currency' => $result['currency'], 'provider' => $connection->provider, 'status' => 'simulated_pending'];
 
-        return $db->transaction(function () use ($db, $key, $values) {
+        return $db->transaction(function () use ($db, $key, $values, $connection, $invoice, $result) {
             $fresh = $db->table('clubora.integration_connections')->where('id', $key['connection_id'])
                 ->where('tenant_id', $key['tenant_id'])->lockForUpdate()->first();
             if (! $fresh || $fresh->provider !== $values['provider'] || $fresh->mode !== 'simulation' || $fresh->status !== 'ready') {
@@ -44,6 +44,8 @@ final class PaymentSimulationAttempts
                     throw new LogicException('simulation_reference_conflict');
                 }
             }
+
+            app(PaymentEventInvoiceBridge::class)->record($connection, $invoice, (int) $row->id, $result);
 
             return (int) $row->id;
         });

@@ -7,6 +7,14 @@ Zahlungseingang und setzt keine Rechnung auf bezahlt. Produktivtransporte,
 produktive Webhookrouten, Rueckerstattungen und Settlementimporte sind noch offen.
 Reine Signaturpruefungen und Refund-Requests werden bereits offline getestet.
 
+## Dauerhafte Konto- und Ereigniszuordnung (07.12.2026)
+
+Stripe-/Payrexx-Fixtures verwenden kontextgebundene externe IDs. Persistente
+Anbieterkonten, Transaktionen und verschluesselte Ereignishinweise bilden das
+neue Simulationsfundament. Zustandsaenderung und Quittierung sind Lease-geschuetzt
+und atomar. Signierte Payloads bleiben reine Abgleichsausloeser.
+[Vertrag, App-Bruecke, Tests und DEV-Abnahme](CLUBUNIO-PAYMENT-EVENTS-DEV-20261207.md).
+
 ## Gemeinsame Schnittstelle
 
 `PaymentAdapterRegistry::simulateCheckout(provider, context)` erwartet serverseitig

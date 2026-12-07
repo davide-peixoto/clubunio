@@ -1,6 +1,27 @@
 <?php
 
 return [
+    'events' => [
+        'account_conflict' => 'The existing account mapping does not match the synthetic test account.',
+        'recent' => 'Recent simulated events', 'row' => 'Event :id: :status, :attempts processing attempts.',
+        'replay' => 'Schedule another check', 'replay_reason' => 'Reason for another check',
+        'replayed' => 'The simulated event has been queued again. No payment was made.',
+        'title' => 'Test durable event processing',
+        'description' => 'Synthetic CHF 10 test with stored account mapping, event inbox and status reconciliation. No external connection or invoice booking.',
+        'scenario' => 'Test scenario', 'start' => 'Simulate event flow',
+        'connection_required' => 'Enable a Stripe or Payrexx simulation connection for this club first.',
+        'result' => ':provider simulation completed: :scenario. No payment was made.',
+        'result_counts' => ':events stored events, :deliveries deliveries. Processing status: :status.',
+        'overview' => 'Simulation inbox: :total events, :pending pending, :review requiring review.',
+        'scenarios' => ['paid' => 'Confirmed test state', 'duplicate' => 'Duplicate delivery', 'out_of_order' => 'Reordered events',
+            'retry' => 'Retry after a temporary failure', 'unmapped' => 'Unknown transaction'],
+        'states' => ['pending' => 'Pending', 'processing' => 'Processing', 'processed' => 'Processed', 'retry' => 'Scheduled for retry', 'review' => 'Review required'],
+        'worker_description' => 'Process due simulated payment events without network access or financial bookings',
+        'invalid_worker_options' => 'The club must be positive; the limit must be between 1 and 100.',
+        'worker_unavailable' => 'DEV event processing is unavailable.',
+        'worker_failed' => 'Event processing stopped. Durable entries remain available for further review.',
+        'worker_result' => ':count simulated events handled.',
+    ],
     'saferpay_preview' => [
         'title' => 'Simulate a Saferpay payment flow',
         'description' => 'Synthetic CHF 10.00 test: initialization, authorization and capture. No real payment, invoice booking or external connection.',

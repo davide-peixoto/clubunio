@@ -294,5 +294,283 @@
     "demo_configuration_changed": true,
     "targeted_tests": 71,
     "targeted_assertions": 718
+  },
+  "payment_events": {
+    "ok": true,
+    "target": "dev",
+    "files": 21,
+    "qa": {
+      "ok": true,
+      "rollback": true,
+      "checks": [
+        "feature_enabled_and_schema_present",
+        "seven_provider_catalog",
+        "disabled_flag_denies",
+        "scoped_simulation_connection",
+        "simulation_has_no_checkout_transport",
+        "connection_write_verified",
+        "foreign_tenant_connection_not_resolved",
+        "raisenow_documented_incoming_read",
+        "raisenow_initialization_is_separate_capability",
+        "raisenow_checkout_call_rejected",
+        "raisenow_pending_not_paid",
+        "raisenow_succeeded_fixture_normalized",
+        "raisenow_foreign_account_rejected",
+        "raisenow_sha512_signature_and_tampering",
+        "revoked_platform_actor_denied",
+        "mobile_simulation_stable_without_transport",
+        "invoice_unchanged",
+        "durable_attempt_idempotency",
+        "raisenow_cached_token_and_gzip",
+        "raisenow_cached_token_encrypted",
+        "raisenow_safe_get_401_refresh_once",
+        "raisenow_post_never_retried",
+        "raisenow_central_preview_pending",
+        "raisenow_central_preview_redirect",
+        "raisenow_central_preview_succeeded",
+        "raisenow_central_preview_failed",
+        "saferpay_central_preview_initialized",
+        "saferpay_central_preview_authorized",
+        "saferpay_central_preview_captured",
+        "saferpay_central_preview_already_captured",
+        "saferpay_central_preview_pending",
+        "saferpay_central_preview_cancelled",
+        "saferpay_central_preview_failed",
+        "saferpay_return_object_and_short_order_id",
+        "saferpay_full_reference_resolved_and_authorization_pending",
+        "saferpay_foreign_connection_rejected",
+        "saferpay_captured_refund_not_invoice_payment",
+        "payment_foundation_schema_and_flag",
+        "durable_events_stripe_paid",
+        "durable_events_stripe_duplicate",
+        "durable_events_stripe_out_of_order",
+        "durable_events_stripe_retry",
+        "durable_events_stripe_unmapped",
+        "durable_events_payrexx_paid",
+        "durable_events_payrexx_duplicate",
+        "durable_events_payrexx_out_of_order",
+        "durable_events_payrexx_retry",
+        "durable_events_payrexx_unmapped",
+        "event_evidence_encrypted_and_minimal",
+        "audited_replay_and_bounded_native_worker",
+        "invoice_attempt_scoped_identity_bridge",
+        "native_merchant_identity_cannot_alias_foreign_club",
+        "native_composite_account_ownership_fk",
+        "no_outgoing_http",
+        "rollback_no_persistent_configuration"
+      ],
+      "count": 55
+    },
+    "config_cache_only": true,
+    "tenant_id": 19490,
+    "tenant_name": "FC Horizon \u00b7 DEMO",
+    "connections": [
+      {
+        "id": 3,
+        "provider": "stripe",
+        "mode": "simulation",
+        "status": "ready"
+      },
+      {
+        "id": 22,
+        "provider": "payrexx",
+        "mode": "simulation",
+        "status": "ready"
+      }
+    ],
+    "scenarios": [
+      {
+        "simulation": true,
+        "status": "pending",
+        "provider": "stripe",
+        "scenario": "paid",
+        "payment_state": "paid",
+        "event_count": 1,
+        "delivery_count": 1,
+        "event_status": "processed",
+        "amount_minor": 1000,
+        "currency": "CHF",
+        "checkout_url": null
+      },
+      {
+        "simulation": true,
+        "status": "pending",
+        "provider": "stripe",
+        "scenario": "duplicate",
+        "payment_state": "paid",
+        "event_count": 1,
+        "delivery_count": 3,
+        "event_status": "processed",
+        "amount_minor": 1000,
+        "currency": "CHF",
+        "checkout_url": null
+      },
+      {
+        "simulation": true,
+        "status": "pending",
+        "provider": "stripe",
+        "scenario": "out_of_order",
+        "payment_state": "paid",
+        "event_count": 2,
+        "delivery_count": 2,
+        "event_status": "processed",
+        "amount_minor": 1000,
+        "currency": "CHF",
+        "checkout_url": null
+      },
+      {
+        "simulation": true,
+        "status": "pending",
+        "provider": "stripe",
+        "scenario": "retry",
+        "payment_state": "pending",
+        "event_count": 1,
+        "delivery_count": 1,
+        "event_status": "retry",
+        "amount_minor": 1000,
+        "currency": "CHF",
+        "checkout_url": null
+      },
+      {
+        "simulation": true,
+        "status": "pending",
+        "provider": "stripe",
+        "scenario": "unmapped",
+        "payment_state": "pending",
+        "event_count": 1,
+        "delivery_count": 1,
+        "event_status": "review",
+        "amount_minor": 1000,
+        "currency": "CHF",
+        "checkout_url": null
+      },
+      {
+        "simulation": true,
+        "status": "pending",
+        "provider": "payrexx",
+        "scenario": "paid",
+        "payment_state": "paid",
+        "event_count": 1,
+        "delivery_count": 1,
+        "event_status": "processed",
+        "amount_minor": 1000,
+        "currency": "CHF",
+        "checkout_url": null
+      },
+      {
+        "simulation": true,
+        "status": "pending",
+        "provider": "payrexx",
+        "scenario": "duplicate",
+        "payment_state": "paid",
+        "event_count": 1,
+        "delivery_count": 3,
+        "event_status": "processed",
+        "amount_minor": 1000,
+        "currency": "CHF",
+        "checkout_url": null
+      },
+      {
+        "simulation": true,
+        "status": "pending",
+        "provider": "payrexx",
+        "scenario": "out_of_order",
+        "payment_state": "paid",
+        "event_count": 2,
+        "delivery_count": 2,
+        "event_status": "processed",
+        "amount_minor": 1000,
+        "currency": "CHF",
+        "checkout_url": null
+      },
+      {
+        "simulation": true,
+        "status": "pending",
+        "provider": "payrexx",
+        "scenario": "retry",
+        "payment_state": "pending",
+        "event_count": 1,
+        "delivery_count": 1,
+        "event_status": "retry",
+        "amount_minor": 1000,
+        "currency": "CHF",
+        "checkout_url": null
+      },
+      {
+        "simulation": true,
+        "status": "pending",
+        "provider": "payrexx",
+        "scenario": "unmapped",
+        "payment_state": "pending",
+        "event_count": 1,
+        "delivery_count": 1,
+        "event_status": "review",
+        "amount_minor": 1000,
+        "currency": "CHF",
+        "checkout_url": null
+      }
+    ],
+    "mobile_checkout_provider_unchanged": "stripe",
+    "provider_requests": 0,
+    "financial_writes": 0,
+    "attempt_app_role_can_update": false,
+    "schema_changes": [
+      "integration_payment_accounts",
+      "integration_payment_transactions",
+      "integration_payment_events"
+    ],
+    "real_credentials": false,
+    "targeted_tests": 123,
+    "targeted_assertions": 1085,
+    "post_privilege_fix_tests": 28,
+    "post_privilege_fix_assertions": 265,
+    "https_login": [
+      {
+        "accept_language": "de",
+        "status": 200
+      },
+      {
+        "accept_language": "en",
+        "status": 200
+      }
+    ],
+    "https_payment_unauthenticated_status": 401,
+    "separate_worker_recovery": {
+      "ok": true,
+      "separate_process": true,
+      "retries_before": 2,
+      "retries_after": 0,
+      "counts": [
+        {
+          "provider": "payrexx",
+          "status": "processed",
+          "count": 5
+        },
+        {
+          "provider": "payrexx",
+          "status": "review",
+          "count": 1
+        },
+        {
+          "provider": "stripe",
+          "status": "processed",
+          "count": 5
+        },
+        {
+          "provider": "stripe",
+          "status": "review",
+          "count": 1
+        }
+      ],
+      "provider_requests": 0
+    },
+    "database_backup": {
+      "database": "clubunio_dev",
+      "restore_verified": true,
+      "rollback_verified": true,
+      "restored_tables": 352,
+      "ddl_sha256": "03d32c701712895d27533cbe55d525b19bef57ae4b0397eb08262925fd0221f3",
+      "cipher_sha256": "c6a4642c6afa183663586e1b69ee1ae83f1e7025b612840e74b121dd3d9da0cf"
+    }
   }
 }

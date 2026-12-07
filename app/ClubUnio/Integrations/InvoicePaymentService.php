@@ -4,6 +4,7 @@ namespace App\ClubUnio\Integrations;
 
 use App\ClubUnio\Integrations\Payments\PaymentAdapterRegistry;
 use App\ClubUnio\Integrations\Payments\PaymentSimulationAttempts;
+use App\ClubUnio\Integrations\Payments\PaymentEventInvoiceBridge;
 use App\ClubUnio\Models\Invoice;
 use App\ClubUnio\Services\InvoiceTaxService;
 use Carbon\CarbonImmutable;
@@ -21,6 +22,9 @@ final class InvoicePaymentService
         $eligible = $this->open($invoice);
         $payable = $eligible && $this->eligible($invoice);
         $connection = $payable ? app(IntegrationConnections::class)->readyPayment((int) $invoice->tenant_id) : null;
+        if ($connection && ! app(PaymentEventInvoiceBridge::class)->allowsInvoiceSimulation($connection)) {
+            $connection = null;
+        }
 
         return ['eligible' => $eligible, 'available' => $connection !== null,
             'mode' => $connection ? 'simulation' : 'unavailable',
@@ -33,6 +37,7 @@ final class InvoicePaymentService
         abort_unless($this->eligible($invoice), 409, trans('invoice_payment.not_payable'));
         $connection = app(IntegrationConnections::class)->readyPayment((int) $invoice->tenant_id);
         abort_unless($connection, 409, trans('invoice_payment.not_configured'));
+        abort_unless(app(PaymentEventInvoiceBridge::class)->allowsInvoiceSimulation($connection), 409, trans('invoice_payment.not_configured'));
         $amount = $this->amount($invoice);
         abort_unless($amount > 0, 409, trans('invoice_payment.not_payable'));
         // Stable retries within the same revision and amount, scoped to the connection.

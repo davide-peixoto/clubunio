@@ -107,6 +107,37 @@ try {
  $refundSnapshot=$safer['response'];$refundSnapshot['Transaction']['Type']='REFUND';$refundSnapshot['Transaction']['Status']='CAPTURED';$rejected=false;
  try{$provider->simulateSnapshot('saferpay',$saferContext,$refundSnapshot);}catch(InvalidArgumentException){$rejected=true;}
  $assert($rejected,'saferpay_captured_refund_not_invoice_payment');
+ $identities=app(App\ClubUnio\Integrations\Payments\PaymentIdentityStore::class);
+ if($identities->installed()){
+  $assert($identities->available(),'payment_foundation_schema_and_flag');
+  foreach(['stripe','payrexx'] as $eventProvider){
+   $prior=$db->table('clubunio.integration_connections')->where('tenant_id',$tenantId)->where('provider',$eventProvider)->where('mode','simulation')->first();
+   $eventConnection=$service->save($actor,$tenantId,['provider'=>$eventProvider,'mode'=>'simulation','status'=>'ready','revision'=>$prior?->revision??0,'reason'=>'Rollback-only durable event foundation acceptance']);
+   foreach(App\ClubUnio\Integrations\Payments\PaymentEventsDevelopmentSimulation::SCENARIOS as $scenario){
+    $preview=app(App\ClubUnio\Integrations\Payments\PaymentEventsDevelopmentSimulation::class)->run($actor,$tenantId,$eventProvider,$scenario);
+    $expectedState=in_array($scenario,['retry','unmapped'],true)?'pending':'paid';
+    $expectedEvent=match($scenario){'retry'=>'retry','unmapped'=>'review',default=>'processed'};
+    $assert($preview['simulation']&&$preview['checkout_url']===null&&$preview['payment_state']===$expectedState&&$preview['event_status']===$expectedEvent,'durable_events_'.$eventProvider.'_'.$scenario);
+   }
+  }
+  $eventRow=$db->table('clubunio.integration_payment_events')->where('tenant_id',$tenantId)->where('provider','stripe')->where('status','retry')->orderByDesc('id')->first();
+  $assert($eventRow&&!str_contains($eventRow->envelope,'checkout.session')&&!str_contains($eventRow->envelope,'fixture-signing'),'event_evidence_encrypted_and_minimal');
+  $reason='Rollback-only authorized durable event recovery';
+  app(App\ClubUnio\Integrations\Payments\PaymentEventsDevelopmentSimulation::class)->replay($actor,$tenantId,(int)$eventRow->id,$reason);
+  $code=Illuminate\Support\Facades\Artisan::call('clubunio:payment-events:process',['--tenant'=>(string)$tenantId,'--limit'=>'1']);
+  $assert($code===0&&$db->table('clubunio.integration_payment_events')->where('id',$eventRow->id)->value('status')==='processed','audited_replay_and_bounded_native_worker');
+  $payments->simulate($invoice);
+  $payments->simulate($invoice);
+  $assert($db->table('clubunio.integration_payment_transactions')->where('tenant_id',$tenantId)->where('origin','invoice_simulation')->where('reference',$first['reference'])->count()===1,'invoice_attempt_scoped_identity_bridge');
+  $account=$db->table('clubunio.integration_payment_accounts')->where('tenant_id',$tenantId)->where('provider','stripe')->first();
+  $foreignTenantId=(int)$db->table('clubunio.tenants')->where('id','<>',$tenantId)->orderBy('id')->value('id');
+  $prior=$db->table('clubunio.integration_connections')->where('tenant_id',$foreignTenantId)->where('provider','stripe')->where('mode','simulation')->first();
+  $foreignConnection=$service->save($actor,$foreignTenantId,['provider'=>'stripe','mode'=>'simulation','status'=>'ready','revision'=>$prior?->revision??0,'reason'=>'Rollback-only merchant identity isolation acceptance']);
+  $rejected=false;try{$identities->bindAccount(['tenant_id'=>$foreignTenantId,'connection_id'=>(int)$foreignConnection->id,'mode'=>'simulation'],$account->external_account_id);}catch(LogicException){$rejected=true;}
+  $assert($rejected,'native_merchant_identity_cannot_alias_foreign_club');
+  $rejected=false;try{$db->transaction(function()use($db,$account,$foreignTenantId){$db->table('clubunio.integration_payment_transactions')->insert(['account_id'=>$account->id,'tenant_id'=>$foreignTenantId,'connection_id'=>$account->connection_id,'provider'=>'stripe','mode'=>'simulation','reference'=>'invalid-foreign-owner','external_checkout_id'=>'cs_test_invalid_fk','amount_minor'=>1000,'currency'=>'CHF','origin'=>'development_fixture']);});}catch(Illuminate\Database\QueryException $error){$rejected=($error->errorInfo[0]??null)==='23503';}
+  $assert($rejected,'native_composite_account_ownership_fk');
+ }
  $assert(Http::recorded()->isEmpty(),'no_outgoing_http');
  $ok=true;
 } finally {$db->rollBack();}
