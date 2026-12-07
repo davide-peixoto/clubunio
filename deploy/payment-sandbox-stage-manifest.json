@@ -78,6 +78,7 @@
     "lang/en/invoice_payment.php",
     "lang/en/payment_routing.php",
     "lang/en/payment_sandbox.php",
+    "public/css/clubunio-integrations.css",
     "public/js/clubunio-payment-routing.js",
     "resources/views/clubunio/payments/sandbox-return.blade.php",
     "resources/views/clubunio/platform/integrations.blade.php",

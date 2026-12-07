@@ -1,5 +1,6 @@
 """Offline checks for Stage source preservation and promotion gate failures."""
 import hashlib
+import ast
 import importlib.util
 import json
 from pathlib import Path
@@ -33,6 +34,21 @@ class StagePromotionTests(unittest.TestCase):
 
     def test_unrecognised_existing_mobile_source_requires_review(self):
         with self.assertRaises(AssertionError): release.patch_shared('app/ClubUnio/Mobile/MobileController.php', b'<?php // unrelated old shape')
+
+    def test_compact_css_is_packaged_and_permitted_without_a_react_build(self):
+        name = 'public/css/clubunio-integrations.css'
+        self.assertIn(name, release.OWNED)
+        tree = ast.parse((ROOT/'deploy/install-payment-sandbox-stage.py').read_text())
+        checks = [node for node in ast.walk(tree) if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                  and node.func.attr == 'startswith' and ast.unparse(node.func.value) == 'member.name'
+                  and isinstance(node.args[0], ast.Tuple)]
+        self.assertEqual(1, len(checks))
+        prefixes = ast.literal_eval(checks[0].args[0])
+        self.assertTrue(name.startswith(prefixes))
+        self.assertFalse('.env'.startswith(prefixes))
+        css = (ROOT/name).read_text(encoding='utf-8')
+        self.assertIn('.cu-integrations', css)
+        self.assertIn('var(--owner-border)', css)
 
     def seed_gates(self, folder):
         database.HOME = folder

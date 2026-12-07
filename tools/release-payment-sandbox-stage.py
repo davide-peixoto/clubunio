@@ -29,6 +29,7 @@ OWNED = sorted([str(p.relative_to(ROOT)).replace('\\', '/') for p in (ROOT / 'ap
     'config/clubunio-integration-platform.php', 'config/clubunio-payment-sandbox.php',
     'routes/clubunio-platform-integrations.php', 'resources/views/clubunio/platform/integrations.blade.php',
     'resources/views/clubunio/payments/sandbox-return.blade.php', 'public/js/clubunio-payment-routing.js',
+    'public/css/clubunio-integrations.css',
     'tools/payment-sandbox-native-qa.php', 'tools/payment-sandbox-configure.php',
     'tools/payment-sandbox-stage-migration-sql.php'] + ['database/clubunio/' + n + '.php' for n in MIGRATIONS] + [
     'lang/' + lang + '/' + catalog + '.php' for lang in ['de', 'en'] for catalog in ['integrations', 'payment_routing', 'payment_sandbox', 'invoice_payment']])
