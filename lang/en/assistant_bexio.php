@@ -2,8 +2,8 @@
 
 return [
     'title' => 'Full Bexio reconciliation',
-    'scope' => 'DEV/Stage and the Bexio test company SVS Api Test only. Checks recipient fields, all positions, currency, tax and amount. No invoice issue, email or payment.',
-    'environment' => 'This transfer path is available on DEV/Stage only.',
+    'scope' => 'Explicitly enabled environments and verified Bexio companies only. Checks recipient fields, all positions, currency, tax and amount. No invoice issue, email or payment.',
+    'environment' => 'This transfer path is not enabled for this environment or club.',
     'claim_exists' => 'A transfer claim already exists. Reconcile by reading only; never create again.',
     'no_claim' => 'No claim from this transfer path exists for this invoice.',
     'changed' => 'Invoice, calculation inputs or connection changed. Check again.',

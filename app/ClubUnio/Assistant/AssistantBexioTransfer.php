@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/** A single durable POST claim per invoice. Only explicit DEV/Stage, only the verified test company. */
+/** One durable POST claim per invoice; sandbox or separately pinned production company. */
 class AssistantBexioTransfer
 {
     public static function claimed(Tenant $tenant, int $id): bool
@@ -40,7 +40,7 @@ class AssistantBexioTransfer
 
     public function authorize(Account $actor, Tenant $tenant): void
     {
-        app(AssistantBexioEnvironment::class)->authorize();
+        app(AssistantBexioEnvironment::class)->authorize($tenant);
         $fresh = $actor->fresh();
         abort_unless($fresh?->active && ! $fresh->api_only && DB::connection('clubunio')->table('clubora.tenant_accounts')
             ->where('tenant_id', $tenant->id)->where('account_id', $actor->id)->where('role', 'admin')->exists(), 403);
@@ -82,7 +82,7 @@ class AssistantBexioTransfer
         $domain = app(BexioDispatchTrialService::class)->invoiceSnapshot($actor, $tenant, $invoiceId);
         $hash = $this->binding($tenant);
         $token = app(BexioConnectionService::class)->accessToken($tenant);
-        $client = app(BexioSandboxClient::class);
+        $client = app(AssistantBexioEnvironment::class)->client($tenant);
         $client->verify($token);
         $contact = app(BexioContactPayload::class)->build($tenant, $invoice->member);
         $contact['mail_second'] = null;
@@ -137,7 +137,7 @@ class AssistantBexioTransfer
         // A crash from this point never permits another POST, even if no remote ID was received.
         try {
             $token = app(BexioConnectionService::class)->accessToken($tenant);
-            $client = app(BexioSandboxClient::class);
+            $client = app(AssistantBexioEnvironment::class)->client($tenant);
             $client->verify($token);
             app(BexioCatalogService::class)->verifyRemoteArticles($tenant, $token, $expected['payload']['positions']);
             app(InvoiceTaxService::class)->verifyProvider($this->invoice($tenant, $id), $token);
@@ -183,7 +183,7 @@ class AssistantBexioTransfer
             return $this->result($id, 'local_changed', false);
         }
         $token = app(BexioConnectionService::class)->accessToken($tenant);
-        $client = app(BexioSandboxClient::class);
+        $client = app(AssistantBexioEnvironment::class)->client($tenant);
         $client->verify($token);
         $remoteId = $row->remote_id;
         if (! $remoteId) {

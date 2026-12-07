@@ -32,12 +32,14 @@ $db->beginTransaction();
 try {
     $db->statement("SET LOCAL statement_timeout='30s'");
     if ($environment === 'prod') {
-        $assert(! app(\App\ClubUnio\Assistant\AssistantBexioEnvironment::class)->enabled(), 'real_prod_external_transfer_remains_blocked');
+        $assert(! app(\App\ClubUnio\Assistant\AssistantBexioEnvironment::class)->allows((new Tenant)->forceFill(['id' => 0])), 'real_prod_unapproved_tenant_remains_blocked');
         // Only this CLI process substitutes the environment boundary. All provider
         // clients below are deterministic fakes; real PROD configuration is retained.
         app()->instance(\App\ClubUnio\Assistant\AssistantBexioEnvironment::class,
             new class extends \App\ClubUnio\Assistant\AssistantBexioEnvironment {
                 public function enabled(): bool { return true; }
+                public function authorize(?Tenant $tenant = null): void {}
+                public function client(Tenant $tenant): \App\ClubUnio\Services\BexioSandboxClient { return app(\App\ClubUnio\Services\BexioSandboxClient::class); }
             });
     }
     $tenant = Tenant::create(['slug' => 'agent-billing-qa-'.bin2hex(random_bytes(6)), 'name' => 'Synthetic billing agent QA']);

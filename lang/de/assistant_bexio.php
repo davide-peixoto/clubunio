@@ -2,8 +2,8 @@
 
 return [
     'title' => 'Vollständiger Bexio-Abgleich',
-    'scope' => 'Nur DEV/Stage und die Bexio-Testfirma SVS Api Test. Geprüft werden Empfängerfelder, sämtliche Positionen, Währung, Steuer und Betrag. Keine Rechnungsfreigabe, E-Mail oder Zahlung.',
-    'environment' => 'Dieser Übertragungsweg ist ausschliesslich auf DEV/Stage verfügbar.',
+    'scope' => 'Nur ausdrücklich freigegebene Umgebungen und verifizierte Bexio-Firmen. Geprüft werden Empfängerfelder, sämtliche Positionen, Währung, Steuer und Betrag. Keine Rechnungsfreigabe, E-Mail oder Zahlung.',
+    'environment' => 'Dieser Übertragungsweg ist für diese Umgebung oder diesen Verein nicht freigegeben.',
     'claim_exists' => 'Ein Übertragungsauftrag besteht bereits. Nur lesend prüfen; keine erneute Anlage.',
     'no_claim' => 'Für diese Rechnung besteht kein Auftrag dieses Übertragungswegs.',
     'changed' => 'Rechnung, Berechnungsgrundlagen oder Verbindung wurden geändert. Erneut prüfen.',

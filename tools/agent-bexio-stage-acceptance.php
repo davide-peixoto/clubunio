@@ -6,6 +6,8 @@ $root = '/home/runcloud/webapps/ClubUnioStage';
 require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+if (! in_array($argv[2] ?? 'de', ['de', 'en'], true)) exit(2);
+app()->setLocale($argv[2] ?? 'de');
 
 use App\ClubUnio\Models\{Account, Invoice, Member, Setting, Tenant};
 use App\ClubUnio\Services\{BexioConnectionService, BexioContactClient, BexioContactPayload, BexioInvoiceVerification, BexioSandboxClient, InvoiceWorkflowService, SettingsService};
