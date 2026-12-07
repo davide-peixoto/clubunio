@@ -52,6 +52,14 @@
 .relaunch .world-tabs a:hover { border-color:#9ab7d1; text-decoration:none; }
 .relaunch .world-tabs [aria-selected="true"] { background:var(--brand); color:white; }
 .relaunch .world-panel { display:grid; grid-template-columns:.9fr 1.1fr; gap:24px; margin-bottom:24px; }
+.relaunch .proof-strip { padding-top:0; padding-bottom:0; }
+.relaunch .proof-gallery { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(180px,.55fr); gap:20px; }
+.relaunch .proof-gallery .product-shot { margin:0; min-width:0; max-width:none; }
+.relaunch .proof-gallery .product-shot>a { display:flex; height:210px; padding:12px; align-items:center; justify-content:center; border:1px solid var(--web-line); border-radius:18px; background:var(--web-mist); overflow:hidden; }
+.relaunch .proof-gallery .product-shot img { width:100%; height:100%; object-fit:contain; border:0; border-radius:8px; }
+.relaunch .proof-gallery .phone-shot img { width:auto; max-width:100%; }
+.relaunch .proof-gallery figcaption { margin-top:9px; font-size:12px; color:var(--web-muted); }
+.relaunch .proof-strip>.small-note { margin:10px 0 0; font-size:10px; }
 .relaunch .world-copy,.relaunch .world-preview { background:var(--web-mist); border-radius:var(--web-radius); padding:30px; min-width:0; }
 .relaunch .world-copy h3 { font-size:32px; margin:12px 0; line-height:1.2; }
 .relaunch .world-copy>p { font-size:16px; color:var(--web-muted); }
@@ -84,6 +92,9 @@
     .relaunch .hero { gap:28px; }.relaunch .world-card { padding:18px; }.relaunch .world-topline { flex-wrap:wrap; }.relaunch .connection-content,.relaunch .story { gap:36px; }.relaunch .smart-strip { flex-wrap:wrap; }.relaunch .smart-strip p { flex:1; min-width:200px; }
 }
 @media(max-width:700px) {
+    .relaunch .proof-gallery { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; gap:14px; padding-bottom:10px; }
+    .relaunch .proof-gallery .product-shot { flex:0 0 82%; scroll-snap-align:start; }
+    .relaunch .proof-gallery .product-shot>a { height:190px; }
     .relaunch .wrap { padding-left:24px; padding-right:24px; }.relaunch .header { min-height:80px; gap:16px; }.relaunch .brand img { width:135px; }.relaunch .header-actions { gap:14px; }.relaunch .header nav { justify-content:space-between; gap:8px; font-size:10px; }.relaunch .section { padding-top:40px; padding-bottom:40px; }
     .relaunch .hero { grid-template-columns:1fr; padding-top:36px; padding-bottom:36px; gap:32px; }.relaunch h1 { font-size:clamp(42px,11vw,60px); letter-spacing:-2px; }.relaunch .lead { font-size:17px; }.relaunch .hero-note { font-size:11px; }.relaunch .club-world { padding:20px; gap:14px; }.relaunch .world-card strong { font-size:15px; }.relaunch .world-card p { font-size:11px; }.relaunch .world-card { padding:16px; }.relaunch .world-card-pair { gap:12px; }.relaunch .mini-mark { width:34px; height:34px; }.relaunch .world-topline { font-size:10px; gap:7px; }.relaunch .motion-toggle { font-size:10px; }
     .relaunch .section-heading { display:block; margin-bottom:20px; }.relaunch .section-heading>p { width:auto; margin-top:16px; font-size:15px; }.relaunch .world-tabs { gap:8px; }.relaunch .world-tabs a { font-size:11px; padding:11px 13px; flex:1 1 42%; text-align:center; }.relaunch .world-panel { grid-template-columns:1fr; gap:12px; }.relaunch .world-copy,.relaunch .world-preview { padding:24px; }.relaunch .world-copy h3 { font-size:28px; }.relaunch .smart-strip { gap:12px; }.relaunch .smart-strip p { flex-basis:100%; }.relaunch .connection-content,.relaunch .story { grid-template-columns:1fr; gap:28px; }.relaunch .reference-card { border-left:0; border-top:1px solid var(--web-line); padding:24px 0 0; }.relaunch .provider-links { gap:16px; }.relaunch .provider-links details { min-width:90px; }.relaunch .provider-links summary { font-size:15px; }.relaunch .inquiry-disclosure>summary { font-size:15px; width:100%; }.relaunch .inquiry-body { padding:22px; }.relaunch .offer-options>a { flex:1 1 40%; justify-content:space-between; font-size:12px; padding:10px 14px; }.relaunch footer { flex-direction:column; gap:20px; }.relaunch footer>div:last-child { gap:16px; }
