@@ -65,12 +65,12 @@ if (worldIllustration && motionToggle && window.matchMedia) {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     let paused = preference.matches;
     const update = () => {
+        motionToggle.hidden = preference.matches;
         worldIllustration.classList.add('motion-enabled');
         worldIllustration.classList.toggle('motion-paused', paused);
         motionToggle.setAttribute('aria-pressed', String(paused));
         motionToggle.textContent = paused ? motionToggle.dataset.playLabel : motionToggle.dataset.pauseLabel;
     };
-    motionToggle.hidden = false;
     motionToggle.addEventListener('click', () => { paused = !paused; update(); });
     preference.addEventListener('change', event => { paused = event.matches; update(); });
     update();
