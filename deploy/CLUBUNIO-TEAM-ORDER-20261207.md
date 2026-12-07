@@ -65,3 +65,35 @@ App-Benutzer, bestehende Konfiguration bytegleich erhalten, POSIX-ACLs sichern.
 PROD ausschließlich inspect → versiegeln → apply über das vorgeschriebene Gate.
 Keine DDL und keine bestehende Vereinsreihenfolge im Deployment ändern.
 Abnahme und Releasebelege werden nach tatsächlicher Auslieferung ergänzt.
+
+## Auslieferung Stage / PROD (07.12.2026)
+
+Zwölf gezielte Dateien einschließlich der mobilen Mitgliedstatus-/Typ-Felder
+ausgeliefert; DEV in diesem Auftrag unverändert. Je 21 native Kopieprüfungen
+mit tatsächlichem App-Benutzer, geprüftem Kopie-Datenbanknamen und Rollback;
+352 Stage-/353 PROD-Tabellen vollständig erhalten. Je 17 rein lesende
+Liveprüfungen, HTTPS /up200 und anonymer persönlicher Context401.
+
+PROD über Release-Gate `9de701457d21440fbaeeb2b7314dfb77`, Apply
+`ca80f688a3e74efb82f2c1ec84572dc9`: 273 Erhaltungsprüfungen,
+keine Runtime-Baselineabweichung, unverändertes Schema mit 192 Migrationen
+und SHA256 `2c27ea69429a43833bbc55b8cbdf1f4f7aa6a91d3efdc58630016c7c183865f1`.
+Frischer Leseexport vom 07.12.2026 07:29 UTC, kein Live-Delta. Kopiemerge
+6 Inserts/144 Updates ohne Konflikt; Wiederholung0Writes.
+
+Native Quelle `e7ba8f50c6ba2162a3d4564cda7493e9290f5e48`; fachliche
+Deltas aus `782059e9` und `d6c9420b` per exaktem Dreiwegvergleich
+in die jeweiligen Runtimevarianten übernommen. Keine DDL, bestehenden
+Vereinsreihenfolgen oder privaten Konfigurationen verändert. ACLs und
+Datei-Vorherbilder privat gesichert; allgemeine Rechte nicht erweitert.
+
+Vorababbrüche betrafen ausschließlich den Laboraufbau. Die zusätzliche
+Provider-Verbindungsquelle wird jetzt ebenfalls auf die Kopie gesetzt; vor
+jeder schreibenden QA wird der tatsächliche DB-Name geprüft. Kopie-TLS auf
+Loopback und Rechte nur in den isolierten Laboren angepasst, keine Änderung
+der Live-TLS-Konfiguration. Sechs Paket-/Konfigurationsschutztests und
+16 Release-Gate-Schutztests erfolgreich.
+
+[Sanitisierter Releasebeleg](evidence/mobile-directory-20261207.json).
+Die neue globale App-Teamreihenfolge und Status-/Typ-Darstellung benötigen
+weiterhin einen aktuellen nativen Build; kein Build-/Storekatalogwechsel.

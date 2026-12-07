@@ -3783,3 +3783,12 @@ und nativer Build separat. [Umfang und Prüfung](CLUBUNIO-TEAM-ORDER-20261207.md
 - [x] PROD-Gate273 Erhaltungschecks, Wiederholung0Writes, Schema unveraendert.
 - [ ] Nativen App-Build mit Einschluss-Checkbox erstellen und auf Geraet pruefen.
 [Releasebeleg](CLUBUNIO-REGISTRATION-COMPLETION-20261206.md).
+
+
+## Mobile Mitglieder / Teamreihenfolge auf Stage und PROD (07.12.2026)
+
+Zwölf gezielte Runtime-Dateien; je21 native Kopiechecks und17 lesende Livechecks,
+HTTPS200. PROD-Gate273 Erhaltungschecks, Wiederholung0Writes, Schema192 erhalten.
+Keine DDL, Datenmigration oder Änderung vorhandener Vereinsreihenfolgen.
+Aktueller nativer Build separat erforderlich, DEV nicht verändert.
+[Auslieferung und Abnahme](CLUBUNIO-TEAM-ORDER-20261207.md).

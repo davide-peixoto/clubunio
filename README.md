@@ -1251,3 +1251,12 @@ Dateihash und fuenf Berechtigungsabhaengigkeiten auf allen drei Instanzen gleich
 Je20 native Checks und HTTPS200, Konfiguration erhalten, Daten-/Provideraktionen0.
 Die persoenliche Freigabe bleibt PROD-spezifisch; kein weiterer PROD-Deploy.
 [Release-Matrix und Abnahme](deploy/CLUBUNIO-VERIFIED-MINOR-PARENT-20261206.md).
+
+
+## Mobile Mitglieder / Teamreihenfolge auf Stage und PROD (07.12.2026)
+
+Zwölf gezielte Runtime-Dateien; je21 native Kopiechecks und17 lesende Livechecks,
+HTTPS200. PROD-Gate273 Erhaltungschecks, Wiederholung0Writes, Schema192 erhalten.
+Keine DDL, Datenmigration oder Änderung vorhandener Vereinsreihenfolgen.
+Aktueller nativer Build separat erforderlich, DEV nicht verändert.
+[Auslieferung und Abnahme](deploy/CLUBUNIO-TEAM-ORDER-20261207.md).

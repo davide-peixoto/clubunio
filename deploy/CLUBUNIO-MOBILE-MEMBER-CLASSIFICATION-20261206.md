@@ -40,3 +40,10 @@ Quellcodeaenderung ohne Datenbankmigration. Noch kein Backenddeployment,
 kein nativer Build oder Store-/Versionskatalogwechsel in diesem Auftrag.
 Aktivierung auf einer Instanz benoetigt Backenddelta und neuen App-Build;
 PROD-Release ausschliesslich ueber den verbindlichen PROD-Release-Gate.
+
+## Backend auf Stage / PROD (07.12.2026)
+
+Zusammen mit der Teamreihenfolge als gezieltes Paket ausgerollt; je21 native
+Kopie-/17 lesende Liveprüfungen und HTTPS200. Keine DDL/Datenmigration, PROD
+über das verbindliche Gate mit273 Erhaltungschecks. Nativer App-Build separat.
+[Releasebeleg](CLUBUNIO-TEAM-ORDER-20261207.md).
