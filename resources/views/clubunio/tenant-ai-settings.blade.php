@@ -121,7 +121,7 @@
                                     @if($field === 'mode')
                                         {{ trans('tenant_ai.modes.'.(in_array($row['mode'] ?? '', ['own', 'clubunio'], true) ? $row['mode'] : 'unknown')) }}
                                     @elseif($field === 'task')
-                                        {{ trans('tenant_ai.tasks.'.(in_array($row['task'] ?? '', ['training', 'assistant', 'mobile'], true) ? $row['task'] : 'unknown')) }}
+                                        {{ trans('tenant_ai.tasks.'.(in_array($row['task'] ?? '', ['training', 'assistant', 'mobile', 'expense'], true) ? $row['task'] : 'unknown')) }}
                                     @elseif($field === 'cost_microusd')
                                         {{ number_format(($row[$field] ?? 0) / 1000000, 6, '.', '') }}
                                     @else

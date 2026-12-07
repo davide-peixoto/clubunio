@@ -1,5 +1,12 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Spesen teilen und SFV-Doppelprüfung (07.12.2026)
+
+Teilen-Wizard für E-Mail-Inhalte, PDF und Bilder sowie vereinsweite eindeutige
+Schiedsrichter-/Dresswäschepositionen pro SFV-Spiel implementiert.
+[Vertrag, Tests, Migration und Releasegrenzen](CLUBUNIO-EXPENSE-SHARING-20261207.md).
+Native iOS-Geräteabnahme bleibt separat am Mac; PROD-Storekatalog unverändert.
+
 ## Zentrale Buchhaltung auf DEV, Stage und PROD abgenommen (07.12.2026)
 
 Die Plattformverwaltung übernimmt bestehende Bexio-/ERPNext-Anbindungen als

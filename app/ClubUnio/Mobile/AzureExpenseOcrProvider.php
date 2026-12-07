@@ -99,8 +99,12 @@ final class AzureExpenseOcrProvider
             $description[] = $parts[3].'.'.$parts[2].'.'.$parts[1]; $confidence[] = (float) $date['confidence'];
         }
         if ($amount === null && ! $description) $warnings[] = 'Keine verlaesslichen Vorschlaege gefunden.';
+        $content = $result['content'] ?? null;
+        $matchHints = is_string($content) && mb_check_encoding($content, 'UTF-8') && strlen($content) <= 262144
+            ? app(SharedExpenseMail::class)->suggest($content) : [];
         return ['suggestion' => ['Betrag' => $amount, 'BemerkungenPos' => $description ? implode(' · ', $description) : null,
-                'Gegner' => null, 'Spieltyp' => null, 'SpesenTypID' => null],
+                'Gegner' => null, 'Spieltyp' => null, 'SpesenTypID' => null,
+                'SFVMatchID' => $matchHints['sfv_match_id'] ?? null, 'SpielDatum' => $matchHints['date'] ?? null],
             'confidence' => $confidence ? min($confidence) : 0, 'warnings' => $warnings,
             'meta' => ['provider' => 'azure_document_intelligence', 'model' => self::MODEL, 'pages' => 1]];
     }

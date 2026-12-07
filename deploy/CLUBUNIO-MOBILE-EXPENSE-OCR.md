@@ -1,5 +1,60 @@
 # Mobile Spesen: optionale Beleganalyse
 
+## Zentrale OpenAI-Verbindung ergänzt (07.12.2026)
+
+Der neue Standardanbieter verwendet die bereits eingerichtete, aktivierte,
+datenschutzgeprüfte und verifizierte OpenAI-Verbindung des jeweiligen Vereins
+aus **KI-Einstellungen** (`ai-settings`). Kein zweiter Azure-Schlüssel und kein
+erneuter Import sind dafür erforderlich. Die alten `OPENAI_*`-Quellparameter
+werden nicht ungeprüft aktiviert oder zwischen Vereinen/Umgebungen kopiert.
+Ein Verein ohne freigegebene zentrale KI-Verbindung erhält keine KI-Aktion;
+manueller Import und SFV-Textvorbefüllung bleiben nutzbar.
+
+Neue Clients kündigen `expense-ocr-v2` zusätzlich zu v1 an. Nur v2 erhält
+OpenAI-Beleganalyse; Azure-v1-Clients behalten ihren bisherigen expliziten
+Anbietervertrag. Die Einwilligung nennt OpenAI/Azure entsprechend der zentralen
+Konfiguration; Upload ist keine automatische Zustimmung zur Analyse. Gleiche
+Route, UUID, Quellenrevision und `consent: true` bleiben erforderlich.
+
+OpenAI startet mit einem dauerhaften lokalen Auftrag und sofortigem202.
+Nach der HTTP-Antwort übernimmt ein lokaler Abschluss-Worker genau einen
+Analyseversuch. Abfrage, Timeout und App-Neustart erzeugen keinen zweiten
+kostenpflichtigen Aufruf. Ein ungewisses Ergebnis wird als prüfbedürftig
+gesperrt. Vor Quellenlesen, Anbieteraufruf und Ergebnisübernahme werden die
+ursprüngliche persönliche Session einschließlich MFA-/Passwortstand, Verein,
+Spesenrecht, Quellenhash, Scanstand und aktuelle KI-Verbindung erneut geprüft.
+Ein abgelöster CLI-Worker ohne authentifizierten Originalrequest darf nicht
+einfach eine Sitzung anhand ihrer ID übernehmen.
+
+Der bestehende `TenantAiGateway` reserviert und erfasst das zentrale Monatsbudget;
+das Mobile-Auftragsjournal reserviert kein zweites Mal Geld. Tageskontingent,
+maximal4MiB und die Quellen-/Herkunftssperren bleiben bestehen. PDF-Dateien
+werden serverseitig mit FPDI auf die erste Seite begrenzt, Bilder sind einzelne
+JPEG/PNG. Antworten benötigen das geprüfte Modell, ein strenges JSON-Schema,
+eindeutige CHF-Angabe und anschließende manuelle Übernahme. Modell-/Modus-/Schema-
+Kennungen werden zusätzlich im Client geprüft.
+
+Responses verwendet `store=false`, keine Werkzeuge und keinen externen
+Background-Modus. Die temporäre Anbieterdokumentdatei wird nach dem Versuch
+gelöscht und erhält zusätzlich eine kurze Ablaufzeit. Anweisungen/URLs in
+Belegen werden als unbestätigte Quelldaten behandelt, nicht ausgeführt.
+Der Request-Identifier dient zur Diagnose; es wird keine Exactly-once-Garantie
+eines externen HTTP-Headers behauptet. Die lokale Auftrags-/Budgetbuchung
+verhindert unkontrollierte Wiederholungen.
+
+`clubunio-expense-ocr.provider` fällt auf `openai` zurück;
+`openai_enabled=false` ist der gesonderte Abschalter. Die bisherigen
+Azure-Enable-/Kostenfelder bleiben ausschließlich für den ausdrücklich
+gewählten Anbieter `azure_document_intelligence` relevant. Neue Klassen lesen
+die sicheren Defaults auch bei einem bestehenden alten Konfigurationscache;
+private ENV-/Cachewerte werden durch dieses Release nicht ersetzt.
+
+Abgleich vor Release: Hauptmandant SV Sissach auf DEV/Stage/PROD besitzt die
+zentrale verifizierte Verbindung. Der separate Stage-Mandant
+`sv-sissach-refresh` hat keine aktive vollständige zentrale KI-Verbindung und
+bleibt geschlossen. Keine Schlüsselübernahme von einem anderen Mandanten.
+[Gesamtvertrag und Releasebelege](CLUBUNIO-EXPENSE-SHARING-20261207.md).
+
 Stand: 03.11.2026. Separater Anschluss an die persoenliche Spesenmigration88.
 Keine weitere Migration: Auftrag, Kostenreservierung und verschluesselte Ergebnisse
 verwenden `clubora.mobile_ai_work` aus Migration82. Migration88 muss fuer die

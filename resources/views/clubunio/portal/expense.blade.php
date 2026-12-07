@@ -15,6 +15,8 @@
 @if($errors->any())<div role="alert">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
 @foreach($e->activeLines as $line)
 <section class="notification-row"><h2>{{ app(\App\ClubUnio\Services\LookupTranslations::class)->label('expense_types', ($line->expenseType ?? []), tenant: $tenant->id ?? null) }} {{ __('· CHF') }} {{ number_format((float)$line->amount,2,'.',"'") }}</h2>
+@if($line->sfv_match_id)<p>{{ trans('expense_match.match') }} #{{ $line->sfv_match_id }}</p>@endif
+@if($line->match_exception_kind)<p role="note">{{ trans('expense_match.exception_review', ['event' => $line->match_exception_label, 'reason' => $line->match_exception_reason]) }}</p>@endif
 <p>{{ app(\App\ClubUnio\Services\LookupTranslations::class)->label('game_types', ($line->gameType ?? []), tenant: $tenant->id ?? null) }} {{ $line->opponent }} <span class="review-status {{ $line->suggestion_accepted ? 'verified':'changed' }}" title="{{ $line->suggestion_accepted ? __('Vorschlagsbetrag übernommen oder kein Vergleichswert vorhanden'):__('Betrag weicht vom Vorschlag ab') }}" aria-label="{{ $line->suggestion_accepted ? __('Prüfstatus grün'):__('Prüfstatus gelb') }}">@svg($line->suggestion_accepted ? 'heroicon-s-check-circle':'heroicon-s-exclamation-circle')</span></p>
 @if(\App\ClubUnio\Resources\ProfileUi::profileAllows($financeActor, $tenant, 'expenses', 'download'))
 @foreach(array_values(array_filter(array_map('trim',explode(',',(string)$line->storage_reference)))) as $index=>$filename)

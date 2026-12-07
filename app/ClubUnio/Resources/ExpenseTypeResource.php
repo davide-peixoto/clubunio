@@ -26,6 +26,8 @@ class ExpenseTypeResource extends CatalogResource
     {
         return parent::form($schema)->components(array_merge(parent::form($schema)->getComponents(), [
             Toggle::make('receipt_required')->label('Beleg erforderlich')->default(false),
+            Select::make('match_category')->label(trans('expense_match.category'))->options(['referee' => trans('expense_match.referee'), 'laundry' => trans('expense_match.laundry')])
+                ->helperText(trans('expense_match.match_help')),
             Select::make('amount_source')->label('Betragsvorschlag')->required()->default('manual')
                 ->options(['manual' => __('Manuell'), 'receipt_ai' => __('Beleganalyse'), 'team_laundry' => __('Dressentschädigung der Mannschaft')]),
         ]));

@@ -22,7 +22,7 @@ class MobileExpenseOcrTest extends TestCase
     protected function setUp(): void {
         parent::setUp();
         if (getenv('CLUBUNIO_TEST_DB') !== '1') $this->markTestSkipped('Opt-in rolled-back PostgreSQL fixture required');
-        config(['clubunio-mobile.enabled' => true, 'clubunio-mobile.native_expenses_enabled' => true, 'cache.default' => 'array']);
+        config(['clubunio-mobile.enabled' => true, 'clubunio-mobile.native_expenses_enabled' => true, 'clubunio-expense-ocr.provider' => 'azure_document_intelligence', 'cache.default' => 'array']);
         Http::preventStrayRequests();
         Route::post('api/mobile/v1/clubs/{tenant}/expenses/receipts/{receipt}/suggest', [MobileExpenseOcrController::class, 'suggest'])
             ->middleware(MobileMiddleware::class)->whereNumber('tenant')->whereUuid('receipt');

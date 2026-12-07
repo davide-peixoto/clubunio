@@ -47,8 +47,9 @@ class ExpensePortalController
         $statuses = ExpenseStatus::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)->whereIn('code', $service->targets($request->user('portal'), $tenant, $e))->get();
         $types = ExpenseType::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)->get();
         $gameTypes = GameType::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)->get();
+        $matches = $editable ? app(\App\ClubUnio\Services\ExpenseMatchIntegrity::class)->games($request->user('portal'), $tenant, $expense, limit: 100)['matches'] : [];
 
-        return response()->view('clubunio.portal.expense', compact('tenant', 'e', 'editable', 'statuses', 'types', 'gameTypes') + ['tenants' => collect([$tenant])])->header('Cache-Control', 'private, no-store');
+        return response()->view('clubunio.portal.expense', compact('tenant', 'e', 'editable', 'statuses', 'types', 'gameTypes', 'matches') + ['tenants' => collect([$tenant])])->header('Cache-Control', 'private, no-store');
     }
 
     public function create(Request $request, Tenant $tenant)
@@ -85,7 +86,7 @@ class ExpensePortalController
     public function line(Request $request, Tenant $tenant, int $expense, ExpenseService $service, ?int $line = null)
     {
         $this->authorize($request, $tenant);
-        $service->saveLine($request->user('portal'), $tenant, $expense, $line, $request->only(['revision', 'expense_revision', 'expense_type_id', 'game_type_id', 'opponent', 'amount', 'notes', 'active']));
+        $service->saveLine($request->user('portal'), $tenant, $expense, $line, $request->only(['revision', 'expense_revision', 'expense_type_id', 'game_type_id', 'opponent', 'amount', 'notes', 'active', ...\App\ClubUnio\Services\ExpenseMatchIntegrity::FIELDS]));
 
         return redirect()->route('clubunio.portal.expense', ['tenant' => $tenant->slug, 'expense' => $expense])->with('saved', true);
     }

@@ -32,6 +32,7 @@ final class ApiErrors
             422 => 'invalid_request', 428 => 'second_factor_required', 429 => 'rate_limited', default => 'request_failed',
         };
         $accessPending = $error instanceof \App\ClubUnio\Mobile\MobileAccessPending;
+        if ($error instanceof \App\ClubUnio\Services\ExpenseMatchValidationException) $code = $error->errorCode;
         if ($accessPending) { $code = 'access_pending'; }
         if ($status >= 500) {
             logger()->error('ClubUnio API failure', ['request_id' => $id, 'exception' => $error::class,

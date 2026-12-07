@@ -3,11 +3,17 @@
 namespace App\ClubUnio\Services;
 
 use App\ClubUnio\Models\Tenant;
+use Closure;
 use Illuminate\Support\Facades\{DB, Http};
 use Illuminate\Support\Str;
 
 final class TenantAiGateway
 {
+    public function expenseModel(): string
+    {
+        abort_unless(OpenAiModels::supports(OpenAiModels::TEXT), 503, trans('tenant_ai.not_ready'));
+        return OpenAiModels::TEXT;
+    }
     public function clubhouseModel(?string $mime = null): string
     {
         $model = config('clubunio-tenant-ai.clubhouse.model',OpenAiModels::TEXT);
@@ -20,15 +26,20 @@ final class TenantAiGateway
         return $model;
     }
 
-    public function respond(Tenant $tenant, string $task, array $payload, ?array $document = null): \Illuminate\Http\Client\Response
+    public function respond(Tenant $tenant, string $task, array $payload, ?array $document = null, ?string $requestId = null, ?Closure $authorization = null): \Illuminate\Http\Client\Response
     {
-        abort_unless(in_array($task, ['training','assistant','mobile','clubhouse'], true), 422);
-        abort_if($document !== null && $task !== 'clubhouse', 422);
-        if ($task === 'clubhouse') {
-            abort_if(!empty($payload['tools']) || ($payload['model'] ?? '') !== $this->clubhouseModel($document['mime'] ?? null), 422);
+        abort_unless(in_array($task, ['training','assistant','mobile','clubhouse','expense'], true), 422);
+        abort_if($document !== null && !in_array($task, ['clubhouse','expense'], true), 422);
+        if ($task === 'expense') {
+            abort_unless($authorization && is_string($requestId) && Str::isUuid($requestId) && $document !== null, 422);
+            $authorization();
+            abort_if(!empty($payload['background']) || ($payload['model'] ?? '') !== $this->expenseModel(), 422);
+        }
+        if (in_array($task, ['clubhouse','expense'], true)) {
+            abort_if(!empty($payload['tools']) || ($payload['model'] ?? '') !== ($task === 'expense' ? $this->expenseModel() : $this->clubhouseModel($document['mime'] ?? null)), 422);
             if ($document !== null) {
                 abort_unless(in_array($document['mime'] ?? '', ['application/pdf','image/jpeg','image/png'], true)
-                    && is_string($document['bytes'] ?? null) && strlen($document['bytes']) > 0 && strlen($document['bytes']) <= 10485760
+                    && is_string($document['bytes'] ?? null) && strlen($document['bytes']) > 0 && strlen($document['bytes']) <= ($task === 'expense' ? 4194304 : 10485760)
                     && preg_match('/^'.TenantDocumentStorage::PROFILE.'\.(pdf|jpg|png)$/D',(string)($document['filename'] ?? '')), 422);
                 app(DocumentSafety::class)->assertClean($document['bytes']);
             }
@@ -52,11 +63,13 @@ final class TenantAiGateway
         $payload['max_output_tokens'] = min($maximum, max(1, (int) ($payload['max_output_tokens'] ?? $maximum)));
         abort_if(strlen(json_encode($payload, JSON_THROW_ON_ERROR)) > 131072, 413);
         $reserve = OpenAiModels::cost($model, 272000, $payload['max_output_tokens']) + ($task === 'training' ? 10_000 : 0);
-        $id = (string) Str::uuid();
+        $id = $task === 'expense' ? $requestId : (string) Str::uuid();
         DB::connection('clubunio')->transaction(function () use ($tenant, $credentials, $config, $id, $task, $model, $reserve) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             $current = $config->credentials($tenant);
             abort_unless($current['fingerprint'] === $credentials['fingerprint'] && $current['revision'] === $credentials['revision'], 409);
+            // A repeated durable receipt work ID never starts another paid request.
+            abort_if($config->table('usage')->where('id', $id)->exists(), 409, trans('tenant_ai.provider_failed'));
             if ($task==='training') app(TenantAiKnowledge::class)->trainingStores($tenant);
             $spent = $config->table('usage')->where('tenant_id',$tenant->id)->where('created_at','>=',now()->startOfMonth())
                 ->selectRaw('coalesce(sum(coalesce(actual_microusd,reserved_microusd)),0) as total')->value('total');
@@ -70,12 +83,14 @@ final class TenantAiGateway
         });
         $remote = null;
         try {
-            if ($task === 'clubhouse') {
+            $authorization?->__invoke();
+            if (in_array($task, ['clubhouse','expense'], true)) {
                 $current = $config->credentials($tenant->fresh() ?? abort(403));
                 abort_unless($current['fingerprint'] === $credentials['fingerprint'] && $current['revision'] === $credentials['revision'],409);
             }
             if ($document !== null) {
                 $upload = Http::withToken($credentials['key'])->withHeaders(['OpenAI-Project'=>$credentials['project']])
+                    ->withHeaders($requestId ? ['X-Client-Request-Id' => $requestId.':file'] : [])
                     ->acceptJson()->withoutRedirecting()->connectTimeout(5)->timeout(35)
                     ->attach('file', $document['bytes'], $document['filename'], ['Content-Type'=>$document['mime']])
                     ->post('https://api.openai.com/v1/files', ['purpose'=>$document['mime'] === 'application/pdf' ? 'user_data' : 'vision',
@@ -84,12 +99,14 @@ final class TenantAiGateway
                 $remote = $upload->json('id');
                 $payload['input'][0]['content'][] = ['type'=>$document['mime'] === 'application/pdf' ? 'input_file' : 'input_image','file_id'=>$remote];
             }
-            if ($task === 'clubhouse') {
+            $authorization?->__invoke();
+            if (in_array($task, ['clubhouse','expense'], true)) {
                 $current = $config->credentials($tenant);
                 abort_unless($current['fingerprint'] === $credentials['fingerprint'] && $current['revision'] === $credentials['revision'],409);
                 abort_if(strlen(json_encode($payload,JSON_THROW_ON_ERROR)) > 131072,413);
             }
             $response = Http::withToken($credentials['key'])->withHeaders(['OpenAI-Project'=>$credentials['project']])
+                ->withHeaders($requestId ? ['X-Client-Request-Id' => $requestId] : [])
                 ->acceptJson()->withoutRedirecting()->connectTimeout(5)->timeout($task === 'training' ? 85 : 35)
                 ->post('https://api.openai.com/v1/responses', $payload);
             abort_unless($response->successful() && $response->json('status') === 'completed', 502, trans('tenant_ai.provider_failed'));
@@ -102,6 +119,7 @@ final class TenantAiGateway
                 'input_tokens'=>$input,'output_tokens'=>$output,'search_calls'=>$searches]);
             $current = $config->credentials($tenant);
             abort_unless($current['fingerprint'] === $credentials['fingerprint'] && $current['revision'] === $credentials['revision'], 409);
+            $authorization?->__invoke();
             return $response;
         } catch (\Throwable $error) {
             $config->table('usage')->where('id',$id)->where('tenant_id',$tenant->id)->where('state','running')
