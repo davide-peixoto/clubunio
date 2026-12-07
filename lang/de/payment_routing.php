@@ -2,7 +2,8 @@
 
 return [
     'title' => 'Onlinezahlung nach Verwendungszweck',
-    'description' => 'Mitgliederbeiträge, allgemeine Rechnungen und Sponsorenlauf unabhängig einrichten. Diese Einstellungen gelten ausschliesslich für DEV-Simulationen.',
+    'description' => 'Onlinezahlung und Anbieter je Bereich unabhängig festlegen.',
+    'summary_states' => ['disabled' => 'Aus', 'not_configured' => 'Nicht eingerichtet', 'unavailable' => 'Nicht verfügbar', 'review' => 'Prüfung erforderlich'],
     'accounting_independent' => 'Rechnungsstellung und Buchhaltungsverbindung bleiben unabhängig von der Onlinezahlung verfügbar.',
     'purpose' => 'Verwendungszweck', 'online_payment' => 'Onlinezahlung', 'connection' => 'Zahlungsverbindung',
     'revision' => 'Konfigurationsversion', 'effective' => 'Aktuell wirksam',

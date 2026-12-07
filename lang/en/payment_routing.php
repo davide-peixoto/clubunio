@@ -2,7 +2,8 @@
 
 return [
     'title' => 'Online payments by purpose',
-    'description' => 'Configure membership fees, general invoices and sponsored runs independently. These settings apply to DEV simulations only.',
+    'description' => 'Choose online payments and providers independently for each purpose.',
+    'summary_states' => ['disabled' => 'Off', 'not_configured' => 'Not configured', 'unavailable' => 'Unavailable', 'review' => 'Review required'],
     'accounting_independent' => 'Invoicing and the accounting connection remain available independently of online payments.',
     'purpose' => 'Purpose', 'online_payment' => 'Online payments', 'connection' => 'Payment connection',
     'revision' => 'Configuration version', 'effective' => 'Currently effective',
