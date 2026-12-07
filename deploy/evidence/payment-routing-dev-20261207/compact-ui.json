@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-07",
+  "target": "dev",
+  "scope": "compact integration workspace; purpose/provider disclosures, grouped accounting and optional sandbox settings",
+  "ui_tests": 14,
+  "ui_assertions": 743,
+  "native_render_checks": 27,
+  "languages": [
+    "de",
+    "en"
+  ],
+  "translation_keys": 3092,
+  "manifest": {
+    "resources/views/clubunio/platform/integrations.blade.php": "83406c3a7a2efe45d064738a68b737d931f53462f4958818e93c6699c726c610",
+    "lang/de/integrations.php": "9c0bfcc7fd933ced7c1e8a2b78cbf1b4a177569aba7c436f273d1d3d3c9e549d",
+    "lang/en/integrations.php": "4f0a747cde5f24b9689ac1549415664bdaf013b0fcf87c5e5168b99bb3e70299",
+    "lang/de/payment_routing.php": "7064e22fd0c0a5dda4718bcc37be7c2f63fc7d78c77956841b46483a8e40f793",
+    "lang/en/payment_routing.php": "fe01462e883b95116219c952f917e1637fd9dcab8e863f464b1ba554b48ccadd",
+    "public/css/clubunio-integrations.css": "2ee8d65993ef784e09ed4287c4cd350cc2082456f3c3cd3baec67a00e9cc24da",
+    "tools/integrations-compact-dev-qa.php": "6e56636b4caf9a5f328b556cbbdca956e53ab6a03bad73cc650249e758e4e303"
+  },
+  "config_and_route_cache_unchanged": true,
+  "database_changes": false,
+  "provider_http_requests": 0,
+  "payments_executed": false,
+  "native_qa": "read-only synthetic console rendering; no interactive login or DB rollback claimed",
+  "browser_visual_check": "blocked by browser debugger and Windows input geometry errors",
+  "css_http_status": 200,
+  "runtime_receipt": "/root/clubunio-integrations-compact-dev-20261207-r6",
+  "sandbox_baseline": "/root/clubunio-payment-sandbox-utf8-20261207-r1",
+  "sandbox_manifest_sha256": "c994411c0ddb64c0cb441e3321315b27d6af6b8014d8e769ae598b1ce4575fd9",
+  "external_fixture": {
+    "path": "tools/payment-sandbox-fixture.php",
+    "before": "30f5aaf075376d23a4d2c072ae2bc99f6bbb1f9a45bde986e745fdbef67bdedb",
+    "after": "30f5aaf075376d23a4d2c072ae2bc99f6bbb1f9a45bde986e745fdbef67bdedb",
+    "blocking": false,
+    "reason": "Independent operator CLI fixture, not loaded, executed or written by the UI release. Observed without blocking concurrent fixture edits."
+  },
+  "full_regression": "Mandatory isolated pre-push hook; exact commit CI must pass after push",
+  "combined_regression": {
+    "tests": 21,
+    "assertions": 929,
+    "scope": "routing UI and Saferpay development regression; obsolete card selector replaced by specific provider/diagnostics/form/CSRF/scenario assertions"
+  },
+  "previous_ui_receipt": "/root/clubunio-integrations-compact-dev-20261207-r4",
+  "keyboard_focus": "Focus outline offset is inset so details clipping cannot hide the keyboard indicator"
+}

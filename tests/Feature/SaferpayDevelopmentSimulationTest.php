@@ -106,8 +106,24 @@ SQL);
             $response = $this->withSession(['clubunio.locale' => $locale])->get('/platform/tenants/10/integrations');
             $response->assertOk()->assertHeader('Content-Language', $locale)
                 ->assertSee(Lang::get('integrations.saferpay_preview.title', [], $locale))
-                ->assertSee('cu-platform-card', false)->assertSee($this->endpoint(), false)
+                ->assertSee($this->endpoint(), false)
                 ->assertDontSee('fixture-token')->assertDontSee('RedirectUrl');
+            $document = new \DOMDocument;
+            @$document->loadHTML('<?xml encoding="utf-8" ?>'.$response->getContent(), LIBXML_NONET);
+            $xpath = new \DOMXPath($document);
+            $forms = $xpath->query('//form[@method="post" and @action="'.url($this->endpoint()).'"]');
+            $this->assertSame(1, $forms->length);
+            $this->assertSame(1, $xpath->query('.//input[@type="hidden" and @name="_token"]', $forms->item(0))->length);
+            $provider = $xpath->query('ancestor::details[contains(@class,"cu-integrations-provider")]', $forms->item(0));
+            $diagnostics = $xpath->query('ancestor::details[contains(@class,"cu-integrations-diagnostics")]', $forms->item(0));
+            $this->assertSame(1, $provider->length);
+            $this->assertStringContainsString('Worldline Saferpay', $provider->item(0)->textContent);
+            $this->assertFalse($provider->item(0)->hasAttribute('open'));
+            $this->assertSame(1, $diagnostics->length);
+            $this->assertFalse($diagnostics->item(0)->hasAttribute('open'));
+            $options = $xpath->query('.//select[@name="scenario"]/option', $forms->item(0));
+            $this->assertSame(SaferpayPaymentSimulation::SCENARIOS,
+                array_map(fn ($option) => $option->getAttribute('value'), iterator_to_array($options)));
             foreach (SaferpayPaymentSimulation::SCENARIOS as $scenario) {
                 $response->assertSee(Lang::get('integrations.saferpay_preview.scenarios.'.$scenario, [], $locale));
             }
