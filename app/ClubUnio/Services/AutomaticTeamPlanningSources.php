@@ -8,13 +8,13 @@ use Carbon\CarbonImmutable as Time;
 /** Local source facts only: never fetch SFV, never write planning records. */
 class AutomaticTeamPlanningSources
 {
-    public function candidates(Tenant $tenant, TeamSeason $team, string $from, string $to): array
+    public function candidates(Tenant $tenant, TeamSeason $team, string $from, string $to, bool $includeTraining = true): array
     {
         abort_unless((int) $team->tenant_id === (int) $tenant->id, 404);
         validator(compact('from', 'to'), ['from' => 'required|date_format:Y-m-d', 'to' => 'required|date_format:Y-m-d|after_or_equal:from'])->validate();
         if (Time::parse($from)->diffInDays(Time::parse($to)) > 30) $this->limit();
-        $result = [...$this->trainingCandidates($tenant, $team, $from, $to), ...$this->sfvCandidates($tenant, $team, $from, $to),
-            ...$this->positiveCancellations($tenant, $team, $from, $to)];
+        $result = [...($includeTraining ? $this->trainingCandidates($tenant, $team, $from, $to) : []), ...$this->sfvCandidates($tenant, $team, $from, $to),
+            ...array_filter($this->positiveCancellations($tenant, $team, $from, $to), fn ($entry) => $includeTraining || $entry['kind'] === 'sfv')];
         if (count($result) > $this->maximum()) $this->limit();
         return $result;
     }

@@ -1,5 +1,7 @@
 # Paket9: automatische Teamplanung, 30.11.2026
 
+Aktuelle Erweiterung07.12.2026: [saisonweite SFV-Uebernahme und App-Status](CLUBUNIO-SFV-SEASON-AUTOMATION-20261207.md). Der unten beschriebene gemeinsame56-Tage-Horizont gilt neu nur fuer Trainings; manuelle Uebernahme bleibt fuer Teams ohne Automatik.
+
 ## Stand und Gates
 
 Implementiert, lokal gezielt getestet und am 30.11.2026 auf DEV migriert und

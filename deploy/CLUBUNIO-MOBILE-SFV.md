@@ -1,5 +1,7 @@
 # Persoenlicher SFV-Matchcentervertrag
 
+Aktuelle Erweiterung07.12.2026: [saisonweite SFV-Uebernahme und App-Status](CLUBUNIO-SFV-SEASON-AUTOMATION-20261207.md). Der unten beschriebene gemeinsame56-Tage-Horizont gilt neu nur fuer Trainings; manuelle Uebernahme bleibt fuer Teams ohne Automatik.
+
 Stand03.11.2026: bestehende SVS-Matchcenter-/Bestaetigungsmaske mit
 persoenlichem ClubUnio-Vertrag verbunden. Kein Ersatzscreen und kein
 Integrationstoken. Quellen werden vom gemeinsamen Releaseablauf integriert;

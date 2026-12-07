@@ -1,5 +1,11 @@
 # ClubUnio
 
+## Saisonweite SFV-Teamautomatik (07.12.2026)
+
+Bekannte SFV-Spiele bis Saisonende, Trainings weiterhin56Tage. App mit
+SFV-Status und geschuetztem manuellem Restablauf. Quellcodepaket; Serverrelease
+und neuer App-Build separat. [Vertrag und Abnahme](deploy/CLUBUNIO-SFV-SEASON-AUTOMATION-20261207.md).
+
 ## Zahlungskonten und dauerhafter Ereigniseingang (07.12.2026)
 
 Drei neue Tabellen verbinden Anbieter-Konten, Zahlungsvorgaenge und verschluesselte

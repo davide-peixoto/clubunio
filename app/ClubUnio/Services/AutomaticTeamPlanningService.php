@@ -148,7 +148,7 @@ class AutomaticTeamPlanningService
         return $result;
     }
 
-    /** Bounded rolling window. Each batch rechecks the stored delegation under the shared lock. */
+    /** Rolling training window plus known season-wide SFV facts. Every batch rechecks delegation. */
     public function run(Tenant $tenant, int $team): array
     {
         if (! $this->enabledForTenant($tenant)) $this->fail('unavailable');
@@ -164,10 +164,48 @@ class AutomaticTeamPlanningService
             foreach (['created', 'updated', 'unchanged', 'protected', 'review'] as $key) $result[$key] += $batch[$key];
             if ($batch['disabled']) { $result['disabled'] = true; break; }
         }
+        if (! $result['disabled']) {
+            foreach ($this->seasonMatchWindows($tenant, $team, $end->addDay(), $days) as [$from, $to]) {
+                $batch = DB::connection('clubunio')->transaction(fn () => $this->batch($tenant, $team, $from, $to, false));
+                foreach (['created', 'updated', 'unchanged', 'protected', 'review'] as $key) $result[$key] += $batch[$key];
+                if ($batch['disabled']) { $result['disabled'] = true; break; }
+            }
+        }
         return $result;
     }
 
-    private function batch(Tenant $tenant, int $team, string $from, string $to): array
+    /** Sparse bounded windows: no provider calls and no projection of far-future training. */
+    private function seasonMatchWindows(Tenant $tenant, int $team, Time $from, int $days): array
+    {
+        $record = TeamSeason::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)->with(['team', 'season'])->findOrFail($team);
+        if (! $record->team?->active || ! $record->season?->active) return [];
+        if (substr((string) $record->season->starts_on, 0, 10) > now('Europe/Zurich')->toDateString()) return [];
+        $from = $from->max(Time::parse($record->season->starts_on, 'Europe/Zurich')->startOfDay());
+        $end = Time::parse($record->season->ends_on, 'Europe/Zurich')->endOfDay();
+        if ($from->gt($end)) return [];
+        $db = DB::connection('clubunio');
+        $maximum = (int) config('automatic_planning.max_candidates', 1000);
+        $facts = $db->table('clubora.sfv_schedule')->where('tenant_id', $tenant->id)
+            ->when(! $record->team->sfv_team_id, fn ($q) => $q->whereRaw('1=0'))
+            ->where(fn ($q) => $q->where('team_a_id', $record->team->sfv_team_id)->orWhere('team_b_id', $record->team->sfv_team_id))
+            ->whereNotNull('starts_at')->whereBetween('starts_at', [$from->toIso8601String(), $end->toIso8601String()])
+            ->limit($maximum + 1)->pluck('starts_at');
+        // Retain old event dates as well: moved/missing facts must not silently disappear.
+        $events = $db->table('clubora.automatic_team_planning_sources as a')
+            ->join('clubora.team_events as e', fn ($j) => $j->on('e.tenant_id', '=', 'a.tenant_id')->on('e.id', '=', 'a.event_id')->on('e.team_season_id', '=', 'a.team_season_id'))
+            ->where('a.tenant_id', $tenant->id)->where('a.team_season_id', $team)->where('a.source_kind', 'sfv')->where('a.managed', true)
+            ->whereBetween('e.starts_at', [$from->toIso8601String(), $end->toIso8601String()])->limit($maximum + 1)->pluck('e.starts_at');
+        if ($facts->count() > $maximum || $events->count() > $maximum) $this->fail('range');
+        $dates = $facts->merge($events)->map(fn ($date) => Time::parse($date)->tz('Europe/Zurich')->toDateString())->unique()->sort()->values();
+        $windows = [];
+        foreach ($dates as $date) {
+            if ($windows && $date <= $windows[array_key_last($windows)][1]) continue;
+            $windows[] = [$date, Time::parse($date)->addDays($days - 1)->min($end)->toDateString()];
+        }
+        return $windows;
+    }
+
+    private function batch(Tenant $tenant, int $team, string $from, string $to, bool $includeTraining = true): array
     {
         $planning = app(TeamPlanningService::class);
         $planning->lock($tenant);
@@ -182,14 +220,22 @@ class AutomaticTeamPlanningService
         $from = max($from, substr((string) $record->season->starts_on, 0, 10));
         $to = min($to, substr((string) $record->season->ends_on, 0, 10));
         if ($from > $to) return $result;
-        $candidates = app(AutomaticTeamPlanningSources::class)->candidates($tenant, $record, $from, $to);
+        $candidates = app(AutomaticTeamPlanningSources::class)->candidates($tenant, $record, $from, $to, $includeTraining);
         if (count($candidates) > (int) config('automatic_planning.max_candidates', 1000)) $this->fail('range');
         $missing = DB::connection('clubunio')->table('clubora.automatic_team_planning_sources as a')
             ->join('clubora.team_events as e', fn ($j) => $j->on('e.tenant_id', '=', 'a.tenant_id')->on('e.id', '=', 'a.event_id')->on('e.team_season_id', '=', 'a.team_season_id'))
             ->where('a.tenant_id', $tenant->id)->where('a.team_season_id', $team)->where('a.managed', true)->where('e.status', 'AKTIV')
+            ->when(! $includeTraining, fn ($q) => $q->where('a.source_kind', 'sfv'))
             ->whereNotIn('a.source_key', array_column($candidates, 'key'))->where('e.starts_at', '>', now()->toIso8601String())
             ->where('e.starts_at', '>=', Time::parse($from, 'Europe/Zurich')->toIso8601String())
             ->where('e.starts_at', '<', Time::parse($to, 'Europe/Zurich')->addDay()->toIso8601String())
+            ->where(fn ($q) => $q->where('a.source_kind', '!=', 'sfv')->orWhereNotExists(fn ($known) => $known
+                ->selectRaw('1')->from('clubora.sfv_schedule as known')->whereColumn('known.tenant_id', 'a.tenant_id')
+                ->whereRaw("a.source_key = 'sfv:' || known.match_id")
+                ->whereRaw('lower(trim(known.state)) IN (?, ?, ?)', ['angesetzt', 'neu angesetzt', 'noch nicht ausgetragen'])
+                ->where('known.starts_at', '>', now()->toIso8601String())
+                ->where('known.starts_at', '>=', Time::parse($record->season->starts_on, 'Europe/Zurich')->startOfDay()->toIso8601String())
+                ->where('known.starts_at', '<', Time::parse($record->season->ends_on, 'Europe/Zurich')->addDay()->startOfDay()->toIso8601String())))
             ->get(['a.source_kind', 'e.starts_at']);
         $result['review'] = $missing->count();
         foreach ($candidates as $candidate) {

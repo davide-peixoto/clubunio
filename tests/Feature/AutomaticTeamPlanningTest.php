@@ -65,8 +65,8 @@ CREATE TABLE clubora.sfv_schedule (id integer PRIMARY KEY, tenant_id integer, ma
         });
         $this->app->instance(SfvPlanningService::class, $sfv);
         $sources = \Mockery::mock(AutomaticTeamPlanningSources::class);
-        $sources->shouldReceive('candidates')->andReturnUsing(fn ($tenant, $team, $from, $to) => array_values(array_filter($this->candidates,
-            fn ($c) => substr($c['input']['starts_at'], 0, 10) >= $from && substr($c['input']['starts_at'], 0, 10) <= $to)));
+        $sources->shouldReceive('candidates')->andReturnUsing(fn ($tenant, $team, $from, $to, $includeTraining = true) => array_values(array_filter($this->candidates,
+            fn ($c) => ($includeTraining || $c['kind'] === 'sfv') && substr($c['input']['starts_at'], 0, 10) >= $from && substr($c['input']['starts_at'], 0, 10) <= $to)));
         $this->app->instance(AutomaticTeamPlanningSources::class, $sources);
         $this->service = app(AutomaticTeamPlanningService::class);
         Http::preventStrayRequests(); Mail::fake();
@@ -121,7 +121,9 @@ CREATE TABLE clubora.sfv_schedule (id integer PRIMARY KEY, tenant_id integer, ma
         self::assertSame(1, $this->service->run($this->tenant, 30)['unchanged']);
         self::assertSame(1, $this->writes);
         $this->candidates = [$this->candidate(time: '19:00')];
-        self::assertSame(1, $this->service->run($this->tenant, 30)['updated']);
+        $moved = $this->service->run($this->tenant, 30);
+        self::assertSame(1, $moved['updated']);
+        self::assertSame(0, $moved['review']);
         self::assertSame($id, $this->db->table('clubora.team_events')->value('id'));
         self::assertSame(9, $this->db->table('clubora.team_participations')->value('revision'));
         self::assertSame('ANWESEND', $this->db->table('clubora.team_participations')->value('attendance'));
@@ -152,6 +154,110 @@ CREATE TABLE clubora.sfv_schedule (id integer PRIMARY KEY, tenant_id integer, ma
         self::assertSame(2, $this->service->run($this->tenant, 30)['protected']);
         self::assertSame(2, $this->db->table('clubora.team_events')->count());
         self::assertSame(2, $this->writes);
+    }
+
+    public function test_season_wide_sfv_does_not_extend_training_horizon_and_preserves_identity_on_moves(): void
+    {
+        $this->configure();
+        $source = $this->candidate();
+        $source['kind'] = 'sfv'; $source['key'] = 'sfv:800'; $source['match_id'] = 800;
+        $source['sfv_revision'] = 1; $source['input']['kind'] = 'MEISTERSCHAFT';
+        foreach (['starts_at', 'ends_at', 'deadline_at'] as $field) $source['input'][$field] = str_replace('2026-12-01', '2027-02-06', $source['input'][$field]);
+        $farTraining = $source; $farTraining['kind'] = 'training'; $farTraining['key'] = 'training:40:2027-02-06';
+        $outside = $source; $outside['key'] = 'sfv:801';
+        foreach (['starts_at', 'ends_at', 'deadline_at'] as $field) $outside['input'][$field] = str_replace('2027-02-06', '2027-07-06', $outside['input'][$field]);
+        $this->candidates = [$source, $farTraining, $outside];
+        foreach (['2027-02-06', '2027-07-06'] as $i => $day) $this->db->table('clubora.sfv_schedule')->insert([
+            'id' => 900 + $i, 'tenant_id' => 1, 'match_id' => 800 + $i, 'team_a_id' => 100,
+            'team_b_id' => 200, 'starts_at' => $day.'T18:00:00+01:00', 'state' => 'angesetzt']);
+        self::assertSame(1, $this->service->run($this->tenant, 30)['created']);
+        self::assertSame(1, $this->db->table('clubora.team_events')->count());
+        $event = $this->db->table('clubora.team_events')->value('id');
+        $this->db->table('clubora.team_participations')->insert(['event_id' => $event, 'member_id' => 42, 'attendance' => 'JA', 'revision' => 3]);
+        self::assertSame(1, $this->service->run($this->tenant, 30)['unchanged']);
+        foreach (['starts_at', 'ends_at', 'deadline_at'] as $field) $source['input'][$field] = str_replace('2027-02-06', '2027-05-06', $source['input'][$field]);
+        $source['sfv_revision'] = 2; $this->candidates = [$source];
+        $this->db->table('clubora.sfv_schedule')->where('id', 900)->update(['starts_at' => '2027-05-06T18:00:00+02:00']);
+        $moved = $this->service->run($this->tenant, 30);
+        self::assertSame(1, $moved['updated']);
+        self::assertSame(0, $moved['review']);
+        self::assertSame($event, $this->db->table('clubora.team_events')->value('id'));
+        self::assertSame('JA', $this->db->table('clubora.team_participations')->value('attendance'));
+        $this->db->table('clubora.team_events')->where('id', $event)->update(['title' => 'Manual override']);
+        self::assertSame(1, $this->service->run($this->tenant, 30)['protected']);
+        self::assertSame('Manual override', $this->db->table('clubora.team_events')->value('title'));
+        Http::assertNothingSent();
+    }
+
+    public function test_sfv_only_source_batches_do_not_project_training_and_reject_other_teams(): void
+    {
+        $active = \Mockery::mock(ActiveTrainingPlan::class);
+        $active->shouldNotReceive('period'); $this->app->instance(ActiveTrainingPlan::class, $active);
+        foreach ([[900, 1, 100], [901, 1, 999], [902, 2, 100]] as [$id, $tenant, $team]) {
+            $this->db->table('clubora.sfv_schedule')->insert(['id' => $id, 'tenant_id' => $tenant, 'match_id' => $id,
+                'team_a_id' => $team, 'title' => 'Synthetic match', 'starts_at' => '2027-02-06T18:00:00+01:00', 'state' => 'noch nicht ausgetragen', 'revision' => 1]);
+        }
+        $rows = (new AutomaticTeamPlanningSources)->candidates($this->tenant, TeamSeason::with(['team', 'season'])->findOrFail(30), '2027-02-01', '2027-02-14', false);
+        self::assertSame(['sfv:900'], array_column($rows, 'key'));
+        Http::assertNothingSent();
+    }
+
+    public function test_mobile_status_is_scoped_and_never_reports_a_successful_job_from_enabled_setting(): void
+    {
+        $this->db->statement('ALTER TABLE clubora.sfv_schedule ADD COLUMN host_name text');
+        $this->db->statement('ALTER TABLE clubora.sfv_schedule ADD COLUMN guest_name text');
+        $this->db->table('clubora.sfv_schedule')->insert(['id' => 900, 'tenant_id' => 1, 'match_id' => 800,
+            'team_a_id' => 100, 'starts_at' => '2027-02-06T18:00:00+01:00', 'state' => 'angesetzt', 'revision' => 1]);
+        $api = app(\App\ClubUnio\Mobile\MobilePlanningFederationData::class);
+        $read = fn () => $api->index(new \Illuminate\Http\Request, $this->actor, $this->tenant)['Verbandsspiele'][0];
+        self::assertSame('manual', $read()['PlanningState']);
+        self::assertTrue($read()['CanAccept']);
+        $this->configure();
+        self::assertSame('pending', $read()['PlanningState']);
+        self::assertTrue($read()['AutomaticPlanningEnabled']);
+        self::assertFalse($read()['CanAccept']);
+        $this->db->table('clubora.sfv_schedule')->where('id', 900)->update(['state' => 'abgesagt']);
+        self::assertSame('review', $read()['PlanningState']);
+        self::assertFalse($read()['CanAccept']);
+        $event = $this->save($this->tenant, null, $this->candidate()['input'] + ['sfv_match_id' => 800]);
+        self::assertSame('accepted', $read()['PlanningState']);
+        self::assertTrue($read()['Accepted']);
+        $this->db->table('clubora.team_events')->where('id', $event)->update(['deleted_at' => now()->toIso8601String()]);
+        self::assertSame('removed', $read()['PlanningState']);
+        self::assertTrue($read()['Removed']);
+        self::assertFalse($read()['CanAccept']);
+        config(['automatic_planning.tenant_ids' => [2]]);
+        self::assertFalse($read()['AutomaticPlanningEnabled']);
+        Http::assertNothingSent();
+    }
+
+    public function test_season_fact_bound_fails_instead_of_silently_truncating_far_future_matches(): void
+    {
+        $this->configure();
+        config(['automatic_planning.max_candidates' => 1]);
+        foreach ([900, 901] as $id) $this->db->table('clubora.sfv_schedule')->insert([
+            'id' => $id, 'tenant_id' => 1, 'match_id' => $id, 'team_a_id' => 100,
+            'starts_at' => '2027-02-06T18:00:00+01:00']);
+        try {
+            $this->service->run($this->tenant, 30);
+            self::fail('An oversized season must not silently omit matches.');
+        } catch (\Illuminate\Validation\ValidationException) {
+            self::assertSame(0, $this->db->table('clubora.team_events')->count());
+        }
+    }
+
+    public function test_next_season_does_not_receive_season_wide_import_before_it_starts(): void
+    {
+        $this->configure();
+        $this->db->table('clubora.seasons')->where('id', 20)->update(['starts_on' => '2027-08-01', 'ends_on' => '2028-06-30']);
+        $this->db->table('clubora.sfv_schedule')->insert(['id' => 900, 'tenant_id' => 1, 'match_id' => 800,
+            'team_a_id' => 100, 'starts_at' => '2027-08-06T18:00:00+02:00']);
+        $source = $this->candidate(); $source['kind'] = 'sfv'; $source['key'] = 'sfv:800';
+        foreach (['starts_at', 'ends_at', 'deadline_at'] as $field) $source['input'][$field] = str_replace('2026-12-01', '2027-08-06', $source['input'][$field]);
+        $this->candidates = [$source];
+        self::assertSame(0, $this->service->run($this->tenant, 30)['created']);
+        self::assertSame(0, $this->writes);
+        Http::assertNothingSent();
     }
 
     public function test_sfv_stable_match_key_reuses_the_existing_import_service(): void
