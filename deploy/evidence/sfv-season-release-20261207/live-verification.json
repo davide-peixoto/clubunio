@@ -1,0 +1,95 @@
+{
+  "prod_receipt": {
+    "health": 200,
+    "hashes": {
+      "app/ClubUnio/Services/AutomaticTeamPlanningSources.php": "ea9ccb8f25efd56b9f3e3b7aea7c5c36d5d5798479c8a6b53e7c260a3b8ff5b8",
+      "app/ClubUnio/Services/AutomaticTeamPlanningService.php": "f2ae9a8e54fa21413907f3e39fed0f290b18e0c29f4726ffa4aac4c18669fad7",
+      "app/ClubUnio/Mobile/MobilePlanningFederationData.php": "62157bb1f6a77264eadb37d94e2a84b8b457985a6dbc0d2f4684d43227af71c6",
+      "tools/sfv-season-native-qa.php": "b7d637dc1e877c545616dd7d43299a990e6434b976e642ddfdd37957eafca230"
+    },
+    "target": "prod",
+    "files": 4,
+    "source_commit": "4b5e7218b1f9e4ef2351a48f0de43ed52b8f6954",
+    "backup": "/root/clubunio-releases/sfv-season-20261207-prod-1796643642862462759",
+    "qa": {
+      "target": "prod",
+      "copy": false,
+      "database": "clubunio_prod",
+      "checks": [
+        "mobile_automatic_pending",
+        "near_training_and_far_sfv_created",
+        "training_horizon_not_extended",
+        "outside_season_not_imported",
+        "repeat_is_idempotent_de_en",
+        "far_future_move_not_false_missing",
+        "move_keeps_event_identity",
+        "attendance_unchanged",
+        "mobile_accepted_status",
+        "manual_override_protected",
+        "manual_title_retained",
+        "mobile_removed_blocked",
+        "revoked_delegation_denied",
+        "no_provider_calls",
+        "no_delivery_team_planning_messages",
+        "no_delivery_notifications",
+        "no_delivery_mobile_inbox",
+        "no_delivery_mobile_push_outbox",
+        "runtime_role_retained",
+        "fixtures_rolled_back"
+      ],
+      "failed": 0,
+      "rollback": true,
+      "provider_calls": 0,
+      "outbound_delivery": 0
+    },
+    "protected_configuration_preserved": true,
+    "data_migration": false
+  },
+  "gate": {
+    "status": "activated",
+    "private_proof": "/root/clubunio-svs-production/release-checks/6c2cf1226c6a47ba835e5332e177a748/apply-f805c75aea2a433393c35ae2ae3b119b/proof.json",
+    "schema_sha256": "2c27ea69429a43833bbc55b8cbdf1f4f7aa6a91d3efdc58630016c7c183865f1"
+  },
+  "copy_summary": {
+    "status": "passed",
+    "source_commit": "4b5e7218b1f9e4ef2351a48f0de43ed52b8f6954",
+    "schema_sha256": "2c27ea69429a43833bbc55b8cbdf1f4f7aa6a91d3efdc58630016c7c183865f1",
+    "merge": {
+      "inserted": 6,
+      "updated": 178,
+      "missing_review": 0,
+      "conflicts": 0
+    },
+    "repeat_writes": 0,
+    "native_checks": 273,
+    "live_writes": false,
+    "runtime_baseline_mismatches": []
+  },
+  "samples": [
+    {
+      "match_id": 4410294,
+      "team_season_id": 821,
+      "events": 1
+    },
+    {
+      "match_id": 4415857,
+      "team_season_id": 835,
+      "events": 1
+    }
+  ],
+  "temporary_copies_remaining": 0,
+  "https": {
+    "dev": {
+      "/up": 200,
+      "/api/mobile/v1/clubs/12/planning/federation-matches": 401
+    },
+    "stage": {
+      "/up": 200,
+      "/api/mobile/v1/clubs/12/planning/federation-matches": 401
+    },
+    "prod": {
+      "/up": 200,
+      "/api/mobile/v1/clubs/12/planning/federation-matches": 401
+    }
+  }
+}

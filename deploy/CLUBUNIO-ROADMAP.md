@@ -17,8 +17,9 @@ unveraendert; drei gezielte Parameterwerte, keine Fachdatenpromotion.
 ## Saisonweite SFV-Teamautomatik (07.12.2026)
 
 Bekannte SFV-Spiele bis Saisonende, Trainings weiterhin56Tage. App mit
-SFV-Status und geschuetztem manuellem Restablauf. Quellcodepaket; Serverrelease
-und neuer App-Build separat. [Vertrag und Abnahme](CLUBUNIO-SFV-SEASON-AUTOMATION-20261207.md).
+SFV-Status und geschuetztem manuellem Restablauf. Backend auf DEV, Stage und
+PROD mit je20 nativen Checks und PROD-Gate ausgerollt;27 zusaetzliche Termine,
+Wiederholung0Neuanlagen. Neuer App-Build fuer die Darstellung erforderlich. [Vertrag und Abnahme](CLUBUNIO-SFV-SEASON-AUTOMATION-20261207.md).
 
 ## Zahlungskonten und dauerhafter Ereigniseingang (07.12.2026)
 

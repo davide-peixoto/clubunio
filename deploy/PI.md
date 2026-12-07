@@ -1,5 +1,16 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Saisonweite SFV-Teamautomatik ausgerollt (07.12.2026)
+
+Drei Fachdateien und nativer CLI-Pruefer auf DEV, Stage und PROD. Je20 native
+Rollbackchecks; PROD zusaetzlich frische Kopie und verpflichtender Release-Gate
+mit273 Erhaltungschecks, Wiederholung0Writes und unveraendertem Schema192.
+Regulaerer stummer Planungsdienst:28 Teams,27 neue Termine, Wiederholung0Neue.
+Die beiden Februarspiele sind je einmal enthalten. Keine Konfigurations-/Opt-in-
+Aenderung, kein Live-Deltaimport; neuer App-Build fuer den SFV-Status bleibt noetig.
+[Vertrag, Belege und Rueckweg](CLUBUNIO-SFV-SEASON-AUTOMATION-20261207.md).
+
+
 ## Bexio: echter Stage-Test und PROD-Freigabe (07.12.2026)
 
 Eigene Stage-Verbindung und echter Testtransfer mit Empfaenger-, Positions-,

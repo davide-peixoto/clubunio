@@ -1,0 +1,14 @@
+{
+  "prepared": true,
+  "release_id": "6c2cf1226c6a47ba835e5332e177a748",
+  "source_commit": "4b5e7218b1f9e4ef2351a48f0de43ed52b8f6954",
+  "command": [
+    "/usr/bin/python3",
+    "/root/clubunio-releases/sfv-season-release-20261207/source.py",
+    "prod",
+    "/root/clubunio-releases/sfv-season-release-20261207/payload-prod.json",
+    "e9fda1e52c078a059658af5ac533d75327bf3e1121935e561f5664b7e017d342"
+  ],
+  "snapshot_utc": "2026-12-07T11:07:55+00:00",
+  "runtime_files": 16
+}
