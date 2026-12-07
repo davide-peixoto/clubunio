@@ -1,11 +1,17 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
-## Zahlungsanbieter-Sandbox in Entwicklung (07.12.2026)
+## Zahlungsanbieter-Sandbox auf DEV und Stage (07.12.2026)
 
-Stripe, SumUp und Worldline Saferpay: zentrale Sandbox-Konfiguration, dauerhafte
-Webhooks, App-Rücksprung und Provider-Abgleich. DEV native QA50 bestanden;
-Provider-E2E und vollständige Abschlussprüfung laufen. Payrexx zurückgestellt;
-Stage-Promotion erst nach den Abnahme-Gates. [Vertrag und Stand](CLUBUNIO-PAYMENT-SANDBOX-20261207.md).
+Stripe, SumUp und Worldline Saferpay: zentrale mandantengebundene Konfiguration,
+dauerhafte Webhooks, App-Rücksprung und Provider-Abgleich. Echte Sandbox-E2E auf
+DEV bestanden; DEV und Stage jeweils 50 native und 7 öffentliche HTTP-Prüfungen
+grün. Vollständige isolierte Backend-Prüfung: 2797 Tests/154276 Assertions;
+mobile Prüfung: 1460 Tests, Analyse und Sprachen grün. Stage: 80 Dateien,
+6 additive Migrationen/8 Tabellen, Worker aktiv; alle bestehenden Mandanten
+für Onlinezahlungen weiterhin aus, keine DEV-Zugangsdaten oder Daten übernommen.
+Payrexx zurückgestellt. GitHub-Testalarm als synthetische Fixture geklärt;
+QA-Signaturwert jetzt pro Lauf zufällig. Geräte-E2E des letzten App-Artefakts
+bleibt offen. [Vertrag und Releasebeleg](CLUBUNIO-PAYMENT-SANDBOX-20261207.md).
 
 ## Kompakte Integrationsverwaltung (07.12.2026, DEV)
 

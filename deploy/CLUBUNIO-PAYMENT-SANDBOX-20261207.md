@@ -54,7 +54,7 @@ zurückgerollten Fixtures bestanden. Der Installer prüft Quellhashes und erhäl
 native Auth-Abweichungen. Bei fehlgeschlagener QA setzt er Code und Cache zurück;
 zwei Fehler des nativen Prüfskripts wurden vor der erfolgreichen Abnahme behoben.
 
-Stage besitzt die Grundlagen bisher nicht. Der Promotionpfad berücksichtigt
+Stage besass vor der Promotion die Grundlagen nicht. Der Promotionpfad berücksichtigt
 sechs additive Migrationen mit acht Tabellen, eigene Sicherung/Restoreprobe,
 Owner/ACL, bestehende Stage-Quellen und getrennte Konfiguration. Kein DEV-Datenimport.
 Die bestehende serverseitige Plattformdarstellung bleibt erhalten; kein React-
@@ -101,8 +101,7 @@ Der zusammengeführte Stand ef0a52ab bestand den vollständigen isolierten Lauf:
 Der verpflichtende Pre-Push-Hook lief ohne Umgehung; Commit ist synchronisiert. Ein vorheriger
 Arbeitslauf hatte2776 erfolgreiche Tests und einen Routing-Tamperfehler (302 statt
 422). Der Controller wurde korrigiert,17 betroffene Tests/149Assertions bestanden;
-keine Assertions oder Skips wurden abgeschwächt. Finaler Stage-Release und neue
-GitHub-Belege stehen bis zum Abschluss der Gates aus.
+keine Assertions oder Skips wurden abgeschwächt. Stage-Release und GitHub-Abnahme des finalen Runtime-Commits sind abgeschlossen.
 
 ## Mobile
 
@@ -118,8 +117,10 @@ SumUp/Saferpay bleiben fragmentfrei. Der korrigierte APK-Hash lautet
 bdd8cdc5fe3705f822ec6e1a303d0e376c2afc0ff64c07e06229b73d1db0904a.
 Die native Intentdeklaration dieses APK wurde geprüft; Installation/Warm-Intent
 waren beim davor gebauten kompatiblen Kandidaten erfolgreich. Ein sichtbarer
-Kaltstart und der authentifizierte Rechnungsablauf auf dem Gerät sind wegen des
-inzwischen offline befindlichen Emulators noch nicht interaktiv abgenommen.
+Kaltstart und der authentifizierte Rechnungsablauf des letzten Artefakts sind
+noch nicht interaktiv abgenommen: die erneuten Installations- und Hashproben
+auf dem wieder erreichbaren Emulator überschritten ihre Grenzen. Ein iOS-Build
+wurde auf diesem Windows-Host nicht geprüft.
 Die vollständige mobile Prüfung auf Commit5443462 ist bestanden:1460 Tests,
 Analyse und Sprachprüfung; ein unveränderter Bestandsskip. GitHub bestätigt
 denselben Commit: https://github.com/davide-peixoto/clubunio_mobile/actions/runs/47869239945.
@@ -133,6 +134,43 @@ HEAD-Dateibaum enthalten. GitHub-Alarm1 wurde mit exaktem Fixture-/Dateiabgleich
 als `used_in_tests` geschlossen. Keine echte Credential-Rotation erforderlich.
 Die QA erzeugt ihren Testwert nun pro Lauf zufällig und verwendet denselben
 Wert für zurückgerollte Verbindung und HMAC. Assertions bleiben unverändert.
-Vor Stage werden native QA und vollständiger isolierter Lauf erneut geprüft.
+Die Wiederholungen vor Stage sind bestanden: native QA50 und vollständiger
+isolierter Lauf2797/154276 auf Commit6cfd4981, unveränderte1296 Opt-in-Skips.
+Beide GitHub-Prüfungen desselben Commits sind grün.
 
 Alarm: https://github.com/davide-peixoto/clubunio/security/secret-scanning/1
+
+## Stage-Abnahme abgeschlossen (07.12.2026)
+
+Das versiegelte Paket aus Commit `6cfd498129dbb85a9287b8c3c4effd10d1f477cf`
+ist auf https://stage.clubunio.com installiert: 80 Dateien, sechs additive
+Migrationen und acht Tabellen. Native QA50 und HTTP7 sind grün. FPM wurde
+explizit neu geladen; der eigene Sandbox-Timer ist aktiviert und sein letzter
+Durchlauf erfolgreich. Neue öffentliche Assets sind für nginx lesbar;
+vorhandene Dateirechte und ACLs wurden erhalten. Maintenance ist ausgeschaltet.
+
+Alle acht neuen Tabellen sind nach zurückgerollter QA leer. Die fünf bestehenden
+Stage-Mandanten haben weiterhin keine aktive Onlinezahlungsregel; es wurden
+weder DEV-Daten, Demo-Mandant noch Provider-Zugangsdaten übertragen. Die globale
+Sandbox-Freigabe ist im geprüften Konfigurationscache gesetzt, nicht durch eine
+Kopie privater .env-Dateien. Ein künftiger Cache-Neuaufbau muss die freigegebenen
+Umgebungsflags erneut berücksichtigen; der Worker prüft diese vor jedem Lauf.
+
+Der finale isolierte Lauf bestand2797 Tests/154276 Assertions in694,49s, mit
+1296 unveränderten nativen Opt-in-Skips. Zusätzlich16 Release-/Worker-Tests,
+8 Frontend-Tests und3092 DE/EN-Schlüssel grün. GitHub für denselben Runtime-Commit:
+[Offline-Regression](https://github.com/davide-peixoto/clubunio/actions/runs/47889220785),
+[Plattform/PostgreSQL](https://github.com/davide-peixoto/clubunio/actions/runs/47889220546).
+
+Zusätzlicher Core-Debug-Build aus dem geprüften Mobile-Commit5443462:
+`com.my.clubunio.core`,0.1.0(29), SHA256
+`5127c7048c6ab28cfd5f08ce81626fabb3e8c56ade6cb00f6a4bf1b00158cf61`.
+Artefakt: `mobile/.dart_tool/clubunio-brand/clubunio/artifacts/clubunio-debug.apk`.
+Vor dem Login Stage über die bestehende Umgebungsauswahl wählen; die
+Standardumgebung dieses generischen Builds bleibt unverändert. Der feste
+DEV-Build bleibt separat erhalten. Kein Store- oder Updatekatalog-Release.
+
+Maschinenlesbarer, von Credentials und Checkout-URLs bereinigter
+[Releasebeleg](evidence/payment-sandbox-dev-stage-20261207/release.json).
+Die interaktive Geräte-E2E-Abnahme bleibt als offener Folgepunkt dokumentiert;
+Stage enthält den geprüften Backend-/API-Stand, keine abgeschlossene Geräteabnahme.

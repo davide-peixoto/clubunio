@@ -104,11 +104,9 @@
   "database_transfer_from_dev": false,
   "apply_implemented": true,
   "required_next_steps": [
-    "Refresh proposed source package after final DEV changes",
-    "Collect and seal genuine acceptance receipts",
-    "Stage database prepare/restore rehearsal",
-    "Apply only after pinned gates pass",
-    "Check public Stage HTTP smoke after native Stage rollback QA"
+    "Configure each Stage tenant explicitly with separate encrypted sandbox connection; no automatic DEV promotion",
+    "Complete visible authenticated device E2E and iOS build verification",
+    "Payrexx remains deferred"
   ],
   "installer": "deploy/install-payment-sandbox-stage.py",
   "gate_receipts": [
@@ -117,5 +115,8 @@
     "native app scheme+mobile suite",
     "isolated full backend suite at final commit and exact proposed source manifest",
     "Stage encrypted backup restored with original ownership/ACL and DDL rollback proof"
-  ]
+  ],
+  "release_status": "installed_and_accepted",
+  "runtime_source_commit": "6cfd498129dbb85a9287b8c3c4effd10d1f477cf",
+  "release_evidence": "deploy/evidence/payment-sandbox-dev-stage-20261207/release.json"
 }
