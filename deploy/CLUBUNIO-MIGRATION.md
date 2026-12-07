@@ -1,5 +1,19 @@
 # ClubUnio migration work packages
 
+## Kompakte Integrationsverwaltung (07.12.2026, DEV)
+
+Vier Zahlungszuordnungen als kurze aufklappbare Zeilen; Zahlungsanbieter und
+Buchhaltung getrennt. Formulare, Testwerkzeuge und bestehende Sandbox-Konfiguration
+werden erst beim Bearbeiten sichtbar. Fehler oeffnen passende Bereiche, Sandbox-
+und Simulationseingaben bleiben getrennt; Passwortfelder werden nie vorbefuellt.
+14 UI-Tests/743 Assertions, DE/EN und27 native lesende Renderchecks erfolgreich.
+Sieben Runtime-Dateien, CSS200 mit passendem Hash; Konfiguration, Routen und
+bestehende Sandbox-Transporte unveraendert. Keine Daten-/Zahlungsaktionen.
+Browser-Sichtpruefung wegen Debugger-/Eingabegeometriefehler offen. Eigenstaendige
+CLI-Sandboxfixture liegt ausserhalb des UI-Deltas; ihr Vor-/Nachhash ist beobachtet.
+Isolierter Gesamtlauf vor Push und exakte GitHub-Commitpruefung bleiben verbindlich.
+[Abnahme und Runtime-Pins](evidence/payment-routing-dev-20261207/compact-ui.json).
+
 ## Sichtbarer Integrationseinstieg beim Verein (07.12.2026)
 
 DEV-Vereinsansicht: Integrationen als direkter Reiter nach Allgemein und als
