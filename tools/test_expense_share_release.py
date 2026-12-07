@@ -3,12 +3,14 @@ import base64
 import copy
 import importlib.util
 import json
+import os
 import pathlib
 import re
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'deploy'))
@@ -138,6 +140,7 @@ class ExpenseShareReleaseTest(unittest.TestCase):
             bad = copy.deepcopy(self.proof); mutate(bad)
             with self.assertRaises(RuntimeError): contract.verify_copy_proof(bad, self.manifest, self.files, now=10001)
 
+
     def test_copy_proof_binds_migration_sql_and_each_runtime_service_and_existing_business_bytes(self):
         mutations = [lambda q: q['qa'].update(sql_sha256='c'*64), lambda q: q['qa'].update(migration_sha256='c'*64),
             lambda q: q['qa']['runtime_sources_sha256'].update({contract.RUNTIME_SOURCES[0]: 'c'*64}),
@@ -147,6 +150,27 @@ class ExpenseShareReleaseTest(unittest.TestCase):
         for mutate in mutations:
             bad = copy.deepcopy(self.proof); mutate(bad)
             with self.assertRaises(RuntimeError): contract.verify_copy_proof(bad, self.manifest, self.files, now=10001)
+
+
+class ExpenseReleaseBaselineTest(unittest.TestCase):
+    def test_default_and_explicit_baselines_resolve_to_ancestor_commits_and_reject_divergent_history(self):
+        spec = importlib.util.spec_from_file_location('expense_release_builder', ROOT/'tools/build-expense-share-release.py')
+        builder = importlib.util.module_from_spec(spec); spec.loader.exec_module(builder)
+        with tempfile.TemporaryDirectory(prefix='expense-release-baseline-') as temp:
+            repo = pathlib.Path(temp)
+            env = dict(os.environ, GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull)
+            def git(*args):
+                return subprocess.check_output(['git','-c','user.name=Synthetic Test','-c','user.email=test@example.invalid','-c','commit.gpgsign=false',*args],cwd=repo,env=env,text=True,stderr=subprocess.PIPE).strip()
+            git('init','-q','--initial-branch=main')
+            (repo/'file').write_text('baseline'); git('add','file'); git('commit','-qm','Synthetic baseline'); first=git('rev-parse','HEAD')
+            (repo/'file').write_text('candidate'); git('add','file'); git('commit','-qm','Synthetic candidate'); second=git('rev-parse','HEAD')
+            git('checkout','-qb','side',first); (repo/'file').write_text('divergent'); git('add','file'); git('commit','-qm','Synthetic divergent'); side=git('rev-parse','HEAD')
+            with patch.object(builder,'ROOT',repo), patch.object(builder,'BASE',first):
+                self.assertEqual((second,first),builder.resolve_revisions(second))
+                self.assertEqual((second,first),builder.resolve_revisions(second,first[:8]))
+                self.assertEqual((second,second),builder.resolve_revisions(second,second))
+                with self.assertRaises(RuntimeError): builder.resolve_revisions(second,side)
+
 
 
 if __name__ == '__main__':

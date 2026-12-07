@@ -231,7 +231,7 @@ SQL;
 }
 $runtimeSources = [];
 foreach (['app/ClubUnio/Services/ExpenseMatchIntegrity.php', 'app/ClubUnio/Services/ExpenseService.php', 'app/ClubUnio/Mobile/SharedExpenseMail.php', 'app/ClubUnio/Mobile/MobileExpenseSharedReceipts.php', 'app/ClubUnio/Mobile/MobileExpenseController.php',
-    'app/ClubUnio/Mobile/OpenAiExpenseOcrProvider.php', 'app/ClubUnio/Mobile/OpenAiExpenseOcrWork.php', 'app/ClubUnio/Services/TenantAiGateway.php'] as $file) {
+    'app/ClubUnio/Mobile/OpenAiExpenseOcrProvider.php', 'app/ClubUnio/Mobile/OpenAiExpenseOcrWork.php', 'app/ClubUnio/Services/TenantAiGateway.php', 'app/ClubUnio/Services/CatalogService.php'] as $file) {
     $path = ($argv[3] ?? $root).'/'.$file;
     $runtimeSources[$file] = is_file($path) ? hash_file('sha256', $path) : null;
 }

@@ -110,7 +110,9 @@ SQL);
         $this->assertSame($usage->actual_microusd, $this->work()->actual_microusd);
         Http::assertSentCount(3);
         Http::assertSent(fn ($r) => $r->url() === 'https://api.openai.com/v1/responses' && $r->hasHeader('X-Client-Request-Id', $work->id)
-            && $r->hasHeader('OpenAI-Project', 'proj_synthetic_fixture') && $r['store'] === false && $r['input'][0]['content'][1]['file_id'] === 'file_fixture');
+            && $r->hasHeader('OpenAI-Project', 'proj_synthetic_fixture') && $r['store'] === false && $r['input'][0]['content'][1]['file_id'] === 'file_fixture'
+            && str_contains($r['input'][0]['content'][0]['text'], 'YYYY-MM-DD')
+            && $r['text']['format']['schema']['properties']['date']['pattern'] === '^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
         $claim = app(MobileExpenseOcrProvenance::class)->claim($this->actor, $this->tenant, ['receipt_token' => $this->receipt, 'receipt_revision' => 1,
             'ocr_source_revision' => 1, 'ocr_work_id' => $work->id, 'ai_suggested_amount' => '50.00']);
         $this->assertSame('50.0000', $claim['suggested_amount']);
@@ -191,5 +193,31 @@ SQL);
         $this->assertArrayNotHasKey('suggestion', $payload);
         Http::assertSentCount(3);
         Http::assertSent(fn ($r) => $r->method() === 'DELETE');
+    }
+
+    public function test_observed_synthetic_swiss_date_response_replays_without_another_provider_call(): void
+    {
+        $response = json_decode(file_get_contents(base_path('tests/Fixtures/openai-expense-swiss-date.json')), true, 16, JSON_THROW_ON_ERROR);
+        $result = app(OpenAiExpenseOcrProvider::class)->suggestion($response);
+        $this->assertSame(42.3, $result['suggestion']['Betrag']);
+        $this->assertSame('2026-12-07', $result['suggestion']['SpielDatum']);
+        $this->assertSame(123456, $result['suggestion']['SFVMatchID']);
+        $this->assertSame(1.0, $result['confidence']);
+        $this->assertNull($result['suggestion']['Gegner']);
+        $this->assertSame('openai', $result['meta']['provider']);
+        Http::assertNothingSent();
+    }
+
+    public function test_dotted_dates_are_calendar_checked_and_ambiguous_or_invalid_dates_are_not_guessed(): void
+    {
+        $provider = app(OpenAiExpenseOcrProvider::class);
+        foreach (['7.12.2026' => '2026-12-07', '29.2.2028' => '2028-02-29', '2026-12-07' => '2026-12-07'] as $input => $expected) {
+            $this->assertSame($expected, $provider->suggestion($this->body(['date' => $input]))['suggestion']['SpielDatum']);
+        }
+        foreach (['31.02.2026', '29.2.2026', '2026-02-31', '03/04/2026', '12.07.26', '7.12.', 'unknown'] as $invalid) {
+            try { $provider->suggestion($this->body(['date' => $invalid])); $this->fail('Invalid or ambiguous date accepted'); }
+            catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $error) { $this->assertSame(502, $error->getStatusCode()); }
+        }
+        Http::assertNothingSent();
     }
 }

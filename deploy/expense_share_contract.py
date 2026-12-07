@@ -14,7 +14,7 @@ NAMES = [
  'app/ClubUnio/Mobile/MobileExpenseSharedReceipts.php', 'app/ClubUnio/Mobile/SharedExpenseMail.php',
  'app/ClubUnio/Resources/ExpenseFields.php', 'app/ClubUnio/Resources/ExpenseTypeResource.php',
  'app/ClubUnio/Resources/Relations/ExpenseLinesRelationManager.php',
- 'app/ClubUnio/Services/ExpenseService.php', 'app/ClubUnio/Services/ExpenseMatchIntegrity.php',
+ 'app/ClubUnio/Services/ExpenseService.php', 'app/ClubUnio/Services/ExpenseMatchIntegrity.php', 'app/ClubUnio/Services/CatalogService.php',
  'app/ClubUnio/Services/ExpenseMatchValidationException.php',
  'database/clubunio/2026_12_07_210000_expense_match_integrity.php',
  'lang/de/expense_match.php', 'lang/en/expense_match.php', 'lang/de/expense_share.php', 'lang/en/expense_share.php',
@@ -34,7 +34,7 @@ MIGRATION = 'database/clubunio/2026_12_07_210000_expense_match_integrity.php'
 RUNTIME_SOURCES = ['app/ClubUnio/Services/ExpenseMatchIntegrity.php', 'app/ClubUnio/Services/ExpenseService.php',
  'app/ClubUnio/Mobile/SharedExpenseMail.php', 'app/ClubUnio/Mobile/MobileExpenseSharedReceipts.php', 'app/ClubUnio/Mobile/MobileExpenseController.php',
  'app/ClubUnio/Mobile/OpenAiExpenseOcrProvider.php', 'app/ClubUnio/Mobile/OpenAiExpenseOcrWork.php',
- 'app/ClubUnio/Services/TenantAiGateway.php']
+ 'app/ClubUnio/Services/TenantAiGateway.php', 'app/ClubUnio/Services/CatalogService.php']
 NATIVE_CHECKS = {'legacy_rows_not_guessed_or_claimed', 'legacy_values_and_revision_unchanged', 'deterministic_categories_only',
  'restricted_app_role', 'secondary_same_copy_identity', 'concurrent_staff_waits_for_first_claim', 'committed_competitor_rejected_atomically',
  'failed_competitor_leaves_no_partial_line_or_claim', 'independent_laundry_category_allowed', 'paid_claim_still_blocks',
