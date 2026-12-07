@@ -27,7 +27,7 @@ FILES = {
 }
 
 
-COPY_CONFIG_PATCH = r'''$p=$argv[1];$x=json_decode(stream_get_contents(STDIN),true);$c=require $p;$d=&$c['database']['connections']['clubunio'];unset($d['url'],$d['read'],$d['write']);$d['host']='127.0.0.1';$d['port']=5432;$d['database']=$x['database'];$d['username']=$x['user'];$d['password']=$x['password'];$c['clubunio']['connection']=$d;$c['logging']['default']='null';$c['cache']['default']='array';$c['session']['driver']='array';$c['view']['compiled']=$x['root'].'/storage/framework/views';$c['logging']['channels']['single']['path']=$x['root'].'/storage/logs/laravel.log';file_put_contents($p,'<?php return '.var_export($c,true).';');'''
+COPY_CONFIG_PATCH = r'''$p=$argv[1];$x=json_decode(stream_get_contents(STDIN),true);$c=require $p;$d=&$c['database']['connections']['clubunio'];unset($d['url'],$d['read'],$d['write']);$d['host']='127.0.0.1';$d['port']=5432;$d['sslmode']='disable';unset($d['sslrootcert']);$d['database']=$x['database'];$d['username']=$x['user'];$d['password']=$x['password'];$c['clubunio']['connection']=$d;$c['logging']['default']='null';$c['cache']['default']='array';$c['session']['driver']='array';$c['view']['compiled']=$x['root'].'/storage/framework/views';$c['logging']['channels']['single']['path']=$x['root'].'/storage/logs/laravel.log';file_put_contents($p,'<?php return '.var_export($c,true).';');'''
 
 
 def sha(path):
@@ -97,7 +97,7 @@ def main():
             run(['runuser', '-u', 'postgres', '--', 'pg_restore', '--exit-on-error', '--role=userunio', '--no-owner', '--no-privileges', '-d', database], dump.read_bytes())
             sql(database, "CREATE ROLE "+role+" LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION PASSWORD '"+secret+"'")
             role_created = True
-            sql(database, 'GRANT CONNECT ON DATABASE '+database+' TO '+role+'; GRANT USAGE ON SCHEMA clubunio TO '+role+'; GRANT SELECT ON ALL TABLES IN SCHEMA clubunio TO '+role+'; GRANT INSERT,UPDATE ON clubunio.tenant_settings TO '+role+'; GRANT INSERT ON clubunio.setting_changes TO '+role+'; GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA clubunio TO '+role)
+            sql(database, 'GRANT CONNECT ON DATABASE '+database+' TO '+role+'; GRANT USAGE ON SCHEMA clubunio TO '+role+'; GRANT SELECT ON ALL TABLES IN SCHEMA clubunio TO '+role+'; GRANT UPDATE ON clubunio.tenants TO '+role+'; GRANT INSERT,UPDATE ON clubunio.tenant_settings TO '+role+'; GRANT INSERT ON clubunio.setting_changes TO '+role+'; GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA clubunio TO '+role)
             for directory in ['app', 'bootstrap', 'config', 'database', 'routes', 'resources', 'lang']:
                 shutil.copytree(root/directory, lab/directory, ignore=shutil.ignore_patterns('cache') if directory == 'bootstrap' else None)
             run(['cp', '-al', str(root/'vendor'), str(lab/'vendor')])
