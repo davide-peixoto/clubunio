@@ -36,13 +36,20 @@ def main():
   assert gate.schema('clubunio_prod',home)==before
   assert gate.contract(before)==json.loads((ROOT/'code'/gate.CONTRACT).read_text())
   plan=json.loads((HOME/'plan.json').read_text())
+  assert plan['release_id']==failed.parent.name
+  assert json.loads((failed/'proof.json').read_text())['source_commit']==plan['source_commit']
+  assert not plan.get('importer_overrides'),'Recovery must use the unchanged frozen importer'
   assert runtime==plan['expected_runtime']
-  plan.update(migration_sql=None,migration_live_sql=None,commands=[],expected_schema_sha256=gate.digest(before))
+  plan.update(migration_sql=None,migration_live_sql=None,commands=[],importer_overrides={},expected_schema_sha256=gate.digest(before))
   snapshot=gate.private(plan['snapshot_dir']);gate.freshness(snapshot)
   proof=gate.rehearse(plan,snapshot,home,inspect=False)
   assert proof['status']=='passed' and proof['repeat_writes']==0 and proof['live_writes'] is False
   assert gate.schema('clubunio_prod',home)==before
   assert all(sha(APP/n)==h for n,h in runtime.items())
+  for name,info in baseline.items():
+   path=APP/name
+   assert not path.is_symlink()
+   assert (sha(path) if path.is_file() else None)==(info['sha256'] if info else None),'Source changed during recovery: '+name
   assert all(sha(ROOT/'code'/n)==h for n,h in release.items())
   assert permit['release_sha256']==sha(ROOT/'release-files.json') and not (ROOT/'live-enabled.json').exists()
   shutil.copy2(previous,ROOT/'live-enabled.json')
