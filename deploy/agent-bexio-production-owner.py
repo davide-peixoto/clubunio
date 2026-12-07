@@ -4,7 +4,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import pwd
 import shutil
 import socket
 import subprocess
@@ -19,6 +18,7 @@ NAMES += ['app/ClubUnio/Services/BexioInvoiceVerification.php', 'config/clubunio
 
 
 def main():
+    import pwd
     assert os.geteuid() == 0 and len(sys.argv) == 4 and socket.getfqdn() == 'vps.clubunio.com'
     env, manifest_name, pin = sys.argv[1:]
     assert env in ['stage', 'prod']
