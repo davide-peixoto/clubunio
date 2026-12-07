@@ -14,6 +14,10 @@ Buchhaltung getrennt. Formulare, Testwerkzeuge und bestehende Sandbox-Konfigurat
 werden erst beim Bearbeiten sichtbar. Fehler oeffnen passende Bereiche, Sandbox-
 und Simulationseingaben bleiben getrennt; Passwortfelder werden nie vorbefuellt.
 14 UI-Tests/743 Assertions, DE/EN und27 native lesende Renderchecks erfolgreich.
+Kombinierte UI-/Saferpay-Regression21Tests/929Assertions: spezifische Formular-,
+CSRF-, Szenario- und Disclosurepruefung ersetzt den alten Kartenklassen-Check.
+Tastaturfokus innerhalb der aufklappbaren Zeilen gezeichnet, damit der Rahmen
+durch die abgerundete Begrenzung nicht abgeschnitten wird.
 Sieben Runtime-Dateien, CSS200 mit passendem Hash; Konfiguration, Routen und
 bestehende Sandbox-Transporte unveraendert. Keine Daten-/Zahlungsaktionen.
 Browser-Sichtpruefung wegen Debugger-/Eingabegeometriefehler offen. Eigenstaendige

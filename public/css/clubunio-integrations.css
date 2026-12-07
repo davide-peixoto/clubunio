@@ -16,6 +16,7 @@
 .cu-integrations-item[open]>.cu-integrations-summary::after{transform:rotate(225deg)}
 .cu-integrations .cu-integrations-item[open]>.cu-integrations-summary{margin:0;border-bottom:1px solid var(--owner-border);background:#f7faff}
 .cu-integrations-summary:hover{background:#f7faff}
+.cu-integrations .cu-integrations-summary:focus-visible{outline-offset:-3px}
 .cu-integrations-label{font-size:14px;font-weight:600;color:var(--owner-ink);min-width:0;overflow-wrap:anywhere}
 .cu-integrations-value{font-size:12px;font-weight:400;color:var(--owner-muted);min-width:0;overflow-wrap:anywhere}
 .cu-integrations-edit{font-size:12px;font-weight:500;color:var(--owner-blue);white-space:nowrap}

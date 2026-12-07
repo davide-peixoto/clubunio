@@ -9,8 +9,10 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = '6df581f1ff6dd3dfe27e289ec90e9e28728e1f45'
-SANDBOX_RELEASE = '/root/clubunio-integration-platform-20261207-payment-sandbox-r4'
-SANDBOX_MANIFEST_SHA = '6cbbddc702b431a6824485a8d46d032ea183ee8564530074646bc4f17bec99cf'
+SANDBOX_RELEASE = '/root/clubunio-payment-sandbox-utf8-20261207-r1'
+SANDBOX_MANIFEST_SHA = 'c994411c0ddb64c0cb441e3321315b27d6af6b8014d8e769ae598b1ce4575fd9'
+PREVIOUS_UI_RELEASE = '/root/clubunio-integrations-compact-dev-20261207-r4'
+PREVIOUS_UI_MANIFEST_SHA = '2d98b84f4b51b75ef8f0c066f9da3444185842425645c0a5ca3bad7769d2fe1f'
 
 
 def observe_external_fixture(source):
@@ -27,14 +29,14 @@ def main():
     spec = importlib.util.spec_from_file_location('compact_release', ROOT / 'tools/release-saferpay-dev.py')
     release = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(release)
-    release.OUT = ROOT / 'storage/framework/testing/integrations-compact-dev-20261207-r4'
-    release.REMOTE = '/root/clubunio-integrations-compact-dev-20261207-r4'
-    release.STAGING = '/tmp/clubunio-integrations-compact-dev-20261207-r4'
+    release.OUT = ROOT / 'storage/framework/testing/integrations-compact-dev-20261207-r6'
+    release.REMOTE = '/root/clubunio-integrations-compact-dev-20261207-r6'
+    release.STAGING = '/tmp/clubunio-integrations-compact-dev-20261207-r6'
     release.PREVIOUS_HOMES += ['/root/clubunio-integration-platform-20261206-saferpay',
         '/root/clubunio-integration-platform-20261207-payment-events-r1',
         '/root/clubunio-integration-platform-20261207-payment-routing-r3',
         '/root/clubunio-integration-navigation-dev-20261207',
-        '/root/clubunio-integration-routing-spa-dev-20261207', SANDBOX_RELEASE]
+        '/root/clubunio-integration-routing-spa-dev-20261207', SANDBOX_RELEASE, PREVIOUS_UI_RELEASE]
     release.NAMES = ['resources/views/clubunio/platform/integrations.blade.php',
         'lang/de/integrations.php', 'lang/en/integrations.php',
         'lang/de/payment_routing.php', 'lang/en/payment_routing.php',
@@ -42,10 +44,10 @@ def main():
     code = 'from pathlib import Path;import json;print(json.dumps(json.loads((Path('+repr(SANDBOX_RELEASE)+')/"installed.json").read_text())["manifest"]))'
     sandbox_manifest = json.loads(subprocess.check_output(release.SSH + ['sudo -n python3 -c ' + shlex.quote(code)]))
     assert hashlib.sha256(json.dumps(sandbox_manifest, sort_keys=True, separators=(',', ':')).encode()).hexdigest() == SANDBOX_MANIFEST_SHA
-    release.EXPECTED_BASELINES[release.NAMES[0]] = sandbox_manifest[release.NAMES[0]]
-    for name in release.NAMES[1:5]:
-        before = subprocess.check_output(['git', 'show', BASE + ':' + name], cwd=ROOT)
-        release.EXPECTED_BASELINES[name] = hashlib.sha256(release.native(before)).hexdigest()
+    code = 'from pathlib import Path;import json;print(json.dumps(json.loads((Path('+repr(PREVIOUS_UI_RELEASE)+')/"installed.json").read_text())["manifest"]))'
+    previous_ui = json.loads(subprocess.check_output(release.SSH + ['sudo -n python3 -c ' + shlex.quote(code)]))
+    assert hashlib.sha256(json.dumps(previous_ui, sort_keys=True, separators=(',', ':')).encode()).hexdigest() == PREVIOUS_UI_MANIFEST_SHA
+    release.EXPECTED_BASELINES.update({name: previous_ui[name] for name in release.NAMES})
     if sys.argv[1] == 'prepare':
         release.prepare()
         baseline_path = release.OUT / 'baseline.json'
