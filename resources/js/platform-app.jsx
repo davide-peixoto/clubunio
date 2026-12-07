@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { MonitoringWorkspace } from './platform-monitoring.jsx';
+import { initializePaymentRoutingForms, handlePaymentRoutingChange } from '../../public/js/clubunio-payment-routing.js';
 
 const Workspace = createContext(null);
 const bools = new Set(['autofocus','checked','disabled','hidden','multiple','readonly','required','open','novalidate','formnovalidate','controls','loop','muted','autoplay','allowfullscreen','reversed']);
@@ -215,6 +216,7 @@ function Application({ initial }) {
         return ()=>{mounted.current=false;request.current?.abort();size.removeEventListener('change',resize);window.removeEventListener('popstate',back);};
     },[]);
     useEffect(()=>{
+        initializePaymentRoutingForms(document);
         document.title=page.title;document.documentElement.lang=page.locale;document.body.className=page.body_class;
         for (const href of page.styles) {
             const url=new URL(href,location.href);
@@ -289,7 +291,7 @@ function Application({ initial }) {
         const query=input.value.trim().toLocaleLowerCase();
         document.getElementById(input.dataset.platformTableFilter)?.querySelectorAll('tbody tr').forEach(row=>{row.hidden=!row.textContent.toLocaleLowerCase().includes(query);});
     }
-    return <Workspace.Provider value={{section,menuOpen,mobile,registerDialog}}><div data-platform-react="application" onClick={click} onSubmit={submit} onKeyDown={keydown} onInput={filter} aria-busy={busy}>
+    return <Workspace.Provider value={{section,menuOpen,mobile,registerDialog}}><div data-platform-react="application" onClick={click} onSubmit={submit} onKeyDown={keydown} onInput={filter} onChange={handlePaymentRoutingChange} aria-busy={busy}>
         {busy && <div className="cu-platform-progress" role="status">{labels.loading}</div>}
         {error && <div className="cu-platform-request-error" role="alert"><p>{error}</p><button type="button" onClick={()=>setError(null)}>{labels.close}</button></div>}
         <div key={page.url}>{page.tree.map((node,index)=><Node key={index} node={node} path={String(index)}/>)}</div>

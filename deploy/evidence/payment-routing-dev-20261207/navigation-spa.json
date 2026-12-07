@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-07",
+  "target": "dev",
+  "scope": "React payment-routing form initialization and mode changes",
+  "frontend_tests": 8,
+  "frontend_failures": 0,
+  "frontend_skips": 0,
+  "native_render_checks": 12,
+  "languages": [
+    "de",
+    "en"
+  ],
+  "translation_keys": 3092,
+  "manifest": {
+    "public/js/clubunio-owner.js": "e90696f6572c00d8a25b50cc628783c12c214f5bcfdf050919bc66938792679a",
+    "public/js/clubunio-payment-routing.js": "b170e348d8f878a1a0a041375e80e8f880643081f60698640608393b0dee8145"
+  },
+  "http": [
+    {
+      "path": "https://dev.clubunio.ch/js/clubunio-owner.js",
+      "status": 200,
+      "sha256": "e90696f6572c00d8a25b50cc628783c12c214f5bcfdf050919bc66938792679a"
+    },
+    {
+      "path": "https://dev.clubunio.ch/js/clubunio-payment-routing.js",
+      "status": 200,
+      "sha256": "b170e348d8f878a1a0a041375e80e8f880643081f60698640608393b0dee8145"
+    }
+  ],
+  "config_and_route_cache_unchanged": true,
+  "database_changes": false,
+  "payments_executed": false,
+  "authentication": "synthetic console rendering; component lifecycle and submit tested in isolated Node harness",
+  "runtime_receipt": "/root/clubunio-integration-routing-spa-dev-20261207",
+  "full_regression": "mandatory isolated pre-push hook; exact commit CI checked after push"
+}

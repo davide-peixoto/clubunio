@@ -12,6 +12,15 @@ Auslieferung geprueft; native Layout-Ergaenzung erhalten. Die vollstaendige
 isolierte Regression vor Push und GitHub-Pruefung bleiben verbindlich.
 [Beleg](evidence/payment-routing-dev-20261207/navigation.json).
 
+Nachpruefung: gemeinsamer Formularhelfer initialisiert auch React-Seitenwechsel;
+Aus/Standard leert und deaktiviert die bisherige Verbindung. Acht Frontendtests
+inklusive React-Lifecycle und Submit, reproduzierbarer Owner-Build und3092 DE/EN-
+Schluessel erfolgreich. Zwei JS-Assets auf DEV, erneut12 native Renderchecks und
+HTTP200 mit Manifesthash; Konfiguration und Routencache per Hash unveraendert.
+Unabhaengiges Review ohne offene Befunde; keine Daten-/Zahlungsaktionen. Der
+Frontendtest und der Helper-Pfad sind in Owner-CI eingebunden.
+[Formularabnahme](evidence/payment-routing-dev-20261207/navigation-spa.json).
+
 ## Zahlungsrouting je Verwendungszweck (07.12.2026, DEV)
 
 Verbindliche Vorgabe fuer die Integrationsentwicklung: je Mandant und Umgebung

@@ -9,6 +9,7 @@ on:
       - 'resources/**'
       - 'public/css/clubunio-owner.css'
       - 'public/js/clubunio-owner.js'
+      - 'public/js/clubunio-payment-routing.js'
       - 'lang/**'
       - 'database/clubunio/**'
       - 'tests/**'
@@ -68,6 +69,7 @@ jobs:
       - run: composer install --no-interaction --prefer-dist --no-scripts
       - run: cp .env.example .env && php artisan key:generate --force
       - run: npm ci
+      - run: node --test tests/Frontend/payment-routing.test.mjs
       - run: npm run build:owner
       - run: git diff --exit-code -- public/js/clubunio-owner.js
       - run: php tools/check-translations.php
