@@ -1,5 +1,25 @@
 # ClubUnio migration work packages
 
+## Bexio: echte Stage-Abnahme und PROD-Aktivierung (07.12.2026)
+
+- [x] Eigene Stage-OAuth-Verbindung zur Testfirma, synthetischer echter Transfer
+  Rechnung13602 zu Bexio20 und vollstaendiger DE/EN-Abgleich ohne zweiten POST.
+- [x] Nullable Nullrabatte und implizite CHF-Rundung gegen echte v2-Antwort
+  korrigiert; Positions-, Empfaenger- und Betragsabweichungen bleiben gesperrt.
+- [x] PROD ausschliesslich SV Sissach12, eigene Verbindung und exaktes Firmenprofil;
+  nur einzeln bestaetigte Rechnungsentwuerfe, keine Ausgabe oder Zahlung.
+- [x] Genau drei leere Parameter mit Vorherguards und Audit gesetzt: Deutsch,
+  BLKB und bestaetigte30 Tage. Keine Bankstammdaten oder anderen Fachdaten ersetzt.
+- [x] Schema192 unveraendert; frische PROD-Kopien,273 Erhaltungschecks und
+  Wiederholung0Writes. Wrapper aktiviert, alle Kopiedatenbanken entfernt.
+- [x] Stage54/PROD55 native Rollbackchecks, fuenf echte lesende Firmenchecks,
+  je22 Versandsperrchecks und HTTPS200. Vollstaendige Offline-Grundregression
+  2674 Tests/151890 Assertions; exakter abschliessender Push wird erneut geprueft.
+
+Kein Live-Deltaimport oder echter PROD-Rechnungs-POST. Vorherbilder und gezielter
+Rueckweg erhalten; Claims/Ledger nie loeschen oder fuer Wiederholung zuruecksetzen.
+[Release, Parameter-Rueckweg und Belege](CLUBUNIO-AGENT-BEXIO-PRODUCTION-20261207.md).
+
 ## Zahlungskonten und dauerhafter Ereigniseingang (07.12.2026)
 
 Drei neue Tabellen verbinden Anbieter-Konten, Zahlungsvorgaenge und verschluesselte

@@ -1,5 +1,19 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Bexio: echter Stage-Test und PROD-Freigabe (07.12.2026)
+
+Eigene Stage-Verbindung und echter Testtransfer mit Empfaenger-, Positions-,
+Steuer-, Rundungs- und Betragsabgleich DE/EN erfolgreich: lokale Rechnung13602
+zu Bexio20, kein zweiter POST. PROD nur fuer SV Sissach12 und die fest gebundene
+Bexio-Firma freigegeben; bestaetigte Einzelanlage als Entwurf, keine Ausgabe,
+Nachricht oder Zahlung. Deutsch, BLKB und30 Tage wie bestaetigt gesetzt.
+2674 Offline-Tests/151890 Assertions, Stage54 und PROD55 native Rollbackchecks,
+fuenf echte lesende Firmen-/Verbindungschecks, je22 Versandsperrchecks und
+PROD-Gate273 Erhaltungschecks mit Wiederholung0Writes erfolgreich. Schema192
+unveraendert; drei gezielte Parameterwerte, keine Fachdatenpromotion.
+[Abnahme, Firmenbindung und Rueckweg](CLUBUNIO-AGENT-BEXIO-PRODUCTION-20261207.md).
+
+
 ## Zahlungskonten und dauerhafter Ereigniseingang (07.12.2026)
 
 Drei neue Tabellen verbinden Anbieter-Konten, Zahlungsvorgaenge und verschluesselte

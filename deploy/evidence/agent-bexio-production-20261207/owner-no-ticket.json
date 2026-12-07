@@ -1,0 +1,6 @@
+{
+  "target": "prod",
+  "blocked_without_release_ticket": true,
+  "live_configuration_preserved": true,
+  "provider_posts": 0
+}
