@@ -70,7 +70,9 @@ def main():
 
     def qa(app_root, writable=False, actor=False):
         args = [PHP, str(app_root/'tools/mobile-directory-native-qa.php'), str(app_root), 'rollback' if writable else 'readonly']
-        result = json.loads(run((['runuser', '-u', user, '--'] if actor else [])+args, cwd=app_root))
+        output = run((['runuser', '-u', user, '--'] if actor else [])+args, cwd=app_root)
+        (home/'native-qa-private.log').write_bytes(output)
+        result = json.loads(output)
         assert result['checks'] >= 10 and result['failed'] == 0 and result['rollback'] and result['provider_calls'] == 0
         return result
 
