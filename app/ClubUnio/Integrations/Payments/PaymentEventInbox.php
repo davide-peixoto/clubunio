@@ -83,12 +83,20 @@ final class PaymentEventInbox
                 });
             })->orderBy('id')->limit(100)->lockForUpdate()->get();
             foreach ($rows as $row) {
-                if ((int) $row->attempts >= self::MAX_ATTEMPTS) {
+                $freshHint = $row->mode === 'sandbox' && $this->coalesces($row)
+                    && (int) $row->attempts >= self::MAX_ATTEMPTS && (bool) $row->recheck_requested;
+                if ((int) $row->attempts >= self::MAX_ATTEMPTS && ! $freshHint) {
                     $db->table('clubora.integration_payment_events')->where('id', $row->id)->update(['status' => 'review', 'lease_token' => null, 'lease_expires_at' => null, 'last_error_code' => 'attempt_limit', 'updated_at' => now()]);
 
                     continue;
                 }
-                $db->table('clubora.integration_payment_events')->where('id', $row->id)->update(['status' => 'processing', 'attempts' => (int) $row->attempts + 1, 'lease_token' => Str::random(64), 'lease_expires_at' => now()->addSeconds($leaseSeconds), 'updated_at' => now()]);
+                $updates = ['status' => 'processing', 'attempts' => $freshHint ? 1 : (int) $row->attempts + 1,
+                    'lease_token' => Str::random(64), 'lease_expires_at' => now()->addSeconds($leaseSeconds), 'updated_at' => now()];
+                if ($row->mode === 'sandbox' && $this->coalesces($row) && (bool) $row->recheck_requested) {
+                    $updates['recheck_requested'] = false;
+                }
+                if ($freshHint) $updates['last_error_code'] = null;
+                $db->table('clubora.integration_payment_events')->where('id', $row->id)->update($updates);
 
                 return $this->decode($this->event($scope, (int) $row->id));
             }
@@ -126,7 +134,23 @@ final class PaymentEventInbox
             throw new InvalidArgumentException('invalid_payment_retry_delay');
         }
 
-        return $this->change($scope, $id, $token, fn ($row) => ['status' => (int) $row->attempts >= self::MAX_ATTEMPTS ? 'review' : 'retry', 'available_at' => now()->addSeconds($delaySeconds), 'last_error_code' => $errorCode]);
+        return $this->change($scope, $id, $token, function ($row) use ($errorCode, $delaySeconds) {
+            // A verified fresh callback received during the last provider read
+            // must survive exhaustion of the previous hint's retry budget.
+            if ($row->mode === 'sandbox' && $this->coalesces($row)
+                && (int) $row->attempts >= self::MAX_ATTEMPTS && (bool) $row->recheck_requested) {
+                return ['status' => 'pending', 'attempts' => 0, 'recheck_requested' => false,
+                    'available_at' => now(), 'processed_at' => null, 'last_error_code' => null];
+            }
+
+            $updates = ['status' => (int) $row->attempts >= self::MAX_ATTEMPTS ? 'review' : 'retry',
+                'available_at' => now()->addSeconds($delaySeconds), 'last_error_code' => $errorCode];
+            // The already scheduled read consumes an earlier hint; it must not
+            // remain dirty and later grant an unrelated extra retry cycle.
+            if ($row->mode === 'sandbox' && $this->coalesces($row)) $updates['recheck_requested'] = false;
+
+            return $updates;
+        });
     }
 
     public function review(array $scope, int $id, #[\SensitiveParameter] string $token, string $errorCode): array

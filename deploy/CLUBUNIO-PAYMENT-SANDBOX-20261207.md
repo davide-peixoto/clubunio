@@ -89,6 +89,11 @@ der kompakten Integrationsansicht fand der nächste Gesamtlauf einen veralteten
 CSS-Klassentest. Dieser prüft nun Formularzuordnung, CSRF, geschlossene
 Diagnosebereiche und alle Szenarien;36 betroffene Tests/1004 Assertions bestanden.
 Die sieben öffentlichen DEV-Prüfungen und15 Release-/Worker-Tests sind grün.
+Ein zusätzlicher Review fand einen Last-Retry-Race: frische Rückrufe während
+des letzten Leseversuchs oder vor einem Worker-Ausfall konnten im Review enden.
+Die Inbox erhält diese Hinweise nun unter derselben Sperre; alte Hinweise
+verlängern das Budget nicht, explizite Sicherheitsreviews bleiben gesperrt.
+Vier Regressionen plus Bestandsfälle:21 Tests/152 Assertions bestanden.
 Der vollständige isolierte Lauf des zusammengeführten Stands wird wiederholt. Ein vorheriger
 Arbeitslauf hatte2776 erfolgreiche Tests und einen Routing-Tamperfehler (302 statt
 422). Der Controller wurde korrigiert,17 betroffene Tests/149Assertions bestanden;

@@ -130,4 +130,103 @@ final class SandboxPaymentEventFoundationTest extends TestCase
         try { app(PaymentIdentityStore::class)->transaction($scope, $tx['id']); $this->fail('Disabled sandbox entered'); }
         catch (\LogicException $e) { $this->assertSame('payment_foundation_unavailable', $e->getMessage()); }
     }
+
+    public function test_verified_callback_during_last_retry_is_preserved_but_does_not_remove_retry_bound(): void
+    {
+        [$account, $tx] = $this->reserve(3);
+        $scope = $this->scope(3);
+        $nonce = str_repeat('r', 64);
+        $body = json_encode(['event_type' => 'CHECKOUT_STATUS_CHANGED', 'id' => 'checkout-last-retry']);
+        $ingress = app(SandboxPaymentEventIngress::class);
+        $event = $ingress->callback($scope, $account['id'], $tx['id'], $nonce, $nonce, $body);
+        $inbox = app(PaymentEventInbox::class);
+        for ($attempt = 1; $attempt < PaymentEventInbox::MAX_ATTEMPTS; $attempt++) {
+            $claim = $inbox->claim($scope, $account['id']);
+            $this->assertSame('retry', $inbox->retry($scope, $event['event_id'], $claim['lease_token'], 'sandbox_provider_pending')['status']);
+            $this->travel(61)->seconds();
+        }
+        $last = $inbox->claim($scope, $account['id']);
+        $this->assertSame(PaymentEventInbox::MAX_ATTEMPTS, $last['attempts']);
+        $ingress->callback($scope, $account['id'], $tx['id'], $nonce, $nonce, $body);
+        $again = $inbox->retry($scope, $event['event_id'], $last['lease_token'], 'sandbox_provider_pending');
+        $this->assertSame('pending', $again['status']);
+        $this->assertSame(0, $again['attempts']);
+        $this->assertFalse((bool) $again['recheck_requested']);
+        // With no additional callback the new cycle still has its original bound.
+        for ($attempt = 1; $attempt <= PaymentEventInbox::MAX_ATTEMPTS; $attempt++) {
+            $claim = $inbox->claim($scope, $account['id']);
+            $next = $inbox->retry($scope, $event['event_id'], $claim['lease_token'], 'sandbox_provider_pending');
+            $this->assertSame($attempt === PaymentEventInbox::MAX_ATTEMPTS ? 'review' : 'retry', $next['status']);
+            $this->travel(61)->seconds();
+        }
+        $this->assertNull($inbox->claim($scope, $account['id']));
+        $this->travelBack();
+    }
+
+    public function test_last_attempt_crash_preserves_fresh_callback_and_fences_expired_worker(): void
+    {
+        [$account, $tx] = $this->reserve(3);
+        $scope = $this->scope(3);
+        $nonce = str_repeat('c', 64);
+        $body = json_encode(['event_type' => 'CHECKOUT_STATUS_CHANGED', 'id' => 'checkout-crash']);
+        $ingress = app(SandboxPaymentEventIngress::class);
+        $event = $ingress->callback($scope, $account['id'], $tx['id'], $nonce, $nonce, $body);
+        $inbox = app(PaymentEventInbox::class);
+        for ($attempt = 1; $attempt < PaymentEventInbox::MAX_ATTEMPTS; $attempt++) {
+            $claim = $inbox->claim($scope, $account['id']);
+            $inbox->retry($scope, $event['event_id'], $claim['lease_token'], 'sandbox_provider_pending');
+            $this->travel(61)->seconds();
+        }
+        $crashed = $inbox->claim($scope, $account['id']);
+        $this->assertSame(PaymentEventInbox::MAX_ATTEMPTS, $crashed['attempts']);
+        $ingress->callback($scope, $account['id'], $tx['id'], $nonce, $nonce, $body);
+        $this->assertNull($inbox->claim($scope, $account['id']), 'Live lease was stolen');
+        $this->travel(61)->seconds();
+        $recovered = $inbox->claim($scope, $account['id']);
+        $this->assertSame(1, $recovered['attempts']);
+        $this->assertFalse((bool) $recovered['recheck_requested']);
+        $this->assertNotSame($crashed['lease_token'], $recovered['lease_token']);
+        try { $inbox->finish($scope, $event['event_id'], $crashed['lease_token']); $this->fail('Expired worker acknowledged fresh hint'); }
+        catch (\LogicException) { $this->assertTrue(true); }
+        $this->assertSame('processed', $inbox->finish($scope, $event['event_id'], $recovered['lease_token'])['status']);
+        $this->travelBack();
+    }
+
+    public function test_early_callback_is_consumed_by_scheduled_read_and_cannot_extend_later_retry_budget(): void
+    {
+        [$account, $tx] = $this->reserve(3);
+        $scope = $this->scope(3);
+        $nonce = str_repeat('e', 64);
+        $body = json_encode(['event_type' => 'CHECKOUT_STATUS_CHANGED', 'id' => 'checkout-early']);
+        $ingress = app(SandboxPaymentEventIngress::class);
+        $event = $ingress->callback($scope, $account['id'], $tx['id'], $nonce, $nonce, $body);
+        $inbox = app(PaymentEventInbox::class);
+        for ($attempt = 1; $attempt <= PaymentEventInbox::MAX_ATTEMPTS; $attempt++) {
+            $claim = $inbox->claim($scope, $account['id']);
+            if ($attempt === 1) $ingress->callback($scope, $account['id'], $tx['id'], $nonce, $nonce, $body);
+            $next = $inbox->retry($scope, $event['event_id'], $claim['lease_token'], 'sandbox_provider_pending');
+            $this->assertSame($attempt === PaymentEventInbox::MAX_ATTEMPTS ? 'review' : 'retry', $next['status']);
+            $this->assertFalse((bool) $next['recheck_requested']);
+            $this->travel(61)->seconds();
+        }
+        $this->assertNull($inbox->claim($scope, $account['id']));
+        $this->travelBack();
+    }
+
+    public function test_security_mismatch_keeps_explicit_review_despite_concurrent_verified_hint(): void
+    {
+        [$account, $tx] = $this->reserve(3);
+        $scope = $this->scope(3);
+        $nonce = str_repeat('s', 64);
+        $body = json_encode(['event_type' => 'CHECKOUT_STATUS_CHANGED', 'id' => 'checkout-security']);
+        $ingress = app(SandboxPaymentEventIngress::class);
+        $event = $ingress->callback($scope, $account['id'], $tx['id'], $nonce, $nonce, $body);
+        $inbox = app(PaymentEventInbox::class);
+        $claim = $inbox->claim($scope, $account['id']);
+        $ingress->callback($scope, $account['id'], $tx['id'], $nonce, $nonce, $body);
+        $review = $inbox->review($scope, $event['event_id'], $claim['lease_token'], 'provider_state_mismatch');
+        $this->assertSame('review', $review['status']);
+        $this->assertSame('provider_state_mismatch', $review['last_error_code']);
+        $this->assertNull($inbox->claim($scope, $account['id']));
+    }
 }
