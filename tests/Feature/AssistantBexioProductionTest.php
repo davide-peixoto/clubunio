@@ -105,7 +105,11 @@ class AssistantBexioProductionTest extends TestCase
     {
         $client = app(AssistantBexioEnvironment::class)->client($this->tenant);
         foreach ([fn () => $client->createTestRecipient('synthetic-token', 1, 'synthetic'),
-            fn () => $client->createTestArticle('synthetic-token', [])] as $create) {
+            fn () => $client->createTestArticle('synthetic-token', []),
+            fn () => $client->invoiceAction('synthetic-token', '1', 'issue'),
+            fn () => $client->invoiceAction('synthetic-token', '1', 'cancel'),
+            fn () => $client->financialAction('synthetic-token', 'invoice', '1', 'payment_full', 1000, 1, '2026-12-07', 'synthetic')
+        ] as $create) {
             try { $create(); self::fail('Sandbox write was accepted'); }
             catch (HttpException $e) { self::assertSame(403, $e->getStatusCode()); }
         }

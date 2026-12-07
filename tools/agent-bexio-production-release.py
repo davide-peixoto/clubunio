@@ -49,7 +49,8 @@ def main():
             base, new = git('2aa86f32', name), git(feature, name)
             assert new is not None, 'Commit the reviewed source before preparing'
             if base is None:
-                assert raw is None or raw.replace(b'\r\n', b'\n') == new, 'Unexpected existing new file: ' + name
+                prior_stage = git('02594441', name)
+                assert raw is None or raw.replace(b'\r\n', b'\n') in [new, prior_stage], 'Unexpected existing new file: ' + name
                 out = new
             else:
                 assert raw is not None

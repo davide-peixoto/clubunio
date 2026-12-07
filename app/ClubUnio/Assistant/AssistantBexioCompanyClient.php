@@ -50,4 +50,15 @@ class AssistantBexioCompanyClient extends BexioSandboxClient
     {
         abort(403);
     }
+
+    public function invoiceAction(string $token, string $id, string $action): array
+    {
+        abort(403);
+    }
+
+    public function financialAction(string $token, string $kind, string $id, string $operation,
+        int $cents, int $bankId, string $date, string $reference): array
+    {
+        abort(403);
+    }
 }
