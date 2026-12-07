@@ -20,13 +20,12 @@ final class IntegrationConnections
             && Schema::connection('clubunio')->hasTable('clubora.integration_payment_attempts');
     }
 
-    public function readyPayment(int $tenantId): ?IntegrationConnection
+    public function readyPayment(int $tenantId, ?string $purpose = null): ?IntegrationConnection
     {
-        if (! $this->available() || ! $this->installed()) return null;
-        // Incoming-only RaiseNow is deliberately not selected as a checkout provider.
-        return IntegrationConnection::where('tenant_id', $tenantId)->where('mode', 'simulation')
-            ->where('status', 'ready')->whereIn('provider', ['stripe', 'payrexx', 'sumup', 'saferpay'])
-            ->orderBy('id')->first();
+        if ($purpose === null) return null;
+        $decision = app(PaymentRouting::class)->resolve($tenantId, $purpose);
+
+        return $decision['allowed'] ? $decision['connection'] : null;
     }
 
     public function save(Account $actor, int $tenantId, array $input): IntegrationConnection

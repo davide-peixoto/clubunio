@@ -35,18 +35,29 @@ CREATE TABLE clubora.account_member_links(tenant_id integer,account_id integer,m
 CREATE TABLE clubora.account_roles(code text,active boolean);
 CREATE TABLE clubora.access_profiles(id integer,tenant_id integer,active boolean,permissions text);
 CREATE TABLE clubora.mobile_sessions(id text,account_id integer,token_hash text,expires_at text,revoked_at text,security_stamp text);
-CREATE TABLE clubora.invoices(id integer primary key,tenant_id integer,active boolean,status_id integer,workflow_status_id integer,bexio_invoice_id text,revision integer);
+CREATE TABLE clubora.invoices(id integer primary key,tenant_id integer,active boolean,status_id integer,workflow_status_id integer,bexio_invoice_id text,revision integer,invoice_category_id integer);
+CREATE TABLE clubora.invoice_categories(id integer primary key,tenant_id integer,code text,active boolean);
+CREATE TABLE clubora.invoice_lines(id integer primary key,tenant_id integer,invoice_id integer,active boolean,contribution boolean);
 CREATE TABLE clubora.invoice_statuses(id integer primary key,tenant_id integer,code text);
 CREATE TABLE clubora.bexio_balances(id integer primary key,object_id integer,object_type text);
-CREATE TABLE clubora.integration_connections(id integer primary key,tenant_id integer,provider text,mode text,status text);
+CREATE TABLE clubora.integration_connections(id integer primary key,tenant_id integer,provider text,mode text,status text,revision integer);
 INSERT INTO clubora.accounts VALUES(1,'fixture','Fixture',1,0);
 INSERT INTO clubora.tenants VALUES(1,'fixture','Fixture'),(2,'foreign','Foreign');
 INSERT INTO clubora.tenant_accounts VALUES(1,1,'admin',1,null);
 INSERT INTO clubora.invoice_statuses VALUES(1,1,'O'),(2,2,'O');
-INSERT INTO clubora.invoices VALUES(7,1,1,1,null,null,1),(8,2,1,2,null,null,1);
-INSERT INTO clubora.integration_connections VALUES(1,1,'stripe','simulation','ready');
+INSERT INTO clubora.invoices VALUES(7,1,1,1,null,null,1,1),(8,2,1,2,null,null,1,2);
+INSERT INTO clubora.invoice_categories VALUES(1,1,'other',1),(2,2,'other',1);
+INSERT INTO clubora.invoice_lines VALUES(1,1,7,1,0),(2,2,8,1,0);
+INSERT INTO clubora.integration_connections VALUES(1,1,'stripe','simulation','ready',1);
 SQL);
         (require database_path('clubunio/2026_12_06_010010_integration_payment_attempts.php'))->up();
+        (require database_path('clubunio/2026_12_07_020000_payment_routing.php'))->up();
+        (require database_path('clubunio/2026_12_07_020010_payment_attempt_routes.php'))->up();
+        DB::connection('clubunio')->table('clubora.integration_payment_policies')->insert([
+            'tenant_id' => 1, 'mode' => 'simulation', 'purpose' => 'general_invoice', 'online_mode' => 'enabled',
+            'connection_id' => 1, 'capabilities' => '["payment.checkout.create"]', 'revision' => 1,
+            'updated_by' => 1, 'created_at' => now(), 'updated_at' => now(),
+        ]);
         DB::connection('clubunio')->table('clubora.mobile_sessions')->insert(['id' => $this->session,
             'account_id' => 1, 'token_hash' => hash('sha256', $this->secret), 'expires_at' => now()->addDay()->toIso8601String()]);
         $this->mock(InvoiceTaxService::class)->shouldReceive('summary')->andReturn(['total_cents' => 12345]);
@@ -83,7 +94,7 @@ SQL);
     public function test_foreign_invoice_is_not_found_and_body_cannot_choose_amount_or_provider(): void
     {
         $this->withToken($this->token())->postJson($this->endpoint(8))->assertNotFound();
-        foreach (['amount', 'amount_minor', 'tenant_id', 'connection_id', 'provider'] as $field) {
+        foreach (['amount', 'amount_minor', 'tenant_id', 'connection_id', 'provider', 'purpose', 'capability', 'policy_id', 'policy_revision', 'source_type', 'source_id'] as $field) {
             $this->postJson($this->endpoint(), [$field => 'forbidden'])->assertUnprocessable();
         }
         Http::assertNothingSent();
@@ -103,5 +114,15 @@ SQL);
     {
         $this->postJson($this->endpoint())->assertUnauthorized();
         $this->withToken($this->token())->postJson('/api/mobile/v1/clubs/2/invoices/8/payment')->assertForbidden();
+    }
+
+    public function test_disabling_purpose_stops_authenticated_post_without_new_attempt(): void
+    {
+        $this->withToken($this->token())->postJson($this->endpoint())->assertOk();
+        DB::connection('clubunio')->table('clubora.integration_payment_policies')->update(['online_mode' => 'disabled', 'revision' => 2, 'connection_id' => null]);
+        $this->postJson($this->endpoint())->assertStatus(409);
+        $this->assertSame(1, DB::connection('clubunio')->table('clubora.integration_payment_attempts')->count());
+        $this->assertSame(1, DB::connection('clubunio')->table('clubora.integration_payment_attempt_routes')->count());
+        Http::assertNothingSent();
     }
 }

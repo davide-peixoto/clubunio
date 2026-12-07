@@ -5,6 +5,7 @@ namespace App\ClubUnio\Http;
 use App\ClubUnio\Integrations\IntegrationCatalog;
 use App\ClubUnio\Integrations\IntegrationConnection;
 use App\ClubUnio\Integrations\IntegrationConnections;
+use App\ClubUnio\Integrations\PaymentRouting;
 use App\ClubUnio\Integrations\Payments\RaiseNowDevelopmentSimulation;
 use App\ClubUnio\Integrations\Payments\SaferpayDevelopmentSimulation;
 use App\ClubUnio\Integrations\Payments\SaferpayPaymentSimulation;
@@ -18,6 +19,15 @@ use Illuminate\Support\Facades\DB;
 
 final class PlatformIntegrationsController
 {
+    public function savePaymentRouting(Request $request, int $id)
+    {
+        abort_if(array_diff(array_keys($request->except('_token')), ['purpose', 'online_mode', 'connection_id', 'revision', 'reason']), 422);
+        $actor = $request->user(PlatformOidcController::guard($request));
+        app(PaymentRouting::class)->save($actor, $id, $request->only('purpose', 'online_mode', 'connection_id', 'revision', 'reason'));
+
+        return redirect()->route('clubunio.platform.integrations', $id)->with('payment_routing_saved', true);
+    }
+
     public function replayPaymentEvent(Request $request, int $id, int $event)
     {
         abort_if(array_diff(array_keys($request->except('_token')), ['reason']), 422);
@@ -74,6 +84,7 @@ final class PlatformIntegrationsController
         }
         $providers = $catalog->all();
         $connections = $installed ? IntegrationConnection::where('tenant_id', $id)->where('mode', 'simulation')->get()->keyBy('provider') : collect();
+        $paymentRouting = app(PaymentRouting::class)->configuration($id);
         $paymentEventsInstalled = $installed && app(PaymentIdentityStore::class)->installed();
         $paymentEventCounts = [];
         $paymentEventRows = [];
@@ -88,7 +99,7 @@ final class PlatformIntegrationsController
             }
         }
 
-        return response()->view('clubunio.platform.integrations', compact('actor', 'tenant', 'providers', 'connections', 'installed', 'paymentEventsInstalled', 'paymentEventCounts', 'paymentEventRows'))
+        return response()->view('clubunio.platform.integrations', compact('actor', 'tenant', 'providers', 'connections', 'installed', 'paymentRouting', 'paymentEventsInstalled', 'paymentEventCounts', 'paymentEventRows'))
             ->header('Cache-Control', 'private, no-store');
     }
 }

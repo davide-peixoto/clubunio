@@ -3,7 +3,7 @@
 namespace App\ClubUnio\Integrations;
 
 use App\ClubUnio\Integrations\Payments\PaymentAdapterRegistry;
-use App\ClubUnio\Integrations\Payments\PaymentSimulationAttempts;
+use App\ClubUnio\Integrations\Payments\RoutedPaymentAttempts;
 use App\ClubUnio\Integrations\Payments\PaymentEventInvoiceBridge;
 use App\ClubUnio\Models\Invoice;
 use App\ClubUnio\Services\InvoiceTaxService;
@@ -21,7 +21,12 @@ final class InvoicePaymentService
         }
         $eligible = $this->open($invoice);
         $payable = $eligible && $this->eligible($invoice);
-        $connection = $payable ? app(IntegrationConnections::class)->readyPayment((int) $invoice->tenant_id) : null;
+        $purpose = $payable ? app(InvoicePaymentPurpose::class)->purpose($invoice) : null;
+        $decision = $purpose ? app(PaymentRouting::class)->resolve((int) $invoice->tenant_id, $purpose) : null;
+        $connection = ($decision['allowed'] ?? false) ? $decision['connection'] : null;
+        if ($connection && ! app(RoutedPaymentAttempts::class)->compatible($invoice, $this->amount($invoice), $decision['binding'])) {
+            $connection = null;
+        }
         if ($connection && ! app(PaymentEventInvoiceBridge::class)->allowsInvoiceSimulation($connection)) {
             $connection = null;
         }
@@ -35,25 +40,27 @@ final class InvoicePaymentService
     {
         abort_unless(app(IntegrationConnections::class)->available(), 409, trans('invoice_payment.not_configured'));
         abort_unless($this->eligible($invoice), 409, trans('invoice_payment.not_payable'));
-        $connection = app(IntegrationConnections::class)->readyPayment((int) $invoice->tenant_id);
-        abort_unless($connection, 409, trans('invoice_payment.not_configured'));
-        abort_unless(app(PaymentEventInvoiceBridge::class)->allowsInvoiceSimulation($connection), 409, trans('invoice_payment.not_configured'));
+        $purpose = app(InvoicePaymentPurpose::class)->purpose($invoice);
+        $decision = $purpose ? app(PaymentRouting::class)->resolve((int) $invoice->tenant_id, $purpose) : null;
+        abort_unless($decision['allowed'] ?? false, 409, trans('invoice_payment.not_configured'));
         $amount = $this->amount($invoice);
         abort_unless($amount > 0, 409, trans('invoice_payment.not_payable'));
-        // Stable retries within the same revision and amount, scoped to the connection.
-        $reference = 'cu-'.hash('sha256', implode(':', [$invoice->tenant_id, $connection->id,
-            $invoice->id, $invoice->revision ?? 0, $amount]));
-        $result = app(PaymentAdapterRegistry::class)->simulateCheckout($connection->provider, [
-            'mode' => 'simulation', 'tenant_id' => (int) $invoice->tenant_id,
-            'connection_id' => (int) $connection->id, 'invoice_id' => (int) $invoice->id,
-            'amount_minor' => $amount, 'currency' => 'CHF', 'reference' => $reference,
-        ]);
-        $attemptId = app(PaymentSimulationAttempts::class)
-            ->record($connection, $invoice, $result);
+        $result = app(RoutedPaymentAttempts::class)->execute($invoice, $amount, $decision['binding'], function ($connection, $fresh) use ($invoice, $amount) {
+            abort_unless($this->eligible($fresh) && $this->amount($fresh) === $amount, 409, trans('payment_routing.changed'));
+            abort_unless(app(PaymentEventInvoiceBridge::class)->allowsInvoiceSimulation($connection), 409, trans('invoice_payment.not_configured'));
+            // Stable retries within the same revision and amount, scoped to the connection.
+            $reference = 'cu-'.hash('sha256', implode(':', [$invoice->tenant_id, $connection->id,
+                $invoice->id, $invoice->revision ?? 0, $amount]));
+            return app(PaymentAdapterRegistry::class)->simulateCheckout($connection->provider, [
+                'mode' => 'simulation', 'tenant_id' => (int) $invoice->tenant_id,
+                'connection_id' => (int) $connection->id, 'invoice_id' => (int) $invoice->id,
+                'amount_minor' => $amount, 'currency' => 'CHF', 'reference' => $reference,
+            ]);
+        });
 
         return ['mode' => 'simulation', 'status' => 'pending', 'checkout_url' => null,
-            'attempt_id' => $attemptId,
-            'reference' => $reference, 'provider' => $connection->provider,
+            'attempt_id' => $result['attempt_id'],
+            'reference' => $result['reference'], 'provider' => $result['provider'],
             'amount_minor' => $amount, 'currency' => 'CHF', 'contract_status' => $result['contract_status']];
     }
 

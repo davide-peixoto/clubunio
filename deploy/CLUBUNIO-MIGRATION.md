@@ -1,5 +1,22 @@
 # ClubUnio migration work packages
 
+## Zahlungsrouting je Verwendungszweck auf DEV (07.12.2026)
+
+Zentrale DE/EN-Regeln fuer Standard, Mitgliederbeitraege, allgemeine Rechnungen
+und Sponsorenlauf: aus/eigene Verbindung/ausdruecklich geerbter Standard.
+Resolver prueft Faehigkeiten, Revision und konkrete Kontenbindung. Die App-
+Rechnungssimulation prueft Fachquelle und Zahlbetrag frisch; bestehende Versuche
+wechseln den Anbieter nicht. Zwei additive Tabellen, Altledger weiter nur
+SELECT/INSERT. Sponsorenlauf-Onlineablauf und echte Anbietertransporte bleiben offen.
+69 gezielte Tests/515 Assertions; native DEV-Abnahme120 mit SQL-Rollback,
+verschluesselt restaurierter Sicherung355 Tabellen und DDL-Rollbackprobe.
+17 Runtime-Dateien; Demo nur FC Horizon19490: Mitglieder aus, allgemeine
+Rechnungen Stripe3, Sponsorenlauf Payrexx22, Standard aus. Wiederholung0Aenderungen.
+HTTP DE/EN/JavaScript200, unangemeldeter Zahlungs-POST401. Keine echten Zahlungen,
+Buchhaltungsaktionen oder Nachrichten. Stage/PROD unveraendert.
+Vollstaendiger isolierter Gesamtlauf und GitHub-Status sind vor/nach Push verbindlich.
+[Architektur und Grenzen](CLUBUNIO-INTEGRATION-PLATFORM-PLAN.md), [Releasebeleg](evidence/payment-routing-dev-20261207/release.json).
+
 ## Bexio: echte Stage-Abnahme und PROD-Aktivierung (07.12.2026)
 
 - [x] Eigene Stage-OAuth-Verbindung zur Testfirma, synthetischer echter Transfer

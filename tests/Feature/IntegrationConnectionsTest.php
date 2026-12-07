@@ -53,7 +53,8 @@ SQL);
         $service = app(IntegrationConnections::class);
         $actor = Account::findOrFail(1);
         $row = $service->save($actor, 10, $this->input());
-        $this->assertSame($row->id, $service->readyPayment(10)->id);
+        // A ready connection alone never grants consent for a business purpose.
+        $this->assertNull($service->readyPayment(10));
         $this->assertNull($service->readyPayment(20));
         $this->assertSame('integration.configure', DB::connection('clubunio')->table('clubora.platform_changes')->value('action'));
         $this->actingAs($actor, 'clubunio')->post('/platform/tenants/10/integrations', $this->input())->assertStatus(409);

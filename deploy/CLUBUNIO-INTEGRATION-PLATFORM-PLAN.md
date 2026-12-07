@@ -1,6 +1,6 @@
 # ClubUnio Integrationsplattform und Adapter Startpaket
 
-Stand: 06.12.2026. Status: Technischer Entwicklungsplan; unabhaengig vom Go-live.
+Stand: 07.12.2026. Status: Technischer Entwicklungsplan; unabhaengig vom Go-live.
 
 Erster lokaler Implementierungsstand: zentrale Verbindungen, persistente
 Simulationsversuche, Bexio-/ERPNext-Adapterbruecken und vier Zahlungsadapter mit
@@ -19,11 +19,26 @@ Absturz-Rollback und zentraler Replay sind geprueft. Echte HTTP-Transporte und
 oeffentliche Webhooks folgen separat.
 [Implementierung und Abnahme](CLUBUNIO-PAYMENT-EVENTS-DEV-20261207.md).
 
+## Verbindliche Erweiterung: Verwendungszwecke (07.12.2026)
+
+Zahlungsanbieter und Onlinezahlungsfreigabe werden je Mandant, Umgebung und
+Verwendungszweck getrennt eingestellt. Ein globaler Zahlungsanbieter pro Verein
+genuegt nicht. Mitgliederbeitraege, allgemeine Rechnungen und Sponsorenlauf
+muessen verschiedene Anbieter verwenden oder Onlinezahlungen einzeln ausschalten
+koennen. Zweck-Policies, zentraler Resolver, DE/EN-Konfiguration und die bestehende
+App-Rechnungssimulation sind auf DEV implementiert. Sponsorenlauf hat einen eigenen
+konfigurierbaren Zweck; sein aktiver Onlinezahlungsablauf folgt separat.
+Details, Grenzen und Abnahmekriterien stehen in Abschnitt3.1.
+
 ## Aktueller Entwicklungsfokus
 
 Vorrang haben Framework, zentrale Integrationsverwaltung pro Mandant und technisch
-pruefbare Adapter. Anbieter-Testzugaenge liegen noch nicht vor und sind keine
-Voraussetzung fuer diese Entwicklungsphase. Salesmaterial, Vertragsabklaerungen,
+pruefbare Adapter. Anbieter-Testzugaenge sind keine Voraussetzung fuer die
+Offline-Entwicklung. Am07.12. wurde SumUp separat mit bestaetigtem Sandboxkonto
+auf Erfolg und Ablehnung geprueft; der Payrexx-API-Zugang funktioniert, seine
+Zahlungsmethoden melden jedoch prod. Damit ist keine Payrexx-Zahlungssandbox oder
+App-Transportfreigabe belegt. Secrets gehoeren nicht in diesen Plan.
+Salesmaterial, Vertragsabklaerungen,
 native Anbieterabnahmen und produktive Aktivierungen sind nachgelagert. Fuer den
 Go-live von SV Sissach entsteht daraus keine Abhaengigkeit.
 
@@ -115,6 +130,97 @@ Ein Adapter ist eine Produktintegration; eine Verbindung bindet ein konkretes
 Vereinskonto ein. Mehrere Zahlungsanbieter je Verein sind vorgesehen. Fuer den
 Start bleibt genau ein aktives Buchhaltungsziel je Rechnungsbereich erhalten.
 Historische Verbindungen bleiben fuer bestehende Belege lesbar.
+
+### 3.1 Verbindliches Routing je Verwendungszweck
+
+Zunaechst werden die sprachunabhaengigen Zwecke `membership_fee`,
+`general_invoice` und `sponsor_run` eingefuehrt. Weitere Module registrieren
+eigene stabile Zwecke am gemeinsamen Vertrag. Die Auswahl erfolgt serverseitig
+aus der belegten Fachquelle, niemals aus Freitext, dem Buchhaltungsanbieter oder
+einem vom Client frei gewaehlten Provider. Unbekannte oder gemischte Quellen
+brauchen eine eindeutige fachliche Zuordnung und werden bis dahin gesperrt.
+
+| Beispielkonfiguration eines Mandanten | Onlinezahlung | Zahlungsziel |
+| --- | --- | --- |
+| Mitgliederbeitraege | Aus | Kein Online-Checkout; bestehender Rechnungs-/Ueberweisungsweg |
+| Allgemeine Rechnungen | Ein | Eigene SumUp-Verbindung |
+| Sponsorenlauf | Ein | Eigene Payrexx-Verbindung, nur fuer abgenommene Faehigkeiten |
+
+Alternativ koennen Mitgliederbeitraege und allgemeine Rechnungen denselben
+Anbieter verwenden, waehrend Sponsorenlaeufe einen anderen erhalten. Derselbe
+Anbieter darf mehreren Zwecken zugeordnet sein; die Regeln bleiben unabhaengig.
+Die Anbieternamen im Beispiel sind keine Freigabe konkreter Zahlungsfunktionen.
+
+Geplanter Policy-Schluessel ist `(tenant_id, environment, purpose, capability)`.
+Zahlungsregeln enthalten Onlinezahlungsmodus, konkrete `connection_id`, erlaubte
+Zahlungsarten und Aktionen, Gueltigkeit und Revision. Verbindungen und Secrets
+werden wiederverwendet statt fuer jeden Zweck kopiert. Die Buchhaltungszuordnung
+wird unabhaengig davon nach Rechnungsbereich aufgeloest; ein PSP-Wechsel aendert
+keine Bexio-/ERPNext-/weitere Buchhaltungsverbindung. Pro Beleg bleibt genau ein
+fuehrendes Rechnungssystem festgelegt.
+
+Verbindliche Aufloesung:
+
+1. Globale Betriebs-/Umgebungssperren und Rechte pruefen.
+2. Explizite Zweckregel auswerten: `disabled` sperrt jede neue Onlinezahlung,
+   `enabled` verlangt eine konkrete passende Verbindung. Optionales `inherit`
+   uebernimmt einen ausdruecklich konfigurierten Mandantenstandard.
+3. Ein fehlender oder deaktivierter Standard bedeutet aus. Explizites `disabled`
+   darf niemals auf den Standard oder einen anderen Anbieter zurueckfallen.
+4. Mandant, Umgebung, Status, Haendlerkonto, Waehrung, Zahlungsart und benoetigte
+   Faehigkeit der Verbindung pruefen. Ein fehlendes/ungeeignetes Ziel sperrt den
+   Vorgang mit fachlichem Handlungsbedarf statt einen anderen Provider zu waehlen.
+5. Effektive Regel, Zweck, Policy-Revision, Verbindung und externe Kontenbindung
+   beim Zahlungsversuch dauerhaft speichern. App, Web, Public-Zusage und Worker
+   benutzen denselben Resolver. Ein ausgeblendeter Button ersetzt keine POST-Pruefung.
+
+Ein fachlich bestaetigter Rundenbeitrag benoetigt je nach Variante Checkout,
+Zahlungsmittelfreigabe oder Betragsreservierung samt spaeterer Belastung. Ein
+bereiter einfacher Checkout allein belegt diese Faehigkeiten nicht. Formel,
+Obergrenze, Zeitpunkt und Zahlungsfreigabe werden an die konkrete Verbindung und
+das Haendlerkonto gebunden. Ohne passende Faehigkeit bleibt der offen ausgewiesene
+Rechnungs-/Zahlungslinkweg; keine stillschweigende automatische Belastung.
+
+Eine Konfigurationsaenderung gilt fuer neue Versuche. Bereits gestartete Checkouts,
+Zahlungsfreigaben, Reservierungen und Zahlungen bleiben ihrer urspruenglichen
+Verbindung zugeordnet; Wiederholungen wechseln den Anbieter nicht. Vor einem noch
+nicht ausgefuehrten Zahlungs-POST prueft der Worker Rechte und aktuelle Sperren
+erneut. Ein Providerwechsel erfordert gegebenenfalls eine neue Sponsorfreigabe,
+kein Uebertragen eines gespeicherten Zahlungsmittels auf ein anderes Konto.
+Verifizierte Rueckmeldungen, Abgleich und Historie bleiben auch nach Abschalten
+der neuen Onlinezahlungen verfuegbar. Freigabe von Reservierungen und Erstattungen
+folgen eigenen Rechten und Workflows.
+
+Onlinezahlung aus beendet weder Beitragserhebung noch Rechnungsstellung,
+Buchhaltungsabgleich oder den vorgesehenen Offline-Zahlungsweg. Eine spaetere
+anlassbezogene Ausnahme ist eine ausdrueckliche, berechtigte und auditierte
+Erweiterung; sie darf die uebergeordnete Sperre nicht unbemerkt umgehen.
+
+Implementiert auf DEV: `PaymentRouting` ersetzt die Auswahl nach Verbindungs-ID.
+Ohne ausdruecklichen Zweck liefert auch `IntegrationConnections::readyPayment`
+kein Ziel. `InvoicePaymentPurpose` liest die echte Rechnungskategorie und aktive
+Beitragsmarkierungen; leere, gemischte, fremde oder unbekannte Quellen bleiben
+gesperrt. `InvoicePaymentService` verwendet fuer Metadaten und POST dieselbe Policy.
+`RoutedPaymentAttempts` prueft unter Mandanten-/Policy-/Verbindungs-/Konten- und
+Quellsperren erneut die Bindung, Rechnungsrevision und den frischen Zahlbetrag.
+Eine separate verschluesselte, unveraenderliche Zuordnung sichert den urspruenglichen
+Versuch. Nach Routing-, Konten-, Rechnungs- oder Betragswechsel bleibt ein bereits
+gebundener Vorgang zur Klaerung gesperrt; es entsteht kein zweiter Versuch. Alte
+Versuche ohne Zuordnung werden ebenfalls nicht automatisch neu gestartet.
+
+Migrationen `2026_12_07_020000_payment_routing` und `020010_payment_attempt_routes`
+legen zwei Tabellen und zusammengesetzte Scope-Constraints an. Der Altledger
+behaelt SELECT/INSERT; die neue Zuordnung ebenfalls. Rueckbau mit gespeicherter
+Policy-/Versuchshistorie ist bewusst gesperrt. Bestehende Verbindungen erzeugen
+keine automatischen Freigaben; jede Zuordnung braucht eine explizite Einrichtung.
+
+Der aktuelle Umfang ist Simulation: keine neuen Anbietertransporte, keine echte
+Belastung, keine Rechnungserstellung, kein Buchhaltungswechsel und kein Versand.
+Reservierung, Tokenisierung, Capture und spaetere Belastung werden mangels
+implementierter Faehigkeit abgewiesen. Zahlungsartenfilter und zeitlich gueltige
+Policies bleiben weitere Ausbauschritte. Der gemeinsame Guard ist fuer kuenftige
+Public-/Worker-Zahlungsablaeufe vorbereitet; solche neuen Transporte sind nicht
+Teil dieser Auslieferung. Fachberechtigungen bleiben Pflicht des aufrufenden Dienstes.
 
 | Geplanter Baustein | Inhalt |
 | --- | --- |
@@ -285,6 +391,12 @@ oder Zugangsdaten bearbeiten zu koennen.
 Konfiguration, Finanzaktionen und Supportdiagnose besitzen getrennte Rechte.
 UI, Validierungen, Hilfetexte und Nachrichten werden in DE/EN umgesetzt.
 
+Die zentrale Maske zeigt pro Verwendungszweck Onlinezahlung aus/ein/Standard,
+konkrete Verbindung, Zahlungsarten und erlaubte Aktionen. Eine Vorschau zeigt die
+effektive Regel einschliesslich geerbtem Standard und erklaert Sperrgruende.
+Aenderungen brauchen passende Plattformrechte, Revision und Audit; Vereine sehen
+den fuer sie freigegebenen Stand. Zahlungs- und Buchhaltungsrouting bleiben separat.
+
 Credentials bleiben verschluesselt und werden weder in Logs noch in Browser/App
 ausgegeben. Tokenrotation, Widerruf und Verbindungsstilllegung erhalten eigene
 Ablaeufe. ERPNext-Zieladressen benoetigen Schutz gegen unerlaubte interne Zugriffe.
@@ -298,11 +410,11 @@ und konkrete Fehlerursache, ohne Zugangsdaten offenzulegen.
 | Paket | Ergebnis | Abhaengigkeit und Abschlusskriterium |
 | --- | --- | --- |
 | P0 Bestand und Salesgrundlage | Bestandsmatrix, RaiseNow-Vertrags-/Kostenpruefung, Rechnungs- und Spendeneingangsablaeufe, Produktkarten DE/EN und Fragenkatalog | Istumfang und geplante Funktionen klar getrennt |
-| P1 Framework | Adaptervertraege, Verbindungen, Routing, Auftraege, Ereignisse und Testadapter | Zwei synthetische Vereine bleiben vollstaendig isoliert |
+| P1 Framework | Adaptervertraege, Verbindungen, Zweck-Policies, gemeinsamer Resolver, Auftraege, Ereignisse und Testadapter | Zwei synthetische Vereine bleiben isoliert; Mitgliedsbeitrag, allgemeine Rechnung und Sponsorenlauf unabhaengig routbar und abschaltbar |
 | P2 Buchhaltung | Bexio und ERPNext hinter gemeinsamem Vertrag | Identische Vertragstests plus jeweilige Bestandsschutztests bestanden |
 | P3 Erster Zahlungsadapter | RaiseNow zuerst: lesender Abgleich und Zuordnung, danach freigegebene Zahlungsfunktionen | Simulierte Eingangsszenarien und verfuegbare Sandbox-/Testablaeufe abgenommen; Bestandslinks erhalten |
 | P4 Weitere Zahlungsadapter | Stripe als zweiter Architekturtest, danach Payrexx, SumUp und Worldline Saferpay | Gleicher Kernvertrag ohne anbieterabhaengige Sonderpfade im Fachkern |
-| P5 Gesamtabnahme und Demo | Einrichtung, Fehlerbearbeitung und Kombinationen vorfuehrbar | Buchhaltungs-/PSP-Matrix, DE/EN und Rueckweg abgenommen |
+| P5 Gesamtabnahme und Demo | Einrichtung, Fehlerbearbeitung und Kombinationen vorfuehrbar | Buchhaltungs-/PSP-/Zweck-Matrix einschliesslich Onlinezahlung aus, DE/EN und Rueckweg abgenommen |
 | P6 Pilot und Migration | Ausdruecklich freigegebene Verbindung im kontrollierten Betrieb | Produktiver Releasebeleg und betrieblich gepruefter Rueckweg |
 
 Fuer die aktuelle Entwicklung wird P0 auf die technische Bestandsaufnahme begrenzt;
@@ -324,6 +436,29 @@ Gemeinsame Vertragstests pruefen Mandantentrennung, falsche Firma, Betrag/Waehru
 Tokenfehler, Timeout, Deduplizierung, Reihenfolgefehler, Wiederanlauf und Entzug der
 Berechtigung zwischen Auftrag und Ausfuehrung. Adaptertests ergaenzen native
 Status-/Steuer-/Rundungs- und Produktbesonderheiten.
+
+Zusaetzliche Routingabnahme fuer den aktuellen Simulationsumfang:
+
+- Ein Mandant: Mitgliederbeitraege und allgemeine Rechnungen verwenden AnbieterA,
+  Sponsorenlauf AnbieterB; Belege bleiben im separat konfigurierten Buchhaltungssystem.
+- Mitgliederbeitraege aus, Sponsorenlauf ein; kein Jetzt-zahlen-Button und kein
+  Checkout-/Freigabe-/Belastungs-POST fuer Mitgliederbeitraege, weiterhin Rechnungen.
+- Explizites aus trotz aktivem Standard; ein ohne Ziel; fehlender Standard;
+  unbekannter/gemischter Zweck; fremde/inaktive Verbindung oder falsche Umgebung.
+- Fehlende Reservierungs-/Tokenisierungsfaehigkeit erlaubt keinen solchen Auftrag,
+  auch wenn einfache Onlinezahlung fuer den Zweck eingeschaltet ist.
+- Anbieterwechsel und Abschalten zwischen Auftrag und Worker; keine neue Belastung
+  ueber ein Ersatzkonto, keine zweite Zahlung, alte Ereignisse bleiben zuordenbar.
+- Derselbe Anbieter fuer mehrere Zwecke, zwei Mandanten mit unterschiedlichen
+  Regeln und kuenftiger weiterer Zweck ohne Aenderung der bestehenden Fachmodule.
+- App/Web/Public/Worker liefern dieselbe Entscheidung; parallele Aenderungen
+  werden ueber Revision erkannt; Status, Hilfetexte und Sperrgruende in DE/EN.
+
+69 gezielte Tests mit515 Assertions pruefen Resolver, zentrale DE/EN-Formulare,
+App-POST, Quellklassifikation, Bindung und fortbestehende Ereignisverarbeitung.
+Die Public-/Worker-Anforderung gilt fuer weitere Transporte; aktuell sind der
+gemeinsame Guard und dessen erneute Bindungspruefung getestet. Neue externe
+Zahlungsfunktionen benoetigen eigene Vertrags- und Sandboxabnahmen.
 
 Zwei Buchhaltungsadapter und fuenf Zahlungsadapter ergeben zehn Kombinationen.
 Der fachliche Kernablauf wird fuer alle zehn offline geprueft, einschliesslich

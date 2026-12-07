@@ -2,6 +2,10 @@
 use App\ClubUnio\Http\{PlatformIntegrationsController, RequirePlatformAdministrator};
 use Illuminate\Support\Facades\Route;
 
+Route::post('/platform/tenants/{id}/integrations/payment-routing', [PlatformIntegrationsController::class, 'savePaymentRouting'])
+    ->whereNumber('id')->middleware([RequirePlatformAdministrator::class, 'throttle:20,1'])
+    ->name('clubunio.platform.integrations.payment-routing');
+
 Route::post('/platform/tenants/{id}/integrations/events/simulation', [PlatformIntegrationsController::class, 'simulatePaymentEvents'])
     ->whereNumber('id')->middleware([RequirePlatformAdministrator::class, 'throttle:20,1'])
     ->name('clubunio.platform.integrations.events-simulation');

@@ -22,7 +22,11 @@ try {
  $actor=Account::findOrFail($actorId);$tenantId=(int)$db->table('clubunio.tenants')->orderBy('id')->value('id');
  $existing=$db->table('clubunio.integration_connections')->where('tenant_id',$tenantId)->where('provider','stripe')->where('mode','simulation')->first();
  $row=$service->save($actor,$tenantId,['provider'=>'stripe','mode'=>'simulation','status'=>'ready','revision'=>$existing?->revision??0,'reason'=>'Rollback-only DEV integration acceptance']);
- $assert($row->mode==='simulation'&&$service->readyPayment($tenantId)!==null,'scoped_simulation_connection');
+ $assert($row->mode==='simulation'&&$service->readyPayment($tenantId)===null,'ready_connection_needs_explicit_purpose');
+ $routing=app(App\ClubUnio\Integrations\PaymentRouting::class);
+ $policy=$db->table('clubunio.integration_payment_policies')->where('tenant_id',$tenantId)->where('mode','simulation')->where('purpose','general_invoice')->first();
+ $routing->save($actor,$tenantId,['purpose'=>'general_invoice','online_mode'=>'enabled','connection_id'=>(int)$row->id,'revision'=>$policy?->revision??0,'reason'=>'Rollback-only explicit invoice routing acceptance']);
+ $assert((int)$service->readyPayment($tenantId,'general_invoice')?->id===(int)$row->id,'scoped_simulation_connection');
  $provider=app(App\ClubUnio\Integrations\Payments\PaymentAdapterRegistry::class);
  $result=$provider->simulateCheckout('stripe',['mode'=>'simulation','tenant_id'=>$tenantId,'connection_id'=>(int)$row->id,'invoice_id'=>1,'amount_minor'=>2500,'currency'=>'CHF','reference'=>'dev-rollback-probe']);
  $assert($result['checkout_url']===null&&$result['simulation']===true,'simulation_has_no_checkout_transport');
@@ -53,9 +57,17 @@ try {
  $app->instance(App\ClubUnio\Services\InvoiceTaxService::class,new class extends App\ClubUnio\Services\InvoiceTaxService {
   public function summary(App\ClubUnio\Models\Invoice $invoice,bool $strict=false):array{return ['total_cents'=>2500];}
  });
- $invoice=new App\ClubUnio\Models\Invoice;$invoice->forceFill(['id'=>922337200,'tenant_id'=>$tenantId,'active'=>true,'revision'=>1,'workflow_status_id'=>null,'bexio_invoice_id'=>null]);
- $status=new class extends Illuminate\Database\Eloquent\Model {};$status->forceFill(['tenant_id'=>$tenantId,'code'=>'O']);
- $invoice->setRelation('status',$status)->setRelation('bexioBalance',null)->setRelation('workflowStatus',null);
+ $category=$db->table('clubunio.invoice_categories')->where('tenant_id',$tenantId)->where('code','other')->first();
+ $categoryId=$category?->id??$db->table('clubunio.invoice_categories')->insertGetId(['tenant_id'=>$tenantId,'code'=>'other','name'=>'Synthetic routing QA','active'=>true]);
+ if($category&&!$category->active)$db->table('clubunio.invoice_categories')->where('id',$categoryId)->update(['active'=>true]);
+ $status=$db->table('clubunio.invoice_statuses')->where('tenant_id',$tenantId)->where('code','O')->first();
+ $statusId=$status?->id??$db->table('clubunio.invoice_statuses')->insertGetId(['tenant_id'=>$tenantId,'code'=>'O','name'=>'Synthetic routing QA','active'=>true]);
+ $memberId=$db->table('clubunio.members')->insertGetId(['tenant_id'=>$tenantId,'first_name'=>'Synthetic','last_name'=>'Integration rollback QA']);
+ $invoiceId=$db->table('clubunio.invoices')->insertGetId(['tenant_id'=>$tenantId,'member_id'=>$memberId,'invoice_category_id'=>$categoryId,'status_id'=>$statusId,'active'=>true,'revision'=>1,'tax_mode'=>'exempt']);
+ $db->table('clubunio.invoice_lines')->insert(['tenant_id'=>$tenantId,'invoice_id'=>$invoiceId,'active'=>true,'contribution'=>false,'net_amount'=>'25.0000']);
+ $scope=['tenant_id'=>$tenantId,'connection_id'=>(int)$row->id,'mode'=>'simulation'];
+ app(App\ClubUnio\Integrations\Payments\PaymentIdentityStore::class)->bindAccount($scope,app(App\ClubUnio\Integrations\Payments\PaymentEventFixtures::class)->externalAccount('stripe',$scope));
+ $invoice=App\ClubUnio\Models\Invoice::findOrFail($invoiceId);
  $attributes=$invoice->getAttributes();$payments=app(App\ClubUnio\Integrations\InvoicePaymentService::class);
  $first=$payments->simulate($invoice);$second=$payments->simulate($invoice);
  $assert($first['reference']===$second['reference']&&$first['checkout_url']===null,'mobile_simulation_stable_without_transport');
@@ -112,7 +124,7 @@ try {
   $assert($identities->available(),'payment_foundation_schema_and_flag');
   foreach(['stripe','payrexx'] as $eventProvider){
    $prior=$db->table('clubunio.integration_connections')->where('tenant_id',$tenantId)->where('provider',$eventProvider)->where('mode','simulation')->first();
-   $eventConnection=$service->save($actor,$tenantId,['provider'=>$eventProvider,'mode'=>'simulation','status'=>'ready','revision'=>$prior?->revision??0,'reason'=>'Rollback-only durable event foundation acceptance']);
+   $eventConnection=$prior&&$prior->status==='ready'?App\ClubUnio\Integrations\IntegrationConnection::findOrFail($prior->id):$service->save($actor,$tenantId,['provider'=>$eventProvider,'mode'=>'simulation','status'=>'ready','revision'=>$prior?->revision??0,'reason'=>'Rollback-only durable event foundation acceptance']);
    foreach(App\ClubUnio\Integrations\Payments\PaymentEventsDevelopmentSimulation::SCENARIOS as $scenario){
     $preview=app(App\ClubUnio\Integrations\Payments\PaymentEventsDevelopmentSimulation::class)->run($actor,$tenantId,$eventProvider,$scenario);
     $expectedState=in_array($scenario,['retry','unmapped'],true)?'pending':'paid';

@@ -1,5 +1,27 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Zahlungsrouting je Verwendungszweck (07.12.2026, DEV)
+
+Verbindliche Vorgabe fuer die Integrationsentwicklung: je Mandant und Umgebung
+Onlinezahlung und Zahlungsanbieter fuer Mitgliederbeitraege, allgemeine Rechnungen
+und Sponsorenlauf unabhaengig einstellen. Explizites aus hat Vorrang vor Standards;
+kein automatischer Ersatzanbieter. Buchhaltungsrouting bleibt separat. Neue
+Zahlungsversuche frieren Zweck, Policy-Revision und konkrete Verbindung ein;
+Bestandseingaenge bleiben nach einer Umstellung zuordenbar.
+
+- [x] Architektur, zentrale Konfiguration, Migration und Abnahmematrix ergaenzt.
+- [x] Zweck-Policies und gemeinsamen Resolver additiv implementieren; heutige
+  Auswahl der ersten bereiten Simulationsverbindung kontrolliert ersetzen.
+- [x] Zentrale DE/EN-Verwaltung und App-Rechnungssimulation anbinden; getrennte
+  Freigaben, Standardvererbung, Konten-/Anbieterwechsel und Isolation testen.
+- [x] Gemeinsamen Guard fuer spaetere Public-/Worker-Zahlungsaktionen vorbereiten;
+  69 gezielte Tests/515 Assertions und kombinierte native DEV-Abnahme120 erfolgreich.
+- [ ] Neue Sponsorenlauf-/Public-/Transportworker und getrennte Anbieterabnahmen.
+
+DEV-Simulation; keine echte Zahlungs-, Versand- oder Betriebsfreigabe. Weitere
+Zahlungsfunktionen und Zahlungsartenfilter sind separat umzusetzen und abzunehmen.
+[Verbindlicher Vertrag](CLUBUNIO-INTEGRATION-PLATFORM-PLAN.md#31-verbindliches-routing-je-verwendungszweck).
+
 ## Bexio: echter Stage-Test und PROD-Freigabe (07.12.2026)
 
 Eigene Stage-Verbindung und echter Testtransfer mit Empfaenger-, Positions-,

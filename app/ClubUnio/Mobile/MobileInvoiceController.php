@@ -41,7 +41,7 @@ final class MobileInvoiceController
             }
         }
         $total = (clone $query)->count();
-        $rows = $query->select(['id', 'tenant_id', 'member_id', 'season_id', 'status_id', 'bexio_invoice_id', 'tax_mode', 'cash_rounding', 'active', 'workflow_status_id'])
+        $rows = $query->select(['id', 'tenant_id', 'member_id', 'season_id', 'status_id', 'bexio_invoice_id', 'tax_mode', 'cash_rounding', 'active', 'workflow_status_id', 'revision'])
             ->withSum('activeLines', 'net_amount')->with(['status:id,tenant_id,name,code', 'workflowStatus',
                 'bexioBalance' => fn ($query) => $query->where('tenant_id', $tenant->id)->select(['object_id', 'tenant_id', 'object_type', 'remaining_cents', 'total_cents', 'remote_id', 'observed_at'])])
             ->orderByDesc('id')->offset($d['start'] ?? 0)->limit($d['limit'] ?? 20)->get();

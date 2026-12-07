@@ -17,6 +17,30 @@ und atomar. Signierte Payloads bleiben reine Abgleichsausloeser.
 
 ## Gemeinsame Schnittstelle
 
+### Zweck-Policy vor Adapteraufruf (07.12.2026, DEV-Simulation)
+
+Ein Mandant kann verschiedene Zahlungsanbieter fuer Mitgliederbeitraege,
+allgemeine Rechnungen und Sponsorenlauf verwenden oder Onlinezahlungen je Zweck
+abschalten. Der gemeinsame Resolver prueft Mandant, Umgebung, belegte
+Fachquelle, ausdrueckliche Onlinezahlungsfreigabe und benoetigte Faehigkeit vor
+jedem neuen Auftrag. Ein bereiter Adapter allein ist keine Freigabe.
+
+Explizites aus gewinnt gegen einen Mandantenstandard; fehlende oder ungeeignete
+Ziele bleiben gesperrt. Kein automatischer Ersatzanbieter. Zahlungsversuche
+speichern Zweck, Policy-Revision, Verbindung und Konto unveraenderlich. Bestehende
+Ereignisse und Abgleiche verwenden diese Bindung auch nach einem Routingwechsel.
+Noch nicht ausgefuehrte Zahlungs-POSTs brauchen eine erneute Sperren-/Rechtepruefung.
+Rechnungsstellung und Buchhaltung bleiben unabhaengig von der Onlinezahlungsregel.
+
+`PaymentRouting`, `InvoicePaymentPurpose` und `RoutedPaymentAttempts` setzen dies
+in der bestehenden App-Rechnungssimulation um. Der folgende Adapterkontext bleibt
+unveraendert; Policy und externe Kontenbindung werden im vorgelagerten Guard und
+einem verschluesselten, unveraenderlichen Versuchsnachweis gespeichert. Ohne
+expliziten Zweck liefert die bisherige Verbindungsauswahl kein Ziel mehr.
+Neue Sponsorenlauf-/Public-/Transportworker sind damit vorbereitet, aber nicht
+implementiert. Reservierung/Tokenisierung/Belastung bleiben gesperrte Faehigkeiten.
+[Konfiguration, Migration und Abnahmematrix](CLUBUNIO-INTEGRATION-PLATFORM-PLAN.md#31-verbindliches-routing-je-verwendungszweck).
+
 `PaymentAdapterRegistry::simulateCheckout(provider, context)` erwartet serverseitig
 bestimmte positive Integer fuer `tenant_id`, `connection_id`, `invoice_id` und
 `amount_minor` sowie `currency=CHF` und eine stabile `reference`. Nur der Modus

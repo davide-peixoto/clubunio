@@ -11,7 +11,9 @@ final class MobileInvoicePaymentController
     {
         // Never accept amount, tenant, connection or provider from the mobile payload.
         $request->validate(['amount' => 'prohibited', 'amount_minor' => 'prohibited',
-            'provider' => 'prohibited', 'connection_id' => 'prohibited', 'tenant_id' => 'prohibited']);
+            'provider' => 'prohibited', 'connection_id' => 'prohibited', 'tenant_id' => 'prohibited',
+            'purpose' => 'prohibited', 'capability' => 'prohibited', 'policy_id' => 'prohibited',
+            'policy_revision' => 'prohibited', 'source_type' => 'prohibited', 'source_id' => 'prohibited']);
         $invoice = app(MobileAccess::class)->invoice($request->attributes->get('mobile.actor'),
             $request->attributes->get('mobile.tenant'), (int) $request->route('invoice'));
 
