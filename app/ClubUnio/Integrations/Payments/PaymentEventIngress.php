@@ -12,6 +12,9 @@ final class PaymentEventIngress
 
     public function receive(array $scope, int $accountId, #[\SensitiveParameter] string $rawBody, #[\SensitiveParameter] string $signature, #[\SensitiveParameter] string $signingSecret, int $now): array
     {
+        if (($scope['mode'] ?? null) !== 'simulation') {
+            throw new InvalidArgumentException('simulation_ingress_requires_simulation');
+        }
         if ($rawBody === '' || strlen($rawBody) > 65536) {
             throw new InvalidArgumentException('payment_event_body_limit');
         }

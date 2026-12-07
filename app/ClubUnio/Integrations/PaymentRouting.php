@@ -27,20 +27,20 @@ final class PaymentRouting
             && Schema::connection('clubunio')->hasTable('clubora.integration_payment_policies');
     }
 
-    public function configuration(int $tenantId): array
+    public function configuration(int $tenantId, string $mode = 'simulation'): array
     {
         $installed = $this->installed();
         $policies = [];
         foreach ($this->purposes() as $purpose) {
-            $row = $installed ? $this->policy($tenantId, $purpose) : null;
-            $decision = $this->resolve($tenantId, $purpose);
+            $row = $installed ? $this->policy($tenantId, $purpose, false, $mode) : null;
+            $decision = $this->resolve($tenantId, $purpose, 'payment.checkout.create', 'CHF', $mode);
             $policies[$purpose] = $this->values($purpose, $row) + ['preview' => [
                 'allowed' => $decision['allowed'], 'reason' => $decision['reason'],
                 'provider' => $decision['connection']?->provider,
                 'connection_id' => $decision['connection'] ? (int) $decision['connection']->id : null,
             ]];
         }
-        $connections = $installed ? IntegrationConnection::where('tenant_id', $tenantId)->where('mode', self::MODE)
+        $connections = $installed ? IntegrationConnection::where('tenant_id', $tenantId)->where('mode', $mode)
             ->whereIn('provider', IntegrationCatalog::PAYMENTS)->orderBy('id')->get()->map(function ($row) {
                 $catalog = app(IntegrationCatalog::class)->get($row->provider);
                 return ['id' => (int) $row->id, 'provider' => $row->provider, 'name' => $catalog['name'],
@@ -55,8 +55,9 @@ final class PaymentRouting
     {
         abort_unless(app(IntegrationConnections::class)->available() && $this->installed(), 404);
         app(PlatformAdministrationService::class)->authorize($actor);
-        abort_if(array_diff(array_keys($input), ['purpose', 'online_mode', 'connection_id', 'revision', 'reason', 'capabilities']), 422);
+        abort_if(array_diff(array_keys($input), ['purpose', 'online_mode', 'connection_id', 'revision', 'reason', 'capabilities', 'mode']), 422);
         $data = Validator::make($input, [
+            'mode' => 'sometimes|in:simulation,sandbox',
             'purpose' => ['required', Rule::in($this->purposes())],
             'online_mode' => 'required|in:disabled,enabled,inherit',
             'connection_id' => 'nullable|integer|min:1', 'revision' => 'required|integer|min:0',
@@ -65,25 +66,27 @@ final class PaymentRouting
         ], [], ['purpose' => trans('payment_routing.purpose'), 'online_mode' => trans('payment_routing.online_payment'),
             'connection_id' => trans('payment_routing.connection'), 'revision' => trans('payment_routing.revision'),
             'reason' => trans('integrations.reason'), 'capabilities' => trans('integrations.capabilities')])->validate();
+        $mode = $data['mode'] ?? 'simulation';
+        abort_unless($mode === 'simulation' || app(\App\ClubUnio\Integrations\Payments\Sandbox\SandboxGate::class)->enabled(), 422);
         abort_if($data['purpose'] === 'default' && $data['online_mode'] === 'inherit', 422);
         $connectionId = $data['connection_id'] ?? null;
         abort_unless($data['online_mode'] === 'enabled' ? $connectionId !== null : $connectionId === null, 422, trans('payment_routing.invalid_connection'));
         $capabilities = $data['capabilities'] ?? ['payment.checkout.create'];
         sort($capabilities);
 
-        return DB::connection('clubunio')->transaction(function () use ($actor, $tenantId, $data, $connectionId, $capabilities) {
+        return DB::connection('clubunio')->transaction(function () use ($actor, $tenantId, $data, $connectionId, $capabilities, $mode) {
             app(PlatformAdministrationService::class)->authorize($actor, true);
             Tenant::whereKey($tenantId)->lockForUpdate()->firstOrFail();
-            $row = $this->policy($tenantId, $data['purpose'], true);
+            $row = $this->policy($tenantId, $data['purpose'], true, $mode);
             abort_unless(($row ? (int) $row->revision : 0) === (int) $data['revision'], 409, trans('payment_routing.changed'));
             if ($connectionId !== null) {
                 $connection = IntegrationConnection::where('tenant_id', $tenantId)->whereKey($connectionId)
-                    ->where('mode', self::MODE)->where('status', 'ready')->lockForUpdate()->first();
+                    ->where('mode', $mode)->where('status', 'ready')->lockForUpdate()->first();
                 $catalog = $connection ? (app(IntegrationCatalog::class)->all()[$connection->provider] ?? null) : null;
-                abort_unless($catalog && $catalog['category'] === 'payments'
+                abort_unless(($mode !== 'sandbox' || in_array($connection?->provider, \App\ClubUnio\Integrations\Payments\Sandbox\SandboxGate::PROVIDERS, true)) && $catalog && $catalog['category'] === 'payments'
                     && ! array_diff($capabilities, $catalog['capabilities']), 422, trans('payment_routing.invalid_connection'));
             }
-            $values = ['tenant_id' => $tenantId, 'mode' => self::MODE, 'purpose' => $data['purpose'],
+            $values = ['tenant_id' => $tenantId, 'mode' => $mode, 'purpose' => $data['purpose'],
                 'online_mode' => $data['online_mode'], 'connection_id' => $connectionId,
                 'capabilities' => json_encode($capabilities, JSON_THROW_ON_ERROR),
                 'revision' => (int) $data['revision'] + 1, 'updated_by' => $actor->id, 'updated_at' => now()];
@@ -96,18 +99,18 @@ final class PaymentRouting
             }
             DB::connection('clubunio')->table('clubora.platform_changes')->insert([
                 'actor_id' => $actor->id, 'tenant_id' => $tenantId, 'action' => 'integration.payment_routing.configure',
-                'details' => json_encode(['purpose' => $data['purpose'], 'mode' => self::MODE,
+                'details' => json_encode(['purpose' => $data['purpose'], 'mode' => $mode,
                     'online_mode' => $data['online_mode'], 'connection_id' => $connectionId,
                     'capabilities' => $capabilities, 'revision' => $values['revision'], 'reason' => $data['reason']], JSON_THROW_ON_ERROR),
             ]);
 
-            return $this->values($data['purpose'], $this->policy($tenantId, $data['purpose']));
+            return $this->values($data['purpose'], $this->policy($tenantId, $data['purpose'], false, $mode));
         });
     }
 
-    public function resolve(int $tenantId, string $purpose, string $capability = 'payment.checkout.create', string $currency = 'CHF'): array
+    public function resolve(int $tenantId, string $purpose, string $capability = 'payment.checkout.create', string $currency = 'CHF', string $mode = 'simulation'): array
     {
-        return $this->decision($tenantId, $purpose, $capability, $currency);
+        return $this->decision($tenantId, $purpose, $capability, $currency, false, $mode);
     }
 
     /** Keep this outer transaction until the attempt and its immutable route are recorded. */
@@ -118,7 +121,7 @@ final class PaymentRouting
 
         return DB::connection('clubunio')->transaction(function () use ($binding, $callback) {
             Tenant::whereKey($binding['tenant_id'])->lockForUpdate()->firstOrFail();
-            $decision = $this->decision($binding['tenant_id'], $binding['purpose'], $binding['capability'], $binding['currency'], true);
+            $decision = $this->decision($binding['tenant_id'], $binding['purpose'], $binding['capability'], $binding['currency'], true, $binding['mode'] ?? 'simulation');
             $current = $decision['binding'];
             ksort($current);
             ksort($binding);
@@ -128,21 +131,22 @@ final class PaymentRouting
         });
     }
 
-    private function decision(int $tenantId, string $purpose, string $capability, string $currency, bool $lock = false): array
+    private function decision(int $tenantId, string $purpose, string $capability, string $currency, bool $lock = false, string $mode = 'simulation'): array
     {
         $deny = fn (string $reason) => ['allowed' => false, 'reason' => $reason, 'purpose' => $purpose, 'connection' => null, 'binding' => []];
+        if (!in_array($mode, ['simulation', 'sandbox'], true) || ($mode === 'sandbox' && !app(\App\ClubUnio\Integrations\Payments\Sandbox\SandboxGate::class)->enabled())) return $deny('unavailable');
         if (! app(IntegrationConnections::class)->available() || ! $this->installed()) return $deny('unavailable');
         if (! in_array($purpose, $this->purposes(), true)) return $deny('unknown_purpose');
         if ($currency !== 'CHF') return $deny('unsupported_currency');
         if (! in_array($capability, self::CAPABILITIES, true)) return $deny('unsupported_capability');
-        $policy = $this->policy($tenantId, $purpose, $lock);
+        $policy = $this->policy($tenantId, $purpose, $lock, $mode);
         if (! $policy) return $deny('not_configured');
         $effective = $policy;
         $default = null;
         if ($policy->online_mode === 'disabled') return $deny('disabled');
         if ($policy->online_mode === 'inherit') {
             if ($purpose === 'default') return $deny('not_configured');
-            $default = $this->policy($tenantId, 'default', $lock);
+            $default = $this->policy($tenantId, 'default', $lock, $mode);
             if (! $default) return $deny('not_configured');
             if ($default->online_mode === 'disabled') return $deny('disabled');
             $effective = $default;
@@ -151,16 +155,16 @@ final class PaymentRouting
         if (! in_array($capability, $this->capabilities($policy), true)
             || ! in_array($capability, $this->capabilities($effective), true)) return $deny('unsupported_capability');
         $query = IntegrationConnection::where('tenant_id', $tenantId)->whereKey($effective->connection_id)
-            ->where('mode', self::MODE)->where('status', 'ready');
+            ->where('mode', $mode)->where('status', 'ready');
         $connection = ($lock ? $query->lockForUpdate() : $query)->first();
-        if (! $connection) return $deny('connection_unavailable');
+        if (! $connection || ($mode === 'sandbox' && !in_array($connection->provider, \App\ClubUnio\Integrations\Payments\Sandbox\SandboxGate::PROVIDERS, true))) return $deny('connection_unavailable');
         $catalog = app(IntegrationCatalog::class)->all()[$connection->provider] ?? null;
         if (! $catalog || $catalog['category'] !== 'payments' || ! in_array($capability, $catalog['capabilities'], true)) return $deny('connection_capability_unavailable');
         $accountId = null;
         $externalAccountId = null;
         if (Schema::connection('clubunio')->hasTable('clubora.integration_payment_accounts')) {
             $accounts = DB::connection('clubunio')->table('clubora.integration_payment_accounts')
-                ->where('tenant_id', $tenantId)->where('connection_id', $connection->id)->where('mode', self::MODE);
+                ->where('tenant_id', $tenantId)->where('connection_id', $connection->id)->where('mode', $mode);
             if ((clone $accounts)->exists()) {
                 $ready = (clone $accounts)->where('status', 'ready')->limit(2);
                 $rows = ($lock ? $ready->lockForUpdate() : $ready)->get();
@@ -172,7 +176,8 @@ final class PaymentRouting
                 $externalAccountId = $rows->first()->external_account_id;
             }
         }
-        $binding = ['tenant_id' => $tenantId, 'purpose' => $purpose, 'mode' => self::MODE,
+        if ($mode === 'sandbox' && $accountId === null) return $deny('account_unavailable');
+        $binding = ['tenant_id' => $tenantId, 'purpose' => $purpose, 'mode' => $mode,
             'capability' => $capability, 'currency' => $currency,
             'policy_id' => (int) $policy->id, 'policy_revision' => (int) $policy->revision,
             'default_policy_id' => $default ? (int) $default->id : null,
@@ -184,10 +189,10 @@ final class PaymentRouting
         return ['allowed' => true, 'reason' => null, 'purpose' => $purpose, 'connection' => $connection, 'binding' => $binding];
     }
 
-    private function policy(int $tenantId, string $purpose, bool $lock = false): ?object
+    private function policy(int $tenantId, string $purpose, bool $lock = false, string $mode = 'simulation'): ?object
     {
         $query = DB::connection('clubunio')->table('clubora.integration_payment_policies')
-            ->where('tenant_id', $tenantId)->where('mode', self::MODE)->where('purpose', $purpose);
+            ->where('tenant_id', $tenantId)->where('mode', $mode)->where('purpose', $purpose);
 
         return ($lock ? $query->lockForUpdate() : $query)->first();
     }

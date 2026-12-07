@@ -25,3 +25,7 @@ Route::post('/platform/tenants/{id}/integrations/raisenow/simulation', [Platform
 Route::post('/platform/tenants/{id}/integrations/saferpay/simulation', [PlatformIntegrationsController::class, 'simulateSaferpay'])
     ->whereNumber('id')->middleware([RequirePlatformAdministrator::class, 'throttle:20,1'])
     ->name('clubunio.platform.integrations.saferpay-simulation');
+
+Route::post('/platform/tenants/{id}/integrations/sandbox', [PlatformIntegrationsController::class, 'saveSandbox'])
+    ->whereNumber('id')->middleware([RequirePlatformAdministrator::class, 'throttle:10,1'])
+    ->name('clubunio.platform.integrations.sandbox');

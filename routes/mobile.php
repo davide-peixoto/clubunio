@@ -119,6 +119,8 @@ Route::prefix('mobile/v1')->middleware(MobileMiddleware::class)->name('clubunio.
         Route::get('invoices/{invoice}', [Mobile::class, 'invoice'])->whereNumber('invoice');
         Route::post('invoices/{invoice}/payment', \App\ClubUnio\Mobile\MobileInvoicePaymentController::class)
             ->whereNumber('invoice')->middleware('throttle:20,1');
+        Route::get('invoices/{invoice}/payment/{attempt}', [\App\ClubUnio\Mobile\MobileInvoicePaymentController::class, 'status'])
+            ->whereNumber('invoice')->whereNumber('attempt')->middleware('throttle:30,1');
         Route::get('invoices/{invoice}/pdf', [Mobile::class, 'invoicePdf'])->whereNumber('invoice');
         Route::get('inbox', [Mobile::class, 'inbox']);
         Route::get('chats/{chat}/changes', [Mobile::class, 'changes'])->whereNumber('chat');

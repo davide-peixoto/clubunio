@@ -12,6 +12,8 @@ use App\ClubUnio\Integrations\Payments\SaferpayPaymentSimulation;
 use App\ClubUnio\Integrations\Payments\PaymentEventsDevelopmentSimulation;
 use App\ClubUnio\Integrations\Payments\PaymentIdentityStore;
 use App\ClubUnio\Models\Tenant;
+use App\ClubUnio\Integrations\Payments\Sandbox\{SandboxGate, SandboxConnectionService, SandboxTransportException};
+use Illuminate\Validation\ValidationException;
 use App\ClubUnio\Services\PlatformAdministrationService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -21,11 +23,29 @@ final class PlatformIntegrationsController
 {
     public function savePaymentRouting(Request $request, int $id)
     {
-        abort_if(array_diff(array_keys($request->except('_token')), ['purpose', 'online_mode', 'connection_id', 'revision', 'reason']), 422);
+        abort_if($request->has('mode') && !in_array($request->input('mode'), ['simulation', 'sandbox'], true), 422);
+        abort_if(array_diff(array_keys($request->except('_token')), ['purpose', 'online_mode', 'connection_id', 'revision', 'reason', 'mode']), 422);
         $actor = $request->user(PlatformOidcController::guard($request));
-        app(PaymentRouting::class)->save($actor, $id, $request->only('purpose', 'online_mode', 'connection_id', 'revision', 'reason'));
+        app(PaymentRouting::class)->save($actor, $id, $request->only('purpose', 'online_mode', 'connection_id', 'revision', 'reason', 'mode'));
 
         return redirect()->route('clubunio.platform.integrations', $id)->with('payment_routing_saved', true);
+    }
+
+    public function saveSandbox(Request $request, int $id)
+    {
+        abort_if(array_diff(array_keys($request->except('_token')), ['provider', 'mode', 'status', 'revision', 'reason', 'credentials']), 422);
+        $actor = $request->user(PlatformOidcController::guard($request));
+        try {
+            app(SandboxConnectionService::class)->save($actor, $id, $request->only('provider', 'mode', 'status', 'revision', 'reason', 'credentials'));
+        } catch (ValidationException $error) {
+            return redirect()->route('clubunio.platform.integrations', $id)->withErrors($error->errors())
+                ->withInput($request->only('provider', 'mode', 'status', 'revision', 'reason'));
+        } catch (SandboxTransportException $error) {
+            return redirect()->route('clubunio.platform.integrations', $id)
+                ->withErrors(['sandbox' => trans('payment_sandbox.verification_failed')])
+                ->withInput($request->only('provider', 'mode', 'status', 'revision', 'reason'));
+        }
+        return redirect()->route('clubunio.platform.integrations', $id)->with('sandbox_saved', true);
     }
 
     public function replayPaymentEvent(Request $request, int $id, int $event)
@@ -99,7 +119,11 @@ final class PlatformIntegrationsController
             }
         }
 
-        return response()->view('clubunio.platform.integrations', compact('actor', 'tenant', 'providers', 'connections', 'installed', 'paymentRouting', 'paymentEventsInstalled', 'paymentEventCounts', 'paymentEventRows'))
+        $sandboxAvailable = $paymentEventsInstalled && app(SandboxGate::class)->enabled();
+        $sandboxConnections = $sandboxAvailable ? app(SandboxConnectionService::class)->configuration($id) : [];
+        $sandboxRouting = $sandboxAvailable ? app(PaymentRouting::class)->configuration($id, 'sandbox') : null;
+
+        return response()->view('clubunio.platform.integrations', compact('actor', 'tenant', 'providers', 'connections', 'installed', 'paymentRouting', 'paymentEventsInstalled', 'paymentEventCounts', 'paymentEventRows', 'sandboxAvailable', 'sandboxConnections', 'sandboxRouting'))
             ->header('Cache-Control', 'private, no-store');
     }
 }

@@ -13,6 +13,9 @@ final class PaymentEventProcessor
 
     public function processOne(array $scope, int $accountId, ?int $eventId = null): array
     {
+        if (($scope['mode'] ?? null) !== 'simulation') {
+            throw new InvalidArgumentException('simulation_processor_requires_simulation');
+        }
         $this->identities->account($scope, $accountId);
         $event = $this->inbox->claim($scope, $accountId, $eventId);
         if ($event === null) {

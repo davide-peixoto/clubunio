@@ -162,3 +162,6 @@ Artisan::command('clubunio:bexio-preview {tenant} {actor} {--type=invoice} {--af
 
     return $failed ? 1 : 0;
 });
+
+Schedule::command('clubunio:payment-sandbox:process --limit=50')->everyMinute()->withoutOverlapping(5)
+    ->when(fn () => app(\App\ClubUnio\Integrations\Payments\Sandbox\SandboxGate::class)->enabled());

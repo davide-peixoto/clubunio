@@ -22,6 +22,12 @@ final class InvoicePaymentService
         $eligible = $this->open($invoice);
         $payable = $eligible && $this->eligible($invoice);
         $purpose = $payable ? app(InvoicePaymentPurpose::class)->purpose($invoice) : null;
+        if (app(\App\ClubUnio\Integrations\Payments\Sandbox\SandboxGate::class)->enabled()) {
+            $sandbox = $purpose ? app(PaymentRouting::class)->resolve((int) $invoice->tenant_id, $purpose, 'payment.checkout.create', 'CHF', 'sandbox') : null;
+            return ['eligible' => $eligible, 'available' => (bool) ($sandbox['allowed'] ?? false),
+                'mode' => ($sandbox['allowed'] ?? false) ? 'sandbox' : 'unavailable',
+                'reason' => !$payable ? 'not_payable' : (($sandbox['allowed'] ?? false) ? null : 'not_configured')];
+        }
         $decision = $purpose ? app(PaymentRouting::class)->resolve((int) $invoice->tenant_id, $purpose) : null;
         $connection = ($decision['allowed'] ?? false) ? $decision['connection'] : null;
         if ($connection && ! app(RoutedPaymentAttempts::class)->compatible($invoice, $this->amount($invoice), $decision['binding'])) {
@@ -34,6 +40,20 @@ final class InvoicePaymentService
         return ['eligible' => $eligible, 'available' => $connection !== null,
             'mode' => $connection ? 'simulation' : 'unavailable',
             'reason' => ! $payable ? 'not_payable' : ($connection ? null : 'not_configured')];
+    }
+
+    public function payableAmount(Invoice $invoice): int
+    {
+        return $this->eligible($invoice) ? $this->amount($invoice) : 0;
+    }
+
+    public function checkout(Invoice $invoice, ?string $requestId): array
+    {
+        if (app(\App\ClubUnio\Integrations\Payments\Sandbox\SandboxGate::class)->enabled()) {
+            abort_unless(is_string($requestId) && \Illuminate\Support\Str::isUuid($requestId), 422);
+            return app(\App\ClubUnio\Integrations\Payments\Sandbox\SandboxCheckoutService::class)->create($invoice, $requestId);
+        }
+        return $this->simulate($invoice);
     }
 
     public function simulate(Invoice $invoice): array

@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
 
-/** Internal authenticated-fixture inbox. No public endpoint, provider transport or financial writes. */
+/** Durable minimal hints for isolated simulation and verified sandbox connections. */
 final class PaymentEventInbox
 {
     public const MAX_ATTEMPTS = 5;
@@ -24,7 +24,7 @@ final class PaymentEventInbox
         $actual = array_keys($envelope);
         sort($keys);
         sort($actual);
-        if ($actual !== $keys || ! in_array($envelope['provider'] ?? null, ['stripe', 'payrexx'], true) || ! in_array($envelope['object_kind'] ?? null, ['checkout', 'payment'], true) || ! is_string($envelope['semantic_hash'] ?? null) || ! preg_match('/\A[a-f0-9]{64}\z/D', $envelope['semantic_hash'])) {
+        if ($actual !== $keys || ! in_array($envelope['provider'] ?? null, ($scope['mode'] ?? null) === 'sandbox' ? ['stripe', 'sumup', 'saferpay'] : ['stripe', 'payrexx'], true) || ! in_array($envelope['object_kind'] ?? null, ($scope['mode'] ?? null) === 'sandbox' ? ['checkout', 'payment', 'transaction'] : ['checkout', 'payment'], true) || ! is_string($envelope['semantic_hash'] ?? null) || ! preg_match('/\A[a-f0-9]{64}\z/D', $envelope['semantic_hash'])) {
             throw new InvalidArgumentException('invalid_payment_event_envelope');
         }
         foreach (['event_key' => 160, 'event_type' => 100, 'object_id' => 160] as $field => $max) {
@@ -41,15 +41,15 @@ final class PaymentEventInbox
             $db = DB::connection('clubunio');
             $table = $db->table('clubora.integration_payment_events');
             $key = ['account_id' => $accountId, 'event_key' => $envelope['event_key']];
-            $inserted = $table->insertOrIgnore($key + ['tenant_id' => $scope['tenant_id'], 'connection_id' => $scope['connection_id'], 'provider' => $account->provider, 'mode' => 'simulation', 'event_type' => $envelope['event_type'], 'object_kind' => $envelope['object_kind'], 'object_id' => $envelope['object_id'], 'envelope' => Crypt::encryptString($canonical), 'envelope_hash' => $hash, 'status' => 'pending', 'attempts' => 0, 'delivery_count' => 1, 'recheck_requested' => false, 'available_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+            $inserted = $table->insertOrIgnore($key + ['tenant_id' => $scope['tenant_id'], 'connection_id' => $scope['connection_id'], 'provider' => $account->provider, 'mode' => $scope['mode'], 'event_type' => $envelope['event_type'], 'object_kind' => $envelope['object_kind'], 'object_id' => $envelope['object_id'], 'envelope' => Crypt::encryptString($canonical), 'envelope_hash' => $hash, 'status' => 'pending', 'attempts' => 0, 'delivery_count' => 1, 'recheck_requested' => false, 'available_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
             $row = $db->table('clubora.integration_payment_events')->where($key)->lockForUpdate()->first();
             if (! $row || ! hash_equals($row->envelope_hash, $hash)) {
                 throw new LogicException('payment_event_receipt_conflict');
             }
             if (! $inserted) {
                 $updates = ['delivery_count' => (int) $row->delivery_count + 1, 'updated_at' => now()];
-                if ($row->provider === 'payrexx') {
-                    if ($row->status === 'processed') {
+                if ($this->coalesces($row)) {
+                    if ($row->status === 'processed' || ($row->mode === 'sandbox' && $row->status === 'review')) {
                         $updates += ['status' => 'pending', 'attempts' => 0, 'available_at' => now(), 'processed_at' => null, 'last_error_code' => null];
                     } elseif ($row->status === 'processing') {
                         $updates['recheck_requested'] = true;
@@ -63,15 +63,15 @@ final class PaymentEventInbox
         });
     }
 
-    public function claim(array $scope, int $accountId, ?int $eventId = null): ?array
+    public function claim(array $scope, int $accountId, ?int $eventId = null, int $leaseSeconds = self::LEASE_SECONDS): ?array
     {
-        if ($eventId !== null && $eventId < 1) {
+        if (($eventId !== null && $eventId < 1) || $leaseSeconds < self::LEASE_SECONDS || $leaseSeconds > 300) {
             throw new InvalidArgumentException('invalid_payment_event_id');
         }
 
-        return $this->identities->withAccount($scope, $accountId, function () use ($scope, $accountId, $eventId) {
+        return $this->identities->withAccount($scope, $accountId, function () use ($scope, $accountId, $eventId, $leaseSeconds) {
             $db = DB::connection('clubunio');
-            $query = $db->table('clubora.integration_payment_events')->where(['tenant_id' => $scope['tenant_id'], 'connection_id' => $scope['connection_id'], 'account_id' => $accountId, 'mode' => 'simulation']);
+            $query = $db->table('clubora.integration_payment_events')->where(['tenant_id' => $scope['tenant_id'], 'connection_id' => $scope['connection_id'], 'account_id' => $accountId, 'mode' => $scope['mode']]);
             if ($eventId !== null) {
                 $query->where('id', $eventId);
             }
@@ -88,7 +88,7 @@ final class PaymentEventInbox
 
                     continue;
                 }
-                $db->table('clubora.integration_payment_events')->where('id', $row->id)->update(['status' => 'processing', 'attempts' => (int) $row->attempts + 1, 'lease_token' => Str::random(64), 'lease_expires_at' => now()->addSeconds(self::LEASE_SECONDS), 'updated_at' => now()]);
+                $db->table('clubora.integration_payment_events')->where('id', $row->id)->update(['status' => 'processing', 'attempts' => (int) $row->attempts + 1, 'lease_token' => Str::random(64), 'lease_expires_at' => now()->addSeconds($leaseSeconds), 'updated_at' => now()]);
 
                 return $this->decode($this->event($scope, (int) $row->id));
             }
@@ -113,7 +113,7 @@ final class PaymentEventInbox
     public function finish(array $scope, int $id, #[\SensitiveParameter] string $token): array
     {
         return $this->change($scope, $id, $token, function ($row) {
-            $recheck = $row->provider === 'payrexx' && (bool) $row->recheck_requested;
+            $recheck = $this->coalesces($row) && (bool) $row->recheck_requested;
 
             return ['status' => $recheck ? 'pending' : 'processed', 'attempts' => $recheck ? 0 : (int) $row->attempts, 'recheck_requested' => false, 'available_at' => now(), 'processed_at' => $recheck ? null : now(), 'last_error_code' => null];
         });
@@ -165,7 +165,7 @@ final class PaymentEventInbox
 
     private function event(array $scope, int $id): object
     {
-        $row = DB::connection('clubunio')->table('clubora.integration_payment_events')->where(['id' => $id, 'tenant_id' => $scope['tenant_id'], 'connection_id' => $scope['connection_id'], 'mode' => 'simulation'])->lockForUpdate()->first();
+        $row = DB::connection('clubunio')->table('clubora.integration_payment_events')->where(['id' => $id, 'tenant_id' => $scope['tenant_id'], 'connection_id' => $scope['connection_id'], 'mode' => $scope['mode']])->lockForUpdate()->first();
         if (! $row) {
             throw new LogicException('payment_event_unavailable');
         }
@@ -193,6 +193,12 @@ final class PaymentEventInbox
         }
 
         return $data;
+    }
+
+    private function coalesces(object $row): bool
+    {
+        return $row->provider === 'payrexx'
+            || ($row->mode === 'sandbox' && in_array($row->event_type, ['sandbox.browser_return', 'sandbox.notification'], true));
     }
 
     private function errorCode(string $code): void

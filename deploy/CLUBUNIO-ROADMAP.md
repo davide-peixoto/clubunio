@@ -1,5 +1,12 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Zahlungsanbieter-Sandbox in Entwicklung (07.12.2026)
+
+Stripe, SumUp und Worldline Saferpay: zentrale Sandbox-Konfiguration, dauerhafte
+Webhooks, App-Rücksprung und Provider-Abgleich. DEV native QA50 bestanden;
+Provider-E2E und vollständige Abschlussprüfung laufen. Payrexx zurückgestellt;
+Stage-Promotion erst nach den Abnahme-Gates. [Vertrag und Stand](CLUBUNIO-PAYMENT-SANDBOX-20261207.md).
+
 ## Sichtbarer Integrationseinstieg beim Verein (07.12.2026)
 
 DEV-Vereinsansicht: Integrationen als direkter Reiter nach Allgemein und als
