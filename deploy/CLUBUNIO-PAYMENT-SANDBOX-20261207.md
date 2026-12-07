@@ -96,7 +96,9 @@ des letzten Leseversuchs oder vor einem Worker-Ausfall konnten im Review enden.
 Die Inbox erhält diese Hinweise nun unter derselben Sperre; alte Hinweise
 verlängern das Budget nicht, explizite Sicherheitsreviews bleiben gesperrt.
 Vier Regressionen plus Bestandsfälle:21 Tests/152 Assertions bestanden.
-Der vollständige isolierte Lauf des zusammengeführten Stands wird wiederholt. Ein vorheriger
+Der zusammengeführte Stand ef0a52ab bestand den vollständigen isolierten Lauf:
+2797 Tests/154276 Assertions,1296 unveränderte native Opt-in-Skips,749,51s.
+Der verpflichtende Pre-Push-Hook lief ohne Umgehung; Commit ist synchronisiert. Ein vorheriger
 Arbeitslauf hatte2776 erfolgreiche Tests und einen Routing-Tamperfehler (302 statt
 422). Der Controller wurde korrigiert,17 betroffene Tests/149Assertions bestanden;
 keine Assertions oder Skips wurden abgeschwächt. Finaler Stage-Release und neue
@@ -121,3 +123,16 @@ inzwischen offline befindlichen Emulators noch nicht interaktiv abgenommen.
 Die vollständige mobile Prüfung auf Commit5443462 ist bestanden:1460 Tests,
 Analyse und Sprachprüfung; ein unveränderter Bestandsskip. GitHub bestätigt
 denselben Commit: https://github.com/davide-peixoto/clubunio_mobile/actions/runs/47869239945.
+
+## Secret-Scan: synthetische QA-Fixture (07.12.2026)
+
+GitHub-Alarm1 bezog sich auf einen erfundenen nativen HMAC-Testwert, nie auf
+ein von Stripe ausgestelltes Credential. Der echte verschlüsselt gespeicherte
+DEV-Signaturschlüssel ist weder im gemeldeten Commit12e09644 noch im geprüften
+HEAD-Dateibaum enthalten. GitHub-Alarm1 wurde mit exaktem Fixture-/Dateiabgleich
+als `used_in_tests` geschlossen. Keine echte Credential-Rotation erforderlich.
+Die QA erzeugt ihren Testwert nun pro Lauf zufällig und verwendet denselben
+Wert für zurückgerollte Verbindung und HMAC. Assertions bleiben unverändert.
+Vor Stage werden native QA und vollständiger isolierter Lauf erneut geprüft.
+
+Alarm: https://github.com/davide-peixoto/clubunio/security/secret-scanning/1

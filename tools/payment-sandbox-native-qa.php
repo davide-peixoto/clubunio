@@ -83,10 +83,12 @@ try {
     $assert($actorId !== null, 'active_platform_administrator_available');
     $actor = Account::findOrFail($actorId);
     $identities = app(PaymentIdentityStore::class); $routing = app(PaymentRouting::class);
-    $createConnection = function (int $tenant, string $provider, string $mode = 'sandbox') use ($actor) {
+    // Per-run synthetic HMAC fixture; never a provider-issued credential.
+    $fixtureSigningSecret = 'whsec_'.bin2hex(random_bytes(24));
+    $createConnection = function (int $tenant, string $provider, string $mode = 'sandbox') use ($actor, $fixtureSigningSecret) {
         $row = new IntegrationConnection;
         $row->forceFill(['tenant_id' => $tenant, 'provider' => $provider, 'mode' => $mode, 'status' => 'ready',
-            'revision' => 1, 'updated_by' => $actor->id, 'credentials' => ['webhook_secret' => 'whsec_SyntheticNativeQAOnly123']])->save();
+            'revision' => 1, 'updated_by' => $actor->id, 'credentials' => ['webhook_secret' => $fixtureSigningSecret]])->save();
         return $row;
     };
     $stripe = $createConnection($tenantId, 'stripe');
@@ -145,7 +147,7 @@ try {
     $body = json_encode(['id' => 'evt_native'.bin2hex(random_bytes(8)), 'object' => 'event', 'livemode' => false,
         'type' => 'checkout.session.completed', 'data' => ['object' => ['id' => $checkoutId, 'object' => 'checkout.session', 'livemode' => false,
             'payment_status' => 'paid', 'status' => 'complete', 'amount_total' => 1250, 'currency' => 'chf', 'client_reference_id' => $reference]]], JSON_THROW_ON_ERROR);
-    $signature = 't='.$now.',v1='.hash_hmac('sha256', $now.'.'.$body, 'whsec_SyntheticNativeQAOnly123');
+    $signature = 't='.$now.',v1='.hash_hmac('sha256', $now.'.'.$body, $fixtureSigningSecret);
     $firstEvent = $ingress->stripe($scope, $account['id'], $body, $signature, $now);
     $duplicateEvent = $ingress->stripe($scope, $account['id'], $body, $signature, $now);
     $assert(!$firstEvent['duplicate'] && $duplicateEvent['duplicate'] && $firstEvent['event_id'] === $duplicateEvent['event_id'], 'native_signed_webhook_is_idempotent');
