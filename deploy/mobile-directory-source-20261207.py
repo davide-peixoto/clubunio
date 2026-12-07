@@ -113,7 +113,7 @@ def main():
                 if path.suffix == '.php':
                     run([PHP, '-l', str(path)])
             run(['setfacl', '-m', 'u:'+user+':r--,g:users-rc:---', str(cfg)])
-            for path in [lab/'storage', *(lab/'storage').rglob('*')]:
+            for path in [lab/'tools', lab/'bootstrap/cache', lab/'storage', *(lab/'storage').rglob('*')]:
                 if path.is_dir():
                     run(['setfacl', '-m', 'u:'+user+':rwx,g:users-rc:---', str(path)])
             before = fingerprints(database)
