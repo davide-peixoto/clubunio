@@ -65,7 +65,7 @@ for locale in ('de', 'en'):
                            'src="/js/clubunio-site-integrations.js?v=4"></script>')
             html = html.replace('</body>', integration + '</body>')
         (target / 'index.html').write_text(html, encoding='utf-8')
-assets = ['favicon.ico', 'css/clubunio-marketing.css', 'css/clubunio-cookie-banner.css', 'js/clubunio-marketing.js', 'brand/blue-v1/clubunio-logo-horizontal.svg', 'brand/blue-v1/clubunio-symbol.svg']
+assets = ['favicon.ico', 'css/clubunio-marketing.css', 'css/clubunio-relaunch.css', 'css/clubunio-cookie-banner.css', 'js/clubunio-marketing.js', 'brand/blue-v1/clubunio-logo-horizontal.svg', 'brand/blue-v1/clubunio-symbol.svg']
 for asset in assets:
     target = output / asset
     target.parent.mkdir(parents=True, exist_ok=True)
