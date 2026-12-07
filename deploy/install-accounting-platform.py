@@ -20,6 +20,9 @@ def main():
  builder=home/'configure.php'
  assert builder.is_file() and not builder.is_symlink() and sha(builder.read_bytes())==m['configuration_builder_sha256']
  assert type(m['actor_id']) is int and m['actor_id']>0
+ if m.get('migration_live_sql'):
+  ddl=home/m['migration_live_sql']
+  assert ddl.parent==home and not ddl.is_symlink() and sha(ddl.read_bytes())==m['migration_live_sha256'],'DDL bytes differ from prepared pin'
  assert not (home/'installed.json').exists() and not (home/'before.json').exists()
  user='clubunio-'+target;owner=pwd.getpwnam(user);os.umask(0o077)
  def run(args,data=None,runtime=False):
@@ -67,7 +70,7 @@ def main():
   run([PHP,'artisan','down'],runtime=True)
   # DDL is sealed and rehearsed by the outer PROD gate. Stage already has foundation tables.
   if m.get('migration_live_sql'):
-   ddl=Path(m['migration_live_sql']);assert ddl.parent==home and sha(ddl.read_bytes())==m['migration_live_sha256']
+   assert sha(ddl.read_bytes())==m['migration_live_sha256'],'DDL changed after preflight'
    run(['runuser','-u','postgres','--','psql','-X','-v','ON_ERROR_STOP=1','-d','clubunio_'+target],ddl.read_bytes())
   for name,data in files.items():
    put(name,data,before[name] or default(name))

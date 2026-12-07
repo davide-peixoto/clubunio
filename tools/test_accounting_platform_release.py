@@ -7,6 +7,13 @@ spec=importlib.util.spec_from_file_location('accounting_release',ROOT/'tools/rel
 release=importlib.util.module_from_spec(spec);spec.loader.exec_module(release)
 
 class AccountingReleaseTests(unittest.TestCase):
+ def test_sql_checksum_matches_actual_cross_platform_file_bytes(self):
+  sql="BEGIN;\nSELECT 'guard';\nROLLBACK;\n"
+  with tempfile.TemporaryDirectory() as folder:
+   path=Path(folder)/'migration.sql';pin=release.write_sql(path,sql)
+   self.assertEqual(sql.encode('utf-8'),path.read_bytes())
+   self.assertNotIn(b'\r',path.read_bytes())
+   self.assertEqual(release.sha(path.read_bytes()),pin)
  def env(self,source,flags):
   code="require $argv[1];$d=json_decode(stream_get_contents(STDIN),true,512,JSON_THROW_ON_ERROR);try{echo json_encode(['ok'=>true,'env'=>accountingReleaseEnvironment($d['env'],$d['flags'])]);}catch(LogicException){echo json_encode(['ok'=>false]);}"
   result=subprocess.check_output(['php','-r',code,str(ROOT/'deploy/accounting-platform-config.php')],input=json.dumps({'env':source,'flags':flags}).encode())

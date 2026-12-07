@@ -10,6 +10,10 @@ SHARED_SERVICES=['app/ClubUnio/Services/BexioInvoiceTransferService.php','app/Cl
  'app/ClubUnio/Resources/InvoiceResource/Pages/ViewInvoice.php','app/ClubUnio/Resources/ErpNextDocumentActions.php']
 
 def sha(data):return hashlib.sha256(data).hexdigest()
+def write_sql(path,sql):
+ data=sql.encode('utf-8');path.write_bytes(data)
+ assert path.read_bytes()==data,'SQL bytes changed while writing'
+ return sha(path.read_bytes())
 def remote(code,data=None):
  return subprocess.check_output(['ssh','-o','BatchMode=yes','root@vps.clubunio.com','python3 -c '+shlex.quote(code)],input=data)
 def names():
@@ -102,10 +106,10 @@ def prepare(target,out,base_commit,actor):
  if target=='prod':
   payload=json.loads(subprocess.check_output(['php',str(ROOT/'tools/payment-sandbox-stage-migration-sql.php')],cwd=ROOT).decode('utf-8-sig'))
   sql=production_sql(payload)
-  (out/'migration-live.sql').write_text(sql,encoding='utf-8')
-  (out/'migration-copy.sql').write_text(sql.replace('clubunio_prod','__CLUBUNIO_REHEARSAL_DATABASE__'),encoding='utf-8')
-  manifest['migration_live_sql']='/root/clubunio-releases/accounting-platform-prod-20261207/migration-live.sql'
-  manifest['migration_live_sha256']=sha(sql.encode())
+  live_hash=write_sql(out/'migration-live.sql',sql)
+  write_sql(out/'migration-copy.sql',sql.replace('clubunio_prod','__CLUBUNIO_REHEARSAL_DATABASE__'))
+  manifest['migration_live_sql']='migration-live.sql'
+  manifest['migration_live_sha256']=live_hash
  (out/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
  print(json.dumps({'prepared':True,'target':target,'commit':commit,'files':len(files),'payload_sha256':sha((out/'payload.tar.gz').read_bytes())}))
 def main():
