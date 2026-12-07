@@ -27,6 +27,9 @@ FILES = {
 }
 
 
+COPY_CONFIG_PATCH = r'''$p=$argv[1];$x=json_decode(stream_get_contents(STDIN),true);$c=require $p;$d=&$c['database']['connections']['clubunio'];unset($d['url'],$d['read'],$d['write']);$d['host']='127.0.0.1';$d['port']=5432;$d['database']=$x['database'];$d['username']=$x['user'];$d['password']=$x['password'];$c['clubunio']['connection']=$d;$c['logging']['default']='null';$c['cache']['default']='array';$c['session']['driver']='array';$c['view']['compiled']=$x['root'].'/storage/framework/views';$c['logging']['channels']['single']['path']=$x['root'].'/storage/logs/laravel.log';file_put_contents($p,'<?php return '.var_export($c,true).';');'''
+
+
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
 
@@ -104,8 +107,8 @@ def main():
                 (lab/name).mkdir(parents=True, exist_ok=True)
             cfg = lab/'bootstrap/cache/config.php'
             shutil.copy2(root/'bootstrap/cache/config.php', cfg)
-            patch = r'''$p=$argv[1];$x=json_decode(stream_get_contents(STDIN),true);$c=require $p;$d=&$c['database']['connections']['clubunio'];unset($d['url'],$d['read'],$d['write']);$d['host']='127.0.0.1';$d['port']=5432;$d['database']=$x['database'];$d['username']=$x['user'];$d['password']=$x['password'];$c['cache']['default']='array';$c['session']['driver']='array';$c['view']['compiled']=$x['root'].'/storage/framework/views';$c['logging']['channels']['single']['path']=$x['root'].'/storage/logs/laravel.log';file_put_contents($p,'<?php return '.var_export($c,true).';');'''
-            run([PHP, '-r', patch, str(cfg)], json.dumps(dict(database=database, user=role, password=secret, root=str(lab))).encode())
+
+            run([PHP, '-r', COPY_CONFIG_PATCH, str(cfg)], json.dumps(dict(database=database, user=role, password=secret, root=str(lab))).encode())
             for name, content in files.items():
                 path = lab/name
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -114,6 +117,9 @@ def main():
                 run(['setfacl', '-m', 'u:'+user+':r--,g:users-rc:---', str(path)])
                 if path.suffix == '.php':
                     run([PHP, '-l', str(path)])
+            # These are independent copies. Never chmod/setfacl hard-linked vendor files.
+            for directory in ['app', 'bootstrap', 'config', 'database', 'routes', 'resources', 'lang', 'tools']:
+                run(['setfacl', '-R', '-m', 'u:'+user+':r-X,g:users-rc:---', str(lab/directory)])
             run(['setfacl', '-m', 'u:'+user+':r--,g:users-rc:---', str(cfg)])
             for path in [lab/'tools', lab/'bootstrap/cache', lab/'storage', *(lab/'storage').rglob('*')]:
                 if path.is_dir():
