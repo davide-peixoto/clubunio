@@ -68,8 +68,8 @@ def main():
     files = {name: base64.b64decode(encoded) for name, encoded in data['files'].items()}
     proof_fields = dict(payload_sha256=pin, owner_sha256=sha(Path(__file__)), protected=protected)
 
-    def qa(app_root, writable=False, actor=False):
-        args = [PHP, str(app_root/'tools/mobile-directory-native-qa.php'), str(app_root), 'rollback' if writable else 'readonly']
+    def qa(app_root, writable=False, actor=False, expected_database=None):
+        args = [PHP, str(app_root/'tools/mobile-directory-native-qa.php'), str(app_root), 'rollback' if writable else 'readonly', expected_database or 'clubunio_'+env]
         output = run((['runuser', '-u', user, '--'] if actor else [])+args, cwd=app_root)
         (home/'native-qa-private.log').write_bytes(output)
         result = json.loads(output)
@@ -104,7 +104,7 @@ def main():
                 (lab/name).mkdir(parents=True, exist_ok=True)
             cfg = lab/'bootstrap/cache/config.php'
             shutil.copy2(root/'bootstrap/cache/config.php', cfg)
-            patch = r'''$p=$argv[1];$x=json_decode(stream_get_contents(STDIN),true);$c=require $p;$d=&$c['database']['connections']['clubunio'];unset($d['url']);$d['host']='127.0.0.1';$d['port']=5432;$d['database']=$x['database'];$d['username']=$x['user'];$d['password']=$x['password'];$c['cache']['default']='array';$c['session']['driver']='array';$c['view']['compiled']=$x['root'].'/storage/framework/views';$c['logging']['channels']['single']['path']=$x['root'].'/storage/logs/laravel.log';file_put_contents($p,'<?php return '.var_export($c,true).';');'''
+            patch = r'''$p=$argv[1];$x=json_decode(stream_get_contents(STDIN),true);$c=require $p;$d=&$c['database']['connections']['clubunio'];unset($d['url'],$d['read'],$d['write']);$d['host']='127.0.0.1';$d['port']=5432;$d['database']=$x['database'];$d['username']=$x['user'];$d['password']=$x['password'];$c['cache']['default']='array';$c['session']['driver']='array';$c['view']['compiled']=$x['root'].'/storage/framework/views';$c['logging']['channels']['single']['path']=$x['root'].'/storage/logs/laravel.log';file_put_contents($p,'<?php return '.var_export($c,true).';');'''
             run([PHP, '-r', patch, str(cfg)], json.dumps(dict(database=database, user=role, password=secret, root=str(lab))).encode())
             for name, content in files.items():
                 path = lab/name
@@ -119,7 +119,7 @@ def main():
                 if path.is_dir():
                     run(['setfacl', '-m', 'u:'+user+':rwx,g:users-rc:---', str(path)])
             before = fingerprints(database)
-            result = qa(lab, writable=True, actor=True)
+            result = qa(lab, writable=True, actor=True, expected_database=database)
             assert fingerprints(database) == before, 'Rehearsal left database changes'
             assert all(sha(root/name) == value for name, value in protected.items())
             proof = dict(proof_fields, passed=True, native_qa=result, target=env, preserved_tables=len(before), live_writes=False)

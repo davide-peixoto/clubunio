@@ -12,6 +12,9 @@ if (!$write) $db->statement('SET TRANSACTION READ ONLY');
 $checks = 0;
 $check = function (bool $ok) use (&$checks) { $checks++; if (!$ok) throw new RuntimeException('Mobile directory check failed: '.$checks); };
 try {
+    $expectedDatabase = $argv[3] ?? '';
+    $check($db->selectOne('select current_database() as name')->name === $expectedDatabase);
+    $check(!$write || preg_match('/^clubunio_mobile_directory_[a-f0-9]{12}$/D', $expectedDatabase) === 1);
     $link = $db->table('clubora.tenant_accounts as ta')->join('clubora.accounts as a', 'a.id', '=', 'ta.account_id')
         ->whereIn('ta.role', ['admin', 'office'])->where('ta.portal_enabled', true)
         ->where('a.active', true)->where('a.api_only', false)->orderBy('ta.tenant_id')->first(['ta.tenant_id', 'ta.account_id']);
