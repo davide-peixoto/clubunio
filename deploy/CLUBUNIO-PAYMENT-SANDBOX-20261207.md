@@ -83,7 +83,13 @@ Der Helper entzieht diese ausschließlich den acht NEUEN Frameworktabellen und
 vergibt anschließend minimale Rechte. Historische ACLs bleiben unverändert.
 Frische Sicherung/Restore/SQL-Rollback und32 Rechteprüfungen danach bestanden.
 
-Codecommit12e09644: vollständiger isolierter Gesamtlauf läuft. Ein vorheriger
+Codecommit12e09644: vollständiger isolierter Gesamtlauf bestanden (2781 Tests,
+153266 Assertions;1296 unveränderte native Opt-in-Skips). Nach Zusammenführung
+der kompakten Integrationsansicht fand der nächste Gesamtlauf einen veralteten
+CSS-Klassentest. Dieser prüft nun Formularzuordnung, CSRF, geschlossene
+Diagnosebereiche und alle Szenarien;36 betroffene Tests/1004 Assertions bestanden.
+Die sieben öffentlichen DEV-Prüfungen und15 Release-/Worker-Tests sind grün.
+Der vollständige isolierte Lauf des zusammengeführten Stands wird wiederholt. Ein vorheriger
 Arbeitslauf hatte2776 erfolgreiche Tests und einen Routing-Tamperfehler (302 statt
 422). Der Controller wurde korrigiert,17 betroffene Tests/149Assertions bestanden;
 keine Assertions oder Skips wurden abgeschwächt. Finaler Stage-Release und neue
@@ -105,4 +111,6 @@ Die native Intentdeklaration dieses APK wurde geprüft; Installation/Warm-Intent
 waren beim davor gebauten kompatiblen Kandidaten erfolgreich. Ein sichtbarer
 Kaltstart und der authentifizierte Rechnungsablauf auf dem Gerät sind wegen des
 inzwischen offline befindlichen Emulators noch nicht interaktiv abgenommen.
-Die vollständige mobile Wiederholungsprüfung läuft auf Commit5443462.
+Die vollständige mobile Prüfung auf Commit5443462 ist bestanden:1460 Tests,
+Analyse und Sprachprüfung; ein unveränderter Bestandsskip. GitHub bestätigt
+denselben Commit: https://github.com/davide-peixoto/clubunio_mobile/actions/runs/47869239945.
