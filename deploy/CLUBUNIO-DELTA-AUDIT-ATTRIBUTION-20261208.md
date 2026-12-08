@@ -45,7 +45,9 @@ normalen inspect/check/apply-Ablauf mit erneuter Kopie-, Delta-, Wiederholungs-
 und Datenerhaltungspruefung ausrollen. Kein direkter Rechnungs-Apply, keine
 Guard-Abschaltung, kein Live-Delta als Teil des Releases.
 
-Dieser Ausnahmeweg ist ohne ausdrueckliche Betreiberfreigabe nicht ausgefuehrt.
+Betreiberfreigabe am08.12.2026: "Ok, dann fixen und Rechnungen anpassen".
+Der gepruefte Wrapper wurde einmalig installiert; weitere Ausfuehrung wieder
+ausschliesslich ueber den normalen Release-Wrapper.
 
 ## Abnahme des vorbereiteten Kandidaten
 
@@ -58,5 +60,5 @@ Konflikten/unerwarteten Triggeraenderungen. Schema199 unveraendert,
 keine Runtime-Baselineabweichung, alle Kopie-DBs entfernt.
 
 Privater Nachweis: `release-checks/a33df1d9be934150a8f5fb13960a539c/check-867570e000a34430aecffbcaadf52823/proof.json`.
-Produktiver Wrapper weiterhin unveraendert; Betreiberfreigabe fuer den oben
-beschriebenen einmaligen Bootstrap angefragt und noch ausstehend.
+Bootstrap mit Betreiberfreigabe ausgefuehrt; der produktive Wrapper entspricht
+dem geprueften Kandidaten. Keine permanente Ausnahme eingebaut.

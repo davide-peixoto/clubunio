@@ -73,3 +73,15 @@ Kein Live-Delta gestartet; PROD-Ledger weiterhin53.
 Der separate Wrapper-/Importer-Kandidat hat auch die vollstaendige native
 Release-Kopiepruefung mit285 Erhaltungspruefungen bestanden; 17 Offline-
 Schutztests gruen. [Sanitisierter Kopiebeleg](evidence/prod-invoice-reconciliation-preparation-20261208.json).
+
+## Sicherheitsvergleich der Kopie gegen PROD
+
+Der erste produktive Versuch wurde vor Datenwrites zurueckgerollt: Der
+Mitgliederindex enthielt dieselben Werte in anderer PostgreSQL-Abfragereihenfolge.
+Alle Fach-/Aenderungskomponenten waren identisch; nur die unsortierte Darstellung
+des Index unterschied sich. Der Planhash normalisiert jetzt assoziative Schluessel
+rekursiv; Listenreihenfolge und saemtliche Werte bleiben im HMAC enthalten.
+Ein Regressionstest mit umgekehrter ungeordneter SQL-Ausgabe deckt den Fall ab;
+der bestehende Test fuer einen tatsaechlich veraenderten Datenstand bleibt streng.
+Originalruntime und vorherige gepruefte Importfreigabe wurden nach dem Fehlversuch
+exakt wiederhergestellt. Der freigegebene Wrapper-Bootstrap bleibt erhalten.

@@ -73,7 +73,7 @@ final class ImportedInvoiceReconciliationService
                     $audits[$invoice] = true;
                 }
 
-return true;
+                return true;
             };
             foreach ($capture['records'] as $record) {
                 $remote = $record['invoice'];
@@ -198,7 +198,7 @@ return true;
                         $summary['line_status_updated']++;
                     }
                     // Provider mirrors have one total-bearing line. Ancillary fees must never be counted as dues.
-                    if (in_array((string) $remote['kb_item_status_id'], ['8','9','16','31'], true) && $classification['contribution'] && $season && $nativeTotal === $balance['total_cents'] && $nativeLines->count() === 1 && ! $line->contribution) {
+                    if (in_array((string) $remote['kb_item_status_id'], ['8', '9', '16', '31'], true) && $classification['contribution'] && $season && $nativeTotal === $balance['total_cents'] && $nativeLines->count() === 1 && ! $line->contribution) {
                         $lineValues['contribution'] = true;
                         $summary['contribution_lines_assigned']++;
                     }
@@ -248,8 +248,22 @@ return true;
             }
             $summary['changes'] = count($changes);
             $summary['invoices_changed'] = count($audits);
-            $hash = hash_hmac('sha256', json_encode([$tenant->id, $actor->id, now('Europe/Zurich')->toDateString(), $capture['source_sha256'], $capture['connection_hash'], $calendarPolicy,
-                $changes, $categories->all(), $seasons->all(), $statuses->all(), $lineStatuses->all(), $workflows->all(), $members], JSON_THROW_ON_ERROR), (string) config('app.key'));
+            $planData = [$tenant->id, $actor->id, now('Europe/Zurich')->toDateString(), $capture['source_sha256'], $capture['connection_hash'], $calendarPolicy,
+                $changes, $categories->all(), $seasons->all(), $statuses->all(), $lineStatuses->all(), $workflows->all(), $members];
+            // Database row arrival order is not an identity or a data change. Keep every value in the seal.
+            $canonical = function ($value) use (&$canonical) {
+                if (is_array($value)) {
+                    if (! array_is_list($value)) {
+                        ksort($value);
+                    }
+
+                    return array_map($canonical, $value);
+                }
+
+                return $value;
+            };
+            $normal = json_decode(json_encode($planData, JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR);
+            $hash = hash_hmac('sha256', json_encode($canonical($normal), JSON_THROW_ON_ERROR), (string) config('app.key'));
             if ($expected !== null) {
                 abort_unless(preg_match('/^[a-f0-9]{64}$/D', $expected) && hash_equals($hash, $expected), 409);
                 foreach ($changes as $change) {
@@ -270,7 +284,7 @@ return true;
                 }
                 foreach (array_keys($audits) as $id) {
                     $db->table('clubora.object_changes')->insert(['tenant_id' => $tenant->id, 'actor_id' => $actor->id, 'object_type' => 'invoices', 'object_id' => $id,
-                        'after_value' => json_encode(['operation' => 'imported_invoice_reconciliation_20261208', 'source_sha256' => $capture['source_sha256'], 'plan_hash' => $hash],JSON_THROW_ON_ERROR)]);
+                        'after_value' => json_encode(['operation' => 'imported_invoice_reconciliation_20261208', 'source_sha256' => $capture['source_sha256'], 'plan_hash' => $hash], JSON_THROW_ON_ERROR)]);
                 }
                 $authorize();
             }
