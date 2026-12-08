@@ -1,5 +1,17 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Automatische Identitaetszuordnung Stage (09.12.2026)
+
+- [x] Unbekannte/mehrdeutige Mitgliedsangaben vor Konto-/Mailanlage abweisen.
+- [x] Eindeutige bestaetigte Mitglieds-/Elternzuordnung beim Login aktivieren.
+- [x] Trainer und technische Leiter beim Login ableiten und zurueckstufen.
+- [x] Admin, Geschaeftsstelle, Clubhaus, Profile und explizite Sperren erhalten.
+- [x] Stage-Pilotgrenzen gezielt erweitern; Callback, Token und SVS-Kontext geprueft.
+- [x] 35 native Checks,361 Tabellen erhalten,45 gezielte Tests/245 Assertions.
+- [ ] Direkten Ruecksprung aus E-Mail-Verifikation in die App separat ausbauen.
+
+Nur Stage/SV Sissach3. [Freigabevertrag, Abnahme und Rueckweg](CLUBUNIO-AUTOMATIC-IDENTITY-STAGE-20261209.md).
+
 ## PROD-Rechnungen: 20 Betraege und307 Kalenderbeitraege nachgeprueft (08.12.2026)
 
 19 eindeutige Preis-/Rabattabweichungen aus Bexio-Originalpositionen korrigiert;

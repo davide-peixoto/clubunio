@@ -18,7 +18,8 @@ final class KeycloakSportRole
             ->join('clubora.accounts as account', 'account.id', '=', 'membership.account_id')
             ->where('membership.tenant_id', $tenant->id)->where('membership.account_id', $account->id)
             ->where('account.active', true)->select('membership.*');
-        $invites = (bool) config('clubunio-verein-oidc.invites_enabled');
+        $automatic = app(AutomaticClubIdentity::class)->enabled($tenant);
+        $invites = (bool) config('clubunio-verein-oidc.invites_enabled') || $automatic;
         if ($invites) {
             $linked = $db->table('clubora.keycloak_account_links')->where('issuer', config('clubunio-verein-oidc.issuer'))
                 ->whereColumn('account_id', 'membership.account_id');
@@ -37,7 +38,8 @@ final class KeycloakSportRole
 
     public function effective(Account $account, Tenant $tenant, object $membership): object
     {
-        if (! config('clubunio-verein-oidc.invites_enabled')
+        $automatic = app(AutomaticClubIdentity::class)->enabled($tenant);
+        if ((! config('clubunio-verein-oidc.invites_enabled') && !$automatic)
             || ! in_array($membership->role, ['trainer', 'technical_lead', 'member'], true)) {
             return $membership;
         }
@@ -65,12 +67,12 @@ final class KeycloakSportRole
                 ->where('ts.active', true)->where('t.active', true)->whereIn('assignment.member_id', $own),
             $tenant, 'ts.season_id',
         );
-        $lead = $assigned('technical_leads')->selectRaw('1');
         $trainer = $assigned('team_staff')
             ->join('clubora.staff_functions as sf', fn ($j) => $j->on('sf.id', 'assignment.staff_function_id')->on('sf.tenant_id', 'assignment.tenant_id'))
             ->where('sf.active', true)->where(fn ($q) => $q
             ->whereIn(new Expression('upper(trim(sf.code))'), MemberTeamAccessService::TRAINER_CODES)
             ->orWhereIn(new Expression('lower(trim(sf.name))'), MemberTeamAccessService::TRAINER_NAMES))->selectRaw('1');
+        $lead = $assigned('technical_leads')->selectRaw('1');
         $role = $db->selectOne('select case when exists('.$lead->toSql().') then ? when exists('.$trainer->toSql().') then ? else ? end as role',
             [...$lead->getBindings(), 'technical_lead', ...$trainer->getBindings(), 'trainer', 'member']);
         $result = clone $membership;

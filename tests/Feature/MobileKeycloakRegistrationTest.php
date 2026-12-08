@@ -52,6 +52,7 @@ class MobileKeycloakRegistrationTest extends TestCase
             'email'=>'new@example.invalid','first_name'=>'Ana','last_name'=>'Test','password'=>self::PASSWORD,
             'request_key'=>'22345678-1234-4234-8234-123456789abc'], $changes));
         $r->attributes->set('mobile.public.origin',self::ORIGIN); $r->attributes->set('mobile.public.tenant',$this->tenant);
+        $r->headers->set('Accept-Language',app()->getLocale());
         return $r;
     }
     private function provider(int $create = 201, int $mail = 204): void
@@ -82,6 +83,18 @@ class MobileKeycloakRegistrationTest extends TestCase
             && $r['requiredActions']===['VERIFY_EMAIL'] && !isset($r['realmRoles']) && $r['emailVerified']===false);
         Http::assertSent(fn ($r) => str_contains($r->url(),'/send-verify-email?') && str_contains($r->url(),'client_id=club'));
         $this->assertSame(1,$this->db->table('clubora.object_changes')->count());
+    }
+
+    public function test_known_member_registration_waits_only_for_verified_identity_before_automatic_activation(): void
+    {
+        config(['clubunio-verein-oidc.automatic_identity_tenant_ids'=>[1],'clubunio-representatives.enabled'=>false]);
+        $this->db->statement('CREATE TABLE clubora.members(id integer primary key,tenant_id integer,first_name text,last_name text,email text,birth_date text,mother_email text,mother_name text,father_email text,father_name text,status_id integer,exit_date text,archived_at text)');
+        $this->db->statement('CREATE TABLE clubora.member_statuses(id integer,tenant_id integer,ends_membership integer)');
+        $this->db->table('clubora.members')->insert(['id'=>1,'tenant_id'=>1,'first_name'=>'Ana','last_name'=>'Test','email'=>'new@example.invalid']);
+        $this->provider();$result=$this->register();$this->assertTrue($result['accepted']);
+        $this->assertSame(trans('identity_registration.automatic_accepted'),$result['message']);
+        $this->assertFalse(Account::sole()->active);$this->assertSame(0,$this->db->table('clubora.tenant_accounts')->sole()->portal_enabled);
+        $this->assertSame('completed',$this->row()->state);Http::assertSentCount(6);
     }
 
     public function test_same_request_is_not_replayed_and_different_payload_conflicts(): void

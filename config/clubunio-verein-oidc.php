@@ -5,6 +5,7 @@ return [
     'only' => (bool) env('CLUBUNIO_KEYCLOAK_ONLY', false),
     'invites_enabled' => (bool) env('CLUBUNIO_VEREIN_OIDC_INVITES_ENABLED', false),
     'mobile_enabled' => (bool) env('CLUBUNIO_VEREIN_OIDC_MOBILE_ENABLED', false),
+    'automatic_identity_tenant_ids' => array_values(array_filter(array_map('intval', explode(',', (string) env('CLUBUNIO_AUTOMATIC_IDENTITY_TENANT_IDS', ''))), fn ($id) => $id > 0)),
     'mobile_mfa_acr' => env('CLUBUNIO_VEREIN_OIDC_MOBILE_MFA_ACR'),
     'web_mfa_acr' => env('CLUBUNIO_VEREIN_OIDC_WEB_MFA_ACR'),
     'legacy_allowed' => (bool) env('CLUBUNIO_VEREIN_OIDC_LEGACY_ALLOWED', true),

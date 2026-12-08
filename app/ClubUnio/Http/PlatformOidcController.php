@@ -191,6 +191,10 @@ final class PlatformOidcController
             return $this->start($request, is_array($pending['pair'] ?? null) ? $pending['pair'] : null, true);
         }
         $actor = is_int($id) && $id > 0 ? Account::find($id) : null;
+        if ($club && $actor !== null) {
+            app(\App\ClubUnio\Services\AutomaticClubIdentity::class)->verifiedLogin($actor,$claims,$config['tenant'] ?? null);
+            $actor->refresh();
+        }
         if ($roleMfa && $actor?->active && ! $actor->api_only) {
             if ($stepUp = ($pending['step_up'] ?? null)) {
                 abort_unless(($stepUp['account_id'] ?? null) === (int) $actor->id && ($stepUp['subject'] ?? null) === $claims->sub, 403);

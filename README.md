@@ -1,5 +1,14 @@
 # ClubUnio
 
+## Automatische Vereinszuordnung auf Stage (09.12.2026)
+
+SV Sissach3: eindeutige Mitglieder-/Elternzuordnung nach bestaetigter Identitaet;
+Trainer und technische Leiter bei jedem Login frisch ableiten und zurueckstufen.
+Admin/Geschaeftsstelle/Clubhaus manuell. Unbekannte Registrierung ohne Konto/Mail.
+45 gezielte Tests/245 Assertions,35 native Kopiechecks und361 Tabellen erhalten;
+App-Callback, Token und Kontext geprueft, DE/EN-HTTPS-Antworten korrekt.
+DEV/PROD unveraendert. [Vertrag und Abnahme](deploy/CLUBUNIO-AUTOMATIC-IDENTITY-STAGE-20261209.md).
+
 ## PROD-Rechnungen: 20 Betraege und307 Kalenderbeitraege nachgeprueft (08.12.2026)
 
 19 eindeutige Preis-/Rabattabweichungen aus Bexio-Originalpositionen korrigiert;

@@ -1,5 +1,10 @@
 # SV Sissach: Registrierung auf Stage — 08.12.2026
 
+Nachtrag09.12.2026: Registrierung fuer aktuelle eindeutige Mitglieder/Eltern
+und Rollenabgleich beim Login automatisch, inklusive technischer Leitung.
+Kein Konto/Mail bei unbekannten Angaben; Admin/Office/Clubhaus manuell.
+[Automatische Zuordnung und Grenzen](CLUBUNIO-AUTOMATIC-IDENTITY-STAGE-20261209.md).
+
 Benutzerauftrag: Registrierung fuer SV Sissach auf Stage fuer einen eigenen
 Prozesstest freigeben. DEV und PROD bleiben unveraendert.
 

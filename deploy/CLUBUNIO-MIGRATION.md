@@ -1,5 +1,14 @@
 # ClubUnio migration work packages
 
+## Automatische Stage-Zuordnung (09.12.2026)
+
+Stage/SV Sissach3: explizites Automatikflag, eindeutige Zuordnung beim
+verifizierten Login, frische Trainer-/TL-Rollen. Unbekannte Angaben erzeugen
+kein Konto/Mail. Keine DDL, Bestandsmigration oder Massenaktivierung; manuelle
+Sonderrechte/Sperren erhalten.35 native Kopiechecks,361 Tabellen unveraendert,
+9 Runtime-Dateien verifiziert. DEV/PROD unveraendert.
+[Vertrag und Releasebeleg](CLUBUNIO-AUTOMATIC-IDENTITY-STAGE-20261209.md).
+
 ## Stage-SVS-Mitgliedsanmeldung fuer Benutzertest (08.12.2026)
 
 Mandantenzuordnung korrigiert: SV Sissach3 (`sv-sissach-refresh`) statt

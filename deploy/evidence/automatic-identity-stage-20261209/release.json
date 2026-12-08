@@ -1,0 +1,110 @@
+{
+  "target": "stage",
+  "runtime_files": 9,
+  "qa": {
+    "native_checks": 35,
+    "rolled_back": true,
+    "provider_requests": 0,
+    "target": "stage-copy",
+    "sql_role": "clubunio_stage_app",
+    "payload_sha256": "dbf916f4b62038ee0a7fa562d421e6bd3598d431e5465e43b918a7740d8f5829",
+    "qa_sha256": "76879b2369a844b253d94a97a81fac31a0f1e5d8434283da8858338435fe18f5",
+    "runner_sha256": "79404ec9a91007ed57c9c8ee0c5ddd7d8027cdafccf6722a1cfd2022d56b87c1",
+    "backup": "/root/clubunio-releases/automatic-identity-stage-20261208/stage-before-1796771645776478180.dump.enc",
+    "backup_decrypt_verified": true,
+    "restored_copy": true,
+    "preserved_tables": 361
+  },
+  "readiness": {
+    "target": "stage",
+    "tenant_id": 3,
+    "automatic_identity": true,
+    "languages": [
+      "de",
+      "en"
+    ],
+    "writes": 0
+  },
+  "prod_files_unchanged": true,
+  "other_cached_config_preserved": true,
+  "health": 200,
+  "backup": "/root/clubunio-releases/automatic-identity-stage-20261208/apply-1796771693391401313",
+  "payload_sha256": "dbf916f4b62038ee0a7fa562d421e6bd3598d431e5465e43b918a7740d8f5829",
+  "live_database_writes": 0,
+  "source_hashes": [
+    {
+      "path": "app/ClubUnio/Services/AutomaticClubIdentity.php",
+      "sha256": "83ab546825623fdf623c235885f59b2b1012a3d4ccc04b3ed255da8caba7f90e"
+    },
+    {
+      "path": "app/ClubUnio/Services/KeycloakSportRole.php",
+      "sha256": "fa3e91885de00a6275c94440398e400dc2acb12671304925a41a54d0958bb3bc"
+    },
+    {
+      "path": "app/ClubUnio/Mobile/MobileKeycloakRegistration.php",
+      "sha256": "c80c271170d0ab8125e6b08c66c22c4d1b6d8ad0d784b8a078bf75f91a0ee426"
+    },
+    {
+      "path": "app/ClubUnio/Http/PlatformOidcController.php",
+      "sha256": "1dbb93cf070a8acb575cc1735e242a41dd8d64209bdb18c0951a6e19d7a4cddd"
+    },
+    {
+      "path": "config/clubunio-verein-oidc.php",
+      "sha256": "bad0c3a7b315476f4fabff182504a55dde7e6a994716abe07a9dc38884a2387b"
+    },
+    {
+      "path": "lang/de/identity_registration.php",
+      "sha256": "a9ac4ec6c629c12f760a9b35ef652db95f585894f1ff555e812bd443141a6ad1"
+    },
+    {
+      "path": "lang/en/identity_registration.php",
+      "sha256": "1d6725b0b13ec9f44ffea87a4bfab5e2738c793f24752ee2599600df034dfa03"
+    },
+    {
+      "path": "app/ClubUnio/Mobile/MobileController.php",
+      "sha256": "ea951e98dd1499382c9fe8834a46fcd932a0000b55530993fd6a313093b06f53"
+    },
+    {
+      "path": "app/ClubUnio/Services/ProfilePhotoService.php",
+      "sha256": "788beac1013c9de2a7e91678ba505f764de9c9e7dfbb34893e9f18eb9fc8e86f"
+    }
+  ],
+  "http_checks": [
+    {
+      "locale": "de",
+      "method": "POST",
+      "surface": "unknown-registration",
+      "status": 200,
+      "translation_verified": true,
+      "accepted": true
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "surface": "unknown-registration",
+      "status": 200,
+      "translation_verified": true,
+      "accepted": true
+    },
+    {
+      "method": "GET",
+      "path": "/up",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/public/bootstrap",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/public/identity/clubs/3/options",
+      "status": 200
+    }
+  ],
+  "unknown_registration": {
+    "accounts_created": 0,
+    "claims_created": 0,
+    "synthetic": true
+  }
+}

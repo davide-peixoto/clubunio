@@ -31,6 +31,10 @@ final class MobileKeycloakRegistration
 
     public function register(Request $request): array
     {
+        if ($request->headers->has('Accept-Language')) {
+            $languages = app(\App\ClubUnio\Services\LanguagePreferences::class);
+            app()->setLocale($languages->resolve($request->getPreferredLanguage(array_keys($languages->enabled()))));
+        }
         $tenant = $request->attributes->get('mobile.public.tenant');
         $origin = $request->attributes->get('mobile.public.origin');
         abort_unless($tenant instanceof Tenant && $this->configured(), 503);
@@ -46,6 +50,11 @@ final class MobileKeycloakRegistration
         foreach (['email','first_name','last_name'] as $field) $data[$field] = trim($data[$field]);
         abort_if(mb_strlen($data['first_name']) < 2 || mb_strlen($data['last_name']) < 2, 422);
         $data['email'] = mb_strtolower($data['email']);
+        $automatic = app(\App\ClubUnio\Services\AutomaticClubIdentity::class);
+        if ($automatic->enabled($tenant) && $automatic->candidates($tenant,$data['email'],$data['first_name'],$data['last_name']) === null) {
+            // Same acknowledgement for unknown/conflicting identities; no account or mail.
+            return ['accepted'=>true,'message'=>trans('identity_registration.automatic_accepted')];
+        }
         $locale = app()->getLocale();
         if (!array_key_exists($locale, config('clubunio-languages.enabled', []))) $locale = config('clubunio-languages.default', 'de');
         $emailHash = app(MobileIdentityChallenges::class)->emailHash($data['email']);
@@ -89,14 +98,14 @@ final class MobileKeycloakRegistration
                         $row = $this->table()->where('id',$id)->where('state','pending')->where('delivery_state','sending')->lockForUpdate()->firstOrFail();
                         abort_if(Account::whereRaw('lower(username) = ?',[$payload['email']])->exists(),409);
                         $account = new Account;
-                        // Inactive until the club approves in the backend; no local user password or member/parent link.
+                        // No usable local password; access waits for the configured verified-identity policy.
                         $account->forceFill(['username'=>$payload['email'],'display_name'=>trim($payload['first_name'].' '.$payload['last_name']),
                             'password'=>Hash::make(Str::random(72)),'active'=>false,'api_only'=>false])->save();
                         DB::connection('clubunio')->table('clubora.tenant_accounts')->insert(['tenant_id'=>$tenant->id,'account_id'=>$account->id,'role'=>'member','portal_enabled'=>false]);
                         DB::connection('clubunio')->table('clubora.keycloak_account_links')->insert(['issuer'=>config('clubunio-verein-oidc.issuer'),'subject'=>$payload['subject'],'account_id'=>$account->id]);
                         DB::connection('clubunio')->table('clubora.object_changes')->insert(['tenant_id'=>$tenant->id,'actor_id'=>$account->id,
                             'object_type'=>'accounts','object_id'=>$account->id,'after_value'=>json_encode(['event'=>'keycloak_app_registration',
-                                'active'=>false,'portal_enabled'=>false,'access'=>'backend_review_required'],JSON_THROW_ON_ERROR)]);
+                                'active'=>false,'portal_enabled'=>false,'access'=>'identity_verification_required'],JSON_THROW_ON_ERROR)]);
                         $this->table()->where('id',$id)->update(['account_id'=>$account->id]);
                     });
                     app(MobilePublicIdentityPolicy::class)->authorize($tenant,'registration');
@@ -108,6 +117,6 @@ final class MobileKeycloakRegistration
                 $this->table()->where('id',$id)->where('state','pending')->update(['delivery_state'=>'attention']);
             }
         }
-        return ['accepted'=>true,'message'=>trans('identity_registration.accepted')];
+        return ['accepted'=>true,'message'=>trans($automatic->enabled($tenant) ? 'identity_registration.automatic_accepted' : 'identity_registration.accepted')];
     }
 }

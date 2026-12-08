@@ -1,5 +1,10 @@
 # App-Registrierung, Biometrie und Keycloak-Passwortreset
 
+Nachtrag09.12.2026: Fuer Stage/SV Sissach3 ist der unten dokumentierte
+manuelle Freigabeprozess durch die ausdruecklich freigegebene automatische
+Mitglieder-/Eltern-/Trainer-/TL-Zuordnung ersetzt. PROD unveraendert.
+[Neuer Vertrag und Abnahme](CLUBUNIO-AUTOMATIC-IDENTITY-STAGE-20261209.md).
+
 Status: Stage und PROD aktiv. Direkte Keycloak-Registrierung durch die erneut
 authentifizierte Master-Admin-UI abgeschaltet. Der vorherige Bericht zur
 direkten Realm-Selbstregistrierung ist fachlich ueberholt. App-Kontoanlage,
