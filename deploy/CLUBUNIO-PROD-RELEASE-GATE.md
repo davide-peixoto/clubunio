@@ -172,7 +172,7 @@ vorbereiteten Release mit dessen eigenem Plan und erneutem Kopietest.
 
 Der bisherige Volltabellenvergleich blockiert den bestehenden Trigger fuer
 neue inaktive importierte Vereinskonten. Eine eng validierte append-only-
-Behandlung ist vorbereitet und kopiegeprueft; bisherige Attributionen bleiben
-vollstaendig geschuetzt. Wrapper-Installation noch nicht ausgefuehrt, weil der
-alte Wrapper seinen eigenen Fix blockiert. [Befund, Pruefvertrag und einmalige
+Behandlung ist nach Kopiepruefung und explizit freigegebenem einmaligem Bootstrap
+aktiv. Bisherige Attributionen bleiben vollstaendig geschuetzt. Der finale
+normale Wrapper-Apply und die Importfreigabe sind erfolgreich aktiviert. [Befund, Pruefvertrag und einmalige
 Betreiberentscheidung](CLUBUNIO-DELTA-AUDIT-ATTRIBUTION-20261208.md).

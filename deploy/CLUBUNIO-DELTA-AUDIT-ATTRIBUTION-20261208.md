@@ -62,3 +62,11 @@ keine Runtime-Baselineabweichung, alle Kopie-DBs entfernt.
 Privater Nachweis: `release-checks/a33df1d9be934150a8f5fb13960a539c/check-867570e000a34430aecffbcaadf52823/proof.json`.
 Bootstrap mit Betreiberfreigabe ausgefuehrt; der produktive Wrapper entspricht
 dem geprueften Kandidaten. Keine permanente Ausnahme eingebaut.
+
+## Produktiv aktiviert
+
+Der normale Release-Wrapper hat den gepaarten Importer-Fix und die gepruefte
+Rechnungsbereinigung unter Release ec9aaebeb19b4a49871a21cccad50945 aktiviert.
+Bestehende lokale Werte erhalten, Kopie-Delta plus Wiederholung erfolgreich,
+PROD-Ledger53 unveraendert. Kein Live-Import und keine Kontenaktivierung im
+Release. [Produktiver Beleg](evidence/prod-invoice-reconciliation-release-20261208.json).

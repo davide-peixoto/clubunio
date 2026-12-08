@@ -65,9 +65,9 @@ Anschliessender Delta-Lauf auf derselben bereinigten Kopie: 3 Inserts,
 91 Updates, 0 Konflikte; saemtliche neuen Rechnungszuordnungen und Status erhalten.
 Delta-Wiederholung 0 Writes. Alle Kopie-Datenbanken danach entfernt.
 
-PROD-Anwendung noch nicht ausgefuehrt: Der bisherige Release-Wrapper blockiert
-seinen eigenen notwendigen Audit-Fix. [Enger Fix und notwendige einmalige
-Betreiberentscheidung](CLUBUNIO-DELTA-AUDIT-ATTRIBUTION-20261208.md).
+PROD-Anwendung nach expliziter Betreiberfreigabe ausgefuehrt. Der enge Audit-Fix
+ist ueber den normalen Wrapper zusammen mit der Rechnungsbereinigung aktiviert.
+[Audit-Vertrag und dokumentierter Bootstrap](CLUBUNIO-DELTA-AUDIT-ATTRIBUTION-20261208.md).
 Kein Live-Delta gestartet; PROD-Ledger weiterhin53.
 
 Der separate Wrapper-/Importer-Kandidat hat auch die vollstaendige native
@@ -85,3 +85,31 @@ Ein Regressionstest mit umgekehrter ungeordneter SQL-Ausgabe deckt den Fall ab;
 der bestehende Test fuer einen tatsaechlich veraenderten Datenstand bleibt streng.
 Originalruntime und vorherige gepruefte Importfreigabe wurden nach dem Fehlversuch
 exakt wiederhergestellt. Der freigegebene Wrapper-Bootstrap bleibt erhalten.
+
+## Erfolgreiche produktive Anwendung
+
+Code1498776ef172b1bf36ff101f583f292cc61eb633; Release
+`ec9aaebeb19b4a49871a21cccad50945`, Apply
+`apply-a642eaf19a264b54a3c64d2cb761cb69`. Normaler Wrapper aktiviert,
+Schema199 unveraendert. 9'602 Kategorien, 2'379 Saisons, 3'353 Dokumentstatus,
+416 bestaetigte native Bexio-Verknuepfungen, 1'913 anrechenbare Beitragspositionen,
+1 Zahlungsstatus und1 Positionsstatus angepasst. 9'653 Rechnungen auditiert;
+365 Erhaltungsfingerprints bestanden, Wiederholung0Writes.
+
+Die betroffenen PDFs13166 und13203 wurden nach dem Release als tatsaechlicher
+App-Benutzer erfolgreich aus Bexio gelesen: beide HTTP200 und gueltige PDF-Bytes.
+HTTPS /up200, alle sechs deployten Dateien und beide Importer-Overrides exakt
+gegen die versiegelten Artefakte geprueft. Produktive Importfreigabe aktiv.
+Keine Zahlungen, Benachrichtigungen oder Provider-Buchhaltungswrites.
+
+20 Originalbetragsabweichungen, 307 ausdrueckliche Kalenderjahresbeitraege und
+weitere nicht eindeutige Bezeichnungen/Perioden unveraendert zur manuellen
+Pruefung. Keine Konten aktiviert, keine neuen Jobs eingerichtet. Der bestehende
+12-Stunden-Delta-Runner verwendet den neuen geprueften Vertrag.
+
+43 gezielte Tests/717 Assertions, 17 Wrapper-Schutztests und285 native
+Release-Erhaltungspruefungen erfolgreich. Vorheriger kompletter Offline-Lauf
+auf Vorbereitungscommit e7040824: 2'876 bestanden/155'169 Assertions,
+1'296 bestehende native Opt-ins ausgelassen; der finale Push fuehrt den
+Gesamtlauf fuer seinen exakten Commit erneut ueber den verpflichtenden Hook aus.
+[Sanitisierter produktiver Beleg](evidence/prod-invoice-reconciliation-release-20261208.json).

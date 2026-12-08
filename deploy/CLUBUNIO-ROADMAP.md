@@ -2,11 +2,12 @@
 
 ## Importierte PROD-Rechnungen (08.12.2026)
 
-9'602 Kategorien, 2'379 Saisons und 416 Bexio-Verknuepfungen auf frischer PROD-
-Kopie eindeutig zugeordnet; Statusanzeige und Beitragsmarkierung geprueft.
-Anschliessender Delta-/Wiederholungstest erhaelt die Korrekturen. Noch kein
-PROD-Apply: Ein enger Audit-Fix des Release-Wrappers benoetigt einen einmaligen
-freigegebenen Bootstrap. [Abnahme und Grenzen](CLUBUNIO-INVOICE-RECONCILIATION-20261208.md).
+Auf PROD9'602 Kategorien, 2'379 Saisons und 416 Bexio-Verknuepfungen ergaenzt;
+3'353 Dokumentstatus gesetzt und die Zahlungs-/Dashboardanzeige abgeglichen.
+Beide betroffenen Original-PDFs wieder HTTP200. Betragsabweichungen und unklare
+Perioden bleiben erhalten. Frische Kopien, Delta-Erhaltung, Wiederholung0Writes,
+285 native Releasechecks und365 Fachdatenerhaltungsfingerprints bestanden.
+Der freigegebene enge Audit-Fix ist aktiv. [Abnahme und Grenzen](CLUBUNIO-INVOICE-RECONCILIATION-20261208.md).
 
 ## SV-Sissach-Anmeldetest auf Stage (08.12.2026)
 
