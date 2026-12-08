@@ -1,5 +1,13 @@
 # ClubUnio migration work packages
 
+## Stage-SVS-Mitgliedsanmeldung fuer Benutzertest (08.12.2026)
+
+Nur Konfigurationsfreigabe: SVS aus registration_only_tenant_slugs entfernt,
+persistente ENV und aktiver Cache konsistent. Keine DDL oder Bestandsmigration.
+Vorhandene Mandantenparameter, Pilotfreigaben und PROD-Konfiguration erhalten.
+Native und DE/EN-HTTPS-Abnahme bestanden; fachlicher Benutzertest offen.
+[Release und Rueckweg](CLUBUNIO-STAGE-SVS-REGISTRATION-20261208.md).
+
 ## SV-Sissach-Empfaenger und Altplanstatus (08.12.2026)
 
 Ohne ermittelbare Vertretung Rechnung an Mitglied: DEV47, Stage44+44 und

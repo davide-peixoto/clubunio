@@ -1,5 +1,12 @@
 # ClubUnio
 
+## SV-Sissach-Registrierung auf Stage (08.12.2026)
+
+App-Mitgliedsanmeldung fuer SV Sissach gezielt freigegeben; Webformular und
+Kontoregistrierung bereits aktiv. Sechs HTTPS-Pruefungen DE/EN und native
+App-Benutzerpruefung bestanden. DEV/PROD unveraendert.
+[Testzugang, Freigabe und Rueckweg](deploy/CLUBUNIO-STAGE-SVS-REGISTRATION-20261208.md).
+
 ## SV-Sissach-Migrationsabschluss (08.12.2026)
 
 Ohne ermittelbare Vertretung geht die Rechnung fuer offene Migrationsfaelle an

@@ -1,0 +1,92 @@
+{
+  "target": "stage",
+  "tenant_id": 1,
+  "slug": "sv-sissach",
+  "before": {
+    "stage-mobile-pilot": {
+      "registration": true,
+      "membership": true,
+      "password_reset": false,
+      "email_enrollment": false
+    },
+    "sv-sissach": {
+      "registration": true,
+      "membership": true,
+      "password_reset": false,
+      "email_enrollment": false
+    }
+  },
+  "after": {
+    "stage-mobile-pilot": {
+      "registration": true,
+      "membership": true,
+      "password_reset": false,
+      "email_enrollment": false
+    },
+    "sv-sissach": {
+      "registration": true,
+      "membership": true,
+      "password_reset": false,
+      "email_enrollment": false
+    }
+  },
+  "intake_options": true,
+  "inline_account_creation": false,
+  "provider_requests": 0,
+  "submitted_applications": 0,
+  "changed": [
+    "stage:registration_only_tenant_slugs:remove:sv-sissach"
+  ],
+  "other_config_preserved": true,
+  "prod_config_unchanged": true,
+  "backup": "/root/clubunio-releases/stage-svs-registration-20261208/1796755250433318055",
+  "app_user": "clubunio-stage",
+  "https_checks": [
+    {
+      "locale": "de",
+      "path": "/api/mobile/v1/public/bootstrap",
+      "status": 200,
+      "registration": true,
+      "membership": true
+    },
+    {
+      "locale": "de",
+      "path": "/api/mobile/v1/public/identity/clubs/1/options",
+      "status": 200,
+      "tenant_id": 1,
+      "registration": true,
+      "membership": true,
+      "intake": true,
+      "inline_account_creation": false
+    },
+    {
+      "locale": "de",
+      "path": "/join/sv-sissach",
+      "status": 200,
+      "form": true
+    },
+    {
+      "locale": "en",
+      "path": "/api/mobile/v1/public/bootstrap",
+      "status": 200,
+      "registration": true,
+      "membership": true
+    },
+    {
+      "locale": "en",
+      "path": "/api/mobile/v1/public/identity/clubs/1/options",
+      "status": 200,
+      "tenant_id": 1,
+      "registration": true,
+      "membership": true,
+      "intake": true,
+      "inline_account_creation": false
+    },
+    {
+      "locale": "en",
+      "path": "/join/sv-sissach",
+      "status": 200,
+      "form": true
+    }
+  ]
+}
