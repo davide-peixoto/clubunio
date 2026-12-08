@@ -136,6 +136,7 @@ class BexioInvoiceImportService
                             throw new \RuntimeException('Import batch too large');
                         }
                         $batch[] = [$detail, null, null];
+
                         continue;
                     }
                     $currencies[$currencyId] ??= $this->client->currency($tenant, $connectionHash, $currencyId, $deadline);
@@ -246,7 +247,7 @@ class BexioInvoiceImportService
         return $number === '' ? null : $number;
     }
 
-    private function memberIndex(Tenant $tenant, string $connectionHash): array
+    public function memberIndex(Tenant $tenant, string $connectionHash): array
     {
         $index = ['contacts' => [], 'numbers' => []];
         // Preload once per page, after acquiring the commit lock; retain archived duplicates.
@@ -264,7 +265,7 @@ class BexioInvoiceImportService
         return app(MemberMergeAliases::class)->index($tenant, $connectionHash, $index);
     }
 
-    private function member(array $index, array $contact): array
+    public function member(array $index, array $contact): array
     {
         $number = $this->number($contact['nr'] ?? null);
         if ($number === null) {
@@ -347,8 +348,13 @@ class BexioInvoiceImportService
             $attention ??= 'native_member_conflict';
         }
         if ($invoice && ! $old?->provider_owned) {
-            // Never overwrite linked native/legacy invoices; without exact dispatch evidence, flag the binding.
+            // A linked native invoice needs exact dispatch evidence or a separately confirmed binding.
             $verified = $dispatches->contains(fn ($d) => (int) $d->invoice_id === (int) $invoice->id && hash_equals($hash, $d->connection_hash));
+            // A separately audited operator reconciliation may confirm a legacy binding without inventing a dispatch.
+            $verified = $verified || ($old && $old->state === 'preserved' && ! $old->provider_owned
+                && hash_equals($hash, $old->connection_hash) && (string) $old->remote_id === (string) $data['id']
+                && (int) $old->invoice_id === (int) $invoice->id && $member
+                && (int) $old->member_id === (int) $member->id && (int) $invoice->member_id === (int) $member->id);
             $attention ??= $verified ? null : 'native_connection_unverified';
         }
         if ($attention) {
@@ -359,6 +365,7 @@ class BexioInvoiceImportService
             return 'attention';
         }
         if ($invoice && ! $old?->provider_owned) {
+            $this->documentState($tenant, $invoice, $status->id, $lineStatus, $metadata['remote_status']);
             $this->balance($tenant, $invoice, $data, $metadata['remote_status'], $balance);
             $this->table('s')->updateOrInsert($identity, $metadata + ['state' => 'preserved', 'attention_code' => null,
                 'invoice_id' => $invoice->id, 'member_id' => $invoice->member_id, 'provider_owned' => false]);
@@ -368,21 +375,25 @@ class BexioInvoiceImportService
         $created = ! $invoice;
         if ($invoice && $old && ($old->state === 'mirrored' || $old->attention_code === 'source_contact_unavailable')
             && $old->source_hash === $metadata['source_hash']) {
+            $this->documentState($tenant, $invoice, $status->id, $lineStatus, $metadata['remote_status']);
             $this->table('s')->where($identity)->update($metadata + ['state' => 'mirrored', 'attention_code' => null]);
 
             return 'updated';
         }
         $invoice ??= new Invoice;
+        $workflow = $this->workflowState($tenant, $metadata['remote_status']);
         $invoice->forceFill(['tenant_id' => $tenant->id, 'member_id' => $member->id, 'status_id' => $status->id,
             'bexio_invoice_id' => (string) $data['id'], 'active' => true, 'tax_mode' => 'exempt', 'cash_rounding' => false,
-            'rounding_cents' => 0, 'revision' => $created ? 1 : (int) $invoice->revision + 1])->save();
+            'rounding_cents' => 0, 'revision' => $created ? 1 : (int) $invoice->revision + 1]
+            + ($workflow === null ? [] : ['workflow_status_id' => $workflow]))->save();
         // One total-bearing summary line avoids inventing local tax/discount accounting. Full source positions remain above.
         $line = InvoiceLine::where('tenant_id', $tenant->id)->where('invoice_id', $invoice->id)->first() ?? new InvoiceLine;
         $decimal = app(InvoiceWorkflowService::class)->decimal($balance['total_cents']);
         $line->forceFill(['tenant_id' => $tenant->id, 'invoice_id' => $invoice->id,
             'description' => (string) (($data['title'] ?? '') ?: $data['document_nr']),
             'gross_amount' => $decimal, 'discount' => '0.00', 'net_amount' => $decimal, 'status_id' => $lineStatus,
-            'active' => true, 'contribution' => false])->save();
+            'active' => true, 'contribution' => $line->exists ? (bool) $line->contribution : false])->save();
+        $this->documentState($tenant, $invoice, $status->id, $lineStatus, $metadata['remote_status']);
         $this->balance($tenant, $invoice, $data, $metadata['remote_status'], $balance);
         $this->table('s')->updateOrInsert($identity, $metadata + ['state' => 'mirrored', 'attention_code' => null,
             'invoice_id' => $invoice->id, 'member_id' => $member->id, 'provider_owned' => true]);
@@ -395,6 +406,40 @@ class BexioInvoiceImportService
         DB::connection('clubunio')->table('clubora.bexio_balances')->updateOrInsert(
             ['tenant_id' => $tenant->id, 'object_type' => 'invoice', 'object_id' => $invoice->id],
             $balance + ['remote_id' => (string) $data['id'], 'remote_status' => $status, 'observed_at' => now(),
-                'cash_received_cents' => null, 'cash_excess_cents' => null]);
+            ]);
+    }
+
+    /** Provider document/payment status is independent of local notes, amounts, classifications and activation. */
+    private function documentState(Tenant $tenant, Invoice $invoice, int $statusId, int $lineStatus, string $remoteStatus): void
+    {
+        $db = DB::connection('clubunio');
+        $changes = [];
+        if ((int) $invoice->status_id !== $statusId) {
+            $changes['status_id'] = $statusId;
+        }
+        $workflow = $this->workflowState($tenant, $remoteStatus);
+        if ($workflow && (int) $invoice->workflow_status_id !== (int) $workflow) {
+            $changes['workflow_status_id'] = $workflow;
+        }
+        if ($changes) {
+            $changes['revision'] = (int) $invoice->revision + 1;
+            $invoice->forceFill($changes)->save();
+        }
+        InvoiceLine::where('tenant_id', $tenant->id)->where('invoice_id', $invoice->id)->where('active', true)
+            ->where(fn ($q) => $q->whereNull('status_id')->orWhere('status_id', '<>', $lineStatus))->update(['status_id' => $lineStatus]);
+    }
+
+    private function workflowState(Tenant $tenant, string $remoteStatus): ?int
+    {
+        $db = DB::connection('clubunio');
+        if (! $db->getSchemaBuilder()->hasTable('clubora.invoice_workflow_statuses')) {
+            return null;
+        }
+        $code = match ($remoteStatus) {
+            '7' => 'draft','19' => 'cancelled',default => 'released'
+        };
+        $id = $db->table('clubora.invoice_workflow_statuses')->where('tenant_id', $tenant->id)->where('active', true)->where('code', $code)->value('id');
+
+        return $id === null ? null : (int) $id;
     }
 }

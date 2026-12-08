@@ -1004,11 +1004,11 @@ class ClubUnioTest extends TestCase
     {
         $member = Member::where('tenant_id', $this->own->id)->firstOrFail();
         $statuses = [];
-        foreach (['O', 'B', 'P'] as $code) {
+        foreach (['O', 'B', 'P', 'S', 'E'] as $code) {
             $statuses[$code] = $this->db->table('clubora.invoice_line_statuses')->insertGetId(['tenant_id' => $this->own->id, 'code' => $code, 'name' => $code]);
         }
         $season = $this->db->table('clubora.seasons')->insertGetId(['tenant_id' => $this->own->id, 'name' => 'Dashboard season']);
-        foreach ([['O', 'B'], ['B', 'B'], ['B', 'P'], [], ['inactive']] as $codes) {
+        foreach ([['O', 'B'], ['B', 'B'], ['B', 'P'], [], ['inactive'], ['S'], ['E']] as $codes) {
             $invoice = $this->db->table('clubora.invoices')->insertGetId(['tenant_id' => $this->own->id, 'member_id' => $member->id, 'season_id' => $season]);
             foreach ($codes as $code) {
                 $this->db->table('clubora.invoice_lines')->insert(['tenant_id' => $this->own->id, 'invoice_id' => $invoice, 'status_id' => $statuses[$code === 'inactive' ? 'O' : $code], 'net_amount' => 10, 'gross_amount' => 12, 'active' => $code !== 'inactive']);
@@ -1020,10 +1020,12 @@ class ClubUnioTest extends TestCase
         $this->assertEquals(1, $data['Bezahlt']['total']);
         $this->assertEquals(1, $data['Teilweise']['total']);
         $this->assertEquals(2, $data['Ohne Position']['total']);
+        $this->assertEquals(1,$data['Storniert']['total']);
+        $this->assertEquals(1,$data['Entwurf']['total']);
         $seasonData = $service->invoicesBySeason($this->actor, $this->own);
         $this->assertCount(1, $seasonData);
-        $this->assertEquals(5, $seasonData[0]['total']);
-        $this->assertEquals(60, $seasonData[0]['amount']);
+        $this->assertEquals(7, $seasonData[0]['total']);
+        $this->assertEquals(80, $seasonData[0]['amount']);
         $this->assertEquals(10, $seasonData[0]['open_amount']);
         foreach ([InvoicesByStatus::class, InvoicesBySeason::class, OpenInvoicesTable::class, PendingExpensesTable::class] as $widget) {
             Livewire::test($widget)->assertSuccessful();

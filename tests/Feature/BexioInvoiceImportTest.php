@@ -18,6 +18,7 @@ use App\ClubUnio\Services\BexioSandboxFixtureService;
 use App\ClubUnio\Services\CreditNoteService;
 use App\ClubUnio\Services\CustomerCreditService;
 use App\ClubUnio\Services\ErpNextInvoiceTransferService;
+use App\ClubUnio\Services\ImportedInvoiceReconciliationService;
 use App\ClubUnio\Services\InvoiceAccessService;
 use App\ClubUnio\Services\InvoicePdfService;
 use App\ClubUnio\Services\InvoiceWorkflowService;
@@ -79,12 +80,14 @@ CREATE TABLE clubora.tenants (id INTEGER PRIMARY KEY, name TEXT, accounting_prov
 CREATE TABLE clubora.accounts (id INTEGER PRIMARY KEY, active INTEGER);
 CREATE TABLE clubora.tenant_accounts (account_id INTEGER, tenant_id INTEGER, role TEXT);
 CREATE TABLE clubora.members (id INTEGER PRIMARY KEY, tenant_id INTEGER, legacy_id INTEGER, member_number INTEGER, bexio_contact_id TEXT, archived_at TEXT);
-CREATE TABLE clubora.invoices (id INTEGER PRIMARY KEY, tenant_id INTEGER, member_id INTEGER, status_id INTEGER, legacy_id INTEGER, season_id INTEGER, bexio_invoice_id TEXT, active INTEGER DEFAULT 1, tax_mode TEXT, cash_rounding INTEGER, rounding_cents INTEGER, revision INTEGER DEFAULT 1, workflow_status_id INTEGER, created_at TEXT, updated_at TEXT);
-CREATE TABLE clubora.seasons(id INTEGER PRIMARY KEY,tenant_id INTEGER,ends_on TEXT);
+CREATE TABLE clubora.invoices (id INTEGER PRIMARY KEY, tenant_id INTEGER, member_id INTEGER, status_id INTEGER, legacy_id INTEGER, season_id INTEGER, bexio_invoice_id TEXT, active INTEGER DEFAULT 1, tax_mode TEXT, cash_rounding INTEGER, rounding_cents INTEGER, revision INTEGER DEFAULT 1, workflow_status_id INTEGER, invoice_category_id INTEGER, created_at TEXT, updated_at TEXT);
+CREATE TABLE clubora.seasons(id INTEGER PRIMARY KEY,tenant_id INTEGER,name TEXT,ends_on TEXT);
+CREATE TABLE clubora.invoice_categories(id INTEGER PRIMARY KEY,tenant_id INTEGER,code TEXT,active INTEGER);
+CREATE TABLE clubora.object_changes(id INTEGER PRIMARY KEY,tenant_id INTEGER,actor_id INTEGER,object_type TEXT,object_id INTEGER,after_value TEXT);
 CREATE TABLE clubora.invoice_lines (id INTEGER PRIMARY KEY, tenant_id INTEGER, invoice_id INTEGER, description TEXT, gross_amount NUMERIC, discount NUMERIC, net_amount NUMERIC, status_id INTEGER, active INTEGER, contribution INTEGER, created_at TEXT, updated_at TEXT);
 CREATE TABLE clubora.invoice_statuses (id INTEGER PRIMARY KEY, tenant_id INTEGER, code TEXT, active INTEGER, position_code TEXT);
 CREATE TABLE clubora.invoice_line_statuses (id INTEGER PRIMARY KEY, tenant_id INTEGER, code TEXT, active INTEGER);
-CREATE TABLE clubora.invoice_workflow_statuses (id INTEGER PRIMARY KEY, code TEXT);
+CREATE TABLE clubora.invoice_workflow_statuses (id INTEGER PRIMARY KEY, tenant_id INTEGER, code TEXT, active INTEGER);
 CREATE TABLE clubora.bexio_sandbox_dispatches (id INTEGER PRIMARY KEY, tenant_id INTEGER, kind TEXT, invoice_id INTEGER, remote_id TEXT, connection_hash TEXT);
 CREATE TABLE clubora.bexio_balances (id INTEGER PRIMARY KEY, tenant_id INTEGER, object_type TEXT, object_id INTEGER, remote_id TEXT, remote_status TEXT, total_cents INTEGER, paid_cents INTEGER, credit_cents INTEGER, remaining_cents INTEGER, overpaid_cents INTEGER, observed_at TEXT, cash_received_cents INTEGER, cash_excess_cents INTEGER);
 SQL);
@@ -96,6 +99,9 @@ SQL);
             $this->db->table('clubora.invoice_statuses')->insert(['id' => $key + 1, 'tenant_id' => 1, 'code' => $code, 'active' => 1, 'position_code' => 'O']);
         }
         $this->db->table('clubora.invoice_line_statuses')->insert(['id' => 1, 'tenant_id' => 1, 'code' => 'O', 'active' => 1]);
+        foreach (['draft', 'released', 'cancelled'] as $key => $code) {
+            $this->db->table('clubora.invoice_workflow_statuses')->insert(['id' => $key + 1, 'tenant_id' => 1, 'code' => $code, 'active' => 1]);
+        }
         $this->db->table('clubora.members')->insert(['id' => 101, 'tenant_id' => 1, 'legacy_id' => 42, 'member_number' => 42, 'bexio_contact_id' => '5']);
         $this->contacts[5] = ['id' => 5, 'nr' => '000042', 'email' => 'parent@example.invalid'];
         $this->tenant = Tenant::findOrFail(1);
@@ -148,6 +154,7 @@ SQL);
                 if (in_array((int) $match[1], $this->missingContacts, true)) {
                     return Http::response(['private_provider_body' => 'missing contact'], 404);
                 }
+
                 return Http::response($this->contacts[(int) $match[1]]);
             }
             if ($path === '/3.0/currencies/1') {
@@ -313,9 +320,66 @@ SQL);
         $this->remote(10, ['kb_item_status_id' => 16, 'total_received_payments' => '25.000000', 'total_remaining_payments' => '75.000000']);
         $this->runImport();
         $this->assertSame(7500, (int) $this->db->table('clubora.bexio_balances')->where('object_id', $invoice->id)->value('remaining_cents'));
-        $this->assertSame(8, (int) $invoice->fresh()->revision);
-        $this->assertNull($invoice->fresh()->status_id);
+        $this->assertSame(10, (int) $invoice->fresh()->revision);
+        $this->assertSame(4, (int) $invoice->fresh()->status_id);
+        $this->assertSame(2, (int) $invoice->fresh()->workflow_status_id);
         $this->assertSame(0, $this->db->table('clubora.invoice_lines')->count());
+    }
+
+    public function test_reconciliation_confirms_identity_classifies_and_preserves_local_accounting(): void
+    {
+        $this->remote(10, ['title' => 'Beitragsrechnung 2024', 'positions' => [['type' => 'KbPositionArticle', 'text' => 'Mitgliedsbeitrag Saison 2024/2025']]]);
+        $this->db->table('clubora.invoice_categories')->insert(['id' => 1, 'tenant_id' => 1, 'code' => 'contribution', 'active' => 1]);
+        $this->db->table('clubora.seasons')->insert(['id' => 1, 'tenant_id' => 1, 'name' => '2024/2025', 'ends_on' => '2025-06-30']);
+        $invoice = new Invoice;
+        $invoice->forceFill(['tenant_id' => 1, 'member_id' => 101, 'bexio_invoice_id' => '10', 'revision' => 8, 'rounding_cents' => 0])->save();
+        $this->db->table('clubora.invoice_lines')->insert(['tenant_id' => 1, 'invoice_id' => $invoice->id, 'description' => 'Local unchanged', 'net_amount' => 100, 'gross_amount' => 100, 'active' => 1, 'contribution' => 0]);
+        $this->runImport(); // Existing native link must first remain blocked.
+        $this->assertSame('native_connection_unverified', $this->db->table('clubora.bexio_invoice_imports')->value('attention_code'));
+        $capture = ['connection_hash' => $this->hash, 'source_sha256' => str_repeat('a', 64), 'records' => [['invoice' => $this->invoices[10], 'contact' => $this->contacts[5], 'contact_status' => 200, 'currency' => ['name' => 'CHF']]]];
+        $service = app(ImportedInvoiceReconciliationService::class);
+        $before = Http::recorded()->count();
+        $plan = $service->run($this->actor, $this->tenant, $capture);
+        $this->assertSame(1, $plan['summary']['bindings_confirmed']);
+        $this->assertSame(1, $plan['summary']['category_assigned']);
+        $this->assertSame(1, $plan['summary']['season_assigned']);
+        $this->assertNull($invoice->fresh()->invoice_category_id, 'Preview must never write');
+        $service->run($this->actor, $this->tenant, $capture, 'separate', $plan['plan_hash']);
+        $this->assertSame(0, $service->run($this->actor, $this->tenant, $capture)['summary']['changes']);
+        $this->assertSame(1, (int) $invoice->fresh()->season_id);
+        $this->assertSame(1, (int) $invoice->fresh()->invoice_category_id);
+        $this->assertSame(1, (int) $this->db->table('clubora.invoice_lines')->value('contribution'));
+        $this->assertSame('Local unchanged', $this->db->table('clubora.invoice_lines')->value('description'));
+        $this->assertSame($before, Http::recorded()->count(), 'Reconciliation is entirely local');
+        $this->assertSame(0, $this->db->table('clubora.bexio_sandbox_dispatches')->count());
+        $this->db->table('clubora.bexio_balances')->update(['cash_received_cents' => 123, 'cash_excess_cents' => 23]);
+        $this->remote(10, ['kb_item_status_id' => 9, 'total_received_payments' => '100.000000', 'total_remaining_payments' => '0.000000']);
+        $this->assertSame(1, $this->runImport()['preserved'], 'Audited native binding survives later refresh');
+        $this->assertSame(3, (int) $invoice->fresh()->status_id);
+        $this->assertSame(1, (int) $invoice->fresh()->season_id);
+        $this->assertSame(123, (int) $this->db->table('clubora.bexio_balances')->value('cash_received_cents'));
+        $this->assertSame(23, (int) $this->db->table('clubora.bexio_balances')->value('cash_excess_cents'));
+        $capture['records'][0]['contact']['id'] = 99;
+        $this->assertSame(1, $service->run($this->actor, $this->tenant, $capture)['summary']['review_reasons']['source_contact_mismatch']);
+    }
+
+    public function test_reconciliation_stale_plan_is_rejected_without_changes(): void
+    {
+        $this->remote(10, ['title' => 'Beitragsrechnung 2024']);
+        $this->runImport();
+        $this->db->table('clubora.invoice_categories')->insert(['id' => 1, 'tenant_id' => 1, 'code' => 'contribution', 'active' => 1]);
+        $capture = ['connection_hash' => $this->hash, 'source_sha256' => str_repeat('b', 64), 'records' => [['invoice' => $this->invoices[10], 'contact' => $this->contacts[5], 'currency' => ['name' => 'CHF']]]];
+        $service = app(ImportedInvoiceReconciliationService::class);
+        $plan = $service->run($this->actor, $this->tenant, $capture);
+        $this->db->table('clubora.invoices')->update(['invoice_category_id' => 99]);
+        try {
+            $service->run($this->actor, $this->tenant, $capture, 'separate', $plan['plan_hash']);
+            $this->fail('Stale plan accepted');
+        } catch (HttpException $e) {
+            $this->assertSame(409, $e->getStatusCode());
+        }
+        $this->assertSame(99, (int) Invoice::firstOrFail()->invoice_category_id);
+        $this->assertSame(0, $this->db->table('clubora.object_changes')->count());
     }
 
     public function test_connection_changes_roll_back_and_none_provider_makes_no_calls(): void

@@ -1,0 +1,281 @@
+<?php
+
+namespace App\ClubUnio\Services;
+
+use App\ClubUnio\Models\Account;
+use App\ClubUnio\Models\Tenant;
+use Illuminate\Support\Facades\DB;
+
+/** Local, operator-authorised classification from captured GET responses. No provider operations. */
+final class ImportedInvoiceReconciliationService
+{
+    private function equivalent(mixed $a, mixed $b, string $column): bool
+    {
+        if ($column === 'positions') {
+            return json_decode((string) $a, true) === json_decode((string) $b, true);
+        }
+
+        return $a === $b || ($a !== null && $b !== null && is_scalar($a) && is_scalar($b) && (string) $a === (string) $b);
+    }
+
+    public function run(Account $actor, Tenant $tenant, array $capture, string $calendarPolicy = 'separate', ?string $expected = null): array
+    {
+        $db = DB::connection('clubunio');
+
+        return $db->transaction(function () use ($db, $actor, $tenant, $capture, $calendarPolicy, $expected) {
+            Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
+            $authorize = function () use ($actor, $tenant, $capture) {
+                abort_unless($actor->fresh()?->active && BexioConnectionService::canManage($actor, $tenant), 403);
+                app(ModulePermissionService::class)->authorize($actor, $tenant, 'invoices', 'sync');
+                app(BexioInvoiceImportClient::class)->assertConnection($tenant, $capture['connection_hash']);
+                abort_if(request()->attributes->has('clubunio_impersonation') || (request()->hasSession() && request()->session()->has(ImpersonationService::KEY)), 403);
+            };
+            $authorize();
+            abort_unless(in_array($calendarPolicy, ['separate', 'starting', 'ending'], true)
+                && preg_match('/^[a-f0-9]{64}$/D', $capture['source_sha256']) && is_array($capture['records']), 422);
+            $rows = fn ($table) => $db->table('clubora.'.$table)->where('tenant_id', $tenant->id)->orderBy('id')->lockForUpdate()->get();
+            $invoices = $rows('invoices')->keyBy('id');
+            $lines = $rows('invoice_lines')->groupBy('invoice_id');
+            $metas = $rows('bexio_invoice_imports')->where('connection_hash', $capture['connection_hash'])->keyBy('remote_id');
+            $balances = $rows('bexio_balances')->where('object_type', 'invoice')->keyBy('object_id');
+            $categories = $rows('invoice_categories')->where('active', true)->keyBy('code');
+            $seasons = $rows('seasons')->keyBy('name');
+            $statuses = $rows('invoice_statuses')->where('active', true)->keyBy('code');
+            $lineStatuses = $rows('invoice_line_statuses')->where('active', true)->keyBy('code');
+            $workflows = $rows('invoice_workflow_statuses')->where('active', true)->keyBy('code');
+            $db->table('clubora.members')->where('tenant_id', $tenant->id)->orderBy('id')->sharedLock()->get(['id']);
+            $importer = app(BexioInvoiceImportService::class);
+            $members = $importer->memberIndex($tenant, $capture['connection_hash']);
+            $classifier = app(ImportedInvoiceClassifier::class);
+            $money = app(BexioBalanceService::class);
+            $changes = [];
+            $headers = [];
+            $audits = [];
+            $reviews = [];
+            $seen = [];
+            $summary = array_fill_keys(['category_assigned', 'season_assigned', 'workflow_assigned', 'payment_status_updated', 'line_status_updated', 'contribution_lines_assigned', 'bindings_confirmed', 'balances_refreshed', 'metadata_refreshed', 'native_amount_differences'], 0);
+            $review = function ($reason, $invoice = null) use (&$summary, &$reviews) {
+                $summary['review_reasons'][$reason] = ($summary['review_reasons'][$reason] ?? 0) + 1;
+                $reviews[] = ['invoice_id' => $invoice, 'reason' => $reason];
+            };
+            $queue = function ($table, array $key, ?object $before, array $values, ?int $invoice) use (&$changes, &$audits) {
+                $dirty = [];
+                foreach ($values as $column => $value) {
+                    if (! $before || ! $this->equivalent($before->$column ?? null, $value, $column)) {
+                        $dirty[$column] = $value;
+                    }
+                }
+                if (! $dirty) {
+                    return false;
+                }
+                $changes[] = ['table' => $table, 'key' => $key, 'before' => $before, 'values' => $dirty];
+                if ($invoice) {
+                    $audits[$invoice] = true;
+                }
+
+return true;
+            };
+            foreach ($capture['records'] as $record) {
+                $remote = $record['invoice'];
+                $id = BexioInvoiceImportClient::id($remote['id'] ?? null);
+                abort_unless(! isset($seen[$id]), 409);
+                $seen[$id] = true;
+                $meta = $metas->get($id);
+                if (! $meta) {
+                    $review('requires_new_import');
+
+                    continue;
+                }
+                $invoice = $meta->invoice_id ? $invoices->get($meta->invoice_id) : null;
+                if (! $invoice) {
+                    $review('no_native_invoice');
+
+                    continue;
+                }
+                abort_unless(is_array($remote['positions'] ?? null), 422);
+                $contact = $record['contact'];
+                if (($record['contact_status'] ?? 200) !== 200 || ! is_array($contact)) {
+                    $review('source_contact_unavailable', $invoice->id);
+
+                    continue;
+                }
+                if ((string) ($contact['id'] ?? '') !== (string) ($remote['contact_id'] ?? '')) {
+                    $review('source_contact_mismatch', $invoice->id);
+
+                    continue;
+                }
+                [$member,$identity] = $importer->member($members, $contact);
+                if ($identity || (int) $member->id !== (int) $invoice->member_id) {
+                    $review($identity ?? 'native_member_conflict', $invoice->id);
+
+                    continue;
+                }
+                $duplicate = $invoices->filter(fn ($i) => (string) $i->bexio_invoice_id === $id);
+                if ($duplicate->count() !== 1 || (int) $duplicate->sole()->id !== (int) $invoice->id) {
+                    $review('native_link_ambiguous', $invoice->id);
+
+                    continue;
+                }
+                $currency = $record['currency'];
+                if (($currency['name'] ?? null) !== 'CHF') {
+                    $review('unsupported_currency', $invoice->id);
+
+                    continue;
+                }
+                $status = $statuses->get((string) ($remote['kb_item_status_id'] ?? ''));
+                $lineStatus = $status ? $lineStatuses->get($status->position_code) : null;
+                if (! $status || ! $lineStatus) {
+                    $review('status_mapping_missing', $invoice->id);
+
+                    continue;
+                }
+                try {
+                    $balance = $money->normalize('invoice', $remote, $money->cents($remote['total'] ?? null));
+                } catch (\Throwable) {
+                    $review('invalid_financials', $invoice->id);
+
+                    continue;
+                }
+                foreach (['is_valid_from', 'is_valid_to'] as $field) {
+                    $date = $remote[$field] ?? null;
+                    if ($date !== null && (! is_string($date) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date) || ! checkdate((int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4)))) {
+                        $review('invalid_provider_dates', $invoice->id);
+
+                        continue 2;
+                    }
+                }
+                $classification = $classifier->classify((string) ($remote['title'] ?? ''), $remote['positions'], $calendarPolicy, true);
+                $header = [];
+                if ($classification['category'] && ($category = $categories->get($classification['category']))) {
+                    if ($invoice->invoice_category_id === null) {
+                        $header['invoice_category_id'] = $category->id;
+                        $summary['category_assigned']++;
+                    } elseif ((int) $invoice->invoice_category_id !== (int) $category->id) {
+                        $review('existing_category_conflict', $invoice->id);
+                    }
+                }
+                $season = null;
+                if ($classification['season']) {
+                    $season = $seasons->get($classification['season']);
+                    if (! $season) {
+                        $review('season_not_in_catalog', $invoice->id);
+                    } elseif ($invoice->season_id === null) {
+                        $header['season_id'] = $season->id;
+                        $summary['season_assigned']++;
+                    } elseif ((int) $invoice->season_id !== (int) $season->id) {
+                        $review('existing_season_conflict', $invoice->id);
+                        $season = null;
+                    }
+                }
+                foreach ($classification['reviews'] as $reason) {
+                    $review($reason, $invoice->id);
+                }
+                if ((int) $invoice->status_id !== (int) $status->id) {
+                    $header['status_id'] = $status->id;
+                    $summary['payment_status_updated']++;
+                }
+                $workflow = $workflows->get(match ((string) $remote['kb_item_status_id']) {
+                    '7' => 'draft','19' => 'cancelled',default => 'released'
+                });
+                if (! $workflow) {
+                    $review('workflow_mapping_missing', $invoice->id);
+
+                    continue;
+                }
+                if ((int) $invoice->workflow_status_id !== (int) $workflow->id) {
+                    $header['workflow_status_id'] = $workflow->id;
+                    $summary['workflow_assigned']++;
+                }
+                $nativeLines = $lines->get($invoice->id, collect())->where('active', true);
+                $nativeTotal = (int) $invoice->rounding_cents;
+                foreach ($nativeLines as $line) {
+                    $nativeTotal += app(InvoiceWorkflowService::class)->cents((string) ($line->net_amount ?? '0'));
+                }
+                foreach ($nativeLines as $line) {
+                    $lineValues = [];
+                    if ((int) $line->status_id !== (int) $lineStatus->id) {
+                        $lineValues['status_id'] = $lineStatus->id;
+                        $summary['line_status_updated']++;
+                    }
+                    // Provider mirrors have one total-bearing line. Ancillary fees must never be counted as dues.
+                    if ($classification['contribution'] && $season && $nativeTotal === $balance['total_cents'] && $nativeLines->count() === 1 && ! $line->contribution) {
+                        $lineValues['contribution'] = true;
+                        $summary['contribution_lines_assigned']++;
+                    }
+                    if ($queue('invoice_lines', ['tenant_id' => $tenant->id, 'id' => $line->id], $line, $lineValues, $invoice->id)) {
+                        $headers[$invoice->id] = $headers[$invoice->id] ?? [];
+                    }
+                }
+                if ($nativeTotal !== $balance['total_cents']) {
+                    $summary['native_amount_differences']++;
+                    $review('native_amount_differs_preserved', $invoice->id);
+                }
+                if ($header || isset($headers[$invoice->id])) {
+                    $headers[$invoice->id] = array_merge($headers[$invoice->id] ?? [], $header);
+                }
+                $metadata = ['member_id' => $invoice->member_id, 'state' => $meta->provider_owned ? 'mirrored' : 'preserved', 'attention_code' => null,
+                    'contact_id' => (string) $remote['contact_id'], 'contact_number' => mb_substr((string) ($contact['nr'] ?? ''), 0, 255), 'document_nr' => mb_substr((string) ($remote['document_nr'] ?? ''), 0, 255),
+                    'remote_status' => (string) $remote['kb_item_status_id'], 'currency' => 'CHF', 'issued_on' => $remote['is_valid_from'] ?? null, 'due_on' => $remote['is_valid_to'] ?? null,
+                    'positions' => json_encode($remote['positions'], JSON_THROW_ON_ERROR), 'source_hash' => hash('sha256', json_encode([$remote, $contact['nr'] ?? null, 'CHF', $status->id, $lineStatus->id], JSON_THROW_ON_ERROR))] + $balance;
+                if ($queue('bexio_invoice_imports', ['tenant_id' => $tenant->id, 'id' => $meta->id], $meta, $metadata, $invoice->id)) {
+                    $summary['metadata_refreshed']++;
+                }
+                if (! $meta->provider_owned && $meta->state !== 'preserved') {
+                    $summary['bindings_confirmed']++;
+                }
+                if ($queue('bexio_balances', ['tenant_id' => $tenant->id, 'object_type' => 'invoice', 'object_id' => $invoice->id], $balances->get($invoice->id),
+                    $balance + ['remote_id' => $id, 'remote_status' => (string) $remote['kb_item_status_id']], $invoice->id)) {
+                    $summary['balances_refreshed']++;
+                }
+            }
+            // Old backend invoices keep their archive and original financial state; only unambiguous categories are filled.
+            foreach ($invoices as $invoice) {
+                if (! $invoice->legacy_id || $invoice->bexio_invoice_id || $invoice->invoice_category_id !== null) {
+                    continue;
+                }
+                $positions = $lines->get($invoice->id, collect())->where('active', true)->map(fn ($line) => ['type' => 'KbPositionCustom', 'text' => (string) $line->description])->all();
+                $class = $classifier->classify('', $positions, $calendarPolicy, true);
+                if ($class['category'] && ($category = $categories->get($class['category']))) {
+                    $headers[$invoice->id] = ['invoice_category_id' => $category->id];
+                    $summary['category_assigned']++;
+                } else {
+                    $review('legacy_category_unresolved', $invoice->id);
+                }
+            }
+            foreach ($headers as $id => $values) {
+                $invoice = $invoices->get($id);
+                $queue('invoices', ['tenant_id' => $tenant->id, 'id' => $id], $invoice, $values + ['revision' => (int) $invoice->revision + 1], $id);
+            }
+            $summary['changes'] = count($changes);
+            $summary['invoices_changed'] = count($audits);
+            $hash = hash_hmac('sha256', json_encode([$tenant->id, $actor->id, now('Europe/Zurich')->toDateString(), $capture['source_sha256'], $capture['connection_hash'], $calendarPolicy,
+                $changes, $categories->all(), $seasons->all(), $statuses->all(), $lineStatuses->all(), $workflows->all(), $members], JSON_THROW_ON_ERROR), (string) config('app.key'));
+            if ($expected !== null) {
+                abort_unless(preg_match('/^[a-f0-9]{64}$/D', $expected) && hash_equals($hash, $expected), 409);
+                foreach ($changes as $change) {
+                    $values = $change['values'];
+                    if (in_array($change['table'], ['invoices', 'invoice_lines'], true)) {
+                        $values['updated_at'] = now();
+                    } else {
+                        $values['observed_at'] = now();
+                    }if ($change['table'] === 'bexio_invoice_imports') {
+                        $values['updated_at'] = now();
+                    }
+                    $query = $db->table('clubora.'.$change['table'])->where($change['key']);
+                    if ($change['before']) {
+                        abort_unless($query->update($values) === 1, 409);
+                    } else {
+                        $db->table('clubora.'.$change['table'])->insert($change['key'] + $values);
+                    }
+                }
+                foreach (array_keys($audits) as $id) {
+                    $db->table('clubora.object_changes')->insert(['tenant_id' => $tenant->id, 'actor_id' => $actor->id, 'object_type' => 'invoices', 'object_id' => $id,
+                        'after_value' => json_encode(['operation' => 'imported_invoice_reconciliation_20261208', 'source_sha256' => $capture['source_sha256'], 'plan_hash' => $hash],JSON_THROW_ON_ERROR)]);
+                }
+                $authorize();
+            }
+
+            return ['plan_hash' => $hash, 'summary' => $summary, 'reviews' => $reviews, 'applied' => $expected !== null];
+        });
+    }
+}

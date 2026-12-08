@@ -84,14 +84,15 @@ class DashboardService
             ->whereNotIn('i.id', app(LegacyInvoiceArchive::class)->archivedIds())
             ->selectRaw("i.id, i.season_id, count(p.id) as position_count, COALESCE(sum(COALESCE(NULLIF(p.net_amount,0),NULLIF(p.gross_amount,0),0)),0) + MAX(i.rounding_cents)/100.0 as amount,
                 count(p.id) FILTER (WHERE st.code IN ('O','T','U')) as open_count, count(p.id) FILTER (WHERE st.code='B') as paid_count,
-                count(p.id) FILTER (WHERE st.code='T') as partial_count,
-                COALESCE(MAX(b.remaining_cents)/100.0, sum(COALESCE(NULLIF(p.net_amount,0),NULLIF(p.gross_amount,0),0)) FILTER (WHERE st.code IN ('O','T','U')) + MAX(i.rounding_cents)/100.0,0) as open_amount");
+                count(p.id) FILTER (WHERE st.code='T') as partial_count, MAX(b.remote_status) as remote_status,
+                count(p.id) FILTER (WHERE st.code='S') as cancelled_count, count(p.id) FILTER (WHERE st.code='E') as draft_count,
+                CASE WHEN MAX(b.remote_status) IN ('7','19','9') THEN 0 ELSE COALESCE(MAX(b.remaining_cents)/100.0, sum(COALESCE(NULLIF(p.net_amount,0),NULLIF(p.gross_amount,0),0)) FILTER (WHERE st.code IN ('O','T','U')) + MAX(i.rounding_cents)/100.0,0) END as open_amount");
     }
 
     public function invoicesByStatus(Account $actor, Tenant $tenant): array
     {
         return DB::connection('clubunio')->query()->fromSub($this->invoiceTotals($actor, $tenant), 'totals')
-            ->selectRaw("CASE WHEN position_count=0 THEN 'Ohne Position' WHEN partial_count>0 THEN 'Teilbezahlt' WHEN open_count>0 THEN 'Offen' WHEN paid_count=position_count THEN 'Bezahlt' ELSE 'Teilweise' END as status, count(*) as total, sum(amount) as amount")
+            ->selectRaw("CASE WHEN remote_status='19' THEN 'Storniert' WHEN remote_status='7' THEN 'Entwurf' WHEN remote_status='9' THEN 'Bezahlt' WHEN remote_status='16' THEN 'Teilbezahlt' WHEN remote_status IN ('8','31') THEN 'Offen' WHEN position_count>0 AND cancelled_count=position_count THEN 'Storniert' WHEN position_count>0 AND draft_count=position_count THEN 'Entwurf' WHEN position_count=0 THEN 'Ohne Position' WHEN partial_count>0 THEN 'Teilbezahlt' WHEN open_count>0 THEN 'Offen' WHEN paid_count=position_count THEN 'Bezahlt' ELSE 'Teilweise' END as status, count(*) as total, sum(amount) as amount")
             ->groupBy('status')->orderBy('status')->get()->map(fn ($row) => (array) $row)->all();
     }
 
@@ -115,7 +116,7 @@ class DashboardService
     public function scopeOpenInvoices(Builder $query, Tenant $tenant): Builder
     {
         return $query->where('clubora.invoices.tenant_id', $tenant->id)->where(fn ($q) => $q
-            ->whereHas('bexioBalance', fn ($b) => $b->where('tenant_id', $tenant->id)->where('remaining_cents', '>', 0))
+            ->whereHas('bexioBalance', fn ($b) => $b->where('tenant_id', $tenant->id)->where(fn ($q) => $q->whereNull('remote_status')->orWhereNotIn('remote_status', ['7', '19', '9']))->where('remaining_cents', '>', 0))
             ->orWhere(fn ($q) => $q->whereDoesntHave('bexioBalance')->whereHas('activeLines', fn ($p) => $p->whereHas('status', fn ($s) => $s->whereIn('code', ['O', 'T', 'U'])))))
             ->select('clubora.invoices.*')->selectRaw("COALESCE(
                 (SELECT b.remaining_cents/100.0 FROM clubora.bexio_balances b WHERE b.object_type='invoice' AND b.object_id=invoices.id AND b.tenant_id=invoices.tenant_id),
@@ -136,18 +137,19 @@ class DashboardService
     /** Same balance precedence as the dossier list, with one grouped line scan. */
     private function aggregateOpenInvoices(Tenant $tenant): \Illuminate\Database\Query\Builder
     {
-        $db=DB::connection('clubunio');
-        $lines=$db->table('clubora.invoice_lines as p')
-            ->join('clubora.invoice_line_statuses as s',fn($join)=>$join->on('s.id','=','p.status_id')->on('s.tenant_id','=','p.tenant_id'))
-            ->where('p.tenant_id',$tenant->id)->where('p.active',true)->whereIn('s.code',['O','T','U'])
-            ->groupBy('p.invoice_id','p.tenant_id')
+        $db = DB::connection('clubunio');
+        $lines = $db->table('clubora.invoice_lines as p')
+            ->join('clubora.invoice_line_statuses as s', fn ($join) => $join->on('s.id', '=', 'p.status_id')->on('s.tenant_id', '=', 'p.tenant_id'))
+            ->where('p.tenant_id', $tenant->id)->where('p.active', true)->whereIn('s.code', ['O', 'T', 'U'])
+            ->groupBy('p.invoice_id', 'p.tenant_id')
             ->selectRaw('p.invoice_id,p.tenant_id,count(*) as open_count,COALESCE(sum(COALESCE(NULLIF(p.net_amount,0),NULLIF(p.gross_amount,0),0)),0) as amount');
+
         return $db->table('clubora.invoices as i')
-            ->leftJoin('clubora.bexio_balances as b',fn($join)=>$join->on('b.object_id','=','i.id')->on('b.tenant_id','=','i.tenant_id')->where('b.object_type','invoice'))
-            ->leftJoinSub($lines,'l',fn($join)=>$join->on('l.invoice_id','=','i.id')->on('l.tenant_id','=','i.tenant_id'))
-            ->where('i.tenant_id',$tenant->id)->where('i.active',true)
+            ->leftJoin('clubora.bexio_balances as b', fn ($join) => $join->on('b.object_id', '=', 'i.id')->on('b.tenant_id', '=', 'i.tenant_id')->where('b.object_type', 'invoice'))
+            ->leftJoinSub($lines, 'l', fn ($join) => $join->on('l.invoice_id', '=', 'i.id')->on('l.tenant_id', '=', 'i.tenant_id'))
+            ->where('i.tenant_id', $tenant->id)->where('i.active', true)
             ->whereNotIn('i.id', app(LegacyInvoiceArchive::class)->archivedIds())
-            ->where(fn($q)=>$q->where('b.remaining_cents','>',0)->orWhere(fn($q)=>$q->whereNull('b.object_id')->where('l.open_count','>',0)))
+            ->where(fn ($q) => $q->where(fn ($q) => $q->where(fn ($q) => $q->whereNull('b.remote_status')->orWhereNotIn('b.remote_status', ['7', '19', '9']))->where('b.remaining_cents', '>', 0))->orWhere(fn ($q) => $q->whereNull('b.object_id')->where('l.open_count', '>', 0)))
             ->selectRaw('count(*) as total,COALESCE(sum(COALESCE(b.remaining_cents/100.0,l.amount+i.rounding_cents/100.0)),0) as amount');
     }
 
