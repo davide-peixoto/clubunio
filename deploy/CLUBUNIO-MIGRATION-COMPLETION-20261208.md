@@ -56,4 +56,34 @@ Schema, Mapping und Feldbaseline bleiben unveraendert. Der 12-Stunden-Runner
 wird nicht fuer eine Reparatur oder einen vorgeschalteten Liveimport gestartet.
 
 Private Akte: /root/clubunio-releases/migration-completion-20261208 je Instanz.
-Auslieferungs- und Nachkontrollbeleg wird nach erfolgreichem Apply ergaenzt.
+## Erfolgreich angewandt und nachkontrolliert
+
+| Ziel | Fallback auf Mitglied | Offene Mitgliederfaelle danach | Verifizierte vorhandene Altplaene |
+| --- | ---: | ---: | ---: |
+| DEV / SV Sissach4 |47|0|20|
+| Stage / SV Sissach1 |44|0|0|
+| Stage / SV Sissach Refresh3 |44|0|0|
+| PROD / SV Sissach12 |39|0|34|
+
+Alle Wiederholungen0Writes, alle drei HTTPS-/up-Pruefungen200. PROD zeigt ueber
+das korrigierte Modell34 uebernommene und14 ausgeschlossene Altplaene, keinen
+offenen Zuordnungsfall. Die34 sind weiterhin privat/archiviert. DEV besitzt
+zusaetzlich10 bisher nicht zugeordnete Altplaene; diese sind keine verlorenen
+Uebernahmen. Stage enthaelt keinen Altplanbestand. Keine Uebertragung oder
+Auffrischung von Trainingsdaten zwischen Instanzen durch diesen Release.
+
+Native Vollkopien: DEV358, Stage361, PROD362 Tabellen nach QA-Rollback exakt
+unveraendert. Der PROD-Gate bestaetigt199 unveraenderte Migrationen,284 native
+Erhaltungspruefungen, Delta0Inserts/0Updates/0Konflikte, Wiederholung0Writes,
+keine ungepruefte Runtimeabweichung und keine offenen Cleanupdatenbanken.
+Die Importer-Mapping-/Feldbaselineversion bleibt unveraendert; kein Live-Delta
+als Teil dieses Releases. Trainingsevents/-zeiten und Platzaufteilungen bleiben
+erhalten. Keine Vertreterrechte, Konten oder Providerjobs aktiviert.
+
+Quellcommit dbb18c7173f9e5806ce3e41a6cb8fe078fd7407c. Release-ID
+a83708f7f7ad4a4a8c8dd0e591c97bc0, Apply
+apply-0e319be225694aa988a02a03e77a71f4. Privater Gate-Beleg unter
+/root/clubunio-svs-production/release-checks/a83708f7f7ad4a4a8c8dd0e591c97bc0/apply-0e319be225694aa988a02a03e77a71f4/proof.json.
+45 gezielte Offline-Tests/378Assertions und3092 DE/EN-Schluessel bestanden.
+Vollstaendige isolierte Regression vor jedem Push und exakter neuer GitHub-
+Commitstatus bleiben verbindlich; keine Befreiung fuer diesen Nachweiscommit.

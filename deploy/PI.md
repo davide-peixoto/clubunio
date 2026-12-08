@@ -1,5 +1,14 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## SV-Sissach-Migrationsabschluss (08.12.2026)
+
+DEV47 offene Empfaengerfaelle auf self, danach0 offen;20 vorhandene native
+Altplaene korrekt erkannt. Zehn weitere Altplaene bleiben ohne Zuordnung.
+Exakte Pi-Runtime auf frischer DEV-DB-Kopie am VPS geprueft,358 Tabellen nach
+Rollback identisch, HMAC-gebundener Apply am Pi und HTTPS200 erfolgreich.
+Stage/PROD separat auf deren eigenen Kopien geprueft und ausgerollt.
+[Gemeinsamer Beleg und Grenzen](CLUBUNIO-MIGRATION-COMPLETION-20261208.md).
+
 ## Spesen teilen auf DEV, Stage und PROD (08.12.2026)
 
 Teilen-Wizard für E-Mail-Inhalte, PDF und Bilder sowie vereinsweite eindeutige

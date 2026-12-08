@@ -1,5 +1,14 @@
 # ClubUnio
 
+## SV-Sissach-Migrationsabschluss (08.12.2026)
+
+Ohne ermittelbare Vertretung geht die Rechnung fuer offene Migrationsfaelle an
+das Mitglied selbst. DEV47, Stage44+44 und PROD39 Faelle geprueft angewandt;
+jeweils0 offen und0 Wiederholungswrites. Vorhandene native Trainingsplaene
+werden ueber ihren bestehenden Gegenverweis als uebernommen erkannt; historische
+Quellen bleiben unveraendert. PROD34 weiterhin im Archiv. Kopietests, PROD-Gate
+und HTTPS-Nachkontrollen bestanden. [Abnahme und Grenzen](deploy/CLUBUNIO-MIGRATION-COMPLETION-20261208.md).
+
 ## Spesen teilen auf DEV, Stage und PROD (08.12.2026)
 
 Teilen-Wizard für E-Mail-Inhalte, PDF und Bilder sowie vereinsweite eindeutige

@@ -1,5 +1,14 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## SV-Sissach-Migrationsabschluss (08.12.2026)
+
+Empfaenger-Fallback fuer offene Faelle ohne ermittelbare Vertretung auf DEV,
+Stage und PROD angewandt; jeweils0 offene Mitgliederfaelle. Native Altplan-
+Gegenverweise fuer Modell und automatische Kandidatenplanung beruecksichtigt;
+PROD34 im Archiv, keine historischen Trigger umgangen oder Daten aufgefrischt.
+Frische Kopien, PROD-Gate284 Checks und HTTP200 erfolgreich.
+[Abnahme, Zaehler und verbleibender DEV-Bestand](CLUBUNIO-MIGRATION-COMPLETION-20261208.md).
+
 ## Spesen teilen auf DEV, Stage und PROD (08.12.2026)
 
 Teilen-Wizard für E-Mail-Inhalte, PDF und Bilder sowie vereinsweite eindeutige

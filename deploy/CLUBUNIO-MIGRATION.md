@@ -1,5 +1,15 @@
 # ClubUnio migration work packages
 
+## SV-Sissach-Empfaenger und Altplanstatus (08.12.2026)
+
+Ohne ermittelbare Vertretung Rechnung an Mitglied: DEV47, Stage44+44 und
+PROD39 freigegebene Faelle angewandt, jeweils0 offen; kanonische Entscheidungen
+und Originaldaten erhalten. Native training_plans.legacy_source_id als
+dauerhaften Uebernahmebeleg verwenden statt geschuetzte Quellzeilen zu aendern.
+PROD34 im Archiv, keine erneute Plananlage. Eigene frische Kopien und PROD-
+Gate284 Erhaltungschecks; Schema199 und Delta-Basis unveraendert, HTTP200.
+[Zaehler, Pruefungen und Bestandsgrenzen](CLUBUNIO-MIGRATION-COMPLETION-20261208.md).
+
 ## Zentrale Buchhaltungsreferenzen ausgeliefert (07.12.2026)
 
 DEV, Stage und PROD verwenden die zentrale, mandantengebundene Verwaltung der
