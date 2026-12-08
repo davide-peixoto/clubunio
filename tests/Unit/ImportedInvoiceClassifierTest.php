@@ -7,6 +7,59 @@ use PHPUnit\Framework\TestCase;
 
 final class ImportedInvoiceClassifierTest extends TestCase
 {
+    public function test_html_boundaries_and_explicit_service_categories(): void
+    {
+        $c = new ImportedInvoiceClassifier;
+        foreach (['<p>Spielersponsoring</p><p>gemäss Vereinbarung</p>' => 'other',
+            'SPOTS Inserate' => 'other', 'Unterstützungsbeitrag Gemeinde' => 'other',
+            'Kursbeitrag Fortbildungskurs' => 'other', 'Trainerausbildung UEFA C' => 'other',
+            'Forfait Spielabsage' => 'fine', 'Familienmitgliedschaft Passiv' => 'contribution',
+            'TH Shirt' => 'kit'] as $text => $category) {
+            self::assertSame($category, $c->classify('', [['type' => 'KbPositionArticle', 'text' => $text]])['category']);
+        }
+        $r = $c->classify('Beitragsrechnung 2024', [['type' => 'KbPositionArticle', 'text' => 'Mitgliedsbeitrag'], ['type' => 'KbPositionCustom', 'text' => 'Busmiete Geburtstag']]);
+        self::assertNull($r['category']);
+        self::assertContains('mixed_categories', $r['reviews']);
+        self::assertNotContains('season_unresolved', $c->classify('Sponsoring gemäss Vereinbarung', [])['reviews']);
+    }
+
+    public function test_short_membership_seasons_and_explicit_fine_dates(): void
+    {
+        $c = new ImportedInvoiceClassifier;
+        self::assertSame('2025/2026', $c->classify('Beitragsrechnung 25/26', [])['season']);
+        self::assertSame('2024/2025', $c->classify('Nachrechnung Beitrag 2024', [], null, true)['season']);
+        self::assertSame('2025/2026', $c->classify('Bussen Spielbetrieb 08/09 2025', [
+            ['type' => 'KbPositionCustom', 'text' => 'Spieldaten: 160753 - 13.09.2025'],
+            ['type' => 'KbPositionCustom', 'text' => 'Spieldaten: 160754 - 20.09.2025']])['season']);
+        self::assertNull($c->classify('Bussen Spielbetrieb 08/09 2025', [])['season']);
+        self::assertNull($c->classify('Strafe', [
+            ['type' => 'KbPositionCustom', 'text' => 'Spiel 30.06.2025'], ['type' => 'KbPositionCustom', 'text' => 'Spiel 01.07.2025']])['season']);
+    }
+
+    public function test_reversed_annual_period_requires_explicit_repair_and_matching_title_and_start(): void
+    {
+        $c = new ImportedInvoiceClassifier;
+        $p = [['type' => 'KbPositionArticle', 'text' => 'Mitgliederbeitrag Zeitraum: 01.07.2022 - 30.06.2022']];
+        self::assertNull($c->classify('Beitragsrechnung 2022', $p, null, true)['season']);
+        $r = $c->classify('Beitragsrechnung 2022', $p, null, true, true);
+        self::assertSame('2022/2023', $r['season']);
+        self::assertContains('operator_confirmed_reversed_annual_period', $r['evidence']);
+        self::assertSame([], $r['reviews']);
+        self::assertNull($c->classify('Beitragsrechnung 2021', $p, null, true, true)['season']);
+        self::assertNull($c->classify('Unbekannter Zeitraum', $p, null, true, true)['season']);
+        $p[] = ['type' => 'KbPositionText', 'text' => 'Zeitraum 31.02.2022 - 30.06.2023'];
+        self::assertNull($c->classify('Beitragsrechnung 2022', $p, null, true, true)['season']);
+    }
+
+    public function test_named_sponsorship_season_and_september_contract_are_compatible(): void
+    {
+        $c = new ImportedInvoiceClassifier;
+        self::assertSame('2025/2026', $c->classify('Sponsoring-Beitrag Saison 25/26', [
+            ['type' => 'KbPositionArticle', 'text' => 'Sponsoring Zeitdauer 01.09.2025 - 31.08.2026']])['season']);
+        self::assertNull($c->classify('Sponsoring-Beitrag Saison 25/26', [
+            ['type' => 'KbPositionArticle', 'text' => 'Sponsoring Zeitdauer 01.09.2024 - 31.08.2026']])['season']);
+    }
+
     public function test_membership_positions_and_explicit_period_override_a_generic_invoice_title(): void
     {
         $c = new ImportedInvoiceClassifier;
@@ -49,6 +102,18 @@ final class ImportedInvoiceClassifierTest extends TestCase
         }
         $p[] = ['type' => 'KbPositionText', 'text' => '01.07.2020 - 30.06.2021'];
         self::assertFalse($c->classify('Passivbeitrag 2020', $p, 'separate')['calendar_verified']);
+    }
+
+    public function test_exact_passive_title_can_confirm_a_calendar_year_without_using_the_issue_date(): void
+    {
+        $c = new ImportedInvoiceClassifier;
+        $r = $c->classify('Passivbeitrag 2023', [], 'separate');
+        self::assertSame(2023, $r['calendar_year']);
+        self::assertTrue($r['calendar_verified']);
+        self::assertNull($r['season']);
+        self::assertContains('passive_calendar_title_policy', $r['evidence']);
+        self::assertFalse($c->classify('Passivbeitrag', [], 'separate')['calendar_verified']);
+        self::assertFalse($c->classify('Passivbeitrag 2023', [])['calendar_verified']);
     }
 
     public function test_mixed_and_unknown_positions_are_not_silently_charged_as_membership(): void

@@ -406,6 +406,38 @@ SQL);
         $this->assertSame(0, $service->run($this->actor, $this->tenant, $capture)['summary']['changes']);
     }
 
+    public function test_classification_only_preserves_financial_provider_and_status_state(): void
+    {
+        $this->remote(10, ['title' => 'Rechnung Forfait', 'positions' => [['type' => 'KbPositionCustom', 'text' => 'Forfait Spiel vom 09.06.2023']]]);
+        $this->runImport();
+        $this->db->table('clubora.invoice_categories')->insert(['id' => 2, 'tenant_id' => 1, 'code' => 'fine', 'active' => 1]);
+        $this->db->table('clubora.seasons')->insert(['id' => 1, 'tenant_id' => 1, 'name' => '2022/2023', 'ends_on' => '2023-06-30']);
+        $this->db->table('clubora.invoices')->update(['status_id' => 1]);
+        $beforeLine = (array) $this->db->table('clubora.invoice_lines')->sole();
+        $beforeMeta = (array) $this->db->table('clubora.bexio_invoice_imports')->sole();
+        $beforeBalance = (array) $this->db->table('clubora.bexio_balances')->sole();
+        $capture = ['connection_hash' => $this->hash, 'source_sha256' => str_repeat('f', 64), 'classification_only' => true, 'source_kind' => 'persisted_bexio_metadata',
+            'records' => [['invoice' => $this->invoices[10], 'contact' => $this->contacts[5], 'currency' => ['name' => 'CHF']]]];
+        $this->connectedAt = '2026-12-01T12:00:00Z'; // Existing local records remain classifiable after a provider session rotates.
+        $service = app(ImportedInvoiceReconciliationService::class);
+        $plan = $service->run($this->actor, $this->tenant, $capture);
+        $this->assertSame(1, $plan['summary']['category_assigned']);
+        $this->assertSame(1, $plan['summary']['season_assigned']);
+        foreach (['payment_status_updated', 'line_status_updated', 'balances_refreshed', 'metadata_refreshed'] as $f) {
+            $this->assertSame(0, $plan['summary'][$f]);
+        }
+        $service->run($this->actor, $this->tenant, $capture, 'separate', $plan['plan_hash']);
+        $this->assertSame(1, (int) Invoice::firstOrFail()->status_id);
+        $this->assertSame($beforeLine, (array) $this->db->table('clubora.invoice_lines')->sole());
+        $this->assertSame($beforeMeta, (array) $this->db->table('clubora.bexio_invoice_imports')->sole());
+        $this->assertSame($beforeBalance, (array) $this->db->table('clubora.bexio_balances')->sole());
+        $this->assertSame(0, $service->run($this->actor, $this->tenant, $capture)['summary']['changes']);
+        $this->db->table('clubora.bexio_invoice_imports')->update(['positions' => '[]']);
+        $rejected = $service->run($this->actor, $this->tenant, $capture);
+        $this->assertSame(1, $rejected['summary']['review_reasons']['persisted_source_snapshot_changed']);
+        $this->assertSame(0, $rejected['summary']['changes']);
+    }
+
     public function test_followup_corrects_only_original_imported_financial_values_and_is_repeatable(): void
     {
         $this->remote(10, ['title' => 'Beitragsrechnung 2024', 'total' => '164.000000', 'total_net' => '164.000000', 'total_gross' => '164.000000', 'total_taxes' => '0.0000', 'total_remaining_payments' => '164.000000',
