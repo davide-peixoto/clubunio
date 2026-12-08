@@ -129,6 +129,50 @@ class AutomaticClubIdentityTest extends TestCase
         $this->assertSame(0,$this->db->table('clubora.account_member_links')->count());
     }
 
+    public function test_existing_verified_active_user_gains_missing_club_membership_without_changing_other_roles(): void
+    {
+        $this->db->table('clubora.tenant_accounts')->delete();$this->db->table('clubora.accounts')->update(['active'=>true]);
+        $this->insert('tenants',['id'=>2,'slug'=>'other','name'=>'Other']);
+        $this->insert('tenant_accounts',['id'=>2,'tenant_id'=>2,'account_id'=>1,'role'=>'office','portal_enabled'=>true]);
+        $this->login();
+        $membership=$this->db->table('clubora.tenant_accounts')->where('tenant_id',1)->where('account_id',1)->sole();
+        $this->assertSame('member',$membership->role);$this->assertSame(1,$membership->portal_enabled);
+        $this->assertSame('office',$this->db->table('clubora.tenant_accounts')->where('tenant_id',2)->sole()->role);
+        $this->assertSame('approved',$this->db->table('clubora.account_member_links')->sole()->state);
+        $count=$this->db->table('clubora.object_changes')->count();$this->login();$this->assertSame($count,$this->db->table('clubora.object_changes')->count());
+    }
+
+    public function test_missing_club_membership_does_not_reactivate_a_disabled_user(): void
+    {
+        $this->db->table('clubora.tenant_accounts')->delete();$this->login();
+        $this->assertFalse(Account::find(1)->active);$this->assertSame(0,$this->db->table('clubora.tenant_accounts')->count());
+        $this->assertSame(0,$this->db->table('clubora.account_member_links')->count());
+    }
+
+    public function test_active_account_with_closed_portal_is_not_reopened_by_an_old_registration_marker(): void
+    {
+        $this->db->table('clubora.accounts')->update(['active'=>true]);$this->login();
+        $this->assertSame(0,$this->membership()->portal_enabled);$this->assertSame(0,$this->db->table('clubora.account_member_links')->count());
+    }
+
+    public function test_existing_identity_without_membership_needs_a_match_and_can_join_as_parent(): void
+    {
+        $this->db->table('clubora.tenant_accounts')->delete();$this->db->table('clubora.accounts')->update(['active'=>true]);
+        $this->db->table('clubora.members')->update(['email'=>null]);$this->login();
+        $this->assertSame(0,$this->db->table('clubora.tenant_accounts')->count());$this->assertSame(0,$this->db->table('clubora.account_member_links')->count());
+        $this->db->table('clubora.members')->update(['first_name'=>'Child','birth_date'=>'2016-01-01','mother_email'=>'member@example.invalid','mother_name'=>'Ana Sample']);
+        $this->login();$link=$this->db->table('clubora.account_member_links')->sole();
+        $this->assertSame('parent',$link->kind);$this->assertSame('approved',$link->state);$this->assertSame(1,$this->db->table('clubora.tenant_accounts')->sole()->portal_enabled);
+    }
+
+    public function test_unreviewed_matching_self_candidate_is_approved_but_a_manual_hold_wins(): void
+    {
+        $this->insert('account_member_links',['id'=>1,'tenant_id'=>1,'account_id'=>1,'member_id'=>1,'kind'=>'self','state'=>'pending','source'=>'legacy_candidate']);
+        $this->login();$this->assertTrue(Account::find(1)->active);$this->assertSame('approved',$this->db->table('clubora.account_member_links')->sole()->state);
+        $this->db->table('clubora.account_member_links')->update(['state'=>'pending','reviewed_by'=>1]);$this->login();
+        $this->assertSame('pending',$this->db->table('clubora.account_member_links')->sole()->state);
+    }
+
     public function test_verified_parent_is_linked_to_minor_without_a_manual_login_approval(): void
     {
         $this->db->table('clubora.members')->update(['email'=>null,'first_name'=>'Child','birth_date'=>'2016-01-01','mother_email'=>'member@example.invalid','mother_name'=>'Ana Sample']);

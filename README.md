@@ -5,7 +5,7 @@
 SV Sissach3: eindeutige Mitglieder-/Elternzuordnung nach bestaetigter Identitaet;
 Trainer und technische Leiter bei jedem Login frisch ableiten und zurueckstufen.
 Admin/Geschaeftsstelle/Clubhaus manuell. Unbekannte Registrierung ohne Konto/Mail.
-45 gezielte Tests/245 Assertions,35 native Kopiechecks und361 Tabellen erhalten;
+50 gezielte Tests/263 Assertions,40 native Kopiechecks und361 Tabellen erhalten;
 App-Callback, Token und Kontext geprueft, DE/EN-HTTPS-Antworten korrekt.
 DEV/PROD unveraendert. [Vertrag und Abnahme](deploy/CLUBUNIO-AUTOMATIC-IDENTITY-STAGE-20261209.md).
 
@@ -271,7 +271,7 @@ unveraendert. Produktive Uebertragung und dauerhafte Arbeitsauftraege noch offen
 
 ## Restabnahme auf Stage: U18, Beitraege und Datenschutz
 
-35 native Fach- und26 Datenschutzchecks mit vollstaendigem Rollback erfolgreich.
+40 native Fach- und26 Datenschutzchecks mit vollstaendigem Rollback erfolgreich.
 Lokale Regressionen und DE/EN-Formulare erweitert. Kein echter Versand, keine
 Zahlungen, kein Runtime-/Datenrelease auf DEV oder PROD. Mobile Sichtpruefung
 wartet auf entsperrten Windows-Desktop; echte App-Geraeteabnahme separat.

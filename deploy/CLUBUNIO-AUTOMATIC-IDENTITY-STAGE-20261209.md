@@ -36,7 +36,11 @@ manuell freigegeben werden, war fuer den geforderten Prozess falsch.
    aktivieren. Zustellung allein ist kein Verifikationsbeweis. Der bestehende
    Datenschutz-/Logout-/MFA-Vertrag gilt unveraendert weiter.
 3. **Aktivierung:** Der eindeutig passende eigene Mitgliedslink entsteht
-   automatisch. Elternzugriff verwendet den bestehenden ParentAccessService
+   automatisch. Bereits aktive, exakt OIDC-gebundene Benutzer erhalten auch eine
+   noch fehlende Zuordnung zum freigegebenen Verein; bestehende Rollen anderer
+   Vereine werden dabei nicht kopiert oder geaendert. Ungepruefte passende
+   Eigenkandidaten werden automatisch bestaetigt, ausdrueckliche manuelle
+   Zurueckstellungen bleiben erhalten. Elternzugriff verwendet den bestehenden ParentAccessService
    mit gueltigen kanonischen Vertreterrechten; alte Mutter-/Vaterfelder nur vor
    dem jeweiligen kanonischen Cutover. Bestehende Grenzen fuer Minderjaehrige,
    Vertretungsrechte und Einwilligungen werden nicht umgangen.
@@ -76,18 +80,19 @@ HTTPS-Antworten wurden geprueft.
 
 ## Pruefungen und Belege
 
-- 45 gezielte lokale Tests /245 Assertions: bekannte/unbekannte und mehrdeutige
+- 50 gezielte lokale Tests /263 Assertions: bekannte/unbekannte und mehrdeutige
   Daten, falscher/unverifizierter Subject, Wiederholung, eigene und Elternlinks,
   kanonischer Cutover, Trainer-/TL-Auf- und Abstufung, manuelle Rollen/Sperren,
   Entzug/Wiederherstellung und DE/EN.
 - Frische verschluesselte Stage-Vollsicherung, Entschluesselung verifiziert,
-  Restore in eigene PostgreSQL-Kopie; 35 native Checks mit echter SQL-App-Rolle.
+  Restore in eigene PostgreSQL-Kopie; 40 native Checks mit echter SQL-App-Rolle.
   Einschliesslich tatsaechlichem OIDC-Controller-Callback mit gefaelschtem
   Code-Exchange, App-Ruecksprung mit Pair-Proof, Tokenredeem/-authentifizierung
   und sichtbarem SVS-App-Kontext. Keine echte Provideranfrage oder Nachricht.
 - Alle361 Tabellen nach SQL-Rollback fingerprintgleich. Eigene Kopien und
   begrenzte temporaere HBA-Regeln anschliessend entfernt.
-- Pflichtfelder/Profil-FKs und ein veraltetes Eloquent-Objekt im nativen
+- Pflichtfelder/Profil-FKs, eine wiederverwendete begrenzte PostgreSQL-Abfrage
+  und ein veraltetes Eloquent-Objekt im nativen
   Testhelfer zuerst korrigiert; fehlgeschlagene Vorbereitungen zaehlen nicht
   als Abnahme und veraenderten keine Live-Daten.
 - Vorimages, Payload, QA-Helfer und Release-Runner per Hash gebunden. Alle neun

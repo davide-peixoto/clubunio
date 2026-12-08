@@ -102,6 +102,19 @@ try {
         'state'=>'approved','approved_by'=>$a->id,'approved_at'=>now(),'login_enabled'=>true,'right_view'=>true]);
     $service->verifiedLogin($a,$claims);$check($links()->where('kind','parent')->value('representative_id')===$rep);
     $db->table('clubunio.member_representatives')->where('id',$rep)->update(['state'=>'revoked']);$check($service->candidates($tenant,$email,'Synthetic','Identity')===null);
+    $b=new Account;$otherEmail='existing-'.$suffix.'@example.invalid';$otherSubject=(string) Illuminate\Support\Str::uuid();
+    $b->forceFill(['username'=>$otherEmail,'display_name'=>'Known Identity','password'=>password_hash(bin2hex(random_bytes(32)),PASSWORD_BCRYPT,['cost'=>4]),'active'=>true,'api_only'=>false])->save();
+    $db->table('clubunio.keycloak_account_links')->insert(['issuer'=>$issuer,'subject'=>$otherSubject,'account_id'=>$b->id]);
+    $db->table('clubunio.tenant_accounts')->insert(['tenant_id'=>1,'account_id'=>$b->id,'role'=>'office','portal_enabled'=>true]);
+    $other=new Member;$other->forceFill(['tenant_id'=>3,'first_name'=>'Known','last_name'=>'Identity','email'=>$otherEmail,'birth_date'=>'1990-01-01'])->save();
+    $otherClaims=(object) (['sub'=>$otherSubject,'email'=>$otherEmail,'given_name'=>'Known']+(array) $claims);
+    $service->verifiedLogin($b,$otherClaims);
+    $added=$db->table('clubunio.tenant_accounts')->where('tenant_id',3)->where('account_id',$b->id)->first();$check($added&&$added->role==='member'&&$added->portal_enabled);
+    $check($db->table('clubunio.tenant_accounts')->where('tenant_id',1)->where('account_id',$b->id)->value('role')==='office');
+    $check($db->table('clubunio.account_member_links')->where('tenant_id',3)->where('account_id',$b->id)->where('member_id',$other->id)->where('state','approved')->exists());
+    $otherLink=fn () => $db->table('clubunio.account_member_links')->where('tenant_id',3)->where('account_id',$b->id)->where('member_id',$other->id);
+    $otherLink()->update(['state'=>'pending','source'=>'legacy_candidate','reviewed_by'=>null]);$service->verifiedLogin($b,$otherClaims);$check($otherLink()->value('state')==='approved');
+    $otherLink()->update(['state'=>'pending','reviewed_by'=>$b->id]);$service->verifiedLogin($b,$otherClaims);$check($otherLink()->value('state')==='pending');
     foreach (['de','en'] as $locale) {
         app()->setLocale($locale);$request=Illuminate\Http\Request::create('https://stage.clubunio.com/api/mobile/v1/public/identity/clubs/3/register','POST',[
             'email'=>'unknown-'.$suffix.'@example.invalid','first_name'=>'Unknown','last_name'=>'Identity','password'=>bin2hex(random_bytes(16)),'request_key'=>(string) Illuminate\Support\Str::uuid()]);

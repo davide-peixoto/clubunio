@@ -2,15 +2,15 @@
   "target": "stage",
   "runtime_files": 9,
   "qa": {
-    "native_checks": 35,
+    "native_checks": 40,
     "rolled_back": true,
     "provider_requests": 0,
     "target": "stage-copy",
     "sql_role": "clubunio_stage_app",
-    "payload_sha256": "dbf916f4b62038ee0a7fa562d421e6bd3598d431e5465e43b918a7740d8f5829",
-    "qa_sha256": "76879b2369a844b253d94a97a81fac31a0f1e5d8434283da8858338435fe18f5",
+    "payload_sha256": "1ee0928ec3b1b3be41c2e580fd38c940b82ef8700f5899427a23769aca3caa42",
+    "qa_sha256": "1d2dde44f93af9650ab77a6c25baec1afc019df6187e4d5ff4f0b5cd25993d1b",
     "runner_sha256": "79404ec9a91007ed57c9c8ee0c5ddd7d8027cdafccf6722a1cfd2022d56b87c1",
-    "backup": "/root/clubunio-releases/automatic-identity-stage-20261208/stage-before-1796771645776478180.dump.enc",
+    "backup": "/root/clubunio-releases/automatic-identity-stage-20261208/stage-before-1796774027033532175.dump.enc",
     "backup_decrypt_verified": true,
     "restored_copy": true,
     "preserved_tables": 361
@@ -28,13 +28,13 @@
   "prod_files_unchanged": true,
   "other_cached_config_preserved": true,
   "health": 200,
-  "backup": "/root/clubunio-releases/automatic-identity-stage-20261208/apply-1796771693391401313",
-  "payload_sha256": "dbf916f4b62038ee0a7fa562d421e6bd3598d431e5465e43b918a7740d8f5829",
+  "backup": "/root/clubunio-releases/automatic-identity-stage-20261208/apply-1796774077050008109",
+  "payload_sha256": "1ee0928ec3b1b3be41c2e580fd38c940b82ef8700f5899427a23769aca3caa42",
   "live_database_writes": 0,
   "source_hashes": [
     {
       "path": "app/ClubUnio/Services/AutomaticClubIdentity.php",
-      "sha256": "83ab546825623fdf623c235885f59b2b1012a3d4ccc04b3ed255da8caba7f90e"
+      "sha256": "14b6d21d28d52ad5ddd5c146b29324fdb9f668e2fc7500882e2b64b5783d81b0"
     },
     {
       "path": "app/ClubUnio/Services/KeycloakSportRole.php",

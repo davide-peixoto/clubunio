@@ -88,10 +88,18 @@ final class AutomaticClubIdentity
                 || !$db->table('clubora.keycloak_account_links')->where('issuer',$claims->iss)->where('subject',$claims->sub)
                     ->where('account_id',$account->id)->lockForUpdate()->first()) return;
             $membership = $db->table('clubora.tenant_accounts')->where('tenant_id',$tenant->id)->where('account_id',$account->id)->lockForUpdate()->first();
+            if ($membership === null) {
+                // A verified existing identity may join another explicitly enabled club,
+                // but an inactive account must never be resurrected by that association.
+                if (!$account->active || $account->api_only || $this->candidates($tenant,$claims->email,(string) ($claims->given_name ?? ''),(string) ($claims->family_name ?? '')) === null) return;
+                $id = $db->table('clubora.tenant_accounts')->insertGetId(['tenant_id'=>$tenant->id,'account_id'=>$account->id,'role'=>'member','portal_enabled'=>true]);
+                $this->audit($account,$tenant,'tenant_accounts',$id,['event'=>'automatic_verified_membership']);
+                $membership = $db->table('clubora.tenant_accounts')->where('id',$id)->first();
+            }
             // Administrative, clubhouse and profile permissions remain manual.
             if (!$membership || !in_array($membership->role,['member','trainer','technical_lead'],true) || $account->api_only) return;
             $audits = $db->table('clubora.object_changes')->where('tenant_id',$tenant->id)->where('object_type','accounts')->where('object_id',$account->id)->get(['after_value']);
-            $initial = $audits->count() === 1 && (json_decode($audits[0]->after_value,true)['event'] ?? null) === 'keycloak_app_registration'
+            $initial = !$account->active && !$membership->portal_enabled && $audits->count() === 1 && (json_decode($audits[0]->after_value,true)['event'] ?? null) === 'keycloak_app_registration'
                 && $db->table('clubora.mobile_identity_challenges')->where('tenant_id',$tenant->id)->where('account_id',$account->id)
                     ->where('purpose','register')->where('state','completed')->where('delivery_state','sent')->exists();
             // Explicit suspension after registration must never be silently undone.
@@ -124,9 +132,9 @@ final class AutomaticClubIdentity
                     if (!$existing) {
                         $id = $db->table('clubora.account_member_links')->insertGetId($key+['state'=>'approved','source'=>'automatic_verified_identity']);
                         $this->audit($account,$tenant,'account_member_links',$id,['event'=>'automatic_member_link']);
-                    } elseif ($existing->state === 'revoked' && $existing->source === 'automatic_identity_removed' && $existing->reviewed_by === null) {
+                    } elseif ($existing->reviewed_by === null && ($existing->state === 'pending' || ($existing->state === 'revoked' && $existing->source === 'automatic_identity_removed'))) {
                         $db->table('clubora.account_member_links')->where('id',$existing->id)->update(['state'=>'approved','source'=>'automatic_verified_identity','revision'=>$existing->revision+1,'updated_at'=>now()]);
-                        $this->audit($account,$tenant,'account_member_links',$existing->id,['event'=>'automatic_member_link_restored']);
+                        $this->audit($account,$tenant,'account_member_links',$existing->id,['event'=>$existing->state === 'pending' ? 'automatic_member_link_approved' : 'automatic_member_link_restored']);
                     }
                 }
                 if ($account->active && $membership->portal_enabled) app(ParentAccessService::class)->verifiedLogin($account,$claims,$tenant);

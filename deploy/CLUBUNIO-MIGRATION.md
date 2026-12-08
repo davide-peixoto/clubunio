@@ -5,7 +5,7 @@
 Stage/SV Sissach3: explizites Automatikflag, eindeutige Zuordnung beim
 verifizierten Login, frische Trainer-/TL-Rollen. Unbekannte Angaben erzeugen
 kein Konto/Mail. Keine DDL, Bestandsmigration oder Massenaktivierung; manuelle
-Sonderrechte/Sperren erhalten.35 native Kopiechecks,361 Tabellen unveraendert,
+Sonderrechte/Sperren erhalten.40 native Kopiechecks,361 Tabellen unveraendert,
 9 Runtime-Dateien verifiziert. DEV/PROD unveraendert.
 [Vertrag und Releasebeleg](CLUBUNIO-AUTOMATIC-IDENTITY-STAGE-20261209.md).
 
@@ -257,7 +257,7 @@ acceptance remain pending before any delivery approval.
 
 ## Restabnahme U18/Finanzfreigabe/Datenschutz: Lauf20261204
 
-Stage:35 native Aufnahme-/Lizenz-/Beitragschecks und26 Datenschutzchecks mit
+Stage:40 native Aufnahme-/Lizenz-/Beitragschecks und26 Datenschutzchecks mit
 vollstaendigem Rollback, keine dauerhaften Testdatensaetze oder echter Versand.
 Keine DDL, kein Quellimport, kein Runtime-Deployment; DEV/PROD unveraendert.
 Elternfreigabe ist keine Mitgliedschaftsfreigabe, geschlossenes Datenschutz-
