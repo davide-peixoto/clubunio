@@ -46,3 +46,17 @@ und Datenerhaltungspruefung ausrollen. Kein direkter Rechnungs-Apply, keine
 Guard-Abschaltung, kein Live-Delta als Teil des Releases.
 
 Dieser Ausnahmeweg ist ohne ausdrueckliche Betreiberfreigabe nicht ausgefuehrt.
+
+## Abnahme des vorbereiteten Kandidaten
+
+17 Offline-Schutztests bestanden. Neuer Wrapper ausschliesslich im Check-Modus
+auf frischer PROD-Kopie: 285 native Erhaltungspruefungen, Merge 3 Inserts /
+91 Updates / 0 Konflikte, Wiederholung 0 Writes. Native Integration bestaetigt
+neue inaktive Mitgliedschaft inklusive Audit, Erhaltung bestehender Rechte,
+Vertretungen, Elternnachweise und Einstellungen sowie atomaren Rueckweg bei
+Konflikten/unerwarteten Triggeraenderungen. Schema199 unveraendert,
+keine Runtime-Baselineabweichung, alle Kopie-DBs entfernt.
+
+Privater Nachweis: `release-checks/a33df1d9be934150a8f5fb13960a539c/check-867570e000a34430aecffbcaadf52823/proof.json`.
+Produktiver Wrapper weiterhin unveraendert; Betreiberfreigabe fuer den oben
+beschriebenen einmaligen Bootstrap angefragt und noch ausstehend.

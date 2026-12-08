@@ -69,3 +69,7 @@ PROD-Anwendung noch nicht ausgefuehrt: Der bisherige Release-Wrapper blockiert
 seinen eigenen notwendigen Audit-Fix. [Enger Fix und notwendige einmalige
 Betreiberentscheidung](CLUBUNIO-DELTA-AUDIT-ATTRIBUTION-20261208.md).
 Kein Live-Delta gestartet; PROD-Ledger weiterhin53.
+
+Der separate Wrapper-/Importer-Kandidat hat auch die vollstaendige native
+Release-Kopiepruefung mit285 Erhaltungspruefungen bestanden; 17 Offline-
+Schutztests gruen. [Sanitisierter Kopiebeleg](evidence/prod-invoice-reconciliation-preparation-20261208.json).
