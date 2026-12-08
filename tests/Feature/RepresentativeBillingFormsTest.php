@@ -463,6 +463,45 @@ SQL);
         self::assertSame(2,$this->db->table('clubora.canonical_contacts')->count());
     }
 
+    public function test_operator_self_fallback_and_plan_link_repair_are_atomic_scoped_and_repeatable(): void
+    {
+        $db = $this->db;
+        $db->statement('ALTER TABLE clubora.members ADD COLUMN billing_recipient_revision integer default 1');
+        foreach (['mother_name','mother_email','mother_mobile','father_name','father_email','father_mobile'] as $field) $db->statement('ALTER TABLE clubora.members ADD COLUMN '.$field.' text');
+        $db->statement('CREATE TABLE clubora.representative_billing_migrations(id integer primary key,tenant_id integer,member_id integer,state text,reason text)');
+        $db->statement('CREATE TABLE clubora.object_changes(id integer primary key,tenant_id integer,actor_id integer,object_type text,object_id integer,before_value text,after_value text)');
+        $db->statement('CREATE TABLE clubora.legacy_training_plans(id integer primary key,tenant_id integer,state text,title text,plan_json text,plan_id integer,owner_id integer,team_season_id integer,imported_by integer,imported_at text,revision integer,created_at text,updated_at text)');
+        $db->statement('CREATE TABLE clubora.training_plans(id integer primary key,tenant_id integer,title text,plan_json text,legacy_source_id integer,owner_id integer,team_season_id integer,archived_at text,shared integer)');
+        $db->table('clubora.members')->insert(['id'=>13,'tenant_id'=>71,'first_name'=>'Child','last_name'=>'No contact','birth_date'=>'2018-01-01','status_id'=>1,'billing_recipient_mode'=>'legacy','billing_recipient_revision'=>1]);
+        $db->table('clubora.members')->insert(['id'=>14,'tenant_id'=>72,'first_name'=>'Foreign','last_name'=>'No contact','billing_recipient_mode'=>'legacy','billing_recipient_revision'=>1]);
+        // A usable confirmed representative must not be silently replaced by the fallback.
+        $db->table('clubora.members')->where('id',11)->update(['billing_recipient_mode'=>'legacy','billing_representative_id'=>null]);
+        foreach ([11,13,14] as $id) $db->table('clubora.representative_billing_migrations')->insert(['tenant_id'=>$id===14?72:71,'member_id'=>$id,'state'=>'review','reason'=>'invalid_email']);
+        $db->table('clubora.legacy_training_plans')->insert(['id'=>1,'tenant_id'=>71,'state'=>'review','title'=>'Stored','plan_json'=>'{"title":"Stored"}','revision'=>1]);
+        $db->table('clubora.training_plans')->insert(['id'=>7,'tenant_id'=>71,'title'=>'Stored','plan_json'=>'{"title":"Stored"}','legacy_source_id'=>1,'owner_id'=>1,'team_season_id'=>9,'archived_at'=>'2026-11-23','shared'=>0]);
+        $service=app(\App\ClubUnio\Services\MigrationCompletionService::class);
+        $plan=$service->run($this->office,$this->tenant);
+        self::assertSame(1,$plan['self_fallback']);self::assertSame(1,$plan['representative_available']);self::assertSame(1,$plan['verified_plan_links']);
+        $db->table('clubora.members')->where('id',13)->update(['email'=>'changed@example.invalid']);
+        try{$service->run($this->office,$this->tenant,$plan['plan_hash']);self::fail('Stale plan accepted');}catch(HttpException $e){self::assertSame(409,$e->getStatusCode());}
+        self::assertSame('review',$db->table('clubora.legacy_training_plans')->value('state'));
+        $plan=$service->run($this->office,$this->tenant);$service->run($this->office,$this->tenant,$plan['plan_hash']);
+        self::assertSame('self',$db->table('clubora.members')->where('id',13)->value('billing_recipient_mode'));
+        self::assertSame('legacy',$db->table('clubora.members')->where('id',11)->value('billing_recipient_mode'));
+        self::assertSame('legacy',$db->table('clubora.members')->where('id',14)->value('billing_recipient_mode'));
+        self::assertSame(7,\App\ClubUnio\Models\LegacyTrainingPlan::findOrFail(1)->plan_id);
+        self::assertSame('review',$db->table('clubora.legacy_training_plans')->value('state'));
+        self::assertSame('imported',\App\ClubUnio\Models\LegacyTrainingPlan::findOrFail(1)->state);
+        self::assertSame('2026-11-23',$db->table('clubora.training_plans')->value('archived_at'));self::assertSame(0,$db->table('clubora.training_plans')->value('shared'));
+        self::assertSame(1,$db->table('clubora.object_changes')->count());
+        $again=$service->run($this->office,$this->tenant);self::assertSame(0,$again['self_fallback']);self::assertSame(0,$again['plan_links']);
+        $db->table('clubora.legacy_training_plans')->where('id',1)->update(['state'=>'review','plan_id'=>null]);
+        $db->table('clubora.training_plans')->where('id',7)->update(['plan_json'=>'{"title":"Changed"}']);
+        self::assertSame(1,$service->run($this->office,$this->tenant)['verified_plan_links']);
+        $db->table('clubora.training_plans')->where('id',7)->update(['plan_json'=>'{"title":"Stored"}','tenant_id'=>72]);
+        try{$service->run($this->office,$this->tenant);self::fail('Foreign plan linked');}catch(HttpException $e){self::assertSame(409,$e->getStatusCode());}
+    }
+
     public function test_approved_review_rules_ignore_inactive_and_preserve_manual_choices_and_missing_data(): void
     {
         $db=$this->db;$db->statement('ALTER TABLE clubora.members ADD COLUMN billing_recipient_revision integer default 1');

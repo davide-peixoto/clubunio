@@ -38,7 +38,9 @@ class LegacyTrainingPlanImporter
         app(ModulePermissionService::class)->authorize($actor, $tenant, 'training', $apply ? 'sync' : 'view');
         $sources = app(LegacyTrainingPlanSource::class)->rows($tenant)->keyBy('TrainingPlannerAuditLogID');
         $result = ['eligible' => [], 'imported' => [], 'unresolved' => []];
-        foreach (LegacyTrainingPlan::where('tenant_id', $tenant->id)->where('state', 'review')->get() as $row) {
+        foreach (LegacyTrainingPlan::where('tenant_id', $tenant->id)->where('state', 'review')->whereNotExists(fn($q)=>$q
+            ->selectRaw('1')->from('clubora.training_plans')->whereColumn('legacy_source_id','clubora.legacy_training_plans.id')
+            ->whereColumn('tenant_id','clubora.legacy_training_plans.tenant_id'))->get() as $row) {
             $source = $sources->get($row->source_id);
             $candidate = null;
             if ($source && $row->suggested_owner_id) {

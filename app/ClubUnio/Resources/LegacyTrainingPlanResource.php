@@ -59,7 +59,15 @@ class LegacyTrainingPlanResource extends CatalogResource
             TextColumn::make('state')->label('Übernahme')->badge()->formatStateUsing(fn ($state) => __(['review' => 'Zuordnen', 'excluded' => 'Ausgeschlossen', 'imported' => 'Übernommen'][$state]))
                 ->color(fn ($state) => ['review' => 'warning', 'excluded' => 'gray', 'imported' => 'success'][$state]),
             TextColumn::make('error_code')->label('Prüfung')->formatStateUsing(fn ($state) => __(['not_success' => 'Fehler/Zwischenstand', 'invalid_contract' => 'Inhalt prüfen'][$state] ?? $state))->placeholder(__('Bereit zur Zuordnung'))])
-            ->filters([SelectFilter::make('state')->label('Übernahme')->options(['review' => __('Zuordnen'), 'excluded' => __('Ausgeschlossen'), 'imported' => __('Übernommen')])])->deferFilters(false)
+            ->filters([SelectFilter::make('state')->label('Übernahme')->options(['review' => __('Zuordnen'), 'excluded' => __('Ausgeschlossen'), 'imported' => __('Übernommen')])
+                ->query(function ($query, array $data) {
+                    $state=$data['value']??null;
+                    $native=fn($q)=>$q->selectRaw('1')->from('clubora.training_plans')
+                        ->whereColumn('tenant_id','clubora.legacy_training_plans.tenant_id')->whereColumn('legacy_source_id','clubora.legacy_training_plans.id');
+                    if ($state==='imported') return $query->where(fn($q)=>$q->where('state','imported')->orWhereExists($native));
+                    if (in_array($state,['review','excluded'],true)) return $query->where('state',$state)->whereNotExists($native);
+                    return $query;
+                })])->deferFilters(false)
             ->persistSearchInSession()->persistFiltersInSession()->defaultSort('source_id')->headerActions([
                 Action::make('stage')->label('Altbestand prüfen')->icon('heroicon-o-arrow-path')->requiresConfirmation()->action(function () use ($service, $actor, $tenant) {
                     $counts = $service()->stage($actor(), $tenant());
