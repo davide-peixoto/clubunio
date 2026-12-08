@@ -48,12 +48,15 @@ final class ImportedInvoiceReconciliationService
             $members = $importer->memberIndex($tenant, $capture['connection_hash']);
             $classifier = app(ImportedInvoiceClassifier::class);
             $money = app(BexioBalanceService::class);
+            $amountMode = ($capture['reconcile_original_amounts'] ?? false) === true;
+            $financialReceipts = [];
+            $baselineKey = hash_hmac('sha256', 'svs-import-baseline-v1', app('encrypter')->getKey(), true);
             $changes = [];
             $headers = [];
             $audits = [];
             $reviews = [];
             $seen = [];
-            $summary = array_fill_keys(['category_assigned', 'season_assigned', 'workflow_assigned', 'payment_status_updated', 'line_status_updated', 'contribution_lines_assigned', 'bindings_confirmed', 'balances_refreshed', 'metadata_refreshed', 'native_amount_differences'], 0);
+            $summary = array_fill_keys(['category_assigned', 'season_assigned', 'workflow_assigned', 'payment_status_updated', 'line_status_updated', 'contribution_lines_assigned', 'bindings_confirmed', 'balances_refreshed', 'metadata_refreshed', 'native_amount_differences', 'amounts_corrected', 'cancelled_originals_confirmed', 'calendar_periods_confirmed'], 0);
             $review = function ($reason, $invoice = null) use (&$summary, &$reviews) {
                 $summary['review_reasons'][$reason] = ($summary['review_reasons'][$reason] ?? 0) + 1;
                 $reviews[] = ['invoice_id' => $invoice, 'reason' => $reason];
@@ -145,6 +148,9 @@ final class ImportedInvoiceReconciliationService
                     }
                 }
                 $classification = $classifier->classify((string) ($remote['title'] ?? ''), $remote['positions'], $calendarPolicy, true);
+                if ($classification['calendar_verified'] ?? false) {
+                    $summary['calendar_periods_confirmed']++;
+                }
                 $header = [];
                 if ($classification['category'] && ($category = $categories->get($classification['category']))) {
                     if ($invoice->invoice_category_id === null) {
@@ -191,6 +197,45 @@ final class ImportedInvoiceReconciliationService
                 foreach ($nativeLines as $line) {
                     $nativeTotal += app(InvoiceWorkflowService::class)->cents((string) ($line->net_amount ?? '0'));
                 }
+                if ($amountMode && ($record['selection']['amount'] ?? false) && $nativeLines->count() === 1
+                    && ! in_array((string) $remote['kb_item_status_id'], ['7', '19'], true) && $nativeTotal !== $balance['total_cents']) {
+                    $line = $nativeLines->sole();
+                    $project = app(ImportedInvoiceAmountProjection::class)->project($remote);
+                    $baseline = $capture['financial_baselines'][(string) $line->id] ?? [];
+                    $unchanged = $invoice->legacy_id && ! $meta->provider_owned && $line->legacy_id
+                        && $line->created_at === $line->updated_at && $invoice->tax_mode === 'exempt' && (int) $invoice->rounding_cents === 0;
+                    foreach (['gross_amount', 'discount', 'net_amount'] as $field) {
+                        $unchanged = $unchanged && isset($baseline[$field])
+                            && hash_equals($baseline[$field], hash_hmac('sha256', json_encode($line->$field, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION), $baselineKey));
+                    }
+                    if (! $project) {
+                        $review('source_amount_projection_ambiguous', $invoice->id);
+                    } elseif (! $unchanged) {
+                        $review('local_financial_edit_or_missing_import_baseline', $invoice->id);
+                    } else {
+                        $values = ['gross_amount' => app(InvoiceWorkflowService::class)->decimal($project['gross_cents']),
+                            'discount' => app(InvoiceWorkflowService::class)->decimal($project['discount_cents']),
+                            'net_amount' => app(InvoiceWorkflowService::class)->decimal($project['net_cents'])];
+                        if ($queue('invoice_lines', ['tenant_id' => $tenant->id, 'id' => $line->id], $line, $values, $invoice->id)) {
+                            $summary['amounts_corrected']++;
+                            $headers[$invoice->id] = $headers[$invoice->id] ?? [];
+                            $financialReceipts[$invoice->id] = ['financial_line_id' => $line->id, 'financial_values' => $values];
+                            $nativeTotal = $project['net_cents'];
+                        }
+                    }
+                }
+                $documentTotal = $nativeTotal;
+                if ((string) $remote['kb_item_status_id'] === '19' && $nativeLines->isEmpty()) {
+                    $all = $lines->get($invoice->id, collect());
+                    $original = (int) $invoice->rounding_cents;
+                    foreach ($all as $historical) {
+                        $original += app(InvoiceWorkflowService::class)->cents((string) ($historical->net_amount ?? '0'));
+                    }
+                    if ($all->isNotEmpty() && $original === $balance['total_cents'] && $balance['remaining_cents'] === 0) {
+                        $documentTotal = $original;
+                        $summary['cancelled_originals_confirmed']++;
+                    }
+                }
                 foreach ($nativeLines as $line) {
                     $lineValues = [];
                     if ((int) $line->status_id !== (int) $lineStatus->id) {
@@ -206,7 +251,7 @@ final class ImportedInvoiceReconciliationService
                         $headers[$invoice->id] = $headers[$invoice->id] ?? [];
                     }
                 }
-                if ($nativeTotal !== $balance['total_cents']) {
+                if ($documentTotal !== $balance['total_cents']) {
                     $summary['native_amount_differences']++;
                     $review('native_amount_differs_preserved', $invoice->id);
                 }
@@ -229,7 +274,7 @@ final class ImportedInvoiceReconciliationService
                 }
             }
             // Old backend invoices keep their archive and original financial state; only unambiguous categories are filled.
-            foreach ($invoices as $invoice) {
+            foreach ($amountMode ? [] : $invoices as $invoice) {
                 if (! $invoice->legacy_id || $invoice->bexio_invoice_id || $invoice->invoice_category_id !== null) {
                     continue;
                 }
@@ -248,7 +293,7 @@ final class ImportedInvoiceReconciliationService
             }
             $summary['changes'] = count($changes);
             $summary['invoices_changed'] = count($audits);
-            $planData = [$tenant->id, $actor->id, now('Europe/Zurich')->toDateString(), $capture['source_sha256'], $capture['connection_hash'], $calendarPolicy,
+            $planData = [$tenant->id, $actor->id, now('Europe/Zurich')->toDateString(), $capture['source_sha256'], $capture['connection_hash'], $calendarPolicy, $amountMode, $capture['financial_baselines'] ?? [],
                 $changes, $categories->all(), $seasons->all(), $statuses->all(), $lineStatuses->all(), $workflows->all(), $members];
             // Database row arrival order is not an identity or a data change. Keep every value in the seal.
             $canonical = function ($value) use (&$canonical) {
@@ -284,7 +329,7 @@ final class ImportedInvoiceReconciliationService
                 }
                 foreach (array_keys($audits) as $id) {
                     $db->table('clubora.object_changes')->insert(['tenant_id' => $tenant->id, 'actor_id' => $actor->id, 'object_type' => 'invoices', 'object_id' => $id,
-                        'after_value' => json_encode(['operation' => 'imported_invoice_reconciliation_20261208', 'source_sha256' => $capture['source_sha256'], 'plan_hash' => $hash], JSON_THROW_ON_ERROR)]);
+                        'after_value' => json_encode(['operation' => isset($financialReceipts[$id]) ? 'imported_invoice_amount_followup_20261208' : 'imported_invoice_reconciliation_20261208', 'source_sha256' => $capture['source_sha256'], 'plan_hash' => $hash] + ($financialReceipts[$id] ?? []), JSON_THROW_ON_ERROR)]);
                 }
                 $authorize();
             }

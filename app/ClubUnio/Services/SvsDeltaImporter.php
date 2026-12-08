@@ -15,6 +15,7 @@ final class SvsDeltaImporter
     private array $report=['inserted'=>0,'updated'=>0,'unchanged'=>0,'missing_review'=>0,'conflicts'=>0,'tables'=>[]];
     private string $key;
     private array $canonicalMembers=[];
+    private array $canonicalFinancialLines=[];
     private array $insertedAccounts=[];
     private array $insertedMemberships=[];
 
@@ -99,7 +100,14 @@ final class SvsDeltaImporter
             }
             if(!$this->target->table('migration_control.svs_state')->exists()&&$this->target->table('clubunio.tenants')->where('slug','sv-sissach')->exists())throw new LogicException('Existing tenant requires reviewed adoption, not automatic merge');
             $nativeBefore=$this->nativeSnapshot();
-            $this->canonicalMembers=[];
+            $this->canonicalMembers=[];$this->canonicalFinancialLines=[];
+            if($this->target->getSchemaBuilder()->hasTable('clubunio.object_changes')){
+                foreach($this->target->table('clubunio.object_changes')->where('object_type','invoices')
+                    ->whereRaw("after_value::jsonb->>'operation' = ?",['imported_invoice_amount_followup_20261208'])->get(['tenant_id','object_id','after_value'])as$receipt){
+                    $record=json_decode($receipt->after_value,true,512,JSON_THROW_ON_ERROR);$line=(int)($record['financial_line_id']??0);
+                    if($line>0&&$this->target->table('clubunio.invoice_lines')->where('id',$line)->where('invoice_id',$receipt->object_id)->where('tenant_id',$receipt->tenant_id)->exists())$this->canonicalFinancialLines[(string)$line]=true;
+                }
+            }
             if($this->target->getSchemaBuilder()->hasColumn('clubunio.members','billing_recipient_mode')){
                 foreach($this->target->table('clubunio.members')->where('billing_recipient_mode','<>','legacy')->get(['id']) as $member)$this->canonicalMembers[(string)$member->id]=true;
                 foreach(['member_representatives','representative_billing_migrations'] as $nativeTable){
@@ -187,6 +195,9 @@ final class SvsDeltaImporter
                 // must be reviewed, never silently desynchronise their original evidence.
                 if($table==='members'&&isset($this->canonicalMembers[(string)$current['id']])
                     &&in_array($name,['mother_name','mother_email','mother_mobile','father_name','father_email','father_mobile','billing_recipient_id'],true)
+                    &&!hash_equals($old[$name][0],$newHash)&&!hash_equals($newHash,$targetHash))$decision='conflict';
+                if($table==='invoice_lines'&&isset($this->canonicalFinancialLines[(string)$current['id']])
+                    &&in_array($name,['gross_amount','discount','net_amount'],true)
                     &&!hash_equals($old[$name][0],$newHash)&&!hash_equals($newHash,$targetHash))$decision='conflict';
                 if($decision==='conflict'){$this->report['conflicts']++;continue;}
                 if($decision==='apply')$changes[$name]=$desired[$name];

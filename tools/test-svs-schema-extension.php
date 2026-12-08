@@ -77,6 +77,16 @@ try{
     $target->table('clubunio.member_notes')->where('id',$native->id)->update(['active'=>!$native->active]);
     $r=$make()->run(true,$receipt->source_hash,$argv[2]);$after=$target->table('clubunio.member_notes')->where('id',$native->id)->sole();
     $assert($r['updated']===1&&$after->body==='Synthetic source field update'&&$after->active!==$native->active,'Independent field merge failed');
+    // A Bexio-reviewed financial tuple is locally authoritative, including a field that did not change during correction.
+    $candidateLine=$source->table('clubunio.invoice_lines')->where('active',true)->whereNotNull('legacy_id')->orderBy('id')->first();
+    $financialLine=$target->table('clubunio.invoice_lines')->where('tenant_id',$tenant)->where('legacy_id',$candidateLine->legacy_id)->sole();
+    $target->table('clubunio.object_changes')->insert(['tenant_id'=>$tenant,'actor_id'=>$actor,'object_type'=>'invoices','object_id'=>$financialLine->invoice_id,
+        'after_value'=>json_encode(['operation'=>'imported_invoice_amount_followup_20261208','financial_line_id'=>$financialLine->id,'financial_values'=>['gross_amount'=>$financialLine->gross_amount,'discount'=>$financialLine->discount,'net_amount'=>$financialLine->net_amount]])]);
+    $financialBefore=$digest('invoice_lines');$financialState=$stateDigest();$financialHead=$target->table('migration_control.svs_runs')->max('id');
+    $source->table('clubunio.invoice_lines')->where('id',$candidateLine->id)->update(['gross_amount'=>(string)((float)$candidateLine->gross_amount+1)]);
+    $denied=false;try{$make()->run(true,$receipt->source_hash,$argv[2]);}catch(LogicException $e){$denied=str_contains($e->getMessage(),'conflicts');}
+    $assert($denied&&$financialBefore===$digest('invoice_lines')&&$financialState===$stateDigest()&&$financialHead===$target->table('migration_control.svs_runs')->max('id'),'Canonical financial tuple must stop a divergent legacy source atomically');
+    $source->table('clubunio.invoice_lines')->where('id',$candidateLine->id)->update(['gross_amount'=>$candidateLine->gross_amount]);
     // A canonical member must not receive legacy parent mutations even when the
     // old legacy field itself was not edited locally. Keep the evidence/baseline.
     $candidate=$source->table('clubunio.members')->whereNotNull('legacy_id')->orderBy('id')->first();
@@ -125,7 +135,7 @@ try{
     try{$make()->run(true,$receipt->source_hash,$argv[2]);}catch(LogicException $e){$conflicted=str_contains($e->getMessage(),'conflicts');}
     $assert($conflicted&&$head===$target->table('migration_control.svs_runs')->max('id'),'Conflict must roll back ledger');
     $assert($target->table('clubunio.member_notes')->where('id',$native->id)->value('body')==='Synthetic conflicting local','Conflict overwrote local field');
-    echo json_encode(['status'=>'passed','local_consent_preserved'=>true,'parent_proof_preserved'=>true,'native_tables_unchanged'=>count($protectedTables),'account_security_preserved'=>true,'winter_period_preserved'=>true,'independent_field_merge'=>true,'conflict_rollback'=>true,'canonical_legacy_change_blocked'=>true,'native_trigger_rollback'=>true,'new_inactive_membership_audit'=>true,'live_writes'=>false]),PHP_EOL;
+    echo json_encode(['status'=>'passed','local_consent_preserved'=>true,'parent_proof_preserved'=>true,'native_tables_unchanged'=>count($protectedTables),'account_security_preserved'=>true,'winter_period_preserved'=>true,'independent_field_merge'=>true,'conflict_rollback'=>true,'canonical_legacy_change_blocked'=>true,'native_trigger_rollback'=>true,'new_inactive_membership_audit'=>true,'canonical_financial_tuple_protected'=>true,'live_writes'=>false]),PHP_EOL;
 }catch(Throwable $e){fwrite(STDERR,'Schema extension test failed ['.get_class($e).']; private values suppressed.'.PHP_EOL);$failed=true;}finally{while($target->transactionLevel()>0)$target->rollBack();while($source->transactionLevel()>0)$source->rollBack();}
 
 if(isset($failed))exit(1);

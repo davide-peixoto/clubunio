@@ -34,6 +34,23 @@ final class ImportedInvoiceClassifierTest extends TestCase
         self::assertNull($c->classify('Passivbeitrag 2020', $p, 'separate')['season']);
     }
 
+    public function test_passive_calendar_year_requires_matching_explicit_period_and_separate_policy(): void
+    {
+        $c = new ImportedInvoiceClassifier;
+        $p = [['type' => 'KbPositionCustom', 'text' => 'Passivbeitrag 01.01.2020 - 31.12.2020']];
+        $r = $c->classify('Passivbeitrag 2020', $p, 'separate');
+        self::assertTrue($r['calendar_verified']);
+        self::assertNull($r['season']);
+        self::assertSame([], $r['reviews']);
+        self::assertContains('verified_passive_calendar_year', $r['evidence']);
+        self::assertFalse($c->classify('Passivbeitrag 2020', $p)['calendar_verified']);
+        foreach (['Passivbeitrag 2021', 'Passivbeitrag 2020/2021', 'Passivbeitrag'] as $title) {
+            self::assertFalse($c->classify($title, $p, 'separate')['calendar_verified']);
+        }
+        $p[] = ['type' => 'KbPositionText', 'text' => '01.07.2020 - 30.06.2021'];
+        self::assertFalse($c->classify('Passivbeitrag 2020', $p, 'separate')['calendar_verified']);
+    }
+
     public function test_mixed_and_unknown_positions_are_not_silently_charged_as_membership(): void
     {
         $c = new ImportedInvoiceClassifier;
@@ -75,6 +92,6 @@ final class ImportedInvoiceClassifierTest extends TestCase
         self::assertSame(1, $r['ancillary_positions']);
         self::assertSame('2024/2025', $c->classify('Beitragsrechnung 2024', [], null, true)['season']);
         self::assertNull($c->classify('Beitragsrechnung 2024', [['type' => 'KbPositionText', 'text' => '01.07.2024 - 30.06.2024']], null, true)['season']);
-        self::assertSame('2023/2024',$c->classify('Beitragsrechnung 2024',[['type' => 'KbPositionText', 'text' => '01.07.2023 - 30.06.2024']],null,true)['season']);
+        self::assertSame('2023/2024', $c->classify('Beitragsrechnung 2024', [['type' => 'KbPositionText', 'text' => '01.07.2023 - 30.06.2024']], null, true)['season']);
     }
 }

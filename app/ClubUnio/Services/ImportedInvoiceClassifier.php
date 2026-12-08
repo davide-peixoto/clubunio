@@ -146,13 +146,21 @@ final class ImportedInvoiceClassifier
         if (array_intersect($reviews, ['invalid_period', 'period_spans_seasons', 'conflicting_periods'])) {
             $season = null;
         }
-        if (! $season) {
+        preg_match_all('/(?:19|20)\d{2}/u', $texts[0], $titleYears);
+        $titleYears = array_values(array_unique($titleYears[0]));
+        $calendarVerified = $calendarPolicy === 'separate' && $category === 'contribution' && $calendar !== null
+            && preg_match('/\bpassivbeitrag\b/u', implode(' ', $texts)) && $titleYears === [(string) $calendar]
+            && ! array_intersect($reviews, ['invalid_period', 'period_spans_seasons', 'conflicting_periods']);
+        if ($calendarVerified) {
+            $evidence[] = 'verified_passive_calendar_year';
+        }
+        if (! $season && ! $calendarVerified) {
             $reviews[] = $calendar !== null ? 'calendar_year_requires_policy' : 'season_unresolved';
         } else {
             $evidence[] = 'explicit_service_period';
         }
 
-        return ['category' => $category, 'season' => $season, 'calendar_year' => $calendar,
+        return ['calendar_verified' => (bool) $calendarVerified, 'category' => $category, 'season' => $season, 'calendar_year' => $calendar,
             'contribution' => $category === 'contribution' && $ancillary === 0, 'ancillary_positions' => $ancillary, 'evidence' => array_values(array_unique($evidence)),
             'reviews' => array_values(array_unique($reviews))];
     }

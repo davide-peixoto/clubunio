@@ -84,7 +84,7 @@ CREATE TABLE clubora.invoices (id INTEGER PRIMARY KEY, tenant_id INTEGER, member
 CREATE TABLE clubora.seasons(id INTEGER PRIMARY KEY,tenant_id INTEGER,name TEXT,ends_on TEXT);
 CREATE TABLE clubora.invoice_categories(id INTEGER PRIMARY KEY,tenant_id INTEGER,code TEXT,active INTEGER);
 CREATE TABLE clubora.object_changes(id INTEGER PRIMARY KEY,tenant_id INTEGER,actor_id INTEGER,object_type TEXT,object_id INTEGER,after_value TEXT);
-CREATE TABLE clubora.invoice_lines (id INTEGER PRIMARY KEY, tenant_id INTEGER, invoice_id INTEGER, description TEXT, gross_amount NUMERIC, discount NUMERIC, net_amount NUMERIC, status_id INTEGER, active INTEGER, contribution INTEGER, created_at TEXT, updated_at TEXT);
+CREATE TABLE clubora.invoice_lines (id INTEGER PRIMARY KEY, tenant_id INTEGER, invoice_id INTEGER, description TEXT, legacy_id INTEGER, gross_amount NUMERIC, discount NUMERIC, net_amount NUMERIC, status_id INTEGER, active INTEGER, contribution INTEGER, created_at TEXT, updated_at TEXT);
 CREATE TABLE clubora.invoice_statuses (id INTEGER PRIMARY KEY, tenant_id INTEGER, code TEXT, active INTEGER, position_code TEXT);
 CREATE TABLE clubora.invoice_line_statuses (id INTEGER PRIMARY KEY, tenant_id INTEGER, code TEXT, active INTEGER);
 CREATE TABLE clubora.invoice_workflow_statuses (id INTEGER PRIMARY KEY, tenant_id INTEGER, code TEXT, active INTEGER);
@@ -404,6 +404,41 @@ SQL);
         $result = $service->run($this->actor, $this->tenant, $capture, 'separate', $plan['plan_hash']);
         $this->assertTrue($result['applied']);
         $this->assertSame(0, $service->run($this->actor, $this->tenant, $capture)['summary']['changes']);
+    }
+
+    public function test_followup_corrects_only_original_imported_financial_values_and_is_repeatable(): void
+    {
+        $this->remote(10, ['title' => 'Beitragsrechnung 2024', 'total' => '164.000000', 'total_net' => '164.000000', 'total_gross' => '164.000000', 'total_taxes' => '0.0000', 'total_remaining_payments' => '164.000000',
+            'positions' => [['type' => 'KbPositionArticle', 'text' => 'Mitgliedsbeitrag Saison 2024/2025', 'amount' => '1.000000', 'unit_price' => '410.000000', 'tax_value' => '0.00', 'discount_in_percent' => '60.0000', 'position_total' => '164.000000']]]);
+        $this->runImport();
+        $this->db->table('clubora.invoices')->update(['legacy_id' => 71]);
+        $this->db->table('clubora.bexio_invoice_imports')->update(['provider_owned' => false, 'state' => 'preserved']);
+        $line = $this->db->table('clubora.invoice_lines')->sole();
+        $this->db->table('clubora.invoice_lines')->where('id', $line->id)->update(['gross_amount' => 410, 'discount' => 0, 'net_amount' => 410, 'legacy_id' => 51, 'created_at' => '2026-11-22 00:00:00', 'updated_at' => '2026-11-22 00:00:00']);
+        $line = $this->db->table('clubora.invoice_lines')->sole();
+        $baseline = [];
+        $key = hash_hmac('sha256', 'svs-import-baseline-v1', app('encrypter')->getKey(), true);
+        foreach (['gross_amount', 'discount', 'net_amount'] as $f) {
+            $baseline[$f] = hash_hmac('sha256', json_encode($line->$f, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION), $key);
+        }
+        $capture = ['connection_hash' => $this->hash, 'source_sha256' => str_repeat('e', 64), 'reconcile_original_amounts' => true, 'financial_baselines' => [$line->id => $baseline],
+            'records' => [['invoice' => $this->invoices[10], 'contact' => $this->contacts[5], 'currency' => ['name' => 'CHF'], 'selection' => ['amount' => true]]]];
+        $service = app(ImportedInvoiceReconciliationService::class);
+        $plan = $service->run($this->actor, $this->tenant, $capture);
+        $this->assertSame(1, $plan['summary']['amounts_corrected']);
+        $this->assertSame(410, (int) $this->db->table('clubora.invoice_lines')->value('net_amount'), 'Preview must not change money');
+        $service->run($this->actor, $this->tenant, $capture, 'separate', $plan['plan_hash']);
+        $line = $this->db->table('clubora.invoice_lines')->sole();
+        $this->assertSame(410, (int) $line->gross_amount);
+        $this->assertSame(246, (int) $line->discount);
+        $this->assertSame(164, (int) $line->net_amount);
+        $this->assertSame('imported_invoice_amount_followup_20261208', json_decode($this->db->table('clubora.object_changes')->value('after_value'), true)['operation']);
+        $this->assertSame(0, $service->run($this->actor, $this->tenant, $capture)['summary']['changes']);
+        $this->db->table('clubora.invoice_lines')->update(['net_amount' => 165]);
+        $again = $service->run($this->actor, $this->tenant, $capture);
+        $this->assertSame(0, $again['summary']['amounts_corrected']);
+        $this->assertSame(1, $again['summary']['review_reasons']['local_financial_edit_or_missing_import_baseline']);
+        $this->assertSame(165, (int) $this->db->table('clubora.invoice_lines')->value('net_amount'));
     }
 
     public function test_reconciliation_stale_plan_is_rejected_without_changes(): void
