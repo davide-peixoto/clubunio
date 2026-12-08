@@ -63,6 +63,16 @@ class ReleaseGateTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 gate.preserved(before, after)
 
+    def test_only_explicitly_verified_new_audit_memberships_are_accepted(self):
+        before={'tenant_audit_actors':{'[12,2]':'unchanged'}}
+        after={'tenant_audit_actors':{'[12,2]':'unchanged','[12,99]':'new'}}
+        with self.assertRaisesRegex(RuntimeError,'Unexpected native audit'):
+            gate.preserved(before,after)
+        gate.preserved(before,after,{'[12,99]'})
+        for bad in [{'tenant_audit_actors':{'[12,2]':'changed','[12,99]':'new'}}, {'tenant_audit_actors':{'[12,99]':'new'}}]:
+            with self.assertRaises(RuntimeError):gate.preserved(before,bad,{'[12,99]'})
+        with self.assertRaises(RuntimeError):gate.preserved(before,after,{'[12,98]'})
+
     def test_notifications_cannot_be_enqueued(self):
         with self.assertRaisesRegex(RuntimeError, 'Native data changed'):
             gate.preserved({'notifications': 'empty'}, {'notifications': 'new-message'})

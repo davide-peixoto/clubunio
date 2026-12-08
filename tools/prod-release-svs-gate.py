@@ -179,11 +179,13 @@ def native_snapshot(db, mapping, home):
         if table == 'migrations':
             continue
         require(re.fullmatch('[a-z_]+', table), 'Unsupported native table name')
-        if table not in mapping:
+        if table == 'tenant_audit_actors':
+            result[table] = {compact([x['tenant_id'], x['account_id']]): digest(x) for x in rows(db, 'select * from clubunio.tenant_audit_actors order by tenant_id,account_id', home)}
+        elif table not in mapping:
             result[table] = sql(db, 'select md5(coalesce(string_agg(to_jsonb(t)::text,\'\' order by to_jsonb(t)::text),\'\')) from clubunio."' + table + '" t', home)
         else:
             extra = sorted({c['column_name'] for c in columns if c['table_name'] == table} - {c['name'] for c in mapping[table]['columns']})
-            if extra:
+            if extra or table == 'accounts':
                 keys = mapping[table]['pk']
                 fields = ','.join('"' + x + '"' for x in sorted(set(extra + keys)))
                 data = rows(db, 'select ' + fields + ' from clubunio."' + table + '"', home)
@@ -191,9 +193,11 @@ def native_snapshot(db, mapping, home):
     return result
 
 
-def preserved(before, after):
+def preserved(before, after, allowed_audit_appends=None):
     for table, old in before.items():
         new = after.get(table)
+        if table == 'tenant_audit_actors':
+            require(set(new or {}) - set(old) == set(allowed_audit_appends or []), 'Unexpected native audit attribution')
         if isinstance(old, dict):
             require(isinstance(new, dict) and all(new.get(k) == v for k, v in old.items()), 'Local fields changed: ' + table)
         else:
@@ -263,7 +267,22 @@ def rehearse(p, snapshot, home, inspect=False):
         first = php('run-svs-delta-import.php', ['--apply', source, target, snapshot_sha], 'merge')
         repeat = php('run-svs-delta-import.php', ['--apply', source, target, snapshot_sha], 'repeat')
         require(first['conflicts'] == 0 and repeat['conflicts'] == repeat['inserted'] == repeat['updated'] == 0, 'Delta copy did not converge')
-        preserved(native, native_snapshot(target, mapping, home))
+        after_native = native_snapshot(target, mapping, home)
+        added = set(after_native.get('tenant_audit_actors', {})) - set(native.get('tenant_audit_actors', {}))
+        safe = set()
+        if added:
+            for row in rows(target, """select a.tenant_id,a.account_id from clubunio.tenant_audit_actors a
+                join clubunio.accounts u on u.id=a.account_id
+                join clubunio.tenant_accounts m on m.tenant_id=a.tenant_id and m.account_id=a.account_id
+                where a.origin='membership' and a.first_support_session is null
+                and not u.active and not u.api_only and u.password='' and not m.portal_enabled
+                and exists(select 1 from migration_control.svs_state s where s.entity='accounts' and s.target_pk=jsonb_build_object('id',u.id))
+                and exists(select 1 from migration_control.svs_state s where s.entity='tenant_accounts' and s.target_pk=jsonb_build_object('tenant_id',m.tenant_id,'account_id',m.account_id))""", home):
+                key = compact([row['tenant_id'], row['account_id']])
+                if key in added and compact([row['account_id']]) not in native.get('accounts', {}):
+                    safe.add(key)
+        require(len(safe) == first.get('audit_actor_insertions', 0), 'Unverified imported audit actor count')
+        preserved(native, after_native, safe)
         php('test-svs-schema-extension.php', [source, target], 'integration')
         denied = subprocess.run([PHP, str(lab / 'tools/run-svs-delta-import.php'), '--apply', source, 'clubunio_prod', snapshot_sha], env=env, capture_output=True)
         require(denied.returncode != 0 and b'live PROD is forbidden' in denied.stderr, 'Unpermitted live import was not rejected')

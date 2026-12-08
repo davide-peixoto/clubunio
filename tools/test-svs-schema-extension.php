@@ -90,6 +90,24 @@ try{
     $assert($denied&&$head===$target->table('migration_control.svs_runs')->max('id'),'Canonical legacy source change must stop atomically');
     $assert($beforeMembers===$digest('members')&&$beforeState===$stateDigest(),'Canonical conflict changed data or baseline');
     $source->table('clubunio.members')->where('id',$candidate->id)->update(['mother_email'=>$candidate->mother_email]);
+    // A real new inactive imported membership creates only its required audit attribution.
+    $new=(array)$source->table('clubunio.accounts')->orderBy('id')->first();
+    $new['id']=(int)$source->table('clubunio.accounts')->max('id')+1000000;
+    $new['username']='synthetic-audit-'.$new['id'].'@example.invalid';$new['active']=false;$new['api_only']=false;$new['password']='';
+    $membership=(array)$source->table('clubunio.tenant_accounts')->orderBy('account_id')->first();
+    $membership['id']=(int)$source->table('clubunio.tenant_accounts')->max('id')+1000000;
+    $membership['account_id']=$new['id'];$membership['portal_enabled']=false;
+    $source->table('clubunio.accounts')->insert($new);$source->table('clubunio.tenant_accounts')->insert($membership);
+    $auditBefore=$target->table('clubunio.tenant_audit_actors')->count();
+    $r=$make()->run(true,$receipt->source_hash,$argv[2]);
+    $assert($r['inserted']===2&&$r['audit_actor_insertions']===1,'New inactive membership attribution missing');
+    $imported=$target->table('clubunio.accounts')->where('username',$new['username'])->sole();
+    $assert(!$imported->active&&!$imported->api_only&&$imported->password==='','Imported account was activated');
+    $audit=$target->table('clubunio.tenant_audit_actors')->where('tenant_id',$tenant)->where('account_id',$imported->id)->sole();
+    $assert($audit->origin==='membership'&&$audit->first_support_session===null&&$target->table('clubunio.tenant_audit_actors')->count()===$auditBefore+1,'Unexpected audit attribution');
+    $repeat=$make()->run(true,$receipt->source_hash,$argv[2]);
+    $assert($repeat['inserted']===0&&$repeat['updated']===0&&$repeat['audit_actor_insertions']===0,'New membership repeat must converge');
+    $head=$target->table('migration_control.svs_runs')->max('id');
     // A native trigger side effect must fail inside the merge transaction, not
     // after a live commit. This fixture exists only inside this copy transaction.
     $contact=$target->table('clubunio.canonical_contacts')->orderBy('id')->first();
@@ -107,7 +125,7 @@ try{
     try{$make()->run(true,$receipt->source_hash,$argv[2]);}catch(LogicException $e){$conflicted=str_contains($e->getMessage(),'conflicts');}
     $assert($conflicted&&$head===$target->table('migration_control.svs_runs')->max('id'),'Conflict must roll back ledger');
     $assert($target->table('clubunio.member_notes')->where('id',$native->id)->value('body')==='Synthetic conflicting local','Conflict overwrote local field');
-    echo json_encode(['status'=>'passed','local_consent_preserved'=>true,'parent_proof_preserved'=>true,'native_tables_unchanged'=>count($protectedTables),'account_security_preserved'=>true,'winter_period_preserved'=>true,'independent_field_merge'=>true,'conflict_rollback'=>true,'canonical_legacy_change_blocked'=>true,'native_trigger_rollback'=>true,'live_writes'=>false]),PHP_EOL;
+    echo json_encode(['status'=>'passed','local_consent_preserved'=>true,'parent_proof_preserved'=>true,'native_tables_unchanged'=>count($protectedTables),'account_security_preserved'=>true,'winter_period_preserved'=>true,'independent_field_merge'=>true,'conflict_rollback'=>true,'canonical_legacy_change_blocked'=>true,'native_trigger_rollback'=>true,'new_inactive_membership_audit'=>true,'live_writes'=>false]),PHP_EOL;
 }catch(Throwable $e){fwrite(STDERR,'Schema extension test failed ['.get_class($e).']; private values suppressed.'.PHP_EOL);$failed=true;}finally{while($target->transactionLevel()>0)$target->rollBack();while($source->transactionLevel()>0)$source->rollBack();}
 
 if(isset($failed))exit(1);

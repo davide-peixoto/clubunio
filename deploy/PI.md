@@ -1,5 +1,13 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## PROD-Rechnungen: Kopietest und Audit-Releasegrenze (08.12.2026)
+
+9'602 Kategorien, 2'379 Saisons und 416 Bexio-Verknuepfungen auf frischer PROD-
+Kopie eindeutig zugeordnet; Statusanzeige und Beitragsmarkierung geprueft.
+Anschliessender Delta-/Wiederholungstest erhaelt die Korrekturen. Noch kein
+PROD-Apply: Ein enger Audit-Fix des Release-Wrappers benoetigt einen einmaligen
+freigegebenen Bootstrap. [Abnahme und Grenzen](CLUBUNIO-INVOICE-RECONCILIATION-20261208.md).
+
 ## SV-Sissach-Migrationsabschluss (08.12.2026)
 
 DEV47 offene Empfaengerfaelle auf self, danach0 offen;20 vorhandene native

@@ -198,7 +198,7 @@ return true;
                         $summary['line_status_updated']++;
                     }
                     // Provider mirrors have one total-bearing line. Ancillary fees must never be counted as dues.
-                    if ($classification['contribution'] && $season && $nativeTotal === $balance['total_cents'] && $nativeLines->count() === 1 && ! $line->contribution) {
+                    if (in_array((string) $remote['kb_item_status_id'], ['8','9','16','31'], true) && $classification['contribution'] && $season && $nativeTotal === $balance['total_cents'] && $nativeLines->count() === 1 && ! $line->contribution) {
                         $lineValues['contribution'] = true;
                         $summary['contribution_lines_assigned']++;
                     }

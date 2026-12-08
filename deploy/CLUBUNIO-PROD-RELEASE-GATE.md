@@ -167,3 +167,12 @@ Owner-Adapter und CI-Workflow im Projekt aufgenommen. Keine neue Anwendung auf
 PROD deployt; die erste fachliche Nutzung von apply erfolgt beim naechsten
 vorbereiteten Release mit dessen eigenem Plan und erneutem Kopietest.
 [Sanitisierter Nachweis](evidence/prod-release-svs-gate-20261202.json).
+
+## Audit-Attribution neuer Importkonten (08.12.2026)
+
+Der bisherige Volltabellenvergleich blockiert den bestehenden Trigger fuer
+neue inaktive importierte Vereinskonten. Eine eng validierte append-only-
+Behandlung ist vorbereitet und kopiegeprueft; bisherige Attributionen bleiben
+vollstaendig geschuetzt. Wrapper-Installation noch nicht ausgefuehrt, weil der
+alte Wrapper seinen eigenen Fix blockiert. [Befund, Pruefvertrag und einmalige
+Betreiberentscheidung](CLUBUNIO-DELTA-AUDIT-ATTRIBUTION-20261208.md).

@@ -15,6 +15,8 @@ final class SvsDeltaImporter
     private array $report=['inserted'=>0,'updated'=>0,'unchanged'=>0,'missing_review'=>0,'conflicts'=>0,'tables'=>[]];
     private string $key;
     private array $canonicalMembers=[];
+    private array $insertedAccounts=[];
+    private array $insertedMemberships=[];
 
     public function __construct(private Connection $source,private Connection $target,private array $mapping,private Encrypter $sourceCrypt,private Encrypter $targetCrypt,private string $version)
     {
@@ -55,6 +57,7 @@ final class SvsDeltaImporter
             ||$this->target->selectOne('select current_database() as n')->n!==$expectedTarget
             ||$this->target->getDatabaseName()!==$expectedTarget)throw new LogicException('Only explicitly named isolated rehearsal databases are allowed');
         $this->references=[];
+        $this->insertedAccounts=[];$this->insertedMemberships=[];
         $this->report=['inserted'=>0,'updated'=>0,'unchanged'=>0,'missing_review'=>0,'conflicts'=>0,'tables'=>[]];
         $ownsSource=$this->source->transactionLevel()===0;
         if($ownsSource){$this->source->beginTransaction();$this->source->statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');}
@@ -116,6 +119,7 @@ final class SvsDeltaImporter
             foreach($nativeBefore as $table=>$rows){
                 if(!isset($nativeAfter[$table]))throw new LogicException('Native preservation table disappeared');
                 foreach($rows as $pk=>$fingerprint)if(($nativeAfter[$table][$pk]??null)!==$fingerprint)throw new LogicException('Native data preservation failed; entire run rolled back');
+                if($table==='tenant_audit_actors'){$this->validateAuditAppends($rows,$nativeAfter[$table]);continue;}
                 if(!isset($this->mapping[$table])&&count($rows)!==count($nativeAfter[$table]))throw new LogicException('Native side effect; entire run rolled back');
             }
             $this->report['native_preservation_checks']=count($nativeBefore);
@@ -197,6 +201,8 @@ final class SvsDeltaImporter
                 $names=implode(',',array_map(fn($c)=>'"'.str_replace('"','""',$c).'"',array_keys($desired)));
                 $result=$this->target->selectOne('INSERT INTO clubunio."'.$table.'" ('.$names.') VALUES ('.implode(',',array_fill(0,count($desired),'?')).') RETURNING *',array_values($desired));
                 $current=(array)$result;$pk=$this->values($current,$contract['pk']);$counts['inserted']++;
+                if($table==='accounts')$this->insertedAccounts[(string)$current['id']]=true;
+                if($table==='tenant_accounts')$this->insertedMemberships[json_encode([(int)$current['tenant_id'],(int)$current['account_id']])]=true;
             }elseif($changes){
                 if(array_key_exists('revision',$current)&&!in_array('revision',$contract['identity'],true))$changes['revision']=(int)$current['revision']+1;
                 if(array_key_exists('updated_at',$current))$changes['updated_at']=$this->target->selectOne('select current_timestamp as value')->value;
@@ -236,6 +242,13 @@ final class SvsDeltaImporter
         foreach($tables as $entry){
             $table=$entry->table_name;
             if(!preg_match('/\A[a-z_][a-z0-9_]*\z/',$table))throw new LogicException('Unknown native table name');
+            if($table==='tenant_audit_actors'){
+                $snapshot[$table]=[];
+                foreach($this->target->table('clubunio.tenant_audit_actors')->orderBy('tenant_id')->orderBy('account_id')->get() as $actor){
+                    $snapshot[$table][json_encode([(int)$actor->tenant_id,(int)$actor->account_id])]=hash('sha256',json_encode($actor,JSON_THROW_ON_ERROR));
+                }
+                continue;
+            }
             if(!isset($this->mapping[$table])){
                 $snapshot[$table]=['all'=>$this->target->selectOne('select md5(coalesce(string_agg(to_jsonb(t)::text,\'\' order by to_jsonb(t)::text),\'\')) h from clubunio."'.$table.'" t')->h];
                 continue;
@@ -256,6 +269,22 @@ final class SvsDeltaImporter
         }
         return $snapshot;
     }
+    /** Only the existing membership trigger's attribution for a new inactive imported account may be appended. */
+    private function validateAuditAppends(array $before,array $after): void
+    {
+        $added=array_diff_key($after,$before);
+        foreach($added as $key=>$hash){
+            [$tenant,$account]=json_decode($key,true,512,JSON_THROW_ON_ERROR);
+            $actor=$this->target->table('clubunio.tenant_audit_actors')->where('tenant_id',$tenant)->where('account_id',$account)->sole();
+            $safe=isset($this->insertedAccounts[(string)$account],$this->insertedMemberships[$key])
+                &&$actor->origin==='membership'&&$actor->first_support_session===null
+                &&$this->target->table('clubunio.accounts')->where('id',$account)->where('active',false)->where('api_only',false)->where('password','')->exists()
+                &&$this->target->table('clubunio.tenant_accounts')->where('tenant_id',$tenant)->where('account_id',$account)->where('portal_enabled',false)->exists();
+            if(!$safe)throw new LogicException('Unexpected native audit attribution; entire run rolled back');
+        }
+        $this->report['audit_actor_insertions']=count($added);
+    }
+
     private function rebase(string $table,array $row): array
     {
         if($table==='document_series_templates'){

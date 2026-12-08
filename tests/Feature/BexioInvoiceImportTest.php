@@ -363,6 +363,31 @@ SQL);
         $this->assertSame(1, $service->run($this->actor, $this->tenant, $capture)['summary']['review_reasons']['source_contact_mismatch']);
     }
 
+    public function test_cancelled_or_amount_divergent_mirrors_never_become_aggregate_dues(): void
+    {
+        $this->remote(10,['title'=>'Beitragsrechnung 2024','positions'=>[['type'=>'KbPositionArticle','text'=>'Mitgliedsbeitrag Saison 2024/2025']], 'kb_item_status_id'=>19,'total_credit_vouchers'=>'100.000000','total_remaining_payments'=>'0.000000']);
+        $this->runImport();
+        $this->db->table('clubora.invoice_categories')->insert(['id'=>1,'tenant_id'=>1,'code'=>'contribution','active'=>1]);
+        $this->db->table('clubora.seasons')->insert(['id'=>1,'tenant_id'=>1,'name'=>'2024/2025','ends_on'=>'2025-06-30']);
+        $capture=['connection_hash'=>$this->hash,'source_sha256'=>str_repeat('c',64),'records'=>[['invoice'=>$this->invoices[10],'contact'=>$this->contacts[5],'currency'=>['name'=>'CHF']]]];
+        $service=app(ImportedInvoiceReconciliationService::class);
+        $plan=$service->run($this->actor,$this->tenant,$capture);
+        $this->assertSame(0,$plan['summary']['contribution_lines_assigned']);
+        $service->run($this->actor,$this->tenant,$capture,'separate',$plan['plan_hash']);
+        $this->assertSame(0,(int)$this->db->table('clubora.invoice_lines')->value('contribution'));
+        $this->assertSame(3,(int)Invoice::firstOrFail()->workflow_status_id);
+        $this->db->table('clubora.invoice_lines')->update(['net_amount'=>99]);
+        $capture['records'][0]['invoice']['kb_item_status_id']=8;
+        $capture['records'][0]['invoice']['total_credit_vouchers']='0.000000';
+        $capture['records'][0]['invoice']['total_remaining_payments']='100.000000';
+        $plan=$service->run($this->actor,$this->tenant,$capture);
+        $this->assertSame(1,$plan['summary']['native_amount_differences']);
+        $this->assertSame(0,$plan['summary']['contribution_lines_assigned']);
+        $service->run($this->actor,$this->tenant,$capture,'separate',$plan['plan_hash']);
+        $this->assertSame(99,(int)$this->db->table('clubora.invoice_lines')->value('net_amount'));
+        $this->assertSame(0,$service->run($this->actor,$this->tenant,$capture)['summary']['changes']);
+    }
+
     public function test_reconciliation_stale_plan_is_rejected_without_changes(): void
     {
         $this->remote(10, ['title' => 'Beitragsrechnung 2024']);

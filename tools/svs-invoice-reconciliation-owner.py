@@ -127,7 +127,11 @@ $c['clubunio']['connection']=$c['database']['connections']['clubunio'];$c['app']
             sql(name, 'GRANT CONNECT ON DATABASE '+name+' TO userunio; GRANT USAGE ON SCHEMA clubunio,migration_control TO userunio; GRANT ALL ON ALL TABLES IN SCHEMA clubunio,migration_control TO userunio; GRANT ALL ON ALL SEQUENCES IN SCHEMA clubunio,migration_control TO userunio;')
             snapshot = Path(data['snapshot_dir'])
             source_hash = sha(snapshot / 'manifest.json')
-            frozen = Path('/root/clubunio-svs-production/code')
+            frozen = home / ('delta-code-' + suffix)
+            shutil.copytree('/root/clubunio-svs-production/code', frozen, symlinks=True)
+            candidate_importer=Path(data['importer_candidate'])
+            assert sha(candidate_importer)==data['importer_candidate_sha256']
+            shutil.copy2(candidate_importer,frozen/'app/ClubUnio/Services/SvsDeltaImporter.php')
             os.environ['CLUBUNIO_SVS_SNAPSHOT_DIR'] = str(snapshot)
             run([php, str(frozen / 'tools/build-svs-import-candidate.php'), candidate, str(snapshot), source_hash], cwd=frozen)
             for label in ['after-classification-merge','after-classification-repeat']:
@@ -140,6 +144,7 @@ $c['clubunio']['connection']=$c['database']['connections']['clubunio'];$c['app']
             proof['classified_delta_repeat_writes']=0
         finally:
             run(['runuser', '-u', 'postgres', '--', 'dropdb', candidate])
+            if 'frozen' in locals() and frozen.is_dir() and frozen.parent==home: shutil.rmtree(frozen)
         (home / ('copy-' + suffix + '.json')).write_text(json.dumps(proof, indent=2))
     finally:
         run(['runuser', '-u', 'postgres', '--', 'dropdb', name])

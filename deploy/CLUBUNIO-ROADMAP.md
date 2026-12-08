@@ -1,5 +1,13 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Importierte PROD-Rechnungen (08.12.2026)
+
+9'602 Kategorien, 2'379 Saisons und 416 Bexio-Verknuepfungen auf frischer PROD-
+Kopie eindeutig zugeordnet; Statusanzeige und Beitragsmarkierung geprueft.
+Anschliessender Delta-/Wiederholungstest erhaelt die Korrekturen. Noch kein
+PROD-Apply: Ein enger Audit-Fix des Release-Wrappers benoetigt einen einmaligen
+freigegebenen Bootstrap. [Abnahme und Grenzen](CLUBUNIO-INVOICE-RECONCILIATION-20261208.md).
+
 ## SV-Sissach-Anmeldetest auf Stage (08.12.2026)
 
 - [x] Falsche historische Auswahl korrigiert: aktueller SV Sissach3 statt old1.
