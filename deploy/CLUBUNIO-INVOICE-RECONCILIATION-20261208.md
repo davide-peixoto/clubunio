@@ -1,5 +1,9 @@
 # SV Sissach PROD: importierte Rechnungen (08.12.2026)
 
+Nachtrag: Die20 Betragsabweichungen und307 Kalenderjahresbeitraege wurden
+anschliessend separat nachgeprueft und die eindeutigen Faelle auf PROD bereinigt.
+[Folgeabnahme und genaue Grenzen](CLUBUNIO-INVOICE-FOLLOWUP-20261208.md).
+
 ## Auftrag und Grenzen
 
 Importierte Rechnungen anhand der Bexio-Bezeichnungen und Originalpositionen

@@ -1,5 +1,15 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## PROD-Rechnungen: 20 Betraege und307 Kalenderbeitraege nachgeprueft (08.12.2026)
+
+19 eindeutige Preis-/Rabattabweichungen aus Bexio-Originalpositionen korrigiert;
+ein Storno war bereits richtig und wird korrekt verglichen. Alle307 Passivbeitraege
+als Kalenderjahre bestaetigt, keine kuenstliche Fussballsaison-Zuordnung.
+Frische PROD-Kopien, Delta-Erhaltung, atomarer finanzieller Konfliktschutz und
+Wiederholung0Writes bestanden;285 native Releasechecks und366 Fachfingerprints.
+PROD angewandt, zwei Original-PDFs HTTP200, Importfreigabe aktiv, kein Live-Delta.
+[Abnahme und verbleibende Altperiode](CLUBUNIO-INVOICE-FOLLOWUP-20261208.md).
+
 ## PROD-Rechnungen: Bereinigung und Audit-Fix abgeschlossen (08.12.2026)
 
 Auf PROD9'602 Kategorien, 2'379 Saisons und 416 Bexio-Verknuepfungen ergaenzt;
