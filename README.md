@@ -2,9 +2,10 @@
 
 ## SV-Sissach-Registrierung auf Stage (08.12.2026)
 
-App-Mitgliedsanmeldung fuer SV Sissach gezielt freigegeben; Webformular und
-Kontoregistrierung bereits aktiv. Sechs HTTPS-Pruefungen DE/EN und native
-App-Benutzerpruefung bestanden. DEV/PROD unveraendert.
+Korrigiert auf aktuellen SV Sissach3 (`sv-sissach-refresh`); historischer
+SV Sissach(old)1 aus App-Auswahl entfernt. Konto-/Mitgliedsanmeldung und
+Webformular aktiv, elf HTTP-Pruefungen und native App-Benutzerpruefung bestanden.
+DEV/PROD unveraendert.
 [Testzugang, Freigabe und Rueckweg](deploy/CLUBUNIO-STAGE-SVS-REGISTRATION-20261208.md).
 
 ## SV-Sissach-Migrationsabschluss (08.12.2026)

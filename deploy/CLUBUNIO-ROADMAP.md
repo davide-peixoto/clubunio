@@ -2,8 +2,9 @@
 
 ## SV-Sissach-Anmeldetest auf Stage (08.12.2026)
 
-- [x] Historischen Konto-only-Filter nur fuer SVS-Mitgliedsanmeldung entfernt.
-- [x] Native App-Benutzerpruefung und sechs HTTPS-GETs DE/EN erfolgreich.
+- [x] Falsche historische Auswahl korrigiert: aktueller SV Sissach3 statt old1.
+- [x] Konto-/Mitgliedsanmeldung fuer aktuellen Verein und Webparameter110 aktiv.
+- [x] Native App-Benutzerpruefung und elf HTTP-Pruefungen DE/EN erfolgreich.
 - [x] Keine Schema-/Fachdatenmigration; DEV und PROD unveraendert.
 - [ ] Benutzer testet den vollstaendigen Prozess mit eigenen Stage-Eingaben.
 

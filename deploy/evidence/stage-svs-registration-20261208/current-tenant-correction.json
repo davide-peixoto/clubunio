@@ -1,0 +1,99 @@
+{
+  "target": "stage",
+  "tenant_id": 3,
+  "slug": "sv-sissach-refresh",
+  "club_ids": [
+    2,
+    3
+  ],
+  "historical_club_excluded": true,
+  "registration": true,
+  "membership": true,
+  "intake_options": true,
+  "inline_account_creation": false,
+  "provider_requests": 0,
+  "submitted_applications": 0,
+  "changed": [
+    "stage:tenant_slugs:replace:sv-sissach:sv-sissach-refresh"
+  ],
+  "other_config_preserved": true,
+  "prod_config_unchanged": true,
+  "backup": "/root/clubunio-releases/stage-svs-current-registration-20261208/1796758175213402129",
+  "app_user": "clubunio-stage",
+  "http_checks": [
+    {
+      "locale": "de",
+      "method": "GET",
+      "path": "/api/mobile/v1/public/identity/clubs",
+      "status": 200
+    },
+    {
+      "locale": "de",
+      "method": "GET",
+      "path": "/api/mobile/v1/public/bootstrap",
+      "status": 200
+    },
+    {
+      "locale": "de",
+      "method": "GET",
+      "path": "/api/mobile/v1/public/identity/clubs/3/options",
+      "status": 200
+    },
+    {
+      "locale": "de",
+      "method": "GET",
+      "path": "/join/sv-sissach-refresh",
+      "status": 200
+    },
+    {
+      "locale": "en",
+      "method": "GET",
+      "path": "/api/mobile/v1/public/identity/clubs",
+      "status": 200
+    },
+    {
+      "locale": "en",
+      "method": "GET",
+      "path": "/api/mobile/v1/public/bootstrap",
+      "status": 200
+    },
+    {
+      "locale": "en",
+      "method": "GET",
+      "path": "/api/mobile/v1/public/identity/clubs/3/options",
+      "status": 200
+    },
+    {
+      "locale": "en",
+      "method": "GET",
+      "path": "/join/sv-sissach-refresh",
+      "status": 200
+    },
+    {
+      "locale": "de",
+      "method": "GET",
+      "path": "/api/mobile/v1/public/identity/clubs/1/options",
+      "status": 404
+    },
+    {
+      "locale": "de",
+      "method": "POST",
+      "path": "/api/mobile/v1/public/identity/clubs/3/register",
+      "status": 422
+    },
+    {
+      "locale": "de",
+      "method": "POST",
+      "path": "/api/mobile/v1/public/identity/clubs/3/membership",
+      "status": 422
+    }
+  ],
+  "correct_club_name": "SV Sissach",
+  "setting_changed": {
+    "id": 110,
+    "tenant_id": 3,
+    "field": "enabled",
+    "before": false,
+    "after": true
+  }
+}

@@ -2,10 +2,11 @@
 
 ## Stage-SVS-Mitgliedsanmeldung fuer Benutzertest (08.12.2026)
 
-Nur Konfigurationsfreigabe: SVS aus registration_only_tenant_slugs entfernt,
-persistente ENV und aktiver Cache konsistent. Keine DDL oder Bestandsmigration.
-Vorhandene Mandantenparameter, Pilotfreigaben und PROD-Konfiguration erhalten.
-Native und DE/EN-HTTPS-Abnahme bestanden; fachlicher Benutzertest offen.
+Mandantenzuordnung korrigiert: SV Sissach3 (`sv-sissach-refresh`) statt
+historischem SV Sissach(old)1. App-Allowlist gezielt ersetzt, Einstellung110
+fuer oeffentliche Mitgliedsanmeldung aktiviert. Keine DDL, Antrags-/Konten-
+oder Bestandsmigration. Pilot und andere Einstellungen erhalten, DEV/PROD
+unveraendert. Elf HTTP-Pruefungen plus nativer App-Benutzercheck; Benutzertest offen.
 [Release und Rueckweg](CLUBUNIO-STAGE-SVS-REGISTRATION-20261208.md).
 
 ## SV-Sissach-Empfaenger und Altplanstatus (08.12.2026)

@@ -3,52 +3,59 @@
 Benutzerauftrag: Registrierung fuer SV Sissach auf Stage fuer einen eigenen
 Prozesstest freigeben. DEV und PROD bleiben unveraendert.
 
-## Ausgangslage und Aenderung
+## Korrigierter Mandant und Freigabe
 
-Auf Stage ist SV Sissach der Mandant `1`, Slug `sv-sissach`. Das oeffentliche
-Webformular und die getrennte App-Kontoregistrierung waren bereits aktiv.
-Die App-Mitgliedsanmeldung war durch den historischen Filter
-`registration_only_tenant_slugs = [sv-sissach]` gesperrt.
+Der Benutzer-Screenshot zeigte den Fehler der ersten Freigabe: Mandant `1`,
+Slug `sv-sissach`, heisst inzwischen **SV Sissach(old)**. Der aktuelle Verein
+ist Mandant `3`, Slug `sv-sissach-refresh`, Name **SV Sissach**. Die erste
+Abnahme pruefte ausschliesslich den historischen Mandanten; die urspruenglichen
+sechs HTTP200-Pruefungen waren deshalb kein Nachweis fuer den gewuenschten Verein.
 
-Nur `sv-sissach` wurde aus diesem Filter entfernt: persistent in der Stage-ENV
-(`CLUBUNIO_MOBILE_IDENTITY_REGISTRATION_ONLY_TENANT_SLUGS`) und im aktiven
-Konfigurationscache. Alle anderen Cachewerte sind strukturell identisch;
-andere Tenant-Slugs, Features und Einstellungen unveraendert. PHP-FPM auf Stage
-neu geladen. Keine Quellcode-, Schema- oder Fachdatenmigration erforderlich.
+Korrektur auf Stage:
 
-Der bestehende Stage-Mobile-Pilot bleibt unveraendert. Passwortreset und
-E-Mail-Enrollment ueber die lokale API bleiben fuer SVS gesperrt; Keycloak
-bleibt der Login-/Kontoregistrierungsweg. Der Mitgliedsantrag erstellt weiterhin
-kein eingebettetes lokales Konto (`CreateAccount=false`). Keine allgemeine
-Versandfreigabe und keine Aufhebung vorhandener Nachrichten-/Providergrenzen.
+- In `CLUBUNIO_MOBILE_IDENTITY_TENANT_SLUGS` und aktivem Konfigurationscache
+  `sv-sissach` durch `sv-sissach-refresh` ersetzt. Mobile Stage Test bleibt
+  erhalten. App-Auswahl enthaelt IDs2/3, historischen Mandanten1 ausgeschlossen.
+- Vorhandene Einstellung110, Mandant3, `public.REGISTRATION_PUBLIC_ENABLED`:
+  ausschliesslich `enabled=false` auf `true`. Verschluesselter Wert1 unveraendert.
+- Kontoregistrierung und Mitgliedsanmeldung fuer Mandant3 aktiv. Andere
+  Konfigurationswerte strukturell unveraendert; Stage-PHP-FPM neu geladen.
+- Keine Quellcode-/Schemaaenderung und keine Migration von Antraegen, Konten
+  oder Bestandsdaten zwischen Mandanten. Keine Umbenennung alter Mandanten.
+- Passwortreset/E-Mail-Enrollment ueber lokale API weiter aus, Keycloak bleibt
+  Kontoregistrierungs-/Loginweg; kein eingebettetes lokales Konto beim
+  Mitgliedsantrag (`CreateAccount=false`). Keine allgemeine Versandfreigabe.
 
-## Testzugang und Abnahme
+## Richtiger Testzugang und Abnahme
 
-- App: Umgebung **Stage**, Startbildschirm neu laden, **Neue Mitgliedschaft**,
-  **SV Sissach** waehlen. Die getrennte Aktion **Registrieren** bleibt verfuegbar.
-- Browser: [Mitgliedsanmeldung auf Stage](https://stage.clubunio.com/join/sv-sissach).
-- Vorab den Kandidaten nur im Speicher geprueft: exakt SVS-Mitgliedsanmeldung
-  wechselt von aus auf an; alle anderen Tenant-/Surface-Freigaben gleich.
-- Nach Auslieferung als echter App-Benutzer `clubunio-stage` gebootstrapped:
-  Freigaben und vollstaendige Formularoptionen inklusive Laender/Geschlechter
-  verfuegbar. Keine Kontoanlage, Testanmeldung oder Provideranfrage.
-- Sechs echte HTTPS-GETs: Bootstrap, SVS-Formularoptionen und Webformular jeweils
-  Deutsch/Englisch HTTP200. Bootstrap meldet `registrationActive=true` und
-  `membershipActive=true`, Optionen enthalten ein gueltiges Intake-Formular.
-- PROD-ENV und -Konfigurationscache vor/nach per SHA-256 unveraendert.
-  DEV wurde nicht angefasst. Keine Anmeldung stellvertretend eingereicht; die
-  fachliche Ende-zu-Ende-Abnahme mit eigenen Eingaben erfolgt durch den Benutzer.
+- App: **Stage**, Vereinsdialog schliessen und **Registrieren** erneut oeffnen;
+  **SV Sissach** waehlen. **Neue Mitgliedschaft** ist fuer denselben Verein aktiv.
+- Browser: [Aktueller SV Sissach auf Stage](https://stage.clubunio.com/join/sv-sissach-refresh).
+- Native App-Benutzerpruefung `clubunio-stage`: Vereinsliste IDs2/3, alter Verein
+  ausgeschlossen, Konto-/Mitgliedsanmeldung und Intake-Optionen fuer Mandant3
+  verfuegbar. Keine Kontoanlage oder echte Provideranfrage.
+- Elf echte HTTP-Pruefungen: je DE/EN Vereinsliste mit exaktem Namen/ID,
+  Bootstrap, Optionen fuer Mandant3 und korrekt gebundenes Webformular HTTP200.
+  Optionen fuer historischen Mandanten1 HTTP404. Leere Registrierungs- und
+  Mitgliedsantrags-POSTs fuer Mandant3 erreichen erwartete Eingabevalidierung
+  HTTP422; keine gueltige Anmeldung oder echte Nachricht erzeugt.
+- PROD-ENV/-Konfigurationscache unveraendert; DEV nicht angefasst.
+  Ende-zu-Ende-Benutzertest mit eigenen Eingaben bleibt offen.
 
-[Bereinigter Releasebeleg](evidence/stage-svs-registration-20261208/release.json).
-Vor jedem Push bleiben der vollstaendige isolierte Pre-Push-Lauf und die
-anschliessende GitHub-Kontrolle verbindlich, auch fuer diese Dokumentation.
+[Aktueller Korrekturbeleg](evidence/stage-svs-registration-20261208/current-tenant-correction.json).
+Der [erste Beleg](evidence/stage-svs-registration-20261208/release.json) bleibt
+als historischer Nachweis der falschen Mandantenauswahl erhalten und ist keine
+Abnahme des aktuellen SV Sissach. Vor jedem Push voller isolierter Gesamtlauf;
+GitHub-Status danach kontrollieren, auch fuer Dokumentationsaenderungen.
 
 ## Rueckweg
 
-Root-private Sicherung beider Stage-Dateien:
-`/root/clubunio-releases/stage-svs-registration-20261208/1796755250433318055/before/`.
-Bei Bedarf ausschliesslich `sv-sissach` wieder in den Stage-Filter aufnehmen,
-ENV und Cache gemeinsam anpassen und Stage-PHP-FPM neu laden. Vorher aktuelle
+Root-private Sicherung von Stage-ENV/Cache und Einstellung110:
+`/root/clubunio-releases/stage-svs-current-registration-20261208/1796758175213402129/`.
+Bei Bedarf ausschliesslich den eigenen Slugtausch in ENV/Cache zuruecknehmen
+und Einstellung110 wieder deaktivieren; Stage-PHP-FPM neu laden. Die erste
+Sicherung bleibt separat unter
+`/root/clubunio-releases/stage-svs-registration-20261208/1796755250433318055/`. Vorher aktuelle
 Konfiguration auf konkurrierende Aenderungen abgleichen. Keine Datenbank oder
 gesamte veraltete Konfiguration zuruecksetzen; inzwischen erfasste Antraege
 bleiben erhalten. Sicherungsdateien enthalten private Konfiguration und werden
