@@ -106,7 +106,8 @@ Nach Anschluss der zentralen OpenAI-Verbindung:32 gezielte Tests/149 Assertions;
 zusätzlicher Gateway-/KI-/Clubhaus-Kompatibilitätslauf60 Tests/351 Assertions,
 vollständige DE/EN-Prüfung und zwölf Release-Vertragsprüfungen grün. Diese
 Prüfungen verwenden synthetische Quellen und abgefangene Anbieteranfragen;
-ein echter Anbieteraufruf wird separat und höchstens einmal auf DEV geprüft.
+echte Anbieteraufrufe werden nur ausdrücklich begrenzt mit synthetischen
+DEV-Belegen geprüft, ohne automatische Wiederholung.
 Der CLI-Prüfhelfer ist auf DEV, die tatsächliche App-Datenbankrolle, einen
 berechtigten Operator, ein begrenztes vorhandenes Budget und eine vorgegebene
 UUID beschränkt. Er erfasst tatsächliche KI-Kosten, erzeugt keinen Spesenbeleg
@@ -122,8 +123,66 @@ prüft exakt zwölf neue Spalten, eine Migration und ausschließlich additive
 Schemaobjekte, bevor `seal/apply` erlaubt ist. Bereinigte Releasebelege werden
 unter `deploy/evidence/expense-share-20261207/` nachgeführt.
 
-Offen bis zum tatsächlichen Nachweis: vollständige exakte Commit-Prüfungen,
-native Kopie-/Rolloutbelege, Android-Artefaktprüfung sowie signierter iOS-Build
-und physischer Teilen-Test. Keine dieser Abnahmen wird durch Quellcode oder
-einen alten grünen CI-Lauf ersetzt. PROD-Updatekatalog erst nach tatsächlicher
-Store-Verfügbarkeit der jeweiligen Appversion aktualisieren.
+## Auslieferung und Abschlussnachweise (08.12.2026)
+
+DEV, Stage und PROD verwenden den geprüften Backendstand
+`47a045f5d72b2a40da563f42df52acc6c7c55b1c` mit38 eigenen Dateien. Private
+Konfiguration, bestehende Versandregeln und fremde Änderungen blieben erhalten.
+Alle drei Healthchecks liefern200; neue Spiele-/Belegschnittstellen ohne
+Anmeldung401. Die vollständige isolierte Offlineprüfung bestand2866 Tests /
+155049 Assertions;1296 unveränderte native Opt-in-Skips werden durch die
+separaten nativen Nachweise ergänzt. DE/EN3092 Schlüssel,13 Release-Vertragstests
+und beide GitHub-Prüfungen desselben Commits grün.
+
+Frische native Stage-/PROD-Kopien bestanden jeweils38 Prüfungen mit neun
+gebundenen Runtimequellen, ohne echte Anbieteranfragen oder Versand. Alle
+Originalspalten von Spesen, Positionen, Belegentwürfen und SFV-Spielcache blieben
+unverändert. PROD:500 Belege,3884 Positionen,242 Spiele; Stage:966 Belege,
+7666 Positionen,0 Spiele. Die leere Stage-SFV-Liste stammt aus weiterhin
+inaktiven importierten Providereinstellungen; dieses Release aktiviert keine
+zusätzlichen Importjobs. Für reguläre Spiele bleibt ein bekannter SFV-Eintrag
+Pflicht; die begründete Turnier-/Andere-Ausnahme ist kein stiller Ersatzimport.
+
+PROD wurde ausschließlich durch den bestehenden SVS-Vertragswrapper aktiviert:
+Release`0e0fd4ea0eb44d6a9335640502993c81`, Migration199, versiegeltes Schema
+`2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf`.
+Erneuter Delta-/Wiederholungs-/Fachdatenerhaltungstest vor Liveaktion; kein
+zusätzlicher Live-Datenimport durch das Release. Nachweis: [Aktivierung](evidence/expense-share-20261207/prod-apply.json)
+und [Instanzbelege](evidence/expense-share-20261207/release.json).
+
+Der abschließende echte DEV-Test bestand mit dem vorhandenen Vereinszugang:
+CHF42.30, ISO-Datum2026-12-07, SFV123456, genau eine Responses-Anfrage und eine
+bestätigte Dateilöschung; keine Spese angelegt. Zwei vorherige ausdrücklich
+begrenzte Diagnoseaufträge fanden eine Formatabweichung beim Schweizer Datum.
+Die korrigierte, kalendergeprüfte Umwandlung ist zusätzlich ohne Anbieteraufruf
+mit der beobachteten synthetischen Antwort getestet. Alle drei Testaufträge
+bleiben im Kostenjournal (51+50+55 Mikro-USD); keine automatische Wiederholung.
+[Ursache und Korrektur](CLUBUNIO-EXPENSE-OCR-DATE-COMPATIBILITY-20261208.md),
+[finale Anbieterabnahme](evidence/expense-share-20261207/dev-openai-final.json).
+Der Verwaltungsweg zum Speichern der Kategorie wurde ebenfalls berichtigt und
+mit echten Katalog-/Audit-Schreibregressionen geprüft.
+
+Mobile: ursprüngliche vollständige Abnahme`7cbcd60` mit1483 bestandenen Tests,
+einem bestehenden Skip, Analyse, fünf Katalogen und26 Pythonprüfungen (ein
+bestehender Skip). Android-Compilerproben und isolierte native Übergabeprüfung
+von Text, HTML, PNG/PDF sowie Wiederaufnahme/Trennung für Core und SVS-Test
+beziehen sich auf den funktionalen Stand`d69fac1`; es waren keine Release-
+oder Firebase-Artefakte. [Native Übergabeabnahme](evidence/expense-share-20261207/android-intake-smoke.json).
+Die zusätzliche Integration`5c7bc4ba0d4d5028cb6089c10e5411b232ab4849` führt genau
+diese Wiederaufnahmekorrektur auf den inzwischen aktuellen App-Branch zurück;
+der Geräteschutz und sämtliche bisherigen Sprachwerte bleiben erhalten.
+Die verbindliche vollständige Analyse-/Sprach-/Testsuite läuft vor dem Push
+gegen exakt diesen Commit; [Commit-Checks](https://github.com/davide-peixoto/clubunio_mobile/commit/5c7bc4ba0d4d5028cb6089c10e5411b232ab4849/checks)
+und `mobile/docs/EXPENSE-SHARE-INTEGRATION-20261208.md` dokumentieren den
+separaten App-Nachweis.
+
+Für Wizard und Pflichtauswahl ist ein neuer App-Build erforderlich; ältere
+Clients ohne Spielauswahl umgehen die Pflichtprüfung nicht. Signierter iOS-
+Build mit App Groups/Share Extension, authentifizierter vollständiger
+Geräteprozess und echter Mail-Teilen-Dialog bleiben am Mac/iPhone abzunehmen.
+Die Android-Prüfung vor Login ersetzt diese Geräteabnahme nicht. Die native
+UI-/Fachlogik wird vollständig getestet, aber keine Storeveröffentlichung oder
+PROD-Katalogänderung behauptet. PROD-Updatekatalog erst nach tatsächlicher
+Store-Verfügbarkeit aktualisieren. Temporäre eigene Emulatorartefakte sind
+ignoriert lokal erhalten; der Testemulator ist beendet, bestehende Geräte
+blieben unverändert.

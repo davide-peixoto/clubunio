@@ -1,0 +1,6 @@
+{
+  "target": "dev",
+  "ddl_sha256": "e703373c36b56bb8f595c01b86bdf55fa3d4fafff54f8b67c49a04f72617ce44",
+  "backup": true,
+  "migration_applied": true
+}

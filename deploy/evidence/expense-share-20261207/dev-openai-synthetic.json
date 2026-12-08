@@ -1,0 +1,5 @@
+{
+  "exit_code": 1,
+  "result": "{\"probe\":\"operator_authorized_synthetic_provider_test\",\"state\":\"attention\",\"request_id\":\"b79b5aa4-2353-485e-9ff6-82e278676b42\",\"provider\":\"openai\",\"model\":\"gpt-6-luna\",\"pages\":1,\"amount\":null,\"date\":null,\"sfv_match_id\":null,\"response_attempts\":1,\"remote_files_deleted\":1,\"ledger_state\":\"completed\",\"actual_microusd\":51,\"reserved_microusd\":27700,\"expense_created\":false,\"automatic_retry\":false}\n",
+  "diagnostic": "Synthetic receipt probe did not complete; no automatic retry.\n"
+}

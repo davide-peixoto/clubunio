@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Europe/Zurich",
+  "result": "passed_prelogin_native_intake_storage_smoke",
+  "sourceCommit": "d69fac1622003960ddfa80f4b107be8e250f04f6",
+  "artifacts": [
+    {
+      "profile": "clubunio",
+      "package": "com.my.clubunio.core",
+      "version": "0.1.0",
+      "build": 29,
+      "sha256": "eb2b9ca7875dd755073fb605a3b5083b3d4e3aad7dbaae32ff905f910dabd1e6",
+      "personalPush": false,
+      "storePublication": false
+    },
+    {
+      "profile": "sv_sissach_test",
+      "package": "com.my.sportvereinsissach.test",
+      "version": "2.0.0",
+      "build": 4,
+      "sha256": "a5c683196186631adc99ae52f2790a2ad7cdd1d464a06ee6919b11c84c645680",
+      "personalPush": false,
+      "storePublication": false
+    }
+  ],
+  "device": {
+    "kind": "fresh_isolated_headless_emulator",
+    "apiLevel": 35,
+    "image": "google_apis/x86_64",
+    "acceleration": "WHPX",
+    "ownedSerial": "emulator-5580",
+    "existingDeviceSerial": "emulator-5554",
+    "existingDeviceUntouched": true,
+    "accountsAdded": false,
+    "hiddenNoWindow": true
+  },
+  "network": {
+    "airplaneModeEnabledBeforeAppLaunch": true,
+    "airplaneModeVerifiedAtEnd": true,
+    "serverRequestsOrLoginsInitiatedByTest": false,
+    "credentialsEntered": false,
+    "ocrOrAIInvoked": false
+  },
+  "syntheticCases": [
+    {
+      "case": "ACTION_SEND_text_plain_cold_start",
+      "profiles": [
+        "clubunio",
+        "sv_sissach_test"
+      ],
+      "result": "pass",
+      "assertion": "Explicitly shared synthetic body retained in complete private metadata"
+    },
+    {
+      "case": "ACTION_SEND_text_html_warm_delivery",
+      "profiles": [
+        "clubunio",
+        "sv_sissach_test"
+      ],
+      "result": "pass",
+      "assertion": "Explicit HTML retained verbatim, including synthetic remote image URL as text; native intake does not fetch URL assets"
+    },
+    {
+      "case": "content_uri_png_with_temporary_read_grant",
+      "profiles": [
+        "clubunio",
+        "sv_sissach_test"
+      ],
+      "result": "pass",
+      "fixtureBytes": 112,
+      "assertion": "Private copy size and SHA256 match the synthetic PNG source"
+    },
+    {
+      "case": "content_uri_pdf_with_temporary_read_grant",
+      "profiles": [
+        "clubunio",
+        "sv_sissach_test"
+      ],
+      "result": "pass",
+      "fixtureBytes": 329,
+      "assertion": "Private copy size and SHA256 match the synthetic PDF source"
+    },
+    {
+      "case": "durable_queue_force_stop_and_MAIN_relaunch",
+      "profiles": [
+        "clubunio",
+        "sv_sissach_test"
+      ],
+      "result": "pass",
+      "itemsBefore": 4,
+      "itemsAfter": 4,
+      "sameDeliveryIdentities": true,
+      "duplicatesAdded": 0
+    },
+    {
+      "case": "installed_package_queue_isolation",
+      "result": "pass",
+      "coreItems": 4,
+      "clubItems": 4,
+      "separatePrivateRoots": true,
+      "sharedDeliveryIdentities": 0
+    }
+  ],
+  "testHarnessNotes": [
+    "Initial immediate metadata read raced asynchronous native intake; subsequent settled read confirmed the expected complete queue.",
+    "Initial adb EXTRA_STREAM-only command did not carry a usable URI read grant and was rejected without retaining partial files. Corrected commands supplied the same URI as intent data with temporary read permission, producing successful imports. No broad storage permissions were enabled."
+  ],
+  "cleanup": {
+    "ownedEmulatorStopped": true,
+    "ownedSerialAbsentAfterStop": true,
+    "existingEmulatorStillPresent": true,
+    "ownedTemporaryDirectoryRetained": true,
+    "retainedDirectory": "C:/Users/Administrator/.codex/worktrees/expense-share-mobile-qa/mobile/.dart_tool/receipt-share-smoke-20261208",
+    "reason": "Automatic command approval rejected recursive cleanup with blocked by policy. Parent instructed retention; no alternate deletion mechanism attempted.",
+    "gitWorkingTreeClean": true,
+    "sourceIndexDocsCommitsChangedBySmoke": false
+  },
+  "limits": [
+    "Prelogin native intent handling and private durable queue only; no authenticated expense wizard, OCR, backend staging or final expense save was tested.",
+    "adb-generated intents and synthetic MediaStore fixtures do not establish real Gmail/Apple Mail/Photos share-sheet compatibility.",
+    "No physical device, iOS build, Share Extension signing, Wallet or Firebase push test.",
+    "Small PNG/PDF fixtures do not verify high-resolution image compression, EXIF removal, maximum sizes or multi-file sharing.",
+    "Restart identity/count checks do not claim every sender replay or network retry deduplication path.",
+    "No store upload, production publication, update-catalog modification, account change, or modification of existing user devices."
+  ]
+}
