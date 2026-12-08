@@ -48,6 +48,18 @@ als historischer Nachweis der falschen Mandantenauswahl erhalten und ist keine
 Abnahme des aktuellen SV Sissach. Vor jedem Push voller isolierter Gesamtlauf;
 GitHub-Status danach kontrollieren, auch fuer Dokumentationsaenderungen.
 
+## Fehler im vollstaendigen Pre-Push-Lauf
+
+Der erste Gesamtlauf des Korrektur-Commits stoppte mit einem Fehler in
+`DashboardAggregateTest`: Die isolierte SQLite-Fixture hatte nach dem separaten
+Rechnungsabgleich noch keine `bexio_balances.remote_status`-Spalte. Fixture an
+bestehendes Schema angepasst und positive Restbetraege fuer Remote-Entwurf,
+Storno, bezahlt und teilbezahlt ergaenzt. Liste und Aggregat muessen die drei
+geschlossenen Status ausschliessen und fuer teilbezahlt exakt den Restbetrag
+zaehlen; bisherige Rundungs-/Mandantenfaelle bleiben erhalten. Gezielte Probe:
+ein Test, fuenf Assertions bestanden. Keine Runtime-Aenderung auf Stage oder
+PROD durch diese Testkorrektur. Danach erneut vollstaendiger isolierter Lauf.
+
 ## Rueckweg
 
 Root-private Sicherung von Stage-ENV/Cache und Einstellung110:
