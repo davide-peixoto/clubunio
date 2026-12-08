@@ -57,6 +57,8 @@ final class ImportedInvoiceReconciliationService
             $sourceKind = $capture['source_kind'] ?? 'provider_capture';
             abort_unless(in_array($sourceKind, ['provider_capture', 'persisted_bexio_metadata'], true), 422);
             abort_if($sourceKind === 'persisted_bexio_metadata' && ! $classificationOnly, 422);
+            $classifyContribution = ($capture['classify_contribution_lines'] ?? false) === true;
+            abort_if($classifyContribution && (! $classificationOnly || $sourceKind !== 'persisted_bexio_metadata'), 422);
             $repairAnnual = ($capture['repair_reversed_annual_periods'] ?? false) === true;
             abort_if($classificationOnly && $amountMode, 422);
             $financialReceipts = [];
@@ -259,16 +261,20 @@ final class ImportedInvoiceReconciliationService
                         $summary['cancelled_originals_confirmed']++;
                     }
                 }
-                foreach ($classificationOnly ? [] : $nativeLines as $line) {
+                foreach (($classificationOnly && ! $classifyContribution) ? [] : $nativeLines as $line) {
                     $lineValues = [];
-                    if ((int) $line->status_id !== (int) $lineStatus->id) {
+                    if (! $classificationOnly && (int) $line->status_id !== (int) $lineStatus->id) {
                         $lineValues['status_id'] = $lineStatus->id;
                         $summary['line_status_updated']++;
                     }
                     // Provider mirrors have one total-bearing line. Ancillary fees must never be counted as dues.
                     if (in_array((string) $remote['kb_item_status_id'], ['8', '9', '16', '31'], true) && $classification['contribution'] && $season && $nativeTotal === $balance['total_cents'] && $nativeLines->count() === 1 && ! $line->contribution) {
-                        $lineValues['contribution'] = true;
-                        $summary['contribution_lines_assigned']++;
+                        if ($classificationOnly && (! $meta->provider_owned || $line->legacy_id || $line->created_at !== $line->updated_at)) {
+                            $review('local_contribution_edit_preserved', $invoice->id);
+                        } else {
+                            $lineValues['contribution'] = true;
+                            $summary['contribution_lines_assigned']++;
+                        }
                     }
                     if ($queue('invoice_lines', ['tenant_id' => $tenant->id, 'id' => $line->id], $line, $lineValues, $invoice->id)) {
                         $headers[$invoice->id] = $headers[$invoice->id] ?? [];
@@ -329,7 +335,7 @@ final class ImportedInvoiceReconciliationService
             }
             $summary['changes'] = count($changes);
             $summary['invoices_changed'] = count($audits);
-            $planData = [$tenant->id, $actor->id, now('Europe/Zurich')->toDateString(), $capture['source_sha256'], $capture['connection_hash'], $calendarPolicy, $amountMode, $classificationOnly, $repairAnnual, $sourceKind, $capture['financial_baselines'] ?? [],
+            $planData = [$tenant->id, $actor->id, now('Europe/Zurich')->toDateString(), $capture['source_sha256'], $capture['connection_hash'], $calendarPolicy, $amountMode, $classificationOnly, $repairAnnual, $sourceKind, $classifyContribution, $capture['financial_baselines'] ?? [],
                 $changes, $categories->all(), $seasons->all(), $statuses->all(), $lineStatuses->all(), $workflows->all(), $members];
             // Database row arrival order is not an identity or a data change. Keep every value in the seal.
             $canonical = function ($value) use (&$canonical) {

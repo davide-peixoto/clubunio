@@ -22,7 +22,7 @@ def main():
     env, mode, folder_name, pin = sys.argv[1:]
     assert env in ['prod'] and mode in ['rehearse', 'apply']
     home = Path(folder_name)
-    assert home == Path('/root/clubunio-releases/invoice-pending-20261208')
+    assert home in [Path('/root/clubunio-releases/invoice-pending-20261208'),Path('/root/clubunio-releases/invoice-pending-contributions-20261209')]
     os.umask(0o077)
     payload = home / 'payload.json'
     assert sha(payload) == pin
@@ -107,11 +107,12 @@ $c['clubunio']['connection']=$c['database']['connections']['clubunio'];$c['app']
 
         before = fingerprints()
         (home / ('before-' + suffix + '.jsonl')).write_text(before)
-        output = run([php, '-d', 'memory_limit=1024M', str(lab / 'tools/svs-invoice-classification-native.php'), str(lab), name, 'qa'], json.dumps({'cipher': (home / 'dataset.enc').read_text(), 'calendar_policy': data['calendar_policy'], 'allowed_invoice_ids': data['allowed_invoice_ids']}).encode(), cwd=lab)
+        output = run([php, '-d', 'memory_limit=1024M', str(lab / 'tools/svs-invoice-classification-native.php'), str(lab), name, 'qa'], json.dumps({'cipher': (home / 'dataset.enc').read_text(), 'calendar_policy': data['calendar_policy'], 'allowed_invoice_ids': data['allowed_invoice_ids'], 'allowed_contribution_line_ids': data.get('allowed_contribution_line_ids',[])}).encode(), cwd=lab)
         (home / ('qa-' + suffix + '-private.log')).write_bytes(output)
         qa = json.loads(output)
         assert qa['passed'] and qa['rollback'] and qa['outbound'] == 0
         assert qa['summary']['category_assigned'] == data['expected_categories'] and qa['summary']['season_assigned'] == data['expected_seasons'] and qa['summary']['native_amount_differences'] == 0
+        assert qa['summary']['contribution_lines_assigned']==data.get('expected_contributions',0)
         assert qa['summary']['legacy_empty_archives_confirmed'] == 51 and qa['summary']['calendar_periods_confirmed'] == 1
         after = fingerprints()
         (home / ('after-' + suffix + '.jsonl')).write_text(after)
@@ -119,7 +120,7 @@ $c['clubunio']['connection']=$c['database']['connections']['clubunio'];$c['app']
         proof = {'passed': True, 'target': env, 'payload_sha256': pin, 'backup_sha256': sha(cipher), 'qa': qa,
                  'preserved_tables': len(before.splitlines()), 'owner_sha256': sha(Path(__file__))}
         # Prove that these exact changes survive the next one-way merge; never run a live delta here.
-        committed = json.loads(run([php, '-d', 'memory_limit=1024M', str(lab / 'tools/svs-invoice-classification-native.php'), str(lab), name, 'qa-commit'], json.dumps({'cipher': (home / 'dataset.enc').read_text(), 'calendar_policy': data['calendar_policy'], 'allowed_invoice_ids': data['allowed_invoice_ids']}).encode(), cwd=lab))
+        committed = json.loads(run([php, '-d', 'memory_limit=1024M', str(lab / 'tools/svs-invoice-classification-native.php'), str(lab), name, 'qa-commit'], json.dumps({'cipher': (home / 'dataset.enc').read_text(), 'calendar_policy': data['calendar_policy'], 'allowed_invoice_ids': data['allowed_invoice_ids'], 'allowed_contribution_line_ids': data.get('allowed_contribution_line_ids',[])}).encode(), cwd=lab))
         assert committed['passed'] and not committed['rollback']
         protected_query = "select jsonb_build_object('invoices',(select jsonb_agg(jsonb_build_array(id,member_id,season_id,invoice_category_id,status_id,workflow_status_id) order by id) from clubunio.invoices where tenant_id=12),'lines',(select jsonb_agg(jsonb_build_array(id,contribution,status_id,gross_amount,discount,net_amount) order by id) from clubunio.invoice_lines where tenant_id=12))"
         classified = sql(name, protected_query)
@@ -180,7 +181,7 @@ $c['clubunio']['connection']=$c['database']['connections']['clubunio'];$c['app']
                 run(['setfacl', '-m', 'u:' + user + ':r--,g:users-rc:---', str(temp)])
         temp.write_bytes(content)
         os.replace(temp, dest)
-    result = json.loads(run([php, '-d', 'memory_limit=1024M', 'tools/svs-invoice-classification-native.php', str(root), database, 'apply'], json.dumps({'cipher': (home / 'dataset.enc').read_text(), 'calendar_policy': data['calendar_policy'], 'allowed_invoice_ids': data['allowed_invoice_ids'], 'expected': qa['plan_hash']}).encode(), actor=True))
+    result = json.loads(run([php, '-d', 'memory_limit=1024M', 'tools/svs-invoice-classification-native.php', str(root), database, 'apply'], json.dumps({'cipher': (home / 'dataset.enc').read_text(), 'calendar_policy': data['calendar_policy'], 'allowed_invoice_ids': data['allowed_invoice_ids'], 'allowed_contribution_line_ids': data.get('allowed_contribution_line_ids',[]), 'expected': qa['plan_hash']}).encode(), actor=True))
     assert result['passed'] and not result['rollback']
     assert all(sha(root / n) == value for n, value in data['protected'].items())
     run(['systemctl', 'reload', 'php8.3-fpm' if env == 'dev' else 'php83rc-fpm'])

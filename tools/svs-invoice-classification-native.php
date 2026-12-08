@@ -40,11 +40,19 @@ $allowed = array_values(array_unique(array_map('intval', $input['allowed_invoice
 abort_unless($allowed && min($allowed) > 0, 422);
 $allowed = implode(',', $allowed);
 abort_unless(($capture['source_kind'] ?? '') === 'persisted_bexio_metadata' && ($capture['classification_only'] ?? false) === true, 409);
-$fingerprint = function () use ($db, $oldAuditMax, $allowed) {
+$flagIds = array_values(array_unique(array_map('intval', $input['allowed_contribution_line_ids'] ?? [])));
+abort_unless(! $flagIds || min($flagIds) > 0, 422);
+$flagSql = $flagIds ? implode(',', $flagIds) : '0';
+$fingerprint = function () use ($db, $oldAuditMax, $allowed, $flagSql) {
     $out = [];
     $tables = $db->select("select tablename from pg_tables where schemaname='clubunio' order by tablename");
     foreach ($tables as $row) {
         $table = $row->tablename;
+        if ($table === 'invoice_lines') {
+            $out[$table] = $db->selectOne("select encode(sha256(convert_to(coalesce(jsonb_agg((case when t.tenant_id=12 and t.id in ($flagSql) then to_jsonb(t)-ARRAY['contribution','updated_at'] else to_jsonb(t) end) order by t.id)::text,'[]'),'UTF8')),'hex') hash from clubunio.invoice_lines t")->hash;
+
+            continue;
+        }
         if (in_array($table, ['invoices', 'object_changes'])) {
             continue;
         }
@@ -68,9 +76,10 @@ try {
         abort_unless(hash_equals($input['expected'], $plan['plan_hash']), 409);
     }
     abort_unless($plan['summary']['native_amount_differences'] === 0, 409);
-    foreach (['workflow_assigned', 'payment_status_updated', 'line_status_updated', 'contribution_lines_assigned', 'bindings_confirmed', 'balances_refreshed', 'metadata_refreshed', 'amounts_corrected'] as $key) {
+    foreach (['workflow_assigned', 'payment_status_updated', 'line_status_updated', 'bindings_confirmed', 'balances_refreshed', 'metadata_refreshed', 'amounts_corrected'] as $key) {
         abort_unless($plan['summary'][$key] === 0, 409);
     }
+    abort_unless($plan['summary']['contribution_lines_assigned'] === count($flagIds), 409);
     $applied = $service->run($actor, $tenant, $capture, $input['calendar_policy'] ?? 'separate', $plan['plan_hash']);
     if ($mode !== 'apply') {
         $dashboard = app(DashboardService::class);

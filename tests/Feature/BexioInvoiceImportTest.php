@@ -438,6 +438,33 @@ SQL);
         $this->assertSame(0, $rejected['summary']['changes']);
     }
 
+    public function test_pristine_pure_contribution_markers_are_opt_in_and_preserve_manual_edits(): void
+    {
+        $this->remote(10, ['title' => 'Beitragsrechnung 2024', 'positions' => [['type' => 'KbPositionArticle', 'text' => 'Mitgliedsbeitrag Saison 2024/2025']]]);
+        $this->runImport();
+        $this->db->table('clubora.seasons')->insert(['id' => 1, 'tenant_id' => 1, 'name' => '2024/2025', 'ends_on' => '2025-06-30']);
+        $this->db->table('clubora.invoice_categories')->insert(['id' => 1, 'tenant_id' => 1, 'code' => 'contribution', 'active' => 1]);
+        $this->db->table('clubora.invoice_lines')->update(['created_at' => '2026-12-01 00:00:00', 'updated_at' => '2026-12-01 00:00:00']);
+        $capture = ['connection_hash' => $this->hash, 'source_sha256' => str_repeat('d', 64), 'classification_only' => true, 'source_kind' => 'persisted_bexio_metadata',
+            'records' => [['invoice' => $this->invoices[10], 'contact' => $this->contacts[5], 'currency' => ['name' => 'CHF']]]];
+        $service = app(ImportedInvoiceReconciliationService::class);
+        $this->assertSame(0, $service->run($this->actor, $this->tenant, $capture)['summary']['contribution_lines_assigned']);
+        $capture['classify_contribution_lines'] = true;
+        $before = (array) $this->db->table('clubora.invoice_lines')->sole();
+        $plan = $service->run($this->actor, $this->tenant, $capture);
+        $this->assertSame(1, $plan['summary']['contribution_lines_assigned']);
+        $service->run($this->actor, $this->tenant, $capture, 'separate', $plan['plan_hash']);
+        $after = (array) $this->db->table('clubora.invoice_lines')->sole();
+        $this->assertSame(1, (int) $after['contribution']);
+        unset($before['contribution'],$before['updated_at'],$after['contribution'],$after['updated_at']);
+        $this->assertSame($before, $after);
+        $this->assertSame(0, $service->run($this->actor, $this->tenant, $capture)['summary']['changes']);
+        $this->db->table('clubora.invoice_lines')->update(['contribution' => false, 'updated_at' => '2026-12-02 00:00:00']);
+        $blocked = $service->run($this->actor, $this->tenant, $capture);
+        $this->assertSame(0, $blocked['summary']['changes']);
+        $this->assertSame(1, $blocked['summary']['review_reasons']['local_contribution_edit_preserved']);
+    }
+
     public function test_followup_corrects_only_original_imported_financial_values_and_is_repeatable(): void
     {
         $this->remote(10, ['title' => 'Beitragsrechnung 2024', 'total' => '164.000000', 'total_net' => '164.000000', 'total_gross' => '164.000000', 'total_taxes' => '0.0000', 'total_remaining_payments' => '164.000000',
