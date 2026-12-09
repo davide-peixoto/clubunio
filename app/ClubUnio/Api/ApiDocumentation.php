@@ -22,16 +22,25 @@ final class ApiDocumentation
         ];
         $websiteFields = [
             'organisation' => ['id', 'name', 'function_id', 'legacy_function_id', 'role', 'is_board'],
-            'teams' => ['id', 'team_id', 'season_id', 'name', 'label', 'season'],
+            'teams' => ['id', 'team_id', 'season_id', 'name', 'label', 'season', 'legacy_team_id', 'legacy_season_id', 'description', 'sfv_team_id'],
             'fixtures' => ['id', 'date', 'time', 'host', 'guest', 'host_club_number', 'guest_club_number', 'field', 'host_room', 'guest_room'],
-            'training-times' => ['id', 'team_season_id', 'team', 'weekday', 'period', 'starts_at', 'ends_at', 'field', 'room'],
+            'training-times' => ['id', 'team_season_id', 'team', 'weekday', 'period', 'starts_at', 'ends_at', 'field', 'hall', 'room'],
             'facility-status' => ['id', 'field', 'status', 'blocks_training'],
         ];
         foreach ($websiteFields as $resource => $fields) {
             $schema = 'website_'.str_replace('-', '_', $resource);
             $schemas[$schema] = $schemas['CollectionEnvelope'];
-            $schemas[$schema]['properties']['data']['items'] = $this->fieldSchema($fields, 'website_'.$resource, true);
+            $schemas[$schema]['properties']['data']['items'] = $this->fieldSchema($fields, 'website_'.$resource, true,
+                $resource === 'organisation' ? ['role' => ['type' => 'string', 'description' => 'Published club function name.']] : []);
             if ($resource === 'organisation') $schemas[$schema]['properties']['data']['items']['properties']['is_board'] = ['type' => 'boolean'];
+            if ($resource === 'teams') {
+                foreach (['players' => ['id', 'name'], 'staff' => ['id', 'name', 'role']] as $kind => $personFields) {
+                    $schemas[$schema]['properties']['data']['items']['properties'][$kind] = [
+                        'type' => 'array', 'description' => 'Included only when team_id is supplied; active assignments only.',
+                        'items' => $this->fieldSchema($personFields, 'website_teams', true, ['role' => ['type' => 'string']]),
+                    ];
+                }
+            }
             $schemas[$schema]['properties']['meta']['properties'] = [
                 'page' => ['type' => 'integer', 'minimum' => 1], 'per_page' => ['type' => 'integer', 'minimum' => 1],
                 'total' => ['type' => 'integer', 'minimum' => 0], 'last_page' => ['type' => 'integer', 'minimum' => 1],
@@ -44,6 +53,8 @@ final class ApiDocumentation
             $parameters[1]['schema']['default'] = 30;
             if (in_array($resource, ['teams', 'training-times'], true)) {
                 $parameters[] = ['name' => 'season_id', 'in' => 'query', 'schema' => ['type' => 'integer', 'minimum' => 1]];
+                $parameters[] = ['name' => 'team_id', 'in' => 'query', 'schema' => ['type' => 'integer', 'minimum' => 1],
+                    'description' => 'Native team ID in the configured active season. Teams include players and staff when supplied.'];
             }
             if ($resource === 'fixtures') {
                 foreach (['from', 'to'] as $field) {

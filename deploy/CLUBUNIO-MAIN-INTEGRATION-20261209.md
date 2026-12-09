@@ -16,3 +16,11 @@ Der Merge ersetzt kein PROD-Releasegate und keine Freigabe neuer Providerjobs.
 Der zugehoerige Android31-Upload ist separat ausschliesslich fuer den internen
 Google-Play-Test freigegeben. Build-/Trackbeleg im Mobile-Repository unter
 `docs/MAIN-INTEGRATION-PLAY31-20261209.md`; kein oeffentlicher Store-Rollout.
+
+Integrationsfehler im ersten Gesamtlauf gefunden: main lieferte den neuen
+Organisationsfeed ohne expliziten role-Wiretyp an die strengere API-Dokumentation
+des Entwicklungszweigs. Dadurch schlug die Spezifikation fehl. Typ explizit
+ergaenzt; neue Mannschaftsfelder, optionale Spieler-/Staffprojektionen, team_id
+und hall ebenfalls mit dem ausgelieferten Vertrag abgeglichen. Bestehende
+exakte Pfadassertion um den neuen Feed erweitert, keine Assertions abgeschwaecht.
+Zusaetzliche Vertragsregression prueft Typen und ausschliesslich erlaubte Felder.

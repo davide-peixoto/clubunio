@@ -28,6 +28,30 @@ use Tests\TestCase;
 
 class ApiDocumentationTest extends TestCase
 {
+    public function test_website_feed_contracts_preserve_organisation_and_conditional_team_details(): void
+    {
+        $spec = (new ApiDocumentation)->specification([]);
+        $schemas = $spec['components']['schemas'];
+        $organisation = $schemas['website_organisation']['properties']['data']['items'];
+        $this->assertSame('string', $organisation['properties']['role']['type']);
+        $this->assertSame('boolean', $organisation['properties']['is_board']['type']);
+        $this->assertSame(['website:organisation:read'], $spec['paths']['/website/organisation']['get']['x-required-scopes']);
+        $teams = $schemas['website_teams']['properties']['data']['items'];
+        foreach (['legacy_team_id', 'legacy_season_id', 'sfv_team_id'] as $field) {
+            $this->assertSame('integer', $teams['properties'][$field]['type']);
+        }
+        foreach (['players' => ['id', 'name'], 'staff' => ['id', 'name', 'role']] as $kind => $fields) {
+            $this->assertNotContains($kind, $teams['required']);
+            $this->assertSame('array', $teams['properties'][$kind]['type']);
+            $this->assertSame($fields, array_keys($teams['properties'][$kind]['items']['properties']));
+            $this->assertFalse($teams['properties'][$kind]['items']['additionalProperties']);
+        }
+        foreach (['teams', 'training-times'] as $feed) {
+            $this->assertContains('team_id', array_column($spec['paths']['/website/'.$feed]['get']['parameters'], 'name'));
+        }
+        $this->assertSame('string', $schemas['website_training_times']['properties']['data']['items']['properties']['hall']['type']);
+    }
+
     public function test_expense_suggestion_fields_are_typed_read_only_and_not_write_inputs(): void
     {
         $definition = ['permission_module' => 'expenses', 'read_fields' => ['id', 'amount', 'suggested_amount', 'suggestion_accepted'],
@@ -582,7 +606,7 @@ class ApiDocumentationTest extends TestCase
         $this->assertSame([['url' => '/api/v1']], $spec['servers']);
         $this->assertSame([['bearerAuth' => []]], $spec['security']);
         $this->assertSame('bearer', $spec['components']['securitySchemes']['bearerAuth']['scheme']);
-        $this->assertSame(['/context', '/website/teams', '/website/fixtures', '/website/training-times', '/website/facility-status',
+        $this->assertSame(['/context', '/website/organisation', '/website/teams', '/website/fixtures', '/website/training-times', '/website/facility-status',
             ...array_map(fn ($kind) => '/reports/'.$kind, array_keys(ApiReportController::REPORTS)),
             ...array_map(fn ($kind) => '/exports/'.$kind, [...array_keys(ApiReportController::REPORTS), 'invoices', 'payments']),
             ...array_map(fn ($kind) => '/files/'.$kind.'/{id}', array_keys(ApiFileController::TYPES)),
