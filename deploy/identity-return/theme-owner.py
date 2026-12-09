@@ -9,7 +9,7 @@ def main():
  ticket=os.environ.get('CLUBUNIO_SVS_RELEASE_TICKET');assert ticket
  subprocess.run(['/usr/bin/python3','/root/clubunio-svs-production/release-gate/prod-release-svs-gate.py','authorize','--ticket',ticket,'--command-json',json.dumps(['/usr/bin/python3',str(Path(__file__).resolve()),*sys.argv[1:]])],check=True,capture_output=True)
  m=json.loads(payload.read_text());assert len(m['files'])==6 and set(m['files'])==set(m['before']);os.umask(0o077)
- root=Path('/opt/keycloak/themes');backup=home/('before-'+str(time.time_ns()));backup.mkdir(mode=0o700)
+ root=Path('/opt/keycloak/themes').resolve();backup=home/('before-'+str(time.time_ns()));backup.mkdir(mode=0o700)
  assert all(sha(root/n)==v for n,v in m['before'].items()),'Concurrent theme change'
  saved={};installed={}
  for n in m['files']:
