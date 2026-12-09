@@ -1,5 +1,10 @@
 # ClubUnio migration work packages
 
+## DNS-Wechsel zu Cloudflare bei Namecheap (09.12.2026)
+
+Beide Registrar-Einstellungen auf Custom DNS mit noor/zahir.ns.cloudflare.com gespeichert und nach Neuladen bestätigt. 15/12 Records übernommen, beide Cloudflare-Nameserver inhaltlich geprüft; elf HTTPS-Prüfungen und Mail-TLS erfolgreich. Öffentliche Delegation im ersten Nachweis noch in Verteilung. Ausschliesslich DNS-only; keine App-/DB-Migration oder Proxy-Aktivierung. [Abnahme, Sicherung und Rückweg](CLUBUNIO-CLOUDFLARE-DNS-20261209.md).
+
+
 ## Automatische Stage-Zuordnung (09.12.2026)
 
 Stage/SV Sissach3: explizites Automatikflag, eindeutige Zuordnung beim

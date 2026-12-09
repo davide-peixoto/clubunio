@@ -1,0 +1,161 @@
+{
+  "checked_utc": "2026-12-09T10:14:26.847618+00:00",
+  "registrar_changes_saved": true,
+  "authoritative_dns": [
+    {
+      "server": "noor.ns.cloudflare.com",
+      "query_groups_verified": 23,
+      "records_verified": 27,
+      "content_parity": true
+    },
+    {
+      "server": "zahir.ns.cloudflare.com",
+      "query_groups_verified": 23,
+      "records_verified": 27,
+      "content_parity": true
+    }
+  ],
+  "http": [
+    {
+      "url": "https://clubunio.com/",
+      "status": 200,
+      "final_url": "https://www.clubunio.com/"
+    },
+    {
+      "url": "https://www.clubunio.com/",
+      "status": 200,
+      "final_url": "https://www.clubunio.com/"
+    },
+    {
+      "url": "https://clubunio.ch/",
+      "status": 200,
+      "final_url": "https://www.clubunio.ch/"
+    },
+    {
+      "url": "https://www.clubunio.ch/",
+      "status": 200,
+      "final_url": "https://www.clubunio.ch/"
+    },
+    {
+      "url": "https://app.clubunio.com/up",
+      "status": 200,
+      "final_url": "https://app.clubunio.com/up"
+    },
+    {
+      "url": "https://stage.clubunio.com/up",
+      "status": 200,
+      "final_url": "https://stage.clubunio.com/up"
+    },
+    {
+      "url": "https://dev.clubunio.ch/up",
+      "status": 200,
+      "final_url": "https://dev.clubunio.ch/up"
+    },
+    {
+      "url": "https://dev.clubunio.com/up",
+      "status": 200,
+      "final_url": "https://dev.clubunio.ch/up"
+    },
+    {
+      "url": "https://auth.clubunio.com/realms/clubunio/.well-known/openid-configuration",
+      "status": 200,
+      "final_url": "https://auth.clubunio.com/realms/clubunio/.well-known/openid-configuration",
+      "issuer": "https://auth.clubunio.com/realms/clubunio"
+    },
+    {
+      "url": "https://erp.clubunio.com/",
+      "status": 200,
+      "final_url": "https://erp.clubunio.com/"
+    },
+    {
+      "url": "https://erp-dev.clubunio.com/",
+      "status": 200,
+      "final_url": "https://erp-dev.clubunio.com/"
+    }
+  ],
+  "mail_tls": [
+    {
+      "service": "IMAPS",
+      "tls_certificate_verified": true
+    },
+    {
+      "service": "SMTP STARTTLS",
+      "tls_certificate_verified": true,
+      "authentication_attempted": false,
+      "mail_sent": false
+    }
+  ],
+  "parent_delegation": [
+    {
+      "parent_server": "a.gtld-servers.net",
+      "domain": "clubunio.com",
+      "nameservers": [
+        "pdns1.registrar-servers.com",
+        "pdns2.registrar-servers.com"
+      ]
+    },
+    {
+      "parent_server": "a.nic.ch",
+      "domain": "clubunio.ch",
+      "nameservers": [
+        "pdns2.registrar-servers.com",
+        "pdns1.registrar-servers.com"
+      ]
+    }
+  ],
+  "recursive_resolvers": [
+    {
+      "nameservers": [
+        "pdns1.registrar-servers.com",
+        "pdns2.registrar-servers.com"
+      ],
+      "domain": "clubunio.com",
+      "resolver": "1.1.1.1"
+    },
+    {
+      "nameservers": [
+        "pdns1.registrar-servers.com",
+        "pdns2.registrar-servers.com"
+      ],
+      "domain": "clubunio.com",
+      "resolver": "8.8.8.8"
+    },
+    {
+      "nameservers": [
+        "pdns1.registrar-servers.com",
+        "pdns2.registrar-servers.com"
+      ],
+      "domain": "clubunio.com",
+      "resolver": "9.9.9.9"
+    },
+    {
+      "nameservers": [
+        "pdns2.registrar-servers.com",
+        "pdns1.registrar-servers.com"
+      ],
+      "domain": "clubunio.ch",
+      "resolver": "1.1.1.1"
+    },
+    {
+      "nameservers": [
+        "pdns2.registrar-servers.com",
+        "pdns1.registrar-servers.com"
+      ],
+      "domain": "clubunio.ch",
+      "resolver": "8.8.8.8"
+    },
+    {
+      "nameservers": [
+        "pdns2.registrar-servers.com",
+        "pdns1.registrar-servers.com"
+      ],
+      "domain": "clubunio.ch",
+      "resolver": "9.9.9.9"
+    }
+  ],
+  "all_http_200": true,
+  "both_parent_delegations_cloudflare": false,
+  "all_tested_resolvers_cloudflare": false,
+  "proxy_activated": false,
+  "application_or_database_deployed": false
+}
