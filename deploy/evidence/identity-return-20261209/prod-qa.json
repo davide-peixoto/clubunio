@@ -1,0 +1,14 @@
+{
+  "native_checks": 45,
+  "rolled_back": true,
+  "provider_requests": 0,
+  "target": "prod",
+  "sql_role": "clubunio_prod_app",
+  "payload_sha256": "4cb9b71c782497a37757dd2f52285fd07db6d0efbdade920fc7138a3211dbc7c",
+  "qa_sha256": "8b701467fdd2adafd9b5210e0bca1c7c68f47fa44e44bf44541f7084ab16b3af",
+  "runner_sha256": "27d7becd5bd6321207566650da8c6d77e4c3a81eabe13231bcfe65a7196a7211",
+  "preserved_tables": 362,
+  "backup_decrypt_verified": true,
+  "restored_copy": true,
+  "completed_epoch": 1796809071.7623682
+}

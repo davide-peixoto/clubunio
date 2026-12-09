@@ -1,0 +1,9 @@
+{
+  "previous_verified_baseline_restored": true,
+  "fresh_native_checks": 285,
+  "runtime_unchanged": true,
+  "schema_unchanged": true,
+  "theme_unchanged": true,
+  "repeat_writes": 0,
+  "new_apply_requires_fresh_gate": true
+}

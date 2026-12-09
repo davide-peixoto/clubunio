@@ -1,0 +1,25 @@
+{
+  "public_client_resource_checks": [
+    {
+      "environment": "dev",
+      "login_page": 200,
+      "return_asset": 200,
+      "asset_hash_verified": true
+    },
+    {
+      "environment": "stage",
+      "login_page": 200,
+      "return_asset": 200,
+      "asset_hash_verified": true
+    },
+    {
+      "environment": "prod",
+      "login_page": 200,
+      "return_asset": 200,
+      "asset_hash_verified": true
+    }
+  ],
+  "authenticated": false,
+  "mail_requested": false,
+  "javascript_checks": 15
+}

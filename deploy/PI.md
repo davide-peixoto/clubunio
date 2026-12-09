@@ -1,5 +1,15 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Automatische Identitaetszuordnung und App-Rueckweg (09.12.2026)
+
+DEV/SV Sissach4: bisher fehlenden Keycloak-App-Registrierungsadapter nachgezogen,
+eindeutige Mitglieder-/Elternzuordnung und Trainer-/TL-Abgleich aktiviert.
+17 Runtime-Dateien gezielt zusammengefuehrt, Allowlist und Cache gemeinsam;
+bestehende Provider-/ERP-Konfiguration erhalten. Frische DEV-Kopie mit45 nativen
+Checks und358 unveraenderten Tabellen; echter App-Benutzerbootstrap und DE/EN-
+HTTPS-Rueckweg bestanden. Keine Mitgliedsdatenauffrischung oder echten Mails.
+[Gemeinsamer Vertrag und Belege](CLUBUNIO-IDENTITY-RETURN-20261209.md).
+
 ## Weitere PROD-Rechnungszuordnungen abgeschlossen (09.12.2026)
 
 65 Kategorien,38 Saisonzuordnungen und7 Beitragsmarkierungen auf101 Rechnungen

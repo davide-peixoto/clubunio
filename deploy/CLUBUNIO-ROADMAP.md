@@ -1,5 +1,17 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Registrierung, automatische Zuordnung und App-Rueckweg (09.12.2026)
+
+- [x] Automatik auf DEV4, Stage3 und PROD12, manuelle Sonderrechte/Sperren erhalten.
+- [x] Rueckweg ueber bestehenden Clientcallback und signierte DE/EN-Fortsetzung.
+- [x] Je45 native Kopiechecks und PROD-Importgate285 Checks/Wiederholung0Writes.
+- [x] Echter HTTPS-Rueckweg, Signaturabwehr und unbekannte Registrierung geprueft.
+- [x] Keycloak-Erfolgsseite nach eigenem PROD-Gate ausgeliefert, drei Assets geprueft.
+- [x] App-Handler,1501 Fluttertests und lokaler Android-Debugbuild0.1.0(31).
+- [ ] iOS-Neubau/Signierung/Verteilung am Mac und physische Ende-zu-Ende-Abnahme.
+
+[Vertrag, Belege und Grenzen](CLUBUNIO-IDENTITY-RETURN-20261209.md).
+
 ## Weitere PROD-Rechnungszuordnungen abgeschlossen (09.12.2026)
 
 65 Kategorien,38 Saisonzuordnungen und7 Beitragsmarkierungen auf101 Rechnungen
@@ -19,7 +31,7 @@ Faelle getrennt dokumentiert; Bexio lieferte eine HTML-Wartungsseite statt JSON.
 - [x] Admin, Geschaeftsstelle, Clubhaus, Profile und explizite Sperren erhalten.
 - [x] Stage-Pilotgrenzen gezielt erweitern; Callback, Token und SVS-Kontext geprueft.
 - [x] 40 native Checks,361 Tabellen erhalten,50 gezielte Tests/263 Assertions.
-- [ ] Direkten Ruecksprung aus E-Mail-Verifikation in die App separat ausbauen.
+- [x] Server-Rueckweg und nativen App-Handler ergaenzt; iOS-Verteilung separat offen.
 
 Nur Stage/SV Sissach3. [Freigabevertrag, Abnahme und Rueckweg](CLUBUNIO-AUTOMATIC-IDENTITY-STAGE-20261209.md).
 

@@ -1,5 +1,10 @@
 # Automatische Vereinszuordnung auf Stage — 08./09.12.2026
 
+Nachtrag09.12.2026: Der zunaechst Stage-only gepruefte Stand ist inzwischen auf
+DEV4 und PROD12 nachgezogen, inklusive Server-/App-Rueckweg. Die unten genannten
+Umgebungsgrenzen beschreiben den urspruenglichen Stage-Release.
+[Aktueller Gesamtnachweis und App-Buildgrenzen](CLUBUNIO-IDENTITY-RETURN-20261209.md).
+
 Betreiberpraezisierung: Mitglieder, Spieler, Eltern, Trainer und technische
 Leiter automatisch aus aktuellen Vereinsdaten zuordnen; bei jedem Login erneut
 pruefen und weggefallene Sportfunktionen zurueckstufen. Die ausdrueckliche

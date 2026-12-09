@@ -5,6 +5,19 @@
 Beide Registrar-Einstellungen auf Custom DNS mit noor/zahir.ns.cloudflare.com gespeichert und nach Neuladen bestätigt. 15/12 Records übernommen, beide Cloudflare-Nameserver inhaltlich geprüft; elf HTTPS-Prüfungen und Mail-TLS erfolgreich. Öffentliche Delegation im ersten Nachweis noch in Verteilung. Ausschliesslich DNS-only; keine App-/DB-Migration oder Proxy-Aktivierung. [Abnahme, Sicherung und Rückweg](CLUBUNIO-CLOUDFLARE-DNS-20261209.md).
 
 
+## Identitaetskorrekturen auf alle drei Instanzen nachgezogen (09.12.2026)
+
+DEV4, Stage3 und PROD12: aktuelle eindeutige Mitglieder-/Vertreterzuordnung
+automatisch; Trainer/TL beim Login frisch pruefen und zurueckstufen. Admin,
+Geschaeftsstelle, Clubhaus, Profile und ausdrueckliche Sperren bleiben manuell.
+Registrierungsmail mit bestehender Clientcallbackadresse, signierter DE/EN-
+App-Fortsetzung und nativem Navigationshandler. Je45 native Checks auf frischen
+Kopien,358/361/362 Tabellen erhalten. PROD-Importgate285 Checks, Schema identisch,
+Wiederholung0Writes; kein Live-Delta und keine Datenauffrischung.
+Stage-Testkonto auf ausdruecklichen Auftrag entfernt, Mitglied1626 erhalten.
+Android-Debug31 lokal, iOS-Neubau/Verteilung und Geraeteabnahme noch offen.
+[Abnahme und Releasegrenzen](CLUBUNIO-IDENTITY-RETURN-20261209.md).
+
 ## Automatische Stage-Zuordnung (09.12.2026)
 
 Stage/SV Sissach3: explizites Automatikflag, eindeutige Zuordnung beim

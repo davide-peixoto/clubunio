@@ -1,5 +1,11 @@
 # Registrierung: automatischer Zugang und App-Rueckweg
 
+Serverstatus: DEV4, Stage3 und PROD12 ausgeliefert und HTTPS-geprueft.
+Gemeinsame Keycloak-Weiterleitung nach separater frischer PROD-Wrapperpruefung
+aktiv; alle drei Client-Loginseiten laden das neue oeffentliche Skript mit
+exaktem Zielhash. Beide PROD-Releases je285 native Checks/Wiederholung0Writes;
+Schema unveraendert, Importvertrag aktiv. Kein automatischer Store-Livegang.
+
 Auftrag09.12.2026: Stage-Testkonto fuer erneute Registrierung entfernen,
 E-Mail-Verifikationsrueckweg ergaenzen und automatische Mitglieder-/Eltern-/
 Trainer-/TL-Zuordnung auf DEV und PROD nachziehen.
@@ -61,6 +67,30 @@ SVS-Releasewrapper: frische Kopie, Schemaidentitaet, Delta-Erhaltung und
 Wiederholung. Auslieferungs-/HTTP-Belege unter
 [evidence/identity-return-20261209](evidence/identity-return-20261209).
 Vollstaendige Tests vor jedem Push und anschliessende CI-Pruefung verbindlich.
+
+Ein Stage-Vorlauf stoppte am nicht lesbaren generierten Laravel-Servicecache;
+eigene Dateien wurden zurueckgenommen, die Cache-Lesbarkeit wiederhergestellt
+und Kopietests mit eigenen Service-/Paketmanifestpfaden wiederholt. Der erste
+Theme-Owner stoppte vor Theme-Schreibvorgaengen, weil `/opt/keycloak/themes`
+ein Installationssymlink ist. Exakte unberuehrte Theme-/Runtime-/Schemawerte,
+gueltiger Importvertrag und die frischen285 bestandenen Kopiechecks geprueft;
+danach den vorherigen bestaetigten Import-Ausgangsstand wiederhergestellt.
+Korrigierter Owner loest nur den bekannten Theme-Root auf; neue versiegelte
+Releaseplanung und vollstaendige frische Wrapperpruefung. Keine Delta-Guards
+abgeschaltet und kein Owner ausserhalb eines Wrapper-Tickets gestartet.
+
+## Nativer App-Stand
+
+Mobile-Commit `de15cb963fbe646e89c61749d0a7455d10afe823`: vollstaendige Suite
+1501 bestanden,1 bestehender Skip; Analyse,2689 Meldungen in5 Katalogen und26
+Python-Buildgrenzentests bestanden. Android-Debug0.1.0(31),
+`com.my.clubunio.core`, lokal gebaut und native Metadaten verifiziert.
+SHA256 `fc87ac43d17ad01fcaa3016f92b1d8cab66b73f819282990690669beef58d295`.
+Kein Storeupload, kein aktiver Updatekatalog; der lokale Debugbuild ist keine
+veroeffentlichte oder vollstaendig auf einem Geraet abgenommene App.
+iOS-Quellcode ist vorbereitet; Neubau/Signierung und Verteilung brauchen
+macOS/Xcode. Die alte iPhone-App erhaelt diesen Handler nicht durch ein
+Backendrelease. Bei Browserblockade/manueller Rueckkehr bleibt Anmeldung moeglich.
 
 Vor Ruecknahme die privaten Vorimages unter
 `/root/clubunio-releases/identity-return-ENV-20261209/apply-*/before` pruefen.

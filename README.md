@@ -1,5 +1,17 @@
 # ClubUnio
 
+## Registrierung und App-Rueckweg auf DEV, Stage und PROD (09.12.2026)
+
+Automatische eindeutige Mitglieder-/Elternzuordnung und frische Trainer-/TL-Rollen
+jetzt auf DEV4, Stage3 und PROD12 aktiv. Keine manuellen Sonderrechte aus der
+Automatik. Verifikationsmail mit freigegebenem Rueckweg und signierter DE/EN-
+App-Fortsetzung. Je45 native Kopiechecks,358/361/362 Tabellen erhalten;
+PROD-Gate285 Checks und Wiederholung0Writes, HTTPS je Umgebung bestanden.
+Gemeinsame Keycloak-Erfolgsseite nach eigenem PROD-Gate ebenfalls nachgezogen;
+neues Skript auf allen drei Client-Loginseiten per Hash geprueft.
+Android-Debug0.1.0(31) lokal gebaut; iOS-Neubau/Verteilung und Geraeteabnahme offen.
+[Vertrag, Releasebelege und App-Grenzen](deploy/CLUBUNIO-IDENTITY-RETURN-20261209.md).
+
 ## Weitere PROD-Rechnungszuordnungen abgeschlossen (09.12.2026)
 
 65 Kategorien,38 Saisonzuordnungen und7 Beitragsmarkierungen auf101 Rechnungen

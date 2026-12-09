@@ -1,5 +1,9 @@
 # App-Registrierung, Biometrie und Keycloak-Passwortreset
 
+Weiterer Nachtrag09.12.2026: Automatische Zuordnung jetzt fuer SV Sissach auf
+DEV4, Stage3 und PROD12 aktiv; fruehere Aussagen zu manueller Vereinsfreigabe
+sind dort abgeloest. [Aktueller Vertrag und Rueckweg](CLUBUNIO-IDENTITY-RETURN-20261209.md).
+
 Nachtrag09.12.2026: Fuer Stage/SV Sissach3 ist der unten dokumentierte
 manuelle Freigabeprozess durch die ausdruecklich freigegebene automatische
 Mitglieder-/Eltern-/Trainer-/TL-Zuordnung ersetzt. PROD unveraendert.

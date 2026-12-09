@@ -1,0 +1,35 @@
+{
+  "public_theme_files": 6,
+  "javascript_checks": 15,
+  "known_callback_origins": 3,
+  "keycloak_ready": true,
+  "identity_config_changed": false,
+  "accounts_or_credentials_changed": false,
+  "rollback_backup": true,
+  "source_hashes": [
+    {
+      "path": "clubunio/login/theme.properties",
+      "sha256": "f528af74da308e7d660acd73b932ea6a5e8f513e8ff4f34bccd78056e95391e6"
+    },
+    {
+      "path": "clubunio-glass/login/theme.properties",
+      "sha256": "c5083ae181ada965c5822fb9bfd26a998b23ca61eadff0594e8e26fc6726c71a"
+    },
+    {
+      "path": "clubunio-glass-dev/login/theme.properties",
+      "sha256": "c5083ae181ada965c5822fb9bfd26a998b23ca61eadff0594e8e26fc6726c71a"
+    },
+    {
+      "path": "sv-sissach-glass/login/theme.properties",
+      "sha256": "cb22ece79e405870d939ad670d81b7e0a762ef4b7c988975199156a771aa1e54"
+    },
+    {
+      "path": "sv-sissach-glass-dev/login/theme.properties",
+      "sha256": "09dfdf79e47ec7b1c86f6daea3bea6840f220526bc499e50a95bf5cbfe202dd7"
+    },
+    {
+      "path": "clubunio/login/resources/js/clubunio-registration-return-v1.js",
+      "sha256": "6ec862e58af1f3126180e5e8e30df16ab64698c28a74ad46f5aaea9dbf09521c"
+    }
+  ]
+}

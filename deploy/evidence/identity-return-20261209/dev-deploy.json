@@ -1,0 +1,99 @@
+{
+  "target": "dev",
+  "runtime_files": 17,
+  "tenant_id": 4,
+  "payload_sha256": "509b44f95dfd600d3a65d222961ca842ea6bfdf48e59ec95655ac02efdc2d6d7",
+  "qa": {
+    "native_checks": 45,
+    "rolled_back": true,
+    "provider_requests": 0,
+    "target": "dev",
+    "sql_role": "clubunio_dev_app",
+    "payload_sha256": "509b44f95dfd600d3a65d222961ca842ea6bfdf48e59ec95655ac02efdc2d6d7",
+    "qa_sha256": "8b701467fdd2adafd9b5210e0bca1c7c68f47fa44e44bf44541f7084ab16b3af",
+    "runner_sha256": "d95a427b874644b7ddb523e3d6ee1dd5b100cf1d02fd1b2d0220d525d9e506d4",
+    "preserved_tables": 358,
+    "backup_decrypt_verified": true,
+    "restored_copy": true,
+    "completed_epoch": 1796808884.1934881
+  },
+  "readiness": {
+    "boot": true,
+    "signed_return": true,
+    "identity_enabled": true,
+    "writes": 0
+  },
+  "health": 200,
+  "other_cached_config_preserved": true,
+  "live_business_writes": 0,
+  "source_hashes": [
+    {
+      "path": "app/ClubUnio/Services/AutomaticClubIdentity.php",
+      "sha256": "14b6d21d28d52ad5ddd5c146b29324fdb9f668e2fc7500882e2b64b5783d81b0"
+    },
+    {
+      "path": "app/ClubUnio/Services/KeycloakSportRole.php",
+      "sha256": "fa3e91885de00a6275c94440398e400dc2acb12671304925a41a54d0958bb3bc"
+    },
+    {
+      "path": "app/ClubUnio/Mobile/MobileKeycloakRegistration.php",
+      "sha256": "c80c271170d0ab8125e6b08c66c22c4d1b6d8ad0d784b8a078bf75f91a0ee426"
+    },
+    {
+      "path": "app/ClubUnio/Http/PlatformOidcController.php",
+      "sha256": "22cfa07931ba2509165ca28dcef8f280f0a8c88b9411e4c821e47ecbaa09ec3f"
+    },
+    {
+      "path": "config/clubunio-verein-oidc.php",
+      "sha256": "631367ede51ea171605775a76f3a732ecf3bc1811fb776fa640177089ff5a611"
+    },
+    {
+      "path": "lang/de/identity_registration.php",
+      "sha256": "a5656a3956be09696f95aec85fa4d6fff5cfff2fe40f7aba57260a4117a83c8b"
+    },
+    {
+      "path": "lang/en/identity_registration.php",
+      "sha256": "9ada9b0f95df4189a5ff63a60133f5cc1a62fd7efbdd5af3b7ccc8702553be11"
+    },
+    {
+      "path": "app/ClubUnio/Services/KeycloakMigrationGateway.php",
+      "sha256": "92731472bc7e286c734ae74854fae65bee49513e7a5dd1a9ceaed60be1231396"
+    },
+    {
+      "path": "app/ClubUnio/Http/RegistrationAppReturnController.php",
+      "sha256": "2df7c180431d26eeddb18cb1619a7c707b14672c204938536c811f32f037f6b3"
+    },
+    {
+      "path": "resources/views/clubunio/registration-app-return.blade.php",
+      "sha256": "64a1ee431a3e6e6b1b9afcf39ce0c55698123cbdd5476305aad974c54424f47e"
+    },
+    {
+      "path": "routes/clubunio-platform.php",
+      "sha256": "eba8ec75f3b95ebaa1efafbda650371540edecc735186340ee6171f12295a3b6"
+    },
+    {
+      "path": "config/clubunio-registration-onboarding.php",
+      "sha256": "d2ba588a187894bfa75cbdc2579d9d2c35eb603361bcbc6db633c1b61a550833"
+    },
+    {
+      "path": "app/ClubUnio/Mobile/MobilePublicIdentityPolicy.php",
+      "sha256": "6557d314d28a4c161f780220b5590ed39b302c4ce51b5fbf2d3bd6831f41b98d"
+    },
+    {
+      "path": "app/ClubUnio/Mobile/MobilePublicIdentityController.php",
+      "sha256": "ac7bc297fc76a6c7b025ca3ec2d1b219731bcb4bce58f1215d1a0341e77bcb7c"
+    },
+    {
+      "path": "app/ClubUnio/Mobile/MobileIdentityChallenges.php",
+      "sha256": "7b76b881357ee528009880d6d6cd807c12451601d6ae01e5542caa26f4532f37"
+    },
+    {
+      "path": "config/clubunio-public-identity.php",
+      "sha256": "c765ad2ac052171b95fd4c3df79c623ce2db7ccd41d2db8f0744d69ee5c290af"
+    },
+    {
+      "path": "app/ClubUnio/Services/ProfilePhotoService.php",
+      "sha256": "788beac1013c9de2a7e91678ba505f764de9c9e7dfbb34893e9f18eb9fc8e86f"
+    }
+  ]
+}
