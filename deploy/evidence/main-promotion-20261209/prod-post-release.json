@@ -1,0 +1,71 @@
+{
+  "target": "prod",
+  "source_commit": "0ae9a22f113973015412715356a77010cc1715a2",
+  "source_files_verified": 159,
+  "configuration_files_verified": 3,
+  "translations_passed_as_app_user": true,
+  "help_image_hashes_verified_over_https": 196,
+  "http_checks": [
+    {
+      "path": "/up",
+      "status": 200
+    },
+    {
+      "path": "/login",
+      "status": 302
+    },
+    {
+      "path": "/api/v1/website/organisation",
+      "status": 401
+    },
+    {
+      "asset": "/css/clubunio-relaunch.css",
+      "status": 200
+    },
+    {
+      "asset": "/js/clubunio-marketing.js",
+      "status": 200
+    },
+    {
+      "asset": "/images/marketing/2026-11-24/de/members.jpg",
+      "status": 200
+    },
+    {
+      "asset": "/images/marketing/2026-11-24/en/members.jpg",
+      "status": 200
+    },
+    {
+      "vite_asset": "assets/app-Bwn9szyo.js",
+      "status": 200
+    },
+    {
+      "vite_asset": "assets/app-C7lSwo73.css",
+      "status": 200
+    },
+    {
+      "vite_asset": "assets/social-studio-DMHEPF-V.js",
+      "status": 200
+    },
+    {
+      "vite_asset": "assets/social-studio-canvas-CJovFehK.js",
+      "status": 200
+    },
+    {
+      "vite_asset": "assets/social-studio-mrz6UPNC.css",
+      "status": 200
+    },
+    {
+      "locale": "de",
+      "callback": 302,
+      "signed_app_return": 200,
+      "tampered_signature": 403
+    },
+    {
+      "locale": "en",
+      "callback": 302,
+      "signed_app_return": 200,
+      "tampered_signature": 403
+    }
+  ],
+  "read_only": true
+}

@@ -1,0 +1,14 @@
+{
+  "source_commit": "0ae9a22f113973015412715356a77010cc1715a2",
+  "command": "npm ci --no-audit --no-fund; npx vite build",
+  "private_environment_files": false,
+  "files": {
+    "public/build/manifest.json": "bddf55c1d96c4d672d3b3723b2fcf1a9330991a6d4d6696580d9ccec4b54dbad",
+    "public/build/assets/app-Bwn9szyo.js": "c6ef0cec3e5a384fe4e216e747d134426b720673dfda5d4ae62332209e8b73dd",
+    "public/build/assets/app-C7lSwo73.css": "cf2751df5bf0cbae7efa797c660d7b69f056dc213544ebeca84259b4611e234c",
+    "public/build/assets/social-studio-canvas-CJovFehK.js": "8fd9ebaef5210ce99a30cc13a6f63b50fd5f69ded37221f919185c69475456fa",
+    "public/build/assets/social-studio-DMHEPF-V.js": "f26ef3f13d4a2669e3fcc4968a9de64042bd2bc37c3e2603a0c7adaaf7a9f9ce",
+    "public/build/assets/social-studio-mrz6UPNC.css": "56b2ff2ca83c427605f82d28c7994a07dfb05e3dbb47d19b96d28e1a66a7e14d"
+  },
+  "reproducible": true
+}

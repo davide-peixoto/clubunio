@@ -1,0 +1,12 @@
+{
+  "target": "stage",
+  "source_commit": "0ae9a22f113973015412715356a77010cc1715a2",
+  "source_files": 163,
+  "readable_source_files": 2305,
+  "source_permission_repairs": 1,
+  "readiness": {
+    "boot": true,
+    "api_contract": true,
+    "sql_role": "clubunio_stage_app"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "status": "inspection_only",
+  "schema_sha256": "2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf",
+  "source_commit": "0ae9a22f113973015412715356a77010cc1715a2",
+  "release_id": "6f019eefb703441a9e6a715bd0ae152b",
+  "runtime_baseline_mismatches": [],
+  "completed_utc": "2026-12-09T17:04:38.327911+00:00",
+  "migrations": 199,
+  "gate_sha256": "c16e8e3f7da4b3ca26a58ceec7f33a64ca05efa70e80446e9adcc5fbf826f154",
+  "plan_sha256": "914de7ba4c2d1cc61ac3516fa92909061aa873025ff543260bdf56511d07d598",
+  "mode": "inspect",
+  "cleanup": {
+    "pending": []
+  }
+}

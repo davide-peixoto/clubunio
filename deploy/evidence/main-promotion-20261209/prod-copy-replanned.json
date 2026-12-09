@@ -1,0 +1,10 @@
+{
+  "previous_release_id": "72dc622d55774afbad1785c677676d8a",
+  "reason": "Include freshly reproduced main Vite assets before live deployment",
+  "interrupted_in_copy_phase": true,
+  "deployment_ticket_created": false,
+  "live_deployment_started": false,
+  "cleanup_pending": [],
+  "importer_remained_enabled": true,
+  "health": 200
+}

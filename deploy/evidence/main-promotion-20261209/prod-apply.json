@@ -1,0 +1,64 @@
+{
+  "status": "activated",
+  "schema_sha256": "2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf",
+  "source_commit": "0ae9a22f113973015412715356a77010cc1715a2",
+  "release_id": "6f019eefb703441a9e6a715bd0ae152b",
+  "native_checks": 285,
+  "repeat_writes": 0,
+  "live_writes": false,
+  "merge": {
+    "inserted": 0,
+    "updated": 0,
+    "missing_review": 0,
+    "conflicts": 0
+  },
+  "runtime_baseline_mismatches": [],
+  "completed_utc": "2026-12-09T17:14:40.008126+00:00",
+  "gate_sha256": "c16e8e3f7da4b3ca26a58ceec7f33a64ca05efa70e80446e9adcc5fbf826f154",
+  "plan_sha256": "835769d437948472211ed30c9a0a7d036d68c8d5852d9590a0a9304fcd7c9b04",
+  "mode": "apply",
+  "cleanup": {
+    "pending": []
+  },
+  "integration": {
+    "status": "passed",
+    "local_consent_preserved": true,
+    "parent_proof_preserved": true,
+    "native_tables_unchanged": 95,
+    "account_security_preserved": true,
+    "winter_period_preserved": true,
+    "independent_field_merge": true,
+    "conflict_rollback": true,
+    "canonical_legacy_change_blocked": true,
+    "native_trigger_rollback": true,
+    "new_inactive_membership_audit": true,
+    "canonical_financial_tuple_protected": true,
+    "live_writes": false
+  },
+  "copy_status": "passed",
+  "activation": {
+    "status": "activated",
+    "proof_sha256": "032c68660ee6b5578cfa75c867623e5a4bd960189573b7a3c54bdc3a0cb42da7",
+    "contract_sha256": "6bc0be0652976bfebf308f092808545762fe88d51c7af7e31d45b135fce98a7f"
+  },
+  "runtime_files_verified": 16,
+  "importer_enabled": true,
+  "installed": {
+    "target": "prod",
+    "source_commit": "0ae9a22f113973015412715356a77010cc1715a2",
+    "source_files": 159,
+    "native_checks": 84,
+    "preserved_tables": 362,
+    "readiness": {
+      "boot": true,
+      "api_contract": true,
+      "sql_role": "clubunio_prod_app"
+    },
+    "readable_source_files": 2311,
+    "source_permission_repairs": 0,
+    "health": 200,
+    "configuration_preserved_except_reviewed_auth_driver": true,
+    "schema_changed": false,
+    "live_business_writes": 0
+  }
+}

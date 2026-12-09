@@ -1,5 +1,14 @@
 # ClubUnio
 
+## main auf DEV, Stage und PROD nachgezogen (09.12.2026)
+
+Anwendungsstand `0ae9a22f` mit den nativen Sicherheits-/Umgebungsadaptern sowie
+frischem, reproduziertem Vite-Build ausgeliefert. Fehlende Anleitungsbilder auf
+DEV ergaenzt. PROD ueber den versiegelten Release-Wrapper:285 Erhaltungspruefungen,
+Wiederholung0Writes,199 Migrationen/Schema unveraendert und Importfreigabe aktiv.
+Private Konfiguration erhalten; DEV/Stage bleiben am Pi-ERP. Keine Datenauffrischung.
+[Release, Kopiepruefungen und Nachtests](deploy/CLUBUNIO-MAIN-PROMOTION-20261209.md).
+
 ## Registrierung und App-Rueckweg auf DEV, Stage und PROD (09.12.2026)
 
 Automatische eindeutige Mitglieder-/Elternzuordnung und frische Trainer-/TL-Rollen
@@ -9,7 +18,9 @@ App-Fortsetzung. Je45 native Kopiechecks,358/361/362 Tabellen erhalten;
 PROD-Gate285 Checks und Wiederholung0Writes, HTTPS je Umgebung bestanden.
 Gemeinsame Keycloak-Erfolgsseite nach eigenem PROD-Gate ebenfalls nachgezogen;
 neues Skript auf allen drei Client-Loginseiten per Hash geprueft.
-Android-Debug0.1.0(31) lokal gebaut; iOS-Neubau/Verteilung und Geraeteabnahme offen.
+Android-Core0.1.0(31) signiert und im internen Google-Play-Test bereitgestellt;
+iOS-Neubau/Verteilung und Geraeteabnahme offen. Mobile-main `8d276062`,
+vollstaendige Fluttertests, Analyse und Sprachpruefung sowie GitHub gruen.
 [Vertrag, Releasebelege und App-Grenzen](deploy/CLUBUNIO-IDENTITY-RETURN-20261209.md).
 
 ## Weitere PROD-Rechnungszuordnungen abgeschlossen (09.12.2026)

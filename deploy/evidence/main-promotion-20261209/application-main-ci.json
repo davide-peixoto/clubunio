@@ -1,0 +1,10 @@
+{
+  "repository": "davide-peixoto/clubunio",
+  "application_commit": "0ae9a22f113973015412715356a77010cc1715a2",
+  "workflows": [
+    {"name": "ClubUnio offline regression", "run_id": 48303341066, "conclusion": "success"},
+    {"name": "Platform owner checks", "run_id": 48303341137, "conclusion": "success"},
+    {"name": "PROD release import compatibility", "run_id": 48303340998, "conclusion": "success"}
+  ],
+  "release_commit_checked_separately_after_push": true
+}

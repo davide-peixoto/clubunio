@@ -1,0 +1,15 @@
+{
+  "native_checks": 84,
+  "identity_checks": 45,
+  "rolled_back": true,
+  "provider_requests": 0,
+  "target": "stage",
+  "sql_role": "clubunio_stage_app",
+  "payload_sha256": "9cfa2a6af390a200ceabf78452744adcc1ba876840c3f117b3cadac77048b09c",
+  "qa_sha256": "c0ef0797d72f5b6ec2554bbff88f1df5752cca2097e0cdf9d204c50e54c2afe2",
+  "runner_sha256": "6924193aa99d9c4f972addac887d722890c4542ec7de3e8489669cfd9a541e30",
+  "preserved_tables": 361,
+  "restored_copy": true,
+  "backup_decrypt_verified": true,
+  "completed_epoch": 1796835656.9432614
+}

@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "schema_sha256": "2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf",
+  "source_commit": "0ae9a22f113973015412715356a77010cc1715a2",
+  "release_id": "a6b2080aeb8f4d5b916ac21bc763de75",
+  "native_checks": 285,
+  "repeat_writes": 0,
+  "live_writes": false,
+  "merge": {
+    "inserted": 0,
+    "updated": 0,
+    "missing_review": 0,
+    "conflicts": 0
+  },
+  "runtime_baseline_mismatches": [],
+  "completed_utc": "2026-12-09T16:49:37.965222+00:00",
+  "gate_sha256": "c16e8e3f7da4b3ca26a58ceec7f33a64ca05efa70e80446e9adcc5fbf826f154",
+  "plan_sha256": "51305075d892f4d966b39ab110694cb958f710e1d23083e1fe37b65bb111ca4e",
+  "mode": "check",
+  "cleanup": {
+    "pending": []
+  },
+  "integration": {
+    "status": "passed",
+    "local_consent_preserved": true,
+    "parent_proof_preserved": true,
+    "native_tables_unchanged": 95,
+    "account_security_preserved": true,
+    "winter_period_preserved": true,
+    "independent_field_merge": true,
+    "conflict_rollback": true,
+    "canonical_legacy_change_blocked": true,
+    "native_trigger_rollback": true,
+    "new_inactive_membership_audit": true,
+    "canonical_financial_tuple_protected": true,
+    "live_writes": false
+  }
+}

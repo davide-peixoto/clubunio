@@ -1,5 +1,20 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## main-Promotion auf alle Instanzen (09.12.2026)
+
+- [x] main-Anwendungsstand0ae9a22f mit nativen Erweiterungen auf DEV/Stage/PROD.
+- [x] Vite reproduzierbar gebaut, Manifest/Assets ausgeliefert;50 DEV-Hilfebilder ergaenzt.
+- [x] Native Kopien82/84/84 Checks und358/361/362 Tabellen unveraendert.
+- [x] PROD inspect/versiegeltes apply,285 Erhaltungspruefungen und Wiederholung0Writes.
+- [x] Alle16 tatsaechlichen Importer-Runtimehashes geprueft; Importfreigabe aktiv.
+- [x] Keine DDL, Datenauffrischung oder ERP-Umschaltung; DEV/Stage bleiben am Pi.
+- [x] DEV/Stage/PROD: HTTPS, Sprachen, App-Rueckweg, Build-Dateien und je196 Bildhashes.
+
+Releaseabschluss per Commit&Sync: vollstaendiger isolierter Gesamtlauf vor dem
+Push und anschliessende Kontrolle der neuen GitHub-Checks bleiben verbindlich.
+
+[Abnahme und Belege](CLUBUNIO-MAIN-PROMOTION-20261209.md).
+
 ## Registrierung, automatische Zuordnung und App-Rueckweg (09.12.2026)
 
 - [x] Automatik auf DEV4, Stage3 und PROD12, manuelle Sonderrechte/Sperren erhalten.
@@ -7,7 +22,8 @@
 - [x] Je45 native Kopiechecks und PROD-Importgate285 Checks/Wiederholung0Writes.
 - [x] Echter HTTPS-Rueckweg, Signaturabwehr und unbekannte Registrierung geprueft.
 - [x] Keycloak-Erfolgsseite nach eigenem PROD-Gate ausgeliefert, drei Assets geprueft.
-- [x] App-Handler,1501 Fluttertests und lokaler Android-Debugbuild0.1.0(31).
+- [x] App-Handler,1502 Fluttertests und signierter Android-Corebuild0.1.0(31).
+- [x] Beide Repositories auf main, exakte GitHub-Checks gruen; Android31 intern bei Google Play.
 - [ ] iOS-Neubau/Signierung/Verteilung am Mac und physische Ende-zu-Ende-Abnahme.
 
 [Vertrag, Belege und Grenzen](CLUBUNIO-IDENTITY-RETURN-20261209.md).

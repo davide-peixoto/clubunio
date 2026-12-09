@@ -1,5 +1,15 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Vollstaendiger main-Nachzug (09.12.2026)
+
+DEV/SV Sissach4:224 gepruefte Release-Dateien, frisches Vite-Manifest samt Assets
+und50 fehlende Anleitungsbilder nachgezogen.82 native Kopiechecks,358 Tabellen
+unveraendert;2'361 Quellen fuer www-data lesbar. Sprachpruefung, HTTPS, signierter
+DE/EN-App-Rueckweg und196 echte Bildhashes bestanden. Stage/PROD ebenfalls
+nachgezogen, PROD ausschliesslich ueber den Release-Wrapper. Keine DDL oder
+Mitgliederdatenauffrischung; bestehende Pi-ERP-/Providerkonfiguration erhalten.
+[Gemeinsamer Releasebeleg](CLUBUNIO-MAIN-PROMOTION-20261209.md).
+
 ## Automatische Identitaetszuordnung und App-Rueckweg (09.12.2026)
 
 DEV/SV Sissach4: bisher fehlenden Keycloak-App-Registrierungsadapter nachgezogen,

@@ -4,6 +4,8 @@ on:
     paths:
       - 'tools/*prod-release*'
       - 'deploy/promote-pending-*.py'
+      - 'deploy/main-promotion/**'
+      - 'tools/*main*promotion*'
       - '.github/workflows/prod-release-gate.yml'
   pull_request:
   workflow_dispatch:
@@ -18,3 +20,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: python tools/test-prod-release-svs-gate.py
+      - run: python -m unittest tools/test_main_runtime_promotion.py
