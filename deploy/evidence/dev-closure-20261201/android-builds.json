@@ -1,0 +1,27 @@
+{
+  "builds": [
+    {
+      "profile": "clubunio",
+      "target": "android",
+      "version": "0.1.0",
+      "build": 21,
+      "nativeId": "com.my.clubunio.core",
+      "sha256": "fec4ed5feb13c62430c9862bdfd3dd71790232083d92c0748a84ee8fcd82ed8d",
+      "personalPush": true,
+      "storePublication": false
+    },
+    {
+      "profile": "sv_sissach_test",
+      "target": "android",
+      "version": "2.0.0",
+      "build": 2,
+      "nativeId": "com.my.sportvereinsissach.test",
+      "sha256": "0c7007e15bdf6164665501d6cba1795d1e41d0d0ba17825ecdc89679b103068c",
+      "personalPush": true,
+      "storePublication": false
+    }
+  ],
+  "distribution": "local_only",
+  "device_acceptance": false,
+  "release_catalog_changed": false
+}

@@ -28,6 +28,7 @@ return [
     'positions_unavailable' => 'Originalpositionen sind nicht verfügbar oder haben ein ungültiges Format.',
     'no_positions' => 'Keine Originalpositionen vorhanden.',
     'codes' => [
+        'source_contact_unavailable' => 'Der historische Bexio-Kontakt ist nicht mehr abrufbar',
         'contact_number_invalid' => 'Die Bexio-Kontaktnummer ist ungültig',
         'member_unmatched' => 'Kein zugehöriges Mitglied gefunden',
         'member_ambiguous' => 'Mehrere mögliche Mitglieder gefunden',

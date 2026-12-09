@@ -16,7 +16,7 @@ final class MobileMemberDirectoryData
         // Trainer roster contact visibility belongs to the team detail route.
         $query = app(ModulePermissionService::class)->allows($actor, $tenant, 'members', 'view')
             ? Member::withoutGlobalScopes()->where('tenant_id', $tenant->id)
-            : app(MemberAccessService::class)->represented($actor, $tenant);
+            : app(MemberAccessService::class)->represented($actor, $tenant, false, 'view');
         $search = trim($data['q'] ?? '');
         if ($search !== '') {
             // Literal search: wildcard characters must not broaden the requested name.
@@ -24,13 +24,16 @@ final class MobileMemberDirectoryData
             $query->where(fn ($q) => $q->where('first_name', 'ilike', $pattern)->orWhere('last_name', 'ilike', $pattern));
         }
         $total = (clone $query)->count();
-        $rows = $query->orderBy('last_name')->orderBy('first_name')->orderBy('id')
-            ->offset($data['start'] ?? 0)->limit($data['recperpage'] ?? 20)->get(['id', 'first_name', 'last_name', 'email', 'mobile', 'city']);
+        $rows = $query->with(['status' => fn ($q) => $q->where('tenant_id', $tenant->id),
+                'type' => fn ($q) => $q->where('tenant_id', $tenant->id)])->orderBy('last_name')->orderBy('first_name')->orderBy('id')
+            ->offset($data['start'] ?? 0)->limit($data['recperpage'] ?? 20)->get(['id', 'first_name', 'last_name', 'email', 'mobile', 'city', 'status_id', 'type_id']);
         $pending=\Illuminate\Support\Facades\DB::connection('clubunio')->table('clubora.account_member_links')->where('tenant_id',$tenant->id)
             ->where('account_id',$actor->id)->where('state','pending')->where('kind','parent')->count();
         return ['Members' => $rows->map(fn ($member) => ['MitgliederID' => (int) $member->id,
             'Vorname' => $member->first_name, 'Nachname' => $member->last_name, 'Email' => $member->email,
-                'Mobile' => $member->mobile, 'Ort' => $member->city, 'CanOpenDossier' => true])->all(), 'totalRecordCount' => $total,
+                'Mobile' => $member->mobile, 'Ort' => $member->city,
+                'Status' => $member->status?->id, 'StatusText' => $member->status?->name,
+                'MitgliederArt' => $member->type?->id, 'MitgliederartText' => $member->type?->name, 'CanOpenDossier' => true])->all(), 'totalRecordCount' => $total,
             'CanReviewChangeRequests' => app(ModulePermissionService::class)->allows($actor, $tenant, 'member_changes', 'view'),
             'PendingParentLinks'=>(int)$pending];
     }

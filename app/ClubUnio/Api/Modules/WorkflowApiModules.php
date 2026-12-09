@@ -61,7 +61,7 @@ final class WorkflowApiModules
                 'read_fields' => $read, 'search_fields' => $search, 'filter_fields' => $filters,
                 'create_fields' => $create, 'update_fields' => $update, 'version' => $version, 'actions' => $actions];
         };
-        $add('expenses', Expense::class, 'expenses', ['id', 'member_id', 'team_season_id', 'season_id', 'round_id', 'status_id', 'revision', 'active'], [], ['member_id', 'team_season_id', 'status_id', 'active'],
+        $add('expenses', Expense::class, 'expenses', ['id', 'member_id', 'team_season_id', 'season_id', 'round_id', 'status_id', 'revision', 'active'], [], ['member_id', 'team_season_id', 'team_id', 'season_id', 'status_id', 'active'],
             ['member_id', 'team_season_id', 'bank_account_id', 'round_id', 'notes'], ['revision', 'member_id', 'team_season_id', 'bank_account_id', 'round_id', 'notes'], 'revision',
             ['submit' => 'send', 'approve' => 'approve', 'reject' => 'cancel', 'reopen' => 'update']);
         $add('expense_lines', ExpenseLine::class, 'expenses', ['id', 'expense_id', 'expense_type_id', 'game_type_id', 'opponent', 'amount', 'suggested_amount', 'suggestion_accepted', 'revision', 'active'], ['opponent'], ['expense_id', 'expense_type_id', 'active'],
@@ -184,12 +184,15 @@ final class WorkflowApiModules
             $d = $this->definition($resource);
             $q = $this->baseQuery($context, $resource);
             $this->allow($data['filters'] ?? [], $d['filter_fields']);
-            foreach ($data['filters'] ?? [] as $field => $value) {
+            if ($resource === 'expenses') {
+                $q = app(\App\ClubUnio\Services\ExpenseApiFilters::class)->apply($q, (int) $context->tenant->id, $data);
+            }
+            foreach ($resource === 'expenses' ? [] : ($data['filters'] ?? []) as $field => $value) {
                 $rule = in_array($field, ['active', 'shared'], true) ? 'required|boolean' : (str_ends_with($field, '_id') ? 'required|integer|min:1' : 'required|string|max:80');
                 Validator::make([$field => $value], [$field => $rule])->validate();
                 $q->where($field, $value);
             }
-            if (trim($data['search'] ?? '') !== '') {
+            if ($resource !== 'expenses' && trim($data['search'] ?? '') !== '') {
                 if (! $d['search_fields']) {
                     throw ValidationException::withMessages(['search' => 'Search unsupported.']);
                 }

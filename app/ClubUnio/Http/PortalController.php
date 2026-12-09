@@ -78,7 +78,7 @@ class PortalController
         abort_unless($access->canEnter($actor, $tenant), 403);
         $data = $request->validate(['q' => 'nullable|string|max:120', 'status' => 'nullable|integer']);
         $q = trim($data['q'] ?? '');
-        $query = $access->visibleMembers($actor, $tenant);
+        $query = $access->visibleMembers($actor, $tenant, 'view');
         $members = $query->select(['clubora.members.id', 'first_name', 'last_name', 'company', 'city', 'email', 'mobile', 'status_id'])
             ->with('status:id,name')->when($q !== '', fn ($query) => $query->where(fn ($query) => $query->where('first_name', 'ilike', '%'.$q.'%')
             ->orWhere('last_name', 'ilike', '%'.$q.'%')->orWhere('company', 'ilike', '%'.$q.'%')))
@@ -86,9 +86,10 @@ class PortalController
             ->orderBy('last_name')->orderBy('first_name')->orderBy('id')->paginate(25)->withQueryString();
         $tenants = $actor->tenants()->get()->filter(fn ($t) => $access->canEnter($actor, $t));
         $statuses = MemberStatus::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)->orderBy('sort_order')->get(['id', 'tenant_id', 'name']);
-        $editableMemberIds = $access->represented($actor, $tenant)->pluck('clubora.members.id')->all();
+        $editableMemberIds = $access->represented($actor, $tenant, false, 'update')->pluck('clubora.members.id')->all();
+        $ahvReadableIds = app(\App\ClubUnio\Services\MemberAhvAccess::class)->readableIds($actor, $tenant, $members->getCollection()->pluck('id')->all());
 
-        return response()->view('clubunio.portal.members', compact('tenant', 'tenants', 'members', 'q', 'statuses', 'editableMemberIds'))
+        return response()->view('clubunio.portal.members', compact('tenant', 'tenants', 'members', 'q', 'statuses', 'editableMemberIds', 'ahvReadableIds'))
             ->header('Cache-Control', 'private, no-store');
     }
 

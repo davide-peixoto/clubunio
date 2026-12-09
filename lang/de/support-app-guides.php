@@ -48,7 +48,7 @@ return [
     ],
     'chat' => [
         'title' => 'Nachrichten, Bilder, Termine und Reaktionen verwenden',
-        'intro' => 'Der mittlere Chatbutton öffnet berechtigte Unterhaltungen. Gruppenchats und persönliche Nachrichten sind getrennt.',
+        'intro' => 'Der Chatbutton öffnet berechtigte Unterhaltungen, wenn Chat für dein Konto freigegeben ist. Gruppenchats und persönliche Nachrichten sind getrennt.',
         'steps' => [
             ['title' => 'Unterhaltung finden', 'body' => 'Öffne Chats und wähle Gruppenchats oder Nachrichten. Suche nach einem geladenen Chatnamen. Vereinsankündigungen bleiben oben angeheftet; die Listensuche durchsucht keine Nachrichtentexte.'],
             ['title' => 'Nachricht vorbereiten', 'body' => 'Öffne eine Unterhaltung oder starte über den Stift eine Direktnachricht und suche einen erlaubten Kontakt. Schreibe den Text. Über Plus neben dem Eingabefeld kannst du angebotene Bilder, Dateien oder einen Teamtermin ergänzen.'],

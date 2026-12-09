@@ -19,6 +19,18 @@ class RegistrationAcceptanceService
             throw new \LogicException('Registration acceptance requires the review transaction.');
         }
         abort_unless(app(RegistrationReviewService::class)->canReview($actor, $tenant, $r), 403);
+        app(RegistrationProcessService::class)->assertAcceptanceAllowed($actor, $tenant, $r);
+        if (app(MemberBillingRecipientService::class)->enabled($tenant)) {
+            $values = app(RegistrationDataService::class)->values($r);
+            if (array_key_exists('billing_recipient_key', $input)) $values['billing_recipient_key'] = $input['billing_recipient_key'];
+            $rows = app(RepresentativeService::class)->intake($tenant, $values);
+            $selection = app(MemberBillingRecipientService::class)->validateIntake($tenant, $values, $rows);
+            // Retain encrypted evidence (including AHV), never an old member/lookup nomination.
+            $details = $r->applicant_encrypted ? json_decode(Crypt::decryptString($r->applicant_encrypted), true, 512, JSON_THROW_ON_ERROR) : [];
+            $details['billing_recipient_key'] = $selection;
+            unset($details['billing_recipient_id']);
+            $r->applicant_encrypted = Crypt::encryptString(json_encode($details, JSON_THROW_ON_ERROR));
+        }
         if (app(DocumentUploadService::class)->table()->where('tenant_id', $tenant->id)->where('kind', 'registration')->where('object_id', $r->id)->where('state', 'pending')->exists()) {
             throw ValidationException::withMessages(['status_id' => __('Attachments are pending transfer. Complete synchronisation first.')]);
         }

@@ -32,6 +32,16 @@ class TeamSeasonsRelationManager extends DossierRelationManager
     public function table(Table $table): Table
     {
         $table = parent::table($table);
+        $table->recordActions([...$table->getRecordActions(), Action::make('automaticPlanning')
+            ->label(trans('automatic_planning.action'))->icon('heroicon-o-calendar-days')->iconButton()
+            ->tooltip(trans('automatic_planning.action'))->slideOver()
+            ->visible(fn () => app(\App\ClubUnio\Services\AutomaticTeamPlanningService::class)->enabledForTenant(Filament::getTenant())
+                && app(\App\ClubUnio\Services\ModulePermissionService::class)
+                ->allows(Filament::auth()->user(), Filament::getTenant(), 'teams', 'update'))
+            ->schema(\App\ClubUnio\Resources\AutomaticTeamPlanningFields::schema())
+            ->fillForm(fn (TeamSeason $record) => \App\ClubUnio\Resources\AutomaticTeamPlanningFields::fill($this->automaticPlanningRecord($record)))
+            ->action(fn (TeamSeason $record, array $data) => FormMutation::run($this,
+                fn () => \App\ClubUnio\Resources\AutomaticTeamPlanningFields::save($this->automaticPlanningRecord($record), $data)))]);
         if (! $this->getOwnerRecord() instanceof Season) {
             return $table;
         }
@@ -74,6 +84,15 @@ class TeamSeasonsRelationManager extends DossierRelationManager
                     Notification::make()->title(__(':count Zuordnungen übernommen', ['count' => $count]))->success()->send();
                 });
             })]);
+    }
+
+    private function automaticPlanningRecord(TeamSeason $record): TeamSeason
+    {
+        $tenant = Filament::getTenant();
+        app(\App\ClubUnio\Services\ModulePermissionService::class)->authorize(Filament::auth()->user(), $tenant, 'teams', 'update');
+        abort_unless(static::canViewForRecord($this->getOwnerRecord(), $this->pageClass ?? '')
+            && $this->getRelationship()->where('clubora.team_seasons.tenant_id', $tenant->id)->whereKey($record->id)->exists(), 404);
+        return TeamSeason::where('tenant_id', $tenant->id)->findOrFail($record->id);
     }
 
     private function transferTeamOptions(): Collection

@@ -15,7 +15,7 @@ class WorkGuidedCapture
         if(\App\ClubUnio\Pages\TeamPlanning::canAccess()&&ProfileUi::allows('planning','create'))$items['event']=trans('work_hub.event');
         return $items;
     }
-    public function validateStep(string $kind,array $data,int $step): array
+    public function validateStep(string $kind,array $data,int $step,?Tenant $tenant=null): array
     {
         $rules=match($kind){
             'member'=> $step===1?['first_name'=>'required|string|max:255','last_name'=>'required|string|max:255']:['status_id'=>'required|integer|min:1','type_id'=>'required|integer|min:1','billing_recipient_id'=>'required|integer|min:1','mother_email'=>'nullable|email:rfc|max:254','father_email'=>'nullable|email:rfc|max:254','email'=>'nullable|email:rfc|max:254','birth_date'=>'nullable|date_format:Y-m-d|before_or_equal:today','city'=>'nullable|string|max:255'],
@@ -23,12 +23,17 @@ class WorkGuidedCapture
             'event'=> $step===1?['team_season_id'=>'required|integer|min:1','title'=>'required|string|max:255']:['kind'=>'required|string|max:40','mode'=>'required|string|max:40','starts_at'=>'required|date_format:Y-m-d\TH:i','ends_at'=>'required|date_format:Y-m-d\TH:i|after:starts_at','deadline_at'=>'required|date_format:Y-m-d\TH:i|before_or_equal:starts_at','location'=>'nullable|string|max:255'],
             default=>abort(422),
         };
+        if($kind==='member'&&$step!==1&&$tenant&&app(RepresentativeService::class)->enabled($tenant)){
+            unset($rules['billing_recipient_id'],$rules['mother_email'],$rules['father_email']);
+            $rules['billing_recipient_key']='required|string|max:90';
+            $rules['representatives']='sometimes|array|max:20';
+        }
         return validator($data,$rules)->validate();
     }
     public function save(Account $actor,Tenant $tenant,string $kind,array $data,string $command,?\Illuminate\Http\UploadedFile $receipt=null): string
     {
         abort_unless(app(WorkspaceAccess::class)->allowed($actor,$tenant)&&isset($this->kinds()[$kind]),403);
-        $first=$this->validateStep($kind,$data,1);$second=$this->validateStep($kind,$data,2);
+        $first=$this->validateStep($kind,$data,1,$tenant);$second=$this->validateStep($kind,$data,2,$tenant);
         validator(compact('command'),['command'=>'required|uuid'])->validate();
         $verdict=null;
         if($receipt){

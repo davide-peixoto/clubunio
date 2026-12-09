@@ -1,5 +1,984 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Automatische Identitaetszuordnung und App-Rueckweg (09.12.2026)
+
+DEV/SV Sissach4: bisher fehlenden Keycloak-App-Registrierungsadapter nachgezogen,
+eindeutige Mitglieder-/Elternzuordnung und Trainer-/TL-Abgleich aktiviert.
+17 Runtime-Dateien gezielt zusammengefuehrt, Allowlist und Cache gemeinsam;
+bestehende Provider-/ERP-Konfiguration erhalten. Frische DEV-Kopie mit45 nativen
+Checks und358 unveraenderten Tabellen; echter App-Benutzerbootstrap und DE/EN-
+HTTPS-Rueckweg bestanden. Keine Mitgliedsdatenauffrischung oder echten Mails.
+[Gemeinsamer Vertrag und Belege](CLUBUNIO-IDENTITY-RETURN-20261209.md).
+
+## Weitere PROD-Rechnungszuordnungen abgeschlossen (09.12.2026)
+
+65 Kategorien,38 Saisonzuordnungen und7 Beitragsmarkierungen auf101 Rechnungen
+ergaenzt. Nur bereits bestaetigte lokale Originalmetadaten mit exakten Quellhashes;
+keine Preis-, Zahlstatus- oder Saldoaenderung. Alle19 vorherigen Betragskorrekturen
+erhalten. Frische PROD-Kopien, Delta-Erhaltung, Wiederholung0Writes,285 native
+Checks je Release und369 Fachfingerprints bestanden. Aktive Mitglieder- und
+Registrierungs-Migrationslisten0offen.13 uneindeutige Altbelege und8 externe
+Faelle getrennt dokumentiert; Bexio lieferte eine HTML-Wartungsseite statt JSON.
+[Abnahme und genaue Restliste](CLUBUNIO-INVOICE-PENDING-20261209.md).
+
+## PROD-Rechnungen: 20 Betraege und307 Kalenderbeitraege nachgeprueft (08.12.2026)
+
+19 eindeutige Preis-/Rabattabweichungen aus Bexio-Originalpositionen korrigiert;
+ein Storno war bereits richtig und wird korrekt verglichen. Alle307 Passivbeitraege
+als Kalenderjahre bestaetigt, keine kuenstliche Fussballsaison-Zuordnung.
+Frische PROD-Kopien, Delta-Erhaltung, atomarer finanzieller Konfliktschutz und
+Wiederholung0Writes bestanden;285 native Releasechecks und366 Fachfingerprints.
+PROD angewandt, zwei Original-PDFs HTTP200, Importfreigabe aktiv, kein Live-Delta.
+[Abnahme und verbleibende Altperiode](CLUBUNIO-INVOICE-FOLLOWUP-20261208.md).
+
+## PROD-Rechnungen: Bereinigung und Audit-Fix abgeschlossen (08.12.2026)
+
+Auf PROD9'602 Kategorien, 2'379 Saisons und 416 Bexio-Verknuepfungen ergaenzt;
+3'353 Dokumentstatus gesetzt und die Zahlungs-/Dashboardanzeige abgeglichen.
+Beide betroffenen Original-PDFs wieder HTTP200. Betragsabweichungen und unklare
+Perioden bleiben erhalten. Frische Kopien, Delta-Erhaltung, Wiederholung0Writes,
+285 native Releasechecks und365 Fachdatenerhaltungsfingerprints bestanden.
+Der freigegebene enge Audit-Fix ist aktiv. [Abnahme und Grenzen](CLUBUNIO-INVOICE-RECONCILIATION-20261208.md).
+
+## SV-Sissach-Migrationsabschluss (08.12.2026)
+
+DEV47 offene Empfaengerfaelle auf self, danach0 offen;20 vorhandene native
+Altplaene korrekt erkannt. Zehn weitere Altplaene bleiben ohne Zuordnung.
+Exakte Pi-Runtime auf frischer DEV-DB-Kopie am VPS geprueft,358 Tabellen nach
+Rollback identisch, HMAC-gebundener Apply am Pi und HTTPS200 erfolgreich.
+Stage/PROD separat auf deren eigenen Kopien geprueft und ausgerollt.
+[Gemeinsamer Beleg und Grenzen](CLUBUNIO-MIGRATION-COMPLETION-20261208.md).
+
+## Spesen teilen auf DEV, Stage und PROD (08.12.2026)
+
+Teilen-Wizard für E-Mail-Inhalte, PDF und Bilder sowie vereinsweite eindeutige
+Schiedsrichter-/Dresswäschepositionen pro SFV-Spiel implementiert und auf allen
+drei Backend-Instanzen ausgerollt. Vorhandene zentrale OpenAI-Verbindung
+angeschlossen; vollständige Backendprüfung und native Kopieprüfungen grün.
+[Vertrag, Tests, Migration und Releasegrenzen](CLUBUNIO-EXPENSE-SHARING-20261207.md).
+App-Integration auf dem aktuellen Branch erhält den ergänzten Geräteschutz;
+Neubuild und signierte iOS-Geräteabnahme bleiben separat am Mac.
+PROD-Storekatalog unverändert.
+
+## Zentrale Buchhaltung auf DEV abgenommen (07.12.2026)
+
+Bestehende Bexio-/ERPNext-Verbindungen werden als kanonische Referenzen verwaltet;
+Zugangsdaten bleiben in ihrer bisherigen verschlüsselten Quelle. DEV: 24 native
+Prüfungen und deutsche/englische Verwaltungsansichten mit HTTP 200 bestanden,
+ohne externe Provideraufrufe oder finanzielle Schreibvorgänge der Abnahme.
+Stage und PROD wurden separat auf dem VPS geprüft und ausgeliefert; deren
+Erfolg bezeichnet keine PROD-Instanz auf dem Pi.
+[Gemeinsamer Vertrag und Releasebeleg](CLUBUNIO-ACCOUNTING-PLATFORM-20261207.md).
+
+## Separater Marketing-Relaunch auf dem VPS (07.12.2026)
+
+Die öffentliche DE/EN-Webseite wurde über das PROD-Release-Gate auf der
+eigenständigen RunCloud-Webapp `unio` verdichtet und veröffentlicht. Fünf
+HTML/CSS/JS-Dateien,273 native Kopieprüfungen und öffentliche HTTP-Abnahme grün.
+ERPNext-Anfragen, CAPTCHA, Versand und Datenschutzseiten erhalten. Bestehende
+DEV-/Stage-/PROD-Anwendungsinstanzen gehören nicht zu diesem Upload.
+[Details](CLUBUNIO-WEBSITE-RELAUNCH-20261207.md).
+
+## Zahlungsanbieter-Sandbox auf DEV und Stage (07.12.2026)
+
+Stripe, SumUp und Worldline Saferpay: zentrale mandantengebundene Konfiguration,
+dauerhafte Webhooks, App-Rücksprung und Provider-Abgleich. Echte Sandbox-E2E auf
+DEV bestanden; DEV und Stage jeweils 50 native und 7 öffentliche HTTP-Prüfungen
+grün. Vollständige isolierte Backend-Prüfung: 2797 Tests/154276 Assertions;
+mobile Prüfung: 1460 Tests, Analyse und Sprachen grün. Stage: 80 Dateien,
+6 additive Migrationen/8 Tabellen, Worker aktiv; alle bestehenden Mandanten
+für Onlinezahlungen weiterhin aus, keine DEV-Zugangsdaten oder Daten übernommen.
+Payrexx zurückgestellt. GitHub-Testalarm als synthetische Fixture geklärt;
+QA-Signaturwert jetzt pro Lauf zufällig. Geräte-E2E des letzten App-Artefakts
+bleibt offen. [Vertrag und Releasebeleg](CLUBUNIO-PAYMENT-SANDBOX-20261207.md).
+
+## Kompakte Integrationsverwaltung (07.12.2026, DEV)
+
+Vier Zahlungszuordnungen als kurze aufklappbare Zeilen; Zahlungsanbieter und
+Buchhaltung getrennt. Formulare, Testwerkzeuge und bestehende Sandbox-Konfiguration
+werden erst beim Bearbeiten sichtbar. Fehler oeffnen passende Bereiche, Sandbox-
+und Simulationseingaben bleiben getrennt; Passwortfelder werden nie vorbefuellt.
+14 UI-Tests/743 Assertions, DE/EN und27 native lesende Renderchecks erfolgreich.
+Kombinierte UI-/Saferpay-Regression21Tests/929Assertions: spezifische Formular-,
+CSRF-, Szenario- und Disclosurepruefung ersetzt den alten Kartenklassen-Check.
+Tastaturfokus innerhalb der aufklappbaren Zeilen gezeichnet, damit der Rahmen
+durch die abgerundete Begrenzung nicht abgeschnitten wird.
+Sieben Runtime-Dateien, CSS200 mit passendem Hash; Konfiguration, Routen und
+bestehende Sandbox-Transporte unveraendert. Keine Daten-/Zahlungsaktionen.
+Browser-Sichtpruefung wegen Debugger-/Eingabegeometriefehler offen. Eigenstaendige
+CLI-Sandboxfixture liegt ausserhalb des UI-Deltas; ihr Vor-/Nachhash ist beobachtet.
+Isolierter Gesamtlauf vor Push und exakte GitHub-Commitpruefung bleiben verbindlich.
+[Abnahme und Runtime-Pins](evidence/payment-routing-dev-20261207/compact-ui.json).
+
+## Sichtbarer Integrationseinstieg beim Verein (07.12.2026)
+
+DEV-Vereinsansicht: Integrationen als direkter Reiter nach Allgemein und als
+Schnellzugriff in der Uebersicht. Der bisherige einzelne Link oberhalb der Reiter
+war kein Menueintrag. Vorhandene Plattformrechte und DEV-Funktionsfreigabe bleiben
+Voraussetzung; keine Zahlungs-, Datenbank- oder Konfigurationsaenderung.
+26 gezielte Tests/249 Assertions, Sprachpruefung und12 native DE/EN-Renderchecks
+inklusive React-Protokoll bestanden. Zwei Runtime-Dateien, Quellabweichungen vor
+Auslieferung geprueft; native Layout-Ergaenzung erhalten. Die vollstaendige
+isolierte Regression vor Push und GitHub-Pruefung bleiben verbindlich.
+[Beleg](evidence/payment-routing-dev-20261207/navigation.json).
+
+Nachpruefung: gemeinsamer Formularhelfer initialisiert auch React-Seitenwechsel;
+Aus/Standard leert und deaktiviert die bisherige Verbindung. Acht Frontendtests
+inklusive React-Lifecycle und Submit, reproduzierbarer Owner-Build und3092 DE/EN-
+Schluessel erfolgreich. Zwei JS-Assets auf DEV, erneut12 native Renderchecks und
+HTTP200 mit Manifesthash; Konfiguration und Routencache per Hash unveraendert.
+Unabhaengiges Review ohne offene Befunde; keine Daten-/Zahlungsaktionen. Der
+Frontendtest und der Helper-Pfad sind in Owner-CI eingebunden.
+[Formularabnahme](evidence/payment-routing-dev-20261207/navigation-spa.json).
+
+## Zahlungsrouting je Verwendungszweck auf DEV (07.12.2026)
+
+Zentrale DE/EN-Regeln fuer Standard, Mitgliederbeitraege, allgemeine Rechnungen
+und Sponsorenlauf: aus/eigene Verbindung/ausdruecklich geerbter Standard.
+Resolver prueft Faehigkeiten, Revision und konkrete Kontenbindung. Die App-
+Rechnungssimulation prueft Fachquelle und Zahlbetrag frisch; bestehende Versuche
+wechseln den Anbieter nicht. Zwei additive Tabellen, Altledger weiter nur
+SELECT/INSERT. Sponsorenlauf-Onlineablauf und echte Anbietertransporte bleiben offen.
+69 gezielte Tests/515 Assertions; native DEV-Abnahme120 mit SQL-Rollback,
+verschluesselt restaurierter Sicherung355 Tabellen und DDL-Rollbackprobe.
+17 Runtime-Dateien; Demo nur FC Horizon19490: Mitglieder aus, allgemeine
+Rechnungen Stripe3, Sponsorenlauf Payrexx22, Standard aus. Wiederholung0Aenderungen.
+HTTP DE/EN/JavaScript200, unangemeldeter Zahlungs-POST401. Keine echten Zahlungen,
+Buchhaltungsaktionen oder Nachrichten. Stage/PROD unveraendert.
+Vollstaendiger isolierter Gesamtlauf und GitHub-Status sind vor/nach Push verbindlich.
+[Architektur und Grenzen](CLUBUNIO-INTEGRATION-PLATFORM-PLAN.md), [Releasebeleg](evidence/payment-routing-dev-20261207/release.json).
+
+## Saisonweite SFV-Teamautomatik ausgerollt (07.12.2026)
+
+Drei Fachdateien und nativer CLI-Pruefer auf DEV, Stage und PROD. Je20 native
+Rollbackchecks; PROD zusaetzlich frische Kopie und verpflichtender Release-Gate
+mit273 Erhaltungschecks, Wiederholung0Writes und unveraendertem Schema192.
+Regulaerer stummer Planungsdienst:28 Teams,27 neue Termine, Wiederholung0Neue.
+Die beiden Februarspiele sind je einmal enthalten. Keine Konfigurations-/Opt-in-
+Aenderung, kein Live-Deltaimport; neuer App-Build fuer den SFV-Status bleibt noetig.
+[Vertrag, Belege und Rueckweg](CLUBUNIO-SFV-SEASON-AUTOMATION-20261207.md).
+
+
+## Bexio: echter Stage-Test und PROD-Freigabe (07.12.2026)
+
+Eigene Stage-Verbindung und echter Testtransfer mit Empfaenger-, Positions-,
+Steuer-, Rundungs- und Betragsabgleich DE/EN erfolgreich: lokale Rechnung13602
+zu Bexio20, kein zweiter POST. PROD nur fuer SV Sissach12 und die fest gebundene
+Bexio-Firma freigegeben; bestaetigte Einzelanlage als Entwurf, keine Ausgabe,
+Nachricht oder Zahlung. Deutsch, BLKB und30 Tage wie bestaetigt gesetzt.
+2674 Offline-Tests/151890 Assertions, Stage54 und PROD55 native Rollbackchecks,
+fuenf echte lesende Firmen-/Verbindungschecks, je22 Versandsperrchecks und
+PROD-Gate273 Erhaltungschecks mit Wiederholung0Writes erfolgreich. Schema192
+unveraendert; drei gezielte Parameterwerte, keine Fachdatenpromotion.
+[Abnahme, Firmenbindung und Rueckweg](CLUBUNIO-AGENT-BEXIO-PRODUCTION-20261207.md).
+
+
+## Zahlungskonten und dauerhafter Ereigniseingang (07.12.2026)
+
+Drei neue Tabellen verbinden Anbieter-Konten, Zahlungsvorgaenge und verschluesselte
+Ereignishinweise. Stripe/Payrexx mit Lease-Fencing, Dublettenschutz, begrenzten
+Wiederholungen und auditiertem Replay. App-Rechnungsversuche werden bei konfiguriertem
+Konto atomar zugeordnet; deaktivierte Konten sperren Button und POST.
+123 gezielte Tests/1085 Assertions; nach nativer Rechtekorrektur 28/265 erneut geprueft.
+21 Runtime-Dateien und drei additive Tabellen auf DEV, 55 native Rollbackchecks.
+Keine echten Zahlungen oder Anbieter-HTTP-Aufrufe. Gesamtlauf und exakte GitHub-
+Commitpruefung bleiben vor/nach jeder Synchronisation verbindlich.
+[Umfang, Abnahme und Transportgrenzen](CLUBUNIO-PAYMENT-EVENTS-DEV-20261207.md).
+
+## Worldline Saferpay nach Dokumentationsabgleich (06.12.2026)
+
+ReturnUrl-Objekt korrigiert, kurze Anbieterreferenzen und kontextgebundene IDs.
+Sieben synthetische Initialize-/Assert-/Capture-Ablaufe zentral in DE/EN;
+71 gezielte Tests/718 Assertions und 39 native DEV-Rollbackchecks erfolgreich.
+11 Runtime-Dateien ohne DDL ausgeliefert. Nur FC Horizon DEMO19490: Saferpay12
+bereit; App-Auswahl bleibt Stripe. Keine echten Zahlungen oder Rechnungsbuchungen.
+Stage/PROD unveraendert. Der komplette isolierte Gesamtlauf bleibt vor jedem Push
+verbindlich; der GitHub-Status ist fuer die jeweils gepushte Commit-ID zu pruefen.
+[Dokumentationsabgleich, Abnahme und offene Anbieterpruefungen](CLUBUNIO-SAFERPAY-DEV-20261206.md).
+
+## RaiseNow Initialisierung und Offline OAuth (06.12.2026)
+
+11 begrenzte Runtime-Dateien auf DEV ohne DDL nachgefuehrt. Zentraler Simulator
+mit synthetischem CHF-10-Ablauf und verschluesseltem Token-Cache; kein Netzwerk,
+keine echte Zahlung oder Rechnungsbuchung. 61 gezielte Tests/402 Assertions und
+28 native Rollbackchecks erfolgreich. Nur FC Horizon DEMO19490: RaiseNow8 bereit,
+Stripe3 fuer App unveraendert. Neue Labels DE/EN, keine App-/PROD-Aenderung.
+[Umfang, Sicherung und Abnahme](CLUBUNIO-RAISENOW-INITIALIZATION-DEV-20261206.md).
+
+## Integrationsframework auf DEV (06.12.2026)
+
+36 Runtime-Dateien und zwei additive Migrationen auf DEV; zentrale Verbindungen
+pro Mandant und dauerhafte Simulationsversuche. Verschluesselter Restore mit
+350 Tabellen, DDL-Rollbackprobe und 14 native Checks erfolgreich. Nur FC Horizon
+DEMO19490 fuer Stripe-Simulation eingerichtet; kein echter Zahlungstransport.
+RaiseNow-Hub-Eingaenge samt Signatur und separater Fassade nachgefuehrt,
+20 abschliessende native Rollbackchecks bestanden. Bexio-/ERPNext-Bestand erhalten,
+Stage/PROD unveraendert. App-Quellstand benoetigt
+neuen Build. Configcache-Freischaltung faellt bei Neuaufbau auf aus zurueck.
+[Umfang, Tests, Sicherung und Rueckweg](CLUBUNIO-INTEGRATION-PLATFORM-DEV-20261206.md).
+
+## Mobiler MFA-Uebergang ohne zweites Passwort (05.12.2026)
+
+Die Web-Korrektur03.12. liess mobile Pairings noch aus. Auch diese Fortsetzung
+nutzt jetzt den gerade verifizierten ersten Faktor; initialer App-Einstieg,
+MFA, Frische, Identitaets- und Geraetebindung bleiben erhalten.
+[Ursache, Abnahme und Auslieferungsstand](CLUBUNIO-MOBILE-MFA-STEPUP-20261205.md).
+
+## Realm-Praezisierung und App-Zugang (05.12.2026)
+
+Direkte Keycloak-Selbstregistrierung ist gemaess Betreiberkorrektur wieder aus;
+Passkeys, E-Mail-Bestaetigung und Passwortreset bleiben an. Das gilt wegen des
+gemeinsamen Realms auch fuer DEV. Der App-Registrierungsadapter wird fuer Stage
+und PROD aktiviert; keine DEV-App-Konfigurationspromotion. Je33 native Kopiechecks,
+PROD-Gate273 Checks und echte DE/EN-Einstiege erfolgreich. Passwortreset bereits
+vorhanden, App-Biometrie persoenlicher Geraete-Opt-in. Versand bleibt gesperrt.
+[Abnahme und Betrieb](CLUBUNIO-APP-REGISTRATION-CORRECTION-20261205.md).
+
+## Gemeinsame Keycloak-Kontoerstellung und Passkeys (05.12.2026)
+
+Historischer Zwischenschritt: direkte Kontoerstellung danach wieder aus,
+Passkeys und E-Mail-Bestaetigung erhalten; massgeblich ist die obige Praezisierung.
+
+Drei explizit freigegebene Realm-Schalter einschliesslich DEV aktiviert, keine
+Pi-/Stage-/PROD-App-Datei oder private App-Konfiguration ersetzt.17 native
+Identitaetschecks,273 PROD-Erhaltungschecks und DE/EN-Einstiege erfolgreich.
+MFA/Passkey-User-Verification und vorhandene Rechte erhalten; Versand gesperrt.
+Native App-Biometrie bereits vorhanden, je Geraet ueber Profil; kein neuer Build.
+[Gate, Sicherungen, Abnahme und Rueckweg](CLUBUNIO-IDENTITY-REGISTRATION-PASSKEYS-20261205.md).
+
+## Owner-ERPNext fuer DEV und Stage (04.12.2026)
+
+Beide ClubUnio-Instanzen verwenden jetzt das Owner-Kunden-/Supportinterface mit
+`https://erp-dev.clubunio.com` auf diesem Pi. Getrennte Support-API-Konten und
+Namespaces, keine Finanzberechtigungen. DEV-/Stage-Timer aktiv, je 15 native
+Checks und vier echte API-Lesepruefungen. ERPNext-Kopientest auf isolierter
+RAM-Datenbank bestanden, vorhandene Geschaeftsdaten erhalten. PROD unveraendert.
+[Migration, Sicherungen und Betrieb](CLUBUNIO-OWNER-ERPNEXT-PI-20261204.md).
+
+## Versandstopp und PROD-Rechnungspruefung (04.12.2026)
+
+DEV/Stage/PROD je22 Read-only-Checks der zentralen Mail-/Push-/Einladungssperre
+bestanden, HTTPS200. Freigabe weiterhin false, fruehestens10.12.2026 und nur
+manuell nach gepruefter Outbox. Bestehende native Konfiguration erhalten.
+Rechnungspruefung/Transferledger zusaetzlich auf PROD:55 native Checks,
+Migration192,273 Gate-Erhaltungschecks und Wiederholung0Writes; keine reale
+Nachricht oder externe Rechnungsuebertragung. [Versand](CLUBUNIO-MESSAGE-DELIVERY-20261204.md),
+[PROD-Auslieferung und gepruefter Wiederanlauf](CLUBUNIO-AGENT-BILLING-PROD-20261204.md).
+
+Direkte Apple-Wallet-/Meta-Transporte ebenfalls gesperrt; PROD-Unterkontakt-
+pruefung nachgezogen. Android0.1.0(29) intern verfuegbar, DEV/Stage-Katalog29.
+Kein oeffentlicher App-Release oder PROD-Updatebanner.
+[Android-Abnahme und Testzugang](https://github.com/davide-peixoto/clubunio_mobile/blob/main/docs/REGRESSION-ANDROID29-20261204.md).
+
+## Bexio-Rechnungsagent DEV/Stage (04.12.2026)
+
+15 gezielte Dateien pro Instanz, neue Transfer-Ledgertabelle mit minimalen Rechten,
+verschluesseltem Schema-Backup und DDL-Rollbackprobe. Je54 native Checks DE/EN,
+vollstaendiger Fixture-Rollback, HTTP200. Bestehende Konfiguration erhalten, keine
+PROD-Promotion. DEV-Testfirma live lesend bestaetigt; Stage-OAuth fehlt.
+[Belege, Grenzen und Migration](CLUBUNIO-AGENT-BEXIO-20261204.md).
+
+## ERPNext Owner-Support (04.12.2026)
+
+Owner-ERPNext-Kundencockpit und Issue-Anbindung ersetzen den aktiven Zammad-Pfad.
+PROD-Release auf PostgreSQL-/ERPNext-Kopien und ueber den verbindlichen
+SVS-Vertrag geprueft und aktiv:272 Erhaltungschecks, API4Checks und HTTPS200.
+DEV/Stage noch nicht ausgerollt; eigene stabile
+Namespaces und private API-Konfiguration erforderlich. Umsetzung und Abnahme:
+[ERPNext Owner-Support](CLUBUNIO-OWNER-ERPNEXT-SUPPORT-20261204.md).
+
+## Anmeldungsprozess ohne Versand auf allen Instanzen (04.12.2026)
+
+DEV auf Pi mit bestehender VPS-DB:69 Bestandsantraege migriert,55 historische
+Aufnahmen abgeschlossen,24 native App-Benutzer-Checks erfolgreich. Stage162/112,
+PROD96/73 mit37/24 Checks; alle Healths200. Zwei additive Migrationen,
+Prozess aktiv, Einladungs- und Anmeldungs-Mailversand explizit aus, keine neuen
+Konten. Originale Daten und Rechte erhalten, kontrollierte Adresse nur vorbereitet.
+PROD-Gate269 Erhaltungschecks, Wiederholung0Writes und Vertrag190 aktiviert.
+[Abnahme, Vorabkorrekturen, Rueckweg und Versandgrenzen](CLUBUNIO-REGISTRATION-PROCESS-PROMOTION-20261204.md).
+
+## Rechnungsagent auf DEV/Stage (04.12.2026)
+
+Bestehender Assistent um Saison-/Beitragspruefung, bestaetigte Entwurfserstellung
+und begrenzte Bexio-Pruefung erweitert. Zehn Dateien pro Instanz gezielt mit
+erhaltenen nativen Varianten/ACLs bereitgestellt; je40 native Checks DE/EN mit
+vollstaendigem Rollback, persistente Testdaten0 und Versand0. Health jeweils200,
+Konfiguration erhalten; PROD-Dateien bei Stage-Installation unveraendert.
+Keine DDL, keine echten Provideraufrufe oder produktiven Rechnungen.
+[Migration, Grenzen und Rueckweg](CLUBUNIO-AGENT-BILLING-20261204.md).
+
+## PROD: Delta-Schutz fuer lokale Daten und Vertreter (04.12.2026)
+
+Privaten VPS-Importer und Releasewrapper geprueft aktualisiert; kein App-Code,
+keine ENV-/Konfigurationspromotion.348 interne native Erhaltungspruefungen,
+268 Releasechecks und95 Integrationstabellen auf frischen Kopien erfolgreich.
+128 Fachtests/1034 Assertions,16 Wrappertests, DE/EN gruen. Live-Baseline/Ledger
+und zehn native Bereiche unveraendert, Frozen-Hashes exakt, Importfreigabe aktiv,
+HTTPS200. Kein Live-Delta; bestehender12-Stunden-Aufruf unveraendert.
+[Release und Migrationsplan](CLUBUNIO-DELTA-PRESERVATION-20261204.md).
+
+## PROD: Vertreter im Mitgliederdossier oeffnen (04.12.2026)
+
+Eine Callbackzeile in RepresentativesRelationManager korrigiert, native
+Dateivarianten und POSIX-ACLs erhalten.64 Tests/408 Assertions, DE/EN3079 Keys,
+je13 native Kopie-/Live-Checks READ ONLY, PROD-Gate268 Erhaltungschecks und
+HTTPS200 erfolgreich. Keine DDL/DML oder Konfigurations-/Rechteaenderung;
+DEV/Stage nicht ausgeliefert.
+[Releasebeleg und Rueckweg](CLUBUNIO-REPRESENTATIVE-TAB-20261204.md).
+
+## SV Sissach Vereins-KI auf allen Instanzen freigegeben (04.12.2026)
+
+DEV/Stage/PROD verifiziert und aktiviert, Datenschutz bestaetigt; auf expliziten
+Benutzerwunsch identisches PROD-Projekt und gleicher Key, je USD30 Monatsbudget.
+Echte Verbindungen HTTP200 samt Bildmodell; keine kostenpflichtigen Testbilder.
+PROD-Gate268 Erhaltungschecks, Wiederholung0Writes, Schema/Runtime unveraendert.
+[Abnahme, Ausnahme und Rueckweg](CLUBUNIO-SVS-AI-ACTIVATION-20261203.md).
+
+## Mitgliederdubletten auf PROD zusammengefuehrt (04.12.2026)
+
+3909 auf4816 und4771 auf4794:13 Rechnungen, fuenf Bexio-Verknuepfungen und alle
+gefundenen Abhaengigkeiten erhalten; Altzeilen entfernt. Alte Import-/Bexio-
+Identitaeten bleiben am Ziel erhalten.36 Tests/618 Assertions, je15 native
+Pruefungen, PROD-Gate268 Erhaltungschecks und Delta-Wiederholung0Writes gruen.
+Schema188 unveraendert, HTTPS200; DEV/Stage unveraendert.
+[Merge, Historie und Rueckweg](CLUBUNIO-MEMBER-MERGE-20261203.md).
+
+## Rechnung an Mitglied selbst auf allen Instanzen (03.12.2026)
+
+Altersunabhaengige Auswahl und Standard fuer leere Formulare auf DEV/Stage/PROD.
+Je25 native Checks, PROD-Kopie/Datenerhaltung und Wiederholung0Writes erfolgreich.
+Android27 signiert/validiert, kein Store-Upload; iOS-Neubuild am Mac offen.
+[Release und Abnahme](CLUBUNIO-BILLING-SELF-20261203.md).
+
+## Bestaetigte Verbandszuordnungen auf PROD (03.12.2026)
+
+16 direkt bestaetigte Dossiers um53 Felder korrigiert/ergaenzt; erneuter
+Abgleich0Writes. PROD-Gate268 Checks, separate Daten-/Deltawiederholung0Writes,
+346 andere Tabellen erhalten, verschluesselte Sicherung und HTTPS200.
+Zwei bestaetigte Dubletten-Merges am04.12.2026 abgeschlossen;
+vier unbekannte Quellzuordnungen offen. DEV/Stage und Original-XLS unveraendert.
+[Umfang, Kopieabnahme und Merge-Pendenzen](CLUBUNIO-ASSOCIATION-REVIEWED-20261203.md).
+
+## KI-Menuebilder im Clubhaus (03.12.2026)
+
+Manuelle Bilderstellung mit privater Vorschau, Uebernehmen/Verwerfen und
+Veroeffentlichung ueber den Menue-Snapshot. Vereins-KI samt Budget/Freigabe
+erforderlich; keine automatische Generierung oder Wiederholung. DEV/Stage/PROD
+installiert, PROD-Gate268 Erhaltungschecks und0 Wiederholwrites.
+Lokal61 Tests/373 Assertions, DE/EN3079 Keys;
+je26 native Rollbackchecks ohne kostenpflichtige Provideraufrufe. Keine DDL,
+Demo-Inhalte nur DEV/Stage. [Bedienung und Releasebeleg](CLUBUNIO-CLUBHOUSE-MENU-IMAGES-20261203.md).
+
+## Vollstaendige AHV in berechtigten Dossiers (03.12.2026)
+
+DEV/Stage/PROD: eigene und berechtigt zugeordnete Dossiers zeigen die volle AHV
+im Web und in der vorhandenen App. Eltern-/Teamrechte werden frisch geprueft;
+fremde Dossiers und Kontaktlisten geben keine AHV aus. Speicherung verschluesselt.
+Je25 native Pruefungen, vier lokale Tests/elf Assertions, DE/EN3079 Schluessel,
+PROD-Gate268 Erhaltungschecks und HTTPS200. Kein Schema-/Live-Datenimport;
+Pruef-XLS und manuelle Zuordnungsfaelle unveraendert.
+[Zugriff, Abnahme und Rueckweg](CLUBUNIO-MEMBER-AHV-20261203.md).
+
+## Clubhaus Signage auf Stage/PROD nachgezogen (03.12.2026)
+
+DEV unveraendert mit3 Demokarten/20 Artikeln; Stage zusaetzlich20 Demoartikel,
+PROD nur Funktion ohne Demo-Inhalte/-Foto. Je15 native Fachchecks und HTTPS200;
+PROD-Release-Gate mit268 Erhaltungschecks, frischer Kopie und0 Wiederholwrites.
+Keine DDL oder Betriebsumstellung. [Release und Migrationsplan](CLUBUNIO-CLUBHOUSE-SIGNAGE-PROMOTION-20261203.md).
+
+## Provider-Nachabnahme erfolgreich (03.12.2026)
+
+Vier echte Providerchecks erfolgreich:42 Azure- und31 native DEV-Assertions.
+Keine neue Rechnung/Versand/Zahlung, keine Runtime-Promotion. Chrome-Datenschutz
+DE/EN sichtbar; interaktive DEV-Abnahme wartet auf Login/MFA.
+[Nachweis und Grenzen](CLUBUNIO-PROVIDER-BROWSER-ACCEPTANCE-20261203.md).
+
+## Passwort vor MFA nur einmal (03.12.2026)
+
+Web-Rollen-Step-up verwendet die bestehende Fuenf-Minuten-Frische statt
+max_age=0; Konto-/Subjectbindung und MFA bleiben zwingend. Fehler mit echtem
+DEV-Provider reproduziert, korrigierter MFA-Abschluss signiert geprueft.
+DEV/Stage/PROD je22 native Checks; PROD-Gate268 Erhaltungschecks bestanden.
+[Abnahme, Release und Rueckweg](CLUBUNIO-MFA-STEPUP-20261203.md).
+
+## PROD: bestaetigte Ba-Absagen geben datierte Belegung frei (03.12.2026)
+
+Fuenf neue Ausnahmen fuer01./08./15.12. Kunstrasen und24./31.12. Halle;
+zehn Auditzeilen, keine Wochenplan-/Mannschaftstermin-/Altlinkaenderung.
+346 andere Tabellen auf Kopie erhalten, Wiederholung0Writes und automatische
+Ba-Planung ohne Neuerzeugung.68 Tests/716 Assertions, DE/EN3079 Schluessel,
+PROD-Gate268 Erhaltungschecks und native Liveprojektion/HTTPS200 erfolgreich.
+Nur PROD-Datenkorrektur, kein Code-/Schema-/ACL-/Provider-/Nachrichtenrollout.
+[Abnahme, Sicherung und Rueckweg](CLUBUNIO-BA-TRAINING-CANCELLATIONS-20261203.md).
+
+## Clubhaus Signage auf DEV (03.12.2026)
+
+18 SHA-gepruefte Runtime-Dateien gezielt installiert, keine DDL/Konfiguration.
+15 native Rollbackchecks, DE/EN-Komponentenrender je20 Artikel/4 DEMO-Sponsoren,
+24 statische Browserlayouts; CSS/JS/bisherige Signage HTTPS200.
+Karten21/22/23 und Tagesangebot fuer interne Vorschau vorbereitet, weiterhin
+Entwuerfe; neuer oeffentlicher Clubhaus-Schalter aus (HTTPS404).
+Dateirueckweg `/root/clubhouse-signage-dev-1796329330508704347`.
+Stage/PROD unveraendert. [Release und Migrationsplan](CLUBUNIO-CLUBHOUSE-SIGNAGE-20261203.md).
+
+## Aufnahme und Kontodatenschutz auf DEV/Stage/PROD (03.12.2026)
+
+DEV186, Stage187, PROD188 Migrationen; je53 native Rollbackchecks erfolgreich.
+PROD-Gate268 Datenerhaltungschecks, Kopiedelta konfliktfrei/Wiederholung0Writes;
+kein Live-Import, Health und DE/EN-Datenschutzseiten200. Chrome-Endabnahme wegen
+DNS-Fehler separat offen. Android26 lokal signiert/validiert; Geraeteabnahme offen. Keine automatische
+Altantragsuebernahme oder Storeveroeffentlichung. [Releasebeleg](CLUBUNIO-ADMISSION-PRIVACY-RELEASE-20261203.md).
+
+## Clubhaus-Demokarten SV Sissach (03.12.2026)
+
+Nur DEV/Mandant4: Karten21/22/23 mit 20 Demoartikeln als Entwurf ohne Kanaele
+angelegt. Bestandskarte6 erhalten; Wiederholung0Writes an Menuekarten.
+Keine DDL, Konfiguration oder Veroeffentlichung; Stage/PROD unveraendert.
+[Daten und Rueckweg](CLUBUNIO-CLUBHOUSE-DEMO-20261203.md).
+
+## Eindeutige Verbandsdaten auf PROD uebernommen (03.12.2026)
+
+Nach ausdruecklicher Freigabe81 Dossiers um216 Angaben korrigiert/ergaenzt,
+darunter zehn Geburtsdaten,78 PersonIDs und eine fehlende eigene E-Mail.
+Bestehende E-Mails, Namen, Adressen und Nominierungen erhalten. Kopieabnahme
+mit Datenwiederholung0Writes und erhaltenen Korrekturen nach Delta-Merge.
+PROD-Gate257 Erhaltungschecks gruen, Schema/Runtime unveraendert, HTTPS200;
+DEV/Stage unveraendert.22 Quellfaelle und gezielte Kennnummernausnahmen offen.
+[Freigabe, Abnahme und Rueckweg](CLUBUNIO-ASSOCIATION-AUTHORISED-20261203.md).
+
+## Gesamtcheck bereinigt und in CI abgesichert (03.12.2026)
+
+Alle126 zuvor fehlgeschlagenen Tests bereinigt. Vollstaendige Suite auf Windows
+und Linux:je2299 bestanden,0Fehler;1295 Opt-in-Checks weiterhin uebersprungen.
+Gesamte Regression jetzt automatisch in CI, separater Plattform-/PostgreSQL-Lauf
+ebenfalls gruen. DEV/Stage/PROD mit je17 nativen Rollbackchecks, PROD-Gate mit257
+Erhaltungschecks bestanden; keine Datenmigration, alle Healthchecks200.
+[Ursachen, Abnahme, CI und Rueckweg](CLUBUNIO-SUITE-FIXES-20261203.md).
+
+## Mitgliederdossier nach Speichern aktuell (03.12.2026)
+
+Nach erfolgreicher Bearbeitung werden die bestehende Seiteninstanz und geladene
+Beziehungen erneuert: Stammdaten, Titel, Kontaktlinks und Status-/Typbezeichnungen
+zeigen sofort den gespeicherten Stand. DEV/Stage/PROD mit je17 nativen
+Rollbackchecks,71 Tests/437 Assertions und DE/EN geprueft. PROD-Gate mit257
+Erhaltungspruefungen,0 Importaenderungen, Schema unveraendert; HTTPS200.
+[Ursache, Abnahme und Rueckweg](CLUBUNIO-MEMBER-VIEW-REFRESH-20261203.md).
+
+## Rechnung an Mitglied nach Geburtsdatum-Korrektur (03.12.2026)
+
+Empfaengerauswahl beruecksichtigt jetzt das aktuelle Geburtsdatum und die Firma
+im Bearbeitungsentwurf. Volljaehrige koennen sofort Mitglied selbst waehlen;
+vorhandene Nominierungen bleiben explizit. DEV/Stage/PROD mit je18 nativen
+Rollbackpruefungen,69 Tests/419 Assertions und DE/EN geprueft. PROD durch
+Release-Gate mit257 Erhaltungschecks,0 Importaenderungen und unveraendertem
+Schema ausgeliefert. [Ursache, Abnahme und Rueckweg](CLUBUNIO-MEMBER-BILLING-DRAFT-20261203.md).
+
+## Websiteanfragen im ERPNext-CRM (03.12.2026)
+
+Formularanfragen werden verschluesselt zwischengespeichert und automatisch als
+Lead/Anfragenotiz uebernommen. Dedupe, Wiederholungen und DE/EN geprueft;
+vorhandene Leadangaben/Status erhalten. Private Bridge ohne ERP-Webzugangsdaten.
+[Abnahme, Sicherung und Rueckweg](CLUBUNIO-WEBSITE-CRM-20261203.md).
+
+## Gefuehrte Aufnahme (03.12.2026)
+
+Additive Aufnahme-/Beitragsmigration auf der DEV-Datenbank am VPS nach echter
+Restore- und Rollbackprobe; geschuetzter Dateidelta am Pi und native Fachabnahme.
+Bestehende Fachdaten, ENV, Composer und Providerfreigaben erhalten.
+Basis inzwischen separat auf Stage/PROD ausgeliefert. Die fortgesetzte DEV-
+Verwaltungsabnahme im integrierten Browser prueft Aufnahme, U18-Vertretungsnachweis,
+Lizenz,50%-Entscheid und Warteliste. Neue deckende Dialoge, schnellerer Formularaufbau
+und sofortige Tab-Zaehler nur DEV,74 Tests und26 native Checks gruen.
+Altdatenuebernahme nur mit Rollback geprobt; restliche Rollen-/Geraeteabnahme offen.
+Eigenes TL-Demokonto nur auf DEV bereit, MFA nicht ausgenommen. Acht native
+Rechtechecks gruen; Erstlogin mit MFA-Einrichtung noch durchzufuehren.
+[Ablauf, Sicherung und Pilotfreigabe](CLUBUNIO-ADMISSIONS-20261203.md).
+
+## ERP-Anmeldung mit ClubUnio beschriftet (03.12.2026)
+
+Button DE/EN: «Anmelden mit ClubUnio» / «Login with ClubUnio».
+Nur Anzeigename angepasst; Provider-ID, Callback, MFA und Zugangsdaten erhalten.
+[Abnahme und Release](CLUBUNIO-ERPNEXT-KEYCLOAK-20261203.md#anzeigename-clubunio-03122026).
+
+## ERPNext: Schweizer Paket produktiv (03.12.2026)
+
+Swiss Accounting Software0.0.6 nach nativer Kopieabnahme und PROD-Gate installiert.
+Manuelle CH-QR-Werkzeuge mit109 DE/EN-Texten; Zahlungsautomatisierung hart gesperrt.
+36 Regressionstests, QR-PDFs DE/EN, HTTP403-Sperre und Restore von805 Tabellen
+erfolgreich. Vorhandene Gesellschaft und Fachdaten erhalten; ERP-Mail/Scheduler pausiert.
+[Release, Abnahme und Rueckweg](CLUBUNIO-ERPNEXT-SWISS-20261203.md).
+
+## ERPNext mit Keycloak und persoenlichem Administrator (03.12.2026)
+
+Nativer Keycloak-Login und `info@clubunio.com` als System-/Vertriebsadministrator
+mit44 Verwaltungsrollen aktiviert. Eigener OIDC-Client, exakter HTTPS-Callback,
+Plattform-MFA-ACR und gesperrtes Social-Signup. Kopie-/HTTP-Pruefungen und
+PROD-Gate257 Erhaltungspruefungen erfolgreich; Sicherung mit797 Tabellen restauriert.
+Firmenassistent offen, keine Website-/SMTP-Umschaltung.
+[Einrichtung, Abnahme und Rueckweg](CLUBUNIO-ERPNEXT-KEYCLOAK-20261203.md).
+
+## ERPNext-Produktivsoftware bereitgestellt (03.12.2026)
+
+Eigener ERPNext16.62.0/Frappe16.62.1-Stack auf `erp.clubunio.com`, separate
+MariaDB11.8.10 und Redis8.6.8; RunCloud-MariaDB11.4.13 unveraendert. HTTPS,
+Administratorlogin, leere CRM-APIs und797 Tabellen per Restore geprueft.
+PROD-Gate257 Erhaltungspruefungen, Wiederholung0Writes; ClubUnio unveraendert.
+Firmenassistent bleibt offen; SMTP/Scheduler pausiert und Website nicht umgestellt.
+[Release, offene Einrichtung und Rueckweg](CLUBUNIO-ERPNEXT-PRODUCTION-20261203.md).
+
+## PROD: Altbelege als Ansichtsarchiv (03.12.2026)
+
+6'360 migrierte Rechnungen aus abgeschlossenen Saisons ohne Bexio-Verknuepfung
+aus Standardlisten/-uebersichten ausgeblendet. Backend-/Portalfilter und
+bestehende App-Historie blenden sie wieder ein; Rechte und Originale erhalten.
+Code-only, keine Schema-/Baselineaenderung.58 Tests/851 Assertions, DE/EN und
+frische native PROD-Kopie erfolgreich; DEV/Stage nicht ausgerollt.
+PROD-Gate257 Erhaltungspruefungen, Wiederholung0 Writes. Zwischenzeitlichen500
+durch verlorene Datei-ACLs mit separatem Gate behoben; App-Benutzer-Bootstrap,
+HTTPS200 und echter Browserfilter3'375/9'735/3'375 erfolgreich geprueft.
+[Regel, Betriebsnachweis und Rueckweg](CLUBUNIO-LEGACY-INVOICE-ARCHIVE-20261203.md).
+
+## Hilfebibliothek auf Stage/PROD (03.12.2026)
+
+34 App-/60 Web-Anleitungen jeweils DE/EN mit 56 neuen/geänderten Schrittbildern
+gezielt auf Stage und PROD ausgeliefert. Je 766 native und 69 HTTPS-Prüfungen
+erfolgreich. PROD über verbindliches Release-Gate: Schema/Runtime unverändert,
+257 Erhaltungsprüfungen und Wiederholung 0 Writes; keine Live-Datenpromotion.
+DEV auf dem Pi unverändert. Kein neuer App-Build für die Inhaltsaktualisierung.
+[Release, Nachweise und Rückweg](CLUBUNIO-HELP-LIBRARY-RELEASE-20261203.md).
+
+## Mobile Login Stage/PROD:404 korrigieren (02.12.2026)
+
+Einladungsschalter und bestehende mobile Anmeldung entkoppelt; nativen Pairing-
+Browserstart unter Erhalt der nativen Sicherheitsanpassungen korrigiert.
+39 Tests/224 Assertions und beide frischen Kopien gruen. Stage/PROD gezielt
+ausgeliefert; HTTPS-Einstieg200/302 bis Keycloak, Health jeweils200. PROD-Gate
+mit257 Erhaltungspruefungen erfolgreich, keine Live-Deltauebernahme. Echte
+iPhone-Abnahme noch vom Benutzer zu bestaetigen; kein App-Neubau erforderlich.
+[Details und Grenzen](CLUBUNIO-MOBILE-LOGIN-REPAIR-20261202.md).
+
+## SV Sissach: PROD-Startpaket abgeschlossen (02.12.2026)
+
+Nur PROD: SMTP verschluesselt/Versand aus, Custom Domain und Signage-Alias
+inaktiv vorbereitet, Kiona/Alban als Vereinsadmins verknuepft.28 Mannschaften,
+374 neue Termine/14 geschuetzte bestehende; Aussenplaetze konfliktfrei,
+Hallen unveraendert. Zwei gezielte Timer fuer SFV und stille Terminplanung
+aktiv und erfolgreich ausgefuehrt.26 Tests/134 Assertions, native Kopie,
+Release-Gate und verschluesselte Abschlusssicherung erfolgreich.
+[Nachweise, offene Schritte und Rueckweg](CLUBUNIO-SVS-PROD-STARTUP-20261202.md).
+
+## Bexio-Historie auf PROD (02.12.2026)
+
+2'937 Rechnungen ergaenzt,424 Prueffaelle, vorhandene Rechnungen/Positionen
+erhalten. Eigene PROD-OAuth-Verbindung zur Firma Sportverein Sissach;
+nur GET, keine Sendungen/Zahlungen oder regelmaessigen Bexio-Jobs.
+33 Tests/608 Assertions, Kopie/Wiederholung und Release-Gate erfolgreich.
+[Nachweise und Rueckweg](CLUBUNIO-BEXIO-HISTORY-PROD-20261202.md).
+
+## Store-Review und ClubUnio-Markenpraesenz vorbereitet (02.12.2026)
+
+Nur Stage-Demodaten angelegt: Mandant184, sechs synthetische Mitglieder, ein
+Team/vier Trainings, zwei noch deaktivierte Reviewkonten und eigene Managed-
+Ablage. Native Isolation/read-only gruen; Keycloak-Provisionierung und echte
+Geraetelogins offen. Mobile-Branding/Storeentwuerfe lokal vorbereitet, keine
+PROD-/Storeaenderungen oder neue Updatekatalogfreigabe.
+[Umfang, private Ablage und Abnahme](CLUBUNIO-STORE-REVIEW-PREPARATION-20261202.md).
+
+## PROD-Supportzugriff korrigiert (02.12.2026)
+
+Nur PROD: Web-/Filament-Middleware des vorhandenen Owner-Supports eingebunden.
+Kopie3 Tests/22 Assertions, lokal16 Tests/466 Assertions, Release-Gate257
+Erhaltungspruefungen und echte Bexio-Seite im Browser erfolgreich. Keine DDL,
+Rollen- oder Providerfreigabe durch diese Korrektur; OAuth inzwischen abgeschlossen.
+[Belege und Rueckweg](CLUBUNIO-OWNER-PROD-WIRING-20261202.md).
+
+## Freigabezentrale: Kontextlisten ausgeliefert (02.12.2026)
+
+Sieben gezielte Dateien auf DEV/Stage/PROD, bestehende native Sprachwerte und
+Konfiguration erhalten. DEV8 Spesen in DE/EN nativ gerendert und mit Vorschau
+abgeglichen, alle Queuepruefungen READ ONLY.22 lokale Tests/241 Assertions und
+PROD-Desktop/Mobile gruen; keine echte Freigabe oder Datenmigration durchgefuehrt.
+[Nachweise, Altbeleg-Hinweis und Rueckweg](CLUBUNIO-APPROVAL-CONTEXT-20261202.md).
+
+## Verbandsdaten ergaenzt und SFV-Dossier angebunden (02.12.2026)
+
+PROD489 Dossiers um1301 fehlende Werte ergaenzt:488 PersonIDs,159 Passnummern,
+121 J&S-Nummern,216 verschluesselte AHV und weitere fehlende Angaben.
+Keine Bestandswerte oder Adressen ersetzt. DEV/Stage nur Schema/Code und
+synthetische QA;0 weitere automatische Schreibkandidaten.102 Verbandsfaelle
+zur manuellen Pruefung,42 bisherige Vertreter-Pendenzen unveraendert.
+SFV-Clubdaten/Fotoproxy implementiert;7 SFV-Einstellungen aus PHPMaker-PROD
+verschluesselt uebernommen. Bestehende SFV-API200, neue Clubrouten404;
+SFV-Staging lehnt bestehende Zugangsdaten mit401 ab. Providerfreigabe offen. [Details, Sicherungen und Rueckweg](CLUBUNIO-ASSOCIATION-SYNC-20261202.md).
+
+## Zwei bestaetigte Organisationen zugeordnet (02.12.2026)
+
+PROD: Firma ClubUnio-ID4452 und Verband Mitgliedsnummer918 (ClubUnio-ID3333)
+als Organisation erfasst und Rechnung an Mitglied gesetzt. Urspruengliche
+Namen/Kontakte erhalten,42 Mitglieder-Migrationsfaelle verbleiben.
+[Identitaetspruefung, Sicherung und Rueckweg](CLUBUNIO-CONFIRMED-ORGANISATIONS-20261202.md).
+
+## Restfaelle geprueft und weitere Zuordnungen erledigt (02.12.2026)
+
+PROD3 weitere Mitglieder ueber vollstaendigen Elternkontakt trotz unvollstaendiger
+zweiter Elternangabe zugeordnet; Originale erhalten. Verbleibenden Anmeldungs-
+Migrationsfall ebenfalls erledigt. Jetzt44 Mitgliederfaelle und0 Anmeldungs-
+Reviews:32 ohne Geburtsdatum,12 Minderjaehrige ohne nutzbaren Elternkontakt.
+129 Tests/791 Assertions und je48 native Rollbackchecks; DEV/Stage/PROD
+gesichert nachgezogen. [Analyse, Details und Rueckweg](CLUBUNIO-REMAINING-REVIEWS-20261202.md).
+
+## Anmeldungsreferenzen aus Originalkatalogen restauriert (02.12.2026)
+
+DEV69 migrierte Anmeldungen geprueft: bereits gueltig, keine DB-Aenderung.
+Stage-Refresh81 und PROD95 verschluesselte Payloads nach Vorschau und echter
+Backup-Restoreprobe gezielt korrigiert. Alle vier eingebetteten Lookupreferenzen
+wieder gueltig, sonstige Daten/Status/Rechte erhalten. Import-Automation nicht
+umgestellt; Kandidat fuer gesondert freizugebenden Import-Nachlauf vorbereitet.
+[Quelle, Tests, Sicherungen und verbleibende Freigabe](CLUBUNIO-REGISTRATION-LOOKUP-RECOVERY-20261202.md).
+
+## Anmeldungen: Bearbeiten und Laenderauswahl (02.12.2026)
+
+Vier gepinnte UI-/Sprachdateien auf DEV installiert; native DE/EN-Formulare,
+Speichern/Audit/Revision und Rechte in19 Rollbackchecks geprueft. Stage/PROD
+ebenfalls installiert und im Browser getestet. DEV-Browser derzeit wegen
+DNS_PROBE_FINISHED_NXDOMAIN nicht abgenommen. Keine Env-/Rechte-/DB-Aenderung.
+[Nachweis, Alt-ID-Nacharbeit und Rueckweg](CLUBUNIO-REGISTRATION-FORM-20261202.md).
+
+## Sponsorstatus oder Mitgliederart ebenfalls Eigenempfaenger (02.12.2026)
+
+DEV/Stage/PROD je39 weitere offene Sponsorfaelle auf Rechnung an Mitglied
+gesetzt. PROD86→47 offene Mitgliederfaelle;1 Anmeldung separat unveraendert.
+Status- und Artkatalog sauber getrennt, Verstorben nicht als Sponsor erkannt.
+121 Tests/705 Assertions, je44 native Rollbackchecks und frische Restorepruefung.
+[Regel, Zaehler und Rueckweg](CLUBUNIO-SPONSOR-REVIEW-RULES-20261202.md).
+
+## Lieferanten und Eltern-Fallback nachgezogen (02.12.2026)
+
+Status oder Mitgliederart Lieferant wie Firma behandeln; bisherige Mutter-/
+Vaterdaten fuer Mitglieder und Anmeldungen nutzen: alte Rechnungsauswahl,
+sonst Vater, dann Mutter. DEV/Stage/PROD gesichert und nachgezogen. PROD3 weitere
+Lieferanten,8 Mitgliederfaelle und21 Anmeldungen zugeordnet;86 Mitgliederfaelle
+und1 Anmeldung verbleiben. Keine manuelle Wahl ueberschrieben, keine Logins.
+[Regeln, Tests, Zaehler und Rueckweg](CLUBUNIO-PARENT-RECIPIENT-RULES-20261202.md).
+
+## Offene Bestandsfaelle nach freigegebenen Regeln reduziert (02.12.2026)
+
+Firmen und belegbar Volljaehrige in offenen Mitgliederfaellen gezielt auf
+Rechnung an Mitglied gesetzt; Inaktive aus der offenen Nacharbeit genommen.
+PROD1036→97 offene Mitgliederfaelle;22 Anmeldungen separat unveraendert.
+Keine Daten ergaenzt oder manuellen Zuordnungen ueberschrieben. DEV/Stage/PROD
+gesichert, angewandt und geprueft;117 Tests/684 Assertions, je25 native Checks.
+[Regeln, Bestandszahlen, Sicherungen und Rueckweg](CLUBUNIO-BILLING-REVIEW-RULES-20261202.md).
+
+## Migrationsfaelle zur manuellen Bearbeitung (02.12.2026)
+
+Arbeitsliste fuer Mitglieder und Anmeldungen auf DEV/Stage/PROD bereitgestellt:
+Pruefgruende, Suche, Bearbeitungsstand und direkte bestehende Bearbeitungswege.
+Manuelle Korrekturen erhalten, kein erneuter Backfill.115 Tests/665 Assertions
+und je16 native Rollbackchecks gruen. Bestehende Browserabnahme vom Benutzer
+bestaetigt; neue Liste technisch geprueft.
+[Bedienung, Berechtigungen, Sicherungen und Grenzen](CLUBUNIO-MIGRATION-REVIEW-LIST-20261202.md).
+
+## Dossierreiter umgebrochen (02.12.2026)
+
+Drei-Dateien-Layoutdelta auf DEV installiert, Ausgangs-/Zielhashes und PHP-Lint
+geprueft. Dossierbereiche bleiben ohne horizontalen Scrollbalken erreichbar;
+Desktop/1280/Mobile390 im angemeldeten Browser bestaetigt. Neun Tests/207
+Assertions und DE/EN-Pruefung gruen. Keine Daten-/Rechte-/Configcacheaenderung,
+kein Poolneustart. Nachfolgend auch Stage/PROD nach Freigabe ergaenzt und
+im Browser geprueft; native Profilfoto-Erweiterungen und Konfigurationen erhalten.
+[Sicherung, Migration und Rueckweg](CLUBUNIO-DOSSIER-TABS-20261202.md).
+
+## Keycloak-Verknuepfungsseiten ausgeliefert (02.12.2026)
+
+DEV zuerst, danach Stage/PROD: kontrastreiche Meldungen, Glass-Buttons und
+mobile Verknuepfungsseiten. DE/EN-Vorschau und echte Fehlerseiten geprueft.
+Keine Authentifizierungslogik oder Migration geaendert.
+[Abnahme und Rueckweg](CLUBUNIO-KEYCLOAK-FEEDBACK-20261202.md).
+
+## DEV-/Stage-/PROD-SSO aktiv (02.12.2026)
+
+13 Auth-/Sitzungsdateien je Instanz zusammengefuehrt und installiert,
+dauerhaftes SSO-Flag/Cache gezielt gesetzt. Eine Stunde Inaktivitaet,
+interaktionsgesteuerte Erneuerung; Hintergrundpolls halten nicht offen.
+Gemeinsamer Keycloak-Flow fuer sieben Clients; Plattform bleibt MFA-pflichtig.
+Je 34 native Rollbackchecks und separater echter Provider-SSO-/Refresh-/Logouttest
+gruen. Keine DDL, sonstige Env-/Cachewerte und Composer-Lock erhalten.
+[Abnahme, bestehende Zehnstundengrenze und Rueckweg](CLUBUNIO-WEB-SSO-20261201.md).
+
+## Stage-/PROD-Nachzug und Mitgliederanmeldungen (02.12.2026)
+
+DEV-Abschluss geprueft; Stage17 und PROD21 Migrationen sowie die offenen
+Backendpakete installiert und nativ geprueft. Mitglieder/Anmeldungen auf
+gesetzliche Vertretung vorbereitet, eindeutige Faelle migriert; fachliche
+Reviewfaelle bleiben offen. Formulare DE/EN angepasst, keine neuen Loginrechte.
+[Bestandszahlen, Pruefungen, Sicherungen und verbleibende Abnahmen](CLUBUNIO-PENDING-PROMOTION-20261202.md).
+Fruehere DEV-only-/PROD-unveraendert-Abschnitte sind historische Staende.
+
+## App-Trainingswiederherstellung auf DEV (02.12.2026)
+
+Einzeltermin-Restore mit Revision, Update-/Restore-Rechten und Platzkonflikt-
+pruefung auf DEV aktiv; Pushwarnung nutzt aktuelle Anbindung. 41 native
+Controllerchecks plus 24 Regressionchecks mit Rollback, 77 PHP- und 41 Fluttertests
+gruen. Android-SVS-Testkandidat2.0.0+3 lokal; Geraete-/Browserabnahme pendent.
+Stage/PROD unveraendert. [Vertrag, Migration und Rueckweg](CLUBUNIO-MOBILE-TRAINING-RESTORE.md).
+
+## Gemeinsame Materialverwaltung ausgeliefert (01.12.2026)
+
+37 gezielt integrierte Dateien auf DEV; verschluesselte Sicherung, echter Restore
+und DDL-Rollback vor der Auslieferung erfolgreich. Abschliessend 101 native Checks mit echtem
+Quittungs-PDF und DE/EN-Seitenrender bestanden; synthetische Daten vollstaendig
+zurueckgerollt, keine externen Aufrufe. Derselbe Fachstand auf Stage separat
+geprueft, PROD unveraendert.
+
+Historische Nachweise gestagt: ein SV-Sissach-Prueffall, keine Anfangsmengen;
+vier Testmandanten ohne Chief ausgelassen. Fachlicher Abgleich bleibt offen.
+Begrenzte angemeldete DEV-Sichtpruefung: Materialseite, neue Reiter, Dressliste
+und Erfassungsdialog mit Aufdrucken ohne Speichern geprueft. Sport-Menuezuordnung
+mit engem Zwei-Dateien-Nachlauf ausgeliefert und nativ geprueft. Keine vollstaendige Browser-/
+Rollenfreigabe; physische App-/iOS-Abnahme weiterhin offen. Desktop/390-Pixel-
+Sichtpruefung und Formularkorrektur auch auf Stage bestaetigt; kein echter Empfang.
+[Materialverwaltung: Migration, Auslieferungsnachweise und Rueckweg](CLUBUNIO-MATERIAL-INVENTORY.md).
+
+## DEV-Browserabnahme: Materialdialog korrigiert, Gesamtpruefung offen (01.12.2026)
+
+Angemeldetes Dashboard und Material-Erfassungsdialog geprueft. Verschachtelte
+Formulare im Auswahlwertdialog behoben, Zuruecksetzen klar benannt und DE/EN-
+Leertext korrigiert; vier Dateien auf DEV, Konfiguration unveraendert.
+Drei gezielte Tests/64 Assertions und native DE/EN-Renders gruen. Wiederholte
+Chrome-Steuerungszeitlimits verhindern die vollstaendige Clubhaus-/Beitrags-/
+Owner-Abnahme; keine Gesamtfreigabe. Stage/PROD unveraendert.
+[Pruefumfang, Belege und Rueckweg](CLUBUNIO-DEV-BROWSER-ACCEPTANCE-20261201.md).
+
+
+## Trainingsabsage gibt Platzslot frei (01.12.2026)
+
+Fuenf Laufzeitdateien aus `0c3cc71c` mit nativen PostgreSQL-Varianten
+zusammengefuehrt, dazu ein CLI-QA-Werkzeug auf bestehendem DEV-Release
+`20261128-clubunio-bexio-members-v1`. Keine DDL oder Bestandskorrektur.
+Erweiterte Kandidatenpruefung ausserhalb der Webwartung: 71 Checks; danach
+24 Checks ueber installierte Klassen mit echtem synthetischem Trainer und
+vollstaendigem Rollback. FPM geprueft/graceful geladen, HTTP200/302/401.
+Sechs Quelldigests und unveraenderte Env-/Configcache-/Composer-Lock-Bytes
+bestaetigt; parallele MFA-Konfiguration erhalten. Sicherung und Receipt unter
+`/root/team-training-cancellations-dev-20261201-1796159305817039301`.
+Stage/PROD unveraendert. Physische Push-/Browserabnahme separat offen.
+[Migration, praktischer Rueckweg und Performance-Abnahme](CLUBUNIO-TEAM-TRAINING-CANCELLATIONS.md).
+
+Performance-Folgepaket `cdfda049` ebenfalls auf DEV: vier Services plus QA,
+native Originale/Receipt unter
+`/root/training-cancellation-performance-dev-20261201-1796161442146796929`.
+88 Kandidatenchecks ausserhalb der Webwartung, anschliessend 24 Runtimechecks;
+alle synthetischen Daten zurueckgerollt, keine externen Aufrufe. Keycloak-
+Trainerabsage 13,506 auf 5,542 Sekunden/253 auf 108 SQL-Abfragen im identischen
+synthetischen Vergleich; installierter ungebundener Trainer 4,999 Sekunden/98
+Abfragen. Keine garantierte HTTP-Latenz oder abgeschlossene Geraeteabnahme.
+Frische Rechte, Audit und Inbox-/Push-Intents erhalten. Fuenf SHA256-Digests,
+unveraenderte Env-/Configcache-/Lockbytes, FPM und HTTP200/302/401 bestaetigt.
+Kein offener Wartungsmodus, keine DDL, keine breiten Cache-/Workerumstellungen.
+Stage/PROD unveraendert.
+
+Trainings-Abnahmenachlauf: nur private CLI-Pruefwerkzeuge auf /var/tmp,
+kein weiteres Runtime-Deployment oder Cache-/Rechtewechsel. 23 Controllerchecks
+auf nativer DEV-Datenbank mit vollstaendigem Rollback; kein Providerkontakt.
+Browser nach fremder regulaer beendeter DEV-Wartung wieder an der Anmeldung.
+Eigener Pushempfaenger noch ohne Bindung; kein Versandversuch. App-Restore
+und veraltete Warnungsquelle als konkrete offene Funktionen dokumentiert.
+[Pruefgrenzen und Fortsetzung](CLUBUNIO-TRAINING-ACCEPTANCE-20261201.md).
+
+## Rollen-MFA auf DEV aktiv (01.12.2026)
+
+Plattform-DEV-Client mit obligatorischem OTP-Flow/ACR geprueft, danach neun
+Auth-Dateien installiert und exakt ein Env-/Configcache-Flag aktiviert.
+29 native Rollbackchecks, 55 lokale Regressionstests und beide Healthchecks
+gruen. Andere Envbytes, Configwerte und Composer-Lock erhalten; verschluesselte
+Sicherungen unter `/root/role-mfa-app-20261201-v2`. Keine Migration,
+Stage/PROD unveraendert. Ersten Rueckweg praktisch getestet.
+[Abnahmebelege und Rueckweg](CLUBUNIO-ROLE-MFA-APP-DEV-20261201.md).
+
+## Technische DEV-Pendenzen abgeschlossen / Grenzen (01.12.2026)
+
+Beitragsentscheidungen:17 gezielt zusammengefuehrte Quellen auf bestehendem
+Releasepfad, Journalmigration050010 auf clubunio_dev nach verschluesselter
+Vollsicherung/322-Tabellen-Restore und DDL-Rollbackprobe. 21 native Checks gruen;
+Remoteanpassungen aus, Env/Configcache/Composer-Lock erhalten.
+Clubhaus-Events-Verzeichnis2700 auf2750 korrigiert; Runtimecheck laedt Eventklasse.
+Echter Clubhaus-/Automatik-Mehrprozesstest in isolierter QA-DB ohne Vereinsdaten,
+je ein Gewinner/422 und beobachteter PostgreSQL-Lock. Material-504 mit zwei
+Quellen behoben:423 Teams/fuenf Abfragen, native DE/EN-Page unter drei Sekunden.
+83 Owner-/Render-/Importchecks erneut gruen; Pi ohne fehlgeschlagene Dienste.
+Browserendabnahmen durch zeitweiliges Chrome-NXDOMAIN/erneuten Login begrenzt.
+MFA-Nachtrag: beide DEV-Clientflows nach Freigabe auf separaten Stufenflow
+umgestellt; reale Passwort-/OTP-/ACR-Tests erfolgreich. Im anschliessenden
+App-Paket Rollenpolicy auf DEV aktiviert und neun Auth-Dateien abgenommen.
+[Providerabnahme und Rueckweg](CLUBUNIO-ROLE-MFA-DEV-20261201.md).
+Keine Stage-/PROD-Aenderung.
+[Nachweise, Sicherungen und Rueckwege](CLUBUNIO-DEV-CLOSURE-20261201.md).
+
+## Vereinsmodule: mobile Designkorrektur (01.12.2026)
+
+Zwei Dateien auf bestehendem DEV-Release aktualisiert: Konfliktkarten unter
+768 Pixeln einspaltig, Stylesheet-Cacheparameter erhöht. Ausgangs-/Folgehashes
+geprüft, Sicherung `/root/module-design-20261201`. Env/Configcache/Composer-Lock
+bytegleich, Blade kompiliert, FPM geladen, `/up` erfolgreich. Angemeldeter
+Browser bestätigt 358-Pixel-Karten bei 390 Pixeln ohne horizontalen Überlauf.
+[Prüfumfang und Rückweg](CLUBUNIO-MODULE-DESIGN-REVIEW-20261201.md).
+
+## Clubhaus: gemeinsame Reitermaske (01.12.2026)
+
+Backoffice/Portal auf ClubhouseHub umgestellt, Anfragen als gemeinsamer Reiter
+statt eigenem Modulabsprung. Alte Links bleiben als Redirects erhalten. Rechte
+der Teilkomponenten unveraendert; nur ausgewaehlte Teilmaske wird montiert.
+14 gezielte DEV-Dateien, nativen Provider nur um eine Registrierungszeile
+ergaenzt. Backup/Hashbelege `/root/clubhouse-hub-20261201/`; DE/EN-Rendergate und
+Worker-Installationscheck gruen. Env/Configcache unveraendert, Viewcache und
+DEV-FPM gezielt erneuert. Stage/PROD unveraendert. Angemeldete Browserabnahme
+noch offen wegen paralleler Browserbelegung/Timeout.
+[Bedienung, Migration und Rueckweg](CLUBUNIO-CLUBHOUSE-EXTENSIONS.md).
+
+## Clubhaus-Anfragen: aktuelles Webdesign (01.12.2026)
+
+Neun gezielte Webdateien auf dem bestehenden Release aktualisiert: native
+Filament-Formulare, Slideovers, Such-/Filterleiste, Status-Badges und responsiver
+Kalender. Quellhashes gegen native Basis geprueft, Sicherung/Belege unter
+`/root/clubhouse-ui-20261201/`. Native DE/EN-Renderpruefung, Viewcache erneuert,
+DEV-FPM graceful geladen, Env/Configcache unveraendert. Keine DDL/Rechte oder
+Stage-/PROD-Aenderung. Desktop/Mobile angemeldet geprueft, zusaetzliche
+Ressourcen-Sichtpruefung nach abgelaufener Anmeldung noch offen.
+[Umfang, Tests und Rueckweg](CLUBUNIO-CLUBHOUSE-EXTENSIONS.md).
+
+## Clubhaus-Anfragen: Komponentenregistrierung (01.12.2026)
+
+HTTP500 durch fehlenden Livewire-Alias behoben. Eine gezielte Registrierungszeile
+in der aktiven nativen AppServiceProvider.php und erweiterter Installationscheck;
+kein pauschales Ueberschreiben abweichender Provider. Vollstaendige Page in DE/EN
+nativ gerendert, synthetische Daten zurueckgerollt. Env/Configcache erhalten,
+DEV-FPM graceful neu geladen. Keine DDL/Rechte oder Stage-/PROD-Aenderung.
+Backup/Hashbelege `/root/clubhouse-alias-20261201/` auf dem Pi.
+[Ursache, Regressionstest und Rueckweg](CLUBUNIO-CLUBHOUSE-EXTENSIONS.md).
+
+## Keycloak-Einladungen sieben Tage (01.12.2026)
+
+Admin-Aktionslinks im Realm clubunio auf sieben Tage gesetzt; angeforderten
+Aktivierungslink erneut versendet. DEV-Gateway auf 604800 Sekunden angepasst,
+vier Tests bestanden; keine Datenmigration.
+[Selbst erneut senden, Prüfung und Rückweg](CLUBUNIO-KEYCLOAK.md).
+
+## Support-Timeout auf DEV (01.12.2026)
+
+Support-Rechte pro GET gebuendelt, Materialnavigation mit fruehem Abbruch.
+Nativer DEV-Kernel: 2,724s statt 44,214s; Dashboard und Mitglieder im
+angemeldeten Chrome bestaetigt. Keine DDL oder neue Rechte.
+[Ursache, Tests und Rueckweg](CLUBUNIO-SUPPORT-TIMEOUT-20261201.md).
+
+## Plattform-Folgepaket: Monitoring, React, relationale Importe (01.12.2026)
+
+56 native Quellen, zwei additive Migrationen/acht Tabellen. CI: 130 Tests/1068
+Assertions und 83 native Rollback-/Renderpruefungen erfolgreich. Ein begrenzter
+React-Navigationsnachtrag aktualisiert zwei Dateien. Linux- und unabhaengiger
+VPS-Sammler alle 60 Sekunden sowie taegliche Retention aktiv; kein globaler
+Scheduler. FPM-Status nur 127.0.0.1:8094, oeffentlich404. Festen lesenden
+Binding-Proof-Prefix im vorhandenen Nginx freigegeben; alle anderen Dotpaths
+gesperrt. Elf neue DEV-Env-Keys; bisherige Bytes/Configwerte und native Auth
+unveraendert. Reale DNS/TLS/Instanzpruefung fuer dev-clubunio.svsissach.ch erfolgreich,
+keine DNS-Mutation. Microsoft365 manuell gefuehrt, SMTP/OpenAI unconfigured.
+Live-Chrome-Abnahme durch DNS_PROBE_FINISHED_NXDOMAIN blockiert; lokale React-
+Abnahme und Serverproben separat erfolgreich. Stage/PROD unveraendert.
+[Konfiguration, Sicherungen und Rueckweg](CLUBUNIO-PLATFORM-COMPLETION.md).
+
+## Owner-Plattform: neues ClubUnio-Design (01.12.2026)
+
+32 gezielte Runtime-Dateien plus sechs gepruefte UI-Verfeinerungen auf DEV.
+Vereinskarten, gemeinsame Seitenleiste und getrennte Arbeitsbereiche; Dialoge
+fuer Support und Anlage. Angemeldete Chrome-Abnahme Desktop/390 × 844 erfolgreich,
+je zwoelf native DE/EN-Renderpruefungen nach beiden Auslieferungen. GitHub-CI
+79 Tests/625 Assertions ohne Skip erfolgreich. Keine DDL,
+Env-/Konfigurations-/Routencache-/Authentifizierungsaenderung. Stage/PROD unveraendert.
+[Bedienung, Sicherung und Rueckweg](CLUBUNIO-PLATFORM-REDESIGN.md).
+
+## Clubhaus: Dokumentimporte und Reservationen (01.12.2026)
+
+DEV zuerst, danach Stage: 65/66 gezielte Quellen plus gepruefte Nachkorrekturen
+und Worker-Pruefdatei, bestehende native Sicherheits-/Schema-/Azure-Varianten
+erhalten. Drei additive Owner-Migrationen in clubunio_dev bzw. clubunio_stage;
+keine Benutzerrechte oder oeffentlichen Freigaben geaendert. DEV fehlender
+DocumentSafety-Adapter nachgezogen, echter ClamAV-Readiness-Test auf beiden gruen.
+Bestehenden DEV-Pushworker neu geladen; Stage-Pushzustellung bleibt ausgeschaltet.
+Nur neue Clubhaus-Jobs ueber eigene dev/stage Timer, kein globaler Scheduler aktiviert.
+Keine .env-/Konfigurationscache-/TLS-/Tunnel- oder PROD-Aenderung.
+[Abnahme, Sicherungen, Installationsvertrag und Grenzen](CLUBUNIO-CLUBHOUSE-EXTENSIONS.md).
+
+## Owner-Plattform auf DEV (01.12.2026)
+
+Owner-Cockpit, Support ohne festen Timer, Einrichtung/Import, Subscriptions,
+Vereins-SMTP und Betriebsnachweise auf DEV aktiviert.83 gezielt zusammengefuehrte
+Dateien auf unveraendertem Releasepfad20261128-clubunio-bexio-members-v1;
+fuenf Migrationen in clubunio_dev,85 Actorzuordnungen und41 gezielte Audit-FKs.
+Verschluesselte Vollsicherung mit305 wiederhergestellten Tabellen und DDL-Probe,
+danach86 native Runtime-/Renderpruefungen, alle Testdaten zurueckgerollt.
+Env-/Konfigurationscache-/Rechtepins und native OIDC-Policy erhalten. FPM,
+Pushdienst und Clubhaus-Timer aktiv. Stage/PROD unveraendert. Kein Datenrefresh,
+keine echten Providerauftraege oder Zahlungen. Angemeldete Browserabnahme mit dem Plattform-Redesign abgeschlossen.
+[Release, Sicherungen und Rueckweg](CLUBUNIO-OWNER-DEV-20261201.md).
+
+## Mobile Supportdiagnose (30.11.2026)
+
+DEV, Stage und PROD mit fuenf gezielten Quelldateien erweitert; bestehende native
+Schema-/Betriebsvarianten, Rechte, Env und Caches erhalten. Synthetische Tickets
+mit verschluesseltem Anhang geprueft und zurueckgerollt. Keine Provideraufrufe.
+PROD nach ausdruecklicher Rueckfrage ebenfalls aktiviert und geprueft. [Abnahme](CLUBUNIO-SUPPORT-DIAGNOSTICS-UPDATES.md).
+
+## Vorstand-Kennzeichnung - 30.11.2026
+
+DEV zuerst mit eigener verschluesselter DB-Sicherung und vorhandener nativer
+Pi-Quelle nachgezogen; danach Stage/PROD separat. Keine Env-/Rechte-/Tunnel-
+Aenderung und keine Mitglieder neu zugeordnet. Je SVS-Mandant 40 Katalogflags,
+31 Vorstand/neun andere. Je 17 native Pruefungen bestanden, synthetische Daten
+zurueckgerollt; neue Spalte/Filter in Vereinsfunktionen und Boolean in API/Swagger.
+[Quellen, Migration, Sicherungen und Rueckweg](CLUBUNIO-CLUB-FUNCTION-BOARD.md).
+
+## Rechnungsempfaenger und Vertretungen auf DEV (30.11.2026)
+
+36 gepruefte Laufzeitdateien plus zwei additive Rollen-Konstanten in der
+abweichenden DEV-Berechtigungsdienst-Variante. Keine bestehenden Methoden,
+Benutzerrechte oder MFA-Dateien ersetzt. Releasepfad unveraendert,
+Route-/Viewcache erneuert und PHP-FPM nach Quell-/Konfigurationswechsel geladen.
+Owner-DDL 020070 nach verschluesselter, offline vollstaendig gepruefter Sicherung;
+1369 von 2440 Mitgliedern eindeutig migriert, 1071 urspruengliche Review-Ledger;
+separates Verify ohne erneute Anlage oder weitere Datenwrites. DEV-Folgekorrektur
+nach neuer verschluesselter Vollsicherung: Status Verstorben ends_membership=true,
+32 gepruefte Firmen auf self mit erhoehter Revision und Objekt-Audit. Alle alten
+Ledger und Personendaten erhalten. Noch 219 offene aktuelle Prueffaelle.
+Fuenf Laufzeitdateien gezielt installiert, Cache/Flags/MFA unveraendert;
+32 native Identitaeten, zwei Snapshots und Legacy-Sperre read-only geprueft.
+Rechnungsimport lief unabhaengig weiter; kein neuer Kontakt-/Versandjob erzeugt.
+Representatives dauerhaft nur fuer Mandant4 aktiviert; andere Flags unveraendert.
+DE/EN-Formular per HTTPS geprueft, angemeldete Chrome-Abnahme wegen DNS offen.
+Stage/PROD unveraendert. Sicherungen, Pins, Reviewgruende und Abnahmegrenzen:
+[Rechnungsempfaenger](CLUBUNIO-REPRESENTATIVE-BILLING.md).
+
+## Vereinsausbau auf DEV (30.11.2026)
+
+Aktiver Releasepfad bleibt `20261128-clubunio-bexio-members-v1`.
+159 gepruefte Laufzeitdateien gezielt unter kurzer Wartung aktualisiert,
+Route-/View-/Konfigurationscache erneuert, PHP-FPM neu geladen und ausschliesslich
+DEV-Mobile-Pushworker neu gestartet. Sechs additive Owner-Migrationen in
+`clubunio_dev`, keine Bestandsdaten aufgefrischt oder Mannschaften aktiviert.
+Automatik/Chatgruppen/Veranstaltungsregeln/Material nur fuer DEV-Mandant4
+freigegeben; alle Team-Opt-ins aus. Vertreter und neue MFA-Policy bleiben aus,
+sechs Auth-Dateien und vier abweichende Vertreteradapter nicht uebernommen.
+Elf eigene nichtgeheime Featureflags dauerhaft hinterlegt, alle anderen
+Umgebungsbytes und instanzspezifischen Sicherheitsvarianten erhalten.
+
+Verschluesselte DB-Sicherung mit gepruefter Entschluesselung und Dumpverzeichnis:
+VPS `/root/clubunio-releases/club-requirements-db-20261130`.
+Datei-/Konfigurationsrueckweg und versiegelte Belege: Pi
+`/root/clubunio-releases/club-requirements-20261130/`.
+HTTPS-Health200, Login302, geschuetzte Mobile-API401; Scheduler registriert.
+Keine echten Testsendungen/Termine, keine Aenderung an Stage/PROD.
+Angemeldete Chrome-Pruefung wegen DEV-DNS-Aufloesung offen, native App braucht
+neuen Build. [Abnahme, Hashbelege und Rueckweg](CLUBUNIO-CLUB-REQUIREMENTS-20261130.md).
+
 ## Bexio-Ausbau auf DEV (29.11.2026)
 
 Aktiv: `20261128-clubunio-bexio-members-v1`, vorher alignment-v1.
@@ -3119,3 +4098,147 @@ Keine Migration; Stage/PROD unveraendert. [Messung und Rueckweg](CLUBUNIO-REACT-
 ## Google Play Testvorbereitung – 27.11.2026
 
 ClubUnio-Storeentwurf und Alpha-Zielregion EU27 + Schweiz gespeichert. Signierter Android-Testbuild in Vorbereitung; Upload/Testrollout wegen Chrome-Dateifreigabe und Testkanalauswahl noch offen. Keine öffentliche Veröffentlichung. [Stand und Abnahme](CLUBUNIO-GOOGLE-PLAY.md).
+
+
+## App-Rechnungszugriff Geschäftsstelle – 30.11.2026
+
+Fehlenden Rechnungsbutton auf PROD korrigiert: zentrale Rechnungs-Leseberechtigung statt alleiniger Admin-Rollenprüfung in Dossier, Listen und direktem Zugriff. 10 Tests/114 Assertions sowie native READ-ONLY-PROD-Prüfungen bestanden. Keine Migration, kein neuer App-Build. [Ursache, Abnahme und Rückweg](CLUBUNIO-MOBILE-OFFICE-INVOICES.md).
+
+## 30.11.2026: App-Modulfreigaben ausgeliefert
+
+DEV/Stage/PROD migriert, gesichert und geprüft. SV Sissach PROD Chat-Pilot Admin/Backoffice; DEV/Stage Nutzung erhalten. Native Kontenprüfung 37/37/3 erfolgreich, HTTPS gesund. Neues Modulmanagement unter App; nativer Neubau noch erforderlich. [Stand, Migration und Rückweg](CLUBUNIO-APP-MODULE-RELEASES.md).
+
+## Sportanlage und Chatübersetzung – 30.11.2026
+
+Gemeinsamer Menüpunkt Sportanlage mit getrennten Teilfreigaben Anlagenstatus/Platzreservationen sowie separater Chatübersetzung auf DEV, Stage und PROD. Bestehender Chatpilot bleibt erhalten. [Migration und Abnahme](CLUBUNIO-SPORT-SECTIONS.md); App-Neubau erforderlich.
+
+## DEV-Datenbankwiederverwendung - 30.11.2026
+
+Auf aktiver Pi-Basis gezieltes, DEV-gegates Connector-Delta aktiviert.
+Warme FPM-Verbindungszeiten etwa 30-72 ms statt 229-418 ms ohne Wiederverwendung;
+Sitzungsreset und bestehende Rechte erhalten. Keine gemeinsame Dienstumstellung,
+keine DB-Migration, Stage/PROD unveraendert. Bei Folgereleases privaten
+`CLUBUNIO_DEV_DATABASE_REUSE`-Schalter und gecachte Providerliste beachten.
+[Messung, Abnahme, Migration und Rueckweg](CLUBUNIO-DEV-DATABASE-PERFORMANCE.md).
+
+## Keycloak-Administrationsdesign (01.12.2026)
+
+ClubUnio-Admin-Theme auf auth.clubunio.com erweitert: blaue Navigation,
+abgerundete Arbeitsbereiche, mobiles Layout und korrigiertes Startseitenlogo.
+Keine Datenmigration oder Auth-/Rechteaenderung. Rueckweg und Abnahme:
+[Keycloak-Design](CLUBUNIO-KEYCLOAK-ADMIN-DESIGN.md).
+
+## PROD-Release und Delta-Vertrag (02.12.2026)
+
+Verbindlicher Release-Wrapper mit frischer PROD-Kopie, geplanter DDL, Delta-Merge/Wiederholung und Schutz lokaler Fachdaten ergaenzt. Exakte Schema-/Runtime-Pins werden erst nach passendem Deployment aktiviert; bestehende Spaltenaenderungen bleiben reviewpflichtig. Aktuelle Owner-Adapter verlangen ein gebundenes Ticket; CI-Schutztests ergaenzt. [Ablauf, Abnahme und Migrationsplan](deploy/CLUBUNIO-PROD-RELEASE-GATE.md).
+
+## Schnittstellen-Schluessel auf PROD (02.12.2026)
+
+Einmalig ausdruecklich freigegebene PHPMaker-Keys einschliesslich OpenAI und Azure Blob verschluesselt uebernommen:41 neue Settings,7 vorhandene SFV-Werte erhalten. Auf PROD-Kopie und durch den neuen Release-Wrapper geprueft; keine neuen Jobs/Freigaben/Provideraufrufe. Bexio/Meta benoetigen eigene OAuth-Freigabe; OpenAI-Projekt getrennt fuer Verein/Support hinterlegt (Support-Key noch offen), Azure-Profil inaktiv. [Zuordnung, Callbacks, Abnahme und Rueckweg](deploy/CLUBUNIO-PROVIDER-CREDENTIALS-20261202.md).
+
+
+## 03.12.2026 — Kontoloeschantrag und Kinderchatfreigabe vorbereitet
+
+Persoenlicher, idempotenter Antrag an die Geschaeftsstelle ohne automatische
+Kontosperre/Vereinsaustritt. Separate, widerrufbare Elternentscheidung fuer
+eigene Chatkonten unter13, serverseitig vor Chataktionen und Push geprueft.
+19 PHP-Tests/185 Assertions gruen, DE/EN geprueft. Migration und neue App
+vorbereitet, noch kein Instanzdeploy/Store-Release.
+[Vertrag, Bearbeitung, Tests und Aktivierungsplan](CLUBUNIO-ACCOUNT-PRIVACY-20261203.md).
+
+## 03.12.2026 — Aktualisierung nach Bearbeitung anwendungsweit
+
+Gemeinsame Aktualisierung fuer elf Detailseiten, Finanzsummen und Elternereignisse.
+12 neue Regressionstests/130 Assertions bestanden; DEV/Stage/PROD mit je29 nativen
+Rollbackchecks geprueft, PROD-Gate mit257 Erhaltungschecks bestanden. Gesamtcheck:
+Die anschliessend gefundenen126 Testfehler sind bereinigt; kompletter Windows-/Linux-Lauf mit je2299 bestandenen Tests,0Fehlern und1295 uebersprungenen Checks. Details: [Befund und Migrationsplan](CLUBUNIO-UI-REFRESH-20261203.md).
+
+
+## FC Horizon: DEV-Storezugang (03.12.2026)
+
+Zwei dedizierte Apple-/Google-Reviewer mit Keycloak und Trainerrechten nur im
+synthetischen Demoverein19490 eingerichtet. Native HTTPS-Pairinglogins und
+Modulzugriffe erfolgreich; anderer Verein403, Testsitzungen widerrufen.
+Vier fehlende Demomodule und vier kommende Trainings ergaenzt. Keine Stage-/
+PROD-Promotion oder Storeeinreichung; echte Geraeteabnahme bleibt offen.
+[Einrichtung, private Ablage und Reviewanleitung](CLUBUNIO-DEV-HORIZON-STORE-REVIEW-20261203.md).
+
+
+## FC Horizon: Vereinsadmin-Reviewzugang (03.12.2026)
+
+Zwei zusaetzliche Vereinsadmin-Testkonten nur DEV/Mandant19490, ausdruecklich
+ohne Plattformrechte. Regulaere MFA eingerichtet, falscher OTP abgewiesen;
+beide nativen HTTPS-Pairinglogins und sechs API-Lesepfade200, fremder Verein403.
+Geheimnisse nur privat, keine Storeeinreichung; Apple-Anmeldung bleibt offen.
+[Abnahme und MFA-Reviewanleitung](CLUBUNIO-DEV-HORIZON-STORE-REVIEW-20261203.md).
+
+
+## Korrektur: Storekonten ohne MFA (03.12.2026)
+
+Nur zwei exakt gepinnte FC-Horizon-Vereinsadmins auf DEV von MFA ausgenommen;
+OTP-Credentials entfernt. Plattform/weitere Vereine/Stage/PROD ausgeschlossen.
+15 Tests/70 Assertions, Passwort-Only-Pairinglogins und Isolation erfolgreich.
+Fruehere MFA-Anleitung fuer diese Storekonten aufgehoben.
+[Abnahme und Rueckweg](CLUBUNIO-DEV-HORIZON-STORE-REVIEW-20261203.md).
+
+
+## Mobile-Anmeldeanhaenge auf PROD (04.12.2026)
+
+Historischen Lesezugriff auf vorhandene verschluesselte Vereinsquelle begrenzt
+wiederhergestellt; kein Uploadprofil aktiviert, keine Datenmigration.
+PROD-Importvertrags-Gate aktiviert:268 Erhaltungspruefungen, Wiederholung0Writes.
+Drei gemeldete JPEGs und mobiler Datei-Controller nativ erfolgreich geprueft;
+HTTPS200/unauthentifiziert401. Mobile Signatur unter der Navigation und kompakte
+Anhangsaktionen separat im Mobile-Repository, Darstellung braucht neuen App-Build.
+[Releasebeleg und Abnahme](CLUBUNIO-REGISTRATION-ATTACHMENT-RESTORE-20261204.md).
+
+
+## Bestaetigter Elternzugriff auf PROD (06.12.2026)
+
+Gezielt beauftragten Elternlogin fuer ein minderjaehriges Kind eingerichtet;
+separate bestaetigte Loginvertretung erhaelt Ansicht/Teamplanung, Geschaefts-
+kontakt und Rechnungsempfaenger bleiben unveraendert. Bestehende verifizierte
+Adresse verwendet, keine neuen Rollen oder Einladungen. Zweimal16 Kopiechecks,
+273 Gate-Erhaltungschecks und zweimal16 Livechecks erfolgreich; Wiederholung
+ohne weitere Aenderung. Bestehende App kann die Ansicht neu laden.
+[Umfang, Abnahme und Migration](CLUBUNIO-VERIFIED-MINOR-PARENT-20261206.md).
+
+
+## Elternzugriffs-Korrektur auf allen Umgebungen (06.12.2026)
+
+DEV und Stage auf denselben geprueften Reparaturdienst wie PROD nachgezogen;
+Dateihash und fuenf Berechtigungsabhaengigkeiten auf allen drei Instanzen gleich.
+Je20 native Checks und HTTPS200, Konfiguration erhalten, Daten-/Provideraktionen0.
+Die persoenliche Freigabe bleibt PROD-spezifisch; kein weiterer PROD-Deploy.
+[Release-Matrix und Abnahme](CLUBUNIO-VERIFIED-MINOR-PARENT-20261206.md).
+
+
+## Mobile Mitgliedstatus/-typ (06.12.2026)
+
+Status und Typ in Liste/Dossier, Bearbeitung nur Admin/Geschaeftsstelle mit
+frischer API-Rollen-/Katalog-/Versionspruefung. Listenlookups gebuendelt und
+mandantengebunden. Keine Migration; Backenddeployment und nativer Build offen.
+[Umfang und Abnahme](CLUBUNIO-MOBILE-MEMBER-CLASSIFICATION-20261206.md).
+
+
+## My Teams: Vereinsreihenfolge (07.12.2026)
+
+Staff Trainer → Assistenten → weitere Funktionen; eigene Teams zuerst, zentrale
+manuelle Vereinsreihenfolge mit Automatik. Keine Schemaänderung; Backenddeploy
+und nativer Build separat. [Umfang und Prüfung](CLUBUNIO-TEAM-ORDER-20261207.md).
+
+
+## App-Anmeldungen ohne abgeschlossene Dossiers (07.12.2026)
+
+Zwei-Dateien-Backendkorrektur auf DEV/Stage/PROD, je10 native Read-only-Checks.
+PROD-Gate273 Erhaltungschecks, Schema unveraendert, kein Live-Delta.
+Neuer App-Build fuer Einschluss-Checkbox. [Abnahme](CLUBUNIO-REGISTRATION-COMPLETION-20261206.md).
+
+
+## Mobile Mitglieder / Teamreihenfolge auf Stage und PROD (07.12.2026)
+
+Zwölf gezielte Runtime-Dateien; je21 native Kopiechecks und17 lesende Livechecks,
+HTTPS200. PROD-Gate273 Erhaltungschecks, Wiederholung0Writes, Schema192 erhalten.
+Keine DDL, Datenmigration oder Änderung vorhandener Vereinsreihenfolgen.
+Aktueller nativer Build separat erforderlich, DEV nicht verändert.
+[Auslieferung und Abnahme](CLUBUNIO-TEAM-ORDER-20261207.md).

@@ -1,0 +1,26 @@
+[
+  {
+    "environment": "dev",
+    "checks": {
+      "health": 200,
+      "match_requires_auth": 401,
+      "receipt_requires_auth": 401
+    }
+  },
+  {
+    "environment": "stage",
+    "checks": {
+      "health": 200,
+      "match_requires_auth": 401,
+      "receipt_requires_auth": 401
+    }
+  },
+  {
+    "environment": "prod",
+    "checks": {
+      "health": 200,
+      "match_requires_auth": 401,
+      "receipt_requires_auth": 401
+    }
+  }
+]

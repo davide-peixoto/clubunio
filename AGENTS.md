@@ -21,6 +21,46 @@ Nach Releases Doku und Migrationsplan nachfuehren, gezielt testen, Commit&Sync.
 Keine Secrets, .env-Dateien, Uploads, Laufzeitdateien oder vendor committen.
 Vorhandene fremde Aenderungen erhalten und nicht pauschal mitcommitten.
 
+## Verbindliche vollstaendige Pruefung vor jedem Push
+
+Benutzervorgabe04.12.2026: Vor JEDEM Push die vollstaendigen Tests des
+betroffenen Repositorys durchfuehren und alle Fehler beheben. Auch reine
+Doku-Pushes sind eingeschlossen. Gezielte Einzeltests ersetzen den Gesamtlauf
+nicht. Keine Pushes mit bekannten Fehlern, kein --no-verify und keine
+abgeschwaechten Assertions/Skips, um einen Push zu ermoeglichen.
+
+Backend: `python tools/pre-push-checks.py` prueft die Uebersetzungen und die
+vollstaendige Offline-Regression wie GitHub (`php artisan test --compact`),
+explizit mit SQLite-In-Memory und ausgeschalteten nativen Opt-ins. Der lokale
+Git-Hook `.githooks/pre-push` ist mit `git config --local core.hooksPath .githooks`
+zu aktivieren. Der Hook prueft jeden tatsaechlich gepushten Commit in einem
+temporaeren isolierten Worktree unter storage/framework/testing, ausschliesslich
+mit oeffentlicher .env.example und eigenen Dependencies. Laufende fremde
+Aenderungen/private Konfiguration nie fuer eine Pushfreigabe verwenden.
+Nach Aenderungen am geprueften Commit den Gesamtlauf wiederholen.
+Native PostgreSQL-/Provider-/Releasepruefungen bleiben zusaetzlich erforderlich,
+wo die Aenderung sie verlangt; keine Livezugriffe fuer einen Offline-Test.
+
+Bei Mobile-Pushes gilt ebenfalls die vollstaendige Flutter-Testsuite sowie
+die vorgeschriebene Analyse-/Sprachpruefung des Mobile-Repositorys. Ein gruener
+GitHub-Lauf eines aelteren Commits ist kein Nachweis fuer neue Aenderungen.
+Nach dem Push auch den neuen GitHub-Status kontrollieren und Fehler beheben.
+
+## Verbindliche PROD-Releasepruefung
+
+Vor jedem kuenftigen PROD-Release (auch Code-only, Daten-/Konfigurationspromotion
+und RunCloud-Deployment) den SV-Sissach-Importvertrag im selben Release pruefen.
+Verbindlicher Ablauf: deploy/CLUBUNIO-PROD-RELEASE-GATE.md und
+tools/prod-release-svs-gate.py. Erst Release-Schema auf frischer PROD-Kopie
+inspizieren, exakten geplanten Schema-/Runtime-Stand pruefen und versiegeln,
+dann Delta-Merge/Wiederholung und lokale Fachdatenerhaltung testen. PROD-Deploy
+ueber den geprueften Wrapper ausfuehren; er pinnt den Vertrag erst nach exaktem
+Abgleich des tatsaechlichen Deployments. Kein direktes Nachziehen aus Live,
+kein Abschalten der Delta-Guards. Nicht durch diesen Ablauf gedeckte Aenderungen
+vor dem Deploy separat pruefen. RunCloud-Push allein ist kein Releaseverfahren.
+Release-Beleg und Migrationsplan nachfuehren, Commit&Sync. PHPMaker bleibt nur
+lesende Quelle des bereits freigegebenen Importpfads; keine neuen Providerjobs.
+
 ## Verbindliche Mehrsprachigkeit
 
 Bei jeder neuen oder geaenderten Funktion alle aktivierten Sprachen aus

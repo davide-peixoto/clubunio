@@ -1,0 +1,90 @@
+{
+  "bindings": [
+    {
+      "client": "clubunio-sv-sissach-dev",
+      "binding": "browser",
+      "flow": "clubunio-verein-dev-mfa"
+    },
+    {
+      "client": "clubunio-verein-dev",
+      "binding": "browser",
+      "flow": "clubunio-verein-dev-mfa"
+    },
+    {
+      "client": "clubunio-platform-prod",
+      "binding": "browser",
+      "flow": "clubunio-verein-dev-mfa"
+    },
+    {
+      "client": "clubunio-platform-stage",
+      "binding": "browser",
+      "flow": "clubunio-verein-dev-mfa"
+    },
+    {
+      "client": "clubunio-verein-stage",
+      "binding": "browser",
+      "flow": "clubunio-verein-dev-mfa"
+    },
+    {
+      "client": "clubunio-verein-prod",
+      "binding": "browser",
+      "flow": "clubunio-verein-dev-mfa"
+    }
+  ],
+  "executions": [
+    {
+      "flow": "clubunio-verein-dev-stepup-v3",
+      "authenticator": null,
+      "requirement": 1,
+      "priority": 0,
+      "subflow": "clubunio-dev-v3-loa1",
+      "config": {}
+    },
+    {
+      "flow": "clubunio-verein-dev-stepup-v3",
+      "authenticator": null,
+      "requirement": 1,
+      "priority": 1,
+      "subflow": "clubunio-dev-v3-loa2",
+      "config": {}
+    },
+    {
+      "flow": "clubunio-dev-v3-loa1",
+      "authenticator": "conditional-level-of-authentication",
+      "requirement": 0,
+      "priority": 0,
+      "subflow": null,
+      "config": {
+        "loa-condition-level": "1",
+        "loa-max-age": "36000"
+      }
+    },
+    {
+      "flow": "clubunio-dev-v3-loa1",
+      "authenticator": "auth-username-password-form",
+      "requirement": 0,
+      "priority": 1,
+      "subflow": null,
+      "config": {}
+    },
+    {
+      "flow": "clubunio-dev-v3-loa2",
+      "authenticator": "auth-otp-form",
+      "requirement": 0,
+      "priority": 1,
+      "subflow": null,
+      "config": {}
+    },
+    {
+      "flow": "clubunio-dev-v3-loa2",
+      "authenticator": "conditional-level-of-authentication",
+      "requirement": 0,
+      "priority": 0,
+      "subflow": null,
+      "config": {
+        "loa-condition-level": "2",
+        "loa-max-age": "0"
+      }
+    }
+  ]
+}

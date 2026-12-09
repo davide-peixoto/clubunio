@@ -442,6 +442,11 @@ Quellen: [Keycloak Identity Brokering](https://www.keycloak.org/docs/latest/serv
 
 ## SSO zwischen DEV und Stage: Befund und Vorgehen
 
+**Nachtrag 02.12.2026:** Web-SSO auf DEV/Stage/PROD ist ausgeliefert, mit einer
+Stunde Inaktivitaet und bestehender separater Zehnstundengrenze.
+[Aktueller Vertrag, Belege und Rueckweg](CLUBUNIO-WEB-SSO-20261201.md).
+Der folgende Befund vom 24.11. ist historisch.
+
 Beide Instanzen verwenden den Realm `clubunio` auf `auth.clubunio.com`.
 Die Code- und Datenbankprüfung am 24.11.2026 zeigte drei konkrete Hindernisse:
 

@@ -28,6 +28,7 @@ return [
     'positions_unavailable' => 'Original positions are unavailable or have an invalid format.',
     'no_positions' => 'No original positions available.',
     'codes' => [
+        'source_contact_unavailable' => 'The historical Bexio contact is no longer available',
         'contact_number_invalid' => 'The Bexio contact number is invalid',
         'member_unmatched' => 'No matching member found',
         'member_ambiguous' => 'Multiple possible members found',

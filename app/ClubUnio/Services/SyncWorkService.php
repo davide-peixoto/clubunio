@@ -76,7 +76,8 @@ class SyncWorkService
 
     public function remember(Account $actor, Tenant $tenant, string $operation, int $objectId, array $payload): int
     {
-        abort_unless($actor->fresh()?->active && $actor->fresh()?->tenants()->whereKey($tenant->id)->exists(), 403);
+        abort_unless($actor->fresh()?->active && (app(OwnerSupport::class)->allows($actor, $tenant)
+            || $actor->fresh()?->tenants()->whereKey($tenant->id)->exists()), 403);
         abort_unless(isset(self::LABELS[$operation]), 422);
         $json = json_encode($payload, JSON_THROW_ON_ERROR);
 

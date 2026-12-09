@@ -1,0 +1,46 @@
+{
+  "base": "67f711cf",
+  "head": "d7319d19a0c02c6e3bcaf61ab1b2efe88365098b",
+  "schema_normalization": "clubora. -> clubunio.",
+  "line_endings": "LF (CRLF normalized like prior release)",
+  "live_writes": false,
+  "main_source_writes": false,
+  "feature_activation": false,
+  "required_activation_scope": [
+    4
+  ],
+  "files": [
+    {
+      "path": "app/ClubUnio/Mobile/MobileAccess.php",
+      "before_sha256": "33f47a0e3abdb2e0c41fd49b0d37a99022db8a5413f3f60dc16860bd562a2544",
+      "after_sha256": "05e399c223f90d9b7f804115ac0152909c44665a955f261f6ca341d9b81394d7",
+      "head_normalized_sha256": "104c50e112cf2f50b57fd0e5ba9c41e67600cf401440927a80052887657a097a",
+      "bytes": 12614,
+      "main_source_before_sha256": "e4496cf3d9541ee4981833246ab7a94da34e8dca8b79f2fa0c01c92691f1707b"
+    },
+    {
+      "path": "app/ClubUnio/Mobile/MobileInvoiceController.php",
+      "before_sha256": "2c7f2f7d77aae2d12233c1b60259bde4e7d6887b2301470296d2400c4d94a4fa",
+      "after_sha256": "16d33a8fcdef44b1c7b4f6e05fb0cdfdef87e7691d711e0bf666ac2156ba4e35",
+      "head_normalized_sha256": "3fe42307c41ae94c2a78dd31b5a882dce70a1af3bce3e918d23c9be0a01a297f",
+      "bytes": 5214,
+      "main_source_before_sha256": "155139df62ee36c5233dcfde6cd26002cd5dc7f688605f156432ae25499deedd"
+    },
+    {
+      "path": "app/ClubUnio/Mobile/MobileMemberData.php",
+      "before_sha256": "fc4dff65155beb82a4d58035e51db92bb292097ebdf25f9688b516d7828614a8",
+      "after_sha256": "5b79ab0dea4e3e23cfe37eb1080db02ffb25cd145ee1ea992fc71f410d5f0f3c",
+      "head_normalized_sha256": "df140c261a9279fcebbc9b7cd748416ea841bfa7857e8953c5d4417712684f80",
+      "bytes": 12165,
+      "main_source_before_sha256": "bdf4f9a180a1e5fb8e9b5af208742fe954a7b91f2277f82d5717f107244df6aa"
+    },
+    {
+      "path": "app/ClubUnio/Mobile/MobilePublicIntake.php",
+      "before_sha256": "20502c472a3544e940d0bfdeee4064862a325dad1e565da9a3f806f72047c56d",
+      "after_sha256": "a20414d9604606b6a5de90f34328f0f152906954a4e9dcdb96db40bedc5fc7f5",
+      "head_normalized_sha256": "ef7bd7a53cba572336ee811fe117bffba822225f7990ce2b3d26dda30746fb41",
+      "bytes": 16465,
+      "main_source_before_sha256": "fbb1892f94727596e04b623cb50b0923c9af48649686be2b4ce94114a2aedcd3"
+    }
+  ]
+}

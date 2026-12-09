@@ -1,0 +1,10 @@
+{
+  "database": "clubunio_dev",
+  "cipher_sha256": "2ba1c45da4f840e759592d64536005eb3ea5c0026455ac83d82fc529a9550095",
+  "decode_verified": true,
+  "restore_verified": true,
+  "restored_tables": 322,
+  "migrations": 1,
+  "new_tables": 2,
+  "live_ddl_rollback_verified": true
+}

@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-03",
+  "environment": "DEV",
+  "sourceCommit": "14a18a1b2569d5656bec7d7b7d9ae0cdc658ec5d",
+  "files": 14,
+  "nativeChecks": {
+    "target": "dev",
+    "checks": 25,
+    "failed": false,
+    "rollback": true,
+    "outbound": 0
+  },
+  "protectedConfigurationPreserved": true,
+  "backendTests": 169,
+  "backendAssertions": 1189,
+  "flutterTests": 28,
+  "translationKeys": 3079,
+  "selfAlwaysAvailable": true,
+  "emptyFormsDefaultSelf": true,
+  "existingRepresentativeSelectionsPreserved": true,
+  "bulkDataMigration": false,
+  "stageProdChanged": false,
+  "browserAcceptance": "pending browser reconnection",
+  "newNativeMobileBuild": "pending"
+}

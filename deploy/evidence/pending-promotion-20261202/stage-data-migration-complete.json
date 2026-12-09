@@ -1,0 +1,77 @@
+{
+  "target": "stage",
+  "results": [
+    {
+      "tenant_id": 1,
+      "actor_id": 20,
+      "pages": 25,
+      "member_counts": {
+        "self": 919,
+        "reuse": 0,
+        "copy": 485,
+        "review": 1035,
+        "already_migrated": 0,
+        "ledger_review": 0,
+        "conflict": 0
+      },
+      "member_verify": {
+        "self": 0,
+        "reuse": 0,
+        "copy": 0,
+        "review": 0,
+        "already_migrated": 1404,
+        "ledger_review": 1035,
+        "conflict": 0
+      },
+      "registrations_applied": {
+        "converted": 24,
+        "review": 1,
+        "canonical": 0,
+        "unchanged": 0
+      },
+      "registrations_verify": {
+        "converted": 0,
+        "review": 0,
+        "canonical": 24,
+        "unchanged": 1
+      }
+    },
+    {
+      "tenant_id": 3,
+      "actor_id": 20,
+      "pages": 25,
+      "member_counts": {
+        "self": 919,
+        "reuse": 0,
+        "copy": 486,
+        "review": 1034,
+        "already_migrated": 0,
+        "ledger_review": 0,
+        "conflict": 0
+      },
+      "member_verify": {
+        "self": 0,
+        "reuse": 0,
+        "copy": 0,
+        "review": 0,
+        "already_migrated": 1405,
+        "ledger_review": 1034,
+        "conflict": 0
+      },
+      "registrations_applied": {
+        "converted": 0,
+        "review": 25,
+        "canonical": 0,
+        "unchanged": 0
+      },
+      "registrations_verify": {
+        "converted": 0,
+        "review": 0,
+        "canonical": 0,
+        "unchanged": 25
+      }
+    }
+  ],
+  "external_calls": false,
+  "login_grants": false
+}

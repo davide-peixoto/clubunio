@@ -6,6 +6,7 @@
 @endif
 <form method="post" action="{{ route('clubunio.marketing.inquiry', ['locale' => $locale]) }}" class="inquiry-form">
     @csrf
+    <input type="hidden" name="request_id" value="{{ old('request_id') }}">
     <input type="hidden" name="plan" value="{{ old('plan') }}">
     <h3>{{ $t('cta_button') }}</h3>
     <div class="inquiry-grid">
@@ -18,7 +19,7 @@
         </label>
         <label>{{ $t('inquiry_club') }}<input name="club" value="{{ old('club') }}" autocomplete="organization" maxlength="120" required></label>
         <label>{{ $t('inquiry_name') }}<input name="name" value="{{ old('name') }}" autocomplete="name" maxlength="120" required></label>
-        <label>{{ $t('inquiry_email') }}<input type="email" name="email" value="{{ old('email') }}" autocomplete="email" maxlength="254" required></label>
+        <label>{{ $t('inquiry_email') }}<input type="email" name="email" value="{{ old('email') }}" autocomplete="email" maxlength="140" required></label>
         <label>{{ $t('inquiry_count') }}<input type="number" name="members" value="{{ old('members') }}" min="1" max="1000000"></label>
     </div>
     <fieldset aria-describedby="inquiry-integration-note">

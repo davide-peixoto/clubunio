@@ -1,0 +1,11 @@
+[Unit]
+Description=ClubUnio PROD SV Sissach planning every fifteen minutes
+
+[Timer]
+OnCalendar=*-*-* *:00/15:00 Europe/Zurich
+Persistent=true
+AccuracySec=30s
+Unit=clubunio-prod-svs-planning.service
+
+[Install]
+WantedBy=timers.target

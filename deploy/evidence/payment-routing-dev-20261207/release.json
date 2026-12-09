@@ -1,0 +1,260 @@
+{
+  "date": "2026-12-07",
+  "target": "dev",
+  "scope": "purpose routing and invoice checkout simulation",
+  "runtime_files": 17,
+  "native_rollback_checks": 120,
+  "targeted_tests": 69,
+  "targeted_assertions": 515,
+  "migrations": [
+    "2026_12_07_020000_payment_routing",
+    "2026_12_07_020010_payment_attempt_routes"
+  ],
+  "database": {
+    "database": "clubunio_dev",
+    "migration": "2026_12_07_020000_payment_routing",
+    "tables": [
+      "integration_payment_policies",
+      "integration_payment_attempt_routes"
+    ],
+    "ddl_sha256": "c7b3fe31c116e8f6f0c174ac943411fc3cbab4ac318c5e8d89bd5bb131ab14e3",
+    "backup_verified": true
+  },
+  "runtime_manifest": {
+    "app/ClubUnio/Integrations/PaymentRouting.php": "ebaa0d7c5c1e1abc30cc7c026f00658b3a58163e2569f45bd9efd429e6b2a5fc",
+    "app/ClubUnio/Integrations/InvoicePaymentPurpose.php": "4f3a9b47ba7cb28bb95a44c9cb1ce5974b822d417b044d538c4be435e4413600",
+    "app/ClubUnio/Integrations/IntegrationConnections.php": "0e81f0cf164ff96f7bcffe5adb1a8a9cfc08abad0598b997f439621e211803db",
+    "app/ClubUnio/Integrations/InvoicePaymentService.php": "d35a0fa03f87491994406b96e26afd9421b45ad0eb84b6d21532945f964493f4",
+    "app/ClubUnio/Integrations/Payments/RoutedPaymentAttempts.php": "28711f20ea0f2b284be55fc5b709e9d3b1c98d937d664ba03b0c05e7de1bd697",
+    "app/ClubUnio/Mobile/MobileInvoiceController.php": "4e13d368a7b28ba8d08f3c0df618274ac3a40e61de9e5f2c78d9cb0d9f2a8a96",
+    "app/ClubUnio/Mobile/MobileInvoicePaymentController.php": "817f0184f0d8922330781ce5cf9b9226b199e3b7a942d50b2e951b038f30d2ef",
+    "app/ClubUnio/Http/PlatformIntegrationsController.php": "75f1a6c9a3fb13ac13bf7945ec1b5c0dd2ced5dad443e2394d14a7af6e3d3343",
+    "database/clubunio/2026_12_07_020000_payment_routing.php": "c4b0cb200fc4ff32cf3209d3541bfcfc8e0f2386d9c59c641dc902d448e8d57c",
+    "database/clubunio/2026_12_07_020010_payment_attempt_routes.php": "41adc5e979816e39f4a9708aa7c6cf3a29ff080a940276a06f26030da3bcf9ae",
+    "lang/de/payment_routing.php": "28e0419f2fab30c6bb0e58c4e30faede16eaab9722ddb2ea7a8a60804fa8c9a2",
+    "lang/en/payment_routing.php": "8c7e6476f80dd6f506d313eb78375742a5a7ff19c587f08dc1e6ada1ce75d315",
+    "resources/views/clubunio/platform/integrations.blade.php": "c0705ca3189622af33e2525006a1d83f82324c1fc0eecba44a7d227713dab032",
+    "public/js/clubunio-payment-routing.js": "de31c68ccd9eb52582df263778b8608e6af32eaf640b6076bf2254f9a76fb9e9",
+    "routes/clubunio-platform-integrations.php": "f5834973a72bf1d800981d521d855d9b158b4748cd1ad3610184891e010cb15d",
+    "tools/integration-platform-dev-qa.php": "e9df51e3a08810646b1ade07ad0567bd864a2b42ec8ffddc88ca8bebe867deff",
+    "tools/payment-routing-dev-qa.php": "ba61347a3013c44c581b45603a1d59db1d0def9e560251f97c21e4fa6e3423d5"
+  },
+  "native_checks": [
+    "routing_schema_and_dev_feature_present",
+    "synthetic_demo_tenant_exists",
+    "membership_off_beats_ready_default",
+    "general_invoice_inherits_explicit_stripe",
+    "default_policy_revision_is_bound",
+    "sponsor_run_uses_separate_payrexx",
+    "unknown_purpose_denied",
+    "unsupported_currency_denied",
+    "unsupported_payment.authorize_denied",
+    "unsupported_payment.capture_denied",
+    "unsupported_payment.tokenize_denied",
+    "unsupported_payment.charge_denied",
+    "foreign_or_missing_connection_rejected",
+    "disabled_rule_cannot_hide_connection",
+    "native_policy_and_connection_locks_allow_valid_binding",
+    "stale_binding_cannot_switch_provider",
+    "stale_configuration_revision_rejected",
+    "old_attempt_SELECT_preserved",
+    "old_attempt_INSERT_preserved",
+    "old_attempt_UPDATE_still_denied",
+    "old_attempt_DELETE_still_denied",
+    "existing_invoices_permits_source_row_locks",
+    "existing_invoice_categories_permits_source_row_locks",
+    "existing_invoice_lines_permits_source_row_locks",
+    "rollback_fixture_has_stable_general_category_and_open_status",
+    "native_locked_source_classification",
+    "general_invoice_button_uses_explicit_route",
+    "native_attempt_retry_reuses_same_attempt",
+    "native_checkout_remains_simulated_and_scoped",
+    "immutable_invoice_route_persisted",
+    "route_binding_is_encrypted_and_exact",
+    "provider_switch_hides_new_checkout_for_bound_invoice",
+    "provider_switch_cannot_create_second_attempt",
+    "provider_switch_preserves_single_old_attempt",
+    "historical_route_stays_original_provider",
+    "disabled_online_rule_hides_button",
+    "disabled_online_rule_rejects_post",
+    "online_disable_preserves_invoice_and_lines",
+    "historical_event_processing_survives_online_disable",
+    "native_line_marker_uses_membership_policy",
+    "membership_disabled_while_sponsor_enabled",
+    "membership_cannot_bypass_disabled_rule",
+    "mixed_membership_and_general_lines_fail_closed",
+    "native_attempt_connection_composite_fk_rejects_mismatch",
+    "no_accounting_or_sponsor_billing_writes",
+    "revoked_platform_admin_cannot_reconfigure",
+    "no_provider_http_requests",
+    "no_mail_delivery",
+    "rollback_restores_integration_connections_row_count",
+    "rollback_restores_integration_payment_policies_row_count",
+    "rollback_restores_integration_payment_attempts_row_count",
+    "rollback_restores_integration_payment_attempt_routes_row_count",
+    "rollback_restores_integration_payment_accounts_row_count",
+    "rollback_restores_integration_payment_transactions_row_count",
+    "rollback_restores_integration_payment_events_row_count",
+    "rollback_restores_invoices_row_count",
+    "rollback_restores_invoice_lines_row_count",
+    "rollback_restores_members_row_count",
+    "rollback_restores_invoice_categories_row_count",
+    "rollback_restores_invoice_statuses_row_count",
+    "rollback_restores_bexio_balances_row_count",
+    "rollback_restores_sponsor_run_invoices_row_count",
+    "rollback_restores_invoice_categories_activation",
+    "rollback_restores_invoice_statuses_activation",
+    "feature_enabled_and_schema_present",
+    "seven_provider_catalog",
+    "disabled_flag_denies",
+    "ready_connection_needs_explicit_purpose",
+    "scoped_simulation_connection",
+    "simulation_has_no_checkout_transport",
+    "connection_write_verified",
+    "foreign_tenant_connection_not_resolved",
+    "raisenow_documented_incoming_read",
+    "raisenow_initialization_is_separate_capability",
+    "raisenow_checkout_call_rejected",
+    "raisenow_pending_not_paid",
+    "raisenow_succeeded_fixture_normalized",
+    "raisenow_foreign_account_rejected",
+    "raisenow_sha512_signature_and_tampering",
+    "revoked_platform_actor_denied",
+    "mobile_simulation_stable_without_transport",
+    "invoice_unchanged",
+    "durable_attempt_idempotency",
+    "raisenow_cached_token_and_gzip",
+    "raisenow_cached_token_encrypted",
+    "raisenow_safe_get_401_refresh_once",
+    "raisenow_post_never_retried",
+    "raisenow_central_preview_pending",
+    "raisenow_central_preview_redirect",
+    "raisenow_central_preview_succeeded",
+    "raisenow_central_preview_failed",
+    "saferpay_central_preview_initialized",
+    "saferpay_central_preview_authorized",
+    "saferpay_central_preview_captured",
+    "saferpay_central_preview_already_captured",
+    "saferpay_central_preview_pending",
+    "saferpay_central_preview_cancelled",
+    "saferpay_central_preview_failed",
+    "saferpay_return_object_and_short_order_id",
+    "saferpay_full_reference_resolved_and_authorization_pending",
+    "saferpay_foreign_connection_rejected",
+    "saferpay_captured_refund_not_invoice_payment",
+    "payment_foundation_schema_and_flag",
+    "durable_events_stripe_paid",
+    "durable_events_stripe_duplicate",
+    "durable_events_stripe_out_of_order",
+    "durable_events_stripe_retry",
+    "durable_events_stripe_unmapped",
+    "durable_events_payrexx_paid",
+    "durable_events_payrexx_duplicate",
+    "durable_events_payrexx_out_of_order",
+    "durable_events_payrexx_retry",
+    "durable_events_payrexx_unmapped",
+    "event_evidence_encrypted_and_minimal",
+    "audited_replay_and_bounded_native_worker",
+    "invoice_attempt_scoped_identity_bridge",
+    "native_merchant_identity_cannot_alias_foreign_club",
+    "native_composite_account_ownership_fk",
+    "no_outgoing_http",
+    "rollback_no_persistent_configuration"
+  ],
+  "demo": {
+    "tenant_id": 19490,
+    "mode": "simulation",
+    "policies": {
+      "default": {
+        "purpose": "default",
+        "online_mode": "disabled",
+        "connection_id": null,
+        "capabilities": [
+          "payment.checkout.create"
+        ],
+        "revision": 1,
+        "preview": {
+          "allowed": false,
+          "reason": "disabled",
+          "provider": null,
+          "connection_id": null
+        }
+      },
+      "membership_fee": {
+        "purpose": "membership_fee",
+        "online_mode": "disabled",
+        "connection_id": null,
+        "capabilities": [
+          "payment.checkout.create"
+        ],
+        "revision": 1,
+        "preview": {
+          "allowed": false,
+          "reason": "disabled",
+          "provider": null,
+          "connection_id": null
+        }
+      },
+      "general_invoice": {
+        "purpose": "general_invoice",
+        "online_mode": "enabled",
+        "connection_id": 3,
+        "capabilities": [
+          "payment.checkout.create"
+        ],
+        "revision": 1,
+        "preview": {
+          "allowed": true,
+          "reason": null,
+          "provider": "stripe",
+          "connection_id": 3
+        }
+      },
+      "sponsor_run": {
+        "purpose": "sponsor_run",
+        "online_mode": "enabled",
+        "connection_id": 22,
+        "capabilities": [
+          "payment.checkout.create"
+        ],
+        "revision": 1,
+        "preview": {
+          "allowed": true,
+          "reason": null,
+          "provider": "payrexx",
+          "connection_id": 22
+        }
+      }
+    }
+  },
+  "demo_repeat_unchanged": true,
+  "http": [
+    {
+      "check": "login_de",
+      "status": 200
+    },
+    {
+      "check": "login_en",
+      "status": 200
+    },
+    {
+      "check": "routing_javascript",
+      "status": 200
+    },
+    {
+      "check": "unauthenticated_payment",
+      "status": 401
+    }
+  ],
+  "full_offline_gate": "mandatory isolated pre-push hook for exact pushed commit; GitHub status must also pass",
+  "real_payments": false,
+  "production_changes": false,
+  "release_receipt": "/root/clubunio-integration-platform-20261207-payment-routing-r3",
+  "database_backup": "/root/clubunio-releases/payment-routing-dev-20261207",
+  "prior_attempts": [
+    "r0: QA expected demo category/status; code rolled back",
+    "r1: QA used nonexistent members.active; code rolled back",
+    "r2: 64 routing checks passed; legacy QA then adapted to explicit source/account binding",
+    "r3: combined 120 checks passed"
+  ]
+}

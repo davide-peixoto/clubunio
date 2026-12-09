@@ -17,7 +17,11 @@ final class MobilePublicIdentityController implements \Illuminate\Routing\Contro
         if ($data['membership']) { $data['intake'] = app(MobilePublicIntake::class)->options($request, $tenant); }
         return response()->json(['data' => $data]);
     }
-    public function register(Request $request) { return response()->json(['data' => app(MobileIdentityChallenges::class)->request($request, 'register')]); }
+    public function register(Request $request) {
+        return response()->json(['data' => config('clubunio-verein-oidc.only')
+            ? app(MobileKeycloakRegistration::class)->register($request)
+            : app(MobileIdentityChallenges::class)->request($request, 'register')]);
+    }
     public function forgot(Request $request) { return response()->json(['data' => app(MobileIdentityChallenges::class)->request($request, 'reset')]); }
     public function membership(Request $request) { return response()->json(['data' => app(MobilePublicIntake::class)->submit($request, $request->attributes->get('mobile.public.tenant'))]); }
     public function activate(Request $request)

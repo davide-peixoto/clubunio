@@ -2,6 +2,7 @@
 
 namespace App\ClubUnio\Widgets;
 
+use App\ClubUnio\Resources\ProfileUi;
 use App\ClubUnio\Services\DashboardService;
 use App\ClubUnio\Services\StatusAppearance;
 use Filament\Facades\Filament;
@@ -13,7 +14,7 @@ class InvoicesByStatus extends ChartWidget
 
     public static function canView(): bool
     {
-        return \App\ClubUnio\Resources\ProfileUi::allows('invoices');
+        return ProfileUi::allows('invoices');
     }
 
     public function getHeading(): string
@@ -38,7 +39,7 @@ class InvoicesByStatus extends ChartWidget
         $colors = array_map(StatusAppearance::hex(...), $labels);
         // These are computed aggregate categories, not editable lookup records.
         $display = ['Ohne Position' => __('Ohne Position'), 'Teilbezahlt' => __('Teilbezahlt'),
-            'Offen' => __('Offen'), 'Bezahlt' => __('Bezahlt'), 'Teilweise' => __('Teilweise')];
+            'Offen' => __('Offen'), 'Bezahlt' => __('Bezahlt'), 'Teilweise' => __('Teilweise'), 'Storniert' => __('Storniert'), 'Entwurf' => __('Entwurf')];
 
         return ['labels' => array_map(fn ($label) => $display[$label] ?? $label, $labels), 'datasets' => [['label' => __('Rechnungen'), 'data' => array_column($rows, 'total'), 'backgroundColor' => $colors]]];
     }

@@ -1,5 +1,32 @@
 # ClubUnio: Flutter-App-Uebernahme
 
+## Gemeinsame Materialverwaltung: DEV und Stage (01.12.2026)
+
+Web und App verwenden das gemeinsame Materialmodul mit persoenlichem und
+Mannschaftsbestand, Dresssaetzen/Aufdrucken, verknuepften Quittungen,
+Empfangsbestaetigung und den berechtigten Materialchef-Aktionen. Keine parallele
+manuelle Quittungspflege; historische Dokumente bleiben Nachweise, keine
+automatisch erfundenen Anfangsbestaende. Metadaten gestagt, fachlicher Abgleich offen.
+
+Backend auf DEV und Stage mit je 37 Hauptdateien plus Nachlaeufen und je 101 nativen Checks inklusive
+echtem PDF und DE/EN-Seitenrender ausgeliefert; Fixtures zurueckgerollt, keine
+externen Aufrufe. Integrationsstand: 86 Backendtests/764 Assertions und 76 Fluttertests
+gruen. Android-Debug `0.1.0+21`, Paket `com.my.clubunio.core`, lokal gebaut;
+kein Updatekatalog-Eintrag und keine Store-Veroeffentlichung.
+
+Physische App-/iOS-Abnahme bleibt offen. Web-Sichtpruefung auf DEV und Stage
+Desktop/390 Pixel mit Formularen ohne Buchung; keine vollstaendige
+Browser-/Rollenfreigabe und keine Geraeteabnahme. Sport-Menuezuordnung als
+gezielten Nachlauf ausgeliefert und nativ geprueft. PROD unveraendert.
+[Materialumfang, API-Vertrag, Migration und Abnahmegrenzen](CLUBUNIO-MATERIAL-INVENTORY.md).
+
+## Supporttickets, Diagnose und Updatebanner (30.11.2026)
+
+Neues Formular mit optionaler Diagnose und serverseitiger Capability, verschluesselten
+Anhaengen und paket-/plattformgebundenem Updatebanner. Backend DEV/Stage/PROD aktiv;
+nativer Neubau erforderlich. Katalog leer bis reale Releases
+vorliegen. [Details](CLUBUNIO-SUPPORT-DIAGNOSTICS-UPDATES.md).
+
 ## Freigabe und Stand 26.10.2026
 
 Benutzerentscheid: bestehende Flutter-App als Code-/Prozessbasis uebernehmen,
@@ -116,3 +143,15 @@ Auf Benutzerauftrag eigener Git-Ursprung https://github.com/davide-peixoto/clubu
 direkt in C:\ClubUnio\mobile eingerichtet. Das Backend ignoriert /mobile/;
 App-Dokumentation/Audit sind im App-Repository eigenstaendig enthalten.
 Keine Projektkopie, kein Submodul, kein Deployment und keine Legacy-Aenderung.
+
+
+## Nachzug02.12.2026
+
+Stage/PROD im freigegebenen Nachzug installiert. Trainings-Restore je42 native
+Controller- und25 Regressionchecks mit Rollback; synthetische Providerfixture,
+keine persoenliche MFA-/Geraeteabnahme. Core-Android0.1.0+22 jetzt ebenfalls
+lokal gebaut: com.my.clubunio.core, SHA256
+0eb694e4ca721eaa47ce36c505e875b533ad9db46f24b46087dc03c9b563f77d.
+SVS-Test2.0.0+3 weiterhin vorhanden. Keine Verteilung, Storeaktion oder
+Updatekatalogaenderung ohne erreichbaren Test-/Livelink. iOS auf Mac offen.
+[Promotionsnachweis](CLUBUNIO-PENDING-PROMOTION-20261202.md).

@@ -47,9 +47,11 @@ class TrainingPlanTest extends TestCase
         $member = $this->db->table('members')->insertGetId(['tenant_id' => $this->tenant->id, 'first_name' => 'Coach', 'last_name' => 'Fixture']);
         $this->db->table('account_member_links')->insert(['tenant_id' => $this->tenant->id, 'account_id' => $this->trainer->id, 'member_id' => $member, 'kind' => 'self', 'state' => 'approved', 'source' => 'test']);
         $season = $this->db->table('seasons')->insertGetId(['tenant_id' => $this->tenant->id, 'name' => 'Fixture']);
+        $this->db->table('tenant_settings')->insert(['tenant_id' => $this->tenant->id, 'area' => 'general', 'key' => 'SaisonID', 'label' => 'Synthetic current season', 'value_type' => 'integer', 'encrypted_value' => Crypt::encryptString((string) $season)]);
         $team = $this->db->table('teams')->insertGetId(['tenant_id' => $this->tenant->id, 'name' => 'Fixture']);
         $this->team = $this->db->table('team_seasons')->insertGetId(['tenant_id' => $this->tenant->id, 'team_id' => $team, 'season_id' => $season, 'label' => 'Fixture team']);
-        $this->db->table('team_staff')->insert(['tenant_id' => $this->tenant->id, 'team_season_id' => $this->team, 'member_id' => $member]);
+        $function = $this->db->table('staff_functions')->insertGetId(['tenant_id' => $this->tenant->id, 'code' => 'TRAINER', 'name' => 'Synthetic trainer']);
+        $this->db->table('team_staff')->insert(['tenant_id' => $this->tenant->id, 'team_season_id' => $this->team, 'member_id' => $member, 'staff_function_id' => $function]);
         $this->actingAs($this->actor, 'clubunio');
         Http::preventStrayRequests();
     }

@@ -13,6 +13,27 @@ class MessageTemplateLanguagesTest extends TestCase
 {
     private Tenant $tenant;
 
+    public function test_template_resource_keeps_tenant_scope_without_inheriting_setting_column_filters(): void
+    {
+        $db = DB::connection('clubunio');
+        $db->statement('CREATE TABLE clubora.tenant_settings (id integer primary key, tenant_id integer, area text, key text)');
+        $db->table('clubora.tenant_settings')->insert([
+            ['id' => 1, 'tenant_id' => 1, 'area' => 'general', 'key' => 'fixture'],
+            ['id' => 2, 'tenant_id' => 1, 'area' => 'mail', 'key' => 'MAIL_FROM'],
+            ['id' => 3, 'tenant_id' => 1, 'area' => 'erpnext', 'key' => 'API_KEY'],
+            ['id' => 4, 'tenant_id' => 2, 'area' => 'general', 'key' => 'foreign'],
+        ]);
+        foreach ([1, 2] as $tenant) $db->table('clubora.message_templates')->insert([
+            'tenant_id' => $tenant, 'event_key' => 'qa.resource.scope', 'channel' => 'push',
+            'locale' => 'de-CH', 'title' => 'Synthetic', 'body' => 'Synthetic', 'active' => true, 'revision' => 1,
+        ]);
+        \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('clubunio'));
+        $this->actingAs(Account::findOrFail(2), 'clubunio');
+        \Filament\Facades\Filament::setTenant($this->tenant);
+        $this->assertSame([1], \App\ClubUnio\Resources\MessageTemplateResource::getEloquentQuery()->where('event_key', 'qa.resource.scope')->pluck('tenant_id')->all());
+        $this->assertSame([1], \App\ClubUnio\Resources\SettingResource::getEloquentQuery()->pluck('id')->all());
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -167,17 +188,22 @@ class MessageTemplateLanguagesTest extends TestCase
 
     public function test_test_outbox_keeps_guard_and_supports_old_and_localized_payloads(): void
     {
-        $mailer = \Mockery::mock();
+        $mailer = \Mockery::mock(\Illuminate\Contracts\Mail\Mailer::class);
         $mailer->shouldReceive('send')->times(3)->andReturnUsing(function ($view, $data, $callback) {
             $body = $view['raw'];
             $mail = \Mockery::mock();
             $mail->shouldReceive('to')->once()->with(TestMailGuard::RECIPIENT)->andReturnSelf();
             $mail->shouldReceive('from')->once()->andReturnSelf();
             $mail->shouldReceive('subject')->once()->andReturnSelf();
+            $mail->shouldReceive('getSymfonyMessage')->once()->andReturn(new \Symfony\Component\Mime\Email);
             $callback($mail);
             return new \stdClass;
         });
-        Mail::shouldReceive('mailer')->times(3)->with('clubunio_test')->andReturn($mailer);
+        $this->mock(\App\ClubUnio\Services\TenantMailSettings::class, function ($mock) use ($mailer) {
+            $mock->shouldReceive('mailer')->times(3)->with(1)->andReturn($mailer);
+            $mock->shouldReceive('fromAddress')->times(3)->with(1)->andReturn('synthetic@example.invalid');
+        });
+        $this->mock(\App\ClubUnio\Services\ClubUnioMailTheme::class)->shouldReceive('render')->times(3)->andReturn('<p>Synthetic themed message</p>');
         $db = DB::connection('clubunio');
         foreach ([['title' => 'Legacy', 'body' => 'Legacy'], ['deliveries' => [['title' => 'English', 'body' => 'Hello'], ['title' => 'Deutsch', 'body' => 'Hallo']]]] as $payload) {
             $db->table('clubora.registration_events')->insert(['tenant_id' => 1, 'delivery_state' => 'ready', 'payload_encrypted' => Crypt::encryptString(json_encode($payload))]);
@@ -231,10 +257,14 @@ class MessageTemplateLanguagesTest extends TestCase
     public function test_partial_test_delivery_failure_is_not_retried_and_empty_snapshot_fails(): void
     {
         config(['clubunio-integrations.test_mail_enabled' => true]);
-        $mailer = \Mockery::mock();
+        $mailer = \Mockery::mock(\Illuminate\Contracts\Mail\Mailer::class);
         $mailer->shouldReceive('send')->once()->andReturn(new \stdClass);
         $mailer->shouldReceive('send')->once()->andThrow(new \RuntimeException('Ambiguous transport outcome'));
-        Mail::shouldReceive('mailer')->twice()->with('clubunio_test')->andReturn($mailer);
+        $this->mock(\App\ClubUnio\Services\TenantMailSettings::class, function ($mock) use ($mailer) {
+            $mock->shouldReceive('mailer')->twice()->with(1)->andReturn($mailer);
+            $mock->shouldReceive('fromAddress')->twice()->with(1)->andReturn('synthetic@example.invalid');
+        });
+        $this->mock(\App\ClubUnio\Services\ClubUnioMailTheme::class)->shouldReceive('render')->twice()->andReturn('<p>Synthetic themed message</p>');
         $db = DB::connection('clubunio');
         foreach ([['deliveries' => [['title' => 'One', 'body' => 'One'], ['title' => 'Two', 'body' => 'Two']]], ['deliveries' => []]] as $payload) {
             $db->table('clubora.registration_events')->insert(['tenant_id' => 1, 'delivery_state' => 'ready', 'payload_encrypted' => Crypt::encryptString(json_encode($payload))]);

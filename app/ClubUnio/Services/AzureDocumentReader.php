@@ -24,7 +24,7 @@ class AzureDocumentReader
             'upload/anmeldungen/' => 'upload/anmeldungen/',
             'upload/mitglieder/anhaenge/' => 'upload/mitglieder/anhaenge/',
             'var/member-documents/' => 'member-documents/',
-            default => (TenantDocumentStorage::parse($folder) || preg_match('~^clubunio/(registrations|members|expenses|ai|clubhouse)/[1-9][0-9]*/[1-9][0-9]*/$~D', $folder)) ? $folder : throw new \InvalidArgumentException('Unsupported document folder'),
+            default => (TenantDocumentStorage::parse($folder) || preg_match('~^clubunio/(registrations|members|expenses|ai|clubhouse|clubhouse_import)/[1-9][0-9]*/[1-9][0-9]*/$~D', $folder)) ? $folder : throw new \InvalidArgumentException('Unsupported document folder'),
         };
         if ($filename === '' || $filename === '.' || $filename === '..' || preg_match('~[/\\\\:\x00-\x1f\x7f]~', $filename)) {
             throw new \InvalidArgumentException('Invalid document filename');
@@ -43,6 +43,23 @@ class AzureDocumentReader
         if (($destination !== null) !== (TenantDocumentStorage::parse($folder) !== null)) {
             throw new \RuntimeException('Document storage reference does not match destination', 404);
         }
+
+        return $this->readConfigured($folder, $filename, $destination);
+    }
+
+    /** Existing imported files only; never changes the active upload destination. */
+    public function readLegacyAt(string $folder, string $filename, array $destination): string
+    {
+        if (! in_array($folder, ['upload/anmeldungen/', 'upload/mitglieder/anhaenge/', 'var/member-documents/', 'azure.blob://files/'], true)
+            || ($destination['container'] ?? null) !== 'svs-prod-private') {
+            throw new \RuntimeException('Invalid legacy document destination', 404);
+        }
+
+        return $this->readConfigured($folder, $filename, $destination);
+    }
+
+    private function readConfigured(string $folder, string $filename, ?array $destination): string
+    {
         $path = $this->blobPath($folder, $filename);
         $config = $destination ?? config('clubunio-integrations.azure');
         $container = $config['container'];

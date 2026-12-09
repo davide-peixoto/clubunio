@@ -22,7 +22,8 @@ class PitchPlanningService
 
     private function office(Account $actor, Tenant $tenant, string $module = 'competitions', string $operation = 'update'): bool
     {
-        $role = $this->projection->table('tenant_accounts', $tenant)->where('account_id', $actor->id)->value('role');
+        $role = app(OwnerSupport::class)->allows($actor, $tenant) ? 'admin'
+            : $this->projection->table('tenant_accounts', $tenant)->where('account_id', $actor->id)->value('role');
         return in_array($role, ['admin', 'office'], true)
             && app(ModulePermissionService::class)->allows($actor, $tenant, $module, $operation);
     }
@@ -53,7 +54,8 @@ class PitchPlanningService
     private function canOverrideFieldStatus(Account $actor, Tenant $tenant): bool
     {
         return ! request()->attributes->get('clubunio_impersonation')
-            && $this->projection->table('tenant_accounts', $tenant)->where('account_id', $actor->id)->value('role') === 'admin'
+            && (app(OwnerSupport::class)->allows($actor, $tenant)
+                || $this->projection->table('tenant_accounts', $tenant)->where('account_id', $actor->id)->value('role') === 'admin')
             && $this->office($actor, $tenant);
     }
 
@@ -524,6 +526,17 @@ class PitchPlanningService
     private function update(Tenant $tenant, string $table, int $id, array $data): void
     {
         $this->projection->table($table, $tenant)->where('id', $id)->update($data + ['updated_at' => now()]);
+    }
+
+    /** Internal domain hook; the caller has authorized the exact linked team occurrence. */
+    public function recordLinkedTrainingChange(Account $actor, Tenant $tenant, array $before, array $after, string $action): void
+    {
+        if (DB::connection('clubunio')->transactionLevel() === 0 || $before['source'] !== 'training'
+            || $after['source'] !== 'training' || $before['key'] !== $after['key']
+            || ! in_array($action, ['cancelled', 'created'], true)) {
+            throw new \LogicException('Invalid linked training change.');
+        }
+        $this->audit($actor, $tenant, $before, $after, $action);
     }
 
     private function audit(Account $actor, Tenant $tenant, ?array $before, array $after, string $action): void

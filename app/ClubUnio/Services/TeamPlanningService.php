@@ -72,13 +72,16 @@ class TeamPlanningService
                 $query->where('series_key', $event->series_key);
                 if ($d['scope'] === 'future') { $query->where('starts_at', '>', now()->toIso8601String()); }
             }
-            $rows = $query->orderBy('id')->get(['id', 'revision']);
+            $rows = $query->orderBy('id')->get();
             abort_if($rows->isEmpty(), 409, __('Keine passenden Termine zum Entfernen vorhanden.'));
             foreach ($rows as $row) {
                 $this->table($tenant, 'team_events')->where('id', $row->id)->update([
                     'deleted_at' => now()->toIso8601String(), 'updated_at' => now()->toIso8601String(), 'revision' => $row->revision + 1]);
+                app(TeamTrainingOccurrenceService::class)->synchronize($actor, $tenant, $row,
+                    (object) array_replace((array) $row, ['deleted_at' => now()->toIso8601String(), 'revision' => $row->revision + 1]));
                 $this->audit($actor, $tenant, 'team_events', (int) $row->id, (int) $row->revision, (int) $row->revision + 1);
             }
+            app(PlanningChangeSignal::class)->changed($tenant);
             return $rows->pluck('id')->map(fn ($v) => (int) $v)->all();
         });
     }
@@ -115,7 +118,7 @@ class TeamPlanningService
         }
         $access = app(MemberAccessService::class);
         $responsible = $access->responsibleTeams($actor, $tenant);
-        $own = $manage ? null : $access->represented($actor, $tenant)->select('clubora.members.id');
+        $own = $manage ? null : $access->represented($actor, $tenant, false, 'schedule')->select('clubora.members.id');
 
         return $q->where(function ($q) use ($tenant, $responsible, $own, $manage) {
             $q->whereIn('id', $responsible);
@@ -144,7 +147,7 @@ class TeamPlanningService
             return $this->table($tenant, 'team_invitations')->whereRaw('1=0');
         }
 
-        $query = $this->table($tenant, 'team_invitations')->whereIn('member_id', app(MemberAccessService::class)->represented($actor, $tenant)->select('clubora.members.id'));
+        $query = $this->table($tenant, 'team_invitations')->whereIn('member_id', app(MemberAccessService::class)->represented($actor, $tenant, false, 'schedule')->select('clubora.members.id'));
         $scope = app(TrainerWebSeasonScope::class);
         if ($scope->applies($actor, $tenant)) {
             $events = $this->table($tenant, 'team_events')->whereIn('team_season_id', $scope->currentTeams($tenant)->select('id'));
@@ -159,9 +162,9 @@ class TeamPlanningService
         return $this->table($tenant, 'planning_options')->orderBy('sort_order')->orderBy('name')->get()->groupBy('category')->map(fn ($rows) => $rows->keyBy('code'))->all();
     }
 
-    private function optionRule(Tenant $tenant, string $category): array
+    private function optionRule(Tenant $tenant, string $category, ?array $codes = null): array
     {
-        return ['required', Rule::in($this->table($tenant, 'planning_options')->where('category', $category)->where('active', true)->pluck('code')->all())];
+        return ['required', Rule::in($codes ?? $this->table($tenant, 'planning_options')->where('category', $category)->where('active', true)->pluck('code')->all())];
     }
 
     public function conflict(?object $row, array $input): void
@@ -192,13 +195,16 @@ class TeamPlanningService
                 $this->authorizeOperation($actor, $tenant, 'restore');
             }
             $this->conflict($old, $input);
+            $options = $this->table($tenant, 'planning_options')->where('active', true)
+                ->whereIn('category', ['kind', 'mode', 'status'])->get(['category', 'code'])
+                ->groupBy('category')->map(fn ($rows) => $rows->pluck('code')->all())->all();
             $data = Validator::make($input, [
                 'team_season_id' => ['required', 'integer', Rule::in($this->teams($actor, $tenant, true, $id ? 'update' : 'create')->pluck('id')->all())],
-                'title' => 'required|string|max:255', 'kind' => $this->optionRule($tenant, 'kind'),
+                'title' => 'required|string|max:255', 'kind' => $this->optionRule($tenant, 'kind', $options['kind'] ?? []),
                 'starts_at' => 'required|date_format:Y-m-d\TH:i', 'ends_at' => 'required|date_format:Y-m-d\TH:i|after:starts_at',
                 'deadline_at' => 'required|date_format:Y-m-d\TH:i|before_or_equal:starts_at',
                 'location' => 'nullable|string|max:255', 'description' => 'nullable|string|max:4000',
-                'mode' => $this->optionRule($tenant, 'mode'), 'status' => $this->optionRule($tenant, 'status'),
+                'mode' => $this->optionRule($tenant, 'mode', $options['mode'] ?? []), 'status' => $this->optionRule($tenant, 'status', $options['status'] ?? []),
                 'capacity' => 'nullable|integer|min:1|max:1000',
             ])->validate();
             if ($old && (int) $old->team_season_id !== (int) $data['team_season_id']) {
@@ -222,6 +228,9 @@ class TeamPlanningService
                 $id = $this->table($tenant, 'team_events')->insertGetId($data + ['tenant_id' => $tenant->id]);
             }
             $event = $this->table($tenant, 'team_events')->where('id', $id)->first();
+            if ($old) {
+                app(TeamTrainingOccurrenceService::class)->synchronize($actor, $tenant, $old, $event);
+            }
             $this->reconcile($tenant, $event);
             $this->audit($actor, $tenant, 'team_events', $id, $old?->revision, $data['revision']);
             $this->message($tenant, $event, $data['status'] === 'ABGESAGT' ? 'team.cancelled' : ($old ? 'team.changed' : 'team.created'));
@@ -280,7 +289,7 @@ class TeamPlanningService
             $event = $this->event($actor, $tenant, $id);
             $manager = $this->teams($actor, $tenant, true)->where('id', $event->team_season_id)->exists();
             abort_unless($this->roster($tenant, $event)->whereKey($member)->exists(), 404);
-            abort_unless($manager || app(MemberAccessService::class)->represented($actor, $tenant)->whereKey($member)->exists(), 403);
+            abort_unless($manager || app(MemberAccessService::class)->represented($actor, $tenant, false, 'schedule')->whereKey($member)->exists(), 403);
             abort_unless($event->status === 'AKTIV', 409);
             if (! $manager && $this->locked($event)) {
                 throw ValidationException::withMessages(['status' => __('Die Frist ist abgelaufen. Bitte das Trainerteam kontaktieren.')]);
@@ -342,7 +351,7 @@ class TeamPlanningService
         if (in_array($role, ['admin', 'office'], true)) {
             return $this->table($tenant, 'team_absences')->whereNull('deleted_at');
         }
-        $own = $role === 'profile' ? collect() : $access->represented($actor, $tenant)->pluck('id');
+        $own = $role === 'profile' ? collect() : $access->represented($actor, $tenant, false, 'schedule')->pluck('id');
         $teams = $this->teams($actor, $tenant, true, 'view')->pluck('id');
 
         $query = app(TrainerWebSeasonScope::class)->absences($this->table($tenant, 'team_absences'), $actor, $tenant);
@@ -367,7 +376,7 @@ class TeamPlanningService
         $teams = $access->responsibleTeams($actor, $tenant);
 
         return $members->where(function ($query) use ($access, $actor, $tenant, $teams) {
-            $query->whereIn('clubora.members.id', $access->represented($actor, $tenant)->select('clubora.members.id'));
+            $query->whereIn('clubora.members.id', $access->represented($actor, $tenant, false, 'schedule')->select('clubora.members.id'));
             foreach (['team_players', 'team_staff'] as $table) {
                 $query->orWhereIn('clubora.members.id', $this->table($tenant, $table)
                     ->where('active', true)->whereIn('team_season_id', $teams)->select('member_id'));
@@ -392,7 +401,7 @@ class TeamPlanningService
             $members = $delete
                 ? (app(ModulePermissionService::class)->allows($actor, $tenant, 'planning', 'deactivate')
                     ? app(MemberAccessService::class)->activeMembers($tenant)
-                    : app(MemberAccessService::class)->represented($actor, $tenant))
+                    : app(MemberAccessService::class)->represented($actor, $tenant, false, 'schedule'))
                 : $this->absenceMembers($actor, $tenant, $id ? 'update' : 'create');
             abort_unless($members->whereKey($member)->exists(), 403);
             if ($delete) {
@@ -526,15 +535,14 @@ class TeamPlanningService
         }
         $team = $this->table($tenant, 'team_seasons')->where('id', $event->team_season_id)->value('label');
         $values = ['verein' => $tenant->name, 'termin' => $event->title, 'datum' => Time::parse($event->starts_at)->setTimezone('Europe/Zurich')->format('d.m.Y H:i'), 'mannschaft' => $team];
-        $members = $this->roster($tenant, $event)->pluck('id');
-        $accounts = $this->table($tenant, 'tenant_accounts')->where('portal_enabled', true)->pluck('account_id');
-        $today = now('Europe/Zurich')->toDateString();
+        $members = $this->roster($tenant, $event)->reorder()->select('clubora.members.id');
+        $accounts = $this->table($tenant, 'tenant_accounts')->where('portal_enabled', true)->select('account_id');
         $recipients = DB::connection('clubunio')->table('clubora.account_member_links as l')
             ->join('clubora.accounts as a', 'a.id', '=', 'l.account_id')
             ->join('clubora.members as m', fn ($j) => $j->on('m.id', '=', 'l.member_id')->on('m.tenant_id', '=', 'l.tenant_id'))
             ->where('l.tenant_id', $tenant->id)->where('l.state', 'approved')->where('a.active', true)
             ->whereIn('l.member_id', $members)->whereIn('a.id', $accounts)
-            ->where(fn ($q) => $q->where('l.kind', 'self')->orWhere(fn ($q) => app(ParentAccessPolicy::class)->scope($q, 'l', 'm')))
+            ->where(fn ($q) => $q->where('l.kind', 'self')->orWhere(fn ($q) => app(ParentAccessPolicy::class)->scope($q, 'l', 'm', 'schedule')))
             ->distinct()->pluck('a.id');
         $messages = app(MessageTemplateService::class)->renderForAccounts($tenant, $key, 'push', $values, $recipients->all());
         foreach ($messages as $account => $message) {

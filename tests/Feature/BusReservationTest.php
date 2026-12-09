@@ -48,9 +48,11 @@ class BusReservationTest extends TestCase
         $this->member = $this->insert('members', ['first_name' => 'Bus', 'last_name' => 'Applicant']);
         $this->insert('account_member_links', ['account_id' => $this->trainer->id, 'member_id' => $this->member, 'kind' => 'self', 'state' => 'approved', 'source' => 'test']);
         $season = $this->insert('seasons', ['name' => 'Fixture season']);
+        $this->insert('tenant_settings', ['area' => 'general', 'key' => 'SaisonID', 'label' => 'Synthetic current season', 'value_type' => 'integer', 'encrypted_value' => \Illuminate\Support\Facades\Crypt::encryptString((string) $season)]);
         $team = $this->insert('teams', ['name' => 'Fixture team']);
         $this->team = $this->insert('team_seasons', ['season_id' => $season, 'team_id' => $team, 'label' => 'Fixture / Season']);
-        $this->insert('team_staff', ['member_id' => $this->member, 'team_season_id' => $this->team]);
+        $this->insert('team_staff', ['member_id' => $this->member, 'team_season_id' => $this->team,
+            'staff_function_id' => $this->insert('staff_functions', ['code' => 'TRAINER', 'name' => 'Synthetic trainer'])]);
         $this->bus = $this->insert('buses', ['name' => 'Fixture bus']);
         foreach (['ANGEFRAGT', 'GENEHMIGT', 'ABGELEHNT', 'STORNIERT', 'UNBEKANNT'] as $status) {
             $this->insert('bus_statuses', ['code' => $status, 'name' => $status]);
@@ -214,7 +216,7 @@ class BusReservationTest extends TestCase
         $this->get(route('clubunio.bus.index', $this->tenant->slug).'?status=ABGELEHNT&q=Test')->assertOk()->assertDontSee('Test destination');
         $this->get(route('clubunio.bus.show', [$this->tenant->slug, $id]))->assertOk()->assertSee('Applicant');
         $this->actingAs($this->trainer, 'portal');
-        $this->get(route('clubunio.portal.notifications', $this->tenant->slug))->assertOk()->assertSee('Reservation öffnen');
+        $this->get(route('clubunio.portal.notifications', $this->tenant->slug))->assertOk()->assertSee(route('clubunio.bus.show', [$this->tenant->slug, $id]), false);
     }
 
     public function test_lookup_edits_are_office_only_audited_and_preserve_codes(): void

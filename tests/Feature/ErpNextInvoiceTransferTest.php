@@ -80,6 +80,17 @@ class ErpNextInvoiceTransferTest extends TestCase
         Http::fake(['https://erp.example.test/*' => $this->handleRemote(...)]);
     }
 
+    public function test_enabled_framework_binding_is_required_by_real_transfer_before_creating_a_draft(): void
+    {
+        config(['clubunio-integration-platform.enabled' => true, 'clubunio-accounting-framework.enabled' => true]);
+        $this->app->instance(\App\ClubUnio\Integrations\Accounting\AccountingConnections::class, new class {
+            public function assertBound(Tenant $tenant, string $provider): void { abort(409, 'stale_accounting_binding'); }
+        });
+        $this->reject(fn () => app(ErpNextInvoiceTransferService::class)->transfer($this->actor, $this->tenant, 1, 1), 409);
+        $this->assertSame(0, DB::connection('clubunio')->table('clubora.erpnext_invoice_transfers')->count());
+        Http::assertNothingSent();
+    }
+
     public function test_lost_response_resumes_existing_draft_and_second_invoice_has_unique_id(): void
     {
         $service = app(ErpNextInvoiceTransferService::class);

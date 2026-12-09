@@ -1,0 +1,12 @@
+.cu-ch-request-form { max-width: 54rem; }
+.cu-ch-request-logo { display: block; width: auto; max-width: 12rem; height: 3.5rem; object-fit: contain; margin-bottom: .75rem; }
+.cu-ch-request-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.cu-ch-request-grid label { display: grid; gap: .375rem; min-width: 0; font-size: .875rem; }
+.cu-ch-request-grid :is(input, select, textarea) { width: 100%; min-width: 0; max-width: 100%; padding: .625rem; color: var(--ch-ink); background: var(--ch-paper); border: 1px solid var(--ch-line); border-radius: 6px; font: inherit; box-sizing: border-box; }
+.cu-ch-request-grid textarea { resize: vertical; }
+.cu-ch-request-grid .cu-ch-request-wide { grid-column: 1 / -1; }
+.cu-ch-request-grid .cu-ch-request-consent { display: flex; align-items: flex-start; gap: .625rem; }
+.cu-ch-request-consent input { width: 1.125rem; height: 1.125rem; flex: 0 0 1.125rem; margin-top: .125rem; }
+.cu-ch-request-submit { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .75rem 1rem; margin: 1rem 1rem 1rem 0; border: 1px solid var(--ch-accent); border-radius: 6px; background: var(--ch-accent); color: var(--ch-accent-ink, #fff); font: inherit; cursor: pointer; max-width: 100%; }
+.cu-ch-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+@media (max-width: 640px) { .cu-ch-request-grid { grid-template-columns: minmax(0, 1fr); } }

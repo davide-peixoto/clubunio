@@ -37,6 +37,26 @@ final class MobileMiddleware
                     app(MobileBootstrapState::class)->authorizeTenant($request, $tenant);
                     $request->attributes->set('mobile.tenant', $tenant);
                     $request->attributes->set('mobile.season_scope', true);
+                    $releases=app(\App\ClubUnio\Services\MobileModuleReleases::class);
+                    if ($releases->enabled()) {
+                        $path=preg_replace('~^.*?/clubs/[1-9][0-9]*/~','',$request->path());
+                        $first=explode('/',$path)[0];
+                        $module=match($first) {
+                            'chats','chat-groups','messages','polls','direct','contacts','attachments','chat-preferences','blocks','reports'=>'Chat',
+                            'planning','events'=>'Teamplanung', 'my-teams','teams'=>'Teams','expenses'=>'Spesen',
+                            'members','invoices'=>'Mitglieder','documents','member-documents'=>'Dokumente','bus'=>'BusReservationen',
+                            'facilities','pitch-planning'=>'Platzverfugbarkeit','registrations'=>'MitgliederAnmeldungen',
+                            'training','training-plans'=>'Trainingsplaner','sponsor-run'=>'Sponsorenlauf','penalty'=>'Penalty','clubhouse'=>'Clubhaus',
+                            'material-inventory'=>'Material',default=>null,
+                        };
+                        if (str_ends_with($path,'/chat') || $path==='announcements/preview') $module='Chat';
+                        $section=$first==='facilities'?'Anlagenstatus':(($first==='pitch-planning'||str_ends_with($path,'/pitch-calendar'))?'Platzreservationen':null);
+                        if ($section!==null) {
+                            abort_unless($releases->allows($actor,$tenant,$section),403);
+                            abort_unless(in_array('Platzverfugbarkeit',app(\App\ClubUnio\Services\MobileModuleSettings::class)->visibleKeys($actor,$tenant),true),403);
+                        }
+                        if ($module!==null) abort_unless(in_array($module,app(\App\ClubUnio\Services\MobileModuleSettings::class)->visibleKeys($actor,$tenant),true),403);
+                    }
                 }
 
                 return $this->protect($next($request));

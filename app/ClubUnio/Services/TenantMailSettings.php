@@ -11,6 +11,16 @@ use Illuminate\Support\Facades\Validator;
 
 class TenantMailSettings
 {
+    public function mailer(int $tenantId): \Illuminate\Contracts\Mail\Mailer
+    {
+        return app(PlatformTenantSmtp::class)->mailer($tenantId);
+    }
+
+    public function fromAddress(int $tenantId): string
+    {
+        return app(PlatformTenantSmtp::class)->fromAddress($tenantId);
+    }
+
     public function replyTo(int $tenantId): ?string
     {
         $value = $this->query($tenantId)->where('enabled', true)->value('encrypted_value');

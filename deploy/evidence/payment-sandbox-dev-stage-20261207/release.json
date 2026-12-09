@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-07",
+  "status": "dev_and_stage_accepted",
+  "runtime_source_commit": "6cfd498129dbb85a9287b8c3c4effd10d1f477cf",
+  "runtime_source_manifest_sha256": "3b5189dd5e5e86b2e6a558e7f7484067667ce46e861cc4a2398b3d6068b03b4f",
+  "dev": {
+    "native_qa_checks": 50,
+    "public_http_checks": 7,
+    "providers": {
+      "stripe": {
+        "success": true,
+        "decline": true,
+        "webhook": true,
+        "return_page_http_and_hint": true,
+        "success_attempt": 10,
+        "decline_attempt": 11,
+        "success_state": "paid",
+        "decline_state": "pending"
+      },
+      "sumup": {
+        "success": true,
+        "decline": true,
+        "webhook": true,
+        "return_page_http_and_hint": true,
+        "success_attempt": 12,
+        "decline_attempt": 13,
+        "success_state": "paid",
+        "decline_state": "failed"
+      },
+      "saferpay": {
+        "success": true,
+        "decline": true,
+        "webhook": true,
+        "return_page_http_and_hint": true,
+        "success_attempt": 21,
+        "decline_attempt": 22,
+        "success_state": "paid",
+        "decline_state": "failed"
+      }
+    },
+    "provider_e2e_scope": "real provider sandbox checkouts, callbacks, authoritative rereads and public browser returns; no invoice settlement"
+  },
+  "stage": {
+    "ok": true,
+    "target": "stage",
+    "source_commit": "6cfd498129dbb85a9287b8c3c4effd10d1f477cf",
+    "source_manifest_sha256": "3b5189dd5e5e86b2e6a558e7f7484067667ce46e861cc4a2398b3d6068b03b4f",
+    "native_qa_checks": 50,
+    "public_http_checks": 7,
+    "fpm_reloaded_and_active": true,
+    "worker_timer_enabled": true,
+    "worker_last_success": "Mon 2026-12-07 18:28:05 WET",
+    "new_tables": 8,
+    "applied_migrations": 6,
+    "persistent_tenants": 5,
+    "all_payment_rules_off": true,
+    "credentials_copied": false,
+    "new_permissions_checked": 72,
+    "maintenance": false,
+    "receipt_hashes": {
+      "installed.json": "e8fb4ec2ba0d57a772bee627bd789f4c3156c58fd81caae4ef2e9c41d96ce601",
+      "postacceptance.json": "ce2acc4b08ff9e3b4fb86fd43537e28a96ea1745dd2d10cf152aa0054db3ce2b",
+      "ddl-applied.json": "3e168ae0f23638518de0801a04a3b1f298e267179559ecfd1d5b302b5dae9efe",
+      "worker-installed.json": "14b4f4b360f412934f2b5b112afe348d4c588e4c95f8b104ac352c4e71589e3e",
+      "http-smoke.json": "225334b9694331f1e577646afa33e2b895d01502563531151c3a3ea2961dc5ef"
+    }
+  },
+  "verification": {
+    "backend": {
+      "isolated": true,
+      "command": "python tools/pre-push-checks.py",
+      "passed": 2797,
+      "assertions": 154276,
+      "unchanged_native_opt_in_skips": 1296,
+      "duration_seconds": 694.49,
+      "receipt_sha256": "9be9f94b82f5ed6d004b5f55bb7e5c4395bb45e1148d5cbbf2a3d0a8e920c096"
+    },
+    "release_worker_python_checks": 16,
+    "frontend_tests": 8,
+    "translation_keys_de_en": 3092,
+    "source_ci": [
+      {
+        "name": "Platform owner checks",
+        "conclusion": "success",
+        "url": "https://github.com/davide-peixoto/clubunio/actions/runs/47889220546"
+      },
+      {
+        "name": "ClubUnio offline regression",
+        "conclusion": "success",
+        "url": "https://github.com/davide-peixoto/clubunio/actions/runs/47889220785"
+      }
+    ]
+  },
+  "mobile": {
+    "source_commit": "54434621dca3116d04628cb754c05ab8a977540c",
+    "tests_passed": 1460,
+    "unchanged_existing_skip": 1,
+    "github_ci": "https://github.com/davide-peixoto/clubunio_mobile/actions/runs/47869239945",
+    "dev_apk_sha256": "bdd8cdc5fe3705f822ec6e1a303d0e376c2afc0ff64c07e06229b73d1db0904a",
+    "core_debug_apk_sha256": "5127c7048c6ab28cfd5f08ce81626fabb3e8c56ade6cb00f6a4bf1b00158cf61",
+    "core_package": "com.my.clubunio.core",
+    "core_version": "0.1.0(29)",
+    "core_stage_selection": "Choose https://stage.clubunio.com before login using existing environment selector",
+    "native_payment_return_manifest_verified": true,
+    "latest_artifact_visible_device_e2e_verified": false,
+    "ios_build_verified": false,
+    "device_limit": "Existing emulator package install and hash probes timed out; no further resets or installs. Core artifact is not installed."
+  },
+  "secret_scan": {
+    "alert_url": "https://github.com/davide-peixoto/clubunio/security/secret-scanning/1",
+    "state": "resolved",
+    "resolution": "used_in_tests",
+    "reported_value_provider_issued": false,
+    "actual_dev_webhook_secret_found_in_reported_commit": false,
+    "qa_fixture_generated_per_run": true
+  },
+  "scope": {
+    "payrexx": "deferred",
+    "prod_changed": false,
+    "real_bank_payments": false,
+    "invoice_or_accounting_settlement": false,
+    "store_publication": false
+  }
+}

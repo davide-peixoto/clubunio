@@ -82,7 +82,7 @@ final class ApiModule
             $this->allowKeys($filters, $this->definition['filter_fields']);
             foreach ($filters as $field => $value) {
                 $rules = match (true) {
-                    in_array($field, ['active', 'blocks_training', 'website_visible', 'show_on_signage'], true) => 'required|boolean',
+                    in_array($field, ['active', 'is_board', 'blocks_training', 'website_visible', 'show_on_signage'], true) => 'required|boolean',
                     str_ends_with($field, '_id'), $field === 'club_number' => 'required|integer|min:1',
                     in_array($field, ['plays_on', 'shows_on'], true) => 'required|date_format:Y-m-d',
                     $field === 'category' => ['required', Rule::in(['period', 'weekday', 'field', 'room', 'side'])],

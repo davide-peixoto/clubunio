@@ -22,7 +22,7 @@ class OpenInvoiceResource extends InvoiceResource
 
     public static function getEloquentQuery(): Builder
     {
-        return app(DashboardService::class)->openInvoices(Filament::auth()->user(), Filament::getTenant())
+        return app(DashboardService::class)->openInvoices(Filament::auth()->user(), Filament::getTenant(), includeArchived: true)
             ->with('tenant')->withSum('activeLines', 'net_amount');
     }
 

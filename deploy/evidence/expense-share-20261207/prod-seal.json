@@ -1,0 +1,14 @@
+{
+  "sealed": true,
+  "schema_sha256": "2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf",
+  "migrations": 199,
+  "added": {
+    "columns": 12,
+    "migrations": 1,
+    "constraints": 13,
+    "indexes": 2,
+    "triggers": 3,
+    "functions": 2
+  },
+  "old_schema_preserved": true
+}

@@ -1,0 +1,12 @@
+{
+  "dev": {
+    "temporary_docker_resources_absent": true,
+    "timer": "active",
+    "service_result": "success"
+  },
+  "stage": {
+    "temporary_postgres_leases_absent": true,
+    "timer": "active",
+    "service_result": "success"
+  }
+}

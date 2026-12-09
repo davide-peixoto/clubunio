@@ -27,7 +27,8 @@ trait EmbeddedFinancialRecord
         abort_unless($actor && $parent && $actor->can('view', $parent)
             && $record && (int) $record->tenant_id === (int) $tenant->id
             && (int) $record->{static::DOSSIER_FIELD} === (int) $parent->id, 403);
-        $this->record = $record;
+        // This is an ownership check. Keep the scoped resource instance, including
+        // its aggregate columns and references held by the dossier's schemas.
     }
 
     public function redirect($url, $navigate = false)

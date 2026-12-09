@@ -1,0 +1,79 @@
+name: Platform owner checks
+
+on:
+  push:
+    paths:
+      - 'app/**'
+      - 'bootstrap/**'
+      - 'routes/**'
+      - 'resources/**'
+      - 'public/css/clubunio-owner.css'
+      - 'public/css/clubunio-integrations.css'
+      - 'public/js/clubunio-owner.js'
+      - 'public/js/clubunio-payment-routing.js'
+      - 'lang/**'
+      - 'database/clubunio/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'composer.*'
+      - 'package*.json'
+      - '.github/workflows/platform-owner.yml'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platform-owner-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  owner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: clubunio_owner_stage
+          POSTGRES_USER: owner_test
+          POSTGRES_PASSWORD: ephemeral_owner_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U owner_test -d clubunio_owner_stage"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      APP_ENV: testing
+      SESSION_DRIVER: array
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      CLUBUNIO_OWNER_NATIVE_TEST: '1'
+      OWNER_TEST_PG_HOST: 127.0.0.1
+      OWNER_TEST_PG_PORT: 5432
+      OWNER_TEST_PG_DATABASE: clubunio_owner_stage
+      OWNER_TEST_PG_USERNAME: owner_test
+      OWNER_TEST_PG_PASSWORD: ephemeral_owner_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, dom, xml, simplexml, xmlwriter, zip, gd, pdo_sqlite, pdo_pgsql, bcmath
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: composer install --no-interaction --prefer-dist --no-scripts
+      - run: cp .env.example .env && php artisan key:generate --force
+      - run: npm ci
+      - run: node --test tests/Frontend/payment-routing.test.mjs
+      - run: npm run build:owner
+      - run: git diff --exit-code -- public/js/clubunio-owner.js
+      - run: php tools/check-translations.php
+      - run: php vendor/bin/phpunit tests/Feature/OwnerSupportTest.php tests/Feature/PlatformOnboardingTest.php tests/Feature/PlatformOnboardingLayoutTest.php tests/Feature/PlatformSubscriptionsTest.php tests/Feature/PlatformTenantSmtpTest.php tests/Feature/PlatformOwnerDashboardTest.php tests/Feature/PlatformOwnerRenderingTest.php tests/Feature/PlatformOwnerNativeMigrationTest.php tests/Feature/PlatformAccessPresentationTest.php tests/Feature/PlatformWorkspacePresentationTest.php tests/Feature/PaymentRoutingPlatformTest.php tests/Feature/SaferpayDevelopmentSimulationTest.php tests/Feature/PlatformSupportWorkspaceTest.php tests/Unit/PlatformNavigationLayoutTest.php tests/Feature/PlatformMonitoringTest.php tests/Feature/PlatformReactPresentationTest.php tests/Feature/PlatformRelationalImportsTest.php tests/Feature/PlatformProvisioningTest.php tests/Unit/PlatformSmtpProbeTransportTest.php tests/Feature/PlatformExpansionNativeMigrationTest.php
+      - run: php artisan route:cache && php artisan route:clear
+      - run: php tools/preview-platform-react.php

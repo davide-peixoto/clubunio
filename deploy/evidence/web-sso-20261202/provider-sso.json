@@ -1,0 +1,30 @@
+{
+  "environment": "dev",
+  "targets": [
+    "stage",
+    "prod"
+  ],
+  "messages_sent": false,
+  "clubunio-sv-sissach-dev_refresh_preserves_identity_and_mfa": true,
+  "password_and_otp_signed": true,
+  "clubunio-sv-sissach-dev_sso_without_password_or_otp": true,
+  "clubunio-verein-dev_refresh_preserves_identity_and_mfa": true,
+  "clubunio-verein-dev_sso_without_password_or_otp": true,
+  "clubunio-platform-dev_refresh_preserves_identity_and_mfa": true,
+  "clubunio-platform-dev_sso_without_password_or_otp": true,
+  "clubunio-verein-stage_refresh_preserves_identity_and_mfa": true,
+  "clubunio-verein-stage_sso_without_password_or_otp": true,
+  "clubunio-platform-stage_refresh_preserves_identity_and_mfa": true,
+  "clubunio-platform-stage_sso_without_password_or_otp": true,
+  "clubunio-verein-prod_refresh_preserves_identity_and_mfa": true,
+  "clubunio-verein-prod_sso_without_password_or_otp": true,
+  "clubunio-platform-prod_refresh_preserves_identity_and_mfa": true,
+  "clubunio-platform-prod_sso_without_password_or_otp": true,
+  "platform_dev_mfa_without_claim": true,
+  "platform_stage_mfa_without_claim": true,
+  "platform_prod_mfa_without_claim": true,
+  "fresh_authentication_still_forced": true,
+  "logout_invalidates_sso": true,
+  "ready": true,
+  "synthetic_identity_removed": true
+}

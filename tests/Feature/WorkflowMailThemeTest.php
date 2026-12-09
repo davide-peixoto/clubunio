@@ -35,7 +35,7 @@ class WorkflowMailThemeTest extends TestCase
                 $t->string('error_code')->nullable();
             });
         }
-        $this->mock(TenantMailSettings::class)->shouldReceive('replyTo')->with(7)->andReturn('office@example.invalid');
+        $this->partialMock(TenantMailSettings::class)->shouldReceive('replyTo')->with(7)->andReturn('office@example.invalid');
         $this->mock(SignageBrandService::class)->shouldReceive('design')->andReturn([
             'color' => '#c51a39', 'ink' => '#ffffff', 'logo' => '/images/club.png',
         ]);

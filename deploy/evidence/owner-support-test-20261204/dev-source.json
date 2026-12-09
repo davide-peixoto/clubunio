@@ -1,0 +1,27 @@
+{
+  "target": "dev",
+  "source_files_verified": 20,
+  "obsolete_files_absent": 2,
+  "source_sha256": {
+    "app/ClubUnio/Services/OwnerErpNextClient.php": "724dbd52edcaf6f07459e6cdbd2f8356cbffa803706017f198da4ece8b59d3bb",
+    "app/ClubUnio/Services/OwnerErpNextCustomers.php": "6a4529c813b4499fbea6639fa70162ad8e74f5170de8092dd40fce89da4651fc",
+    "app/ClubUnio/Services/ErpNextSupport.php": "f9df252414f4dda7b3b25f1eff5d2783d54e8d21fc720708d8f63d9085f665ab",
+    "app/ClubUnio/Http/PlatformErpNextController.php": "18f824e075aadb8e53c083893cc2f77fee27014cbf865c654d3386d74bbc0c7b",
+    "app/Console/Commands/OwnerErpNextSync.php": "260030f7698353c1099ade1d8cf70a6838867225755df6e1248e6c5832277cc8",
+    "config/clubunio-owner-erpnext.php": "e3282a7b91a2f20ebd27fd3820fcfc77d91722f1a0f97208eb51c177c7105efd",
+    "config/clubunio-support.php": "a4e45983b1223370d6230e965727974230a8c3819ff488a3b908c940dc50a1d0",
+    "app/ClubUnio/Http/SupportCenterController.php": "ffdfbf9493eeed9a3ca33daf5e63b22c1c0953c761571a588b8a386a42204ac7",
+    "resources/views/clubunio/platform/erpnext.blade.php": "c51f8bb8c8fb9f871a3752947c6530ffb4e52afbacaa8dde4fe2aedb665a676c",
+    "resources/views/clubunio/platform/layout.blade.php": "41395fb2abd0fa25e4d5e988fbbd2d050fb7a574149ab8f78d8a2933d32be90e",
+    "resources/views/clubunio/platform/show.blade.php": "69081c29494715d0c62e6b8a0d925ef51ca5785b17a7f455465af60d2c8eb5da",
+    "resources/views/clubunio/support/center.blade.php": "bd477fcd0100aa0f575b5e028eb442527e508ecf0045ffa2942635eeb079a94d",
+    "resources/views/clubunio/support/platform-ticket.blade.php": "34275b5c6b3346b1d955f74cd250361d088452050912d875dc3da19dd3737982",
+    "resources/views/clubunio/support/erpnext-handoff.blade.php": "d68e94566cfc703fa066a380908e65c3245e538446a725642f70c8441171f21d",
+    "lang/de/owner_erpnext.php": "3887c77507031e6ebbdd426d6cc15c55af2705bb10155c2a5c7e00482e1879db",
+    "lang/en/owner_erpnext.php": "bdab7cb600079724ece7664ec552dde509ebd1b8354848380666572a337ff61a",
+    "lang/de/support.php": "721ae2ad59b59c08b0517d71fc3fa5c9aa04cf0a1cab3eb78948a714e12ed338",
+    "lang/en/support.php": "3556292565b992487de491391d1fe253784a34e0e67543bdb266416dbefd3572",
+    "routes/clubunio-platform.php": "1bf5fe7a1e987c129fe8e448826151d5f93f590c08f4e15959bab28206903139",
+    "database/clubunio/2026_12_04_080000_owner_erpnext_support.php": "f87ab561f5dea4f69daa43cb0ff9015648e10e2f1574fdd409888c27e229bcba"
+  }
+}

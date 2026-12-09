@@ -11,9 +11,9 @@ use App\ClubUnio\Services\ExpenseNotificationService;
 use App\ClubUnio\Services\ExpenseService;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
-use Filament\Resources\Pages\ViewRecord;
+use App\ClubUnio\Resources\DossierViewRecord;
 
-class ViewExpense extends ViewRecord
+class ViewExpense extends DossierViewRecord
 {
     use \App\ClubUnio\Resources\Concerns\HasModuleOverview;
 

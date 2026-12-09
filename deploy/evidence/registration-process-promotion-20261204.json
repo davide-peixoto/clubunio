@@ -1,0 +1,145 @@
+{
+  "date": "2026-12-04",
+  "emails_sent": 0,
+  "historical_accounts_created": 0,
+  "qa_tenants_changed": false,
+  "migration_counts_at_recheck": {"dev": 189, "stage": 190, "prod": 190},
+  "prod_temporary_databases_cleaned": true,
+  "local_tests": {"passed": 122, "assertions": 556, "gate_tests_passed": 16},
+  "controlled_delivery_test_performed": false,
+  "environments": {
+    "dev": {
+      "target": "dev",
+      "files": 27,
+      "backup": "/root/clubunio-onboarding-20261204/code-1796390054220620870",
+      "qa": {
+        "checks": 24,
+        "counts": [
+          {
+            "tenant_id": 4,
+            "registrations": 69,
+            "processes": 69,
+            "completed": 55
+          }
+        ],
+        "outbound": 0,
+        "new_accounts": 0,
+        "failed": false
+      },
+      "emails_sent": 0,
+      "source_commit": "6485fbd917ab66a1b3aa985c446c29f528cafddd",
+      "live_configuration": {
+        "url": "https://dev.clubunio.ch",
+        "flags": {
+          "enabled": true,
+          "send_enabled": false,
+          "messages_enabled": false,
+          "test_only": true
+        }
+      },
+      "https": {
+        "/up": 200,
+        "/login": 302,
+        "/application-status": 302
+      }
+    },
+    "stage": {
+      "target": "stage",
+      "files": 27,
+      "backup": "/root/clubunio-releases/registration-onboarding-20261204/stage/code-1796390291048714553",
+      "qa": {
+        "checks": 37,
+        "counts": [
+          {
+            "tenant_id": 1,
+            "registrations": 81,
+            "processes": 81,
+            "completed": 56
+          },
+          {
+            "tenant_id": 3,
+            "registrations": 81,
+            "processes": 81,
+            "completed": 56
+          }
+        ],
+        "outbound": 0,
+        "new_accounts": 0,
+        "failed": false
+      },
+      "emails_sent": 0,
+      "source_commit": "6485fbd917ab66a1b3aa985c446c29f528cafddd",
+      "live_configuration": {
+        "url": "https://stage.clubunio.com",
+        "flags": {
+          "enabled": true,
+          "send_enabled": false,
+          "messages_enabled": false,
+          "test_only": true
+        }
+      },
+      "https": {
+        "/up": 200,
+        "/login": 302,
+        "/application-status": 302
+      }
+    },
+    "prod": {
+      "target": "prod",
+      "files": 27,
+      "backup": "/root/clubunio-releases/registration-onboarding-20261204/prod/code-1796391631729174522",
+      "qa": {
+        "checks": 24,
+        "counts": [
+          {
+            "tenant_id": 12,
+            "registrations": 96,
+            "processes": 96,
+            "completed": 73
+          }
+        ],
+        "outbound": 0,
+        "new_accounts": 0,
+        "failed": false
+      },
+      "emails_sent": 0,
+      "source_commit": "a27b945bc2ecce21c1be84a5db6384a17c10e2e9",
+      "live_configuration": {
+        "url": "https://app.clubunio.com",
+        "flags": {
+          "enabled": true,
+          "send_enabled": false,
+          "messages_enabled": false,
+          "test_only": true
+        }
+      },
+      "https": {
+        "/up": 200,
+        "/login": 302,
+        "/application-status": 302
+      }
+    }
+  },
+  "prod_gate": {
+    "release": {
+      "status": "activated",
+      "private_proof": "/root/clubunio-svs-production/release-checks/907d183a0f54430184cbcdaf5139efa0/apply-591091670df145b09b3edfbfea633e16/proof.json",
+      "schema_sha256": "1d8d32e341df788ef8550e2b564d56d7d1169bc0feba06aec950119592ebd5ad"
+    },
+    "proof": {
+      "status": "passed",
+      "schema_sha256": "1d8d32e341df788ef8550e2b564d56d7d1169bc0feba06aec950119592ebd5ad",
+      "backup_sha256": "81f631d4d57f428e8b499cb432fae566a6e4efb646879d969b3474a2d7fd0239",
+      "merge": {
+        "inserted": 0,
+        "updated": 0,
+        "missing_review": 0,
+        "conflicts": 0
+      },
+      "repeat_writes": 0,
+      "native_checks": 269,
+      "source_commit": "a27b945bc2ecce21c1be84a5db6384a17c10e2e9",
+      "completed_utc": "2026-12-04T13:40:26.970237+00:00"
+    }
+  }
+}

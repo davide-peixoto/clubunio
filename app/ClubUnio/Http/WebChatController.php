@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\DB;
 /** Session adapter, not a second chat store or an internal mobile login. */
 final class WebChatController
 {
-    private const READS = ['mention-candidates', 'list', 'conversation', 'messages', 'changes', 'contacts', 'events', 'preview', 'reports', 'reactions', 'preferences', 'blocks', 'download'];
-    private const WRITES = ['direct', 'send', 'read', 'mute', 'vote', 'react', 'edit', 'delete', 'report', 'resolve', 'preferences-save', 'block', 'upload', 'scan', 'attachment-remove', 'ai', 'event-chat'];
+    private const READS = ['group-system-settings', 'group-details', 'group-contacts', 'group-image', 'mention-candidates', 'list', 'conversation', 'messages', 'changes', 'contacts', 'events', 'preview', 'reports', 'reactions', 'preferences', 'blocks', 'download'];
+    private const WRITES = ['group-system-settings-save', 'group-create', 'group-update', 'group-add', 'group-remove', 'group-moderator', 'group-leave', 'group-archive', 'direct', 'send', 'read', 'mute', 'vote', 'react', 'edit', 'delete', 'report', 'resolve', 'preferences-save', 'block', 'upload', 'scan', 'attachment-remove', 'ai', 'event-chat'];
 
     public function __invoke(Request $request, string $operation)
     {
@@ -68,6 +68,15 @@ final class WebChatController
         $uuid = fn (): string => $r->validate(['attachment_id' => 'required|uuid'])['attachment_id'];
         $data = fn ($value) => ['data' => $value];
         switch ($op) {
+            case 'group-system-settings': return $data(app(\App\ClubUnio\Mobile\ChatGroupSystemSettings::class)->snapshot($a, $t));
+            case 'group-system-settings-save': return $data(app(\App\ClubUnio\Mobile\ChatGroupSystemSettings::class)->save($a, $t, $r->all()));
+            case 'group-details': return $data(app(\App\ClubUnio\Mobile\ChatGroups::class)->details($a, $t, $id('chat_id')));
+            case 'group-image': return app(\App\ClubUnio\Mobile\ChatGroups::class)->image($a, $t, $id('chat_id'));
+            case 'group-contacts':
+                $d = $r->validate(['q' => 'nullable|string|max:120', 'chat_id' => 'nullable|integer|min:1']);
+                return $data(app(\App\ClubUnio\Mobile\ChatGroups::class)->contacts($a, $t, $d['q'] ?? '', $d['chat_id'] ?? null));
+            case 'group-create': case 'group-update': case 'group-add': case 'group-remove': case 'group-moderator': case 'group-leave': case 'group-archive':
+                return $data(app(\App\ClubUnio\Mobile\ChatGroups::class)->command($a, $t, substr($op, 6), $r->all(), $op === 'group-create' ? null : $id('chat_id')));
             case 'list':
                 return $data(['conversations' => $s->conversations($a, $t), 'capabilities' => $this->capabilities($a, $t)]);
             case 'conversation': return $data($s->conversation($a, $t, $id('chat_id')));
@@ -143,9 +152,7 @@ final class WebChatController
                 $attachment = app(ChatAttachments::class)->owned($a, $t, $uuid());
                 return $data($attachment->state === 'quarantine' ? app(ChatAttachments::class)->finishScan($a, $t, $attachment->id, $verdict ?? []) : ['id' => $attachment->id, 'state' => $attachment->state]);
             case 'attachment-remove':
-                $row = app(ChatAttachments::class)->owned($a, $t, $uuid()); abort_if($row->message_id, 409);
-                $s->table($t, 'chat_attachments')->where('id', $row->id)->update(['state' => 'removed', 'bytes_encrypted' => null]);
-                return $data(['removed' => true]);
+                return $data(app(ChatAttachments::class)->removeStaged($a, $t, $uuid()));
             case 'download': return app(ChatAttachments::class)->download($a, $t, $uuid());
         }
         abort(404);
@@ -154,10 +161,12 @@ final class WebChatController
     public function capabilities(Account $actor, Tenant $tenant): array
     {
         $result = [];
-        foreach (['view', 'send', 'upload', 'download', 'poll', 'announce', 'moderate', 'groups'] as $function) {
+        foreach (['view', 'send', 'upload', 'download', 'poll', 'announce', 'moderate', 'groups', 'create_group'] as $function) {
             $result[$function] = app(ChatAccess::class)->allows($actor, $tenant, $function);
         }
         $result['uploads_enabled'] = (bool)config('clubunio-mobile.uploads_enabled');
+        $result['configure_system_groups'] = app(\App\ClubUnio\Mobile\ChatGroupSystemSettings::class)->canConfigure($actor, $tenant);
+        $result['create_group'] = $result['create_group'] && $result['send'] && app(\App\ClubUnio\Mobile\ChatGroups::class)->available($tenant);
         $result['ai_enabled'] = (bool)config('clubunio-mobile.ai.enabled');
         $result['push_enabled'] = (bool)config('clubunio-mobile-push.enabled');
         return $result;

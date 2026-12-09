@@ -1,12 +1,22 @@
 <div class="cu-clubhouse">
     <link rel="stylesheet" href="{{ asset('css/clubunio-clubhouse.css') }}?v=1">
+    @if($imagePreviewId && $data['capabilities']['menus_write'])
+        <section class="cu-ch-band">
+            <h2>{{ trans('clubhouse_images.preview') }}</h2><p>{{ trans('clubhouse_images.preview_hint') }}</p>
+            <img src="{{ route('clubunio.clubhouse.image-preview',['tenant'=>$tenant->slug,'image'=>$imagePreviewId]) }}" alt="{{ trans('clubhouse_images.preview_alt') }}" style="max-width:100%;width:360px;border-radius:12px">
+            <div class="cu-ch-actions">{{ $this->acceptMenuImageAction }}{{ $this->discardMenuImageAction }}</div>
+        </section>
+    @endif
+    @if($screenUrl)<div class="cu-ch-actions"><x-filament::button tag="a" :href="$screenUrl" icon="heroicon-o-tv">{{ trans('clubhouse_signage.settings') }}</x-filament::button></div>@endif
     @if($errors->any())<div role="alert" class="cu-ch-errors">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
-    <x-filament::tabs class="cu-ch-tabs" :label="trans('clubhouse.sections')">
+    @unless($embedded)<x-filament::tabs class="cu-ch-tabs" :label="trans('clubhouse.sections')">
         @foreach(['overview' => 'heroicon-o-building-storefront', 'hours' => 'heroicon-o-clock', 'menus' => 'heroicon-o-document-text', 'access' => 'heroicon-o-user-group'] as $key => $icon)
             @continue($key === 'access' && !$data['capabilities']['admin'])
             <x-filament::tabs.item :icon="$icon" :active="$tab === $key" wire:click="selectTab('{{ $key }}')" wire:loading.attr="disabled">{{ trans('clubhouse.'.$key) }}</x-filament::tabs.item>
         @endforeach
     </x-filament::tabs>
+    @includeIf('clubunio.clubhouse.reservation-link')
+    @endunless
     @if($tab === 'overview')
         <label class="cu-ch-preview-channel">{{ trans('clubhouse.preview') }}<x-filament::input.wrapper><x-filament::input.select wire:model.live="previewChannel"><option value="web">{{ trans('clubhouse.website') }}</option><option value="app">{{ trans('clubhouse.app') }}</option></x-filament::input.select></x-filament::input.wrapper></label>
         <section class="cu-ch-current" aria-label="{{ trans('clubhouse.current_state') }}">
@@ -58,6 +68,7 @@
     @elseif($tab === 'menus')
         <section class="cu-ch-band">
             <header><h2>{{ trans('clubhouse.menus') }}</h2>@if($data['capabilities']['menus_write']){{ $this->newMenuAction }}@endif</header>
+            @if($data['capabilities']['menus_write'] && !$canStartMenuImport)<p role="status">{{ trans('owner_support.queued_import_membership') }}</p>@endif
             <div class="cu-ch-filters"><label>{{ trans('clubhouse.search') }}<x-filament::input.wrapper><x-filament::input type="search" wire:model.live.debounce.350ms="menuSearch" /></x-filament::input.wrapper></label>
                 <label>{{ trans('clubhouse.state') }}<x-filament::input.wrapper><x-filament::input.select wire:model.live="menuStatus"><option value="all">{{ trans('clubhouse.all') }}</option>@foreach($data['statuses'] as $status)<option value="{{ $status['code'] }}">{{ $status['label'] }}</option>@endforeach</x-filament::input.select></x-filament::input.wrapper></label></div>
             <ul class="cu-ch-menu-list">@forelse($menus as $menu)
@@ -67,7 +78,15 @@
                         <x-filament::badge :color="$appearance['color'] ?? 'gray'">{{ $appearance['label'] ?? $menu['status'] }}</x-filament::badge></header>
                     @if($menu['is_live'] && $menu['status'] === 'draft')<p class="cu-ch-published-note">@svg('heroicon-o-information-circle') {{ trans('clubhouse.published_copy_kept') }}</p>@endif
                     <div class="cu-ch-actions">
-                        @if($data['capabilities']['menus_write'] && $menu['status'] !== 'archived'){{ ($this->editMenuAction)(['id' => $menu['id']]) }}{{ ($this->uploadMenuAction)(['id' => $menu['id']]) }}@endif
+                        @if($data['capabilities']['menus_write'] && $menu['status'] !== 'archived')
+                            @if($canStartMenuImport){{ ($this->importMenuAction)(['id' => $menu['id']]) }}@endif
+                            {{ ($this->reviewImportAction)(['id' => $menu['id'], 'import' => $data['imports'][$menu['id']]['id'] ?? null]) }}
+                            @if(isset($data['imports'][$menu['id']]))
+                                <span role="status">{{ trans('clubhouse_import.'.$data['imports'][$menu['id']]['state']) }}</span>
+                                {{ ($this->originalImportAction)(['import' => $data['imports'][$menu['id']]['id']]) }}
+                            @endif
+                        @endif
+                        @if($data['capabilities']['menus_write'] && $menu['status'] !== 'archived'){{ ($this->editMenuAction)(['id' => $menu['id']]) }}{{ ($this->uploadMenuAction)(['id' => $menu['id']]) }}@if(!empty($menu['structured_content']['sections'])){{ ($this->generateMenuImageAction)(['id'=>$menu['id']]) }}@endif @endif
                         @if($data['capabilities']['menus_publish'] && $menu['status'] !== 'archived'){{ ($this->publishAction)(['id' => $menu['id']]) }}@endif
                         @if($data['capabilities']['menus_publish'] && $menu['is_live']){{ ($this->withdrawAction)(['id' => $menu['id']]) }}@endif
                         @if($data['capabilities']['menus_write'])
@@ -78,7 +97,8 @@
                     </div>
                     <details class="cu-ch-preview"><summary>@svg('heroicon-o-eye') {{ trans('clubhouse.preview') }}</summary>
                         <p class="cu-ch-menu-text">{{ (app()->getLocale() === 'en' ? $menu['body_en'] : null) ?: $menu['body_de'] }}</p>
-                        <small>{{ implode(' · ', array_map(fn($channel) => trans('clubhouse.'.($channel === 'web' ? 'website' : 'app')), $menu['channels'])) }}</small>
+                        @include('clubunio.clubhouse.structured-content', ['structuredContent' => $menu['structured_content'] ?? null])
+                        <small>{{ implode(' · ', array_map(fn($channel) => $channel === 'signage' ? trans('clubhouse_signage.channel') : trans('clubhouse.'.($channel === 'web' ? 'website' : 'app')), $menu['channels'])) }}</small>
                     </details>
                 </li>
             @empty<li class="cu-ch-empty">{{ trans('clubhouse.no_menus') }}</li>@endforelse</ul>
@@ -87,7 +107,7 @@
     @elseif($tab === 'access')
         <section class="cu-ch-band">
             <header><h2>{{ trans('clubhouse.additional_role') }}</h2>{{ $this->grantAction }}</header>
-            <ul class="cu-ch-exceptions">@forelse($grants as $grant)<li><div><strong>{{ $grant->display_name }}</strong><p>{{ implode(' · ', array_filter([$grant->hours_write ? trans('clubhouse.hours') : null, $grant->menus_write ? trans('clubhouse.menus') : null, $grant->menus_publish ? trans('clubhouse.publish') : null])) }}</p></div><x-filament::badge :color="$grant->active ? 'success' : 'gray'">{{ trans($grant->active ? 'clubhouse.active' : 'clubhouse.inactive') }}</x-filament::badge></li>@empty<li class="cu-ch-empty">{{ trans('clubhouse.no_grants') }}</li>@endforelse</ul>
+            <ul class="cu-ch-exceptions">@forelse($grants as $grant)<li><div><strong>{{ $grant->display_name }}</strong><p>{{ implode(' · ', array_filter([$grant->hours_write ? trans('clubhouse.hours') : null, $grant->menus_write ? trans('clubhouse.menus') : null, $grant->menus_publish ? trans('clubhouse.publish') : null, ($grant->requests_write ?? false) ? trans('clubhouse_import.right_requests') : null, ($grant->requests_approve ?? false) ? trans('clubhouse_import.right_requests_approve') : null])) }}</p></div><x-filament::badge :color="$grant->active ? 'success' : 'gray'">{{ trans($grant->active ? 'clubhouse.active' : 'clubhouse.inactive') }}</x-filament::badge></li>@empty<li class="cu-ch-empty">{{ trans('clubhouse.no_grants') }}</li>@endforelse</ul>
         </section>
         <section class="cu-ch-band"><header><h2>{{ trans('clubhouse.publication') }}</h2>{{ $this->settingsAction }}</header>
             <dl class="cu-ch-settings"><div><dt>{{ trans('clubhouse.public_enabled') }}</dt><dd>{{ trans($data['settings']['public_enabled'] ? 'clubhouse.yes' : 'clubhouse.no') }}</dd></div><div><dt>{{ trans('clubhouse.timezone') }}</dt><dd>{{ $data['settings']['timezone'] }}</dd></div></dl>

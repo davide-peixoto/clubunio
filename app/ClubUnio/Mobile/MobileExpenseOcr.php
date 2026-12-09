@@ -12,6 +12,8 @@ final class MobileExpenseOcr
     private const OPERATION = 'expense_ocr';
     private const PROVIDER = 'azure_document_intelligence';
     public function available(Tenant $tenant): bool {
+        if (config('clubunio-expense-ocr.provider', 'openai') === 'openai') return app(OpenAiExpenseOcrWork::class)->clientSupported() && app(OpenAiExpenseOcrWork::class)->available($tenant);
+        if (config('clubunio-expense-ocr.provider', 'openai') !== self::PROVIDER) return false;
         try { $this->configuration($tenant); return true; } catch (\Throwable) { return false; }
     }
     private function configuration(Tenant $tenant): array {
@@ -49,6 +51,8 @@ final class MobileExpenseOcr
         DB::connection('clubunio')->table('clubora.mobile_sessions')->where('id', request()->attributes->get('mobile.session')->id)->sharedLock()->firstOrFail();
     }
     public function execute(Account $actor, Tenant $tenant, string $receipt, array $input): array {
+        if (config('clubunio-expense-ocr.provider', 'openai') === 'openai') return app(OpenAiExpenseOcrWork::class)->execute($actor, $tenant, $receipt, $input);
+        abort_unless(config('clubunio-expense-ocr.provider', 'openai') === self::PROVIDER, 503, trans('expense_ocr.unavailable'));
         $d = Validator::make($input, ['request_key' => 'required|uuid', 'draft_revision' => 'required|integer|min:1', 'consent' => 'required|accepted'])->validate();
         [$draft, $bytes] = $this->source($actor, $tenant, $receipt, (int) $d['draft_revision']);
         $config = $this->configuration($tenant);

@@ -347,6 +347,17 @@ final class ApiDocumentation
     /** Wire types are explicit; a new unclassified field must supply registry schema metadata. */
     private function fieldType(string $field, string $resource, bool $read): array
     {
+        if ($field === 'billing_recipient_key') return ['type' => 'string', 'maxLength' => 90,
+            'description' => 'Explicit self or representative:<client_key UUID> from this intake. Never a legacy lookup/member ID.', 'example' => 'self'];
+        if ($field === 'representatives') return ['type' => 'array', 'maxItems' => 20, 'items' => ['type' => 'object', 'additionalProperties' => false,
+            'required' => ['client_key', 'kind', 'name', 'relation_type_id', 'is_legal', 'login_enabled'], 'properties' => [
+                'client_key' => ['type' => 'string', 'format' => 'uuid'], 'kind' => ['type' => 'string', 'enum' => ['person', 'organisation']],
+                'name' => ['type' => 'string', 'maxLength' => 255], 'contact_name' => ['type' => 'string', 'maxLength' => 255, 'nullable' => true],
+                'email' => ['type' => 'string', 'format' => 'email', 'nullable' => true], 'login_email' => ['type' => 'string', 'format' => 'email', 'nullable' => true],
+                'mobile' => ['type' => 'string', 'maxLength' => 50, 'nullable' => true], 'relation_type_id' => ['type' => 'integer', 'minimum' => 1],
+                'is_legal' => ['type' => 'boolean'], 'login_enabled' => ['type' => 'boolean'],
+                'valid_from' => ['type' => 'string', 'format' => 'date', 'nullable' => true], 'valid_until' => ['type' => 'string', 'format' => 'date', 'nullable' => true],
+            ]], 'description' => 'Tenant-validated intake representatives. Minors need a legal representative. This does not grant rights or change existing member contacts by itself.'];
         if (in_array($field, ['_version', 'member_version', 'fingerprint'], true)) {
             return $this->versionSchema('_version');
         }
@@ -357,7 +368,7 @@ final class ApiDocumentation
             || in_array($field, ['revision', 'member_number', 'club_number', 'host_club_number', 'guest_club_number', 'sort_order', 'file_size', 'year_from', 'year_to', 'repeat_count', 'shift_minutes', 'capacity'], true)) {
             return ['type' => 'integer', 'format' => 'int64'];
         }
-        if (in_array($field, ['active', 'all_fields', 'without_main', 'synthetic_only', 'website_visible', 'blocks_training',
+        if (in_array($field, ['active', 'is_board', 'all_fields', 'without_main', 'synthetic_only', 'website_visible', 'blocks_training',
             'show_on_signage', 'logo_enabled', 'ends_membership', 'restores_membership', 'spots_eligible', 'team_required',
             'passive_membership', 'receipt_required', 'cash_rounding', 'contribution', 'portal_visible', 'shared',
             'legacy_quality_pending', 'series_exception', 'cancel', 'change_location', 'change_title', 'change_capacity', 'suggestion_accepted'], true)) {

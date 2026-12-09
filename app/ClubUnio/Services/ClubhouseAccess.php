@@ -23,6 +23,7 @@ final class ClubhouseAccess
 
     public function member(Account $actor, Tenant $tenant): bool
     {
+        if (app(OwnerSupport::class)->active()) return app(OwnerSupport::class)->allows($actor, $tenant);
         $fresh = $actor->fresh();
 
         return $tenant->fresh() !== null && $fresh?->active && ! $fresh->api_only
@@ -91,7 +92,7 @@ final class ClubhouseAccess
     public function capabilities(Account $actor, Tenant $tenant): array
     {
         if (! $this->ready() || ! $this->member($actor, $tenant)) {
-            return array_fill_keys(['manage', 'hours_write', 'menus_write', 'menus_publish', 'admin'], false);
+            return array_fill_keys(['manage', 'hours_write', 'menus_write', 'menus_publish', 'admin', 'request_create', 'request_manage', 'request_approve'], false);
         }
         $grant = $this->grantFor($actor, $tenant);
 
@@ -99,7 +100,8 @@ final class ClubhouseAccess
             'hours_write' => $this->allowedMember($actor, $tenant, 'hours.write', $grant),
             'menus_write' => $this->allowedMember($actor, $tenant, 'menus.write', $grant),
             'menus_publish' => $this->allowedMember($actor, $tenant, 'menus.publish', $grant),
-            'admin' => $this->administrator($actor, $tenant)];
+            'admin' => $this->administrator($actor, $tenant)]
+            + app(ClubhouseReservationAccess::class)->capabilities($actor, $tenant);
     }
 
     public function grant(Account $actor, Tenant $tenant, int $accountId, array $input): void
@@ -107,6 +109,7 @@ final class ClubhouseAccess
         abort_unless($this->ready() && $this->administrator($actor, $tenant), 403);
         $data = Validator::make($input, ['hours_write' => 'required|boolean', 'menus_write' => 'required|boolean',
             'menus_publish' => 'required|boolean', 'active' => 'required|boolean', 'revision' => 'required|integer|min:0',
+            'requests_write' => 'sometimes|boolean', 'requests_approve' => 'sometimes|boolean',
             'reason' => 'required|string|min:10|max:500'])->validate();
         DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $accountId, $data) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
@@ -118,7 +121,7 @@ final class ClubhouseAccess
             if ((int) ($old->revision ?? 0) !== (int) $data['revision']) {
                 throw ValidationException::withMessages(['revision' => trans('clubhouse.conflict')]);
             }
-            $values = collect($data)->only(['hours_write', 'menus_write', 'menus_publish', 'active'])->all()
+            $values = collect($data)->only(['hours_write', 'menus_write', 'menus_publish', 'requests_write', 'requests_approve', 'active'])->all()
                 + ['revision' => (int) $data['revision'] + 1];
             if ($old) {
                 $table->update($values);

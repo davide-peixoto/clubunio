@@ -1,0 +1,27 @@
+{
+  "release_id": "890d68b1c91446728d84dda95d162807",
+  "source_commit": "7b2d6e1d3b2795dc254c76fcb6e20777c5bc97c3",
+  "status": "passed",
+  "activated": true,
+  "schema_sha256": "a5b431f93feaac18e5679e4255569afae46f27eb8be987856e8e3d699c3d118b",
+  "merge": {
+    "inserted": 0,
+    "updated": 0,
+    "missing_review": 0,
+    "conflicts": 0
+  },
+  "repeat_writes": 0,
+  "native_checks": 257,
+  "baseline_mismatches": [],
+  "native_qa": {
+    "target": "prod",
+    "checks": 17,
+    "failed": false,
+    "rollback": true,
+    "outbound": 0
+  },
+  "http_up": 200,
+  "source_backup": "/root/clubunio-releases/view-member-refresh-prod-1796308990081789806",
+  "private_proof": "/root/clubunio-svs-production/release-checks/890d68b1c91446728d84dda95d162807/apply-a18bb938d66146b3a973865e552e9fe2/proof.json",
+  "source_hashes_verified": true
+}

@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-03",
+  "runtime_source_commit": "7ac937ddfb05524bceb111252737f43d6304e46a",
+  "initial_full_suite": {
+    "passed": 2171,
+    "failed": 126,
+    "skipped": 1295
+  },
+  "windows_full_suite": {
+    "passed": 2299,
+    "failed": 0,
+    "skipped": 1295,
+    "assertions": 147546,
+    "duration_seconds": 609.51
+  },
+  "corrected_groups": {
+    "passed": 185,
+    "assertions": 67844
+  },
+  "portable_image_fixture": {
+    "passed": 7,
+    "assertions": 36
+  },
+  "translations": {
+    "locales": [
+      "de",
+      "en"
+    ],
+    "json_keys": 3079
+  },
+  "gate": {
+    "status": "passed",
+    "release_id": "179ffd2bff5d41f3b53aca2ac6d29dab",
+    "schema_sha256": "a5b431f93feaac18e5679e4255569afae46f27eb8be987856e8e3d699c3d118b",
+    "merge": {
+      "inserted": 0,
+      "updated": 0,
+      "missing_review": 0,
+      "conflicts": 0
+    },
+    "repeat_writes": 0,
+    "native_checks": 257,
+    "runtime_baseline_mismatches": []
+  },
+  "targets": {
+    "dev": {
+      "files": 14,
+      "qa": {
+        "target": "dev",
+        "checks": 17,
+        "failed": false,
+        "rollback": true,
+        "outbound": 0
+      },
+      "protected_configuration_preserved": true,
+      "data_migration": false,
+      "https_health": 200,
+      "postcommit_source": {
+        "target": "dev",
+        "source_commit": "7ac937ddfb05524bceb111252737f43d6304e46a",
+        "deployed_file_hashes_verified": 14
+      }
+    },
+    "stage": {
+      "files": 14,
+      "qa": {
+        "target": "stage",
+        "checks": 17,
+        "failed": false,
+        "rollback": true,
+        "outbound": 0
+      },
+      "protected_configuration_preserved": true,
+      "data_migration": false,
+      "https_health": 200,
+      "postcommit_source": {
+        "target": "stage",
+        "source_commit": "7ac937ddfb05524bceb111252737f43d6304e46a",
+        "deployed_file_hashes_verified": 14
+      }
+    },
+    "prod": {
+      "files": 14,
+      "qa": {
+        "target": "prod",
+        "checks": 17,
+        "failed": false,
+        "rollback": true,
+        "outbound": 0
+      },
+      "protected_configuration_preserved": true,
+      "data_migration": false,
+      "https_health": 200
+    }
+  },
+  "linux_ci": {
+    "head_sha": "12a228709864368c57fe8f8b8791372b381bedc6",
+    "run_id": 47154723341,
+    "conclusion": "success",
+    "passed": 2299,
+    "failed": 0,
+    "skipped": 1295,
+    "assertions": 147358,
+    "duration_seconds": 212.24,
+    "url": "https://github.com/davide-peixoto/clubunio/actions/runs/47154723341"
+  },
+  "platform_ci": {
+    "run_id": 47154723300,
+    "conclusion": "success",
+    "url": "https://github.com/davide-peixoto/clubunio/actions/runs/47154723300",
+    "passed": 131,
+    "assertions": 1374
+  }
+}

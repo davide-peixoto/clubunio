@@ -112,6 +112,7 @@ class MobilePitchControllerTest extends TestCase
         });
         $this->visibility = new class { public array $keys = ['Platzverfugbarkeit']; public function visibleKeys(...$args): array { return $this->keys; } };
         $this->app->instance(MobileModuleSettings::class, $this->visibility);
+        $this->app->instance(\App\ClubUnio\Mobile\ChatAccess::class, new class { public function allows(...$args): bool { return false; } });
         $this->app->instance(MobileFollowupModules::class, new class { public function allowed(...$args): bool { return false; } });
         $part = json_decode(file_get_contents(base_path('lang/parts/pitch-api.en.json')), true, 512, JSON_THROW_ON_ERROR);
         $this->app['translator']->setLoaded(['*' => ['*' => ['en' => $part,

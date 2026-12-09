@@ -58,6 +58,9 @@ class DossierMaintenanceService
             $rules = ['revision' => $id ? 'required|integer|min:1' : 'nullable|integer|min:0|max:0', 'active' => 'required|boolean'];
             if (in_array($model, [ClubFunction::class, Qualification::class], true)) {
                 $rules['name'] = 'required|string|max:160';
+                if ($model === ClubFunction::class) {
+                    $rules['is_board'] = 'sometimes|boolean';
+                }
             } elseif ($model === ClubEvent::class) {
                 $rules += ['name' => 'required|string|max:255', 'location' => 'required|string|max:255',
                     'season_id' => $reference('seasons', 'season_id'), 'team_id' => $reference('teams', 'team_id', false)];

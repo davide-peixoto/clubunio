@@ -52,7 +52,7 @@ class SponsorRunPortalController
             $selected = SponsorRunParticipant::where('tenant_id', $tenant->id)->where('event_id', $event->id)->findOrFail($filters['participant']);
             $pledges = $service->canViewPledges($actor, $tenant, $selected) ? $service->pledges($actor, $tenant, $selected->id)->paginate(20, ['*'], 'pledges')->withQueryString() : null;
             $canAdd = $selected->required && $event->status_code === 'open' && $event->registration_deadline->toDateString() >= $service->today() && ! $selected->approved_at && $service->canAddPledge($actor, $tenant, $selected);
-            $canShare = $service->allows($actor, $tenant, 'send') || app(MemberAccessService::class)->represented($actor, $tenant)->whereKey($selected->member_id)->exists();
+            $canShare = $service->allows($actor, $tenant, 'send') || app(MemberAccessService::class)->represented($actor, $tenant, false, 'billing')->whereKey($selected->member_id)->exists();
         }
         $requestKey = (string) Str::uuid();
 

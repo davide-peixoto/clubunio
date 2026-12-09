@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\ClubUnio\Models\Tenant;
-use App\ClubUnio\Services\AzureDocumentReader;
 use App\ClubUnio\Services\BexioAttachmentService;
+use App\ClubUnio\Services\TenantDocumentStorage;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
@@ -14,12 +14,11 @@ class BexioAttachmentTest extends TestCase
     {
         $tenant = new Tenant;
         $tenant->forceFill(['id' => 1, 'slug' => 'fixture']);
-        config(['clubunio-integrations.azure.tenant_slug' => 'fixture']);
-        $reader = \Mockery::mock(AzureDocumentReader::class);
+        $reader = \Mockery::mock(TenantDocumentStorage::class);
         foreach ($files as $name => $bytes) {
-            $reader->shouldReceive('read')->with('azure.blob://files/', $name)->once()->andReturn($bytes);
+            $reader->shouldReceive('readExpense')->with($tenant, $name)->once()->andReturn($bytes);
         }
-        $this->app->instance(AzureDocumentReader::class, $reader);
+        $this->app->instance(TenantDocumentStorage::class, $reader);
 
         return app(BexioAttachmentService::class)->prepare($tenant, 123, ['source_hash' => str_repeat('a', 64), 'names' => array_keys($files)]);
     }

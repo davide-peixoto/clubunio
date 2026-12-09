@@ -2,8 +2,12 @@
 
 // Standalone process: a separate PDO/backend PID, never a reused parent connection.
 require dirname(__DIR__, 2).'/vendor/autoload.php';
-$app = require dirname(__DIR__, 2).'/bootstrap/app.php';
-$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+if (getenv('CLUBUNIO_ISOLATED_PG_CONFIG')) {
+    $app = \Tests\Support\IsolatedPostgresTestCase::boot();
+} else {
+    $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
+    $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+}
 
 use App\ClubUnio\Models\{Account, Tenant};
 use App\ClubUnio\Services\{PitchFriendlyRequestService, PitchPlanningService};

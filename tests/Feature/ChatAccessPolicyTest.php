@@ -38,6 +38,11 @@ INSERT INTO clubora.accounts VALUES (1, 1, 0, 'Synthetic profile'), (2, 1, 0, 'S
 INSERT INTO clubora.tenant_accounts VALUES (1, 10, 'profile', 100), (2, 10, 'office', null);
 INSERT INTO clubora.account_roles VALUES ('profile', 1);
 INSERT INTO clubora.access_profiles VALUES (100, 10, 1, '["chat.view"]');
+ALTER TABLE clubora.tenant_accounts ADD COLUMN portal_enabled boolean DEFAULT 0;
+CREATE TABLE clubora.members(id integer PRIMARY KEY,tenant_id integer,birth_date text,archived_at text,exit_date text,status_id integer,mother_email text,father_email text);
+CREATE TABLE clubora.member_statuses(id integer PRIMARY KEY,ends_membership boolean);
+CREATE TABLE clubora.account_member_links(id integer PRIMARY KEY,tenant_id integer,account_id integer,member_id integer,kind text,state text,source text,revision integer,adult_consent_at text,adult_consent_by integer,adult_consent_source text);
+
 SQL);
         $this->actor = Account::findOrFail(1);
         $this->tenant = new Tenant;

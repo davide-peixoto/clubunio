@@ -1,0 +1,23 @@
+<?php
+return [
+    'provisioning_hint' => 'Complete domain setup and check SMTP, OpenAI and domain connectivity.',
+    'search_users' => 'Search club users',
+    'workspace' => 'Platform', 'owner' => 'Owner workspace', 'overview' => 'Overview',
+    'clubs' => 'Clubs', 'billing' => 'Billing', 'operations' => 'Operations', 'accounts' => 'Platform users',
+    'menu' => 'Open navigation', 'close' => 'Close', 'navigation' => 'Main navigation',
+    'account' => 'My account', 'club_admin' => 'Open club administration', 'skip' => 'Skip to content',
+    'clubs_intro' => 'All clubs in one place. Choose a club for setup, support and administration.',
+    'club_intro' => 'Everything for this club, organised into clear workspaces.',
+    'overview_intro' => 'Your platform at a glance. Keep track of clubs, support and operations.',
+    'open_club' => 'Open club', 'club_workspace' => 'Club workspaces', 'general' => 'Club & design',
+    'infrastructure' => 'Domains & storage', 'memberships' => 'Club users', 'activity' => 'Activity',
+    'quick_actions' => 'Next steps', 'onboarding_hint' => 'Complete setup and import data.',
+    'subscription_hint' => 'Manage the package, term and billing.', 'smtp_hint' => 'Set up email delivery for this club.',
+    'operations_hint' => 'Review operational evidence and system status.', 'edit_license' => 'Change licence',
+    'sync_details' => 'Synchronisation details', 'assign_user' => 'Assign user',
+    'create_intro' => 'Create the club. The setup wizard will then guide you through the next steps.',
+    'create_account_hint' => 'Missing an existing administrator account? Create a personal account first, then assign it to the club.',
+    'data_details' => 'Show data sources', 'no_clubs' => 'No clubs found. Adjust your search or create a club.',
+    'errors' => 'Errors · 7 days', 'last_sync' => 'Last synchronisation',
+    'identity' => 'Club profile', 'identity_hint' => 'Your club’s name, identifier and appearance.',
+];

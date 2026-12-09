@@ -29,11 +29,13 @@ class GuidedCapture extends WorkspacePage
         $this->data=['kind'=>'TRAINING','mode'=>'ANMELDEN','first_name'=>'','last_name'=>'','email'=>'','city'=>'','birth_date'=>null,'starts_at'=>$start->format('Y-m-d\TH:i'),
             'ends_at'=>$start->copy()->addMinutes(90)->format('Y-m-d\TH:i'),'deadline_at'=>now('Europe/Zurich')->format('Y-m-d\TH:i'),'title'=>'','location'=>'','notes'=>''];
         if($this->kind==='member')foreach(['status_id'=>\App\ClubUnio\Models\MemberStatus::class,'type_id'=>\App\ClubUnio\Models\MemberType::class,'billing_recipient_id'=>\App\ClubUnio\Models\BillingRecipient::class] as $key=>$model){
+            if($key==='billing_recipient_id'&&app(\App\ClubUnio\Services\RepresentativeService::class)->enabled(Filament::getTenant()))continue;
             $q=$model::where('tenant_id',Filament::getTenant()->id)->where('active',true);
             if($key==='status_id')$q->where('ends_membership',false);
             if($key==='billing_recipient_id')$q->where('email_field','email');
             $this->data[$key]=$q->orderBy('id')->value('id');
         }
+        if($this->kind==='member')$this->data+=['representatives'=>[],'billing_recipient_key'=>'self'];
         $this->form->fill($this->data);$this->resetValidation();
     }
     public function form(Schema $schema):Schema
@@ -43,6 +45,15 @@ class GuidedCapture extends WorkspacePage
         if($this->kind==='member'){
             $first=[TextInput::make('first_name')->label(trans('work_hub.first_name'))->required()->maxLength(255),TextInput::make('last_name')->label(trans('work_hub.last_name'))->required()->maxLength(255)];
             $second=[Select::make('status_id')->label(trans('work_hub.member_status'))->options(fn()=>$this->memberOptions(\App\ClubUnio\Models\MemberStatus::class))->required(),Select::make('type_id')->label(trans('work_hub.member_type'))->options(fn()=>$this->memberOptions(\App\ClubUnio\Models\MemberType::class))->required(),Select::make('billing_recipient_id')->label(trans('work_hub.billing_recipient'))->options(fn()=>$this->memberOptions(\App\ClubUnio\Models\BillingRecipient::class))->required()->live(),TextInput::make('email')->label(trans('work_hub.email'))->email()->maxLength(254)->required(fn(\Filament\Schemas\Components\Utilities\Get $get)=>$this->recipientField($get('billing_recipient_id'))==='email'),TextInput::make('mother_email')->label(trans('work_hub.mother_email'))->email()->maxLength(254)->required(fn(\Filament\Schemas\Components\Utilities\Get $get)=>$this->recipientField($get('billing_recipient_id'))==='mother_email'),TextInput::make('father_email')->label(trans('work_hub.father_email'))->email()->maxLength(254)->required(fn(\Filament\Schemas\Components\Utilities\Get $get)=>$this->recipientField($get('billing_recipient_id'))==='father_email'),DatePicker::make('birth_date')->label(trans('work_hub.birth_date'))->maxDate(now()),TextInput::make('city')->label(trans('work_hub.city'))->maxLength(255)];
+            if(app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($tenant)){
+                $second=[Select::make('status_id')->label(trans('work_hub.member_status'))->options(fn()=>$this->memberOptions(\App\ClubUnio\Models\MemberStatus::class))->required(),
+                    Select::make('type_id')->label(trans('work_hub.member_type'))->options(fn()=>$this->memberOptions(\App\ClubUnio\Models\MemberType::class))->required(),
+                    TextInput::make('email')->label(trans('work_hub.email'))->email()->maxLength(254),
+                    DatePicker::make('birth_date')->label(trans('work_hub.birth_date'))->maxDate(now())->live(),
+                    TextInput::make('city')->label(trans('work_hub.city'))->maxLength(255),
+                    \App\ClubUnio\Resources\RepresentativeFields::intake($tenant),
+                    \App\ClubUnio\Resources\RepresentativeFields::intakeBilling($tenant)];
+            }
         }elseif($this->kind==='expense'){
             $first=ExpenseFields::header();array_shift($first);
             foreach($first as $field)$field->label(__($field->getLabel()));
@@ -73,6 +84,11 @@ class GuidedCapture extends WorkspacePage
         foreach(['starts_at'=>'workspace.start','ends_at'=>'work_hub.end','deadline_at'=>'work_hub.deadline'] as $key=>$label)if($this->kind==='event'&&!empty($this->data[$key]))$facts[]=['label'=>trans($label),'value'=>str_replace('T',' ',$this->data[$key])];
         [$actor,$tenant]=$this->workspaceContext();
         if($this->kind==='member')foreach(['status_id'=>[\App\ClubUnio\Models\MemberStatus::class,'member_status'],'type_id'=>[\App\ClubUnio\Models\MemberType::class,'member_type'],'billing_recipient_id'=>[\App\ClubUnio\Models\BillingRecipient::class,'billing_recipient']] as $key=>[$model,$label])$facts[]=['label'=>trans('work_hub.'.$label),'value'=>$this->memberOptions($model)[$this->data[$key]??0]??''];
+        if($this->kind==='member'&&app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($tenant)){
+            $facts=array_values(array_filter($facts,fn($fact)=>$fact['label']!==trans('work_hub.billing_recipient')));
+            $options=app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->intakeOptions($tenant,$this->data['representatives']??[],$this->data['birth_date']??null);
+            $facts[]=['label'=>trans('billing_recipients.label'),'value'=>$options[$this->data['billing_recipient_key']??'']??trans('billing_recipients.selection_required')];
+        }
         if($this->kind==='event'){
             $team=app(TeamPlanningService::class)->teams($actor,$tenant,true,'create')->where('id',$this->data['team_season_id']??0)->value('label');
             $facts[]=['label'=>trans('work_hub.team'),'value'=>$team??''];

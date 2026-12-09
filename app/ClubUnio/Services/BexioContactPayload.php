@@ -27,11 +27,8 @@ class BexioContactPayload
         if (! $tenant->id || (string) $member->tenant_id !== (string) $tenant->id || $member->archived_at !== null) {
             throw new \RuntimeException('Invalid member scope', 422);
         }
-        $recipient = $member->billingRecipient;
-        if (! $recipient || ! $recipient->active || (string) $recipient->tenant_id !== (string) $tenant->id
-            || ! in_array($recipient->email_field, ['email', 'mother_email', 'father_email'], true)) {
-            throw new \RuntimeException('Invalid billing recipient', 422);
-        }
+        $billing = app(BexioBillingRecipientService::class);
+        $identity = $billing->identity($member);
         $legacy = trim((string) $member->legacy_id);
         $nr = preg_match('/^[0-9]+$/D', $legacy) && ltrim($legacy, '0') !== ''
             ? $legacy : trim((string) $member->member_number);
@@ -43,7 +40,7 @@ class BexioContactPayload
         if ($name === '') {
             throw new \RuntimeException('Missing member name', 422);
         }
-        $mail = trim((string) $member->{$recipient->email_field});
+        $mail = trim((string) $identity['email']);
         if ($mail !== '' && ! filter_var($mail, FILTER_VALIDATE_EMAIL)) {
             throw new \RuntimeException('Invalid member email', 422);
         }
@@ -54,6 +51,10 @@ class BexioContactPayload
             // A selected empty address explicitly clears the previous remote email.
             'mail' => $mail === '' ? null : $mail,
         ];
+        if ($billing->canonicalEnabled($member)) {
+            // Delivery line only: the member remains contact owner and name_1/name_2.
+            $payload['address_addition'] = $identity['field'] === 'representative' ? $identity['name'] : null;
+        }
         foreach (['street_name' => 'street', 'house_number' => 'house_number', 'postcode' => 'postal_code',
             'city' => 'city', 'phone_fixed' => 'phone_private', 'phone_fixed_second' => 'phone_business',
             'phone_mobile' => 'mobile', 'url' => 'website'] as $remote => $local) {

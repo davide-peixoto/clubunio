@@ -1,0 +1,154 @@
+{
+  "release": "accounting-platform-20261207",
+  "date": "2026-12-07",
+  "status": "accepted",
+  "scope": "canonical_accounting_references",
+  "source_commit": "0469c7ae5fba96399ff1c00f40d9ad87e7236fad",
+  "accounting_runtime_commit": "518423c33f5e8b6001d393c11b4f2b34c71dc844",
+  "package_files": 91,
+  "offline_gate": {
+    "isolated": true,
+    "tests": 2829,
+    "assertions": 154705,
+    "existing_native_opt_in_skips": 1296,
+    "seconds": 678.83,
+    "packaging_regression_checks": 9
+  },
+  "github": {
+    "superset_commit": "e4db7eecb75ed632f2bb227fd57ea85015293bfc",
+    "successful_runs": [
+      47915270178,
+      47915270213
+    ]
+  },
+  "environments": {
+    "dev": {
+      "native_checks": 24,
+      "admin_ui": {
+        "de": 200,
+        "en": 200
+      }
+    },
+    "stage": {
+      "native_checks": 22,
+      "admin_ui": {
+        "de": 200,
+        "en": 200
+      },
+      "http_checks": 8
+    },
+    "prod": {
+      "native_checks": 24,
+      "admin_ui": {
+        "de": 200,
+        "en": 200
+      },
+      "http_checks": [
+        {
+          "check": "health",
+          "status": 200
+        },
+        {
+          "check": "sandbox_stripe_gate",
+          "status": 404
+        },
+        {
+          "check": "sandbox_nonce_gate",
+          "status": 404
+        },
+        {
+          "check": "invoice_payment_auth",
+          "status": 401
+        },
+        {
+          "check": "invoice_payment_status_auth",
+          "status": 401
+        },
+        {
+          "check": "platform_accounting_auth",
+          "status": 302
+        },
+        {
+          "check": "public/css/clubunio-integrations.css",
+          "status": 200
+        },
+        {
+          "check": "public/js/clubunio-payment-routing.js",
+          "status": 200
+        }
+      ]
+    }
+  },
+  "prod": {
+    "activated": true,
+    "release_gate_checks": 281,
+    "delta_repeat_writes": 0,
+    "schema_sha256": "f6981f67874197cf35940c502c5517593cc7166f9e4148c0daab9ab0e142466f",
+    "migrations_before": 192,
+    "migrations_after": 198,
+    "new_tables": 8,
+    "new_columns": 125,
+    "existing_schema_objects_preserved": true,
+    "tenant_id": 12,
+    "provider": "bexio",
+    "binding": {
+      "count": 1,
+      "status": "ready",
+      "revision": 1,
+      "credentials_null": true,
+      "canonical_source_matches": true
+    },
+    "canonical_rows": 20,
+    "canonical_settings_and_ciphertexts_unchanged": true,
+    "actual_cli_repeat_changed": 0,
+    "repeat_tokens_unchanged": true,
+    "flags": {
+      "platform": true,
+      "accounting": true,
+      "simulations": false,
+      "sandbox": false
+    },
+    "payment_tables_count": 7,
+    "payment_tables_empty": true,
+    "platform_owner_erpnext": {
+      "scope": "platform",
+      "enabled": true,
+      "configured": true,
+      "tenant_assignment_created": false,
+      "provider_http_calls": 0
+    }
+  },
+  "recovery_history": [
+    {
+      "attempt": "r2",
+      "result": "stopped_before_ddl_and_source_copy",
+      "cause": "sql_crlf_lf_manifest_mismatch",
+      "runtime_restored": true,
+      "schema_migrations_unchanged": 192
+    },
+    {
+      "step": "identical_previous_import_permit_recovery",
+      "native_checks": 273,
+      "repeat_writes": 0,
+      "tokens_restored_to_old_values": false
+    },
+    {
+      "attempt": "r3",
+      "result": "activated_after_complete_gate",
+      "actual_payload_bytes_hashed": true,
+      "preflight_before_maintenance": true
+    }
+  ],
+  "boundaries": {
+    "credentials_copied": false,
+    "reconsent": false,
+    "real_bank_payments": false,
+    "external_accounting_transfers": false,
+    "provider_requests_during_acceptance": 0,
+    "website_activation_in_this_release": false,
+    "app_activation_in_this_release": false,
+    "paygate_activation": false,
+    "local_reference_validation_only": true
+  },
+  "evidence_policy": "Sanitized whitelist. No credentials, credential-derived hashes, raw configuration, private proof paths or checkout URLs."
+}

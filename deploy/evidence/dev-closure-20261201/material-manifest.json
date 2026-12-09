@@ -1,0 +1,12 @@
+{
+  "files": [
+    {
+      "path": "app/ClubUnio/Resources/TeamMaterialResource.php",
+      "sha256": "67e2ad80984e047b7000452583581d9cfe9804d30c79a5a14971ea4af87162f2"
+    },
+    {
+      "path": "app/ClubUnio/Services/TeamMaterialAccess.php",
+      "sha256": "ebbf216184a7d90ffc24f53fd1475ec17f09c9bbc6084ad1897dc6c82b83f41f"
+    }
+  ]
+}

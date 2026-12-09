@@ -29,6 +29,17 @@ class MaterialReceiptResource extends CatalogResource
 
     protected static ?string $tenantRelationshipName = 'materialReceipts';
 
+    public static function unifiedInventoryEnabled(): bool
+    {
+        $tenant = Filament::getTenant();
+        return $tenant && app(\App\ClubUnio\Services\MaterialInventoryAccess::class)->enabled($tenant);
+    }
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return ! static::unifiedInventoryEnabled() && parent::shouldRegisterNavigation();
+    }
+
     public static function getNavigationGroup(): ?string
     {
         return 'Verein';
@@ -73,6 +84,11 @@ class MaterialReceiptResource extends CatalogResource
 
     public static function createReceipt(?int $member = null): Action
     {
+        if (static::unifiedInventoryEnabled()) {
+            return Action::make('newReceipt')->label(trans('material_inventory_ui.title'))->icon('heroicon-o-archive-box')
+                ->visible(fn () => \App\ClubUnio\Pages\MaterialInventory::canAccess())
+                ->url(\App\ClubUnio\Pages\MaterialInventory::getUrl(['tab' => 'custody'] + ($member ? ['member_id' => $member] : [])));
+        }
         return Action::make('newReceipt')->label('Materialübergabe erfassen')->icon('heroicon-o-plus')->slideOver()->modalSubmitActionLabel(__('Entwurf speichern'))->schema(self::fields($member))
             ->action(fn (array $data, $livewire) => FormMutation::run($livewire, fn () => app(MaterialReceiptService::class)->save(Filament::auth()->user(), Filament::getTenant(), null, $member ? array_replace($data, ['member_id' => $member]) : $data)));
     }
@@ -100,15 +116,15 @@ class MaterialReceiptResource extends CatalogResource
         ])->filters([SelectFilter::make('state')->label('Status')->options($states)])
             ->headerActions([self::createReceipt()])->recordActions([
                 Action::make('editReceipt')->label('Bearbeiten')->icon('heroicon-o-pencil-square')->iconButton()->tooltip(__('Entwurf bearbeiten'))->slideOver()
-                    ->visible(fn ($record) => $record->state === 'draft')->fillForm(fn ($record) => $record->only(['revision', 'member_id', 'title', 'handover_on', 'items', 'note']))->schema(self::fields())
+                    ->visible(fn ($record) => ! static::unifiedInventoryEnabled() && $record->state === 'draft')->fillForm(fn ($record) => $record->only(['revision', 'member_id', 'title', 'handover_on', 'items', 'note']))->schema(self::fields())
                     ->action(fn ($record, array $data, $livewire) => FormMutation::run($livewire, fn () => $service()->save(Filament::auth()->user(), $tenant(), $record->id, $data))),
                 Action::make('issueReceipt')->label('Zur Bestätigung bereitstellen')->icon('heroicon-o-paper-airplane')->iconButton()->tooltip(__('Zur Bestätigung bereitstellen'))
-                    ->visible(fn ($record) => $record->state === 'draft')->requiresConfirmation()->fillForm(fn ($record) => ['revision' => $record->revision])->schema([Hidden::make('revision')])
+                    ->visible(fn ($record) => ! static::unifiedInventoryEnabled() && $record->state === 'draft')->requiresConfirmation()->fillForm(fn ($record) => ['revision' => $record->revision])->schema([Hidden::make('revision')])
                     ->action(fn ($record, array $data, $livewire) => FormMutation::run($livewire, fn () => $service()->transition(Filament::auth()->user(), $tenant(), $record->id, (int) $data['revision'], 'issue'))),
                 Action::make('receiptPdf')->label('Quittung')->icon('heroicon-o-document-text')->iconButton()->tooltip(__('PDF-Quittung öffnen'))->visible(fn ($record) => (bool) $record->snapshot)
                     ->url(fn ($record) => route('clubunio.material.pdf', [$tenant()->slug, $record->id]))->openUrlInNewTab(),
                 Action::make('cancelReceipt')->label('Stornieren')->icon('heroicon-o-x-circle')->iconButton()->tooltip(__('Übergabe stornieren'))->requiresConfirmation()
-                    ->visible(fn ($record) => in_array($record->state, ['draft', 'issued'], true))->fillForm(fn ($record) => ['revision' => $record->revision])
+                    ->visible(fn ($record) => ! static::unifiedInventoryEnabled() && in_array($record->state, ['draft', 'issued'], true))->fillForm(fn ($record) => ['revision' => $record->revision])
                     ->schema([Hidden::make('revision'), Textarea::make('reason')->label('Begründung')->required()->minLength(3)->maxLength(1000)])
                     ->action(fn ($record, array $data, $livewire) => FormMutation::run($livewire, fn () => $service()->transition(Filament::auth()->user(), $tenant(), $record->id, (int) $data['revision'], 'cancel', $data))),
             ])->defaultSort('id', 'desc')->deferFilters(false)->persistFiltersInSession()->persistSearchInSession();

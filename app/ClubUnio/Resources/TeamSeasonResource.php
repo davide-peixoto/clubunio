@@ -41,7 +41,34 @@ class TeamSeasonResource extends TeamAssignmentResource
             Select::make('season_id')->label('Saison')->required()->disabled(fn ($record) => $record !== null)->dehydrated(true)
                 ->options(fn (?TeamSeason $record) => Season::where('tenant_id', Filament::getTenant()->id)->where(fn ($q) => $q->where('active', true)->orWhere('id', $record?->season_id ?? -1))->orderByDesc('name')->localizedPluck('name', 'id')),
             Toggle::make('active')->label('Aktiv')->default(true)->required(),
+            ...AutomaticTeamPlanningFields::schema(),
         ]);
+    }
+
+    public static function createAction(): \Filament\Actions\CreateAction
+    {
+        return parent::createAction()->using(fn (array $data, $livewire) => FormMutation::run($livewire,
+            fn () => app(\App\ClubUnio\Services\AutomaticTeamPlanningService::class)->saveAssignment(
+                Filament::auth()->user(), Filament::getTenant(), null, $data)));
+    }
+
+    public static function editAction(): \Filament\Actions\EditAction
+    {
+        return parent::editAction()->mutateRecordDataUsing(fn (array $data, TeamSeason $record) => array_merge($data,
+            ['_version' => \App\ClubUnio\Services\FamilyService::version($record)], AutomaticTeamPlanningFields::fill($record)))
+            ->using(fn (TeamSeason $record, array $data, $livewire) => FormMutation::run($livewire,
+                fn () => app(\App\ClubUnio\Services\AutomaticTeamPlanningService::class)->saveAssignment(
+                    Filament::auth()->user(), Filament::getTenant(), (int) $record->id, $data)));
+    }
+
+    public static function copyAction(): \Filament\Actions\Action
+    {
+        return parent::copyAction()->schema(function ($livewire) {
+            $fields = array_filter(static::form(Schema::make($livewire))->getComponents(withHidden: true),
+                fn ($field) => ! str_starts_with($field->getName(), 'automatic_planning_'));
+            foreach ($fields as $field) $field->disabled(false);
+            return array_values($fields);
+        });
     }
 
     public static function table(Table $table): Table
@@ -65,7 +92,7 @@ class TeamSeasonResource extends TeamAssignmentResource
 
     public static function getRelations(): array
     {
-        return [Relations\TeamPlayersRelationManager::class, Relations\TeamStaffRelationManager::class, Relations\TechnicalLeadsRelationManager::class, Relations\TrainingSlotsRelationManager::class, Relations\RegistrationsRelationManager::class, Relations\InvoicesRelationManager::class, Relations\ExpensesRelationManager::class];
+        return [Relations\TeamPlayersRelationManager::class, Relations\TeamStaffRelationManager::class, Relations\TechnicalLeadsRelationManager::class, Relations\TrainingSlotsRelationManager::class, Relations\RegistrationsRelationManager::class, Relations\InvoicesRelationManager::class, Relations\ExpensesRelationManager::class, Relations\TeamMaterialRelationManager::class];
     }
 
     public static function infolist(Schema $schema): Schema

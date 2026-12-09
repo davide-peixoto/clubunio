@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily ClubUnio DEV telemetry retention
+
+[Timer]
+OnCalendar=*-*-* 03:10:00 Europe/Zurich
+Persistent=true
+Unit=clubunio-dev-platform-monitor-prune.service
+
+[Install]
+WantedBy=timers.target

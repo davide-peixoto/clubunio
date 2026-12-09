@@ -1,0 +1,18 @@
+{
+  "prepare": {
+    "preservation_checks": 348,
+    "schema_applied": true,
+    "target": "stage",
+    "database": "clubunio_owner_qa_44464553fe4b",
+    "backup_decrypt_verified": true,
+    "mode": "prepare"
+  },
+  "apply": {
+    "preservation_checks": 348,
+    "schema_applied": true,
+    "target": "stage",
+    "database": "clubunio_stage",
+    "backup_decrypt_verified": false,
+    "mode": "apply"
+  }
+}

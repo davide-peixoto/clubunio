@@ -23,6 +23,9 @@ final class LanguagePreferences
 
     public function actor(Request $request): ?\App\ClubUnio\Models\Account
     {
+        if ($request->is('platform', 'platform/*')) {
+            return $request->user(\App\ClubUnio\Http\PlatformOidcController::guard($request));
+        }
         return $request->user('clubunio') ?? $request->user('portal');
     }
 

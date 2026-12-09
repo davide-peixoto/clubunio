@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-03",
+  "stageChecks": 25,
+  "prodChecks": 25,
+  "releaseId": "b309c2f71fcf417eb9fceb5cfd8f9006",
+  "schemaSha256": "cc94b736fe23b479877d76b512a90ed9f9a01d9f188c32736aa78380b79ac6dc",
+  "repeatWrites": 0,
+  "nativePreservationChecks": 268,
+  "liveImportWrites": false,
+  "runtimeMismatches": [],
+  "androidBuild": 27,
+  "androidSha256": "6fc65ef552673be29bc101c24731f983ee9153c8b8302e1bee5a7341588a53e8",
+  "storeUploaded": false,
+  "healthStageProd": 200
+}

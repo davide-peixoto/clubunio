@@ -19,9 +19,11 @@ final class MobileInvoiceController
         $access = app(MobileAccess::class);
         $access->enter($actor, $tenant);
         $query = app(InvoiceAccessService::class)->visible($actor, $tenant);
-        if (! $access->admin($actor, $tenant)) {
-            $query->whereIn('member_id', app(MemberAccessService::class)->represented($actor, $tenant)->select('clubora.members.id'));
+        if (! $access->canViewAllInvoices($actor, $tenant)) {
+            $query->whereIn('member_id', app(MemberAccessService::class)->represented($actor, $tenant, false, 'billing')->select('clubora.members.id'));
         }
+
+        app(\App\ClubUnio\Services\LegacyInvoiceArchive::class)->apply($query, $history);
 
         return app(MobileSeasonScope::class)->invoices($query, $tenant, $history);
     }
@@ -39,9 +41,9 @@ final class MobileInvoiceController
             }
         }
         $total = (clone $query)->count();
-        $rows = $query->select(['id', 'tenant_id', 'member_id', 'season_id', 'status_id', 'bexio_invoice_id', 'tax_mode', 'cash_rounding'])
-            ->withSum('activeLines', 'net_amount')->with(['status:id,name',
-                'bexioBalance' => fn ($query) => $query->where('tenant_id', $tenant->id)->select(['object_id', 'tenant_id', 'object_type', 'remaining_cents'])])
+        $rows = $query->select(['id', 'tenant_id', 'member_id', 'season_id', 'status_id', 'bexio_invoice_id', 'tax_mode', 'cash_rounding', 'active', 'workflow_status_id', 'revision'])
+            ->withSum('activeLines', 'net_amount')->with(['status:id,tenant_id,name,code', 'workflowStatus',
+                'bexioBalance' => fn ($query) => $query->where('tenant_id', $tenant->id)->select(['object_id', 'tenant_id', 'object_type', 'remaining_cents', 'total_cents', 'remote_id', 'observed_at'])])
             ->orderByDesc('id')->offset($d['start'] ?? 0)->limit($d['limit'] ?? 20)->get();
         $sources = app(BexioInvoiceImportService::class)->listMetadata($tenant, $rows->pluck('id')->all());
         $rows = $rows->map(function ($row) use ($sources) {
@@ -54,6 +56,7 @@ final class MobileInvoiceController
             return ['id' => (int) $row->id, 'member_id' => (int) $row->member_id, 'season_id' => (int) $row->season_id,
                 'status_id' => $row->status_id, 'status' => $row->status?->name, 'total_cents' => $summary['total_cents'],
                 'currency' => 'CHF', 'has_pdf' => (bool) $row->bexio_invoice_id,
+                'payment' => app(\App\ClubUnio\Integrations\InvoicePaymentService::class)->metadata($row),
                 'document_nr' => $source?->document_nr, 'issued_on' => $source?->issued_on, 'due_on' => $source?->due_on,
                 'remaining_cents' => $row->bexioBalance && $row->bexioBalance->remaining_cents !== null
                     && $row->bexioBalance->remaining_cents >= 0 ? (int) $row->bexioBalance->remaining_cents : null];

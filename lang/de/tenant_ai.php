@@ -16,7 +16,7 @@ return [
     ],
     'modes' => ['own' => 'Eigenes OpenAI-Projekt', 'clubunio' => 'Durch ClubUnio verwaltet', 'unknown' => 'Nicht konfiguriert'],
     'purposes' => ['training' => 'Training', 'club' => 'Verein'],
-    'tasks' => ['training' => 'Trainingsplanung', 'assistant' => 'Assistent', 'mobile' => 'Mobile App', 'unknown' => 'Weitere'],
+    'tasks' => ['training' => 'Trainingsplanung', 'assistant' => 'Assistent', 'mobile' => 'Mobile App', 'expense' => 'Spesenbeleganalyse', 'unknown' => 'Weitere'],
     'states' => [
         'removing' => 'Entfernung ausstehend',
         'creating' => 'Wird erstellt', 'stored' => 'Gespeichert', 'attention' => 'Pruefung erforderlich', 'archived' => 'Archiviert',

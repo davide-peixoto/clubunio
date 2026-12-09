@@ -37,6 +37,8 @@ final class ChatService
         $query = $this->table($tenant, 'chat_memberships')->where('conversation_id', $chat->id)->where('account_id', $actor->id);
         $row = (clone $query)->first();
         if ($row && !$row->left_at) return $row;
+        // Explicit groups can only be (re)joined by a moderator command.
+        abort_if($chat->kind === 'group', 404);
         if (! $row || $row->left_at) {
             $latest = (int) ($this->table($tenant, 'chat_messages')->where('conversation_id', $chat->id)->max('id') ?? 0);
             $query->updateOrInsert(['conversation_id' => $chat->id, 'account_id' => $actor->id],
@@ -53,6 +55,9 @@ final class ChatService
             $access->enter($actor, $tenant);
             if ((int) $chat->tenant_id !== (int) $tenant->id) {
                 return false;
+            }
+            if (in_array($chat->kind, ['system', 'group'], true)) {
+                return app(ChatGroups::class)->allowed($actor, $tenant, $chat);
             }
             if ($chat->kind === 'announcements') {
                 return true;
@@ -86,6 +91,7 @@ final class ChatService
         if ($writing) app(ChatAccess::class)->authorize($actor, $tenant, 'send');
         $chat = $this->table($tenant, 'chat_conversations')->where('id', $id)->first();
         abort_unless($chat && $this->allowed($actor, $tenant, $chat), 404);
+        if ($writing) abort_unless(app(ChatGroups::class)->writable($tenant, $chat), 409, trans('club_chat_groups.archived'));
         if ($writing && $chat->kind === 'announcements') {
             app(ChatAccess::class)->authorize($actor, $tenant, 'announce');
         }
@@ -96,8 +102,16 @@ final class ChatService
 
     public function conversations(Account $actor, Tenant $tenant): array
     {
+        // Bound access facts to this projection, including direct service callers.
+        // The scope is discarded before a subsequent call or write.
+        return app(ChatAccess::class)->duringRead($actor, $tenant, fn () => $this->conversationList($actor, $tenant));
+    }
+
+    private function conversationList(Account $actor, Tenant $tenant): array
+    {
         $access = app(ChatAccess::class);
         $access->enter($actor, $tenant);
+        $systemIds = app(ChatGroups::class)->provision($actor, $tenant);
         // Fresh policy builders exist only for this projection, never across requests.
         $teamQuery = $access->teams($actor, $tenant);
         $staffQuery = $access->teams($actor, $tenant, true);
@@ -113,8 +127,9 @@ final class ChatService
             foreach ($missing as $key => $scope) $insert[] = $scope + ['tenant_id' => $tenant->id, 'scope_key' => $key, 'created_at' => now()->toIso8601String()];
             $this->table($tenant, 'chat_conversations')->insertOrIgnore($insert);
         }
-        $rows = $this->table($tenant, 'chat_conversations')->where(function ($q) use ($actor, $tenant, $teams) {
+        $rows = $this->table($tenant, 'chat_conversations')->where(function ($q) use ($actor, $tenant, $teams, $systemIds) {
             $q->where('kind', 'announcements')->orWhereIn('team_season_id', $teams->pluck('id'))
+                ->orWhereIn('id', $systemIds)
                 ->orWhereIn('id', $this->table($tenant, 'chat_memberships')->where('account_id', $actor->id)->select('conversation_id'));
         })->orderByDesc('id')->limit(200)->get();
         // Include candidate scopes beyond the provisioning limit, preserving old membership access.
@@ -129,6 +144,7 @@ final class ChatService
         $canModerate = $access->allows($actor, $tenant, 'moderate');
         $canUpload = $access->allows($actor, $tenant, 'upload');
         $canDownload = $access->allows($actor, $tenant, 'download');
+        $canCreateGroup = $canSend && app(ChatGroups::class)->available($tenant) && $access->allows($actor, $tenant, 'create_group');
         $preferences = app(ChatPreferences::class)->get($actor, $tenant);
         $accepted = collect(); $denied = [];
         foreach ($rows as $chat) {
@@ -176,6 +192,7 @@ final class ChatService
             'membership' => $memberships[$chat->id], 'admin' => $admin, 'profile' => $profile, 'staff' => in_array((int) $chat->team_season_id, $permittedStaff, true),
             'send' => $canSend, 'announce' => $canAnnounce, 'poll' => $canPoll, 'moderate' => $canModerate,
             'upload' => $canUpload, 'download' => $canDownload,
+            'create_group' => $canCreateGroup,
             'chat_preferences' => $preferences,
             'last_message' => $latest[(int) $chat->id] ?? null,
             'unread' => (int) ($unread[$chat->id] ?? 0),
@@ -218,12 +235,14 @@ final class ChatService
     {
         $access = app(ChatAccess::class);
         $membership = $projection['membership'] ?? $this->membership($actor, $tenant, $chat);
+        $group = in_array($chat->kind, ['system', 'group'], true) ? app(ChatGroups::class)->metadata($actor, $tenant, $chat) : null;
         $team = $teams->firstWhere('id', $chat->team_season_id);
         $title = match ($chat->kind) {
             'team' => ($team?->name ?? __('Mannschaft')).' · '.($team?->season ?? ''),
             'staff' => __('Trainer').' · '.($team?->name ?? __('Mannschaft')).' · '.($team?->season ?? ''),
             'announcements' => __('Vereinsankündigungen'), 'event' => __('Terminbesprechung'), default => __('Direktnachricht'),
         };
+        if ($group) $title = $chat->kind === 'system' ? trans('club_chat_groups.'.$group['system_key']) : $group['name'];
         if ($chat->kind === 'direct') {
             if($projection!==null) {
                 $person=$projection['other']??null;
@@ -235,20 +254,23 @@ final class ChatService
             }
         }
         $canSend = $projection['send'] ?? $access->allows($actor, $tenant, 'send');
-        $canWrite = $canSend && ($chat->kind !== 'announcements' || ($projection['announce'] ?? $access->allows($actor, $tenant, 'announce')));
+        $canWrite = $canSend && !($group['archived'] ?? false) && ($chat->kind !== 'announcements' || ($projection['announce'] ?? $access->allows($actor, $tenant, 'announce')));
         return ['id' => (int) $chat->id, 'kind' => $chat->kind, 'title' => $title,
+            'child_safety_notice' => $access->childSafetyNotice($actor,$tenant),
+            'can_create_group' => $projection['create_group'] ?? (app(ChatGroups::class)->available($tenant) && $access->allows($actor, $tenant, 'create_group') && $canSend),
+            ...($group ? ['group' => $group] : []),
             ...($projection === null ? [] : ['last_message' => $projection['last_message'] ?? null]),
             'chat_preferences' => $projection['chat_preferences'] ?? app(ChatPreferences::class)->get($actor, $tenant),
             'team_season_id' => $chat->team_season_id ? (int) $chat->team_season_id : null,
-            'can_moderate' => $projection !== null ? ($projection['moderate'] && $chat->kind !== 'direct'
-                && ($projection['admin'] || $projection['staff'] || ($chat->kind === 'announcements' && $projection['profile']))) : app(ChatControls::class)->moderator($actor, $tenant, $chat),
+            'can_moderate' => $group ? app(ChatControls::class)->moderator($actor, $tenant, $chat) : ($projection !== null ? ($projection['moderate'] && $chat->kind !== 'direct'
+                && ($projection['admin'] || $projection['staff'] || ($chat->kind === 'announcements' && $projection['profile']))) : app(ChatControls::class)->moderator($actor, $tenant, $chat)),
             'other_account_id' => $chat->kind === 'direct' ? (int) $other : null,
             'uploads' => $canWrite && (bool) config('clubunio-mobile.uploads_enabled') && ($projection['upload'] ?? $access->allows($actor, $tenant, 'upload')),
             'can_download' => (bool) config('clubunio-mobile.uploads_enabled') && ($projection['download'] ?? $access->allows($actor, $tenant, 'download')),
             'can_link_event' => $canWrite && in_array($chat->kind, ['team', 'staff', 'event'], true) && (bool) $chat->team_season_id,
             'can_write' => $canWrite,
-            'can_poll' => $canSend && ($projection['poll'] ?? $access->allows($actor, $tenant, 'poll')) && $chat->kind !== 'announcements' && ($projection !== null ? ($projection['admin'] || $projection['staff'] || $projection['profile'])
-                : ($access->isProfile($actor, $tenant) || $access->admin($actor, $tenant) || ($chat->team_season_id && $access->teams($actor, $tenant, true)->where('ts.id', $chat->team_season_id)->exists()))),
+            'can_poll' => $canWrite && ($projection['poll'] ?? $access->allows($actor, $tenant, 'poll')) && $chat->kind !== 'announcements' && ($group !== null || ($projection !== null ? ($projection['admin'] || $projection['staff'] || $projection['profile'])
+                : ($access->isProfile($actor, $tenant) || $access->admin($actor, $tenant) || ($chat->team_season_id && $access->teams($actor, $tenant, true)->where('ts.id', $chat->team_season_id)->exists())))),
             'muted' => (bool) $membership->muted,
             'unread' => $projection['unread'] ?? $this->table($tenant, 'chat_messages')->where('conversation_id', $chat->id)
                 ->where('id', '>', max($membership->joined_after, $membership->read_message_id))->where('account_id', '<>', $actor->id)->whereNull('deleted_at')->count()];
@@ -290,9 +312,9 @@ final class ChatService
     /** Fresh scope/capabilities, even when a delta has no changed message DTOs. */
     public function deltaMeta(Account $actor, Tenant $tenant, object $chat, int $joinedAfter): array
     {
-        return ['delta_version' => 1, 'reply_supported' => true, 'read_receipts_supported'=>true, 'server_time' => now()->toIso8601String(), 'joined_after' => $joinedAfter,
+        return ['child_safety_notice' => app(ChatAccess::class)->childSafetyNotice($actor,$tenant), 'delta_version' => 1, 'reply_supported' => true, 'read_receipts_supported'=>true, 'server_time' => now()->toIso8601String(), 'joined_after' => $joinedAfter,
             'can_moderate' => app(ChatControls::class)->moderator($actor, $tenant, $chat),
-            'can_write' => app(ChatAccess::class)->allows($actor, $tenant, 'send') && ($chat->kind !== 'announcements' || app(ChatAccess::class)->allows($actor, $tenant, 'announce'))];
+            'can_write' => app(ChatAccess::class)->allows($actor, $tenant, 'send') && app(ChatGroups::class)->writable($tenant, $chat) && ($chat->kind !== 'announcements' || app(ChatAccess::class)->allows($actor, $tenant, 'announce'))];
     }
 
     public function messageDto(Account $actor, Tenant $tenant, object $row): array
@@ -392,6 +414,7 @@ final class ChatService
         app(ChatAccess::class)->authorize($actor, $tenant, 'send');
         $chat = $this->table($tenant,'chat_conversations')->where('id',$chatId)->lockForUpdate()->first();
         abort_unless($chat && $this->allowed($actor,$tenant,$chat),404);
+        abort_unless(app(ChatGroups::class)->writable($tenant, $chat), 409, trans('club_chat_groups.archived'));
         if($chat->kind==='announcements') app(ChatAccess::class)->authorize($actor,$tenant,'announce');
         $this->membership($actor,$tenant,$chat);
         $data = Validator::make($input, ['client_id' => 'required|uuid', 'text' => 'required|string|max:4000',
@@ -440,7 +463,7 @@ final class ChatService
             abort_unless(\Carbon\CarbonImmutable::parse($data['poll']['closes_at'])->isFuture(), 422);
             // Explicit profile grants act only inside the already-authorized chat.
             // Legacy accounts retain the responsible staff/admin/office restriction.
-            abort_unless(app(ChatAccess::class)->isProfile($actor, $tenant) || app(ChatAccess::class)->admin($actor, $tenant)
+            abort_unless(in_array($chat->kind, ['system', 'group'], true) || app(ChatAccess::class)->isProfile($actor, $tenant) || app(ChatAccess::class)->admin($actor, $tenant)
                 || ($chat->team_season_id && app(ChatAccess::class)->teams($actor, $tenant, true)->where('ts.id', $chat->team_season_id)->exists()), 403);
             $options = array_map(fn ($label) => ['id' => (string) Str::uuid(), 'text' => $label], $data['poll']['options']);
             $object = $this->table($tenant, 'chat_polls')->insertGetId(['tenant_id' => $tenant->id, 'conversation_id' => $chat->id,
@@ -503,7 +526,7 @@ final class ChatService
     {
         app(ChatAccess::class)->authorize($actor, $tenant, 'send');
         $poll = $this->table($tenant, 'chat_polls')->where('id', $id)->firstOrFail();
-        $this->chat($actor, $tenant, (int) $poll->conversation_id);
+        $this->chat($actor, $tenant, (int) $poll->conversation_id, true);
         $message = $this->table($tenant, 'chat_messages')->where('kind', 'poll')->where('object_id', $id)->whereNull('deleted_at')->first();
         abort_unless($message, 404);
         app(ChatControls::class)->visible($actor, $tenant, (int) $message->id);

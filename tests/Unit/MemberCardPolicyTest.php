@@ -15,7 +15,7 @@ class MemberCardPolicyTest extends TestCase
         $status = new MemberStatus; $status->forceFill(['id' => 7, 'tenant_id' => 5, 'name' => 'Not interpreted', 'active' => true, 'member_card_eligible' => true, 'ends_membership' => false]);
         $type = new MemberType; $type->forceFill(['id' => 8, 'tenant_id' => 5, 'name' => 'Synthetic type', 'active' => true]);
         $member = new Member; $member->forceFill(['id' => 9, 'tenant_id' => 5, 'first_name' => 'Synthetic', 'last_name' => 'Member', 'exit_date' => null, 'archived_at' => null]);
-        $member->setRelation('status', $status); $member->setRelation('type', $type);
+        $member->setRelation('tenant', $tenant); $member->setRelation('status', $status); $member->setRelation('type', $type);
         return [$tenant, $member];
     }
 

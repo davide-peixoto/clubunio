@@ -1,5 +1,36 @@
 # Clubhaus
 
+## Dokumentimporte und Reservationen (01.12.2026)
+
+DEV/Stage um strukturierte Speisekarten, kontrollierte KI-Importe,
+Anfragen/Reservationen und dauerhafte Benachrichtigungen erweitert. App-Quellen
+unterstuetzen die gleichen Vertraege; kein nativer Build. Echte KI-Aufbereitung
+setzt eine freigegebene Mandantenkonfiguration voraus; Stage braucht ausserdem
+ein beschreibbares privates Azure-Profil. Kein PROD-Rollout und kein echter Testversand.
+[Umsetzung, Migration und Abnahme](CLUBUNIO-CLUBHOUSE-EXTENSIONS.md).
+
+## Benutzerabnahme und PDF-Upload (30.11.2026)
+
+Website-Einbindung und grundsaetzliche App-Funktion vom Benutzer bestaetigt;
+diese Punkte sind nicht mehr pauschal offen. Das ist keine Freigabe der
+oeffentlichen Ausgabe weiterer Vereine und keine behauptete native PDF-Abnahme.
+
+Beim Nachsehen auf DEV gab es noch keine gespeicherte Speisekarte. Das
+Vereinsadmin-Konto besitzt die noetigen Rechte, das Trainerkonto ohne Zusatzgrant
+nicht. Keine Berechtigungen erweitert. Upload ist bereits in Backend und App
+implementiert: Speisekarte als Entwurf speichern, im Reiter Speisekarten
+aufklappen, PDF hochladen. Archivierte Karten erlauben keinen Upload.
+Veroeffentlichen bleibt ein eigener freigabepflichtiger Schritt.
+
+Die App-Schaltflaeche erhaelt im Folge-Build neben dem bisherigen Symbol die
+vorhandene lokalisierte Beschriftung PDF hochladen / Upload PDF. Keine neue API,
+Schemaaenderung oder Serverfreigabe erforderlich. Physischer Dateiauswahldialog
+und PDF-Ende-zu-Ende-Abnahme bleiben offen; keine echten Dateien hochgeladen.
+
+26 fokussierte Flutter-Tests bestanden (DE/EN, 320/390 px, Textskalierung 1.5,
+Pflegerecht/Archivstatus), gezielte Analyse ohne Befund; fuenf lokale Kataloge
+geprueft. Keine Backend-Laufzeitdateien ausgerollt oder Rechte geaendert.
+
 25.11.2026. Clubhaus auf DEV, Stage und PROD verfügbar.
 DEV-Modulstand `20261125-clubunio-clubhouse-ui-v1`, technischer Rückweg auf Clubhaus-v2;
 fachlicher Rückweg ohne Modul `20261124-clubunio-veo-calendar-v5`.

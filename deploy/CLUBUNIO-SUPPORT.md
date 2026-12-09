@@ -1,5 +1,12 @@
 # ClubUnio Support Center
 
+04.12.2026: Zammad is retired from active runtime and configuration. Owner
+support now uses ERPNext Issues with explicit publication of replies. Historical
+Zammad handoff records and their old migration remain intact. Current behavior,
+deployment evidence and operator instructions:
+[Owner ERPNext support](CLUBUNIO-OWNER-ERPNEXT-SUPPORT-20261204.md).
+The older Zammad instructions below describe historical deployments only.
+
 15.11.2026 DEV: the existing SSH tunnel recovered; PostgreSQL and the
 synthetic OpenAI project smoke test passed (HTTP 200). Support staff roles
 no longer depend on the runtime's permission-service constant. A rolled-back

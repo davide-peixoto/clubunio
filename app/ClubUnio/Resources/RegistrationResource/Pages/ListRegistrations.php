@@ -13,4 +13,12 @@ class ListRegistrations extends ListRecords
     use HasStatusTabs;
 
     protected static string $resource = RegistrationResource::class;
+
+    public function refreshAdmissionState(): void
+    {
+        unset($this->cachedTabs);
+        // The content schema already holds the old tab labels in this action request.
+        unset($this->cachedSchemas['content']);
+        $this->flushCachedTableRecords();
+    }
 }

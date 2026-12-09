@@ -1,0 +1,11 @@
+[Unit]
+Description=ClubUnio __INSTANCE__ clubhouse work interval
+
+[Timer]
+OnBootSec=30
+OnUnitInactiveSec=30
+AccuracySec=1
+Unit=clubunio-__INSTANCE__-clubhouse.service
+
+[Install]
+WantedBy=timers.target

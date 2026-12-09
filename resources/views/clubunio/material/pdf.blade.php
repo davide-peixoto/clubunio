@@ -7,6 +7,18 @@ body { font-family: DejaVu Sans; font-size: 10pt; color: #222; } h1 { font-size:
 <table><thead><tr><th>{{ __('Gegenstand') }}</th><th>{{ __('Anzahl') }}</th><th>{{ __('Nummer / Grösse') }}</th><th>{{ __('Zustand') }}</th></tr></thead><tbody>
 @foreach($receipt->snapshot['items'] as $item)<tr><td>{{ $item['description'] }}</td><td>{{ $item['quantity'] }}</td><td>{{ $item['reference'] ?? '' }}</td><td>{{ $item['condition'] ?? '' }}</td></tr>@endforeach
 </tbody></table><p class="note">{{ $receipt->snapshot['note'] }}</p>
+@if(!empty($receipt->snapshot['inventory']))
+@php($inventory = $receipt->snapshot['inventory'])
+@foreach($inventory['items'] ?? [$inventory] as $inventory)
+<h2>{{ trans('material_inventory.dress_set') }}: {{ $inventory['dress_set']['name'] ?? $inventory['article']['name'] }}</h2>
+<p>{{ trans('material_inventory.location') }}: {{ $inventory['to']['name'] ?? '' }}</p>
+@foreach($inventory['effective_prints'] ?? [] as $position => $print)
+<p><strong>{{ trans('material_inventory.print_'.$position) }}</strong>
+@foreach($print as $field => $value) {{ trans('material_inventory.print_'.$field) }}: {{ $value }} @endforeach
+</p>
+@endforeach
+@endforeach
+@endif
 @if($receipt->state === 'cancelled')<h2>{{ __('Storniert') }}</h2><p>{{ $receipt->cancellation_reason }}</p>
 @elseif($receipt->confirmed_at)<h2>{{ __('Empfang bestätigt') }}</h2><p>{{ $receipt->confirmation_text }}</p>
 <p>{{ $receipt->confirmation_name }} ({{ $receipt->confirmation_kind === 'parent' ? __('Elternvertretung') : __('Mitglied') }})<br>{{ $receipt->confirmed_at->timezone('Europe/Zurich')->format('d.m.Y H:i:s T') }}</p>

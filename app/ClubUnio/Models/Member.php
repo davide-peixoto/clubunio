@@ -9,6 +9,11 @@ class Member extends Model
 {
     use UsesClubUnioSchema;
 
+    public function representatives()
+    {
+        return $this->hasMany(MemberRepresentative::class);
+    }
+
     public function materialReceipts()
     {
         return $this->hasMany(MaterialReceipt::class);
@@ -38,7 +43,7 @@ class Member extends Model
         return $this->belongsTo(MemberType::class, 'type_id');
     }
 
-    protected $hidden = ['ahv_encrypted', 'legacy_photo', 'legacy_photo2'];
+    protected $hidden = ['ahv_encrypted', 'legacy_photo', 'legacy_photo2', 'sfv_person_id', 'js_number'];
 
     protected $casts = ['birth_date' => 'date', 'exit_date' => 'date', 'archived_at' => 'datetime', 'honorary' => 'boolean',
         'free_membership' => 'boolean', 'supporter' => 'boolean', 'sponsor' => 'boolean', 'spots' => 'boolean'];
@@ -61,6 +66,11 @@ class Member extends Model
     public function billingRecipient()
     {
         return $this->belongsTo(BillingRecipient::class);
+    }
+
+    public function billingRepresentative()
+    {
+        return $this->belongsTo(MemberRepresentative::class, 'billing_representative_id');
     }
 
     public function familyMemberships()

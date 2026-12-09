@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-02",
+  "scope": "member dossier relation tabs only",
+  "stage": {
+    "environment": "stage",
+    "mode": "apply",
+    "files": 3,
+    "native_header_actions_preserved": true,
+    "hashes": {
+      "public/css/svs.css": "96e002a5aa30f1641400adef48f33ce8a3277a2cf9bd8ca16012c486c34642c2",
+      "app/ClubUnio/Resources/MemberResource/Pages/ViewMember.php": "e1ee93d192509d9d8b57d6c7d23d3933669ef529e588f206c179052893aa04ea",
+      "app/Providers/Filament/ClubUnioPanelProvider.php": "b56eb19e513959bb1be5a6f02bf45cafc778dd1176504b69c36ce729bbb6d8ca"
+    },
+    "ddl": 0,
+    "backup": "/root/clubunio-releases/dossier-tabs-stage-20261202-1796203114833714781",
+    "protected_files_unchanged": true,
+    "acl_preserved": true,
+    "cache_or_pool_changes": false
+  },
+  "prod": {
+    "environment": "prod",
+    "mode": "apply",
+    "files": 3,
+    "native_header_actions_preserved": true,
+    "hashes": {
+      "public/css/svs.css": "96e002a5aa30f1641400adef48f33ce8a3277a2cf9bd8ca16012c486c34642c2",
+      "app/ClubUnio/Resources/MemberResource/Pages/ViewMember.php": "e1ee93d192509d9d8b57d6c7d23d3933669ef529e588f206c179052893aa04ea",
+      "app/Providers/Filament/ClubUnioPanelProvider.php": "b56eb19e513959bb1be5a6f02bf45cafc778dd1176504b69c36ce729bbb6d8ca"
+    },
+    "ddl": 0,
+    "backup": "/root/clubunio-releases/dossier-tabs-prod-20261202-1796203150191643656",
+    "protected_files_unchanged": true,
+    "acl_preserved": true,
+    "cache_or_pool_changes": false
+  },
+  "https_css_exact_match": {
+    "stage": true,
+    "prod": true
+  },
+  "browser": {
+    "stage": {
+      "tabs": 20,
+      "rows": 2,
+      "client_width": 2198,
+      "scroll_width": 2198
+    },
+    "prod": {
+      "tabs": 20,
+      "rows": 2,
+      "client_width": 2198,
+      "scroll_width": 2198,
+      "mobile": {
+        "viewport": 390,
+        "client_width": 209,
+        "scroll_width": 209,
+        "rows": 16,
+        "all_inside": true
+      }
+    }
+  },
+  "local_tests": {
+    "passed": 9,
+    "assertions": 207
+  },
+  "languages": {
+    "enabled": [
+      "de",
+      "en"
+    ],
+    "keys": 3076,
+    "passed": true
+  },
+  "data_changes": 0
+}

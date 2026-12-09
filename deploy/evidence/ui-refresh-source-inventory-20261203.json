@@ -1,0 +1,3069 @@
+{
+  "source_only": true,
+  "files_scanned": 302,
+  "families": {
+    "page_or_page_helper": 60,
+    "resource_table": 61,
+    "action_or_resource_definition": 116,
+    "shared_detail_refresh": 11,
+    "relation_table_or_helper": 40,
+    "workspace_component": 14
+  },
+  "files": [
+    {
+      "path": "app/ClubUnio/Pages/ApiIntegrations.php",
+      "sha256": "8ed02e4a570eb7f3896e7d7a4e610092d3b9ee4ab69c2fb3225b39c71ef1dde5",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/ApprovalCenter.php",
+      "sha256": "860f58df201249804560b9465aec80c8e0a9a0cd8e77076aab201b11dd61f9cd",
+      "family": "page_or_page_helper",
+      "parent": "WorkspacePage",
+      "mutation_wrappers": 0,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/BackofficeAssistant.php",
+      "sha256": "2283c1f45dbd514c571f8b43d019ebf6199112fdd05c8d39b10dcd73dced5504",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/BexioDispatchTrials.php",
+      "sha256": "ccd3cb080141c51bb02334770cbb6018fc372b5162937aed32a22fe3a4c57434",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [
+        "resetTable"
+      ],
+      "redirects": 1
+    },
+    {
+      "path": "app/ClubUnio/Pages/BexioReconciliation.php",
+      "sha256": "afefe755fa099dbb99d8fee1b65efab7e8abc4ea35e89ce2738b07beeadc344f",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 2,
+      "refresh_signals": [
+        "resetTable"
+      ],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/BexioSandbox.php",
+      "sha256": "a5b34d5a4ebc9bff30d2086289bc4e6727b2f35ff75956f9cfb806696e53eeac",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/BusReservations.php",
+      "sha256": "4c46c549245326e4e0c32a895d8a5b911ca4e18ba03fa70d03526bba2073ef03",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 1
+    },
+    {
+      "path": "app/ClubUnio/Pages/Chats.php",
+      "sha256": "443f0364051af1609ed2340d4303e4263c44ffe74449dc8243c79f2626e12787",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/Clubhouse.php",
+      "sha256": "3937050f513666fd747cd85aab92782633ef12a826a150c79b86aca63fc28a22",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/ClubhouseRequests.php",
+      "sha256": "91e0ace04b1055702bd2975fad35c637e66f494f9dc4f7431954e67ebe0b2123",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 1
+    },
+    {
+      "path": "app/ClubUnio/Pages/Components/PitchPlanningCalendar.php",
+      "sha256": "9efb50f5bce05814b6059c9b7c7ed180a6640258db29108e42892d813ef53090",
+      "family": "page_or_page_helper",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/Components/SponsorRunTable.php",
+      "sha256": "ac9112ef4799bf284184cb03e0c25532d88241965b8382a9c6e1d0a485dd462b",
+      "family": "page_or_page_helper",
+      "parent": "Component",
+      "mutation_wrappers": 0,
+      "action_callbacks": 1,
+      "refresh_signals": [
+        "flushCachedTableRecords"
+      ],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/Components/WorkLiveStatus.php",
+      "sha256": "d7579a3065352485fc4bf347412f4c525a70809152ead4bb3d095218ed8d4262",
+      "family": "page_or_page_helper",
+      "parent": "Component",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/ContributionPreview.php",
+      "sha256": "8e43da6001ee2ab935a2f3a4297df0ecefe1e8a40068cb82eeead7ed3090d81e",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 1
+    },
+    {
+      "path": "app/ClubUnio/Pages/Dashboard.php",
+      "sha256": "3241e0ce18adeb1d390f4dcb687d2c1ec976684c6a61586f0f217705b9b025bb",
+      "family": "page_or_page_helper",
+      "parent": "\\Filament\\Pages\\Dashboard",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/DocumentSeries.php",
+      "sha256": "5023c3236bdcde4766986bf63bee07c35d2421361cad8213c04aaeea11af0be5",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/ErpNextConnection.php",
+      "sha256": "cce86d12c4eb630b100abb9bc2010559c4063c4c6b82c8599f6e4f1f7b42610b",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/GuidedCapture.php",
+      "sha256": "cfc9639ae126b97956e0e165d5dbf091249e2caee035e86cbb36fb5767aee4c7",
+      "family": "page_or_page_helper",
+      "parent": "WorkspacePage",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 1
+    },
+    {
+      "path": "app/ClubUnio/Pages/LocalizedTitle.php",
+      "sha256": "5205dba8ae70dc3bbdd54c06532fdb22aa30b435386e757c16240573e062ce97",
+      "family": "page_or_page_helper",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/Login.php",
+      "sha256": "5ffaf5f7e7b06b1ad9fbfc2599b093f91b2dd91eae0ece8011f032f22e2ef6fd",
+      "family": "page_or_page_helper",
+      "parent": "\\Filament\\Auth\\Pages\\Login",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 3
+    },
+    {
+      "path": "app/ClubUnio/Pages/MaterialInventory.php",
+      "sha256": "a17d22aaa9e479c76e38fc2f1a5648ace8338ac5192303129c3dbfe26fe5455a",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/MaterialReturns.php",
+      "sha256": "8a9db261909c04b1f231bfc6c88d5363b5aa45798bc8cfe9a7caa27bd5f486da",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/MemberCampaigns.php",
+      "sha256": "470631134ce5b8c4b98f1dd1dab93c87cad713c11db28330843c59242485f2f4",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 1,
+      "action_callbacks": 7,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/MigrationReviews.php",
+      "sha256": "529bf0c5a49215ad244c4253e404c42f449f5f5dd8b24add0cccb0bb01e00820",
+      "family": "page_or_page_helper",
+      "parent": "WorkspacePage",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/MyClub.php",
+      "sha256": "a14bc457da48647d972cf99dc1740f9f36c5e7d23cf39613f262bf1f17557dac",
+      "family": "page_or_page_helper",
+      "parent": "WorkspacePage",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/NotificationCenter.php",
+      "sha256": "62bd149610da6aaf7c10d77aff471df28abc05d8a3079459ed64399bd92b7c92",
+      "family": "page_or_page_helper",
+      "parent": "WorkspacePage",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/ObjectSearch.php",
+      "sha256": "f779680d72c56a276a0c3c5622c0070d9eebcee83b0ceb354ee86eb5a563e840",
+      "family": "page_or_page_helper",
+      "parent": "WorkspacePage",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/PersonalProfile.php",
+      "sha256": "a55fc8f8606b8eb3c440fd3236b901de0a59e80f2ca650fa5ecf385dcbdb7adf",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/PitchPlanning.php",
+      "sha256": "183def9219ddca5748cc401392766d169c3a6244aa906e44d51baaa57a012989",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [
+        "refreshCalendar"
+      ],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/PlanningConflicts.php",
+      "sha256": "28845f73703a4292d6d3e5306b4f9aa81395d567a4473326c371b2ddccb0f7c1",
+      "family": "page_or_page_helper",
+      "parent": "WorkspacePage",
+      "mutation_wrappers": 0,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/SeasonPlanning.php",
+      "sha256": "89238d2683abb02beb5c361ad43586d1157660b7a8fac42c285a7c75ae4414c9",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/SettingsOverview.php",
+      "sha256": "012e7d6d478a7dffa8742a95e21554d5f92f9a4e18154cb5436ec4a837b86534",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/SfvCompetitions.php",
+      "sha256": "ae3a14548dcfdce7488d17b93312eb0309c9c30d6b374f8cc16be664e432d0e2",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/SignagePreview.php",
+      "sha256": "8730c4ced1cad31647864653b704ada62ccf49a88ffae76360d3c75c8234b7e3",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 1,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/SocialInsights.php",
+      "sha256": "6d9ba62e84f74ed7835bf7b496e64106c1dd789d757964e7bdf0ce67bc56f82f",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/SocialStudio.php",
+      "sha256": "faab09d5b86cd4ced1a0bf0990b694be6d921d4d502a6bd4f74623983a15870e",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/SponsorRunBilling.php",
+      "sha256": "bbf43a4aef807e7557ea093ac83f6481f95c6ed25bb7cd05b96bcda9b9dd4661",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 2,
+      "action_callbacks": 4,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/SponsorRuns.php",
+      "sha256": "1fbbf7f1b5bfb92d4f5d4c2f13ba96b76b84195990801125cb292fef423df8f4",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 10,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/Synchronisation.php",
+      "sha256": "b6265ff30f688d76de51628c270b48a8fcfd2700465a8ce7f3a436f109bbd20e",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 3,
+      "refresh_signals": [
+        "flushCachedTableRecords"
+      ],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/TeamPlanning.php",
+      "sha256": "94c6f6d2e8e0e76d36ee26324fc281e9facff657264fb1bf8b7535145be51ef4",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 1
+    },
+    {
+      "path": "app/ClubUnio/Pages/TeamTasks.php",
+      "sha256": "ff5d4c1e1d583ddf13c4601d8483e72b4d21842a3d0b6eb413e81e7ec63facba",
+      "family": "page_or_page_helper",
+      "parent": "WorkspacePage",
+      "mutation_wrappers": 0,
+      "action_callbacks": 4,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/TenantAiSettings.php",
+      "sha256": "b4de404b6439a6aa801402ff0633aeb9e358de70e347679645f5e25340c30954",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 8,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/VeoPlanning.php",
+      "sha256": "94999af2da067c8871fe237b9418db1357ca27e7fe34d88f71bded698ad23704",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/WorkInbox.php",
+      "sha256": "6919310b9e20435190fb7ffae8a31d07fd457ff01517ba9f29bd65900709b556",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Pages/WorkspacePage.php",
+      "sha256": "091e1d867fba5bab0b4c88775789bee0174429281c0960cbba305de5652d0b0e",
+      "family": "page_or_page_helper",
+      "parent": "Page",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/AccessProfileResource/Pages/ManageProfiles.php",
+      "sha256": "8b70ca7f671b8275b4becc4a3833d07677530a48cac579083aec383dc737ed5a",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/AccessProfileResource.php",
+      "sha256": "3b0c1367dd26baca1d80e4c208806c131830bd1745ccb12ddbffee964bc8cdd1",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 3,
+      "action_callbacks": 3,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/AccountMemberLinkResource/Pages/ListAccountMemberLinks.php",
+      "sha256": "b38d5304679214e3f43485749a5a956f75d9ffee8b224f918f1b3d9d4992fbc9",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/AccountMemberLinkResource.php",
+      "sha256": "0dbc50a6348211e2775f8859bccf84338c11caa85c3609ad1da63401307cbe16",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 2,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/AdmissionContributionActions.php",
+      "sha256": "1e5ecdd198538c5bd10390d5a9671a2101891ebaa24ab832c1c41f703573609c",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/AnnouncementResource/Pages/ListAnnouncements.php",
+      "sha256": "b62fafdaccb3524fa3f737bee4a143ecd7915d93088f3c6502fde06074d5e3ee",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/AnnouncementResource.php",
+      "sha256": "c9323b611a9415c08eb5cbcf4d790a14f1217419054908cb0e7058c15e5a5c90",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 5,
+      "action_callbacks": 5,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/AssignmentRowActions.php",
+      "sha256": "de033e66407460526f1b66d18b6ec3d2180dda0b8a26f7d47297d60c92f16a42",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 1,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/AutomaticTeamPlanningFields.php",
+      "sha256": "b1113653e0d73c0a4171854c58dcd2db21fe13bc348d0623be6a4bc2d3d4b87c",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/BankAccountReportResource/Pages/ListBankAccounts.php",
+      "sha256": "51eb7e3348f041f319ede4674c01ee2848ed512b753db314a0735014486f9745",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/BankAccountReportResource.php",
+      "sha256": "2cba5ba818dda5d3e6fd8009f1e5be1cc3900a8f08f197d72b4a1a312e039b3c",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/BankResource/Pages/ManageRecords.php",
+      "sha256": "4557a869d2afd069e910f654e52c8b922f14b3ab794f0b72a10180bd71f62baf",
+      "family": "page_or_page_helper",
+      "parent": "\\Filament\\Resources\\Pages\\ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/BankResource.php",
+      "sha256": "65ded9a3301a6f1e514de836e02fc3cbe4d50fc035bbb593b0ec8b33342ff405",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/BexioBillingRecipientAction.php",
+      "sha256": "b629066a8ed110a5402a695b969a1e9e065a839f7afff540c0c81a195bb79217",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 1,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/BexioCatalogEntryResource/Pages/ManageRecords.php",
+      "sha256": "b98565fbe67dad64d7f16d5f701b0c930888d8c5b1120877a08f407bafcc4573",
+      "family": "page_or_page_helper",
+      "parent": "\\Filament\\Resources\\Pages\\ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [
+        "resetTable"
+      ],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/BexioCatalogEntryResource.php",
+      "sha256": "2dddb496a264a9d08f42e86427be4ea2c369ff8dde7e5ca8615a7f0ec111950a",
+      "family": "action_or_resource_definition",
+      "parent": "Resource",
+      "mutation_wrappers": 1,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/BexioMemberContactAction.php",
+      "sha256": "8ad33aa6f3986b623dbb4c3502f3c80bbc6968e2923b81953c3f7739518f8766",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 1,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/BexioRecordActions.php",
+      "sha256": "d2dd21a237d8efda7a772ce41edf700e20dfa27a7248180d74ccfb374d3d5f0e",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 2
+    },
+    {
+      "path": "app/ClubUnio/Resources/BillingRecipientResource/Pages/ManageBillingRecipients.php",
+      "sha256": "e1a418eedc54a465a193d8cb410a0e2a0be2084cc2983fa60d61c568649db56e",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/BillingRecipientResource.php",
+      "sha256": "12123b41391d6f87a3812912707879d1e8fd285a164124957871397c6ca1caf4",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/BusKeyboxResource/Pages/ManageRecords.php",
+      "sha256": "a8c98dbf58132fac3d1538a890b8272868e96a04a7346b2f928b2f9799b95da8",
+      "family": "page_or_page_helper",
+      "parent": "\\Filament\\Resources\\Pages\\ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/BusKeyboxResource.php",
+      "sha256": "1e22cc9f1df53530e98c843ce9ec83b3794e4e39ce0ef2260e93ad74b7a7315e",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 1,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/CatalogResource.php",
+      "sha256": "b2cefdbe2b998b3ad97e793c611b4146f8e8c1b54e533e637f4dc14879fca2a0",
+      "family": "action_or_resource_definition",
+      "parent": "Resource",
+      "mutation_wrappers": 2,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ClubEventResource/Pages/ManageEvents.php",
+      "sha256": "49c09be3db9c7c3b5b8404488e78680d8d97f67e7f88cf2d90399bd861c48bcc",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ClubEventResource/Pages/ViewEvent.php",
+      "sha256": "372006cb2516b645e16f38aaa7e998637b4c4dac77e55e037a07605c23b4cae4",
+      "family": "shared_detail_refresh",
+      "parent": "DossierViewRecord",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ClubEventResource.php",
+      "sha256": "aa5d25803a889c5cfd5526e0fb8facfb8bc021fa500899d3988effe7b24a655f",
+      "family": "action_or_resource_definition",
+      "parent": "DossierCatalogResource",
+      "mutation_wrappers": 1,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ClubFunctionResource/Pages/ManageFunctions.php",
+      "sha256": "d812c5d8a007ba1fbb49e4604ccdde0ad7589d2e4ab1f1a8eede6bfb2ef4ea44",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ClubFunctionResource.php",
+      "sha256": "364be74231de5852d1b206b5514a8c39768ce89b7b98da5dc5c5495d0378171e",
+      "family": "action_or_resource_definition",
+      "parent": "DossierCatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/CompetitionResource/Pages/ManageCompetitions.php",
+      "sha256": "83126c689cd6e31df13d18f8629313c1cc767a962301fd9f611f41ed6e3b750a",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/CompetitionResource.php",
+      "sha256": "91c86b5f0e415179cb121b409e114f11459e510eb3973773311e9e4fad7822a0",
+      "family": "action_or_resource_definition",
+      "parent": "FacilityResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Concerns/HasModuleOverview.php",
+      "sha256": "1097ccb8f7f90dda55b86869d3a97d2fa81ceb47488376c54ee7920eac7963ae",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Concerns/HasSavedViews.php",
+      "sha256": "427053640a365bab92d44cfc9c5fc5c8c3f41bfacb830c4533cf1cbf00c265a5",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 4,
+      "action_callbacks": 4,
+      "refresh_signals": [
+        "flushCachedTableRecords"
+      ],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Concerns/HasStatusTabs.php",
+      "sha256": "ea8b32617a9f9834f4b3abe8c1c10e62306d5fe187bed2e1d811218018d94ffd",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ContributionBasisActions.php",
+      "sha256": "117241d85caf9b485de21b17348a64cb6c9989cbb9a52c4d2efc4531f415154f",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 1,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ContributionPriceResource/Pages/ManagePrices.php",
+      "sha256": "92abff54a568cf651bdde006c1581f98ec821ec48467f0abf233e8aa61bf92b9",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ContributionPriceResource.php",
+      "sha256": "d1d0042c64f7907c044283f9bf423d927d4232a25d7a7f0f9b2eda09ccf87975",
+      "family": "action_or_resource_definition",
+      "parent": "ContributionTrainingResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ContributionRuleResource/Pages/ManageRules.php",
+      "sha256": "6e6365d9cf0ba2bf2685df5d5bd84aeeb3e9af09243406479d37e8fb2a110d7d",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ContributionRuleResource.php",
+      "sha256": "f3c9aa314ff445b36aa3806e045f7cd6e68ce466aa8077d6dbdabfed2c584cae",
+      "family": "action_or_resource_definition",
+      "parent": "ContributionTrainingResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ContributionTrainingResource.php",
+      "sha256": "2b92ac0eed4002868e68a9ee11d32d51898c99395e79546b6e7e4b0d6ec76ca4",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 2,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/CountryResource/Pages/ManageCountries.php",
+      "sha256": "7f6dd678b618c9713d2ffdced7434171689ebfd65761373199ae9f9c85a30e52",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/CountryResource.php",
+      "sha256": "42f9357a22b067033724616cf93171c1bae9b5b43538fc9b422aae5f29cfa3bf",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/CreditNoteResource/Pages/ListCreditNotes.php",
+      "sha256": "a3d715229c61bf6b86f445af2a8cd0b3c0333ea09673c8a799ede61b4ed5a4ab",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/CreditNoteResource/Pages/ViewCreditNote.php",
+      "sha256": "e7bc997261102f6edd3690e01b80862e0b96198f817171b15683c3048a523cac",
+      "family": "shared_detail_refresh",
+      "parent": "DossierViewRecord",
+      "mutation_wrappers": 2,
+      "action_callbacks": 4,
+      "refresh_signals": [],
+      "redirects": 2
+    },
+    {
+      "path": "app/ClubUnio/Resources/CreditNoteResource.php",
+      "sha256": "1b318a50e92d973004b9674a760c3f45c8582c4a5b1dc61ed73fe8b5e58a421b",
+      "family": "action_or_resource_definition",
+      "parent": "FinancialAdjustmentResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/CustomerCreditResource/Pages/ListCustomerCredits.php",
+      "sha256": "3e53b341df00e92cca86fa4bcd24ad6ffd6636b800d51dff503f2354cdd89e6c",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/CustomerCreditResource/Pages/ViewCustomerCredit.php",
+      "sha256": "a3c3f6399814b16b4628d40a33e77285100973f6ba6a59358de869cccfc38b17",
+      "family": "shared_detail_refresh",
+      "parent": "DossierViewRecord",
+      "mutation_wrappers": 2,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 2
+    },
+    {
+      "path": "app/ClubUnio/Resources/CustomerCreditResource.php",
+      "sha256": "11795f9da1dab9761205bd5efaa61ca5962d40fc17c8ae7fc7d6ef5540a55706",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/DocumentActions.php",
+      "sha256": "13bc1ad152d95ad3bef7fbc4efa2dcc8f49f72bbd9167fbdbc7796cb72c7f269",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/DocumentTypeResource/Pages/ManageDocumentTypes.php",
+      "sha256": "642be7804a67d8d45dbec650a8ead7926b7c9111aecdc51c79d8761ed465bcba",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/DocumentTypeResource.php",
+      "sha256": "810ae2614a1a28157e301e5ae7a388afdd803db9b49ca683d12fcb5a06d14574",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/DossierCatalogResource.php",
+      "sha256": "143e8516f483f599edeb5077100ca6465b00affc0d90757c3b2c6c0f3610bc07",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 2,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/DossierMaintenanceFields.php",
+      "sha256": "046533f3d1e56c18a2971186415ea0ff62c1aeaee758b36a16e5219d5f471cba",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/DossierTables.php",
+      "sha256": "4aec133782936871a3af34871005c78ec0ca5a2a6745c964f14873fbd149d31e",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/DossierViewRecord.php",
+      "sha256": "dfc725062c5cb5eda52824aa1dcc327b57fd3722aded00189b29ef0ba1373b3b",
+      "family": "action_or_resource_definition",
+      "parent": "ViewRecord",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [
+        "refreshDisplayedRecord",
+        "refreshDossierRecord"
+      ],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/EmbeddedCreditNote.php",
+      "sha256": "134204f8754a03e51c08a676421db06223223241cc9f46f76d1a9ed573205b04",
+      "family": "action_or_resource_definition",
+      "parent": "ViewCreditNote",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/EmbeddedCustomerCredit.php",
+      "sha256": "92ebfa4c929d3bcb484f20c6b72dc6b74115c72af34de13036f3278cae2f8533",
+      "family": "action_or_resource_definition",
+      "parent": "ViewCustomerCredit",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/EmbeddedFinancialRecord.php",
+      "sha256": "11bed712a8558fab518927b57b12544518a709fa079f88969929441a758bd4a2",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/EmbeddedRefund.php",
+      "sha256": "1e617d3fc52db4e35ee72bd89990aaa8084b9b450a6b502a771e0ce41d10fbc7",
+      "family": "action_or_resource_definition",
+      "parent": "ViewRefund",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ErpNextDocumentActions.php",
+      "sha256": "f5b6729dd29ef2dbd71b241ec0f6be13effa9b459baf218a1bf5447ad04ac5c8",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ErpNextMemberAction.php",
+      "sha256": "69c82327f441f530a89de304b1c60e269e4183dad6c882ea7d3c2f0e4744bec0",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/EventCheckinActions.php",
+      "sha256": "e7cc463daa13edde29673d6d6b06ac23d3bc4ae303b7eb4828b7955e41e936d3",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 3,
+      "action_callbacks": 3,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/EventEligibilityActions.php",
+      "sha256": "2be986f7c74b90f0a17d383e10a827375fb99ca63eed30fcc0b246774c68fbf3",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 1,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ExpenseFields.php",
+      "sha256": "22a3755037988819dc685af4d539f0ca06bb939e4b4ece56fa5179ffab5076f9",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 1,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ExpenseResource/Pages/ListExpenses.php",
+      "sha256": "8ca0acefdfefa33979cb343c4053f51ab65ac391f518271bb18bef97bc3c9f01",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ExpenseResource/Pages/ViewExpense.php",
+      "sha256": "169b3efba37fb0cb4dc6c424a86baf9caecdddb0bc4aa2be2e3d310111ede00a",
+      "family": "shared_detail_refresh",
+      "parent": "DossierViewRecord",
+      "mutation_wrappers": 1,
+      "action_callbacks": 1,
+      "refresh_signals": [
+        "refreshFormData"
+      ],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ExpenseResource.php",
+      "sha256": "2836f66be6376ab9d553b7953d4014fd4d5922f69b79f5e74642bae452914904",
+      "family": "action_or_resource_definition",
+      "parent": "FinanceResource",
+      "mutation_wrappers": 1,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ExpenseRoundResource/Pages/ManageRecords.php",
+      "sha256": "60b92d9f785d8ccfa9a152243ea2dd2a727a450aaba926dd9df1a128521b9f48",
+      "family": "page_or_page_helper",
+      "parent": "\\Filament\\Resources\\Pages\\ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ExpenseRoundResource.php",
+      "sha256": "7329dfdc74bf998ec74cfed4f6fadcddc9ebdd66019143963f262f808f3763f3",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ExpenseStatusResource/Pages/ManageRecords.php",
+      "sha256": "5aa862cce991ad7d96cbb637e9a462432c4c58a9407f7d6de5f80f1137d8daf7",
+      "family": "page_or_page_helper",
+      "parent": "\\Filament\\Resources\\Pages\\ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ExpenseStatusResource.php",
+      "sha256": "f1696f5b6ce8f907ecd37b66807560c8a98e71a9661c53df2ad85ca1d7da83b0",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ExpenseTypeResource/Pages/ManageRecords.php",
+      "sha256": "59e1c8423411eb9f73bc28a747f8d198210f3791ad5fd330ec56b5dfbb5530ea",
+      "family": "page_or_page_helper",
+      "parent": "\\Filament\\Resources\\Pages\\ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ExpenseTypeResource.php",
+      "sha256": "559d990fd37db66fad4f55ff1c71540ac589e11575d507f526255bc81238919b",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/FacilityResource.php",
+      "sha256": "2ef2013d725bff0c2d013a0689b1546f50eb36090f855ca00acd9a506e77bb2b",
+      "family": "action_or_resource_definition",
+      "parent": "ContributionTrainingResource",
+      "mutation_wrappers": 2,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/FacilityStatusResource/Pages/ManageStatuses.php",
+      "sha256": "fcab1ad7b185d34b7244a7bcf75dabd38475742f4bcf824f9f6a03e976aae058",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/FacilityStatusResource.php",
+      "sha256": "127e87ad7a17288456ee0619378d130247770a8865082c0777f592e43a16374a",
+      "family": "action_or_resource_definition",
+      "parent": "FacilityResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/FamilyMemberResource/Pages/ManageFamilyMembers.php",
+      "sha256": "b1179e2e9cf1efe99547f89c894ee32d295a037db4eb5aa0f1a0d7945b7af4a8",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/FamilyMemberResource.php",
+      "sha256": "98d84719a39bc57288e3937915d5129e9069b30fc7891f1e51a948ea0e419dcc",
+      "family": "action_or_resource_definition",
+      "parent": "FamilyResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/FamilyReportResource/Pages/ListFamilies.php",
+      "sha256": "d862a4bc637110db8449da788262a5c56df41794acf0f193f7c4f4056f1388e7",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/FamilyReportResource.php",
+      "sha256": "2684200b4f56f64740fd3b519c1febf7b76bb4c3caa42d3d2232b6d3131bac4c",
+      "family": "action_or_resource_definition",
+      "parent": "FamilyMemberResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/FamilyResource/Pages/ManageFamilies.php",
+      "sha256": "8016523c00f46b3598aa4b4320843436f4ec4f09de9606cfa5bb915b40290680",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/FamilyResource/Pages/ViewFamily.php",
+      "sha256": "27a0ca41a2c613878a31ea4b7171bf6fe5030daa26e29af973b0978b89b4ad76",
+      "family": "shared_detail_refresh",
+      "parent": "DossierViewRecord",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/FamilyResource.php",
+      "sha256": "6953c390b68c1b5e6d8904f79f0760409445ffb312ea3e4d3413af75327b8a5a",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 2,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/FieldAvailabilityResource/Pages/ManageFields.php",
+      "sha256": "5fae097ac933dbddcb58076737a1d2f28e9fffbda1c9494f63c9cebd31152c46",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/FieldAvailabilityResource.php",
+      "sha256": "1f42faa68c5f3c102aebcdb7087688480e30b06ea8347b9fdc514127375bf4fc",
+      "family": "action_or_resource_definition",
+      "parent": "FacilityResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/FinanceResource.php",
+      "sha256": "b70ed215c40efaa723625cc16fa01b048d77cfca46f7b5f4053d8f2b2c6aea61",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/FinancialAdjustmentActions.php",
+      "sha256": "ed9b63717e0e433c535451395df387d8db3705495304bf8c3b279e143f8067cd",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 2,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 2
+    },
+    {
+      "path": "app/ClubUnio/Resources/FinancialAdjustmentResource.php",
+      "sha256": "b68c1ca54d8907d63149336a21032bb8fc0beaed789c71faf554577340050581",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/FinancialAdjustmentStatusResource/Pages/ManageRecords.php",
+      "sha256": "5e64d54e0cce9e615910267d67c5877f5b5f887caf7c7a278d3cdb4d28214058",
+      "family": "page_or_page_helper",
+      "parent": "\\Filament\\Resources\\Pages\\ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/FinancialAdjustmentStatusResource.php",
+      "sha256": "0e1bfae34735ada7abee5430518612a62d259c6ff1e34f84f25225ddeb92c4a6",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/FinancialDossierDialog.php",
+      "sha256": "fae0e9ee7763c48145494f483460a664980f4ac0a9013f394d4ad21add742512",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/FootballClubResource/Pages/ManageClubs.php",
+      "sha256": "b7b69368a513306373d9f572f57dc8a4cebeb02161608f518b74927894f3cb39",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/FootballClubResource.php",
+      "sha256": "1e836ddb3dd15080d0f3107f45ba19c74351c3eeba80e8d7ccacf2a47d3c4159",
+      "family": "action_or_resource_definition",
+      "parent": "FacilityResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/FormMutation.php",
+      "sha256": "e72d76928c5b886d3284d491a723a9ae25a2830d862914070714541acb3cf760",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/GameTypeResource/Pages/ManageRecords.php",
+      "sha256": "1a545efa04e6c1eb97fc9d7fd6d0cd26d09bfe9e7c70389615e22eda363214d0",
+      "family": "page_or_page_helper",
+      "parent": "\\Filament\\Resources\\Pages\\ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/GameTypeResource.php",
+      "sha256": "71e349f589be45757707a9e4e15d29fe022a7bbcf776510e13fa505411b3b09d",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/GenderResource/Pages/ManageGenders.php",
+      "sha256": "2d37a1f96b75c06065bf2a92928fe2997b12a16576f4a3ccbac1ba0b1814c9a0",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/GenderResource.php",
+      "sha256": "d76b374e05095ded27c46f0b8aa0aa4d295b192133e4f471c6c3f8ff3f5dc096",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/InvoiceCategoryResource/Pages/ManageRecords.php",
+      "sha256": "e24d86098dd11c10c7b748b202072f84762d320da4709adfc1b7981497549c75",
+      "family": "page_or_page_helper",
+      "parent": "\\Filament\\Resources\\Pages\\ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/InvoiceCategoryResource.php",
+      "sha256": "e4f206d17070f93d89e37da8254ba44f9e3ced5d070b5b946d09bdd826734a38",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/InvoiceLineStatusResource/Pages/ManageRecords.php",
+      "sha256": "0044b605fa296c01b87bfd08ebed561afd9aa79621d862ce5c4a0f47920fc55a",
+      "family": "page_or_page_helper",
+      "parent": "\\Filament\\Resources\\Pages\\ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/InvoiceLineStatusResource.php",
+      "sha256": "45ee45f55066cfea244bc0bef26106f7916cdd91cb4e22571f0f1cdc033ba381",
+      "family": "action_or_resource_definition",
+      "parent": "InvoiceStatusResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/InvoiceResource/Pages/ListInvoices.php",
+      "sha256": "ed8691ef1b9e6a4c828e34cf53ee3fa7e4f3c92019df361dcc095a99473c10c0",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 1,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 1
+    },
+    {
+      "path": "app/ClubUnio/Resources/InvoiceResource/Pages/ViewInvoice.php",
+      "sha256": "f6ae826cbe55be748e1a8afe79264c6ca75de982a51b5d54b00d880b46d82a1d",
+      "family": "shared_detail_refresh",
+      "parent": "DossierViewRecord",
+      "mutation_wrappers": 2,
+      "action_callbacks": 6,
+      "refresh_signals": [],
+      "redirects": 2
+    },
+    {
+      "path": "app/ClubUnio/Resources/InvoiceResource.php",
+      "sha256": "99bf6cf819d63a34e150ad618de1c037d7cd82b2987c2bde3cd4615db9d7adcd",
+      "family": "action_or_resource_definition",
+      "parent": "FinanceResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/InvoiceStatusResource/Pages/ManageRecords.php",
+      "sha256": "01e07faf1e43f8da420e7320c635024369cabc9d2b7fc9a16bed649d4e9931cf",
+      "family": "page_or_page_helper",
+      "parent": "\\Filament\\Resources\\Pages\\ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/InvoiceStatusResource.php",
+      "sha256": "b7ce14bb2bc27279d5453e5141c29f7dcd95e5f1a3b6eef4668e9f822e8adff6",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/InvoiceWorkflowStatusResource/Pages/ManageStatuses.php",
+      "sha256": "a013202f59f745551d9885bcbd40596ba940bdae1f036bdb53aa3d9db8ec0174",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/InvoiceWorkflowStatusResource.php",
+      "sha256": "a7e20bcaad4939d8a59beb0b7a2efce499fe198591289fb590af687a7ba21de8",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/KeyReportResource/Pages/ListKeys.php",
+      "sha256": "06e6c9f1b98c0b8ae2a8947093a184974cf27ac1798a2ffb2a4f4ccf466ba935",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/KeyReportResource.php",
+      "sha256": "54c0d9d3742ff38298bad7be35839ac2db676072fb74fbd02beaeac98e539a09",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/LegacyMaterialReceiptResource/Pages/ListLegacyMaterialReceipts.php",
+      "sha256": "bd5c90054b42246acab91778002723f22f8ddb97831f41071325b56f85821ffe",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/LegacyMaterialReceiptResource.php",
+      "sha256": "c3fb95b3f015e049068c783b4380a713203da4bf62798b26da588551b8197679",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/LegacyTrainingPlanResource/Pages/ManageRecords.php",
+      "sha256": "e980622a31971fd9339c48e5408eb4edac066ff3c09f15eda26f489eb779b357",
+      "family": "page_or_page_helper",
+      "parent": "\\Filament\\Resources\\Pages\\ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/LegacyTrainingPlanResource.php",
+      "sha256": "f1bfc9368994b31bbad50716bdcec4cab73dce954c598d032e346cae99519240",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 1,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 1
+    },
+    {
+      "path": "app/ClubUnio/Resources/LocalizedLabels.php",
+      "sha256": "2773e9695f751653070ecacbf14c0358b5229ef9df86f11bf17994b103b41f2f",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/LookupTranslationResource/Pages/ManageLookupTranslations.php",
+      "sha256": "9aa283401c160da99f19a87dba4323f94c81bc0c1aafffee1363f4855786ccc0",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/LookupTranslationResource.php",
+      "sha256": "d4f4a090bee0d96fa8ae37887f72e217fdb09c7d5de10d2d7c5564526921cff9",
+      "family": "action_or_resource_definition",
+      "parent": "Resource",
+      "mutation_wrappers": 2,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MaterialReceiptResource/Pages/ListMaterialReceipts.php",
+      "sha256": "fddd66ef9cda679d27b3ec108cf31b59e919dd7873c767e8f3495ff9b5812fff",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MaterialReceiptResource.php",
+      "sha256": "0e9761299d0dbf50daf5c10f4b4b55a46841bdaa7b647eb4f9c3a3a606412a47",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 4,
+      "action_callbacks": 4,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MemberChangeRequestResource/Pages/ListRequests.php",
+      "sha256": "9e52dec5999f687655aac5f53777990685ac870a1b1fca445368e30ae1ecc5dd",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MemberChangeRequestResource.php",
+      "sha256": "c254b85980f8d7ce0124de5b6a9abf29925369d4ead01890172e552bb948a685",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 1,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MemberDocumentActions.php",
+      "sha256": "697821793c4348744652af38e5dfda737fa4d44a8b7483fe1b5d1f40fe61d608",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 2,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MemberDocumentResource/Pages/ListMemberDocuments.php",
+      "sha256": "bf0c4030a5f91dcce9e924bd391001076eaa65503b6b91b2372b327e407348a0",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MemberDocumentResource.php",
+      "sha256": "7a2efe9eaf7254b55fb34b97407a73baca0b6c64cd8f708279d942cff9bbc26c",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MemberReportResource/Pages/ListMemberReports.php",
+      "sha256": "69da81ae1b9b39350a86ec92fad1a7f27d1bff5cdfb5c9a3b420b11b89dd3ff8",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MemberReportResource.php",
+      "sha256": "970e2af14119f1dbda4ff248f0e7c727eba40c5bb9efc3ec59f7904e0b3b48a1",
+      "family": "action_or_resource_definition",
+      "parent": "MemberResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MemberResource/Pages/ListMembers.php",
+      "sha256": "47b1b2d96d6c11c22088e7b4fef1a018f8bc73f428f4341a103b22b17bb726db",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MemberResource/Pages/ViewMember.php",
+      "sha256": "c60763fc3051db85cf516a834fafbc8f12f835640a2e3e12461e772e4b41cb83",
+      "family": "shared_detail_refresh",
+      "parent": "DossierViewRecord",
+      "mutation_wrappers": 1,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MemberResource.php",
+      "sha256": "09efc5e87cab3fdcd511866b7471ca0255f45dda6eec11aa0d15dce2c9c2db0c",
+      "family": "action_or_resource_definition",
+      "parent": "Resource",
+      "mutation_wrappers": 2,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MemberStatusResource/Pages/ManageMemberStatuses.php",
+      "sha256": "01c5efa7024ae4d5d05469601d4da6511696c515f62395e925cdbbacd0a8d757",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MemberStatusResource.php",
+      "sha256": "03d4e54198bd62a8a9661e652d4d2ea13f8f484863b206c9976450ce8c6bd171",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MemberTypeResource/Pages/ManageMemberTypes.php",
+      "sha256": "2453d9e16f5e0ec260ae2e0bcf8c29759bfe331cef9279038086d99021c0d815",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MemberTypeResource.php",
+      "sha256": "1a855e943d67dee690f27cb0160b292cd7db3cf23f0e5dc8bff8366f64ae24cc",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MessageTemplateResource/Pages/ListMessageTemplates.php",
+      "sha256": "c89508ab6e9394f3c2d1fc54554ef2f83091d90f66ce33511238057da4273d51",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MessageTemplateResource.php",
+      "sha256": "d61c7d8ba42cdab1b776c80b728626d02fe24e8912c49871d945bbe6e28f66ca",
+      "family": "action_or_resource_definition",
+      "parent": "SettingResource",
+      "mutation_wrappers": 4,
+      "action_callbacks": 4,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MobileAppAnnouncementResource/Pages/ManageRecords.php",
+      "sha256": "bb92014d0f306e2726e852f9d6af14eb31aa9b8450224511a03459fc92a8ede4",
+      "family": "page_or_page_helper",
+      "parent": "\\Filament\\Resources\\Pages\\ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MobileAppAnnouncementResource.php",
+      "sha256": "cdce1d0013596cf16146b260b7f28bb5ff398f413153a7e21df9dbf99b0e2d56",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 1,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MobileKeyboxResource/Pages/ManageRecords.php",
+      "sha256": "0a8574659ddfb98e55de2c70d268e39db9239f16fcaebc69a251391499d89d28",
+      "family": "page_or_page_helper",
+      "parent": "\\Filament\\Resources\\Pages\\ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MobileKeyboxResource.php",
+      "sha256": "0a28c6f8ad7adf07d1a92ab3d18297e02493989ec65c64bf3cb67cc9c0b13ee2",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 3,
+      "action_callbacks": 4,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MobileModuleReleaseResource/Pages/ManageRecords.php",
+      "sha256": "28725223915fbc9e29731b9be77c06094361b112658f1cfd52cf18846a88e68b",
+      "family": "page_or_page_helper",
+      "parent": "\\Filament\\Resources\\Pages\\ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/MobileModuleReleaseResource.php",
+      "sha256": "f93cb18c5bcf9b0e961837b9aa96b44d55bb2b82ddd5ed70ef7838cc4e0338f2",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 1,
+      "action_callbacks": 3,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ObjectChangeResource/Pages/ListObjectChanges.php",
+      "sha256": "1ce9add5a3df7ef3858034ac15af281530f7157c2849981ac9ac8827ab1df09d",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ObjectChangeResource.php",
+      "sha256": "c40934cb3cfabb8bddf0e8ef9ca9673ead4e9d8c52d80e4e996e869b6b79e420",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/OpenInvoiceResource/Pages/ListOpenInvoices.php",
+      "sha256": "ba4b41c3e04bd0afb0b04890e8306daa78330d5137f3f3c1e08e3dc74b44e802",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/OpenInvoiceResource.php",
+      "sha256": "1547802cc0f0b75acabe85199fd9797abf2b8d3ad32fb0f06fa121fc5459b72b",
+      "family": "action_or_resource_definition",
+      "parent": "InvoiceResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/PassiveMemberResource/Pages/ListPassiveMembers.php",
+      "sha256": "84ede26a14b3ec81fe327d8f43a3f7d6927b920e67cec2873e1c01b43f230170",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/PassiveMemberResource.php",
+      "sha256": "4c8fdf01ffc2d48cf04cad2d6048580b8a8f95a5c9b5864f388167d8d71198bb",
+      "family": "action_or_resource_definition",
+      "parent": "MemberReportResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/PaymentReportResource/Pages/ListPayments.php",
+      "sha256": "30b3a19206770b6bf924f509b6f6e5aa0c7e867ea916aa9010f7fb3c2fa99240",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/PaymentReportResource.php",
+      "sha256": "bf75f719b1e1e814eda80d36a950819408e195bdb47777bf8946ac9c9604b5e5",
+      "family": "action_or_resource_definition",
+      "parent": "ExpenseResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/PlayerReportResource/Pages/ListPlayers.php",
+      "sha256": "356b0cf6bd49ac56b9de67d9a872a69d63650e048ff5d88312b3045b28b45ed7",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/PlayerReportResource.php",
+      "sha256": "05826b4c0283be31eebaf8cf474c5fdacec560f6f2dd52229cc2e7ca159fe429",
+      "family": "action_or_resource_definition",
+      "parent": "TeamPlayerResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/ProfileUi.php",
+      "sha256": "710ed80ac31f7a2441a2abb1addd5850e96feec4104b7adc857141add108657e",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/QualificationResource/Pages/ManageQualifications.php",
+      "sha256": "49fc0b14f6264305fe13d8fb89e8fba66171bd84ec2e495d9d9f4e2b7776b774",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/QualificationResource.php",
+      "sha256": "1bcbcbba3f58fc9b0ce3f7af7b3c69c00b4e5e06a59dd982a50232ae981eb85d",
+      "family": "action_or_resource_definition",
+      "parent": "DossierCatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/RefundResource/Pages/ListRefunds.php",
+      "sha256": "42ed8accbd8cb6f5d228ede07511f4c7ce620ed483900b24a018c7191ef952bc",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/RefundResource/Pages/ViewRefund.php",
+      "sha256": "b8b3eadbe66743c917500ca51c8f4b9a464b23e750a101f17c10a9768d7e0675",
+      "family": "shared_detail_refresh",
+      "parent": "DossierViewRecord",
+      "mutation_wrappers": 1,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 1
+    },
+    {
+      "path": "app/ClubUnio/Resources/RefundResource.php",
+      "sha256": "9dbdac1f6d9c925619aabf19028133d31526a35963cc6d81c5aaa3378616eaab",
+      "family": "action_or_resource_definition",
+      "parent": "FinancialAdjustmentResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/RegistrationFields.php",
+      "sha256": "002a1635e36d455991b72a6b5b4e14e3b5287d4a0b40112bb2706055917d3038",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/RegistrationProcessActions.php",
+      "sha256": "ffe007d6f6f114082fbc66cb62c9881a25835b03b4e364b4ab409bdd1f9f022d",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 1,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/RegistrationResource/Pages/ListRegistrations.php",
+      "sha256": "3683860da209e9ced2a4d336f7ca1a7b314274e11bc0d5355ea0bf5dd6776b6b",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/RegistrationResource.php",
+      "sha256": "ae98462a6dfaba803865bb283f77c02cc5f386e3088a7cb992aee501524a46e9",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 6,
+      "action_callbacks": 6,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/RegistrationStatusResource/Pages/ManageRegistrationStatuses.php",
+      "sha256": "52e79e4e7ace15dbcfbdac0cf6d8563bced09c5d2feb40756bbb1b1ba7ccbf64",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/RegistrationStatusResource.php",
+      "sha256": "5f622fae4c281365331a14b0330b45900135fa6b0fcec5ceb983b54d0bd01916",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/ActiveRecordActions.php",
+      "sha256": "4964ab2b968acd3ce0634e12f91759f747cd9b2cf0b55e05407b8ecd7656cd9a",
+      "family": "relation_table_or_helper",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 1,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/AssignmentRelationActions.php",
+      "sha256": "d953bc2fdd489405de8764e4b0e8d87ecf2622523298b0c0cd2215041ec0f2b0",
+      "family": "relation_table_or_helper",
+      "parent": null,
+      "mutation_wrappers": 2,
+      "action_callbacks": 6,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/BankAccountsRelationManager.php",
+      "sha256": "2a376aa7ec1117715180658f8548d9f26f903c770fb1e956e3a06552dd1d6354",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 3,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/ContributionRulesRelationManager.php",
+      "sha256": "39a369ebb4dc6919233f779d064e7d5c433b1ddf7c69ec14a6efcd9fe376521d",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/CreditNoteLinesRelationManager.php",
+      "sha256": "82ca25701ff1379be85d412ff56b542860bc95fef74e3915c4c0b8378272ab35",
+      "family": "relation_table_or_helper",
+      "parent": "RelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/CustomerCreditAllocationsRelationManager.php",
+      "sha256": "c8009808880b893dd7f245d005fdec47abf52008cb8845cb8211468c98b7ff3d",
+      "family": "relation_table_or_helper",
+      "parent": "RelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/CustomerCreditsRelationManager.php",
+      "sha256": "d25942bad1396b76291e1549b9cc5841b8952f364532676046279252781baa44",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/DocumentsRelationManager.php",
+      "sha256": "566ae83e202c86c01eec86dca81d1ea0e58be137b47520cb3b8712dde2e22e58",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 1,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/DossierRelationManager.php",
+      "sha256": "258e20c541679664221b9dda858e13b2f15c60f2f7dab489d0ba23f925e4ffe7",
+      "family": "relation_table_or_helper",
+      "parent": "RelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [
+        "financeLinesChanged"
+      ],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/EditableDossierRelationManager.php",
+      "sha256": "e44efad28d5c7ed60418f5b7e6adcaa97070d358045c21a11b00fd5fadc39e62",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 6,
+      "action_callbacks": 5,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/EventAttendeesRelationManager.php",
+      "sha256": "089c48ab4529b18d2564751b7ae4994975032d41adf8170171542eb6bc94995f",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 3,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/EventCheckinsRelationManager.php",
+      "sha256": "e296173765fe7c7f5376fa16fab1e0a56bdabfee6067c9554eca4c180d2ee984",
+      "family": "relation_table_or_helper",
+      "parent": "RelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/EventGuestsRelationManager.php",
+      "sha256": "cb9fbe9e84ac7162a4a8fdbb8622007c66743a70d4590bb63109f2311e21d028",
+      "family": "relation_table_or_helper",
+      "parent": "EditableDossierRelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/ExpenseLinesRelationManager.php",
+      "sha256": "6c2ad22cc7c931cf72a6780cd087d3c3266a8d8062307dbde576e65e5612cf7a",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 5,
+      "action_callbacks": 4,
+      "refresh_signals": [
+        "financeLinesChanged"
+      ],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/ExpensesRelationManager.php",
+      "sha256": "72205ec55465de6f23a8a63f5a51bd49932e80e51cb5d534611406e7bb7c90d2",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/FamiliesRelationManager.php",
+      "sha256": "cf47e8d537a7a0c4d63cb389ae93c401e2c249000340360e3af042793d76b187",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/FamilyMembersRelationManager.php",
+      "sha256": "2575dfdf88624ed0e276f3cae84d239c8fe2a4f1d53c380d17e280802d459a68",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/FunctionsRelationManager.php",
+      "sha256": "650fc5fe40208d0c92f71c952fa1afdede2195bed71e6462ec2921928fe322c6",
+      "family": "relation_table_or_helper",
+      "parent": "EditableDossierRelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/InvoiceCreditsRelationManager.php",
+      "sha256": "0385ab30c3beeedbb581c11c8cd70f7c6f0e466847a15dde7b86c832f96d01f8",
+      "family": "relation_table_or_helper",
+      "parent": "RelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/InvoiceCustomerCreditAllocationsRelationManager.php",
+      "sha256": "cbf007430e1427cdc0c7be1fba6f5c83ded5b648e081ce9d4e8d81e255cc3b15",
+      "family": "relation_table_or_helper",
+      "parent": "CustomerCreditAllocationsRelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/InvoiceLinesRelationManager.php",
+      "sha256": "8f4da3a063515bb4001cac25526e911c7ce7450a98ab7a6285994ccfbc24e0f6",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 3,
+      "action_callbacks": 5,
+      "refresh_signals": [
+        "financeLinesChanged"
+      ],
+      "redirects": 1
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/InvoiceRefundsRelationManager.php",
+      "sha256": "10426d3d58c4f9b8d449f49adfdcddedb5ac8dd87537013249fd040186089f62",
+      "family": "relation_table_or_helper",
+      "parent": "RelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/InvoicesRelationManager.php",
+      "sha256": "43d45b0eb60283db824587c5eb5532459d19ea227249aaec920da93e8bf14234",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/KeysRelationManager.php",
+      "sha256": "0d2a0e2f9c81dafe5f6d5c5080b223fa5bd0c8b6fbd5c34b68ac4b2a219853d2",
+      "family": "relation_table_or_helper",
+      "parent": "EditableDossierRelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/LegacyMaterialReceiptsRelationManager.php",
+      "sha256": "eb3ef1991776b55f52bb75f06554d192a71a9bcf9f07257e3718fd3abc77ae14",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/LocalizedRelationTitle.php",
+      "sha256": "898b68c22343a1c9f55295d06c82ba98573cb4eb4cf8ffbcaa476637f99b4248",
+      "family": "relation_table_or_helper",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/MaterialReceiptsRelationManager.php",
+      "sha256": "c71329573ff9fc0ea436db964fbe738d217d8e92dde1fdc65bace5764d31480d",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/NotesRelationManager.php",
+      "sha256": "f5ffee27413ccc38b793e32226476c4c93db6189e3e2479bf87f7b6d20ba6fa4",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 3,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/PersonalAccessRelationManager.php",
+      "sha256": "cac82612dd158090167538aa438c04f4c1ae1439c7ceb93d8574d2470bf6c35c",
+      "family": "relation_table_or_helper",
+      "parent": "RelationManager",
+      "mutation_wrappers": 2,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/RefreshFinancialDossier.php",
+      "sha256": "2b80c7a1daeed2cbb39579faab25025689c560110fe6bec939fbd2647bb9162e",
+      "family": "relation_table_or_helper",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [
+        "flushCachedTableRecords",
+        "refreshFinancialDossier"
+      ],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/RegistrationsRelationManager.php",
+      "sha256": "2b5fc3fa8243c68b95c0d47d85d30bb3e97be7e9b3c5b268b5c0770222f0f79d",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/RepresentativesRelationManager.php",
+      "sha256": "5fa7a19dfd2274312980b0f9b0708020ed94bef99c026f483837049c6ac63d9f",
+      "family": "relation_table_or_helper",
+      "parent": "RelationManager",
+      "mutation_wrappers": 3,
+      "action_callbacks": 3,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/SeasonFinanceActions.php",
+      "sha256": "cad02a1c7c1b4968fb703052f3ae9d13eac37410a17aa40c3954c5edde4cf4b2",
+      "family": "relation_table_or_helper",
+      "parent": null,
+      "mutation_wrappers": 5,
+      "action_callbacks": 5,
+      "refresh_signals": [
+        "flushCachedTableRecords",
+        "refreshSeasonFinance"
+      ],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/SponsorshipsRelationManager.php",
+      "sha256": "d134b2968d414664708eb70d1549a54f0a292ec584824c706dfd865ef7c8bd54",
+      "family": "relation_table_or_helper",
+      "parent": "EditableDossierRelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/TeamMaterialRelationManager.php",
+      "sha256": "3ca6be627a6207d36156cf80fa605389e6fc29c3fe1b9a73841c2012527397a8",
+      "family": "relation_table_or_helper",
+      "parent": "RelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/TeamPlayersRelationManager.php",
+      "sha256": "f812435cdc434dc082f4152d9b6a08a27355bad0b24e65ca7b5225d40ae01e85",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/TeamSeasonsRelationManager.php",
+      "sha256": "b308b298e995666b78f6f2bbe36eedd0969d7077ce8fce841899ba6072af7d2d",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 2,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/TeamStaffRelationManager.php",
+      "sha256": "9a805e18ad2e5fd897b569eb321e80be3271c1efe75307eb84d0edc57c60c6dd",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/TechnicalLeadsRelationManager.php",
+      "sha256": "301415c562d1602c90e839ec31d3ffdb9317d639e22082fa7023cf2c8590c5df",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/Relations/TrainingSlotsRelationManager.php",
+      "sha256": "3366ad5ae3e8776110eb6a741674c729f95f2c590ae2950ad0df6a760dac5ccb",
+      "family": "relation_table_or_helper",
+      "parent": "DossierRelationManager",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/RepresentativeFields.php",
+      "sha256": "2c215c9c2fc8ca8ad28ac70dc3624134d056604571e6d71ec266e92f668a83c1",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/SeasonResource/Pages/ManageSeasons.php",
+      "sha256": "38bb0eb4ea7d4a89bde68020f1d6652e8b3810be2073998895441c8d4d6a9230",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/SeasonResource/Pages/ViewSeason.php",
+      "sha256": "1ed71ef6c6f954472ac47606f056286ec888f2509441c8d0cd86b8dbc8ebced0",
+      "family": "shared_detail_refresh",
+      "parent": "DossierViewRecord",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/SeasonResource.php",
+      "sha256": "53ed8c6bed459849348edaab5762301b9b04fa19480a75d46afaab75141a1b2b",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/SettingResource/Pages/ListSettings.php",
+      "sha256": "51e2407ee4477559da30c6050f89bd7bda352de2599e0911c13dfb4d8bdf4093",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 1,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/SettingResource.php",
+      "sha256": "4e0d7d0aed3f8d8cabef6abed31241028c89a4d7de980521f6489ba8720c3820",
+      "family": "action_or_resource_definition",
+      "parent": "Resource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 1
+    },
+    {
+      "path": "app/ClubUnio/Resources/SfvMemberAction.php",
+      "sha256": "3d51c28bde5b7396092c94b2c147eda827900ddfec85c40467fa1270e9eeea4d",
+      "family": "action_or_resource_definition",
+      "parent": null,
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/SignageNoticeResource/Pages/ManageNotices.php",
+      "sha256": "bba9d22bf7928b8038a6e1686c10be14111039c5fbe20a3f0136265be0aba254",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/SignageNoticeResource.php",
+      "sha256": "81dc08268a8057bdbdd98133aa90070f7cf8ca12f391733925e979723f528816",
+      "family": "action_or_resource_definition",
+      "parent": "FacilityResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/SpotsRecipientResource/Pages/ListRecipients.php",
+      "sha256": "29c8ecb9850b817c0df94020247ef4a880319d7404659ef7834414cf244e7fb4",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/SpotsRecipientResource.php",
+      "sha256": "03cf52d0bc728b720ada1976ec45d3c55d9574185ceadbd94e8cd226cfc38448",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/StaffFunctionResource/Pages/ManageStaffFunctions.php",
+      "sha256": "b9a20567d09dea927cefc08e5f477db1bca5ea568e6fd475b94e46bb2e137a43",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/StaffFunctionResource.php",
+      "sha256": "a7c1b03b4c2aebbe7249adb8da8ddcdcd6f8de8b9b0a6f749ca1439604270965",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/StaffReportResource/Pages/ListStaff.php",
+      "sha256": "24902bfcc48db3ede52f17c7e611a296ed24b00ea53665d9fe9ed1052359ba8e",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/StaffReportResource.php",
+      "sha256": "6d168612523e47e08bdd10d3f43d3c3ffb99b33081fac1e7b2f03fff50a16806",
+      "family": "action_or_resource_definition",
+      "parent": "TeamStaffResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/StatusStyleResource/Pages/ManageStyles.php",
+      "sha256": "942236fab6e8f9128a31129a3b2b6d146c318f2fea3f8ef298dd7af25f6e688b",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/StatusStyleResource.php",
+      "sha256": "6bbb7f22c8e3763ae62a96502bbe46642dbb595656efd894449307355fe4b6f1",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 2,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/TeamAssignmentResource.php",
+      "sha256": "aed3d40a8d915328a05ca7a8cf43802ca26f2360f4260c19d55321fac448db3e",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 2,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/TeamMaterialResource/Pages/ListTeamMaterials.php",
+      "sha256": "e51e4be1c50da111879989a250207ee893744ed70c752db9b98b3b37a6c62bee",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 1
+    },
+    {
+      "path": "app/ClubUnio/Resources/TeamMaterialResource.php",
+      "sha256": "ae9f1c98ac28648391db4c80a517bdb34881e97bcc394926666f5ff11eb90425",
+      "family": "action_or_resource_definition",
+      "parent": "Resource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 3,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/TeamPlayerResource/Pages/ManageTeamPlayers.php",
+      "sha256": "49ba6be69efbd61f1f2f5a2286fd3d93d9feb3d2feec3f739c0dca3487011695",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/TeamPlayerResource.php",
+      "sha256": "7c2dd2e6abf268a168f2298fafbf31bca79db537c38e940dbecc8a47b14acd6a",
+      "family": "action_or_resource_definition",
+      "parent": "TeamAssignmentResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/TeamResource/Pages/ManageTeams.php",
+      "sha256": "bbebd409b07ae8aded107ddedf3f5518961605ec11afec016a8a4b92c4158a6b",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/TeamResource/Pages/ViewTeam.php",
+      "sha256": "701d80ca8f4f4966a57bc415106f972a5c4a2f6a4ccbd326a000fb5717a491e6",
+      "family": "shared_detail_refresh",
+      "parent": "DossierViewRecord",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/TeamResource.php",
+      "sha256": "a983a260fc0352d64043b9527c14690e79e3b52c7be6d2f8efe915bc51fb9a12",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/TeamSeasonResource/Pages/ListTeamSeasons.php",
+      "sha256": "aa4b3345029dc5a67ad992b8176803a789976af9f451262d1ea50a6c579efe9a",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/TeamSeasonResource/Pages/ViewTeamSeason.php",
+      "sha256": "60d4482bd1ff7a214ac5e68b41b083f20d446dd07c32cda1898f18b0a440362e",
+      "family": "shared_detail_refresh",
+      "parent": "DossierViewRecord",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/TeamSeasonResource.php",
+      "sha256": "8fcbbc5308b217db9425d9c3e8e70e480ea5c743423ec95c5b0740d8145b9908",
+      "family": "action_or_resource_definition",
+      "parent": "TeamAssignmentResource",
+      "mutation_wrappers": 2,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/TeamStaffResource/Pages/ManageTeamStaff.php",
+      "sha256": "9644ce8beca43050e8dfe9f72409b3d309beeab0ec53a4778e0e27a31e8c20b9",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/TeamStaffResource.php",
+      "sha256": "812e40a6f75722c8c4a84fbb181be7a965e2e72cfe75ea39e662f4d33891227c",
+      "family": "action_or_resource_definition",
+      "parent": "TeamAssignmentResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/TechnicalLeadResource/Pages/ManageTechnicalLeads.php",
+      "sha256": "2790b2c649b259a5b28a2a6c02973518b348d74229bca3e650cc1a1bed41a21b",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/TechnicalLeadResource.php",
+      "sha256": "2387d42cc719639f531435d431b1c878f5b400245bce46d63a2a914d50581699",
+      "family": "action_or_resource_definition",
+      "parent": "TeamAssignmentResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/TenantAccountResource/Pages/ManageAccounts.php",
+      "sha256": "a4dda5b731c989519e434edcbecf06023e615f25c98532445c35f30e6d42057e",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/TenantAccountResource.php",
+      "sha256": "c026fd57d99e4355d9afd5a5c7fb134934bf907465ffe7419e5c451e8248665d",
+      "family": "action_or_resource_definition",
+      "parent": "CatalogResource",
+      "mutation_wrappers": 4,
+      "action_callbacks": 4,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/TrainingOptionResource/Pages/ManageOptions.php",
+      "sha256": "49bee3410bce8ccf6b246cf624667a9bf020ad3d590889af2e71d7543aa03f00",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/TrainingOptionResource.php",
+      "sha256": "e9ee1598ebe46e8ae010439105541c0554be6b1164c1460076ea8184067cd8f5",
+      "family": "action_or_resource_definition",
+      "parent": "ContributionTrainingResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/TrainingSlotResource/Pages/ManageSlots.php",
+      "sha256": "1fcc9fa31e00007719c85d74c937d753fba19d73dfa0730d1119291d9f26f2c1",
+      "family": "resource_table",
+      "parent": "ManageRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/TrainingSlotResource.php",
+      "sha256": "a6e774d7b489e7b864b6d0e515083015537d37422d1ee8aa6575325130b66a85",
+      "family": "action_or_resource_definition",
+      "parent": "ContributionTrainingResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/UnassignedMemberResource/Pages/ListUnassignedMembers.php",
+      "sha256": "f4507541478b2676d8a500e5178cf5683c11042b6035659f3ad81adf23a9d674",
+      "family": "resource_table",
+      "parent": "ListRecords",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/ClubUnio/Resources/UnassignedMemberResource.php",
+      "sha256": "1dfa91b924c81d277b86492308e3380c23521069ea433209614c25cd02df8aa4",
+      "family": "action_or_resource_definition",
+      "parent": "MemberReportResource",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/Livewire/ClubUnio/BusReservationsTable.php",
+      "sha256": "371c37c9b1cc8a1e76b70ceacf85601b26b52bfd5357132cec176d5158551b98",
+      "family": "workspace_component",
+      "parent": "WorkspaceScopedTable",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/Livewire/ClubUnio/ClubhouseHub.php",
+      "sha256": "39b72a953808f9c2dd7c7eb11fb347f56524ac9b579b79bda7360f5895deb677",
+      "family": "workspace_component",
+      "parent": "Component",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/Livewire/ClubUnio/ClubhouseRequestsWorkspace.php",
+      "sha256": "4824eb30fd3dbe1636edcc709c074ffa3173b959bb629066e247e5e8b80b5492",
+      "family": "workspace_component",
+      "parent": "Component",
+      "mutation_wrappers": 1,
+      "action_callbacks": 2,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/Livewire/ClubUnio/ClubhouseWorkspace.php",
+      "sha256": "d389c37a8406d96e73e8d4d1ae7021fe2e795bf1c811f5432067fd78153748f8",
+      "family": "workspace_component",
+      "parent": "Component",
+      "mutation_wrappers": 13,
+      "action_callbacks": 14,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/Livewire/ClubUnio/MaterialInventoryWorkspace.php",
+      "sha256": "3634f4f5fff4c8bcb573a1a30cdd844408c2a497e3ad7a03c5d2933ff8bbe5af",
+      "family": "workspace_component",
+      "parent": "Component",
+      "mutation_wrappers": 7,
+      "action_callbacks": 11,
+      "refresh_signals": [
+        "resetTable"
+      ],
+      "redirects": 0
+    },
+    {
+      "path": "app/Livewire/ClubUnio/PlanningAbsencesTable.php",
+      "sha256": "04de0244975805eb3f2e5440d11bda5a124b87739abbb0078e2e8adf6c47b1da",
+      "family": "workspace_component",
+      "parent": "WorkspaceScopedTable",
+      "mutation_wrappers": 1,
+      "action_callbacks": 2,
+      "refresh_signals": [
+        "flushCachedTableRecords"
+      ],
+      "redirects": 0
+    },
+    {
+      "path": "app/Livewire/ClubUnio/PlanningAdminTable.php",
+      "sha256": "07f3df4108e4c92ad30be0a168aa8559548a5f7041876d8fa5876d22369c648e",
+      "family": "workspace_component",
+      "parent": "Component",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/Livewire/ClubUnio/PlanningSfvTable.php",
+      "sha256": "0828337ed34d4e69cef32c8aa326f699948839283b838548bde1d6d2ffa38640",
+      "family": "workspace_component",
+      "parent": "WorkspaceScopedTable",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/Livewire/ClubUnio/SignageFeeds.php",
+      "sha256": "668ffe57c4c5bfe293527ed6fc338e563f56a286880ae20876f61a51d441f3d5",
+      "family": "workspace_component",
+      "parent": "Component",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/Livewire/ClubUnio/TeamMaterialCarryover.php",
+      "sha256": "4066f7fe407628082e4b2283fa74fdd04b66bb64f3c1d3198d5edb9ea26b2b74",
+      "family": "workspace_component",
+      "parent": "Component",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/Livewire/ClubUnio/TeamMaterialLookups.php",
+      "sha256": "a9b20b7b346393d5d9639251478447c552c0003e190c1d9c75e95463c681d54d",
+      "family": "workspace_component",
+      "parent": "Component",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/Livewire/ClubUnio/TeamPlanningTable.php",
+      "sha256": "f36fdf537e2cc7e37974bdd0bd119a9afb073df26e96b2426ea7a13cacf9a168",
+      "family": "workspace_component",
+      "parent": "PlanningAdminTable",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/Livewire/ClubUnio/TrainingPlansTable.php",
+      "sha256": "a5a3c2d7f3a60dfd69f4f7cf4fac999b2a5de2a66443d61f84e199afcb350665",
+      "family": "workspace_component",
+      "parent": "PlanningAdminTable",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    },
+    {
+      "path": "app/Livewire/ClubUnio/WorkspaceScopedTable.php",
+      "sha256": "d7ac93092c351b329339c06699dd4eb9b4d44339ec90705d40ba1846d9879b09",
+      "family": "workspace_component",
+      "parent": "Component",
+      "mutation_wrappers": 0,
+      "action_callbacks": 0,
+      "refresh_signals": [],
+      "redirects": 0
+    }
+  ]
+}

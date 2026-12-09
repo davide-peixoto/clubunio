@@ -188,7 +188,7 @@ class TenantDocumentStorage
 
     public static function parse(string $folder): ?array
     {
-        if (! preg_match('~^clubunio/storage/('.self::PROFILE.')/(registrations|members|expenses|ai|clubhouse)/([1-9][0-9]*)/([1-9][0-9]*)/$~D', $folder, $m)) {
+        if (! preg_match('~^clubunio/storage/('.self::PROFILE.')/(registrations|members|expenses|ai|clubhouse|clubhouse_import)/([1-9][0-9]*)/([1-9][0-9]*)/$~D', $folder, $m)) {
             return null;
         }
 
@@ -245,6 +245,13 @@ class TenantDocumentStorage
         return (bool) preg_match('/^'.self::PROFILE.'\.('.($ai ? 'pdf|txt|md|docx' : 'pdf|png|jpg|webp').')$/D', $filename);
     }
 
+    public static function storedFilename(string $filename, string $namespace): bool
+    {
+        return $namespace === 'clubhouse_import'
+            ? (bool) preg_match('/^'.self::PROFILE.'\.(pdf|docx|png|jpg)$/D', $filename)
+            : self::filename($filename, $namespace === 'ai');
+    }
+
     public function read(Tenant $tenant, string $folder, string $filename): string
     {
         $path = self::parse($folder);
@@ -252,9 +259,24 @@ class TenantDocumentStorage
             abort_if(str_starts_with($folder, 'clubunio/storage/'), 404);
             abort_unless($this->legacyTenant($tenant), 404);
 
+            // Imported files retain their original paths. Reuse the tenant's
+            // already encrypted source credentials for reads only, without
+            // activating the staged profile or enabling legacy uploads.
+            if ((! config('clubunio-integrations.azure.enabled') || ! config('clubunio-integrations.azure.key'))
+                && in_array($folder, ['upload/anmeldungen/', 'upload/mitglieder/anhaenge/', 'var/member-documents/', 'azure.blob://files/'], true)) {
+                $profiles = $this->profiles($tenant)->where('provider', 'azure')->where('container', 'svs-prod-private');
+                if ($account = config('clubunio-integrations.azure.account')) {
+                    $profiles->where('account', $account);
+                }
+                $matches = $profiles->limit(2)->get();
+                if ($matches->count() === 1) {
+                    return app(AzureDocumentReader::class)->readLegacyAt($folder, $filename, $this->azure($matches->first()));
+                }
+            }
+
             return app(AzureDocumentReader::class)->read($folder, $filename);
         }
-        abort_unless(self::filename($filename,$path['namespace']==='ai'), 404);
+        abort_unless(self::storedFilename($filename, $path['namespace']), 404);
         $profile = $this->profile($tenant, $path);
         if ($profile->provider === 'azure') {
             return app(AzureDocumentReader::class)->readAt($folder, $filename, $this->azure($profile));
@@ -281,7 +303,7 @@ class TenantDocumentStorage
 
             return;
         }
-        abort_unless(self::filename($filename,$path['namespace']==='ai'), 422);
+        abort_unless(self::storedFilename($filename, $path['namespace']), 422);
         $profile = $this->profile($tenant, $path);
         abort_unless(self::enabled($profile->provider), 403);
         if ($profile->provider === 'azure') {

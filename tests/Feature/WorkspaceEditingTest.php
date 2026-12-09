@@ -49,7 +49,7 @@ class WorkspaceEditingTest extends TestCase
         $raw = $panel->getAuthorizedNavigation();
         $partition = NavigationStructure::partition($panel, $raw);
         $groups = array_map(fn ($group) => $group->getLabel(), $partition['navigation']);
-        $this->assertSame([null, 'Mitglieder', 'Sport', 'Finanzen', 'Anlagen & Kommunikation', 'Auswertungen', null], $groups);
+        $this->assertSame([null, 'Mein Arbeitsbereich', 'Mitglieder', 'Sport', 'Finanzen', 'Anlagen & Kommunikation', 'Auswertungen', null], $groups);
         $visible = collect($partition['navigation'])->flatMap(fn ($group) => $group->getItems());
         $this->assertFalse($visible->contains(fn ($item) => str_contains($item->getUrl(), '/countries')));
         $nested = $visible->flatMap(fn ($item) => [$item, ...$item->getChildItems()]);

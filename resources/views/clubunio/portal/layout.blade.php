@@ -27,5 +27,6 @@
             data-support-url="{{ isset($tenant) ? route('clubunio.support.center', ['club' => $tenant->id]) : url('/help') }}"
             data-support-label="{{ trans('support.title') }}"></script>
     @endif
+@include('clubunio.session-activity')
 </body>
 </html>

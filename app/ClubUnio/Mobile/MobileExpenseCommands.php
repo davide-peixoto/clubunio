@@ -11,7 +11,7 @@ final class MobileExpenseCommands
     private function table(Account $actor, Tenant $tenant) { return DB::connection('clubunio')->table('clubora.mobile_expense_commands')->where('tenant_id', $tenant->id)->where('account_id', $actor->id); }
     public function fingerprint(array $input): string {
         $normalize = function ($value, $field = null) use (&$normalize) {
-            if (in_array($field, ['member_id','team_season_id','bank_account_id','round_id','expense_id','expense_type_id','game_type_id','revision','expense_revision','receipt_revision'], true) && $value !== null) return (int) $value;
+            if (in_array($field, ['member_id','team_season_id','bank_account_id','round_id','expense_id','expense_type_id','game_type_id','sfv_match_id','revision','expense_revision','receipt_revision'], true) && $value !== null) return (int) $value;
             if ($field === 'amount' && is_scalar($value)) {
                 [$whole,$fraction] = array_pad(explode('.', (string) $value, 2), 2, '');
                 return ((string) (int) $whole).'.'.str_pad(substr($fraction, 0, 4), 4, '0');

@@ -43,7 +43,7 @@ class SettingsService
             if (in_array($setting->area, ['public', 'signage'], true) || $setting->key === ActiveTrainingPlan::KEY) {
                 abort_unless(BexioConnectionService::canManage($actor->fresh(), $tenant), 403);
             }
-            abort_if($setting->key === BexioConnectionService::CONNECTION_KEY, 403);
+            abort_if(in_array($setting->key, [BexioConnectionService::CONNECTION_KEY, TeamOrderSettings::KEY], true), 403);
             if ($setting->area === 'bexio' && in_array($setting->key, ['BEXIO_CLIENT_ID', 'BEXIO_CLIENT_SECRET', 'BEXIO_AUTHORIZE_SCOPES'], true)) {
                 abort_unless(BexioConnectionService::canManage($actor, $tenant), 403);
             }

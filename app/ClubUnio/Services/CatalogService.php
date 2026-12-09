@@ -81,7 +81,8 @@ class CatalogService
                     'country_code' => 'nullable|string|max:3', 'clearing_number' => 'nullable|string|max:30', 'postal_account' => 'nullable|string|max:60'];
             }
             if ($model === ExpenseType::class) {
-                $rules += ['receipt_required' => 'required|boolean', 'amount_source' => ['required', Rule::in(['manual', 'receipt_ai', 'team_laundry'])]];
+                $rules += ['receipt_required' => 'required|boolean', 'amount_source' => ['required', Rule::in(['manual', 'receipt_ai', 'team_laundry'])],
+                    'match_category' => ['nullable', Rule::in(['referee', 'laundry'])]];
             }
             if ($model === ExpenseStatus::class && ! $id) {
                 $rules['code'][] = Rule::in(['O', 'F', 'Z', 'B', 'R']);

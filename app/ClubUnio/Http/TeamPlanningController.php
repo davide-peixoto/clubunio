@@ -30,7 +30,7 @@ class TeamPlanningController
         $teams = $calendarTeams ?? $this->service->teams($actor, $tenant)->orderByDesc('season_id')->orderBy('label')->get();
         $managed = $this->service->teams($actor, $tenant, true)->pluck('id')->all();
         $own = app(\App\ClubUnio\Services\ModulePermissionService::class)->isProfile($actor, $tenant)
-            ? collect() : app(MemberAccessService::class)->represented($actor, $tenant)->get();
+            ? collect() : app(MemberAccessService::class)->represented($actor, $tenant, false, 'schedule')->get();
         $colors = $this->service->table($tenant, 'status_styles')->where('active', true)->pluck('color', 'value_key')->all();
 
         return compact('actor', 'tenant', 'options', 'teams', 'managed', 'own', 'colors');

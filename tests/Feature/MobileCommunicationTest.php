@@ -103,9 +103,9 @@ CREATE TABLE clubora.mobile_module_options (id integer PRIMARY KEY AUTOINCREMENT
 CREATE TABLE clubora.tenant_domains (id integer PRIMARY KEY, tenant_id integer, host text, active boolean, ownership_verified boolean, dns_verified boolean, tls_verified boolean);
 CREATE TABLE clubora.accounts (id integer PRIMARY KEY AUTOINCREMENT, username text UNIQUE, password text, display_name text, active boolean DEFAULT 1, api_only boolean DEFAULT 0, created_at text, updated_at text);
 CREATE TABLE clubora.tenant_accounts (tenant_id integer, account_id integer, role text, portal_enabled boolean DEFAULT 1, access_profile_id integer, PRIMARY KEY(tenant_id,account_id));
-CREATE TABLE clubora.members (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, first_name text, last_name text, birth_date text, exit_date text, archived_at text, status_id integer, UNIQUE(tenant_id,id));
+CREATE TABLE clubora.members (mother_email text, father_email text, id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, first_name text, last_name text, birth_date text, exit_date text, archived_at text, status_id integer, UNIQUE(tenant_id,id));
 CREATE TABLE clubora.member_statuses (id integer PRIMARY KEY, tenant_id integer, ends_membership boolean);
-CREATE TABLE clubora.account_member_links (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, account_id integer, member_id integer, state text, kind text);
+CREATE TABLE clubora.account_member_links (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, account_id integer, member_id integer, state text, kind text, source text default 'manual');
 CREATE TABLE clubora.seasons (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, legacy_id integer, name text, active boolean DEFAULT 1, starts_on text, ends_on text);
 CREATE TABLE clubora.tenant_settings (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, area text, key text, encrypted_value text, enabled boolean DEFAULT 0);
 CREATE TABLE clubora.teams (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, name text, active boolean DEFAULT 1);
@@ -115,6 +115,7 @@ CREATE TABLE clubora.staff_functions (id integer PRIMARY KEY, tenant_id integer,
 CREATE TABLE clubora.team_staff (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, team_season_id integer, member_id integer, staff_function_id integer, active boolean DEFAULT 1);
 CREATE TABLE clubora.technical_leads (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, team_season_id integer, member_id integer, active boolean DEFAULT 1);
 CREATE TABLE clubora.team_events (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, team_season_id integer, deleted_at text, UNIQUE(tenant_id,id));
+CREATE TABLE clubora.bexio_invoice_imports (invoice_id integer, tenant_id integer);
 CREATE TABLE clubora.invoices (id integer PRIMARY KEY AUTOINCREMENT, tenant_id integer, member_id integer, active boolean DEFAULT 1, status_id integer, workflow_status_id integer, bexio_invoice_id integer, legacy_id integer, UNIQUE(tenant_id,id));
 CREATE TABLE clubora.invoice_workflow_statuses (id integer PRIMARY KEY, tenant_id integer, code text, name text);
 CREATE TABLE clubora.invoice_statuses (id integer PRIMARY KEY, tenant_id integer, code text, name text);
@@ -254,7 +255,8 @@ CREATE TABLE clubora.banks (id integer PRIMARY KEY, tenant_id integer, name text
         $this->getJson($this->url('invoices?member_id='.$other))->assertOk()->assertJsonPath('data.total', 0);
         $this->withToken($this->token($this->admin))->getJson($this->url('invoices?limit=1'))
             ->assertOk()->assertJsonPath('data.total', 4)->assertJsonCount(1, 'data.rows');
-        $this->getJson($this->url('expenses?limit=1&season_id='.$old))->assertOk()->assertJsonPath('data.total', 2)->assertJsonCount(1, 'data.rows');
+        $this->getJson($this->url('expenses?limit=1&season_id='.$old))->assertOk()->assertJsonPath('data.total', 0)->assertJsonCount(0, 'data.rows');
+        $this->getJson($this->url('expenses?limit=1'))->assertOk()->assertJsonPath('data.total', 2)->assertJsonCount(1, 'data.rows');
         $expenses = app(ExpenseService::class)->visible($this->admin, $this->tenant);
         $this->assertSame(2, $expenses->count());
         $this->assertSame(0, (clone $expenses)->where('season_id', $old)->count());
@@ -262,6 +264,136 @@ CREATE TABLE clubora.banks (id integer PRIMARY KEY, tenant_id integer, name text
         $this->getJson('/api/mobile/v1/clubs/999999/invoices')->assertNotFound();
         $this->app->instance('request', Request::create('/invoices'));
         $this->assertSame(4, app(ExpenseService::class)->visible($this->admin, $this->tenant)->count());
+    }
+
+    public function test_sports_facility_sections_can_be_released_independently_under_one_module(): void
+    {
+        $adminToken=$this->token($this->admin);
+        $this->moduleReleaseFixture();
+        $this->db->table('clubora.mobile_module_options')->insert(['tenant_id'=>$this->tenant->id,'key'=>'Platzverfugbarkeit','name'=>'Anlagenstatus']);
+        $service=app(\App\ClubUnio\Services\MobileModuleReleases::class);
+        $service->save($this->admin,$this->tenant,null,['module_key'=>'Anlagenstatus','mode'=>'off','roles'=>[],
+            'profile_ids'=>[],'account_ids'=>[],'revision'=>0,'reason'=>'Facility status independently disabled']);
+        $this->assertContains('Platzverfugbarkeit',app(\App\ClubUnio\Services\MobileModuleSettings::class)->visibleKeys($this->admin,$this->tenant));
+        $this->assertTrue($service->allows($this->admin,$this->tenant,'Platzreservationen'));
+        $this->withToken($adminToken)->getJson($this->url('facilities/fields'))->assertForbidden();
+        $row=$service->save($this->admin,$this->tenant,null,['module_key'=>'Platzreservationen','mode'=>'pilot','roles'=>['office'],
+            'profile_ids'=>[],'account_ids'=>[],'revision'=>0,'reason'=>'Reservations restricted to office pilot']);
+        $this->assertFalse($service->allows($this->trainer,$this->tenant,'Platzreservationen'));
+        $this->withToken($adminToken)->getJson($this->url('pitch-planning/requests'))->assertForbidden();
+        $this->withToken($adminToken)->getJson($this->url('my-teams/1/pitch-calendar'))->assertForbidden();
+        $this->assertSame('pilot',$row->mode);
+        (require base_path('database/clubunio/2026_11_30_011000_mobile_section_releases.php'))->up();
+        $this->assertFalse($service->allows($this->admin,$this->tenant,'Anlagenstatus'));
+        $this->assertSame('pilot',$row->fresh()->mode);
+    }
+
+    public function test_translation_release_off_keeps_chat_available_but_denies_translation_and_preference_changes(): void
+    {
+        $token=$this->token($this->admin);
+        $this->moduleReleaseFixture();
+        $this->db->table('clubora.mobile_module_releases')->where('module_key','Chat')->update(['mode'=>'all']);
+        $this->db->table('clubora.chat_preferences')->insert(['tenant_id'=>$this->tenant->id,'account_id'=>$this->admin->id,
+            'target_language'=>'en','translation_enabled'=>true,'revision'=>3]);
+        app(\App\ClubUnio\Services\MobileModuleReleases::class)->save($this->admin,$this->tenant,null,[
+            'module_key'=>'ChatUebersetzung','mode'=>'off','roles'=>[],'profile_ids'=>[],'account_ids'=>[],
+            'revision'=>0,'reason'=>'Translation disabled independently of chat']);
+        $this->assertTrue(app(ChatAccess::class)->allows($this->admin,$this->tenant,'send'));
+        $this->withToken($token)->getJson($this->url('chat-preferences'))->assertOk()
+            ->assertJsonPath('data.translation_available',false)->assertJsonPath('data.translation_enabled',false);
+        $this->postJson($this->url('chat-preferences'),['revision'=>3,'target_language'=>'en','translation_enabled'=>true])->assertForbidden();
+        try {app(ChatPreferences::class)->allowTranslation($this->admin,$this->tenant,'en');$this->fail('Disabled translation permitted');}
+        catch(HttpExceptionInterface $e) {$this->assertSame(403,$e->getStatusCode());}
+        $this->assertTrue((bool)$this->db->table('clubora.chat_preferences')->where('account_id',$this->admin->id)->value('translation_enabled'));
+    }
+
+    private function moduleReleaseFixture(): void
+    {
+        $this->db->unprepared('CREATE TABLE clubora.access_profiles (id integer PRIMARY KEY,tenant_id integer,name text,active boolean,mobile_modules text);
+CREATE TABLE clubora.object_changes (tenant_id integer,actor_id integer,object_type text,object_id integer,before_value text,after_value text);
+ALTER TABLE clubora.tenant_accounts ADD COLUMN mobile_profile_id integer;');
+        foreach (['Teamplanung','Spesen'] as $key) $this->db->table('clubora.mobile_module_options')->insert(['tenant_id'=>$this->tenant->id,'key'=>$key,'name'=>$key]);
+        (require base_path('database/clubunio/2026_11_30_010000_mobile_module_releases.php'))->up();
+        config(['clubunio-mobile.module_releases_enabled'=>true]);
+    }
+
+    public function test_chat_release_off_blocks_admin_api_contacts_and_navigation_without_deleting_messages(): void
+    {
+        $chat=app(ChatService::class)->ensure($this->tenant,'announcements');
+        $this->moduleReleaseFixture();
+        $this->withToken($this->token($this->admin));
+        $this->getJson($this->url('chats'))->assertForbidden();
+        $this->getJson($this->url('chats/'.$chat->id.'/messages'))->assertForbidden();
+        $this->getJson($this->url('contacts'))->assertForbidden();
+        $this->postJson($this->url('direct'),['account_id'=>$this->trainer->id])->assertForbidden();
+        $this->getJson($this->url('modules'))->assertOk()->assertJsonPath('data.chat_available',false);
+        $this->assertTrue($this->db->table('clubora.chat_conversations')->where('id',$chat->id)->exists());
+    }
+
+    public function test_chat_pilot_admits_only_selected_roles_and_filters_push_on_revocation(): void
+    {
+        $chat=app(ChatService::class)->ensure($this->tenant,'announcements');
+        $this->moduleReleaseFixture();
+        $this->db->table('clubora.mobile_module_releases')->update(['mode'=>'pilot','roles'=>json_encode(['admin','office'])]);
+        $office=$this->account('office');
+        foreach ([$this->admin,$office] as $actor) {
+            $this->withToken($this->token($actor))->getJson($this->url('chats'))->assertOk();
+            $this->getJson($this->url('modules'))->assertOk()->assertJsonPath('data.chat_available',true);
+        }
+        $this->withToken($this->token($this->admin));
+        $contacts=$this->getJson($this->url('contacts'))->assertOk()->json('data');
+        $this->assertContains($office->id,array_column($contacts,'id'));
+        $this->assertNotContains($this->trainer->id,array_column($contacts,'id'));
+        $this->postJson($this->url('direct'),['account_id'=>$this->trainer->id])->assertNotFound();
+        $this->withToken($this->token($this->trainer))->getJson($this->url('chats'))->assertForbidden();
+        $this->assertFalse(app(MobilePushOutbox::class)->targetAllowed($this->trainer,$this->tenant,'chat',$chat->id));
+        $this->db->table('clubora.mobile_module_releases')->update(['mode'=>'off']);
+        $this->withToken($this->token($this->admin))->getJson($this->url('chats'))->assertForbidden();
+        $this->assertFalse(app(MobilePushOutbox::class)->targetAllowed($this->admin,$this->tenant,'chat',$chat->id));
+    }
+
+    public function test_pilot_accounts_and_profiles_intersect_existing_module_profile_and_never_cross_tenant(): void
+    {
+        $this->moduleReleaseFixture();
+        $this->db->table('clubora.mobile_module_releases')->update(['mode'=>'pilot','account_ids'=>json_encode([$this->trainer->id])]);
+        $service=app(\App\ClubUnio\Services\MobileModuleSettings::class);
+        $this->assertContains('Chat',$service->visibleKeys($this->trainer,$this->tenant));
+        $this->assertNotContains('Chat',$service->visibleKeys($this->parent,$this->tenant));
+        $this->db->table('clubora.access_profiles')->insert(['id'=>8,'tenant_id'=>$this->tenant->id,'name'=>'Pilot','active'=>true,'mobile_modules'=>'["Spesen"]']);
+        $this->db->table('clubora.tenant_accounts')->where('account_id',$this->trainer->id)->update(['mobile_profile_id'=>8]);
+        $this->assertNotContains('Chat',$service->visibleKeys($this->trainer,$this->tenant));
+        $this->db->table('clubora.access_profiles')->where('id',8)->update(['mobile_modules'=>'["Chat"]']);
+        $this->db->table('clubora.mobile_module_releases')->update(['account_ids'=>'[]','profile_ids'=>'[8]']);
+        $this->assertContains('Chat',$service->visibleKeys($this->trainer,$this->tenant));
+        $other=Tenant::create(['slug'=>'release-other','name'=>'Other']);
+        $this->assertSame([],$service->visibleKeys($this->trainer,$other));
+    }
+
+    public function test_module_release_save_is_admin_only_audited_revision_checked_and_blocks_foreign_test_users(): void
+    {
+        $this->moduleReleaseFixture();
+        $service=app(\App\ClubUnio\Services\MobileModuleReleases::class);
+        $row=\App\ClubUnio\Models\MobileModuleRelease::firstOrFail();
+        $input=['module_key'=>'Chat','mode'=>'pilot','roles'=>['office'],'profile_ids'=>[],'account_ids'=>[], 'revision'=>1,'reason'=>'Controlled internal chat pilot'];
+        $saved=$service->save($this->admin,$this->tenant,$row->id,$input);
+        $this->assertSame(2,$saved->revision);
+        $this->assertSame(1,$this->db->table('clubora.object_changes')->count());
+        try {$service->save($this->admin,$this->tenant,$row->id,$input);$this->fail('Stale revision accepted');}
+        catch (\Illuminate\Validation\ValidationException $e) {$this->assertArrayHasKey('revision',$e->errors());}
+        try {$service->save($this->trainer,$this->tenant,$row->id,$input);$this->fail('Trainer changed release');}
+        catch (HttpExceptionInterface $e) {$this->assertSame(403,$e->getStatusCode());}
+        $foreign=$this->account('office',Tenant::create(['slug'=>'foreign-pilot','name'=>'Other']));
+        $input['revision']=2;$input['account_ids']=[$foreign->id];
+        try {$service->save($this->admin,$this->tenant,$row->id,$input);$this->fail('Foreign pilot accepted');}
+        catch (HttpExceptionInterface $e) {$this->assertSame(422,$e->getStatusCode());}
+    }
+
+    public function test_nonchat_release_off_is_enforced_by_api_and_does_not_disable_unrelated_module(): void
+    {
+        $this->moduleReleaseFixture();
+        $this->db->table('clubora.mobile_module_releases')->insert(['tenant_id'=>$this->tenant->id,'module_key'=>'Teamplanung','mode'=>'off','roles'=>'[]','profile_ids'=>'[]','account_ids'=>'[]','revision'=>1]);
+        $this->withToken($this->token($this->admin))->getJson($this->url('planning/teams'))->assertForbidden();
+        $this->assertContains('Spesen',app(\App\ClubUnio\Services\MobileModuleSettings::class)->visibleKeys($this->admin,$this->tenant));
     }
 
     private function invoiceHistoryFixture(): array
@@ -292,6 +424,31 @@ CREATE TABLE clubora.banks (id integer PRIMARY KEY, tenant_id integer, name text
         return $id;
     }
 
+    public function test_office_invoice_permission_exposes_dossier_list_and_direct_read_without_member_link(): void
+    {
+        [$child, $season] = $this->invoiceHistoryFixture();
+        $id = $this->historyInvoice($child, $season);
+        $office = $this->account('office');
+        // This SQLite invoice-rights fixture does not model the PostgreSQL-only AHV projection.
+        // Keep its actor/tenant/member boundary explicit; native AHV access has separate checks.
+        $this->mock(\App\ClubUnio\Services\MemberAhvAccess::class)->shouldReceive('values')
+            ->once()->withArgs(fn ($actor, $tenant, $ids) => $actor->is($office)
+                && $tenant->is($this->tenant) && $ids === [$child])->andReturn([]);
+        $this->withToken($this->token($office));
+        $this->getJson($this->url('members/'.$child))->assertOk()->assertJsonPath('data.Member.CanReadInvoices', true)->assertJsonMissingPath('data.Member.AHVNummer');
+        $this->getJson($this->url('members/'.$child.'/invoices'))->assertOk()->assertJsonPath('data.totalRecordCount', 1);
+        $this->getJson($this->url('invoices?member_id='.$child))->assertOk()->assertJsonPath('data.total', 1);
+        $this->assertSame($id, app(MobileAccess::class)->invoice($office, $this->tenant, $id)->id);
+
+        // A role downgrade takes effect on the next authenticated request.
+        $this->db->table('clubora.tenant_accounts')->where('account_id', $office->id)->update(['role' => 'trainer']);
+        $own = $this->member('Downgraded coach', '1980-01-01');
+        $this->db->table('clubora.account_member_links')->insert(['tenant_id' => $this->tenant->id, 'account_id' => $office->id,
+            'member_id' => $own, 'state' => 'approved', 'kind' => 'self']);
+        $this->getJson($this->url('invoices?member_id='.$child))->assertOk()->assertJsonPath('data.total', 0);
+        $this->getJson($this->url('members/'.$child.'/invoices'))->assertNotFound();
+    }
+
     public function test_invoice_default_includes_outstanding_all_seasons_and_respects_authoritative_balances(): void
     {
         [$child, $season, $old] = $this->invoiceHistoryFixture();
@@ -318,7 +475,9 @@ CREATE TABLE clubora.banks (id integer PRIMARY KEY, tenant_id integer, name text
             ->assertOk()->assertJsonPath('data.total', count($expected))->json('data.rows');
         $this->assertSame(array_reverse($expected), array_column($rows, 'id'));
         $this->assertSame(['id', 'member_id', 'season_id', 'status_id', 'status', 'total_cents', 'currency', 'has_pdf',
-            'document_nr', 'issued_on', 'due_on', 'remaining_cents'], array_keys($rows[0]));
+            'payment', 'document_nr', 'issued_on', 'due_on', 'remaining_cents'], array_keys($rows[0]));
+        $this->assertSame(['eligible' => false, 'available' => false, 'mode' => 'unavailable',
+            'reason' => 'not_configured'], $rows[0]['payment']);
         $this->assertSame(1250, $rows[0]['total_cents']);
         $this->assertSame(50, $rows[0]['remaining_cents']);
         $this->assertNull($rows[0]['document_nr']);
@@ -402,7 +561,6 @@ CREATE TABLE clubora.banks (id integer PRIMARY KEY, tenant_id integer, name text
     {
         [$child, $season, $old] = $this->invoiceHistoryFixture();
         $this->db->statement('ALTER TABLE clubora.members ADD COLUMN email text');
-        $this->db->statement('ALTER TABLE clubora.members ADD COLUMN mother_email text');
         $parentMember = $this->member('Parent contact', '1980-01-01');
         $this->db->table('clubora.members')->where('id', $parentMember)->update(['email' => 'same@example.test']);
         $this->db->table('clubora.members')->where('id', $child)->update(['mother_email' => 'same@example.test']);
@@ -1063,7 +1221,7 @@ created_at text,finished_at text,UNIQUE(tenant_id,message_id));');
         $message=app(ChatService::class)->send($this->trainer,$this->tenant,$chat,['client_id'=>(string)Str::uuid(),'text'=>'Final source check']);
         $outbox=new \App\ClubUnio\Mobile\MobilePushOutbox;
         $check=new \ReflectionMethod($outbox,'publicationCurrent');
-        $row=(object)['kind'=>'chat','object_id'=>$chat,'event_key'=>'chat.message:'.$message->id];
+        $row=(object)['account_id'=>$this->parent->id,'kind'=>'chat','object_id'=>$chat,'event_key'=>'chat.message:'.$message->id];
         $this->assertTrue($check->invoke($outbox,$this->tenant,$row));
         $wrong=clone $row; $wrong->object_id=$chat+999;
         $this->assertFalse($check->invoke($outbox,$this->tenant,$wrong));

@@ -53,19 +53,28 @@ class PitchPlanningNotificationService
                     ->whereIn('id', $event['team_season_ids'])->orderBy('id')->pluck('label')->implode(', '),
                 'datum' => $event['after']['date'].' '.$event['after']['starts_at'],
             ];
+            $fieldIds = array_values(array_unique(array_filter([
+                $event['before']['field_id'] ?? null, $event['after']['field_id'] ?? null,
+            ], fn ($id) => $id !== null)));
+            $fields = $db->table('clubora.training_options')->where('tenant_id', $tenant->id)
+                ->where('category', 'field')->whereIn('id', $fieldIds)->get()->keyBy('id');
             foreach (['previous' => $event['before'], 'new' => $event['after']] as $prefix => $entry) {
-                $field = $db->table('clubora.training_options')->where('tenant_id', $tenant->id)
-                    ->where('category', 'field')->where('id', $entry['field_id'] ?? null)->first();
+                $field = $fields->get($entry['field_id'] ?? null);
                 $values[$prefix.'_field'] = $field ? new MessageLookupValue('training_options', (array) $field) : '';
                 $values[$prefix.'_date'] = $entry['date'] ?? '';
                 $values[$prefix.'_time'] = isset($entry['starts_at']) ? $entry['starts_at'].'-'.($entry['ends_at'] ?? '') : '';
             }
             $templates = app(MessageTemplateService::class);
+            $recipients = $this->recipients($tenant, $event)->orderBy('a.id')->get(['a.id', 'a.username']);
+            $accounts = Account::whereKey($recipients->pluck('id'))->get()->keyBy('id');
+            $messages = $recipients->isEmpty() ? [] : $templates->renderForAccounts(
+                $tenant, self::EVENTS[$event['action']], 'push', $values, $recipients->pluck('id')->all());
             $deliveries = [];
             $emailAddresses = [];
-            foreach ($this->recipients($tenant, $event)->orderBy('a.id')->get(['a.id', 'a.username']) as $recipient) {
-                $account = Account::findOrFail($recipient->id);
-                $message = $templates->renderForAccount($tenant, self::EVENTS[$event['action']], 'push', $values, (int) $account->id);
+            foreach ($recipients as $recipient) {
+                $account = $accounts->get($recipient->id)
+                    ?? throw (new \Illuminate\Database\Eloquent\ModelNotFoundException)->setModel(Account::class, [$recipient->id]);
+                $message = $messages[$account->id] ?? null;
                 if ($message) {
                     $notification = $db->table('clubora.notifications')->insertGetId([
                         'tenant_id' => $tenant->id, 'account_id' => $account->id,

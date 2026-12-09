@@ -1,0 +1,18 @@
+{
+  "prepare": {
+    "preservation_checks": 345,
+    "schema_applied": true,
+    "target": "dev",
+    "database": "clubunio_owner_qa_ba712aff4462",
+    "backup_decrypt_verified": true,
+    "mode": "prepare"
+  },
+  "apply": {
+    "preservation_checks": 345,
+    "schema_applied": true,
+    "target": "dev",
+    "database": "clubunio_dev",
+    "backup_decrypt_verified": false,
+    "mode": "apply"
+  }
+}

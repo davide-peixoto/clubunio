@@ -65,7 +65,7 @@ for locale in ('de', 'en'):
                            'src="/js/clubunio-site-integrations.js?v=4"></script>')
             html = html.replace('</body>', integration + '</body>')
         (target / 'index.html').write_text(html, encoding='utf-8')
-assets = ['favicon.ico', 'css/clubunio-marketing.css', 'css/clubunio-cookie-banner.css', 'js/clubunio-marketing.js', 'brand/blue-v1/clubunio-logo-horizontal.svg', 'brand/blue-v1/clubunio-symbol.svg']
+assets = ['favicon.ico', 'css/clubunio-marketing.css', 'css/clubunio-relaunch.css', 'css/clubunio-cookie-banner.css', 'js/clubunio-marketing.js', 'brand/blue-v1/clubunio-logo-horizontal.svg', 'brand/blue-v1/clubunio-symbol.svg']
 for asset in assets:
     target = output / asset
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -81,6 +81,8 @@ else:
     css = output / 'css/clubunio-marketing.css'
     css.write_text(re.sub(r'@font-face\s*\{[^}]*\}', '', css.read_text(encoding='utf-8'), count=1), encoding='utf-8')
 shutil.copyfile(root / 'tools/clubunio-static-inquiry.php', output / 'inquiry.php')
+shutil.copyfile(root / 'app/ClubUnio/Services/WebsiteCrmOutbox.php', output / 'website-crm.php')
+shutil.copyfile(root / 'public/js/clubunio-website-crm.js', output / 'js/clubunio-website-crm.js')
 shutil.copyfile(root / 'public/js/clubunio-site-integrations.js', output / 'js/clubunio-site-integrations.js')
 if captcha_key:
     endpoint = output / 'inquiry.php'

@@ -48,7 +48,7 @@ return [
     ],
     'chat' => [
         'title' => 'Use messages, images, events and reactions',
-        'intro' => 'The centre chat button opens authorised conversations. Group chats and personal messages are separate.',
+        'intro' => 'The chat button opens authorised conversations when chat is released for your account. Group chats and personal messages are separate.',
         'steps' => [
             ['title' => 'Find a conversation', 'body' => 'Open Chats and select Group chats or Messages. Search for a loaded chat name. Club announcements remain pinned at the top; list search does not search message text.'],
             ['title' => 'Prepare a message', 'body' => 'Open a conversation, or use the compose icon to start a direct message and search for an allowed contact. Write your text. Use the plus icon next to the input to add offered images, files or a team event.'],

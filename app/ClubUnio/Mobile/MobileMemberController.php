@@ -91,7 +91,7 @@ final class MobileMemberController
                         $value = $rows->sole()->id;
                     }
                 }
-                $input[MobileMemberData::CONTACT[$key]] = $value;
+                $input[(MobileMemberData::CONTACT + MobileMemberData::CLASSIFICATION)[$key]] = $value;
             }
             if ($direct) {
                 app(MemberService::class)->update($actor, $tenant, $id, $input);

@@ -39,7 +39,7 @@ class SignageService
     {
         app(PublicWebService::class)->authorize($tenant, 'signage');
 
-        return $this->display($tenant, ['date' => now('Europe/Zurich')->toDateString(), 'period_id' => null]);
+        return $this->display($tenant, ['date' => $input['date'] ?? now('Europe/Zurich')->toDateString(), 'period_id' => null]);
     }
 
     private function display(Tenant $tenant, array $input): array

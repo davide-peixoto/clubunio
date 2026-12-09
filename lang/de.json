@@ -1,4 +1,5 @@
 {
+    "Vorstand": "Vorstand",
     "platform_users.remove": "Aus Plattform entfernen",
     "platform_users.confirm_recipient": "Empfängeradresse bestätigen",
     "platform_users.title": "Plattformbenutzer",
@@ -3074,5 +3075,21 @@
     "chat_translation.language_cs": "Tschechisch",
     "chat_translation.language_sk": "Slowakisch",
     "chat_translation.language_ta": "Tamil",
-    "chat_translation.language_fa": "Persisch"
+    "chat_translation.language_fa": "Persisch",
+    "Anmeldedaten bearbeiten": "Anmeldedaten bearbeiten",
+    "Die gespeicherte Auswahl ist nicht mehr im Katalog vorhanden. Bitte erneut auswählen; es wurden keine Daten automatisch geändert.": "Die gespeicherte Auswahl ist nicht mehr im Katalog vorhanden. Bitte erneut auswählen; es wurden keine Daten automatisch geändert.",
+    "Social Media": "Social Media",
+    "assistant.action.prepare_contribution_draft": "Mitgliederbeitragsrechnung als Entwurf vorbereiten",
+    "assistant.action.label.contribution_cents": "Beitrag in Rappen (CHF)",
+    "assistant.action.effect.contribution_draft": "Erstellt einen lokalen Rechnungsentwurf. Keine Freigabe, Bexio-Übertragung, Nachricht oder Zahlung.",
+    "assistant.action.prepare_bexio_transfer": "Rechnung an Bexio-Testfirma übertragen und vollständig prüfen",
+    "assistant.action.label.bexio_contact": "Bexio-Empfänger-ID",
+    "assistant.action.label.line_count": "Anzahl Positionen",
+    "assistant.action.effect.bexio_transfer": "Erstellt einen Bexio-Entwurf in SVS Api Test und prüft Empfänger, Positionen und Betrag. Keine Freigabe, E-Mail oder Zahlung. Unklare Versuche werden nicht erneut angelegt.",
+    "Team order in the app": "Teamreihenfolge in der App",
+    "Drag teams into the desired order. Your own teams are still shown first.": "Mannschaften in die gewünschte Reihenfolge ziehen. Eigene Teams bleiben oben.",
+    "Use automatic team order": "Automatische Teamreihenfolge verwenden",
+    "Team list changed. Reload the order.": "Die Mannschaftsliste wurde geändert. Bitte die Reihenfolge neu laden.",
+    "Invalid team order.": "Ungültige Mannschaftsreihenfolge.",
+    "Teams": "Mannschaften"
 }

@@ -10,7 +10,7 @@ class ManagedDocumentDisk
     private function path(string $key): string
     {
         $path = TenantDocumentStorage::parse(dirname($key).'/');
-        if (!$path || ! TenantDocumentStorage::filename(basename($key),$path['namespace']==='ai')) {
+        if (!$path || ! TenantDocumentStorage::storedFilename(basename($key), $path['namespace'])) {
             throw new RuntimeException('Invalid storage reference', 404);
         }
 

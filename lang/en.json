@@ -1,4 +1,5 @@
 {
+    "Vorstand": "Board",
     "platform_users.remove": "Remove from platform",
     "platform_users.confirm_recipient": "Confirm recipient address",
     "platform_users.title": "Platform users",
@@ -3074,5 +3075,21 @@
     "chat_translation.language_cs": "Czech",
     "chat_translation.language_sk": "Slovak",
     "chat_translation.language_ta": "Tamil",
-    "chat_translation.language_fa": "Persian"
+    "chat_translation.language_fa": "Persian",
+    "Anmeldedaten bearbeiten": "Edit registration details",
+    "Die gespeicherte Auswahl ist nicht mehr im Katalog vorhanden. Bitte erneut auswählen; es wurden keine Daten automatisch geändert.": "The saved selection is no longer in the catalogue. Please select it again; no data has been changed automatically.",
+    "Social Media": "Social Media",
+    "assistant.action.prepare_contribution_draft": "Prepare a membership contribution invoice draft",
+    "assistant.action.label.contribution_cents": "Contribution in cents (CHF)",
+    "assistant.action.effect.contribution_draft": "Creates a local invoice draft. No release, Bexio transfer, message or payment.",
+    "assistant.action.prepare_bexio_transfer": "Transfer invoice to Bexio test company and fully verify",
+    "assistant.action.label.bexio_contact": "Bexio recipient ID",
+    "assistant.action.label.line_count": "Number of positions",
+    "assistant.action.effect.bexio_transfer": "Creates a Bexio draft in SVS Api Test and verifies recipient, positions and amount. No issue, email or payment. Uncertain attempts are never recreated.",
+    "Team order in the app": "Team order in the app",
+    "Drag teams into the desired order. Your own teams are still shown first.": "Drag teams into the desired order. Your own teams are still shown first.",
+    "Use automatic team order": "Use automatic team order",
+    "Team list changed. Reload the order.": "Team list changed. Reload the order.",
+    "Invalid team order.": "Invalid team order.",
+    "Teams": "Teams"
 }

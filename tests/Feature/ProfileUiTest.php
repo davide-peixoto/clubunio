@@ -170,7 +170,7 @@ class ProfileUiTest extends TestCase
         $this->permissions(\App\ClubUnio\Services\PermissionCatalog::readOnly());
         $adminOnly = ['AccessProfileResource', 'TenantAccountResource', 'AccountMemberLinkResource',
             'SettingResource', 'StatusStyleResource', 'BusKeyboxResource', 'ObjectChangeResource', 'LookupTranslationResource',
-            'MobileAppAnnouncementResource', 'MobileKeyboxResource'];
+            'MobileAppAnnouncementResource', 'MobileKeyboxResource', 'MobileModuleReleaseResource'];
         foreach (glob(app_path('ClubUnio/Resources/*Resource.php')) as $path) {
             $name = basename($path, '.php');
             $class = 'App\\ClubUnio\\Resources\\'.$name;
@@ -184,7 +184,12 @@ class ProfileUiTest extends TestCase
             $model = $class::getModel();
             $this->assertNotNull(\App\ClubUnio\Services\ModulePermissionService::modelModule($model),
                 $name.' must have an explicit module mapping or administrative exception');
-            $this->assertTrue($class::canViewAny(), $name.' allows module view');
+            if ($name === 'TeamMaterialResource') {
+                // This module additionally requires tenant activation and an accessible team.
+                $this->assertFalse($class::canViewAny(), $name.' remains closed without activation');
+            } else {
+                $this->assertTrue($class::canViewAny(), $name.' allows module view');
+            }
             $this->assertFalse($class::canCreate(), $name.' denies create');
             $record = (new $model)->forceFill(['tenant_id' => $this->tenant->id]);
             $this->assertFalse($class::canEdit($record), $name.' denies update');
@@ -305,7 +310,7 @@ class ProfileUiTest extends TestCase
             ->assertDontSee('Private Kopie')->assertDontSee(' PDF')->assertDontSee('Trainingsplan bearbeiten')
             ->assertDontSee('Archivieren')->assertDontSee('Gespeicherten Plan prüfen lassen')->assertDontSee('Vorschlag übernehmen')
             ->assertDontSee('>Absenzen</a>', false)->assertDontSee('>Kalender</a>', false)
-            ->assertSee('>Trainingspläne</a>', false);
+            ->assertSee('href="'.route('clubunio.training.index', $this->tenant->slug).'"', false);
         $data['plans'] = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 20);
         $this->view('clubunio.training.index', $data)->assertDontSee('Neuer Trainingsplan')->assertSee('Altpläne prüfen');
         $this->permissions(['training.view', 'training.create']);

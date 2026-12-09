@@ -1,0 +1,33 @@
+<?php
+
+return [
+    'title' => 'Online payments by purpose',
+    'description' => 'Choose online payments and providers independently for each purpose.',
+    'summary_states' => ['disabled' => 'Off', 'not_configured' => 'Not configured', 'unavailable' => 'Unavailable', 'review' => 'Review required'],
+    'accounting_independent' => 'Invoicing and the accounting connection remain available independently of online payments.',
+    'purpose' => 'Purpose', 'online_payment' => 'Online payments', 'connection' => 'Payment connection',
+    'revision' => 'Configuration version', 'effective' => 'Currently effective',
+    'effective_provider' => ':provider · Connection :id · Simulation',
+    'no_connection' => 'No connection selected',
+    'connection_option' => ':provider · Connection :id · :status',
+    'connection_help' => 'When on, select a ready connection. Off overrides the club default. When off or inheriting the club default, leave the connection empty.',
+    'existing_attempts' => 'Existing payment attempts retain their original connection. New attempts use the current approved rule.',
+    'save' => 'Save payment rule', 'saved' => 'Payment rule saved. No payment was made.',
+    'migration_required' => 'The payment rules database must be set up first.',
+    'not_configured' => 'Online payments are not enabled for this purpose.',
+    'changed' => 'The payment rule or connection changed. Please review the current configuration.',
+    'invalid_connection' => 'The selected connection is unavailable for this purpose.',
+    'purposes' => ['default' => 'Club default', 'membership_fee' => 'Membership fees', 'general_invoice' => 'General invoices', 'sponsor_run' => 'Sponsored run'],
+    'modes' => ['disabled' => 'Off', 'enabled' => 'On · Select connection', 'inherit' => 'Use club default'],
+    'reasons' => [
+        'unavailable' => 'DEV payment routing unavailable',
+        'not_configured' => 'No payment rule configured',
+        'disabled' => 'Online payments switched off',
+        'unknown_purpose' => 'Payment purpose not clearly assigned',
+        'unsupported_currency' => 'Currency not supported',
+        'unsupported_capability' => 'Payment capability unavailable',
+        'connection_unavailable' => 'Connection not ready or unavailable',
+        'connection_capability_unavailable' => 'The connection does not support this payment capability',
+        'account_unavailable' => 'The payment account is not uniquely ready or does not match the connection',
+    ],
+];

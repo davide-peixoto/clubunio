@@ -1,0 +1,22 @@
+[
+  {
+    "host": "dev.clubunio.ch",
+    "client": "clubunio-verein-dev",
+    "health_status": 200,
+    "login_start_status": 302,
+    "identity_origin_valid": true,
+    "client_valid": true,
+    "pkce_s256": true,
+    "strong_acr_requested": true
+  },
+  {
+    "host": "dev-clubunio.svsissach.ch",
+    "client": "clubunio-sv-sissach-dev",
+    "health_status": 200,
+    "login_start_status": 302,
+    "identity_origin_valid": true,
+    "client_valid": true,
+    "pkce_s256": true,
+    "strong_acr_requested": true
+  }
+]

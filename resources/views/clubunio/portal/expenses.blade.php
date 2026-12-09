@@ -11,10 +11,13 @@
     @endif
 </div>
 <div class="cu-portal-list">
-<form method="get" class="toolbar"><label>{{ __('Mannschaft') }}<input type="search" name="q" value="{{ $q }}" maxlength="120"></label>
+<form method="get" class="toolbar"><label>{{ trans('expense_filters.search') }}<input type="search" name="q" value="{{ $q }}" maxlength="120"></label>
+@foreach(['member_id' => ['member', 'members'], 'team_season_id' => ['team_season', 'team_seasons'], 'team_id' => ['team', 'teams'], 'season_id' => ['season', 'seasons']] as $field => [$label, $optionKey])
+<label>{{ trans('expense_filters.'.$label) }}<select name="{{ $field }}"><option value="">{{ trans('expense_filters.all') }}</option>@foreach($filterOptions[$optionKey] as $option)<option value="{{ $option['id'] }}" @selected((string)request($field)===(string)$option['id'])>{{ $option['label'] }}</option>@endforeach</select></label>
+@endforeach
 <label>{{ __('Status') }}<select name="status"><option value="">{{ __('Alle') }}</option>@foreach($statuses as $status)<option value="{{ $status->id }}" @selected((string)request('status')===(string)$status->id)>{{ app(\App\ClubUnio\Services\LookupTranslations::class)->label('expense_statuses', ['id' => $status->id, 'name' => $status->name, 'tenant_id' => $status->tenant_id ?? $tenant->id], tenant: $tenant->id ?? null) }}</option>@endforeach</select></label>
 <button class="icon-button" title="{{ __('Filtern') }}" aria-label="{{ __('Filtern') }}">@svg('heroicon-o-funnel')</button>
-@if($q !== '' || request()->filled('status'))<a class="cu-portal-reset" href="{{ route('clubunio.portal.expenses', $tenant->slug) }}">{{ __('Zurücksetzen') }}</a>@endif
+@if($q !== '' || collect(['status', 'member_id', 'team_season_id', 'team_id', 'season_id'])->contains(fn ($key) => request()->filled($key)))<a class="cu-portal-reset" href="{{ route('clubunio.portal.expenses', $tenant->slug) }}">{{ trans('expense_filters.reset') }}</a>@endif
 </form>
 <div class="table-scroll">
     <table>

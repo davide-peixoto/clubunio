@@ -21,8 +21,10 @@ final class MobileAccountController
             'username' => $actor->username, 'name' => $actor->display_name,
             'language' => $language['language'], 'language_policy' => $language['language_policy'], 'language_fallback' => $language['language_fallback'],
             'recovery_tenants' => $this->recoveryTenants($request, $actor),
+            'environment_switch_tenants' => app(MobileEnvironmentSwitch::class)->tenants($request, $actor),
             'keybox_tenants' => app(MobileKeyboxService::class)->profileTenants($actor,
                 app(\App\ClubUnio\Services\TenantDomainService::class)->resolve($request)),
+            'privacy_controls_available' => \Illuminate\Support\Facades\Schema::connection('clubunio')->hasTable('clubora.chat_parental_consents'),
             'keycloak_account_url' => KeycloakAccountConsole::url(),
             'password_change' => !config('clubunio-verein-oidc.only'), 'push' => app(MobilePushReady::class)->available($request), 'registration' => false,
             'password_reset' => false]]);
@@ -97,20 +99,24 @@ final class MobileAccountController
         // Presentation compatibility only; feature claims never grant permissions.
         $supported = explode(',', substr((string) $request->header('X-ClubUnio-Mobile-Features', ''), 0, 512));
         $pitchAllowed = in_array('Platzverfugbarkeit', $visibleKeys, true)
+            && app(\App\ClubUnio\Services\MobileModuleReleases::class)->allows($actor,$tenant,'Platzreservationen')
             && config('clubunio-mobile.native_pitch_planning_enabled', false)
             && app(\App\ClubUnio\Services\PitchPlanningProjection::class)->ready()
             && app(\App\ClubUnio\Services\PitchPlanningService::class)->canView($actor, $tenant);
         $pitchNative = $pitchAllowed && in_array('pitch-planning-v1', $supported, true);
-        $facilitiesAllowed = config('clubunio-mobile.native_facilities_enabled')
+        $facilitiesAllowed = in_array('Platzverfugbarkeit', $visibleKeys, true)
+            && app(\App\ClubUnio\Services\MobileModuleReleases::class)->allows($actor,$tenant,'Anlagenstatus')
+            && config('clubunio-mobile.native_facilities_enabled')
             && app(MobileFacilitiesData::class)->canRead($actor, $tenant);
         $facilitiesNative = $facilitiesAllowed && in_array('facilities-v1', $supported, true);
         foreach ($map as $key => $permission) {
+            if ($key==='Platzverfugbarkeit' && !$pitchAllowed && !$facilitiesAllowed) continue;
             if (! in_array($key, $visibleKeys, true)) { continue; }
             $followupAllowed = app(MobileFollowupModules::class)->allowed($key, $actor, $tenant);
             $penaltyAllowed = $key === 'Penalty' && app(MobilePenaltyAccess::class)->canPlay($actor, $tenant);
             $allowed = app(ModulePermissionService::class)->allows($actor, $tenant, $permission, 'view')
                 || ($key === 'Spesen' && config('clubunio-mobile.native_expenses_enabled') && app(\App\ClubUnio\Services\ExpenseService::class)->portalAllowed($actor, $tenant))
-                || ($key === 'Dokumente' && config('clubunio-mobile.native_documents_enabled') && app(\App\ClubUnio\Services\MemberAccessService::class)->represented($actor, $tenant)->exists())
+                || ($key === 'Dokumente' && config('clubunio-mobile.native_documents_enabled') && app(\App\ClubUnio\Services\MemberAccessService::class)->represented($actor, $tenant, false, 'documents')->exists())
                 || ($key === 'BusReservationen' && $busAllowed)
                 || ($key === 'Platzverfugbarkeit' && ($pitchAllowed || $facilitiesAllowed))
                 || ($hasTeams && in_array($key, ['Teams', 'Teamplanung'], true))
@@ -163,7 +169,18 @@ final class MobileAccountController
             $modules[] = ['key' => 'Clubhaus', 'available' => true, 'native' => in_array('clubhouse-v1', $supported, true),
                 'work' => app(\App\ClubUnio\Services\ClubhouseAccess::class)->allows($actor, $tenant, 'view')];
         }
+        $inventory = app(\App\ClubUnio\Services\MaterialInventoryAccess::class);
+        if (in_array('material-inventory-v1', $supported, true) && in_array('Material', $visibleKeys, true)
+            && $inventory->enabled($tenant) && $inventory->canEnter($actor, $tenant)) {
+            $modules[] = ['key' => 'Material', 'available' => true, 'native' => true,
+                'work' => $inventory->capabilities($actor, $tenant)['chief']];
+        }
+        if (app(\App\ClubUnio\Services\MobileModuleReleases::class)->enabled()) {
+            $modules=array_values(array_filter($modules,fn($module)=>in_array($module['key'],$visibleKeys,true)));
+        }
+        $chat = app(ChatAccess::class)->allows($actor,$tenant,'view');
+        if ($chat) $modules[] = ['key'=>'Chat','available'=>true,'native'=>true];
         $modules[] = ['key' => 'Profil', 'available' => true];
-        return response()->json(['data' => ['modules' => $modules]]);
+        return response()->json(['data' => ['modules' => $modules, 'chat_available'=>$chat]]);
     }
 }

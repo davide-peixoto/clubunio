@@ -1,0 +1,10 @@
+{
+  "environment": "dev",
+  "all_nine_source_states_restored": true,
+  "environment_config_composer_exact_baseline": true,
+  "role_mfa_enabled": false,
+  "reason": "Platform DEV client needs mandatory OTP flow and ACR mapping; admin session expired",
+  "candidate_retained_inactive": true,
+  "schema_migrations": 0,
+  "stage_prod_touched": false
+}

@@ -1,0 +1,12 @@
+@extends('clubunio.platform.layout')
+@section('content')
+<div class="platform-heading"><div><span class="platform-eyebrow">ClubUnio</span><h1>{{ trans('platform_billing.title') }}</h1><p class="cu-platform-muted">{{ trans('platform_billing.overview_hint') }}</p></div></div>
+<section class="platform-section" aria-labelledby="billing-metrics"><h2 id="billing-metrics">{{ trans('platform_billing.metrics') }}</h2>
+<div class="cu-platform-grid">@forelse($metrics as $currency=>$metric)<article class="cu-platform-card"><h3>{{ $currency }}</h3><dl><dt>{{ trans('platform_billing.mrr') }}</dt><dd><strong>{{ number_format($metric['mrr_minor']/100,2) }}</strong></dd><dt>{{ trans('platform_billing.active') }}</dt><dd>{{ $metric['active'] }}</dd><dt>{{ trans('platform_billing.unpaid') }}</dt><dd>{{ number_format($metric['unpaid_minor']/100,2) }}</dd></dl></article>@empty<p class="cu-platform-muted">{{ trans('platform_billing.empty') }}</p>@endforelse</div>
+<p class="cu-platform-muted">{{ trans('platform_billing.metrics_note') }}</p></section>
+<section class="platform-section"><div class="cu-platform-toolbar"><div><h2>{{ trans('platform_billing.club_contracts') }}</h2><p class="cu-platform-muted">{{ trans('platform_billing.open_contract_hint') }}</p></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">{{ trans('platform_billing.club') }}</th><th scope="col">{{ trans('platform_billing.status') }}</th><th scope="col">{{ trans('platform_billing.renews_on') }}</th><th scope="col">{{ trans('platform_billing.cancellation_on') }}</th></tr></thead><tbody>
+@forelse($rows as $row)<tr><td><a href="{{ route('clubunio.platform.subscription',$row->id) }}">{{ $row->name }}</a></td><td>{{ trans('platform_billing.status_'.($row->status ?? 'none')) }}</td><td>{{ $row->renews_on ?? '—' }} @if($row->renews_on && $row->status==='active' && \Carbon\CarbonImmutable::parse($row->renews_on)->lte(now()->addDays(30)))<p><strong>{{ trans('platform_billing.renewal_due') }}</strong></p>@endif</td><td>{{ $row->cancellation_on ?? '—' }} @if($row->cancellation_on && \Carbon\CarbonImmutable::parse($row->cancellation_on)->lt(today()))<p>{{ trans('platform_billing.ended') }}</p>@endif</td></tr>@empty<tr><td colspan="4">{{ trans('platform_billing.empty') }}</td></tr>@endforelse
+</tbody></table></div>{{ $rows->links() }}</section>
+<details class="cu-platform-disclosure"><summary>{{ trans('platform_billing.scope') }}</summary><p class="cu-platform-muted">{{ trans('platform_billing.preview_only') }}</p></details>
+@endsection

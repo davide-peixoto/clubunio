@@ -8,11 +8,13 @@ use Illuminate\Support\Facades\{Crypt, DB};
 final class MobileNotificationService
 {
     private const SOURCES = ['expense' => 'expense', 'registration' => 'registration', 'bus_reservation' => 'bus',
-        'member_change_request' => 'member_change', 'team_event' => 'planning', 'pitch_planning' => 'pitch_planning'];
+        'member_change_request' => 'member_change', 'team_event' => 'planning', 'pitch_planning' => 'pitch_planning', 'clubhouse_request' => 'clubhouse_request'];
 
     private function rows(Account $actor, Tenant $tenant)
     {
-        return DB::connection('clubunio')->table('clubora.mobile_inbox')->where('tenant_id', $tenant->id)->where('account_id', $actor->id);
+        return DB::connection('clubunio')->table('clubora.mobile_inbox')->where('tenant_id', $tenant->id)->where('account_id', $actor->id)
+            // Compatibility only; domain authorization still runs for every returned target.
+            ->when(request()->query('inbox_kinds') !== 'clubhouse_request', fn ($query) => $query->where('kind', '<>', 'clubhouse_request'));
     }
 
     /** References real, currently visible owned source rows, never copies private payloads. */
@@ -74,7 +76,7 @@ final class MobileNotificationService
             ->whereColumn('source.object_id', 'inbox.object_id')->whereRaw("inbox.event_key = 'notification:' || source.id::text")
             ->whereRaw("inbox.kind = CASE source.object_type
                 WHEN 'expense' THEN 'expense' WHEN 'registration' THEN 'registration' WHEN 'bus_reservation' THEN 'bus'
-                WHEN 'member_change_request' THEN 'member_change' WHEN 'team_event' THEN 'planning' WHEN 'pitch_planning' THEN 'pitch_planning' END")
+                WHEN 'member_change_request' THEN 'member_change' WHEN 'team_event' THEN 'planning' WHEN 'pitch_planning' THEN 'pitch_planning' WHEN 'clubhouse_request' THEN 'clubhouse_request' END")
             ->whereNotNull('source.read_at');
         DB::connection('clubunio')->table('clubora.mobile_inbox as inbox')->where('inbox.tenant_id', $tenant->id)->where('inbox.account_id', $actor->id)
             ->whereNull('inbox.read_at')->whereExists((clone $source)->selectRaw('1'))
@@ -96,6 +98,11 @@ final class MobileNotificationService
 
     private function text(Account $actor, Tenant $tenant, object $row, array $sources): array
     {
+        if ($row->kind === 'clubhouse_request') {
+            $locale = app(MobileLanguages::class)->forAccount($actor)['language'] ?? 'de';
+            $text = app(MobilePushPresentation::class)->clubhouse($locale);
+            return [$text['title'], $text['body']];
+        }
         if ($row->kind === 'admin_notice') {
             $notice = app(MobileAdminNoticeAccess::class)->notice($actor, $tenant, (int) $row->object_id);
             return [Crypt::decryptString($notice->title_encrypted), Crypt::decryptString($notice->body_encrypted)];
@@ -186,7 +193,7 @@ final class MobileNotificationService
                     ->whereColumn('indexed.object_id','source.object_id')->whereRaw("indexed.event_key = 'notification:' || source.id::text")
                     ->whereRaw("indexed.kind = CASE source.object_type
                         WHEN 'expense' THEN 'expense' WHEN 'registration' THEN 'registration' WHEN 'bus_reservation' THEN 'bus'
-                        WHEN 'member_change_request' THEN 'member_change' WHEN 'team_event' THEN 'planning' WHEN 'pitch_planning' THEN 'pitch_planning' END");
+                        WHEN 'member_change_request' THEN 'member_change' WHEN 'team_event' THEN 'planning' WHEN 'pitch_planning' THEN 'pitch_planning' WHEN 'clubhouse_request' THEN 'clubhouse_request' END");
                 DB::connection('clubunio')->table('clubora.notifications as source')->where('source.tenant_id',$tenant->id)
                     ->where('source.account_id',$actor->id)->whereNull('source.read_at')->whereExists($indexed->selectRaw('1'))->update(['read_at'=>$stamp]);
             }

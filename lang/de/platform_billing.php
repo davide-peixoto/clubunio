@@ -1,0 +1,20 @@
+<?php
+return [
+ 'overview_hint'=>'Verträge, Verlängerungen und Abrechnung je Verein im Blick.',
+ 'club_contracts'=>'Verträge nach Verein','open_contract_hint'=>'Verein auswählen, um Konditionen und Verlauf zu öffnen.',
+ 'scope'=>'Hinweise zur Abrechnung','contract_hint'=>'Konditionen prüfen, Änderungen gezielt vornehmen und Vorschauen nachvollziehen.',
+ 'edit_contract'=>'Vertrag bearbeiten','create_contract'=>'Vertrag einrichten','agreement'=>'Vereinbarung und Laufzeit',
+ 'pricing'=>'Preis und Leistungsumfang','pricing_hint'=>'Preise gelten je gewähltem Intervall. Beträge in Rappen/Cent erfassen; 1250 entspricht 12.50.',
+ 'update_payment'=>'Zahlungsstatus dokumentieren',
+ 'title'=>'Subscriptions & Abrechnung', 'preview_only'=>'Interne Vertragsverwaltung und Rechnungsvorschau. Keine Rechnungsausstellung, automatische Zahlung oder automatische Modulsperre.',
+ 'metrics'=>'Vertragskennzahlen','active'=>'Aktive Verträge','mrr'=>'Monatlicher Vertragswert','unpaid'=>'Offene Vorschauwerte','metrics_note'=>'Währungen werden getrennt ausgewiesen. Jahreswerte werden für den Monatswert gerundet. Offene Werte sind keine echten Forderungen.',
+ 'empty'=>'Noch keine Einträge.','club'=>'Verein','status'=>'Status','renews_on'=>'Nächste Verlängerung','cancellation_on'=>'Vertragsende bei Kündigung','back'=>'Zum Vereinscockpit','contract'=>'Vertrag und Preisversion',
+ 'status_none'=>'Kein Vertrag','status_draft'=>'Entwurf','status_active'=>'Aktiv','status_cancelled'=>'Gekündigt','package'=>'Paket','package_start'=>'Start','package_verein'=>'Verein','package_club'=>'Club','package_large'=>'Grossverein','package_custom'=>'Individuell',
+ 'interval'=>'Abrechnungsintervall','interval_month'=>'Monatlich','interval_year'=>'Jährlich','currency'=>'Währung','starts_on'=>'Vertragsbeginn','base_minor'=>'Grundpreis in Rappen/Cent je Intervall','discount_bps'=>'Rabatt in Basispunkten (100 = 1 %)','member_limit'=>'Vereinbarte Mitgliedergrenze',
+ 'modules'=>'Vereinbarte Modulkennungen (kommagetrennt)','addons'=>'Wiederkehrende Zusatzleistungen je Intervall','oneoffs'=>'Einmalige Einrichtungs- und Migrationsleistungen','label'=>'Bezeichnung','amount_minor'=>'Betrag in Rappen/Cent','reason'=>'Begründung / Belegreferenz','save'=>'Speichern',
+ 'recurring_total'=>'Wiederkehrender Betrag nach Rabatt','create_preview'=>'Rechnungsvorschau speichern','period_start'=>'Beginn der Abrechnungsperiode','include_oneoffs'=>'Einmalige Leistungen einschliessen','history'=>'Rechnungsvorschauen und manueller Zahlungsstatus','versions'=>'Vertragsversionen',
+ 'payment_unpaid'=>'Offen','payment_paid'=>'Manuell als bezahlt dokumentiert','payment_void'=>'Verworfen','manual_status'=>'Manuell dokumentierter Status','revision'=>'Version','recurring_minor'=>'Wiederkehrend vor Rabatt','discount_minor'=>'Rabatt','oneoff_minor'=>'Einmalige Leistungen','total_minor'=>'Gesamtbetrag',
+ 'period_exists'=>'Diese Periode ist bereits mit einer anderen Preisversion oder Auswahl gespeichert oder endgültig verworfen.',
+ 'renewal_due'=>'Verlängerung fällig oder innerhalb 30 Tagen','ended'=>'Beendet',
+ 'saved'=>'Änderung gespeichert.','preview_saved'=>'Interne Rechnungsvorschau gespeichert.','invalid'=>'Bitte die Eingaben prüfen.','stale'=>'Der Datensatz wurde inzwischen geändert. Bitte neu laden.','cancellation_required'=>'Bei Kündigung ein Vertragsende angeben.','outside_contract'=>'Die Abrechnungsperiode liegt ausserhalb der Vertragslaufzeit.','overlap'=>'Eine gespeicherte Vorschau überschneidet sich mit dieser Periode.','oneoffs_used'=>'Einmalige Leistungen sind bereits in einer gültigen Vorschau enthalten.',
+];

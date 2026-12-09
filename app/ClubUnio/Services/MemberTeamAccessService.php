@@ -56,7 +56,7 @@ final class MemberTeamAccessService
     {
         $access=app(MemberAccessService::class);
         return $access->activeMembers($tenant)->where(function($query) use($access,$actor,$tenant) {
-            $query->whereIn('clubora.members.id',$access->represented($actor,$tenant)->select('clubora.members.id'));
+            $query->whereIn('clubora.members.id',$access->represented($actor,$tenant, false, 'view')->select('clubora.members.id'));
             foreach (['team_players','team_staff'] as $table) $query->orWhereIn('clubora.members.id',DB::connection('clubunio')->table('clubora.'.$table)
                 ->where('tenant_id',$tenant->id)->where('active',true)->whereIn('team_season_id',$this->trainerTeams($actor,$tenant))->select('member_id'));
         });

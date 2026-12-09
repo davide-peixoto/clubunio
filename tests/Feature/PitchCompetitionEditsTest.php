@@ -112,7 +112,7 @@ class PitchCompetitionEditsTest extends TestCase
         }
         $this->competition = Competition::findOrFail($this->insert('competitions', ['plays_on' => '2026-11-05', 'starts_at' => '15:00',
             'field_id' => $this->field, 'host_name' => 'A', 'guest_name' => 'B', 'show_on_signage' => false,
-            'association_match_id' => 99123, 'legacy_id' => 123, 'host_room_id' => $this->room, 'guest_room_id' => $this->room]));
+            'association_match_id' => null, 'legacy_id' => 123, 'host_room_id' => $this->room, 'guest_room_id' => $this->room]));
         $this->area = $this->insert('pitch_areas', ['field_id' => $this->field, 'name_de' => 'Links', 'name_en' => 'Left', 'x' => 0, 'y' => 0, 'width' => .5, 'height' => 1]);
         $this->insert('pitch_competition_settings', ['competition_id' => $this->competition->id, 'area_id' => $this->area, 'duration_minutes' => 150]);
         $season = $this->insert('seasons', ['name' => 'Season', 'starts_on' => '2026-01-01', 'ends_on' => '2026-12-31']);
@@ -176,6 +176,7 @@ class PitchCompetitionEditsTest extends TestCase
 
     public function test_room_text_and_equivalent_time_edits_do_not_check_existing_conflicts_or_notify(): void
     {
+        $this->competition->forceFill(['association_match_id' => 99123])->save();
         $this->block($this->field);
         $saved = $this->save(['host_room_id' => null, 'remarks' => 'Keep free text', 'starts_at' => '15:00']);
         $this->assertNull($saved->host_room_id);
@@ -184,6 +185,21 @@ class PitchCompetitionEditsTest extends TestCase
         $this->assertSame([], $this->events());
         $this->assertSame(0, $this->db->table('clubora.object_changes')->where('object_type', 'pitch_planning')->count());
         $this->assertSame($this->area, (int) $this->db->table('clubora.pitch_competition_settings')->value('area_id'));
+    }
+
+    public function test_sfv_source_placement_cannot_be_changed_through_manual_edit(): void
+    {
+        $this->competition->forceFill(['association_match_id' => 99123])->save();
+        foreach ([['field_id' => $this->otherField], ['plays_on' => '2026-11-06'], ['starts_at' => '20:00'], ['active' => false]] as $change) {
+            try {
+                $this->save($change);
+                $this->fail('SFV source placement accepted through manual editing');
+            } catch (ValidationException $error) {
+                $this->assertArrayHasKey('form', $error->errors());
+            }
+        }
+        $this->assertSame(1, (int) $this->competition->fresh()->revision);
+        $this->assertSame([], $this->events());
     }
 
     public function test_real_move_clears_old_area_permanently_preserves_source_and_notifies_staff_in_de_en(): void
@@ -221,7 +237,7 @@ class PitchCompetitionEditsTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_direct_sfv_linked_moves_date_time_and_reactivation_have_normal_conflict_checks(): void
+    public function test_manual_competition_moves_date_time_and_reactivation_have_normal_conflict_checks(): void
     {
         $this->block($this->otherField);
         $this->block($this->field, '2026-11-06');

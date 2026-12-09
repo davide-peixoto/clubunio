@@ -338,6 +338,11 @@ class Tenant extends Model
         return $this->hasMany(MobileKeybox::class);
     }
 
+    public function mobileModuleReleases()
+    {
+        return $this->hasMany(MobileModuleRelease::class);
+    }
+
     public function footballClubs()
     {
         return $this->hasMany(FootballClub::class);

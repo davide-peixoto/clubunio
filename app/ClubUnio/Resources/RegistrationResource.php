@@ -42,7 +42,9 @@ class RegistrationResource extends CatalogResource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with('tenant');
+        $q = parent::getEloquentQuery()->with('tenant');
+        if (app(\App\ClubUnio\Services\RegistrationProcessService::class)->installed()) $q->with('process');
+        return $q;
     }
 
     public static function getNavigationGroup(): ?string
@@ -79,8 +81,15 @@ class RegistrationResource extends CatalogResource
             TextEntry::make('acceptance_summary.returning')->label('Wiedereintritt')->formatStateUsing(fn ($state) => $state ? __('Ja: Mitgliedstatus wiederhergestellt, Austrittsdatum geleert') : __('Nein')),
             TextEntry::make('acceptance_summary.team_player_id')->label('Mannschaftsübernahme')->formatStateUsing(fn ($state) => $state ? __('Spielerzuordnung angelegt oder vorhanden') : __('Keine Mannschaft')),
             TextEntry::make('parent_proposals')->label('Elternzuordnungen zur Prüfung')->state(fn (Registration $record) => count($record->acceptance_summary['parent_link_ids'] ?? [])),
+            TextEntry::make('canonical_representatives')->label(trans('representatives.title'))->listWithLineBreaks()
+                ->state(fn (Registration $record) => collect(app(RegistrationDataService::class)->values($record)['representatives'] ?? [])
+                    ->map(fn ($row) => implode(' · ', array_filter([$row['name'] ?? null, $row['email'] ?? null, $row['mobile'] ?? null])))->all())
+                ->visible(fn (Registration $record) => app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($record->tenant ?? \App\ClubUnio\Models\Tenant::findOrFail($record->tenant_id))),
+            TextEntry::make('representatives_migration_review')->label(trans('representatives.title'))->state(trans('representatives.migration_review'))
+                ->visible(fn (Registration $record) => (app(RegistrationDataService::class)->values($record)['representatives_migration']['state'] ?? null) === 'review'),
             ...array_map(fn ($field, $label) => TextEntry::make('applicant_'.$field)->label($label)
-                ->state(fn (Registration $record) => app(RegistrationDataService::class)->formValues($record)[$field] ?? null)->placeholder('–'),
+                ->state(fn (Registration $record) => app(RegistrationDataService::class)->formValues($record)[$field] ?? null)->placeholder('–')
+                ->visible(fn (Registration $record) => ! (str_starts_with($field, 'mother_') || str_starts_with($field, 'father_')) || ! array_key_exists('representatives', app(RegistrationDataService::class)->values($record))),
                 ['street', 'house_number', 'postal_code', 'mobile', 'mother_name', 'mother_email', 'father_name', 'father_email', 'previous_club', 'notes'],
                 ['Strasse', 'Hausnummer', 'PLZ', 'Mobile', 'Mutter', 'E-Mail Mutter', 'Vater', 'E-Mail Vater', 'Vorverein', 'Bemerkung']),
         ]);
@@ -89,6 +98,7 @@ class RegistrationResource extends CatalogResource
     public static function table(Table $table): Table
     {
         return $table->headerActions([
+            RegistrationProcessActions::configure(), AdmissionContributionActions::policy(),
             Action::make('publicForm')->label('Öffentliches Anmeldeformular')->icon('heroicon-o-arrow-top-right-on-square')
                 ->url(fn () => route('clubunio.public.registration', Filament::getTenant()->slug))->openUrlInNewTab(),
             Action::make('newRegistration')->label('Anmeldung erfassen')->icon('heroicon-o-plus')->slideOver()->schema([Grid::make(2)->schema(RegistrationFields::applicant())])
@@ -98,13 +108,29 @@ class RegistrationResource extends CatalogResource
             TextColumn::make('first_name')->label('Vorname')->searchable()->sortable(),
             TextColumn::make('last_name')->label('Nachname')->searchable()->sortable(),
             TextColumn::make('status.name')->label('Status')->badge()->color(fn ($state) => StatusAppearance::palette($state))->sortable(),
+            TextColumn::make('process.stage')->label(trans('registration_process.title'))->badge()
+                ->visible(fn () => app(\App\ClubUnio\Services\RegistrationProcessService::class)->installed())
+                ->formatStateUsing(fn ($state) => app(\App\ClubUnio\Services\RegistrationProcessService::class)->options(Filament::getTenant())['stage'][$state] ?? trans('registration_process.stage.'.$state))
+                ->color(fn ($state) => match ($state) { 'accepted' => 'success', 'rejected', 'withdrawn' => 'danger', 'pool' => 'warning', default => 'info' }),
+            TextColumn::make('process.license_state')->label(trans('registration_process.license_label'))->badge()->toggleable()
+                ->visible(fn () => app(\App\ClubUnio\Services\RegistrationProcessService::class)->installed())
+                ->formatStateUsing(fn ($state, Registration $record) => $record->process?->completed_at ? trans('registration_onboarding.completed') : (app(\App\ClubUnio\Services\RegistrationProcessService::class)->options(Filament::getTenant())['license'][$state] ?? trans('registration_process.license.'.$state)))
+                ->color(fn ($state) => in_array($state, ['confirmed','not_required'], true) ? 'success' : 'warning'),
             TextColumn::make('teamSeason.label')->label('Mannschaft / Saison')->wrap()->placeholder(__('Nicht zugeordnet')),
             TextColumn::make('technicalLead.display_name')->label('Technischer Leiter')->placeholder(__('Nicht zugeordnet')),
             TextColumn::make('submitted_at')->label('Eingereicht')->dateTime('d.m.Y H:i')->sortable(),
         ])->filters([
+            SelectFilter::make('admission_stage')->label(trans('registration_process.title'))->visible(fn () => app(\App\ClubUnio\Services\RegistrationProcessService::class)->installed())
+                ->options(fn () => app(\App\ClubUnio\Services\RegistrationProcessService::class)->options(Filament::getTenant())['stage'] ?? [])
+                ->query(fn (Builder $query, array $data) => $query->when($data['value'] ?? null, fn ($q, $value) => $q->whereHas('process', fn ($p) => $p->where('stage', $value)))),
+            SelectFilter::make('admission_license')->label(trans('registration_process.license_label'))->visible(fn () => app(\App\ClubUnio\Services\RegistrationProcessService::class)->installed())
+                ->options(fn () => app(\App\ClubUnio\Services\RegistrationProcessService::class)->options(Filament::getTenant())['license'] ?? [])
+                ->query(fn (Builder $query, array $data) => $query->when($data['value'] ?? null, fn ($q, $value) => $q->whereHas('process', fn ($p) => $p->where('license_state', $value)))),
             SelectFilter::make('status_id')->label('Status')->options(fn () => RegistrationStatus::where('tenant_id', Filament::getTenant()->id)->orderBy('sort_order')->localizedPluck('name', 'id')),
             SelectFilter::make('team_season_id')->label('Mannschaft / Saison')->searchable()->options(fn () => TeamSeason::where('tenant_id', Filament::getTenant()->id)->orderBy('label')->pluck('label', 'id')),
         ])->recordActions([ViewAction::make()->slideOver()->iconButton()->tooltip(__('Details')),
+            ...RegistrationApplicantActions::make(),
+            ...RegistrationProcessActions::make(),
             Action::make('duplicates')->label('Dubletten prüfen')->icon('heroicon-o-user-group')->iconButton()->tooltip(__('Dubletten prüfen'))->slideOver()
                 ->modalContent(fn (Registration $record) => view('clubunio.registration-duplicates', ['candidates' => app(RegistrationAcceptanceService::class)->possibleDuplicates(Filament::getTenant(), $record)->with('status')->limit(50)->get()]))
                 ->modalSubmitAction(false)->modalCancelActionLabel(__('Schliessen')),
@@ -143,18 +169,20 @@ class RegistrationResource extends CatalogResource
                     'tenant' => Filament::getTenant(), 'documents' => DB::connection('clubunio')->table('clubora.registration_documents')
                         ->where('tenant_id', Filament::getTenant()->id)->where('registration_id', $record->id)->where('active', true)->get(),
                 ]))->modalSubmitAction(false)->modalCancelActionLabel(__('Schliessen')),
-            Action::make('applicant')->label('Formulardaten')->icon('heroicon-o-user')->iconButton()->tooltip(__('Formulardaten'))->slideOver()
-                ->visible(fn (Registration $record) => $record->active && $record->status?->workflow_key !== 'accepted')
+            Action::make('applicant')->label(__('Bearbeiten'))->icon('heroicon-o-pencil-square')->button()->outlined()->tooltip(__('Anmeldedaten bearbeiten'))->slideOver()
+                ->modalHeading(__('Anmeldedaten bearbeiten'))->modalSubmitActionLabel(__('Speichern'))
+                ->visible(fn (Registration $record) => parent::canEdit($record) && $record->active && $record->status?->workflow_key !== 'accepted')
                 ->fillForm(fn (Registration $record) => app(RegistrationDataService::class)->formValues($record))
                 ->schema([Grid::make(2)->schema(RegistrationFields::applicant())])
                 ->action(fn (Registration $record, array $data, $livewire) => FormMutation::run($livewire, fn () => app(RegistrationDataService::class)->save(Filament::auth()->user(), Filament::getTenant(), $record->id, $data))),
             Action::make('review')->label('Prüfung bearbeiten')->icon('heroicon-o-pencil-square')->iconButton()->tooltip(__('Prüfung bearbeiten'))->slideOver()
-                ->visible(fn (Registration $record) => $record->active && $record->status?->workflow_key !== 'accepted')
+                ->visible(fn (Registration $record) => $record->active && $record->status?->workflow_key !== 'accepted' && ! app(\App\ClubUnio\Services\RegistrationProcessService::class)->managed($record)
+                    && ! app(\App\ClubUnio\Services\RegistrationProcessService::class)->enabled(Filament::getTenant()))
                 ->fillForm(fn (Registration $record) => $record->only([...RegistrationReviewService::FIELDS, 'revision', 'member_id']) + [
                     'member_version' => $record->member ? MemberService::version($record->member) : null, 'member_type_id' => $record->member?->type_id,
                 ])
                 ->schema([
-                    Select::make('status_id')->label('Status')->required()->options(fn () => RegistrationStatus::where('tenant_id', Filament::getTenant()->id)
+                    Select::make('status_id')->label('Status')->required()->live()->options(fn () => RegistrationStatus::where('tenant_id', Filament::getTenant()->id)
                         ->where('active', true)->whereIn('workflow_key', ['review', 'trial', 'accepted', 'rejected', 'pool'])->orderBy('sort_order')->localizedPluck('name', 'id')),
                     Select::make('team_season_id')->label('Mannschaft / Saison')->searchable()->options(fn () => TeamSeason::where('tenant_id', Filament::getTenant()->id)
                         ->where('active', true)->whereHas('team', fn ($q) => $q->where('active', true))->orderBy('label')->pluck('label', 'id')),

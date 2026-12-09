@@ -15,6 +15,8 @@ foreach ($slugs as $slug) if (! preg_match('/^[a-z0-9][a-z0-9-]{0,79}$/D', $slug
 return [
     'enabled' => $flag('CLUBUNIO_MOBILE_IDENTITY_ENABLED'),
     'registration_enabled' => $flag('CLUBUNIO_MOBILE_IDENTITY_REGISTRATION_ENABLED'),
+    'keycloak_registration_enabled' => $flag('CLUBUNIO_MOBILE_IDENTITY_KEYCLOAK_REGISTRATION_ENABLED'),
+    'registration_only_tenant_slugs' => array_values(array_filter(array_map('trim', explode(',', (string) env('CLUBUNIO_MOBILE_IDENTITY_REGISTRATION_ONLY_TENANT_SLUGS', ''))))),
     'password_reset_enabled' => $flag('CLUBUNIO_MOBILE_IDENTITY_PASSWORD_RESET_ENABLED'),
     'membership_enabled' => $flag('CLUBUNIO_MOBILE_IDENTITY_MEMBERSHIP_ENABLED'),
     'membership_account_enabled' => $flag('CLUBUNIO_MOBILE_IDENTITY_MEMBERSHIP_ACCOUNT_ENABLED'),

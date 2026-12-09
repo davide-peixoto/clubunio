@@ -1,0 +1,12 @@
+{
+  "database": "clubunio_dev_closure_qa_20261201",
+  "case": "automatic",
+  "independent_backends": true,
+  "lock_contention_observed": true,
+  "first_status": 200,
+  "second_status": 422,
+  "one_winner": true,
+  "business_rows_copied": 0,
+  "provider_calls": false,
+  "synthetic_tenant": 6
+}

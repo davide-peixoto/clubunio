@@ -20,7 +20,7 @@ final class MarketingController
             'kind' => ['required', Rule::in(array_keys($kinds))],
             'club' => ['required', 'string', 'max:120'],
             'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:254'],
+            'email' => ['required', 'email', 'max:140'],
             'members' => ['nullable', 'integer', 'min:1', 'max:1000000'],
             'plan' => ['nullable', Rule::in(array_column(config('clubunio-marketing.plans'), 'key'))],
             'interests' => ['nullable', 'array', 'max:7'],
@@ -33,6 +33,16 @@ final class MarketingController
         }
 
         $data = $validator->validated();
+        $crmQueued = false;
+        if (config('clubunio-marketing.crm_enabled')) {
+            try {
+                (new \App\ClubUnio\Services\WebsiteCrmOutbox(config('clubunio-marketing.crm_outbox')))
+                    ->enqueue($data, $locale, is_string($request->input('request_id')) ? $request->input('request_id') : null);
+                $crmQueued = true;
+            } catch (\Throwable) {
+                return $target->withInput($data)->withErrors(['inquiry' => trans('marketing.inquiry_failure')]);
+            }
+        }
         $lines = [trans('marketing.inquiry_kind').': '.$kinds[$data['kind']]];
         foreach (['club', 'name', 'email', 'members', 'message'] as $field) {
             if (isset($data[$field])) {
@@ -50,7 +60,8 @@ final class MarketingController
         if (!config('clubunio-marketing.mail_enabled')
             || !config('mail.mailers.clubunio_marketing.host')
             || !filter_var(config('clubunio-marketing.mail_from'), FILTER_VALIDATE_EMAIL)) {
-            return $target->withInput($data)->withErrors(['inquiry' => trans('marketing.inquiry_failure')]);
+            return $crmQueued ? $target->with('marketing_inquiry_sent', true)
+                : $target->withInput($data)->withErrors(['inquiry' => trans('marketing.inquiry_failure')]);
         }
 
         try {
@@ -60,7 +71,7 @@ final class MarketingController
             $sent = null;
         }
 
-        return $sent
+        return ($crmQueued || $sent)
             ? $target->with('marketing_inquiry_sent', true)
             : $target->withInput($data)->withErrors(['inquiry' => trans('marketing.inquiry_failure')]);
     }

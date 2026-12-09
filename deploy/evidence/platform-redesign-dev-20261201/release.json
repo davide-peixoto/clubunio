@@ -1,0 +1,74 @@
+{
+  "recorded_at": "2026-12-01T08:46:17.954026+00:00",
+  "environment": "dev",
+  "url": "https://dev.clubunio.ch/platform/owner",
+  "release": "/var/www/svs-laravel/releases/20261128-clubunio-bexio-members-v1",
+  "runtime_files": 32,
+  "refinement_files": 6,
+  "migrations": 0,
+  "local_tests": {
+    "tests": 76,
+    "assertions": 579,
+    "skipped": 0
+  },
+  "translations": {
+    "locales": [
+      "de",
+      "en"
+    ],
+    "checker": "pass",
+    "json_keys": 3076,
+    "literal_backlog": 0
+  },
+  "native_render_checks": {
+    "initial": 12,
+    "refined": 12,
+    "fixture_rollback": true
+  },
+  "browser": {
+    "authenticated_chrome": true,
+    "desktop": true,
+    "mobile_viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "viewport_reset": true,
+    "horizontal_overflow": false,
+    "pages": [
+      "dashboard",
+      "clubs",
+      "club workspace",
+      "onboarding",
+      "migration",
+      "subscription",
+      "smtp",
+      "operations",
+      "subscriptions",
+      "platform users",
+      "support"
+    ],
+    "support_dialog": "opened, cancelled and focus returned; no real support session started",
+    "business_forms_submitted": false
+  },
+  "verification": {
+    "runtime_hashes_verified": 32,
+    "mismatches": [],
+    "protected_unchanged": true,
+    "maintenance": false
+  },
+  "stage_prod_modified": false,
+  "ci": {
+    "status": "success",
+    "run_id": 46610176015,
+    "job_id": 142513071303,
+    "url": "https://github.com/davide-peixoto/clubunio/actions/runs/46610176015",
+    "tests": 79,
+    "assertions": 625,
+    "skipped": 0,
+    "postgresql_native_cases": 3,
+    "bundle_reproducible": true,
+    "translations": "pass",
+    "route_cache": "pass"
+  },
+  "source_commit": "048f11d7c1a005679f4eaaf156ac6034b79a90f1"
+}

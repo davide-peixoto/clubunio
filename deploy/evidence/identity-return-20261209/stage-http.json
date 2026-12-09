@@ -1,0 +1,23 @@
+{
+  "target": "stage",
+  "tenant_id": 3,
+  "http_checks": [
+    {
+      "locale": "de",
+      "bare_callback": 302,
+      "signed_page": 200,
+      "modified_link": 403,
+      "unknown_registration": 200
+    },
+    {
+      "locale": "en",
+      "bare_callback": 302,
+      "signed_page": 200,
+      "modified_link": 403,
+      "unknown_registration": 200
+    }
+  ],
+  "health": 200,
+  "synthetic_unknown_email": true,
+  "real_signup_or_mail_requested": false
+}

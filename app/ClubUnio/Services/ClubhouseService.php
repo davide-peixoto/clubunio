@@ -7,6 +7,7 @@ use App\ClubUnio\Models\Tenant;
 use Carbon\CarbonImmutable as Time;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -89,8 +90,16 @@ final class ClubhouseService
         $statuses = DB::connection('clubunio')->table('clubora.clubhouse_menu_statuses')->where('tenant_id', $tenant->id)
             ->orderBy('sort_order')->get()->map(fn ($row) => ['code' => $row->code, 'label' => trans($row->label_key), 'color' => $row->color])->all();
 
+        $menuRows = $menuQuery->orderByDesc('id')->offset(($page - 1) * 25)->limit(25)->get()->map(fn ($row) => $menus->row($row));
+        $imports = [];
+        if ($access->allows($actor,$tenant,'menus.write') && Schema::connection('clubunio')->hasTable('clubora.clubhouse_menu_imports')) {
+            $latest = DB::connection('clubunio')->table('clubora.clubhouse_menu_imports')->where('tenant_id',$tenant->id)
+                ->whereIn('menu_id',$menuRows->pluck('id'))->groupBy('menu_id')->selectRaw('max(id)');
+            $imports = DB::connection('clubunio')->table('clubora.clubhouse_menu_imports')->where('tenant_id',$tenant->id)
+                ->whereIn('id',$latest)->get(['id','menu_id','revision','state','error_code'])->keyBy('menu_id')->map(fn ($r)=>(array)$r)->all();
+        }
         return ['capabilities' => $access->capabilities($actor, $tenant), 'rules' => $rules, 'exceptions' => $exceptions,
-            'menus' => $menuQuery->orderByDesc('id')->offset(($page - 1) * 25)->limit(25)->get()->map(fn ($row) => $menus->row($row))->all(),
+            'menus' => $menuRows->map(fn ($menu)=>$menu + ['latest_import'=>$imports[$menu['id']] ?? null])->all(), 'imports'=>$imports,
             'pagination' => ['page' => $page, 'per_page' => 25, 'total' => $total, 'has_more' => $page * 25 < $total],
             'statuses' => $statuses, 'settings' => ['public_enabled' => (bool) ($settings->public_enabled ?? false),
                 'timezone' => $settings->timezone ?? 'Europe/Zurich', 'revision' => (int) ($settings->revision ?? 0)]];

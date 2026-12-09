@@ -1,0 +1,61 @@
+{
+  "release_id": "ecf584e7f44641e59b523525602b3f25",
+  "source_commit": "206e5eb159d1a5933e386497d341160e099b67c7",
+  "gate": {
+    "status": "passed",
+    "schema_sha256": "a5b431f93feaac18e5679e4255569afae46f27eb8be987856e8e3d699c3d118b",
+    "native_checks": 257,
+    "merge": {
+      "inserted": 0,
+      "updated": 98,
+      "missing_review": 0,
+      "conflicts": 0
+    },
+    "repeat_writes": 0,
+    "live_writes": false,
+    "completed_utc": "2026-12-03T07:39:43.796763+00:00",
+    "runtime_baseline_mismatches": []
+  },
+  "activated": "activated",
+  "cleanup": {
+    "pending": []
+  },
+  "targets": {
+    "stage": {
+      "passed": true,
+      "files": 62,
+      "qa": {
+        "passed": true,
+        "counts": {
+          "app": 34,
+          "web": 60
+        },
+        "checks": 766,
+        "database_writes": 0
+      },
+      "config_and_routes_unchanged": true,
+      "database_writes": 0,
+      "backup": "/root/clubunio-releases/help-library-20261203/before-stage-cfdbe896165a41db943a1ba177d4d31c",
+      "https_checks": 69,
+      "verified_image_hashes": 56
+    },
+    "prod": {
+      "passed": true,
+      "files": 62,
+      "qa": {
+        "passed": true,
+        "counts": {
+          "app": 34,
+          "web": 60
+        },
+        "checks": 766,
+        "database_writes": 0
+      },
+      "config_and_routes_unchanged": true,
+      "database_writes": 0,
+      "backup": "/root/clubunio-releases/help-library-20261203/before-prod-dd323bcba8714996aee2f0be22691f9e",
+      "https_checks": 69,
+      "verified_image_hashes": 56
+    }
+  }
+}

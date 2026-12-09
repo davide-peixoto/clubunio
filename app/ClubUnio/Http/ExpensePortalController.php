@@ -26,15 +26,17 @@ class ExpensePortalController
     public function index(Request $request, Tenant $tenant, ExpenseService $service)
     {
         $this->authorize($request, $tenant);
-        $data = $request->validate(['status' => 'nullable|integer', 'q' => 'nullable|string|max:120']);
+        $data = $request->validate(\App\ClubUnio\Services\ExpenseFilters::rules() + ['status' => 'nullable|integer']);
         $q = trim($data['q'] ?? '');
-        $expenses = $service->visible($request->user('portal'), $tenant)->with(['member', 'teamSeason', 'round', 'status'])->withSum('activeLines', 'amount')
+        $base = $service->visible($request->user('portal'), $tenant);
+        $filterOptions = app(\App\ClubUnio\Services\ExpenseFilters::class)->options($base, (int) $tenant->id);
+        $expenses = app(\App\ClubUnio\Services\ExpenseFilters::class)->apply($base, (int) $tenant->id, $data)
+            ->with(['member', 'teamSeason', 'round', 'status'])->withSum('activeLines', 'amount')
             ->when($data['status'] ?? null, fn ($q, $id) => $q->where('status_id', $id))
-            ->when($q !== '', fn ($query) => $query->whereHas('teamSeason', fn ($query) => $query->where('label', 'ilike', '%'.$q.'%')))
             ->orderByDesc('id')->paginate(25)->withQueryString();
-        $statuses = ExpenseStatus::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)->get();
+        $statuses = ExpenseStatus::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)->whereIn('id', array_column($filterOptions['statuses'], 'id'))->get();
 
-        return response()->view('clubunio.portal.expenses', compact('tenant', 'expenses', 'statuses', 'q') + ['tenants' => collect([$tenant])])->header('Cache-Control', 'private, no-store');
+        return response()->view('clubunio.portal.expenses', compact('tenant', 'expenses', 'statuses', 'q', 'filterOptions') + ['tenants' => collect([$tenant])])->header('Cache-Control', 'private, no-store');
     }
 
     public function show(Request $request, Tenant $tenant, int $expense, ExpenseService $service)
@@ -45,8 +47,9 @@ class ExpensePortalController
         $statuses = ExpenseStatus::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)->whereIn('code', $service->targets($request->user('portal'), $tenant, $e))->get();
         $types = ExpenseType::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)->get();
         $gameTypes = GameType::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)->get();
+        $matches = $editable ? app(\App\ClubUnio\Services\ExpenseMatchIntegrity::class)->games($request->user('portal'), $tenant, $expense, limit: 100)['matches'] : [];
 
-        return response()->view('clubunio.portal.expense', compact('tenant', 'e', 'editable', 'statuses', 'types', 'gameTypes') + ['tenants' => collect([$tenant])])->header('Cache-Control', 'private, no-store');
+        return response()->view('clubunio.portal.expense', compact('tenant', 'e', 'editable', 'statuses', 'types', 'gameTypes', 'matches') + ['tenants' => collect([$tenant])])->header('Cache-Control', 'private, no-store');
     }
 
     public function create(Request $request, Tenant $tenant)
@@ -83,7 +86,7 @@ class ExpensePortalController
     public function line(Request $request, Tenant $tenant, int $expense, ExpenseService $service, ?int $line = null)
     {
         $this->authorize($request, $tenant);
-        $service->saveLine($request->user('portal'), $tenant, $expense, $line, $request->only(['revision', 'expense_revision', 'expense_type_id', 'game_type_id', 'opponent', 'amount', 'notes', 'active']));
+        $service->saveLine($request->user('portal'), $tenant, $expense, $line, $request->only(['revision', 'expense_revision', 'expense_type_id', 'game_type_id', 'opponent', 'amount', 'notes', 'active', ...\App\ClubUnio\Services\ExpenseMatchIntegrity::FIELDS]));
 
         return redirect()->route('clubunio.portal.expense', ['tenant' => $tenant->slug, 'expense' => $expense])->with('saved', true);
     }

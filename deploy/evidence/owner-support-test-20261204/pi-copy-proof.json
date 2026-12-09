@@ -1,0 +1,14 @@
+{
+  "native_rest_customer_issue_comment": true,
+  "financial_api_denied": true,
+  "integration_cannot_publish": true,
+  "published_replies_immutable": true,
+  "public_reply_filter": true,
+  "setup_idempotent": true,
+  "existing_business_rows_unchanged": true,
+  "image_id": "sha256:21f0bb2bae99bcd44e43a23ae35e8867b9ec047aecbf9425c2cb53d5372f13bc",
+  "isolated_network": true,
+  "least_scope_database": true,
+  "disposable_database": true,
+  "live_database_not_used": true
+}

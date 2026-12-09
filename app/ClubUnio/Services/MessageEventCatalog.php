@@ -31,6 +31,14 @@ class MessageEventCatalog
         foreach (['trial' => 'Probetraining', 'accepted' => 'Akzeptiert', 'rejected' => 'Abgelehnt'] as $key => $status) {
             $add('registration.staff.'.$key, 'Anmeldung: Staff '.$status, 'Mitgliederanmeldung: '.$status, 'Die Anmeldung von {{ mitglied }} für {{ mannschaft }} hat den Status '.$status.'.', $registration, ['push']);
         }
+        foreach (['feedback', 'recommend', 'license'] as $key) {
+            $events['registration.process.'.$key] = [
+                'name' => trans('registration_process.message.'.$key.'.name', [], $language),
+                'title' => trans('registration_process.message.'.$key.'.title', [], $language),
+                'body' => trans('registration_process.message.'.$key.'.body', [], $language),
+                'variables' => $registration, 'channels' => ['push'],
+            ];
+        }
         $add('invoice.open', 'Rechnung: neu offen', 'Eine neue Rechnung wurde erstellt', 'Für dich wurde eine neue Rechnung über {{ betrag }} erstellt.', ['verein', 'mitglied', 'betrag', 'saison'], ['push']);
         $add('invoice.status', 'Rechnung: Statusänderung', 'Rechnung aktualisiert', 'Deine Rechnung hat den Status {{ status }}.', ['verein', 'mitglied', 'betrag', 'saison', 'status'], ['push']);
         $add('pitch.changed', 'Platz: Statusänderung', '{{ platz }}: {{ status }}', '{{ platz }} wurde {{ status }}! Bitte Trainings anpassen.', ['verein', 'platz', 'status'], ['push']);

@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-03",
+  "environments": {
+    "DEV": {
+      "migrations": 186,
+      "nativeChecks": 53
+    },
+    "Stage": {
+      "migrations": 187,
+      "nativeChecks": 53
+    },
+    "PROD": {
+      "migrations": 188,
+      "nativeChecks": 53
+    }
+  },
+  "productionGates": {
+    "admissionPrivacy": "316f3a20a4504400994738e4b8d2822b",
+    "postgresRegressions": "02600797dc9748b08844b0a69c2f97a5",
+    "admissionDialogs": "7e49ae0edfcf475785f99c8455ddf0dd"
+  },
+  "schemaSha256": "cc94b736fe23b479877d76b512a90ed9f9a01d9f188c32736aa78380b79ac6dc",
+  "preservationChecksPerGate": 268,
+  "repeatWrites": 0,
+  "liveImportPerformed": false,
+  "nativeTestOutboundMessages": 0,
+  "healthAndPrivacyDEEN": 200,
+  "coverage": {
+    "groups": {
+      "linux_default": {
+        "tests": 3639,
+        "assertions": 148355,
+        "skipped": 1296,
+        "failures": 0
+      },
+      "postgres": {
+        "tests": 1271,
+        "assertions": 21299,
+        "skipped": 1,
+        "failures": 0
+      },
+      "native_ddl_and_view": {
+        "tests": 35,
+        "assertions": 274,
+        "skipped": 0,
+        "failures": 0
+      },
+      "archived_adapters": {
+        "tests": 10,
+        "assertions": 52,
+        "skipped": 0,
+        "failures": 0
+      },
+      "two_connection_races": {
+        "tests": 14,
+        "assertions": 249,
+        "skipped": 0,
+        "failures": 0
+      }
+    },
+    "remaining_opt_in_checks": [
+      {
+        "class": "Tests\\Feature\\MemberChangesDocumentsTest",
+        "test": "test_live_azure_private_upload_roundtrip_and_player_parent_http_access"
+      },
+      {
+        "class": "Tests\\Feature\\SponsorDocumentsLiveAcceptanceTest",
+        "test": "test_prepared_filled_web_pages_render_without_new_writes"
+      },
+      {
+        "class": "Tests\\Feature\\SponsorDocumentsLiveAcceptanceTest",
+        "test": "test_real_azure_original_through_authenticated_web_route"
+      },
+      {
+        "class": "Tests\\Feature\\SponsorDocumentsLiveAcceptanceTest",
+        "test": "test_real_sandbox_pdf_through_workspace_web_route"
+      }
+    ]
+  },
+  "defaultOptInSkipsCovered": 1292,
+  "remainingLiveChecks": 4,
+  "androidCandidate": 26,
+  "storeUploaded": false
+}

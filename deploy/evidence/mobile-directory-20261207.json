@@ -1,0 +1,74 @@
+{
+  "release_id": "9de701457d21440fbaeeb2b7314dfb77",
+  "source_commit": "e7ba8f50c6ba2162a3d4564cda7493e9290f5e48",
+  "gate": {
+    "status": "activated",
+    "private_proof": "/root/clubunio-svs-production/release-checks/9de701457d21440fbaeeb2b7314dfb77/apply-ca80f688a3e74efb82f2c1ec84572dc9/proof.json",
+    "schema_sha256": "2c27ea69429a43833bbc55b8cbdf1f4f7aa6a91d3efdc58630016c7c183865f1"
+  },
+  "preservation": {
+    "status": "passed",
+    "schema_sha256": "2c27ea69429a43833bbc55b8cbdf1f4f7aa6a91d3efdc58630016c7c183865f1",
+    "repeat_writes": 0,
+    "native_checks": 273,
+    "live_writes": false,
+    "merge": {
+      "inserted": 6,
+      "updated": 144,
+      "missing_review": 0,
+      "conflicts": 0
+    },
+    "runtime_baseline_mismatches": []
+  },
+  "environments": {
+    "stage": {
+      "files": 12,
+      "live_qa": {
+        "checks": 17,
+        "failed": 0,
+        "rollback": true,
+        "read_only": true,
+        "provider_calls": 0
+      },
+      "copy_qa": {
+        "checks": 21,
+        "failed": 0,
+        "rollback": true,
+        "read_only": false,
+        "provider_calls": 0
+      },
+      "preserved_tables": 352,
+      "configuration_preserved": true,
+      "data_migration": false,
+      "https": {
+        "up": 200,
+        "api/mobile/v1/context": 401
+      }
+    },
+    "prod": {
+      "files": 12,
+      "live_qa": {
+        "checks": 17,
+        "failed": 0,
+        "rollback": true,
+        "read_only": true,
+        "provider_calls": 0
+      },
+      "copy_qa": {
+        "checks": 21,
+        "failed": 0,
+        "rollback": true,
+        "read_only": false,
+        "provider_calls": 0
+      },
+      "preserved_tables": 353,
+      "configuration_preserved": true,
+      "data_migration": false,
+      "https": {
+        "up": 200,
+        "api/mobile/v1/context": 401
+      }
+    }
+  },
+  "native_permissions_verified": true
+}

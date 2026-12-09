@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'provider' => env('CLUBUNIO_MOBILE_EXPENSE_OCR_PROVIDER', 'openai'),
+    // Central reviewed tenant credentials, privacy consent and budget remain mandatory.
+    'openai_enabled' => (bool) env('CLUBUNIO_MOBILE_OPENAI_EXPENSE_OCR_ENABLED', true),
+    'dispatch_after_response' => true,
+    // These original enable/cost/endpoint settings apply only to the explicit Azure adapter.
     'enabled' => (bool) env('CLUBUNIO_MOBILE_EXPENSE_OCR_ENABLED', false),
     'tenant_slugs' => array_values(array_filter(array_map('trim', explode(',', (string) env('CLUBUNIO_MOBILE_EXPENSE_OCR_TENANTS', ''))))),
     'endpoint' => env('AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT', ''),

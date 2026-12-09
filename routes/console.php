@@ -20,6 +20,10 @@ use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Validator;
 
 require __DIR__.'/clubunio-console.php';
+require __DIR__.'/clubunio-clubhouse-import-workers.php';
+require __DIR__.'/clubunio-clubhouse-notification-workers.php';
+
+Schedule::command('clubunio:registration-invitations --limit=20')->everyMinute()->withoutOverlapping(10);
 
 Artisan::command('clubunio:keycloak-test-invite {tenant} {account} {--first-name=} {--last-name=}', function () {
     $db = DB::connection('clubunio');
@@ -119,6 +123,8 @@ if (MemberCampaignService::devTestMode()) {
     Schedule::command('clubunio:campaign-dev-test-mail')->everyMinute()->withoutOverlapping();
 }
 Schedule::command('clubunio:expire-mobile-expense-receipts')->hourly()->withoutOverlapping();
+Schedule::command('clubunio:automatic-team-planning --all --limit=100')->everyFifteenMinutes()
+    ->withoutOverlapping()->when(fn () => config('automatic_planning.enabled', false));
 Schedule::command('clubunio:expire-mobile-expense-ocr')->hourly()->withoutOverlapping();
 Schedule::command('clubunio:member-wallet-refresh')->everyMinute()->withoutOverlapping();
 Schedule::command('clubunio:google-wallet-refresh')->everyMinute()->withoutOverlapping();
@@ -156,3 +162,6 @@ Artisan::command('clubunio:bexio-preview {tenant} {actor} {--type=invoice} {--af
 
     return $failed ? 1 : 0;
 });
+
+Schedule::command('clubunio:payment-sandbox:process --limit=50')->everyMinute()->withoutOverlapping(5)
+    ->when(fn () => app(\App\ClubUnio\Integrations\Payments\Sandbox\SandboxGate::class)->enabled());

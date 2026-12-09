@@ -1,0 +1,18 @@
+{
+  "client": "clubunio-platform-dev",
+  "environment": "dev",
+  "messages_sent": false,
+  "invalid_password_rejected": true,
+  "strong_requires_factor": true,
+  "platform_mandatory_factor_without_acr": true,
+  "enroll_signed_claims_valid": true,
+  "enroll_acr": "clubunio-mobile-mfa",
+  "enroll_completed": true,
+  "configured_factor_required": true,
+  "invalid_factor_rejected": true,
+  "mfa_signed_claims_valid": true,
+  "mfa_acr": "clubunio-mobile-mfa",
+  "mfa_completed": true,
+  "ready": true,
+  "synthetic_identity_removed": true
+}

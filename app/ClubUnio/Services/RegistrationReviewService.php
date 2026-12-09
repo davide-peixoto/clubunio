@@ -63,9 +63,9 @@ class RegistrationReviewService
                 ->where('ta.role', 'technical_lead')->where('ta.portal_enabled', true)->where('a.active', true)->select('l.member_id'));
     }
 
-    public function review(Account $actor, Tenant $tenant, int $id, array $input): Registration
+    public function review(Account $actor, Tenant $tenant, int $id, array $input, bool $processTransition = false): Registration
     {
-        $unknown = array_diff(array_keys($input), [...self::FIELDS, 'revision', 'reason', 'member_id', 'member_version', 'member_type_id', 'document_type_id']);
+        $unknown = array_diff(array_keys($input), [...self::FIELDS, 'revision', 'reason', 'member_id', 'member_version', 'member_type_id', 'document_type_id', 'billing_recipient_key']);
         if ($unknown) {
             throw ValidationException::withMessages(['status_id' => __('Diese Felder dürfen hier nicht verändert werden.')]);
         }
@@ -75,15 +75,19 @@ class RegistrationReviewService
             'technical_lead_member_id' => 'sometimes|nullable|integer',
             'member_id' => 'sometimes|nullable|integer', 'member_version' => 'sometimes|nullable|string|size:64',
             'member_type_id' => 'sometimes|nullable|integer', 'document_type_id' => 'sometimes|nullable|integer',
-        ])->validate();
+            'billing_recipient_key' => 'sometimes|required|string|max:90',
+        ], [], ['billing_recipient_key' => trans('billing_recipients.label')])->validate();
 
-        return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $data) {
+        return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $data, $processTransition) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             $actor = $actor->fresh();
             abort_unless($actor?->active, 403);
             $office = app(ModulePermissionService::class)->allows($actor, $tenant, 'registrations', 'approve');
             $r = Registration::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)->whereKey($id)->lockForUpdate()->firstOrFail();
             abort_unless($this->canReview($actor, $tenant, $r), 403);
+            if (! $processTransition && app(RegistrationProcessService::class)->managed($r)) {
+                throw ValidationException::withMessages(['status_id' => trans('registration_process.errors.use_process')]);
+            }
             if ((int) $r->revision !== (int) $data['revision']) {
                 throw ValidationException::withMessages(['revision' => __('Die Anmeldung wurde inzwischen geändert. Bitte erneut öffnen.')]);
             }

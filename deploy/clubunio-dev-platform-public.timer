@@ -1,0 +1,11 @@
+[Unit]
+Description=Independent ClubUnio DEV public reachability every minute
+
+[Timer]
+OnBootSec=60s
+OnUnitActiveSec=60s
+RandomizedDelaySec=3s
+Unit=clubunio-dev-platform-public.service
+
+[Install]
+WantedBy=timers.target

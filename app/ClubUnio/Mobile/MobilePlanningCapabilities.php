@@ -22,7 +22,8 @@ final class MobilePlanningCapabilities
         $active = $event->status === 'AKTIV';
         $can = fn ($function) => $this->allows($actor, $tenant, (int) $event->team_season_id, $function);
         return ['CanEdit' => $active && $can('update'), 'CanAddPeople' => $active && $can('create'),
-            'CanCancel' => $active && $can('cancel'), 'CanRemove' => $can('deactivate'),
+            'CanCancel' => $active && $can('cancel'),
+            'CanRestore' => $event->status === 'ABGESAGT' && $can('update') && $can('restore'), 'CanRemove' => $can('deactivate'),
             'CanShareSquad' => $active && $can('update') && $can('export'),
             'CanSendSquadPush' => $includePush && $active && $can('update') && $can('export') && app(MobilePushReady::class)->available()];
     }

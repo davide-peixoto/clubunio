@@ -1,0 +1,11 @@
+[Unit]
+Description=Collect ClubUnio DEV telemetry every minute
+
+[Timer]
+OnBootSec=45s
+OnUnitActiveSec=60s
+RandomizedDelaySec=3s
+Unit=clubunio-dev-platform-monitor.service
+
+[Install]
+WantedBy=timers.target

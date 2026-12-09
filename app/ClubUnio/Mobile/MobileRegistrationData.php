@@ -14,7 +14,8 @@ final class MobileRegistrationData
         'Geschlecht' => 'gender_id', 'Mobile' => 'mobile', 'TelefonPrivat' => 'phone_private', 'Mutter' => 'mother_name', 'EmailMutter' => 'mother_email',
         'MobileMutter' => 'mother_mobile', 'Vater' => 'father_name', 'EmailVater' => 'father_email', 'MobileVater' => 'father_mobile',
         'RechnungAn' => 'billing_recipient_id', 'Bemerkungen' => 'notes', 'Geburtsort' => 'birth_place', 'BisherigerVerein' => 'previous_club',
-        'BisherigerVereinLand' => 'previous_club_country_type', 'BisherigerVereinVorhanden' => 'has_previous_club'];
+        'BisherigerVereinLand' => 'previous_club_country_type', 'BisherigerVereinVorhanden' => 'has_previous_club',
+        'Representatives' => 'representatives', 'billing_recipient_key' => 'billing_recipient_key'];
     private function review(): RegistrationReviewService { return app(RegistrationReviewService::class); }
     private function table(Tenant $tenant, string $table) { return DB::connection('clubunio')->table('clubora.'.$table)->where('tenant_id', $tenant->id); }
     private function canUpload(Account $actor, Tenant $tenant): bool
@@ -36,8 +37,13 @@ final class MobileRegistrationData
     public function index(Request $request, Account $actor, Tenant $tenant): array
     {
         $this->authorizeReader($actor, $tenant);
-        $d = $request->validate(['q' => 'nullable|string|max:120', 'status' => 'nullable|integer|min:1', 'start' => 'nullable|integer|min:0|max:100000', 'recperpage' => 'nullable|integer|min:1|max:50']);
+        $d = $request->validate(['include_completed' => 'sometimes|boolean', 'q' => 'nullable|string|max:120', 'status' => 'nullable|integer|min:1', 'start' => 'nullable|integer|min:0|max:100000', 'recperpage' => 'nullable|integer|min:1|max:50']);
         $query = $this->review()->visible($actor, $tenant)->with(['status', 'teamSeason']);
+        if (! $request->boolean('include_completed')) {
+            // Apply before counts, status selection and pagination. Status IDs are tenant-specific.
+            $query->where(fn ($q) => $q->whereNull('status_id')->orWhereNotIn('status_id', $this->table($tenant, 'registration_statuses')
+                ->whereIn('workflow_key', ['accepted', 'rejected'])->select('id')));
+        }
         if ($search = trim($d['q'] ?? '')) {
             $pattern = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search).'%';
             $query->where(fn ($q) => $q->where('first_name', 'ilike', $pattern)->orWhere('last_name', 'ilike', $pattern));
@@ -61,6 +67,7 @@ final class MobileRegistrationData
         $r = $this->registration($actor, $tenant, $id); $permissions = app(ModulePermissionService::class);
         $values = app(RegistrationDataService::class)->formValues($r); // Deliberately excludes AHV.
         $dto = $this->summary($r);
+        $dto['HasAdmissionProcess'] = app(\App\ClubUnio\Services\RegistrationProcessService::class)->managed($r) || app(\App\ClubUnio\Services\RegistrationProcessService::class)->enabled($tenant);
         foreach (self::FIELDS as $legacy => $field) { $dto[$legacy] = $values[$field] ?? null; }
         // The original country picker uses codes; IDs remain the canonical server contract.
         foreach (['Land' => 'country_id', 'Nationalitaet' => 'nationality_id'] as $field => $idField) {
@@ -71,6 +78,11 @@ final class MobileRegistrationData
         foreach (['Geschlecht', 'RechnungAn'] as $field) { $dto[$field] = isset($dto[$field]) ? (string) $dto[$field] : ''; }
         $dto['GeschlechtText'] = $this->table($tenant, 'genders')->where('id', $values['gender_id'] ?? null)->value('name');
         $dto['RechnungAnText'] = $this->table($tenant, 'billing_recipients')->where('id', $values['billing_recipient_id'] ?? null)->value('name');
+        $dto['CanonicalBillingEnabled'] = app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->enabled($tenant);
+        if ($dto['CanonicalBillingEnabled']) {
+            $dto['RechnungAn'] = '';
+            $dto['RechnungAnText'] = null;
+        }
         $dto += ['EingereichtAm' => $r->submitted_at?->toIso8601String(), 'GeprueftAm' => $r->reviewed_at?->toIso8601String(),
             'AkzeptiertAm' => $r->accepted_at?->toIso8601String(),
             'AbgelehntAm' => $r->rejected_at ? \Carbon\CarbonImmutable::parse($r->rejected_at)->toIso8601String() : null];
@@ -97,7 +109,13 @@ final class MobileRegistrationData
         if ($id) { $r = $this->registration($actor, $tenant, $id); }
         $retained = isset($r) ? app(RegistrationDataService::class)->formValues($r) : [];
         $result = ['CanUpload' => $this->canUpload($actor, $tenant)];
+        $result['RepresentativeRelations'] = app(\App\ClubUnio\Services\RepresentativeService::class)->relationOptions($tenant);
+        $result['RepresentativesEnabled'] = app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($tenant);
+        $result['CanonicalBillingEnabled'] = app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->enabled($tenant);
+        if ($result['CanonicalBillingEnabled']) $result['IntakeBillingRecipients'] = app(\App\ClubUnio\Services\MemberBillingRecipientService::class)
+            ->intakeOptions($tenant, $retained['representatives'] ?? [], $retained['birth_date'] ?? null);
         foreach (['Statuses' => 'registration_statuses', 'Countries' => 'countries', 'Genders' => 'genders', 'BillingRecipients' => 'billing_recipients', 'MemberTypes' => 'member_types', 'DocumentTypes' => 'document_types'] as $key => $table) {
+            if ($result['CanonicalBillingEnabled'] && $key === 'BillingRecipients') { $result[$key] = []; continue; }
             $old = match ($table) { 'countries' => [$retained['country_id'] ?? null, $retained['nationality_id'] ?? null],
                 'genders' => [$retained['gender_id'] ?? null], 'billing_recipients' => [$retained['billing_recipient_id'] ?? null],
                 'registration_statuses' => [isset($r) ? $r->status_id : null], default => [] };

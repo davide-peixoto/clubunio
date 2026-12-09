@@ -1,0 +1,41 @@
+{
+  "recorded_on": "2026-12-08",
+  "scope": "explicitly_authorized_DEV_synthetic_receipts_only",
+  "original_probe": {
+    "request_id": "b79b5aa4-2353-485e-9ff6-82e278676b42",
+    "response_attempts": 1,
+    "remote_files_deleted": 1,
+    "ledger_state": "completed",
+    "actual_microusd": 51,
+    "expense_created": false
+  },
+  "diagnostic_probe": {
+    "request_id": "325d0d3d-f34e-4945-a5ee-34bd098ceb6d",
+    "http_status": 200,
+    "status": "completed",
+    "model": "gpt-6-luna",
+    "output_types": ["message"],
+    "content_types": ["output_text"],
+    "structured_key_count": 7,
+    "synthetic_values": {
+      "amount": "42.30",
+      "currency": "CHF",
+      "date": "07.12.2026",
+      "sfv_match_id": 123456,
+      "confidence": 1,
+      "description": null,
+      "opponent": null
+    },
+    "parser_http_status": 502,
+    "response_attempts": 1,
+    "remote_files_deleted": 1,
+    "ledger_state": "completed",
+    "actual_microusd": 50,
+    "expense_created": false
+  },
+  "confirmed_cause": "Schema allowed printed Swiss date; parser required ISO date.",
+  "wire_body_retained": false,
+  "credentials_or_headers_retained": false,
+  "automatic_retry": false,
+  "replay_fixture": "tests/Fixtures/openai-expense-swiss-date.json"
+}

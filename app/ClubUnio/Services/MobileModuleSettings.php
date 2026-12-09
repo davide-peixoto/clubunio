@@ -8,23 +8,29 @@ use Illuminate\Support\Facades\DB;
 final class MobileModuleSettings
 {
     public const MODULES = [
-        'Spesen'=>'Spesen', 'Mitglieder'=>'Mitglieder', 'Platzverfugbarkeit'=>'Anlagenstatus',
+        'Chat'=>'app-modules.chat',
+        'Spesen'=>'Spesen', 'Mitglieder'=>'Mitglieder', 'Platzverfugbarkeit'=>'app-modules.sports_facility',
         'MitgliederAnmeldungen'=>'Mitgliederanmeldungen', 'Teams'=>'Meine Mannschaften',
         'Teamplanung'=>'Teamplanung', 'Trainingsplaner'=>'KI-Trainingsplanung',
         'BusReservationen'=>'Busreservierungen', 'Dokumente'=>'Dokumente', 'Sponsorenlauf'=>'Sponsorenlauf', 'Penalty'=>'Vereinschallenge',
         'Clubhaus'=>'clubhouse.title',
+        'Material'=>'material_inventory.title',
     ];
 
     public function options(Tenant $tenant): array
     {
         return DB::connection('clubunio')->table('clubora.mobile_module_options')
             ->where('tenant_id',$tenant->id)->where('active',true)->orderBy('sort_order')
-            ->pluck('name','key')->map(fn ($label, $key) => $key === 'Clubhaus' && $label === 'Clubhaus' ? trans('clubhouse.title') : $label)->all();
+            ->pluck('name','key')->map(fn ($label, $key) => match($key) {
+                'Chat'=>trans('app-modules.chat'), 'Platzverfugbarkeit'=>trans('app-modules.sports_facility'),
+                'Material'=>trans('material_inventory.title'),
+                default=>$key === 'Clubhaus' && $label === 'Clubhaus' ? trans('clubhouse.title') : $label,
+            })->all();
     }
 
     public function visibleKeys(Account $actor, Tenant $tenant): array
     {
-        $available = array_keys($this->options($tenant));
+        $available = app(MobileModuleReleases::class)->allowedKeys($actor,$tenant,array_keys($this->options($tenant)));
         $db = DB::connection('clubunio');
         $link = $db->table('clubora.tenant_accounts')->where('tenant_id',$tenant->id)->where('account_id',$actor->id)->first();
         if (! $link) { return []; }

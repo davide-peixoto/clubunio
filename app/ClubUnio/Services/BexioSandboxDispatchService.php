@@ -119,7 +119,7 @@ class BexioSandboxDispatchService
         $doc = $this->document($row);
         abort_unless((string) $doc->{$kind === 'invoice' ? 'bexio_invoice_id' : 'bexio_bill_id'} === $row->remote_id, 409, __('Sandbox-Verknuepfung geaendert.'));
 
-        return $row;
+        return app(ContributionBexioDispatchProjection::class)->current($tenant, $row);
     }
 
     public function readStatus(Account $actor, Tenant $tenant, string $kind, int $id): array
@@ -344,6 +344,7 @@ class BexioSandboxDispatchService
             return;
         }
         abort_unless($row->state === 'ready', 409, __('Bereits gestartet. Nur lesender Abgleich erlaubt.'));
+        if ($row->kind === 'invoice') app(AdmissionContributionService::class)->assertInvoice($tenant, $this->document($row));
         $prepared = $row->source_trial_id ? app(BexioDispatchTrialService::class)->validatedRequest($actor, $tenant, $row->source_trial_id) : null;
         $token = app(BexioConnectionService::class)->accessToken($tenant);
         $this->client()->verify($token);
@@ -365,12 +366,14 @@ class BexioSandboxDispatchService
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             $row = $this->checked($actor, $tenant, $id);
             abort_unless($row->state === 'ready', 409);
+            if ($row->kind === 'invoice') app(AdmissionContributionService::class)->assertInvoice($tenant, $this->document($row));
             if ($row->kind === 'invoice' && $row->source_trial_id) {
                 app(BexioDispatchTrialService::class)->validatedRequest($actor, $tenant, $row->source_trial_id);
             }
             $this->table()->where('id', $id)->update(['state' => 'running', 'started_at' => now()]);
             $this->step($id, $actor, 'send', 'started');
         });
+        $createAttempted = false;
         try {
             $payload = json_decode($row->payload, true, 512, JSON_THROW_ON_ERROR);
             if ($row->kind === 'expense' && ! $row->source_trial_id) {
@@ -407,8 +410,20 @@ class BexioSandboxDispatchService
                 $payload['attachment_ids'] = $fileIds;
             }
             $this->checked($actor, $tenant, $id);
-            $this->step($id, $actor, 'create', 'started');
-            $result = $this->client()->send($token, $row->kind, $payload);
+            if ($row->kind === 'invoice') {
+                $result = DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $token, $payload, &$createAttempted) {
+                    Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
+                    $current = $this->checked($actor, $tenant, $id);
+                    app(AdmissionContributionService::class)->assertInvoice($tenant, $this->document($current));
+                    $this->step($id, $actor, 'create', 'started');
+                    $createAttempted = true;
+                    return $this->client()->send($token, 'invoice', $payload);
+                });
+            } else {
+                $this->step($id, $actor, 'create', 'started');
+                $createAttempted = true;
+                $result = $this->client()->send($token, $row->kind, $payload);
+            }
             $this->step($id, $actor, 'create', $result['state'], $result['http_status']);
             if ($result['state'] !== 'accepted') {
                 $this->finishFailure($id, $result);
@@ -419,6 +434,10 @@ class BexioSandboxDispatchService
             $this->table()->where('id', $id)->update(['remote_id' => $result['id'], 'http_status' => $result['http_status']]);
             $this->confirm($actor, $tenant, $id, $token, $result['id']);
         } catch (\Throwable $error) {
+            if (! $createAttempted && $row->kind === 'invoice' && $error instanceof \Illuminate\Validation\ValidationException) {
+                $this->table()->where('id', $id)->where('state', 'running')->update(['state' => 'ready', 'started_at' => null]);
+                throw $error;
+            }
             $this->finishFailure($id, ['state' => 'uncertain', 'http_status' => (int) $error->getCode() ?: null]);
             $this->step($id, $actor, 'send', 'uncertain');
         }

@@ -1,0 +1,22 @@
+<?php
+return [
+ 'aggregation_max'=>'Spitzenwert je :seconds-Sekunden-Intervall','aggregation_min'=>'Minimalwert je :seconds-Sekunden-Intervall',
+ 'title'=>'Live-Monitoring','intro'=>'Gemessene Infrastrukturwerte, öffentliche Erreichbarkeit und automatische Alarme.',
+ 'aggregation_max'=>'Maximum je Zeitfenster','aggregation_min'=>'Minimum je Zeitfenster',
+ 'environment'=>'Instanz','window'=>'Zeitraum','hours'=>':count Stunden','refresh'=>'Aktualisieren','current'=>'Aktuelle Messwerte',
+ 'as_of'=>'Datenstand: :time','unknown'=>'Nicht gemessen','no_samples'=>'Noch keine Messwerte. Sammler und Freigaben prüfen.',
+ 'public_availability'=>'Öffentliche Erreichbarkeit','observed_availability'=>'Erfolgreiche beobachtete Proben','coverage'=>'Messabdeckung',
+ 'availability_hint'=>'Unabhängige HTTPS-Proben vom VPS. Fehlende Proben bleiben unbekannt. Der Erfolgsanteil gilt nur für tatsächlich gemessene Zeitfenster und ist keine garantierte Gesamtverfügbarkeit.',
+ 'inbox'=>'Alarm-Eingang','no_alerts'=>'Keine protokollierten Alarme. Fehlende Messwerte bedeuten keinen gesunden Zustand.',
+ 'acknowledge'=>'Zur Kenntnis genommen','acknowledged'=>'Alarm bestätigt','resolved_at'=>'Entwarnung am',
+ 'definitions'=>'Messung und Alarmregeln','definitions_hint'=>'CPU-Prozent aus zwei /proc/stat-Proben; Load ist ein separater Lastwert. RAM verwendet MemAvailable. Host-Laufzeit ist die Zeit seit dem Neustart, keine öffentliche Verfügbarkeit. FPM ohne freigegebenen lokalen Statusendpunkt bleibt nicht gemessen.',
+ 'alert_hint'=>'Drei aufeinanderfolgende Grenzwertverletzungen öffnen einen Alarm, zwei gesunde Proben erzeugen Entwarnung. Nach drei Minuten ohne Sammlerdaten wird ein eigener Sammlerausfall gemeldet. Alarme und Entwarnungen bleiben im Owner-Eingang gespeichert; es werden keine E-Mails versendet.',
+ 'migration_required'=>'Die Monitoring-Migration ist noch nicht installiert.','invalid'=>'Ungültige Monitoringdaten.',
+ 'metrics'=>['cpu_percent'=>'CPU-Auslastung','load_1m'=>'Systemlast (1 Minute)','cpu_cores'=>'Logische CPU-Kerne','memory_percent'=>'RAM-Belegung','disk_percent'=>'Datenträgerbelegung',
+ 'host_uptime_seconds'=>'Host-Laufzeit seit Neustart','fpm_available'=>'FPM-Status erreichbar','fpm_listen_queue'=>'FPM-Warteschlange','fpm_active_processes'=>'Aktive FPM-Prozesse',
+ 'db_available'=>'Datenbank erreichbar','db_latency_ms'=>'Datenbank-Probezeit','db_connections'=>'Datenbankverbindungen','queue_support_depth'=>'Support-Queue','queue_push_depth'=>'Push-Queue',
+ 'https_available'=>'Öffentliche HTTPS-Probe','https_latency_ms'=>'Öffentliche HTTPS-Antwortzeit','source_stale'=>'Sammlerdaten fehlen'],
+ 'units'=>['percent'=>'%','load'=>'Load','count'=>'Anzahl','seconds'=>'Sekunden','ms'=>'ms','boolean'=>'(1 = erreichbar, 0 = fehlgeschlagen)'],
+ 'states'=>['ok'=>'Im Grenzbereich','failed'=>'Grenzwert verletzt','unknown'=>'Nicht gemessen','stale'=>'Messung veraltet'],
+ 'alert_states'=>['active'=>'Alarm aktiv','resolved'=>'Entwarnung'],
+];

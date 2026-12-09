@@ -1,0 +1,16 @@
+{
+  "status": "completed",
+  "model": "gpt-6-luna",
+  "output": [
+    {
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "{\"amount\":\"42.30\",\"currency\":\"CHF\",\"description\":null,\"opponent\":null,\"date\":\"07.12.2026\",\"sfv_match_id\":123456,\"confidence\":1}"
+        }
+      ]
+    }
+  ]
+}

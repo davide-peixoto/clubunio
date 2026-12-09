@@ -1,0 +1,19 @@
+[Unit]
+Description=ClubUnio PROD SV Sissach SFV schedule refresh
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=clubunio-prod
+Group=clubunio-prod
+WorkingDirectory=/home/runcloud/webapps/ClubUnioProd
+ExecStart=/RunCloud/Packages/php83rc/bin/php artisan clubunio:sfv-schedule-update 12 2 --past=14 --days=120
+TimeoutStartSec=240
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/runcloud/webapps/ClubUnioProd/storage /home/runcloud/webapps/ClubUnioProd/bootstrap/cache
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

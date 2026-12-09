@@ -17,7 +17,7 @@ final class MobileRoleGuideData {
         $label=$membership?DB::connection('clubunio')->table('clubora.account_roles')->where('code',$membership->role)->where('active',true)->value('name'):null;
         return ['tenant_id'=>(int)$tenant->id,'account_id'=>(int)$actor->id,'clubName'=>$tenant->name,'roleLabel'=>$label??'Dein Vereinszugang',
             'canManageTeams'=>$teams&&config('clubunio-mobile.native_my_teams_enabled',false)&&in_array('Teams',$visible,true),
-            'canRespond'=>$planningVisible&&($teams||($access->represented($actor,$tenant)->exists()&&app(MobileAccess::class)->teams($actor,$tenant)->exists())),'canRecordAbsences'=>$absences,
+            'canRespond'=>$planningVisible&&($teams||($access->represented($actor,$tenant, false, 'schedule')->exists()&&app(MobileAccess::class)->teams($actor,$tenant)->exists())),'canRecordAbsences'=>$absences,
             'canManageResponses'=>$teams,'canReviewMemberChanges'=>in_array('Mitglieder',$visible,true)&&config('clubunio-mobile.native_members_enabled',false)
                 &&app(ModulePermissionService::class)->allows($actor,$tenant,'member_changes','approve'),
             'canSendSquadPush'=>$teams&&app(MobilePushReady::class)->available()

@@ -1,0 +1,62 @@
+{
+  "backend": {
+    "commit": "47a045f5d72b2a40da563f42df52acc6c7c55b1c",
+    "full_offline": {
+      "passed": 2866,
+      "assertions": 155049,
+      "preexisting_native_opt_in_skips": 1296,
+      "duration_seconds": 924.64
+    },
+    "translations": {
+      "de_en_keys": 3092,
+      "literal_backlog": 0
+    },
+    "release_contract_tests": 13,
+    "github": [
+      {
+        "run": 47949849125,
+        "conclusion": "success"
+      },
+      {
+        "run": 47949849252,
+        "conclusion": "success"
+      }
+    ]
+  },
+  "pdf_visual": {
+    "synthetic": true,
+    "page_count": 1,
+    "page_size": "A4",
+    "result": "readable_no_clipping_or_overlap",
+    "javascript": false
+  },
+  "native_copy": {
+    "stage_checks": 38,
+    "prod_checks": 38,
+    "real_provider_calls": 0,
+    "outbound_delivery": 0
+  },
+  "release_status": "DEV, Stage and PROD source47a045 deployed; protected configuration preserved; health200 and auth401 all instances",
+  "mobile_historical_full_suite": {
+    "commit": "7cbcd60e4c13ac6b7b46b6ecad4f66cac21f5936",
+    "flutter": {
+      "passed": 1483,
+      "preexisting_skips": 1
+    },
+    "python": {
+      "tests": 26,
+      "preexisting_skips": 1
+    },
+    "analyze": "passed",
+    "locales": 5,
+    "messages": 2681,
+    "github_run": 47939986164,
+    "github_conclusion": "success"
+  },
+  "mobile_integration": {
+    "commit": "5c7bc4ba0d4d5028cb6089c10e5411b232ab4849",
+    "base_preserved": "487ff2bd15d290b161f5e82a6195ba4f1734093f",
+    "checks": "https://github.com/davide-peixoto/clubunio_mobile/commit/5c7bc4ba0d4d5028cb6089c10e5411b232ab4849/checks",
+    "validation_contract": "full locked dependencies, localization, analysis, Python tools and Flutter suite before push"
+  }
+}

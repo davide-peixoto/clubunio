@@ -289,11 +289,11 @@ return [
     ],
     'material_returns' => [
         'title' => 'Materialausgabe und Rückgaben nachführen',
-        'intro' => 'Materialquittungen und Rückgabebuchungen dokumentieren die physische Ausgabe und Rückgabe.',
+        'intro' => 'Materialquittungen und Rückgabebuchungen dokumentieren die physische Ausgabe und Rückgabe. Nach Umstellung des Vereins verwendest du dafür die gemeinsame Materialverwaltung.',
         'steps' => [
             [
                 'title' => 'Quittung öffnen',
-                'body' => 'Öffne Materialquittungen oder die Materialrückgabe. Wähle das richtige Mitglied und eine ausgestellte beziehungsweise bestätigte Quittung.',
+                'body' => 'Öffne bei umgestelltem Verein Material und die verknüpfte Ausgabequittung. Andernfalls verwende die angebotenen Materialquittungen oder Materialrückgaben. Wähle das richtige Mitglied und den zugehörigen Nachweis.',
             ],
             [
                 'title' => 'Position prüfen',
@@ -310,7 +310,7 @@ return [
         ],
         'notes' => [
             'Teilrückgaben sind möglich. Die Summe darf die ausgegebene Menge nicht überschreiten.',
-            'Die Rückgabe verändert nicht stillschweigend die ursprüngliche Quittung und ist keine allgemeine Lagerbestandsbuchung.',
+            'Die ursprüngliche Quittung bleibt erhalten. In der gemeinsamen Materialverwaltung verändert die gebuchte Rücknahme die betroffenen Bestände nachvollziehbar; keine zweite Buchung im alten Ablauf erfassen.',
         ],
     ],
     'sponsor_runs' => [
@@ -675,6 +675,360 @@ return [
         'notes' => [
             'Eine gespeicherte Vorlage löst noch keine Rundnachricht aus.',
             'Beispieldaten in einer Vorschau ersetzen keine Kontrolle des tatsächlichen Empfängerkreises.',
+        ],
+    ],
+
+    // Feature guidance updated 2026-12-03; availability remains permission- and release-dependent.
+    'material_inventory' => [
+        'title' => 'Material übernehmen, bestätigen und zurückgeben',
+        'intro' => 'Die gemeinsame Materialverwaltung verbindet persönliche Ausgaben, Mannschaftsbestand und Übergabequittungen.',
+        'steps' => [
+            [
+                'title' => 'Bestand auswählen',
+                'body' => 'Öffne Material und wähle deinen persönlichen Bestand oder eine berechtigte Mannschaft. Prüfe Artikel, Grösse, Menge und gegebenenfalls Rückennummer sowie Dresssatz.',
+            ],
+            [
+                'title' => 'Übergabe prüfen',
+                'body' => 'Öffne die zugehörige Quittung und kontrolliere die tatsächlich erhaltenen Artikel und Aufdrucke. Bestätige den Empfang erst nach Prüfung; melde Abweichungen der Materialverantwortung.',
+            ],
+            [
+                'title' => 'Rückgabe abstimmen',
+                'body' => 'Kläre Teilrückgaben, Zustand und fehlende Artikel mit der zuständigen Stelle. Berechtigte Verantwortliche buchen die Rücknahme; kontrolliere danach den offenen Bestand und den Nachweis.',
+            ],
+        ],
+        'notes' => [
+            'Die Empfangsbestätigung ist keine gezeichnete Unterschrift. Trainer dürfen nicht automatisch für Spieler bestätigen.',
+            'Die neue Materialverwaltung benötigt Vereinsfreigabe und einen passenden App-Build. Historische Dokumente bleiben erhalten; eine neue Saison erledigt offene Ausgaben nicht automatisch.',
+        ],
+    ],
+    'clubhouse_requests' => [
+        'title' => 'Clubhaus: Speisekarten, Anfragen und Reservationen',
+        'intro' => 'Das Clubhaus verbindet veröffentlichte Informationen mit eigenen Anfragen und freigegebenen Reservationsmöglichkeiten.',
+        'steps' => [
+            [
+                'title' => 'Angebot prüfen',
+                'body' => 'Öffne Clubhaus und prüfe die veröffentlichte Speisekarte und deren Gültigkeit. Fehlende Allergen- oder Preisangaben klärst du beim Clubhausteam.',
+            ],
+            [
+                'title' => 'Anfrage erfassen',
+                'body' => 'Öffne den angebotenen Anfragebereich. Beschreibe dein Anliegen. Für eine Reservation wähle Ressource, Start, Ende und die verlangten Angaben; prüfe Datum und Zeitzone vor dem Absenden.',
+            ],
+            [
+                'title' => 'Antwort verfolgen',
+                'body' => 'Öffne deine Anfrage erneut und prüfe Status und Rückfragen. Ergänze verlangte Informationen im bestehenden Vorgang. Erst eine bestätigte Reservation belegt die Ressource.',
+            ],
+        ],
+        'notes' => [
+            'Eine eingegangene Anfrage ist keine Reservationsbestätigung. Allgemeine Anfragen reservieren auch bei bestätigtem Status keine Kapazität.',
+            'Sichtbarkeit und Aktionen hängen von Vereinsfreigabe, Berechtigung und App-Version ab. Bei unklarem Versandstatus zuerst bestehende Anfragen prüfen.',
+        ],
+    ],
+    'training_changes' => [
+        'title' => 'Einzelne Trainings absagen und wiederherstellen',
+        'intro' => 'Datierte Trainingsänderungen betreffen den ausgewählten Termin. Prüfe vor jeder Aktion Mannschaft, Datum und den aktuellen Stand.',
+        'steps' => [
+            [
+                'title' => 'Termin öffnen',
+                'body' => 'Öffne die Mannschaftsplanung und den betroffenen Trainingstermin. Unterscheide den einzelnen Termin vom regelmässigen Wochenplan und kontrolliere die belegte Fläche.',
+            ],
+            [
+                'title' => 'Absage bestätigen',
+                'body' => 'Nutze die angebotene Absageaktion mit den verlangten Angaben. Prüfe anschliessend den Terminstatus. Bei verknüpften Trainings wird die zugehörige datierte Platzbelegung freigegeben.',
+            ],
+            [
+                'title' => 'Wiederherstellung prüfen',
+                'body' => 'Wähle beim abgesagten Termin die Wiederherstellung, sofern angeboten. Das System prüft neue Belegungen und Sperren erneut. Bei einem Konflikt kläre eine andere Zeit oder Fläche mit der Planung.',
+            ],
+        ],
+        'notes' => [
+            'Der Wochenplan bleibt bei einer Einzelabsage erhalten. Nicht verknüpfte Fremdbelegungen werden dadurch nicht aufgehoben.',
+            'Wiederherstellen benötigt eigene Rechte und einen verfügbaren Funktionsstand; der App-Einstieg kann einen neuen Build erfordern. Nach einem Konflikt oder veralteten Stand neu laden.',
+        ],
+    ],
+    'representatives_billing' => [
+        'title' => 'Gesetzliche Vertretung und Rechnungsempfänger unterscheiden',
+        'intro' => 'Kontaktdaten, Rechnungsempfang und Zugang zum Kinderprofil werden getrennt geprüft.',
+        'steps' => [
+            [
+                'title' => 'Person auswählen',
+                'body' => 'Öffne das richtige Mitglied oder die betreffende Anmeldung. Prüfe bei Familien jedes Kind einzeln und kontrolliere die vorhandenen gesetzlichen Vertretungen.',
+            ],
+            [
+                'title' => 'Empfänger kontrollieren',
+                'body' => 'Wähle im angebotenen Formular ausdrücklich das Mitglied oder den passenden Vertretungskontakt als Rechnungsempfänger. Prüfe Namen und nutzbare Kontaktdaten; fehlende Angaben zuerst sachlich klären.',
+            ],
+            [
+                'title' => 'Speichern und nachprüfen',
+                'body' => 'Speichere nur bestätigte Angaben. Prüfe danach die gespeicherte Auswahl. Bei fehlender Bearbeitungsberechtigung bitte die Geschäftsstelle um die konkrete Korrektur.',
+            ],
+        ],
+        'notes' => [
+            'Ein Rechnungsempfänger erhält dadurch kein Login und kein Zugriffsrecht auf das Kinderprofil. Elternzugriff hängt zusätzlich von geprüfter Zuordnung und der geltenden Altersregel ab.',
+            'Bestehende Rechnungen werden durch die Kontaktwahl nicht automatisch korrigiert oder neu versandt. Keine unbekannten Geburtsdaten oder Kontakte schätzen.',
+        ],
+    ],
+    'event_checkin' => [
+        'title' => 'Event-QR und eigene Anwesenheit bestätigen',
+        'intro' => 'Die Anmeldung zu einem Anlass und die bestätigte Anwesenheit sind getrennte Vorgänge.',
+        'steps' => [
+            [
+                'title' => 'Anlass prüfen',
+                'body' => 'Öffne den passenden Anlass und kontrolliere Datum sowie deine Anmeldung. Berechtigte Organisatoren prüfen das Check-in-Zeitfenster und verwenden den zugehörigen QR-Aushang.',
+            ],
+            [
+                'title' => 'QR öffnen',
+                'body' => 'Scanne den Event-QR mit deinem Gerät und öffne den angebotenen App-Einstieg. Prüfe Verein und Anlass. Melde dich bei Bedarf mit deinem eigenen Konto an.',
+            ],
+            [
+                'title' => 'Anwesenheit bestätigen',
+                'body' => 'Bestätige die eigene Anwesenheit ausdrücklich innerhalb des freigegebenen Zeitfensters. Prüfe nach der Rückmeldung den gespeicherten Status; bei Zeitüberschreitung zuerst neu laden.',
+            ],
+        ],
+        'notes' => [
+            'Das blosse Scannen ist noch keine Anwesenheitsbestätigung und ersetzt keine Anmeldung. Nutze keine fremden Konten zum Check-in.',
+            'Der App-Einstieg benötigt einen passenden nativen Build und eingerichtete App-Links. Bei fehlendem Einstieg die verantwortliche Person vor Ort kontaktieren.',
+        ],
+    ],
+    'module_availability' => [
+        'title' => 'Fehlende Module und Testfreigaben verstehen',
+        'intro' => 'Ein Menüeintrag richtet sich nach Verein, Modulfreigabe, App-Profil und deiner fachlichen Berechtigung.',
+        'steps' => [
+            [
+                'title' => 'Vereinskontext prüfen',
+                'body' => 'Prüfe den ausgewählten Verein und das verwendete Konto. Öffne die App erneut, damit aktuelle Freigaben geladen werden. Vergleiche keine Ansichten verschiedener Vereine.',
+            ],
+            [
+                'title' => 'Freigabe klären',
+                'body' => 'Frage beim Vereinsadministrator nach, ob das Modul aus, im Testbetrieb oder allgemein eingeschaltet ist. Im Testbetrieb können nur ausgewählte Rollen, Profile oder Testkonten teilnehmen.',
+            ],
+            [
+                'title' => 'Konkreten Zugriff melden',
+                'body' => 'Nenne dem Support Modul, Verein, App-Version und die ausgeführte Aktion. Wenn ein alter App-Build noch ein gesperrtes Symbol zeigt, begründet dies keinen Zugriff auf die Daten.',
+            ],
+        ],
+        'notes' => [
+            'Eine Modulfreigabe ersetzt keine Daten- oder Verwaltungsberechtigung. App-Freigaben schalten die allgemeinen Web-Fachmodule nicht pauschal ab.',
+            'Chatübersetzung sowie Anlagenstatus und Platzreservationen können separat freigegeben sein. Eine sichtbare Hilfeanleitung beweist keine Freigabe.',
+        ],
+    ],
+    'account_security' => [
+        'title' => 'Anmeldung, zusätzliche Bestätigung und Sitzungsende',
+        'intro' => 'Web und App nutzen die Vereinsanmeldung; je Rolle und aktivierter Sicherheitsregel kann eine zusätzliche Bestätigung erforderlich sein.',
+        'steps' => [
+            [
+                'title' => 'Richtigen Einstieg verwenden',
+                'body' => 'Öffne den offiziellen Einstieg des gewünschten Vereins beziehungsweise der Instanz. Nutze das bestehende Konto. Eine deaktivierte Einladung für neue Konten ist kein Auftrag, ein zweites Konto anzulegen.',
+            ],
+            [
+                'title' => 'Sicherheitsabfrage abschliessen',
+                'body' => 'Folge der angezeigten Anmeldung und gegebenenfalls der zusätzlichen Bestätigung. Gib Passwörter, Einmalcodes und Wiederherstellungscodes niemals in ein Supportticket oder einen Chat ein.',
+            ],
+            [
+                'title' => 'Nach Sitzungsende neu anmelden',
+                'body' => 'Melde dich nach einer abgelaufenen Sitzung erneut an und lade die betroffene Ansicht. Kontrolliere den gespeicherten Stand, bevor du eine zuvor unklare Aktion wiederholst.',
+            ],
+        ],
+        'notes' => [
+            'Im Web endet die Sitzung nach einer Stunde Inaktivität; die separate SSO-Gesamtgrenze bleibt bestehen. Diese Web-Regel ist keine Zusage einer identischen nativen App-Sitzungsdauer.',
+            'Zusätzliche Sicherheitsabfragen hängen von Rolle und aktivierter Policy ab. Bei verlorenem zweiten Faktor die zuständige Administration über den vorgesehenen Wiederherstellungsweg kontaktieren.',
+        ],
+    ],
+    'module_management' => [
+        'title' => 'App-Modulfreigaben als Vereinsadministrator verwalten',
+        'intro' => 'Unter App → App-Modulfreigaben steuerst du die Verfügbarkeit je Verein, ohne Fachrechte zu ersetzen.',
+        'steps' => [
+            [
+                'title' => 'Verein und Modul wählen',
+                'body' => 'Wechsle in den gewünschten Verein und öffne App → App-Modulfreigaben. Prüfe die aktive Moduloption und die vorgesehenen App-Profile.',
+            ],
+            [
+                'title' => 'Zielgruppe festlegen',
+                'body' => 'Wähle Aus, Testbetrieb oder Ein. Im Testbetrieb wähle Rollen, aktive Profile oder ausdrückliche Testkonten; diese Auswahlarten werden mit ODER verknüpft. Prüfe die Benutzervorschau.',
+            ],
+            [
+                'title' => 'Begründet speichern',
+                'body' => 'Erfasse die Begründung und speichere. Bei einem Versionskonflikt lade den aktuellen Stand und prüfe die Auswahl erneut. Teste mit einem vorgesehenen Konto und einem ausgeschlossenen Konto.',
+            ],
+        ],
+        'notes' => [
+            'Sportanlage benötigt die gemeinsame Freigabe und die passende Teilfreigabe. Chatübersetzung kann unabhängig vom Chat ausgeschaltet werden.',
+            'Nur Vereinsadministratoren ändern diese Freigaben. Ein erteilter Pilotzugang gibt keine neuen Datenrechte; Aus löscht keine historischen Chats.',
+        ],
+    ],
+    'material_stocktaking' => [
+        'title' => 'Materialbestand, Inventur und Saisonabschluss bearbeiten',
+        'intro' => 'Die gemeinsame Materialverwaltung führt Lager, Mannschaften, persönliche Ausgaben und Reparaturen als nachvollziehbare Bestände.',
+        'steps' => [
+            [
+                'title' => 'Artikel und Herkunft prüfen',
+                'body' => 'Öffne Material und kontrolliere Artikel, Mengen- oder Einzelführung, Grössen und Dresssätze. Prüfe historische Nachweise, bevor du Eröffnungsbestände übernimmst.',
+            ],
+            [
+                'title' => 'Bewegung oder Inventur buchen',
+                'body' => 'Wähle Quelle und Ziel einer Übergabe und kontrolliere Menge und verantwortliche Person. Bei einer Inventur erfasse die gezählte Istmenge mit Begründung; Differenzen werden als Bewegung dokumentiert.',
+            ],
+            [
+                'title' => 'Saison bewusst abschliessen',
+                'body' => 'Prüfe verbleibende saisonbezogene Ausgaben. Buche tatsächliche Rückgaben oder bestätige eine angebotene Übertragung. Kontrolliere danach offene persönliche Bestände und die Bewegungsnachweise.',
+            ],
+        ],
+        'notes' => [
+            'Dresssätze sind Zusammenfassungen und kein zusätzlicher Bestand. Aufdruckänderungen im Katalog verändern alte Quittungen nicht.',
+            'Aussonderung, Inventur und Saisonabschluss benötigen eigene Rechte. Die neue Verwaltung muss für den Verein freigegeben sein; alte parallele Schreibwege nicht wieder benutzen.',
+        ],
+    ],
+    'clubhouse_menu_import' => [
+        'title' => 'Clubhaus-Speisekarten importieren, prüfen und veröffentlichen',
+        'intro' => 'Ein Dokumentimport erzeugt eine prüfbare Arbeitskopie. Erst die eigene Veröffentlichungsaktion macht Inhalte sichtbar.',
+        'steps' => [
+            [
+                'title' => 'Dokument vorbereiten',
+                'body' => 'Öffne Clubhaus → Menükarten. Wähle PDF, DOCX, JPEG oder PNG bis 10 MiB. Speichere alte DOC-Dateien zuerst als DOCX oder PDF und prüfe, ob die KI-Verarbeitung freigegeben ist.',
+            ],
+            [
+                'title' => 'Ergebnis fachlich prüfen',
+                'body' => 'Starte den Import ausdrücklich und öffne das Ergebnis zur Prüfung. Kontrolliere Abschnitte, Gerichte, Preise und deklarierte Allergene. Ergänze unklare Werte manuell; ein fehlender Preis oder Allergenhinweis ist keine verlässliche Nullangabe.',
+            ],
+            [
+                'title' => 'Übernehmen und publizieren',
+                'body' => 'Übernimm den geprüften Inhalt in die Arbeitskopie. Prüfe Sprachfassung, Kanal und Gültigkeit und veröffentliche separat mit dem erforderlichen Recht. Kontrolliere anschliessend die öffentliche Ansicht.',
+            ],
+        ],
+        'notes' => [
+            'Dokumentinhalte werden nicht automatisch übersetzt. Pflege benötigte Sprachfassungen ausdrücklich und prüfe den angebotenen Inhaltsfallback.',
+            'KI-Verarbeitung kann Kosten verursachen. Bei unklarem Auftragsstatus vorhandenen Import prüfen, bevor du erneut startest. Import oder Übernehmen veröffentlicht nichts.',
+        ],
+    ],
+    'contribution_decisions' => [
+        'title' => 'Saisonbeiträge vergleichen und bewusst entscheiden',
+        'intro' => 'Der Entscheidungsdialog stellt berechnete Beiträge bestehenden Positionen gegenüber, sofern dieser Funktionsstand verfügbar ist.',
+        'steps' => [
+            [
+                'title' => 'Berechnung öffnen',
+                'body' => 'Öffne die Einzelberechnung oder eine Zeile des Saisonlaufs. Prüfe Mitglied, Saison und Berechnungsmodus. Bei mehreren Mannschaften ohne gültige Vorgabe wähle die richtige Mannschaft ausdrücklich.',
+            ],
+            [
+                'title' => 'Vergleich prüfen',
+                'body' => 'Vergleiche Tarif, Brutto, Rabatt, Netto, vorhandenen Betrag und Differenz. Lies den angezeigten Bearbeitbarkeitsgrund. Fehlende Tarife oder mehrdeutige Rechnungen zuerst klären.',
+            ],
+            [
+                'title' => 'Entscheidung bestätigen',
+                'body' => 'Wähle je nach Angebot neuen Entwurf, bestehenden Beitrag behalten oder zulässige Anpassung. Bei geänderten Grundlagen lade eine neue Vorschau und kontrolliere danach die gespeicherte Rechnung.',
+            ],
+        ],
+        'notes' => [
+            'Behalten ist bei vorhandenem Beitrag die Standardauswahl. Die Mannschaftsauswahl ändert keine Spielerzuordnung oder vereinsweite Saisonstrategie.',
+            'Eine bestehende Bexio-Rechnung ist nicht allein aufgrund ihres lokalen Status änderbar. Gesperrte externe Anpassungen nicht durch Stornierung umgehen; dieser Entscheid versendet und bezahlt nichts.',
+        ],
+    ],
+    'migration_reviews' => [
+        'title' => 'Migrationsfälle bei Mitgliedern und Anmeldungen klären',
+        'intro' => 'Die Arbeitsliste zeigt offene fachliche Nacharbeiten und führt zu den bestehenden Bearbeitungsformularen.',
+        'steps' => [
+            [
+                'title' => 'Prüffall suchen',
+                'body' => 'Öffne die angebotene Migrationsfallliste für Mitglieder oder Anmeldungen. Nutze Suche und Bearbeitungsstand und lies den konkreten Prüfgrund.',
+            ],
+            [
+                'title' => 'Belegte Angaben ergänzen',
+                'body' => 'Öffne den zugehörigen Datensatz. Kläre fehlendes Geburtsdatum, Vertretung oder Rechnungsempfänger anhand verlässlicher Angaben. Prüfe bei Anmeldungen Land, Nationalität und Geschlecht aus den angebotenen Auswahllisten.',
+            ],
+            [
+                'title' => 'Ergebnis nachprüfen',
+                'body' => 'Speichere die fachliche Korrektur und lade die Arbeitsliste erneut. Prüfe den aktuellen Grund und Bearbeitungsstand. Nicht klärbare Angaben bleiben offen und werden an die zuständige Stelle gegeben.',
+            ],
+        ],
+        'notes' => [
+            'Unbekannte historische Auswahlwerte erfordern eine bewusste neue Auswahl. Keine Personendaten raten oder vorhandene Freitexte automatisch ersetzen.',
+            'Die Liste ist keine neue Importfreigabe. Bestehende manuelle Korrekturen und historische Nachweise bleiben erhalten.',
+        ],
+    ],
+    'approval_context' => [
+        'title' => 'Freigabezentrale mit fachlichem Kontext prüfen',
+        'intro' => 'Listen und Vorschau zeigen passende Angaben wie Person, Mannschaft, Saison, Betrag, Ersteller und Termine.',
+        'steps' => [
+            [
+                'title' => 'Vorgang auswählen',
+                'body' => 'Öffne die Freigabezentrale und die passende Warteschlange. Prüfe den fachlichen Kontext statt nur die technische Nummer.',
+            ],
+            [
+                'title' => 'Vorschau vergleichen',
+                'body' => 'Öffne den Vorgang und vergleiche Betrag, Positionen und betroffene Personen mit den Belegen. Beachte ausdrücklich markierte Lücken bei Historie, Positionen oder Ersteller.',
+            ],
+            [
+                'title' => 'Begründet entscheiden',
+                'body' => 'Nutze erst nach Prüfung die angebotene Entscheidung mit den nötigen Angaben. Bei einem zwischenzeitlich geänderten Vorgang lade den aktuellen Stand und prüfe ihn erneut.',
+            ],
+        ],
+        'notes' => [
+            'Ein fehlender historischer Ersteller wird nicht geraten. Kläre unvollständige Belege fachlich, bevor du sie freigibst.',
+            'Mehr Kontext erteilt keine zusätzlichen Entscheidungsrechte und löst keine automatische Zahlung aus.',
+        ],
+    ],
+    'team_automation' => [
+        'title' => 'Automatische Mannschaftstermine kontrollieren',
+        'intro' => 'Die automatische Planung ergänzt Termine nur nach aktivierter Vereins- und Mannschaftskonfiguration.',
+        'steps' => [
+            [
+                'title' => 'Grundlagen prüfen',
+                'body' => 'Öffne Saison- und Mannschaftsplanung. Prüfe den aktiven Plan, die Mannschaftszuordnung und reguläre beziehungsweise Hallenzeiten.',
+            ],
+            [
+                'title' => 'Automatik gezielt einstellen',
+                'body' => 'Prüfe die angebotene automatische Terminplanung pro Mannschaft. Aktiviere sie nur für den gewünschten Umfang und kontrolliere anschliessend die datierten Termine.',
+            ],
+            [
+                'title' => 'Konflikte bearbeiten',
+                'body' => 'Prüfe Kalender, bestehende manuelle Termine und Platzkonflikte. Kläre Abweichungen über die vorgesehenen Bearbeitungsaktionen; starte keine zweite Planung, um einen unklaren Stand zu übergehen.',
+            ],
+        ],
+        'notes' => [
+            'Eine hinterlegte Automatik bedeutet nicht, dass auf jeder Instanz ein geplanter Hintergrundlauf aktiv ist. Den Betriebsstand bei der Administration klären.',
+            'Verbandsdatenabgleich und Terminplanung sind getrennte Abläufe. Ein Abgleich ist keine Freigabe, bestehende manuelle Daten zu überschreiben.',
+        ],
+    ],
+    'provider_settings' => [
+        'title' => 'Schnittstellen, Versand und Sprachvarianten einrichten',
+        'intro' => 'Gespeicherte Zugangsdaten, eine erfolgreiche Verbindung und die fachliche Freigabe einer Funktion sind getrennte Schritte.',
+        'steps' => [
+            [
+                'title' => 'Verein und Verbindung prüfen',
+                'body' => 'Öffne die berechtigten Vereins- oder Integrationseinstellungen und wähle den richtigen Anbieter. Prüfe den ausgewiesenen Verbindungsstand und gegebenenfalls die verbundene Firma.',
+            ],
+            [
+                'title' => 'Funktion gezielt freigeben',
+                'body' => 'Prüfe für SMTP den Versandstatus, für KI Budget und Funktionsfreigabe und für Social Media die konkrete Kontoverbindung. Verwende nur ausdrücklich angebotene Prüfaktionen und beachte deren mögliche Wirkung.',
+            ],
+            [
+                'title' => 'Sprache und Ergebnis kontrollieren',
+                'body' => 'Pflege für dynamische Vorlagen und Lookups die benötigten deutschen und englischen Fassungen und prüfe den dokumentierten Fallback. Kontrolliere nach dem Speichern den angezeigten Status.',
+            ],
+        ],
+        'notes' => [
+            'Ein hinterlegter Schlüssel aktiviert weder Versand noch Publikation oder automatische Folgeimporte. OAuth-Freigaben können zusätzlich erforderlich sein.',
+            'Freitexte und importierte Originale werden nicht automatisch übersetzt. Schlüssel und Zugangsdaten niemals in Hilfetexte oder Supporttickets kopieren.',
+        ],
+    ],
+    'owner_workspace' => [
+        'title' => 'Plattformbereich und vereinsbezogenen Support nutzen',
+        'intro' => 'Der Plattformbereich bündelt berechtigte Vereinsverwaltung, Einrichtung, Migration und Betriebsübersichten.',
+        'steps' => [
+            [
+                'title' => 'Verein bewusst auswählen',
+                'body' => 'Öffne den Plattformbereich mit dem berechtigten Konto. Wähle die Vereinskarte und prüfe den Zielverein vor Einrichtung, Diagnose oder Supportzugriff.',
+            ],
+            [
+                'title' => 'Arbeitsbereich prüfen',
+                'body' => 'Öffne den passenden Bereich für Einrichtung, Migration, Abrechnung oder SMTP. Prüfe Zusammenfassungen und Details; Importvorschauen und Rechnungsvorschauen sind noch keine verbindliche Ausführung.',
+            ],
+            [
+                'title' => 'Supportkontext kontrollieren',
+                'body' => 'Starte bei Bedarf den vorgesehenen vereinsbezogenen Supportmodus. Beachte die sichtbare Kontextanzeige und beende den Modus nach der Bearbeitung. Die lesende Benutzerdiagnose erteilt keine Schreibrechte.',
+            ],
+        ],
+        'notes' => [
+            'Plattformfunktionen benötigen eigene Berechtigungen. Der Supportzugriff wird persönlich protokolliert und ist keine allgemeine Vereinsrolle.',
+            'Abrechnungsvorschauen sind keine automatische Fakturierung oder echte Bankzahlung. Anbieterzugänge, Domainaktivierung und Veröffentlichung jeweils separat fachlich prüfen.',
         ],
     ],
 ];

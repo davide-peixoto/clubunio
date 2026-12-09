@@ -23,6 +23,12 @@ Route::prefix('mobile/v1')->middleware(MobileMiddleware::class)->name('clubunio.
     Route::prefix('clubs/{tenant}')->whereNumber('tenant')->group(function () {
         \App\ClubUnio\Mobile\MobileParentAccessRoutes::register();
         \App\ClubUnio\Mobile\MobileEventCheckinRoutes::tenant();
+        \App\ClubUnio\Mobile\MobileEventEligibilityRoutes::tenant();
+        \App\ClubUnio\Mobile\ChatGroupRoutes::register();
+        Route::get('members/{member}/representatives', [\App\ClubUnio\Mobile\MobileRepresentativesController::class, 'index'])->whereNumber('member')->name('representatives.index');
+        Route::patch('members/{member}/billing-recipient', [\App\ClubUnio\Mobile\MobileRepresentativesController::class, 'billing'])->whereNumber('member')->name('representatives.billing');
+        Route::post('members/{member}/representatives', [\App\ClubUnio\Mobile\MobileRepresentativesController::class, 'save'])->whereNumber('member')->name('representatives.create');
+        Route::patch('members/{member}/representatives/{representative}', [\App\ClubUnio\Mobile\MobileRepresentativesController::class, 'save'])->whereNumber('member')->whereNumber('representative')->name('representatives.update');
         Route::get('modules', [\App\ClubUnio\Mobile\MobileAccountController::class, 'modules'])->name('modules');
         \App\ClubUnio\Mobile\MobileBootstrapRoutes::personalRoutes();
         \App\ClubUnio\Mobile\MobilePushRoutes::registerTenant();
@@ -35,6 +41,7 @@ Route::prefix('mobile/v1')->middleware(MobileMiddleware::class)->name('clubunio.
         \App\ClubUnio\Mobile\MobilePublicIdentityRoutes::registerPersonal();
         \App\ClubUnio\Mobile\MobileExpenseRoutes::register();
         \App\ClubUnio\Mobile\MobileClubhouseRoutes::register();
+        \App\ClubUnio\Mobile\MobileMaterialInventoryRoutes::register();
         \App\ClubUnio\Mobile\MobileKeyboxRoutes::register();
         \App\ClubUnio\Mobile\MobileMemberDocumentRoutes::register();
         \App\ClubUnio\Mobile\MobileMemberIdCardRoutes::register();
@@ -81,6 +88,7 @@ Route::prefix('mobile/v1')->middleware(MobileMiddleware::class)->name('clubunio.
         Route::patch('planning/events/{event}', [\App\ClubUnio\Mobile\MobilePlanningController::class, 'save'])->whereNumber('event');
         Route::delete('planning/events/{event}', [\App\ClubUnio\Mobile\MobilePlanningController::class, 'remove'])->whereNumber('event');
         Route::post('planning/events/{event}/cancel', [\App\ClubUnio\Mobile\MobilePlanningController::class, 'cancel'])->whereNumber('event');
+        Route::post('planning/events/{event}/restore', [\App\ClubUnio\Mobile\MobilePlanningController::class, 'restore'])->whereNumber('event');
         Route::post('planning/events/{event}/participation', [\App\ClubUnio\Mobile\MobilePlanningController::class, 'participate'])->whereNumber('event');
         Route::post('planning/events/{event}/attendance', [\App\ClubUnio\Mobile\MobilePlanningController::class, 'attendance'])->whereNumber('event');
         Route::post('planning/events/{event}/attendance/confirm-suggestions', [\App\ClubUnio\Mobile\MobilePlanningController::class, 'attendanceSuggestions'])->whereNumber('event');
@@ -109,6 +117,10 @@ Route::prefix('mobile/v1')->middleware(MobileMiddleware::class)->name('clubunio.
         Route::get('expenses/options', [\App\ClubUnio\Mobile\MobileExpenseOptions::class, 'index']);
         Route::get('expenses', [\App\ClubUnio\Mobile\MobileExpenseIndex::class, 'index']);
         Route::get('invoices/{invoice}', [Mobile::class, 'invoice'])->whereNumber('invoice');
+        Route::post('invoices/{invoice}/payment', \App\ClubUnio\Mobile\MobileInvoicePaymentController::class)
+            ->whereNumber('invoice')->middleware('throttle:20,1');
+        Route::get('invoices/{invoice}/payment/{attempt}', [\App\ClubUnio\Mobile\MobileInvoicePaymentController::class, 'status'])
+            ->whereNumber('invoice')->whereNumber('attempt')->middleware('throttle:30,1');
         Route::get('invoices/{invoice}/pdf', [Mobile::class, 'invoicePdf'])->whereNumber('invoice');
         Route::get('inbox', [Mobile::class, 'inbox']);
         Route::get('chats/{chat}/changes', [Mobile::class, 'changes'])->whereNumber('chat');

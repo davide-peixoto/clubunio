@@ -57,7 +57,7 @@ class ParameterModernizationTest extends TestCase
         $request->attributes->set('mobile.actor',$user);
         $request->attributes->set('mobile.tenant',$this->tenant);
         $response = app(\App\ClubUnio\Mobile\MobileAccountController::class)->modules($request)->getData(true);
-        $this->assertSame(['Spesen','Mitglieder','Profil'],array_column($response['data']['modules'],'key'));
+        $this->assertSame(['Spesen','Mitglieder','Clubhaus','Chat','Profil'],array_column($response['data']['modules'],'key'));
         // A module choice does not change any backend permissions.
         $this->assertSame(['members.view'],$profile->permissions);
         $profile = $service->save($this->admin,$this->tenant,$profile->id,$this->input(['revision'=>$profile->revision,'mobile_modules'=>[]]));
@@ -78,7 +78,7 @@ class ParameterModernizationTest extends TestCase
         \Filament\Facades\Filament::setTenant($this->tenant);
         $profile = app(AccessProfileService::class)->save($this->admin,$this->tenant,null,$this->input());
         $this->assertNull($profile->mobile_modules);
-        $this->assertCount(10,app(MobileModuleSettings::class)->visibleKeys($this->admin,$this->tenant));
+        $this->assertCount(14,app(MobileModuleSettings::class)->visibleKeys($this->admin,$this->tenant));
         $fields = \App\ClubUnio\Resources\AccessProfileResource::fields();
         $this->assertContains('mobile_modules',array_map(fn ($field)=>method_exists($field,'getName') ? $field->getName() : '',$fields));
         $input = \App\ClubUnio\Resources\AccessProfileResource::input(['modules'=>[], 'mobile_modules_limited'=>true,'mobile_modules'=>['Teams']]);

@@ -18,7 +18,7 @@ final class MobileExpenseData
         return ['SpesenID' => (int) $e->id, 'Revision' => (int) $e->revision, 'MitgliederID' => (int) $e->member_id,
             'TeamID' => (int) ($e->teamSeason?->team_id ?? 0), 'TeamSaisonID' => (int) $e->team_season_id,
             'BankkontoStaffID' => (int) $e->bank_account_id, '_TeamLabel' => $e->teamSeason?->team?->name ?? '',
-            '_ReceiptTitle' => $e->teamSeason?->label ?? '', 'Saison' => $e->season?->name ?? '',
+            '_ReceiptTitle' => $e->teamSeason?->label ?? '', 'Saison' => $e->season?->name ?? '', 'SaisonID' => (int) $e->season_id,
             'Vorname' => $e->member?->first_name ?? '', 'Nachname' => $e->member?->last_name ?? '',
             'Status' => $e->status?->code ?? '', 'Runde' => $e->round?->code ?? '', 'Bemerkungen' => $e->notes ?? '',
             ...($capabilities ?? ['CanManagePositions' => $service->editable($actor, $tenant, $e),
@@ -38,6 +38,8 @@ final class MobileExpenseData
         }, $files, array_keys($files));
         return ['SpesenPositionenID' => (int) $line->id, 'SpesenID' => (int) $line->expense_id, 'Revision' => (int) $line->revision,
             'SpesenTypID' => (int) $line->expense_type_id, '_TypeLabel' => $line->expenseType?->name ?? '',
+            'sfv_match_id' => $line->sfv_match_id ? (int) $line->sfv_match_id : null, 'match_category' => $line->match_category ?? $line->expenseType?->match_category,
+            'match_exception_kind' => $line->match_exception_kind, 'match_exception_label' => $line->match_exception_label, 'match_exception_reason' => $line->match_exception_reason,
             'Spieltyp' => $line->gameType?->code ?? '', 'Gegner' => $line->opponent ?? '', 'Betrag' => (string) $line->amount,
             'BemerkungenPos' => $line->notes ?? '', ...($provenance ?? app(MobileExpenseOcrProvenance::class)->fields($tenant, $line)), 'PendingUploadCount' => $pending,
             ...($files ? ['FileUploadName' => ['url' => '', 'name' => $line->filename ?: 'Beleg', 'type' => $line->content_type ?? ''],
@@ -78,15 +80,17 @@ final class MobileExpenseData
         $teams = $teams->orderBy('ts.label')->get(['ts.id','ts.label','ts.team_id','t.laundry_allowance'])
             ->map(fn ($t) => ['id' => (int) $t->id, 'label' => $t->label, 'team_id' => (int) $t->team_id, 'laundry' => $t->laundry_allowance])->all();
         $season = app(MobileSeasonScope::class)->current($tenant);
-        return ['members' => $members, 'teams' => $teams,
+        return ['filters' => app(\App\ClubUnio\Services\ExpenseFilters::class)->options(app(ExpenseService::class)->visible($actor, $tenant), (int) $tenant->id),
+            'members' => $members, 'teams' => $teams,
             'seasons' => $season ? [['id' => (int) $season->id, 'label' => $season->name]] : [],
             'rounds' => $this->table($tenant, 'expense_rounds')->where('active', true)->orderBy('id')->get(['id','code','name'])->all(),
-            'types' => $this->table($tenant, 'expense_types')->where('active', true)->orderBy('name')->get(['id','name','receipt_required','amount_source'])->all(),
+            'types' => $this->table($tenant, 'expense_types')->where('active', true)->orderBy('name')->get(['id','name','receipt_required','amount_source', ...($this->matchReady() ? ['match_category'] : [])])->all(),
             'game_types' => $this->table($tenant, 'game_types')->where('active', true)->orderBy('id')->get(['id','code','name'])->all(),
             'institutions' => $this->table($tenant, 'banks')->where('active', true)->orderBy('name')->get(['id','name','clearing_number'])->all(),
             'capabilities' => ['upload' => (bool) config('clubunio-mobile.uploads_enabled') && app(\App\ClubUnio\Services\TenantDocumentStorage::class)->canUpload($tenant),
-                'ai' => in_array('expense-ocr-v1', array_map('trim', explode(',', substr((string) request()->header('X-ClubUnio-Mobile-Features', ''), 0, 512))), true)
+                'ai' => count(array_intersect(['expense-ocr-v1','expense-ocr-v2'], array_map('trim', explode(',', substr((string) request()->header('X-ClubUnio-Mobile-Features', ''), 0, 512))))) > 0
                     && app(MobileExpenseOcr::class)->available($tenant),
                 'create' => $own->isNotEmpty() && count($teams) > 0]];
     }
+    private function matchReady(): bool { return app(\App\ClubUnio\Services\ExpenseMatchIntegrity::class)->available(); }
 }

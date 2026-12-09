@@ -16,9 +16,9 @@ use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Resources\Pages\ViewRecord;
+use App\ClubUnio\Resources\DossierViewRecord;
 
-class ViewCreditNote extends ViewRecord
+class ViewCreditNote extends DossierViewRecord
 {
     protected static string $resource = CreditNoteResource::class;
 

@@ -1,0 +1,20 @@
+[
+  {
+    "client": "clubunio-sv-sissach-dev",
+    "expected_error_status": 400,
+    "css_status": 200,
+    "css_sha256": "4179c72703ef849ee5e9299f81b09f094f93d922853e4bdb68fceed0c5c1bb41"
+  },
+  {
+    "client": "clubunio-verein-stage",
+    "expected_error_status": 400,
+    "css_status": 200,
+    "css_sha256": "4179c72703ef849ee5e9299f81b09f094f93d922853e4bdb68fceed0c5c1bb41"
+  },
+  {
+    "client": "clubunio-verein-prod",
+    "expected_error_status": 400,
+    "css_status": 200,
+    "css_sha256": "4179c72703ef849ee5e9299f81b09f094f93d922853e4bdb68fceed0c5c1bb41"
+  }
+]

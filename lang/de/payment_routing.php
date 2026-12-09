@@ -1,0 +1,33 @@
+<?php
+
+return [
+    'title' => 'Onlinezahlung nach Verwendungszweck',
+    'description' => 'Onlinezahlung und Anbieter je Bereich unabhängig festlegen.',
+    'summary_states' => ['disabled' => 'Aus', 'not_configured' => 'Nicht eingerichtet', 'unavailable' => 'Nicht verfügbar', 'review' => 'Prüfung erforderlich'],
+    'accounting_independent' => 'Rechnungsstellung und Buchhaltungsverbindung bleiben unabhängig von der Onlinezahlung verfügbar.',
+    'purpose' => 'Verwendungszweck', 'online_payment' => 'Onlinezahlung', 'connection' => 'Zahlungsverbindung',
+    'revision' => 'Konfigurationsversion', 'effective' => 'Aktuell wirksam',
+    'effective_provider' => ':provider · Verbindung :id · Simulation',
+    'no_connection' => 'Keine Verbindung ausgewählt',
+    'connection_option' => ':provider · Verbindung :id · :status',
+    'connection_help' => 'Bei Ein eine eigene bereite Verbindung auswählen. Aus sperrt unabhängig vom Vereinsstandard. Bei Aus oder Übernahme des Vereinsstandards muss die Verbindung leer bleiben.',
+    'existing_attempts' => 'Bestehende Zahlungsversuche bleiben ihrer ursprünglichen Verbindung zugeordnet. Neue Versuche verwenden die aktuelle freigegebene Regel.',
+    'save' => 'Zahlungsregel speichern', 'saved' => 'Zahlungsregel gespeichert. Es wurde keine Zahlung ausgeführt.',
+    'migration_required' => 'Die Datenbank für Zahlungsregeln muss zuerst eingerichtet werden.',
+    'not_configured' => 'Für diesen Verwendungszweck ist keine Onlinezahlung freigegeben.',
+    'changed' => 'Die Zahlungsregel oder Verbindung wurde geändert. Bitte den aktuellen Stand erneut prüfen.',
+    'invalid_connection' => 'Die ausgewählte Verbindung ist für diesen Verwendungszweck nicht verfügbar.',
+    'purposes' => ['default' => 'Vereinsstandard', 'membership_fee' => 'Mitgliederbeiträge', 'general_invoice' => 'Allgemeine Rechnungen', 'sponsor_run' => 'Sponsorenlauf'],
+    'modes' => ['disabled' => 'Aus', 'enabled' => 'Ein · eigene Verbindung', 'inherit' => 'Vereinsstandard übernehmen'],
+    'reasons' => [
+        'unavailable' => 'DEV-Zahlungsrouting nicht verfügbar',
+        'not_configured' => 'Keine Zahlungsregel eingerichtet',
+        'disabled' => 'Onlinezahlung ausgeschaltet',
+        'unknown_purpose' => 'Verwendungszweck nicht eindeutig zugeordnet',
+        'unsupported_currency' => 'Währung nicht unterstützt',
+        'unsupported_capability' => 'Zahlungsfunktion nicht verfügbar',
+        'connection_unavailable' => 'Verbindung nicht bereit oder nicht verfügbar',
+        'connection_capability_unavailable' => 'Die Verbindung unterstützt diese Zahlungsfunktion nicht',
+        'account_unavailable' => 'Das Zahlungskonto ist nicht eindeutig bereit oder passt nicht zur Verbindung',
+    ],
+];

@@ -37,6 +37,6 @@ final class Clubhouse extends Page
         $actor = Filament::auth()->user();
         $tenant = Filament::getTenant();
 
-        return $actor && $tenant && app(ClubhouseAccess::class)->allows($actor, $tenant, 'view');
+        return $actor && $tenant && (app(ClubhouseAccess::class)->allows($actor, $tenant, 'view') || ClubhouseRequests::canAccess());
     }
 }

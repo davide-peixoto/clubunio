@@ -11,9 +11,9 @@ use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Resources\Pages\ViewRecord;
+use App\ClubUnio\Resources\DossierViewRecord;
 
-class ViewRefund extends ViewRecord
+class ViewRefund extends DossierViewRecord
 {
     protected static string $resource = RefundResource::class;
 

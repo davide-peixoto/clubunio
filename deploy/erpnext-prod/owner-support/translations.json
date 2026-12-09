@@ -1,0 +1,22 @@
+{
+ "de": {
+  "ClubUnio Support Reply":"ClubUnio-Supportantwort",
+  "Visible to club":"Für den Verein sichtbar",
+  "Only checked and submitted replies are delivered to the club. Drafts and internal notes remain private.":"Nur markierte und eingereichte Antworten werden an den Verein übermittelt. Entwürfe und interne Notizen bleiben intern.",
+  "ClubUnio owner reference":"ClubUnio-Owner-Referenz",
+  "ClubUnio club reference":"ClubUnio-Vereinsreferenz",
+  "Reply in ClubUnio":"In ClubUnio antworten",
+  "Open in ClubUnio":"In ClubUnio öffnen",
+  "ClubUnio support link":"ClubUnio-Supportlink"
+ },
+ "en": {
+  "ClubUnio Support Reply":"ClubUnio Support Reply",
+  "Visible to club":"Visible to club",
+  "Only checked and submitted replies are delivered to the club. Drafts and internal notes remain private.":"Only checked and submitted replies are delivered to the club. Drafts and internal notes remain private.",
+  "ClubUnio owner reference":"ClubUnio owner reference",
+  "ClubUnio club reference":"ClubUnio club reference",
+  "Reply in ClubUnio":"Reply in ClubUnio",
+  "Open in ClubUnio":"Open in ClubUnio",
+  "ClubUnio support link":"ClubUnio support link"
+ }
+}

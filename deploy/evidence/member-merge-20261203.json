@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-04",
+  "target": "prod",
+  "pairs": [
+    {
+      "source_id": 3909,
+      "target_id": 4816
+    },
+    {
+      "source_id": 4771,
+      "target_id": 4794
+    }
+  ],
+  "source_commit": "c7b8a75b9b6c8ba5706b8ace7964b184eeb18102",
+  "source_members_removed": 2,
+  "targets_present": 2,
+  "moved_rows": {
+    "bexio_invoice_imports": 5,
+    "family_members": 1,
+    "invoices": 13,
+    "member_representatives": 2,
+    "team_participations": 2,
+    "team_players": 8
+  },
+  "overlapping_player_rows_retained_inactive": 1,
+  "ledger_member_redirects": 2,
+  "ledger_dependent_identity_redirects": 3,
+  "field_baselines_preserved": true,
+  "copy_native_checks": 15,
+  "live_native_checks": 15,
+  "copy_delta_conflicts": 0,
+  "copy_repeat_writes": 0,
+  "unrelated_rows_preserved": true,
+  "encrypted_backup_verified": true,
+  "outbound": 0,
+  "gate_release_id": "8d629367cae54bd987102e78539696a5",
+  "gate_native_checks": 268,
+  "gate_activated": true,
+  "schema_unchanged": true,
+  "migrations": 188,
+  "runtime_baseline_mismatches": [],
+  "source_files_exact": true,
+  "importer_enabled": true,
+  "http_up": 200,
+  "local_tests": 36,
+  "local_assertions": 618,
+  "de_en_translation_keys": 3079,
+  "dev_stage_changed": false
+}

@@ -27,8 +27,9 @@ final class MobileExpenseController implements \Illuminate\Routing\Controllers\H
         });
     }
     public function index(Request $r) {
-        $d = $r->validate(['status' => 'nullable|in:O,F,Z,B,R', 'start' => 'nullable|integer|min:0|max:100000', 'limit' => 'nullable|integer|min:1|max:100']);
-        $q = app(ExpenseService::class)->visible($this->actor($r), $this->tenant($r))
+        $d = $r->validate(\App\ClubUnio\Services\ExpenseFilters::rules() + ['status' => 'nullable|in:O,F,Z,B,R', 'start' => 'nullable|integer|min:0|max:100000', 'limit' => 'nullable|integer|min:1|max:100']);
+        $q = app(\App\ClubUnio\Services\ExpenseFilters::class)->apply(
+            app(ExpenseService::class)->visible($this->actor($r), $this->tenant($r)), (int) $this->tenant($r)->id, $d)
             ->when(isset($d['status']), fn ($q) => $q->whereHas('status', fn ($s) => $s->where('code', $d['status'])));
         $total = (clone $q)->count();
         $rows = $q->with(['member','teamSeason.team','season','round','status'])->orderByDesc('id')->offset($d['start'] ?? 0)->limit($d['limit'] ?? 20)->get();
@@ -97,6 +98,10 @@ final class MobileExpenseController implements \Illuminate\Routing\Controllers\H
             $delete = $r->isMethod('DELETE');
             $d = $r->validate(['command_key' => $id ? 'prohibited' : 'required|uuid', 'revision' => $id ? 'required|integer|min:1' : 'prohibited', 'expense_revision' => 'required|integer|min:1',
                 'expense_type_id' => $delete ? 'prohibited' : 'required|integer|min:1', 'game_type_id' => 'nullable|integer|min:1',
+                'sfv_match_id' => $delete ? 'prohibited' : 'nullable|integer|min:1|max:999999999999',
+                'match_exception_kind' => $delete ? 'prohibited' : 'nullable|in:tournament,other',
+                'match_exception_label' => $delete ? 'prohibited' : 'nullable|string|max:255',
+                'match_exception_reason' => $delete ? 'prohibited' : 'nullable|string|max:1000',
                 'opponent' => 'nullable|string|max:255', 'amount' => $delete ? 'prohibited' : 'required|regex:/^\d{1,9}(\.\d{1,4})?$/', 'notes' => 'nullable|string|max:4000',
                 'receipt_token' => $delete ? 'prohibited' : 'nullable|uuid|required_with:ocr_work_id', 'receipt_revision' => 'required_with:receipt_token|integer|min:1',
                 'ocr_work_id' => $delete ? 'prohibited' : 'nullable|uuid|required_with:ocr_source_revision,ai_suggested_amount',
@@ -155,6 +160,19 @@ final class MobileExpenseController implements \Illuminate\Routing\Controllers\H
         });
     }
     public function discardReceipt(Request $r) { return $this->write($r, function ($actor, $tenant) use ($r) { app(MobileExpenseReceipts::class)->discard($actor, $tenant, $r->route('receipt')); return ['discarded' => true]; }); }
+    public function matches(Request $r) {
+        $d = $r->validate(['expense_id' => 'required|integer|min:1', 'q' => 'nullable|string|max:200', 'limit' => 'nullable|integer|min:1|max:30']);
+        return response()->json(['data' => app(\App\ClubUnio\Services\ExpenseMatchIntegrity::class)->games($this->actor($r), $this->tenant($r), (int) $d['expense_id'], $d['q'] ?? null, (int) ($d['limit'] ?? 30))]);
+    }
+    public function sharedReceipt(Request $r) {
+        return $this->write($r, function ($actor, $tenant) use ($r) {
+            $d = $r->validate(['client_id' => 'required|uuid', 'kind' => 'required|in:text,html,eml,file',
+                'text' => 'required_if:kind,text,html|prohibited_unless:kind,text,html|string|max:65536',
+                'subject' => 'nullable|string|max:300', 'from' => 'nullable|string|max:500', 'sent_at' => 'nullable|string|max:120',
+                'file' => 'required_if:kind,eml,file|prohibited_unless:kind,eml,file|file|max:5120']);
+            return app(MobileExpenseSharedReceipts::class)->stage($actor, $tenant, $d, $r->file('file'));
+        });
+    }
     public function suggestReceipt(Request $r) {
         app(MobileExpenseReceipts::class)->owned($this->actor($r), $this->tenant($r), $r->route('receipt'));
         // No configured/reviewed expense OCR contract yet: never fabricate extracted fields.

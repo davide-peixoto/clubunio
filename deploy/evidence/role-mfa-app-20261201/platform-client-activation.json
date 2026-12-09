@@ -1,0 +1,24 @@
+{
+  "changed_client": "clubunio-platform-dev",
+  "browser_override": "clubunio-verein-dev-mfa",
+  "acr_to_loa": {
+    "clubunio-mobile-mfa": "2"
+  },
+  "console_materialized_existing_ui_defaults": {
+    "client.use.lightweight.access.token.enabled": "false",
+    "request.object.required": "not required",
+    "require.pushed.authorization.requests": "false",
+    "access.token.header.type.rfc9068": "false",
+    "use.refresh.tokens": "true",
+    "standard.token.exchange.allowTokenExpirationAfterSubjectTokenExpiration": "false",
+    "tls.client.certificate.bound.access.tokens": "false",
+    "client_credentials.use_refresh_token": "false",
+    "id.token.as.detached.signature": "false",
+    "client.introspection.response.allow.jwt.claim.enabled": "false",
+    "token.response.type.bearer.lower-case": "false"
+  },
+  "all_client_rows_unchanged": true,
+  "all_other_client_attributes_bindings_unchanged": true,
+  "realm_default_unchanged": true,
+  "stage_prod_unchanged": true
+}

@@ -17,7 +17,7 @@ final class ApiDocumentationController
     {
         $tenant = $this->authorize($request);
 
-        return response()->view('clubunio.api-docs', ['tenant' => $tenant, 'pitch' => $this->pitch($request), 'clubhouse' => $request->query('surface') === 'clubhouse'])
+        return response()->view('clubunio.api-docs', ['tenant' => $tenant, 'pitch' => $this->pitch($request), 'clubhouse' => $request->query('surface') === 'clubhouse', 'admissions' => $request->query('surface') === 'admissions'])
             ->header('Cache-Control', 'private, no-store')
             ->header('Referrer-Policy', 'no-referrer')
             ->header('X-Content-Type-Options', 'nosniff');
@@ -28,8 +28,8 @@ final class ApiDocumentationController
         $this->authorize($request);
 
         $pitch = $this->pitch($request);
-        $documentation = $request->query('surface') === 'clubhouse' ? app(\App\ClubUnio\Mobile\MobileClubhouseDocumentation::class)
-            : ($pitch ? app(\App\ClubUnio\Mobile\MobilePitchDocumentation::class) : app(ApiDocumentation::class));
+        $documentation = $request->query('surface') === 'admissions' ? app(\App\ClubUnio\Mobile\MobileAdmissionDocumentation::class) : ($request->query('surface') === 'clubhouse' ? app(\App\ClubUnio\Mobile\MobileClubhouseDocumentation::class)
+            : ($pitch ? app(\App\ClubUnio\Mobile\MobilePitchDocumentation::class) : app(ApiDocumentation::class)));
         return response()->json($documentation->specification())
             ->header('Cache-Control', 'private, no-store')
             ->header('Referrer-Policy', 'no-referrer')
@@ -38,7 +38,7 @@ final class ApiDocumentationController
 
     private function pitch(Request $request): bool
     {
-        $data = $request->validate(['surface' => 'sometimes|in:pitch-planning,clubhouse']);
+        $data = $request->validate(['surface' => 'sometimes|in:pitch-planning,clubhouse,admissions']);
         return ($data['surface'] ?? null) === 'pitch-planning';
     }
 

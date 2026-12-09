@@ -13,15 +13,16 @@ final class ModulePermissionService
     public const FULL_BACKOFFICE_ROLES = [self::TENANT_ADMIN_ROLE, 'office'];
 
     private const MODELS = [
-        'members' => ['Member', 'MemberNote', 'MemberFunction', 'MemberKey', 'Sponsorship', 'MemberBankAccount'],
-        'registrations' => ['Registration'], 'member_changes' => ['MemberChangeRequest'],
+        'members' => ['Member', 'MemberNote', 'MemberFunction', 'MemberKey', 'Sponsorship', 'MemberBankAccount', 'CanonicalContact', 'MemberRepresentative'],
+        'team_material' => ['TeamMaterial', 'TeamMaterialHandover', 'TeamMaterialEvent'],
+        'registrations' => ['Registration', 'RegistrationProcess', 'RegistrationTrial', 'RegistrationTrialFeedback'], 'member_changes' => ['MemberChangeRequest'],
         'documents' => ['MemberDocument', 'MaterialReceipt', 'LegacyMaterialReceipt', 'DocumentSeries', 'DocumentSeriesTemplate', 'DocumentSeriesRecipient'],
         'sponsor_runs' => ['SponsorRunEvent', 'SponsorRunParticipant', 'SponsorRunPledge'],
         'families' => ['Family', 'FamilyMember'], 'seasons' => ['Season'],
         'teams' => ['Team', 'TeamSeason', 'TeamPlayer', 'TeamStaff', 'TechnicalLead'],
         'training' => ['LegacyTrainingPlan'], 'training_slots' => ['TrainingSlot'],
         'competitions' => ['Competition'], 'invoices' => ['Invoice', 'InvoiceLine'],
-        'expenses' => ['Expense', 'ExpenseLine'], 'contributions' => ['ContributionPrice', 'ContributionRule'],
+        'expenses' => ['Expense', 'ExpenseLine'], 'contributions' => ['ContributionPrice', 'ContributionRule', 'ContributionPolicy', 'ContributionTeamRate', 'ContributionPrimaryTeam'],
         'credits' => ['CreditNote', 'CreditNoteLine', 'CustomerCredit', 'CustomerCreditAllocation', 'Refund'],
         'bexio' => ['BexioBalance', 'BexioCatalogEntry'], 'bus' => ['Bus'],
         'facilities' => ['FacilityStatus'], 'field_availability' => ['FieldAvailability'], 'signage' => ['SignageNotice'],
@@ -30,7 +31,7 @@ final class ModulePermissionService
         'catalogs' => ['Bank', 'BillingRecipient', 'ClubFunction', 'Country', 'DocumentType', 'ExpenseRound',
             'ExpenseStatus', 'ExpenseType', 'FinancialAdjustmentStatus', 'FootballClub', 'GameType', 'Gender',
             'InvoiceCategory', 'InvoiceLineStatus', 'InvoiceStatus', 'InvoiceWorkflowStatus', 'MemberChangeStatus',
-            'MemberStatus', 'MemberType', 'Qualification', 'RegistrationStatus', 'StaffFunction', 'TrainingOption'],
+            'MemberStatus', 'MemberType', 'Qualification', 'RegistrationStatus', 'StaffFunction', 'TrainingOption', 'RepresentativeRelationType', 'TeamMaterialCategory', 'TeamMaterialCondition'],
     ];
 
     public static function modelModule(object|string $model): ?string
@@ -58,6 +59,7 @@ final class ModulePermissionService
 
     public function isProfile(Account $actor, Tenant $tenant): bool
     {
+        if (app(OwnerSupport::class)->active()) return false;
         $reads = app(BackofficeReadContext::class);
         if ($reads->tenantsFor($actor)?->contains(fn ($row) => (int) $row->id === (int) $tenant->id)) {
             return false;
@@ -74,6 +76,7 @@ final class ModulePermissionService
 
     public function canEnter(Account $actor, Tenant $tenant): bool
     {
+        if (app(OwnerSupport::class)->active()) return app(OwnerSupport::class)->allows($actor, $tenant);
         if ($actor->hasUnrestrictedBackofficeAccess($tenant)) {
             return true;
         }
@@ -107,6 +110,7 @@ final class ModulePermissionService
             || ! array_key_exists($function, PermissionCatalog::functions($module))) {
             return false;
         }
+        if (app(OwnerSupport::class)->active()) return app(OwnerSupport::class)->allows($actor, $tenant);
         $reads = app(BackofficeReadContext::class);
         if ($reads->tenantsFor($actor)?->contains(fn ($row) => (int) $row->id === (int) $tenant->id)) {
             return true;

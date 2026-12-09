@@ -1,0 +1,92 @@
+{
+  "exit_code": 0,
+  "seconds": 12.4,
+  "result": {
+    "ok": true,
+    "checks": 16,
+    "pages": [
+      {
+        "page": "dashboard",
+        "locale": "de",
+        "bytes": 15922
+      },
+      {
+        "page": "operations",
+        "locale": "de",
+        "bytes": 15973
+      },
+      {
+        "page": "club",
+        "locale": "de",
+        "bytes": 34895
+      },
+      {
+        "page": "onboarding",
+        "locale": "de",
+        "bytes": 44967
+      },
+      {
+        "page": "subscriptions",
+        "locale": "de",
+        "bytes": 15485
+      },
+      {
+        "page": "smtp",
+        "locale": "de",
+        "bytes": 12929
+      },
+      {
+        "page": "monitoring",
+        "locale": "de",
+        "bytes": 267692
+      },
+      {
+        "page": "provisioning",
+        "locale": "de",
+        "bytes": 15173
+      },
+      {
+        "page": "dashboard",
+        "locale": "en",
+        "bytes": 15704
+      },
+      {
+        "page": "operations",
+        "locale": "en",
+        "bytes": 15837
+      },
+      {
+        "page": "club",
+        "locale": "en",
+        "bytes": 34530
+      },
+      {
+        "page": "onboarding",
+        "locale": "en",
+        "bytes": 44101
+      },
+      {
+        "page": "subscriptions",
+        "locale": "en",
+        "bytes": 15334
+      },
+      {
+        "page": "smtp",
+        "locale": "en",
+        "bytes": 12808
+      },
+      {
+        "page": "monitoring",
+        "locale": "en",
+        "bytes": 267245
+      },
+      {
+        "page": "provisioning",
+        "locale": "en",
+        "bytes": 14982
+      }
+    ],
+    "rollback": true,
+    "authentication": "synthetic console rendering"
+  }
+}

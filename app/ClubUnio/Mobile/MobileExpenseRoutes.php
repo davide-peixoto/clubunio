@@ -13,6 +13,8 @@ final class MobileExpenseRoutes
             Route::post('banks', [MobileExpenseController::class, 'bank']);
             Route::match(['PATCH','DELETE'], 'banks/{bank}', [MobileExpenseController::class, 'bank'])->whereNumber('bank');
             Route::post('receipts', [MobileExpenseController::class, 'uploadReceipt']);
+            Route::get('matches', [MobileExpenseController::class, 'matches']);
+            Route::post('shared-receipts', [MobileExpenseController::class, 'sharedReceipt']);
             Route::delete('receipts/{receipt}', [MobileExpenseController::class, 'discardReceipt'])->whereUuid('receipt');
             Route::post('receipts/{receipt}/suggest', [MobileExpenseOcrController::class, 'suggest'])->whereUuid('receipt');
             Route::get('lines/{line}/file', [MobileExpenseController::class, 'file'])->whereNumber('line');

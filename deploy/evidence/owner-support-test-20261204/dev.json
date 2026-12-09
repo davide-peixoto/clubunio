@@ -1,0 +1,25 @@
+{
+  "target": "dev",
+  "runtime_files": 20,
+  "removed_obsolete_files": 2,
+  "native_checks": 15,
+  "api": {
+    "api_read_checks": 4,
+    "origin": "https://erp-dev.clubunio.com",
+    "namespace": "clubunio-dev",
+    "tables": {
+      "platform_erpnext_customers": 0,
+      "support_erpnext_links": 0,
+      "support_erpnext_replies": 0
+    },
+    "financial_writes": 0,
+    "provider_writes": 0,
+    "actual_app_uid": 33
+  },
+  "other_cached_values_preserved": true,
+  "prod_files_unchanged": null,
+  "worker_active": true,
+  "health": 200,
+  "backup": "/root/clubunio-releases/owner-support-test-dev-20261204/apply-1796414069593487614",
+  "database_writes_by_qa": 0
+}

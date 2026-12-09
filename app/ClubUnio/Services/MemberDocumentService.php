@@ -37,7 +37,7 @@ class MemberDocumentService
     public function openPortal(Account $actor, Tenant $tenant, int $id, bool $download = false)
     {
         $document = MemberDocument::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)->where('portal_visible', true)
-            ->whereIn('member_id', app(MemberAccessService::class)->represented($actor->fresh(), $tenant)->select('clubora.members.id'))->findOrFail($id);
+            ->whereIn('member_id', app(MemberAccessService::class)->represented($actor->fresh(), $tenant, false, 'documents')->select('clubora.members.id'))->findOrFail($id);
         abort_unless(app(MemberAccessService::class)->canEnter($actor->fresh(), $tenant), 403);
 
         return $this->readResponse($actor, $tenant, $document, $download, 'member');

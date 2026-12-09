@@ -1,11 +1,11 @@
 {
-  "release": "keycloak-glass-css10-js8-20261125",
+  "release": "keycloak-glass-registration-return-20261209",
   "target_theme_root": "/opt/keycloak/themes",
   "files": [
     {
       "source": "deploy/keycloak/themes/clubunio-glass/login/theme.properties",
       "target": "clubunio-glass/login/theme.properties",
-      "sha256": "2e39b7080d9aa4a38a790eb47612e0359f2017475340abf308a14d5e4d0a459f"
+      "sha256": "c5083ae181ada965c5822fb9bfd26a998b23ca61eadff0594e8e26fc6726c71a"
     },
     {
       "source": "deploy/keycloak/themes/clubunio-glass-dev/login/messages/messages_de.properties",
@@ -35,7 +35,7 @@
     {
       "source": "deploy/keycloak/themes/sv-sissach-glass/login/theme.properties",
       "target": "sv-sissach-glass/login/theme.properties",
-      "sha256": "4b463c3e1d4f6f2a6f47ce6fa8d508ca4ea494ab305f18f76041aea4801a1c16"
+      "sha256": "cb22ece79e405870d939ad670d81b7e0a762ef4b7c988975199156a771aa1e54"
     },
     {
       "source": "deploy/keycloak/themes/sv-sissach-glass-dev/login/messages/messages_de.properties",
@@ -56,6 +56,21 @@
       "source": "deploy/keycloak/themes/sv-sissach-glass-dev/login/resources/img/svs-logo.png",
       "target": "sv-sissach-glass/login/resources/img/svs-logo.png",
       "sha256": "9c3787321dadfb270a0b678f09e8a7f35b742a37f87188cc6b9708b731aa397f"
+    },
+    {
+      "source": "deploy/keycloak/themes/clubunio-glass-dev/login/resources/css/clubunio-feedback-v1.css",
+      "target": "clubunio-glass/login/resources/css/clubunio-feedback-v1.css",
+      "sha256": "4179c72703ef849ee5e9299f81b09f094f93d922853e4bdb68fceed0c5c1bb41"
+    },
+    {
+      "source": "deploy/keycloak/themes/clubunio/login/theme.properties",
+      "target": "clubunio/login/theme.properties",
+      "sha256": "ec7f93a715dbaff57274e6bc47714da6d8ac72385f6441a10c40b0e00a7d0896"
+    },
+    {
+      "source": "deploy/keycloak/themes/clubunio/login/resources/js/clubunio-registration-return-v1.js",
+      "target": "clubunio/login/resources/js/clubunio-registration-return-v1.js",
+      "sha256": "6ec862e58af1f3126180e5e8e30df16ab64698c28a74ad46f5aaea9dbf09521c"
     }
   ],
   "client_themes": {

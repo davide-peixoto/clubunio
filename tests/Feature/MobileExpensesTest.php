@@ -26,7 +26,7 @@ class MobileExpensesTest extends TestCase
     protected function setUp(): void {
         parent::setUp();
         if (getenv('CLUBUNIO_TEST_DB') !== '1') $this->markTestSkipped('Opt-in rolled-back PostgreSQL fixtures required');
-        config(['clubunio-mobile.enabled' => true, 'clubunio-mobile.native_expenses_enabled' => true, 'clubunio-mobile.uploads_enabled' => true,
+        config(['clubunio-mobile.enabled' => true, 'clubunio-mobile.native_expenses_enabled' => true, 'clubunio-mobile.uploads_enabled' => true, 'clubunio-expense-ocr.provider' => 'azure_document_intelligence',
             'cache.default' => 'array']);
         Http::preventStrayRequests(); Mail::fake();
         $this->app->instance(\App\ClubUnio\Services\RegistrationBlobStore::class, new class extends \App\ClubUnio\Services\RegistrationBlobStore {

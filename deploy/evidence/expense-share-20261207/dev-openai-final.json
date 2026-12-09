@@ -1,0 +1,22 @@
+{
+  "exit_code": 0,
+  "result": {
+    "probe": "operator_authorized_synthetic_provider_test",
+    "state": "completed",
+    "request_id": "0dc8576a-1834-4cb1-822f-af8523d049fa",
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "pages": 1,
+    "amount": 42.3,
+    "date": "2026-12-07",
+    "sfv_match_id": 123456,
+    "response_attempts": 1,
+    "remote_files_deleted": 1,
+    "ledger_state": "completed",
+    "actual_microusd": 55,
+    "reserved_microusd": 27700,
+    "expense_created": false,
+    "automatic_retry": false
+  },
+  "diagnostic": ""
+}

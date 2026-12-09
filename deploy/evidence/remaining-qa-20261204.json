@@ -1,0 +1,41 @@
+{
+  "run": "remaining-qa-20261204",
+  "target": "stage",
+  "runtime_database_role": "clubunio_stage_app",
+  "native_admission": {
+    "checks": 35,
+    "passed": true,
+    "rollback": true,
+    "persistent_fixture_rows": 0,
+    "outbound": 0,
+    "coverage": ["minor_intake_requires_legal_guardian", "minor_self_consent_denied", "unknown_guardian_denied", "minor_final_acceptance", "canonical_guardian_transfer", "single_team_assignment", "license_reference_required", "license_and_approval_billing_gates", "season_scoped_cooperation", "half_season_exact_cents", "draft_invoice_idempotency", "invoice_tamper_denial", "duplicate_admission_denial"]
+  },
+  "native_privacy": {
+    "checks": 26,
+    "passed": true,
+    "rollback": true,
+    "persistent_fixture_rows": 0,
+    "outbound": 0,
+    "coverage": ["explicit_parent_consent", "immediate_revocation", "stale_revision_denied", "legal_and_document_rights_rechecked", "expired_guardian_denied", "disabled_guardian_denied", "idempotent_deletion_request", "requester_cannot_close_ticket", "foreign_office_denied", "office_ticket_closure", "membership_and_account_preserved", "inactive_actor_denied", "child_self_approval_denied"]
+  },
+  "local_tests": {
+    "extended_suite": {"passed": true, "tests": 215, "assertions": 2258},
+    "form_markup_de_en": {"passed": true, "tests": 2, "assertions": 38},
+    "final_changed_cases": {"passed": true, "tests": 43, "assertions": 256},
+    "php_syntax": true,
+    "translation_keys_de_en": 3079
+  },
+  "stage_health": 200,
+  "stage_privacy_de_en_http": [200, 200],
+  "stage_workflow_css_http": 200,
+  "stage_portal_css_http": 200,
+  "prior_qa_access": {"active_accounts": 0, "portal_flags": 0, "subjects": 0, "representative_flags": 0, "platform_admins": 0, "foreign_memberships": 0, "ready_events": 0, "push_rows": 0, "test_mails": 0, "notifications": 0, "campaign_recipients": 0},
+  "mobile_browser_visual": {"passed": false, "blocked": true, "reason": "Windows GetCursorPos access denied 0x80070005"},
+  "physical_app_device_acceptance": "requires_test_devices",
+  "runtime_deployment": false,
+  "schema_migration": false,
+  "dev_changed": false,
+  "prod_changed": false,
+  "real_messages": false,
+  "real_payments": false
+}

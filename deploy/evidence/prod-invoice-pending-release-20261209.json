@@ -1,0 +1,73 @@
+{
+  "production_applied": true,
+  "phase1_source_commit": "faeb0d157cb7f5b0904d6f61d964a220e130fddc",
+  "final_source_commit": "ccb6a1ee03508a86990ff9d89c5779adab587e09",
+  "release_ids": [
+    "7146cbcb33ea4ea3ae4616bdcbc7b2ca",
+    "890ad937df714e4db29f4e28d7b9e466"
+  ],
+  "apply_ids": [
+    "apply-ca68014847144a94b8972bdcb5d2328c",
+    "apply-4bccf60ab83240719c7784bf594bf902"
+  ],
+  "source_kind": "persisted_bexio_metadata",
+  "verified_owned_metadata_records": 258,
+  "source_business_writes": 0,
+  "source_snapshot_local_at": "2026-12-08T23:11:08+00:00",
+  "provider_snapshot_original_at": "2026-12-08T18:51:09+00:00",
+  "category_assigned": 65,
+  "season_assigned": 38,
+  "contribution_markers": 7,
+  "distinct_invoices_classified": 101,
+  "classification_audits": 108,
+  "calendar_title_confirmed": 1,
+  "empty_legacy_archives_confirmed": 51,
+  "financial_amounts_changed": 0,
+  "payment_statuses_changed": 0,
+  "provider_balances_changed": 0,
+  "previous_financial_tuples_preserved": 19,
+  "native_checks_per_release": [
+    285,
+    285
+  ],
+  "owner_preservation_fingerprints": 369,
+  "rollback_tables_preserved": 362,
+  "copy_delta_phase1": {
+    "inserted": 4,
+    "updated": 91,
+    "missing_review": 0,
+    "conflicts": 0
+  },
+  "copy_delta_phase2": {
+    "inserted": 4,
+    "updated": 91,
+    "missing_review": 0,
+    "conflicts": 0
+  },
+  "repeat_writes": 0,
+  "classified_data_survived_delta": true,
+  "unique_unresolved_local_invoices": 13,
+  "unverified_external_cases": 8,
+  "active_member_migration_open": 0,
+  "registration_migration_open": 0,
+  "historical_plans_adopted": 34,
+  "historical_plans_archived": 34,
+  "historical_plan_quality_flags_preserved": 19,
+  "https_up_status": 200,
+  "deployed_files_exact": 3,
+  "schema_migrations": 199,
+  "schema_sha256": "2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf",
+  "production_permit_exact": true,
+  "production_delta_executed": false,
+  "production_ledger": 53,
+  "notifications": 0,
+  "targeted_tests": 54,
+  "targeted_assertions": 830,
+  "gate_unit_tests": 17,
+  "translations_verified": 3092,
+  "cleanup_pending": [],
+  "bounded_copy_whitelist_failure_recovered_before_live_writes": true,
+  "prior_reviewed_permit_restored_exactly": true,
+  "provider_maintenance_html_observed": true,
+  "new_successful_authenticated_provider_reads": 0
+}

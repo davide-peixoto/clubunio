@@ -1,0 +1,10 @@
+{
+  "exit_code": 0,
+  "result": {
+    "checks": 101,
+    "failed": 0,
+    "limitations": 0,
+    "rolled_back": true,
+    "outbound": 0
+  }
+}

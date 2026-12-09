@@ -24,7 +24,11 @@ class MemberService
 
     public static function version(Member $member): string
     {
-        return hash('sha256', json_encode($member->only(array_merge(self::FIELDS, ['archived_at'])), JSON_THROW_ON_ERROR));
+        $values = $member->only(array_merge(self::FIELDS, ['archived_at']));
+        if (app(RepresentativeService::class)->enabled($member->tenant)) {
+            $values['billing_nomination_version'] = app(MemberBillingRecipientService::class)->version($member);
+        }
+        return hash('sha256', json_encode($values, JSON_THROW_ON_ERROR));
     }
 
     public function create(Account $actor, Tenant $tenant, array $input): Member
@@ -49,6 +53,9 @@ class MemberService
             ...array_intersect(RegistrationDataService::DETAILS, self::FIELDS)]));
         // Administrative/financial flags and pass number are not applicant fields.
         $input = array_replace($input, ['company' => $existing?->company, 'status_id' => $status->sole()->id, 'type_id' => $typeId, 'exit_date' => null]);
+        if (app(RepresentativeService::class)->enabled($tenant)) {
+            $input['billing_recipient_key'] = $values['billing_recipient_key'] ?? null;
+        }
         if ($existing) {
             $input['_version'] = self::version($existing);
         }
@@ -61,6 +68,7 @@ class MemberService
         abort_unless(app(ModulePermissionService::class)->allows($actor, $tenant, 'members', $id ? 'update' : 'create') || ($registration && app(RegistrationReviewService::class)->canReview($actor, $tenant, $registration)), 403);
 
         return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $input, $registration) {
+            if (app(RepresentativeService::class)->enabled($tenant)) Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             abort_unless(app(ModulePermissionService::class)->allows($actor, $tenant, 'members', $id ? 'update' : 'create') || ($registration && app(RegistrationReviewService::class)->canReview($actor, $tenant, $registration)), 403);
             if ($id === null) {
                 // Serialize per-club number allocation, never reuse a legacy ID.
@@ -81,6 +89,14 @@ class MemberService
                 'tenant_id' => 'prohibited', 'legacy_id' => 'prohibited', 'id' => 'prohibited', 'member_number' => 'prohibited',
                 'archived_at' => 'prohibited', 'bexio_contact_id' => 'prohibited', 'ahv_encrypted' => 'prohibited',
             ];
+            $canonical = app(RepresentativeService::class)->enabled($tenant);
+            if ($canonical) {
+                $rules['billing_recipient_key'] = 'nullable|string|max:90';
+                $rules['representatives'] = 'sometimes|array|max:20';
+            } else {
+                $rules['billing_recipient_key'] = 'prohibited';
+                $rules['representatives'] = 'prohibited';
+            }
             foreach (['street', 'mother_name', 'father_name'] as $field) {
                 $rules[$field] = 'nullable|string|max:255';
             }
@@ -115,7 +131,7 @@ class MemberService
             }
             $lookups = $this->lookupRows($tenant, $values);
             foreach (self::LOOKUPS as $field => $table) {
-                $required = $id === null && in_array($field, ['status_id', 'type_id', 'billing_recipient_id'], true);
+                $required = $id === null && in_array($field, $canonical ? ['status_id', 'type_id'] : ['status_id', 'type_id', 'billing_recipient_id'], true);
                 $allowed = $lookups[$table]->filter(fn ($row) => $row->active || (int) $row->id === (int) ($member->$field ?? -1))->keys()->all();
                 $rules[$field] = [$required ? 'required' : 'nullable', 'integer', Rule::in($allowed)];
             }
@@ -127,7 +143,11 @@ class MemberService
             if ($id && ! hash_equals(self::version($member), $data['_version'])) {
                 throw ValidationException::withMessages(['company' => __('Dieser Datensatz wurde inzwischen geändert. Bitte schliessen und erneut öffnen.')]);
             }
-            if ($data['billing_recipient_id'] ?? null) {
+            if (app(RepresentativeService::class)->enabled($tenant)) {
+                if ($registration) app(RepresentativeService::class)->intake($tenant, app(RegistrationDataService::class)->values($registration));
+                else app(RepresentativeService::class)->validateMember($tenant, $member, $data);
+            }
+            if (! $canonical && ($data['billing_recipient_id'] ?? null)) {
                 $field = $lookups['billing_recipients']->get($data['billing_recipient_id'])->email_field;
                 if (empty($data[$field])) {
                     throw ValidationException::withMessages([$field => __('Für den gewählten Rechnungsempfänger wird eine E-Mail-Adresse benötigt.')]);
@@ -145,6 +165,12 @@ class MemberService
             if ($status?->ends_membership && empty($data['exit_date'])) {
                 throw ValidationException::withMessages(['exit_date' => __('Für diesen Status ist ein Austrittsdatum erforderlich.')]);
             }
+            $nomination = $canonical ? ($data['billing_recipient_key'] ?? null) : null;
+            $newRepresentatives = $canonical && ! $registration && array_key_exists('representatives', $data)
+                ? app(RepresentativeService::class)->intake($tenant, $data) : [];
+            if ($canonical && ! $registration && $id === null) {
+                $nomination = app(MemberBillingRecipientService::class)->validateIntake($tenant, $data, $newRepresentatives);
+            }
             $data = array_intersect_key($data, array_flip(self::FIELDS));
             if ($id && ! $registration) {
                 $oldExit = $member->exit_date?->format('Y-m-d');
@@ -153,13 +179,28 @@ class MemberService
                     app(ModulePermissionService::class)->authorize($actor, $tenant, 'members', $newExit ? 'deactivate' : 'restore');
                 }
             }
-            $before = $member->exists ? $member->only(self::FIELDS) : null;
+            $before = $member->exists ? $member->only($canonical
+                ? [...self::FIELDS, 'billing_recipient_mode', 'billing_representative_id', 'billing_recipient_revision'] : self::FIELDS) : null;
             $member->forceFill($data);
             if (! $member->exists || $member->isDirty()) {
                 $member->save();
                 $this->audit($actor, $tenant, $member, $before, $member->only(self::FIELDS));
-                app(BexioContactSyncService::class)->remember($actor, $tenant, $member, $before);
             }
+            if ($canonical && ! $registration) {
+                if ($newRepresentatives) {
+                    abort_unless($id === null, 422);
+                    $map = app(RepresentativeService::class)->createForMember($actor, $tenant, $member, $newRepresentatives);
+                    if ($nomination !== 'self') {
+                        $key = substr((string) $nomination, strlen('representative:'));
+                        $nomination = isset($map[$key]) ? 'representative:'.$map[$key] : null;
+                    }
+                }
+                $nomination ??= app(MemberBillingRecipientService::class)->selection($member);
+                if (! is_string($nomination)) throw ValidationException::withMessages(['billing_recipient_key' => trans('billing_recipients.selection_required')]);
+                app(MemberBillingRecipientService::class)->applyToMember($actor, $tenant, $member, $nomination, $id === null);
+            }
+            // Canonical registration nomination is written later by acceptance in this transaction.
+            if (! ($canonical && $registration)) app(BexioContactSyncService::class)->remember($actor, $tenant, $member, $before);
 
             return $member;
         });

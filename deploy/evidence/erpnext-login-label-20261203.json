@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-03",
+  "gate": {
+    "status": "passed",
+    "schema_sha256": "a5b431f93feaac18e5679e4255569afae46f27eb8be987856e8e3d699c3d118b",
+    "snapshot_sha256": "7805d236af918f462e4685b7e4ad50b78dbfc9db47ab77ee4fe5bcd671b67858",
+    "backup_sha256": "1492f97044aa21679c9ffb987451ae52ca7c4af7e2925d35b93e43df76f6dd78",
+    "merge": {
+      "inserted": 0,
+      "updated": 147,
+      "missing_review": 0,
+      "conflicts": 0
+    },
+    "mapping_version": "e3a5c7251a07a870f7b5c138620b0920238be8469eeef291ff62c74bf9f8928b",
+    "repeat_writes": 0,
+    "native_checks": 257,
+    "live_writes": false,
+    "plan_sha256": "8d6178f5eeaad84d27948c885b2bb585b6afb670476022c571e5300609f7f299",
+    "release_id": "23873875e8a34b6cbefe5c40d907c706",
+    "source_commit": "e079e1ed6cb38b36785243240038ef247a84152a",
+    "completed_utc": "2026-12-03T12:44:15.232913+00:00",
+    "gate_sha256": "299c68bd19207b56c53e4d6f722094184c60e6c472ff08ebc0080a16fb30909d",
+    "runtime_baseline_mismatches": []
+  },
+  "label": {
+    "provider_id": "keycloak",
+    "labels": {
+      "de": "Anmelden mit ClubUnio",
+      "en": "Login with ClubUnio"
+    },
+    "security_fields_and_credentials_unchanged": true,
+    "applied": true,
+    "https_labels": {
+      "de": "Anmelden mit ClubUnio",
+      "en": "Login with ClubUnio"
+    }
+  }
+}

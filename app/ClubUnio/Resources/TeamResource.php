@@ -51,7 +51,7 @@ class TeamResource extends CatalogResource
             TextColumn::make('sfv_team_id')->label('SFV-Team-ID')->sortable(),
             TextColumn::make('laundry_allowance')->label('Dressentschädigung')->money('CHF', locale: 'de_CH'),
             IconColumn::make('active')->label('Aktiv')->boolean(),
-        ])->defaultSort('name');
+        ])->headerActions([static::createAction(), TeamOrderAction::make()])->defaultSort('name');
     }
 
     public static function getPages(): array
@@ -61,7 +61,7 @@ class TeamResource extends CatalogResource
 
     public static function getRelations(): array
     {
-        return [Relations\TeamSeasonsRelationManager::class, Relations\InvoicesRelationManager::class, Relations\ExpensesRelationManager::class];
+        return [Relations\TeamSeasonsRelationManager::class, Relations\InvoicesRelationManager::class, Relations\ExpensesRelationManager::class, Relations\TeamMaterialRelationManager::class];
     }
 
     public static function infolist(Schema $schema): Schema

@@ -15,7 +15,11 @@ final class KeycloakCodeExchangeTest extends TestCase
 
     private function fakeProvider(array $overrides = []): void
     {
-        $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
+        $options = [];
+        $config = dirname(PHP_BINARY).'/extras/ssl/openssl.cnf';
+        if (is_file($config)) $options['config'] = $config;
+        $key = openssl_pkey_new($options + ['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
+        $this->assertNotFalse($key, 'Synthetic RSA key generation must succeed');
         $rsa = openssl_pkey_get_details($key)['rsa'];
         $token = JWT::encode($overrides + [
             'iss' => self::ISSUER, 'aud' => 'app-test', 'sub' => 'synthetic-subject',
@@ -24,7 +28,7 @@ final class KeycloakCodeExchangeTest extends TestCase
         $base64url = fn (string $value) => rtrim(strtr(base64_encode($value), '+/', '-_'), '=');
         Http::swap(new Factory);
         Http::fake([
-            self::ISSUER.'/protocol/openid-connect/token' => Http::response(['id_token' => $token]),
+            self::ISSUER.'/protocol/openid-connect/token' => Http::response(['id_token' => $token, 'refresh_token' => 'synthetic-refresh']),
             self::ISSUER.'/protocol/openid-connect/certs' => Http::response(['keys' => [[
                 'kty' => 'RSA', 'alg' => 'RS256', 'kid' => 'synthetic-key',
                 'n' => $base64url($rsa['n']), 'e' => $base64url($rsa['e']),
@@ -59,6 +63,31 @@ final class KeycloakCodeExchangeTest extends TestCase
             try {
                 $this->exchange();
                 $this->fail('Unexpectedly accepted invalid identity claims.');
+            } catch (HttpException $error) {
+                $this->assertSame(403, $error->getStatusCode());
+            }
+        }
+    }
+
+    public function test_refresh_is_bound_to_client_subject_nonce_and_original_assurance(): void
+    {
+        $config = ['issuer' => self::ISSUER, 'client' => 'app-test', 'secret' => 'synthetic-secret'];
+        $tokens = ['issuer' => self::ISSUER, 'client' => 'app-test', 'subject' => 'synthetic-subject',
+            'nonce' => 'synthetic-nonce', 'acr' => 'synthetic-mfa', 'refresh' => 'synthetic-old-refresh'];
+        $this->fakeProvider(['acr' => 'synthetic-mfa']);
+        $result = app(KeycloakCodeExchange::class)->refreshWeb($config, $tokens);
+        $this->assertSame('synthetic-refresh', $result['refresh']);
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/token')
+            && $r['grant_type'] === 'refresh_token' && $r['refresh_token'] === 'synthetic-old-refresh'
+            && $r->hasHeader('Authorization', 'Basic '.base64_encode('app-test:synthetic-secret')));
+        $this->fakeProvider(['acr' => 'synthetic-mfa', 'nonce' => null]);
+        $this->assertSame('synthetic-refresh', app(KeycloakCodeExchange::class)->refreshWeb($config, $tokens)['refresh']);
+        foreach ([['sub' => 'another-user'], ['acr' => '1'], ['nonce' => 'another-flow'],
+            ['aud' => 'another-client'], ['iat' => time() - 360], ['iss' => 'https://other.test']] as $bad) {
+            $this->fakeProvider($bad + ['acr' => 'synthetic-mfa']);
+            try {
+                app(KeycloakCodeExchange::class)->refreshWeb($config, $tokens);
+                $this->fail('Accepted mismatched refreshed identity');
             } catch (HttpException $error) {
                 $this->assertSame(403, $error->getStatusCode());
             }

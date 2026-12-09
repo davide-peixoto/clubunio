@@ -14,6 +14,10 @@ final class RequireStrongWebSession
 {
     public function handle(Request $request, Closure $next)
     {
+        // OwnerSupport validates the original session against the installed platform policy.
+        // The request-local backoffice identity must not be mistaken for a club login.
+        $support = $request->attributes->get(\App\ClubUnio\Services\OwnerSupport::CONTEXT);
+        if ($support && ($support->auth_guard === 'platform' || $support->target_id)) return $this->next($request, $next);
         if (PlatformOidcController::guard($request) === 'platform' && $request->routeIs('clubunio.platform.*', 'clubunio.support.platform-intake')) {
             $actor = $request->user('platform');
             if ($actor && !$request->routeIs('clubunio.platform.oidc.*', 'clubunio.platform.logout')
@@ -23,12 +27,12 @@ final class RequireStrongWebSession
                 if (!$request->isMethodSafe() || $request->expectsJson()) abort(401);
                 return redirect()->route('clubunio.platform.oidc.start');
             }
-            return $next($request);
+            return $this->next($request, $next);
         }
-        if ($request->routeIs('clubunio.verein.oidc.*')) return $next($request);
+        if ($request->routeIs('clubunio.verein.oidc.*')) return $this->next($request, $next);
         $security = app(AccountSecurity::class);
         if ($request->routeIs('filament.clubunio.auth.logout', 'clubunio.portal.logout', 'clubunio.platform.logout')) {
-            return $next($request);
+            return $this->next($request, $next);
         }
         foreach (['clubunio', 'portal'] as $guard) {
             $actor = Auth::guard($guard)->user();
@@ -45,9 +49,15 @@ final class RequireStrongWebSession
             if ($guard === 'portal' && $request->session()->has('clubunio.federated.portal')) {
                 $proof = $request->session()->get('clubunio.federated.portal');
                 $subject = $proof['subject'] ?? null;
+                $portalOrigin = config('clubunio-verein-oidc.origin');
+                if ($actor && $request->routeIs('clubunio.applicant.status')
+                    && ($domain = app(\App\ClubUnio\Services\VereinOidcDomain::class)->configuration($request))
+                    && app(\App\ClubUnio\Services\RegistrationApplicantService::class)->applications($actor, $domain['tenant']) !== []) {
+                    $portalOrigin = $domain['origin'];
+                }
                 if ($actor && $actor->active && !$actor->api_only && ($proof['id'] ?? null) === (int) $actor->id
                     && ($proof['expires'] ?? 0) > time() && is_string($subject) && is_string($proof['stamp'] ?? null)
-                    && $request->isSecure() && $request->getSchemeAndHttpHost() === config('clubunio-verein-oidc.origin')
+                    && $request->isSecure() && $request->getSchemeAndHttpHost() === $portalOrigin
                     && KeycloakWebAssurance::acceptsSession($actor, $request->session()->get('portal.oidc.assurance'))
                     && hash_equals($security->stamp($actor), $proof['stamp'])
                     && (((array) config('clubunio-verein-oidc.subjects'))[$subject] ?? app(KeycloakAccountLinks::class)
@@ -93,6 +103,12 @@ final class RequireStrongWebSession
             }
             abort(403);
         }
+        return $this->next($request, $next);
+    }
+    private function next(Request $request, Closure $next)
+    {
+        \App\ClubUnio\Services\KeycloakWebActivity::touch($request);
         return $next($request);
     }
+
 }

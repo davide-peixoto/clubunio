@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "schema_sha256": "a5b431f93feaac18e5679e4255569afae46f27eb8be987856e8e3d699c3d118b",
+  "native_checks": 257,
+  "repeat_writes": 0,
+  "live_writes": false,
+  "runtime_baseline_mismatches": [],
+  "merge": {
+    "inserted": 0,
+    "updated": 98,
+    "missing_review": 0,
+    "conflicts": 0
+  },
+  "source_commit": "130f3b97149532f7721e94322075b1369c508422",
+  "release_id": "174f92385c334c72989bdd0b8c6ea09c",
+  "completed_utc": "2026-12-03T08:16:46.653842+00:00",
+  "release_status": "activated",
+  "website": {
+    "status": "verified_and_repaired",
+    "website_files_verified": 28,
+    "image_count": 24,
+    "existing_asset_acls_preserved": true,
+    "php_read_access_restored": [
+      "inquiry.php",
+      "inquiry-options.php"
+    ],
+    "protected_bytes_unchanged": [
+      "inquiry.php",
+      "inquiry-options.php",
+      "js/clubunio-site-integrations.js",
+      "de/privacy/index.html",
+      "en/privacy/index.html"
+    ],
+    "public_image_directories": 3,
+    "nginx_worker_readable": true,
+    "native_readable": true,
+    "php_endpoint_lint": true,
+    "backup": "/root/clubunio-releases/website-screens-20261203/before",
+    "completed_utc": "2026-12-03T08:16:47.608468+00:00"
+  }
+}

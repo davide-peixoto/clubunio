@@ -184,4 +184,204 @@ return [
             'An introduction does not grant permission or make business changes without your explicit action.',
         ],
     ],
+
+    // Feature guidance updated 2026-12-03; availability remains permission- and release-dependent.
+    'material_inventory' => [
+        'title' => 'Receive, confirm and return equipment',
+        'intro' => 'Shared equipment management connects personal issues, team stock and handover receipts.',
+        'steps' => [
+            [
+                'title' => 'Select stock',
+                'body' => 'Open Equipment and select your personal stock or an authorised team. Check the item, size, quantity and, where applicable, shirt number and kit set.',
+            ],
+            [
+                'title' => 'Review the handover',
+                'body' => 'Open the linked receipt and check the items and prints actually received. Confirm receipt only after checking; report differences to the equipment manager.',
+            ],
+            [
+                'title' => 'Arrange a return',
+                'body' => 'Discuss partial returns, condition and missing items with the responsible person. Authorised managers record the return; then check the remaining stock and receipt.',
+            ],
+        ],
+        'notes' => [
+            'Receipt confirmation is not a handwritten signature. Coaches cannot automatically confirm on behalf of players.',
+            'The new equipment module requires club release and a compatible app build. Historical documents remain available; a new season does not automatically settle outstanding issues.',
+        ],
+    ],
+    'clubhouse_requests' => [
+        'title' => 'Clubhouse: menus, enquiries and reservations',
+        'intro' => 'The clubhouse combines published information with personal enquiries and enabled reservation options.',
+        'steps' => [
+            [
+                'title' => 'Check the offer',
+                'body' => 'Open Clubhouse and check the published menu and its validity. Ask the clubhouse team about missing allergen information or prices.',
+            ],
+            [
+                'title' => 'Create an enquiry',
+                'body' => 'Open the available enquiry area and describe your request. For a reservation, select a resource, start, end and required details; check the date and time zone before submitting.',
+            ],
+            [
+                'title' => 'Follow the response',
+                'body' => 'Reopen your enquiry and check its status and requests for information. Add requested details to the existing conversation. Only a confirmed reservation occupies the resource.',
+            ],
+        ],
+        'notes' => [
+            'Acknowledgement of an enquiry is not a reservation confirmation. General enquiries do not reserve capacity even when confirmed.',
+            'Visibility and actions depend on club release, permission and app version. If submission is uncertain, check existing enquiries first.',
+        ],
+    ],
+    'training_changes' => [
+        'title' => 'Cancel and restore individual training sessions',
+        'intro' => 'Dated training changes apply to the selected session. Check the team, date and current state before each action.',
+        'steps' => [
+            [
+                'title' => 'Open the session',
+                'body' => 'Open team planning and the affected training session. Distinguish the individual date from the recurring weekly schedule and check the occupied area.',
+            ],
+            [
+                'title' => 'Confirm cancellation',
+                'body' => 'Use the available cancellation action and provide the required details. Then check the session status. Linked training releases its corresponding dated pitch occupancy.',
+            ],
+            [
+                'title' => 'Check restoration',
+                'body' => 'Choose restoration on the cancelled session if available. The system checks new bookings and closures again. If there is a conflict, agree another time or area with the planning team.',
+            ],
+        ],
+        'notes' => [
+            'Cancelling an individual session preserves the weekly schedule. Unrelated bookings are not removed.',
+            'Restoration requires its own permissions and an available feature version; the app entry may require a new build. Reload after a conflict or stale state.',
+        ],
+    ],
+    'representatives_billing' => [
+        'title' => 'Distinguish legal representatives from invoice recipients',
+        'intro' => 'Contact details, invoice receipt and access to a child profile are checked separately.',
+        'steps' => [
+            [
+                'title' => 'Select the person',
+                'body' => 'Open the correct member or membership application. For families, check each child separately and review the existing legal representatives.',
+            ],
+            [
+                'title' => 'Check the recipient',
+                'body' => 'In the available form, explicitly select the member or the appropriate representative as invoice recipient. Check names and usable contact details; clarify missing information first.',
+            ],
+            [
+                'title' => 'Save and verify',
+                'body' => 'Save only confirmed information, then check the stored selection. If you cannot edit it, ask the club office for the specific correction.',
+            ],
+        ],
+        'notes' => [
+            'An invoice recipient does not automatically receive a login or access to the child profile. Parent access also depends on verified links and the applicable age policy.',
+            'Selecting a contact does not automatically correct or resend existing invoices. Do not guess unknown dates of birth or contact details.',
+        ],
+    ],
+    'event_checkin' => [
+        'title' => 'Use an event QR code to confirm attendance',
+        'intro' => 'Registering for an event and confirming attendance are separate actions.',
+        'steps' => [
+            [
+                'title' => 'Check the event',
+                'body' => 'Open the correct event and check the date and your registration. Authorised organisers check the check-in window and use the corresponding QR poster.',
+            ],
+            [
+                'title' => 'Open the QR code',
+                'body' => 'Scan the event QR code with your device and open the offered app entry. Check the club and event. Sign in with your own account if required.',
+            ],
+            [
+                'title' => 'Confirm attendance',
+                'body' => 'Explicitly confirm your own attendance within the enabled time window. Check the saved status after the response; if a request times out, reload first.',
+            ],
+        ],
+        'notes' => [
+            'Scanning alone does not confirm attendance or replace event registration. Do not use another person’s account to check in.',
+            'The app entry requires a compatible native build and configured app links. Contact the organiser on site if the entry is unavailable.',
+        ],
+    ],
+    'module_availability' => [
+        'title' => 'Understand missing modules and pilot access',
+        'intro' => 'Menu entries depend on the club, module release, app profile and your functional permission.',
+        'steps' => [
+            [
+                'title' => 'Check the club context',
+                'body' => 'Check the selected club and account. Reopen the app to load current releases. Do not compare views from different clubs.',
+            ],
+            [
+                'title' => 'Clarify the release',
+                'body' => 'Ask your club administrator whether the module is off, in pilot mode or enabled for everyone eligible. A pilot can include selected roles, profiles or test accounts only.',
+            ],
+            [
+                'title' => 'Report the specific access issue',
+                'body' => 'Tell support the module, club, app version and action performed. An old app build may still show a blocked icon; that does not grant access to its data.',
+            ],
+        ],
+        'notes' => [
+            'A module release does not replace data or administrative permissions. App releases do not disable all corresponding web modules.',
+            'Chat translation, facility status and pitch reservations can be released separately. An available help article is not proof of release.',
+        ],
+    ],
+    'account_security' => [
+        'title' => 'Sign-in, additional verification and session expiry',
+        'intro' => 'Web and app use club sign-in; an additional verification step may be required by your role and enabled security policy.',
+        'steps' => [
+            [
+                'title' => 'Use the correct entry',
+                'body' => 'Open the official entry for the intended club and environment. Use your existing account. Disabled invitations for new accounts do not mean you should create a second account.',
+            ],
+            [
+                'title' => 'Complete the security prompt',
+                'body' => 'Follow the sign-in prompts and any additional verification. Never put passwords, one-time codes or recovery codes into a support ticket or chat.',
+            ],
+            [
+                'title' => 'Sign in after expiry',
+                'body' => 'Sign in again after a session expires and reload the affected view. Check the saved state before repeating an action whose outcome was unclear.',
+            ],
+        ],
+        'notes' => [
+            'Web sessions end after one hour of inactivity; the separate overall SSO limit still applies. This web rule does not promise identical native app session duration.',
+            'Additional verification depends on role and enabled policy. If a second factor is lost, contact the responsible administrator through the established recovery process.',
+        ],
+    ],
+    'sports_facility_sections' => [
+        'title' => 'Sports facility: use status and pitch reservations separately',
+        'intro' => 'Sports facility combines two independently released sections.',
+        'steps' => [
+            [
+                'title' => 'Open Sports facility',
+                'body' => 'Open Sports facility in the module menu. Check whether facility status, pitch reservations or both are available to you.',
+            ],
+            [
+                'title' => 'Read the status',
+                'body' => 'Select facility status for current closures and notices. An available status does not replace a reservation; also check the calendar before booking.',
+            ],
+            [
+                'title' => 'Check a reservation',
+                'body' => 'Open pitch reservations and check the calendar or list. Distinguish pending requests from approved bookings. The pending-items entry opens outstanding requests directly.',
+            ],
+        ],
+        'notes' => [
+            'An error in the status section does not necessarily affect reservations. Check the other section separately.',
+            'If both sections are missing, ask your club administrator about profile and release. The combined navigation requires a compatible app build.',
+        ],
+    ],
+    'support_updates' => [
+        'title' => 'Use support diagnostics and the app update notice',
+        'intro' => 'New app versions can attach technical diagnostics to a ticket and display an available update notice.',
+        'steps' => [
+            [
+                'title' => 'Search help',
+                'body' => 'Open Help and Support and search for the feature or error first. Select App or Web administration to match the affected workflow.',
+            ],
+            [
+                'title' => 'Review ticket diagnostics',
+                'body' => 'Describe the club, time, steps and expected result. Before submitting, review the available diagnostics option; it is enabled by default and can be deselected.',
+            ],
+            [
+                'title' => 'Open an update deliberately',
+                'body' => 'If an update banner appears, open the offered store or TestFlight link deliberately and check the correct app. After installation, repeat the affected workflow.',
+            ],
+        ],
+        'notes' => [
+            'Diagnostics contain sanitised technical events and device/version details, not passwords or message content. Do not add credentials to the ticket either.',
+            'No banner appears without an actual published release in the catalogue. Updates are optional; the form and banner require a compatible native build.',
+        ],
+    ],
 ];

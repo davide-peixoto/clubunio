@@ -19,8 +19,8 @@ final class MarketingWebsiteTest extends TestCase
                 ->assertDontSee('data-price=', false)
                 ->assertSee('id="app"', false)
                 ->assertSee('/images/marketing/2026-11-24/'.$locale.'/app-chat.png', false)
-                ->assertSee('/images/marketing/2026-11-24/'.$locale.'/members.jpg', false)
-                ->assertSee('/images/marketing/2026-11-24/'.$locale.'/planning.jpg', false);
+                ->assertSee('/images/marketing/2026-12-03/'.$locale.'/members.jpg', false)
+                ->assertSee('/images/marketing/2026-12-03/'.$locale.'/planning.jpg', false);
             foreach (config('clubunio-marketing.plans') as $plan) {
                 $response->assertSee('data-inquiry-plan="'.$plan['key'].'"', false);
             }
@@ -32,6 +32,43 @@ final class MarketingWebsiteTest extends TestCase
         $this->withoutMiddleware();
         config(['clubunio-languages.enabled' => ['de' => 'Deutsch']]);
         $this->get('/en')->assertNotFound();
+    }
+
+    public function test_compact_bilingual_explorer_retains_the_complete_crm_enquiry_contract(): void
+    {
+        $this->withoutMiddleware();
+        foreach (['de', 'en'] as $locale) {
+            $response = $this->get('/'.$locale);
+            $response->assertOk()
+                ->assertSee('class="world-tabs"', false)
+                ->assertSee('class="inquiry-disclosure" id="inquiry"', false)
+                ->assertSee('class="inquiry-form"', false)
+                ->assertSee('/js/clubunio-website-crm.js?v=1', false)
+                ->assertSee('action="'.route('clubunio.marketing.inquiry', ['locale' => $locale]).'"', false)
+                ->assertSee('https://app.clubunio.com', false);
+            foreach (['teams', 'people', 'organisation', 'communication'] as $world) {
+                $response->assertSee('id="world-'.$world.'"', false)
+                    ->assertSee('aria-labelledby="world-tab-'.$world.'"', false);
+            }
+            foreach (['request_id', 'plan', 'kind', 'club', 'name', 'email', 'members', 'interests[]', 'message'] as $field) {
+                $response->assertSee('name="'.$field.'"', false);
+            }
+            foreach (explode('|', trans('marketing.inquiry_options', [], $locale)) as $option) {
+                $response->assertSee('value="'.e($option).'"', false);
+            }
+            $response->assertDontSee('Pilotbetrieb')->assertDontSee('in Entwicklung')
+                ->assertDontSee('in development')->assertDontSee('pilot phase');
+            $this->assertSame(4, substr_count($response->getContent(), 'class="world-panel"'));
+            $this->assertSame(1, substr_count($response->getContent(), 'class="inquiry-form"'));
+        }
+    }
+
+    public function test_server_confirmation_expands_the_enquiry_without_javascript(): void
+    {
+        $this->withoutMiddleware();
+        $this->withSession(['marketing_inquiry_sent' => true])->get('/de')
+            ->assertOk()->assertSee('id="inquiry"  open ', false)
+            ->assertSee(trans('marketing.inquiry_success', [], 'de'));
     }
     public function test_valid_enquiry_sends_to_clubunio_and_confirms_after_transport_accepts_it(): void
     {

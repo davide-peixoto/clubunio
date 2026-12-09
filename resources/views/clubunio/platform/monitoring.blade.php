@@ -1,6 +1,11 @@
 <section id="monitoring" class="platform-section">
     <h2>{{ trans('platform_metrics.monitoring') }}</h2>
-    <p>{{ trans('platform_metrics.members') }} @include('clubunio.platform.member-count', ['count' => $metrics['members']])</p>
+    <div class="owner-kpis cu-platform-summary">
+        <article class="owner-card"><span>{{ trans('platform_metrics.members') }}</span><strong>@include('clubunio.platform.member-count', ['count'=>$metrics['members']])</strong></article>
+        <article class="owner-card"><span>{{ trans('platform_metrics.license') }}</span><strong>{{ trans('platform_metrics.plans.'.($tenant->license_plan ?: 'unassigned')) }}</strong></article>
+        <article class="owner-card"><span>{{ trans('platform_redesign.errors') }}</span><strong>{{ $metrics['errors_7'] ?? collect($syncOperations)->sum('errors_7') }}</strong></article>
+    </div>
+    <details class="cu-platform-disclosure" @if($errors->any() && old('operation')==='license') open @endif><summary>{{ trans('platform_redesign.edit_license') }}</summary>
     <form method="post" action="{{ route('clubunio.platform.change', $tenant->id) }}" class="platform-form">
         @include('clubunio.platform.fields', ['operation' => 'license'])
         <label>{{ trans('platform_metrics.license') }}
@@ -14,7 +19,8 @@
         <label>{{ __('Begründung') }}<input name="reason" minlength="10" maxlength="500" required></label>
         <div class="platform-actions"><button class="primary">{{ __('Speichern') }}</button></div>
     </form>
-    <h3>{{ trans('platform_metrics.sync') }}</h3>
+    </details>
+    <details class="cu-platform-disclosure"><summary>{{ trans('platform_redesign.sync_details') }}</summary>
     <div class="table-scroll">
         <table>
             <thead><tr><th>{{ trans('platform_metrics.operation') }}</th><th>{{ trans('platform_metrics.errors_7') }}</th><th>{{ trans('platform_metrics.errors_30') }}</th><th>{{ trans('platform_metrics.last_success') }}</th></tr></thead>
@@ -32,4 +38,5 @@
             </tbody>
         </table>
     </div>
+</details>
 </section>

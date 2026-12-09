@@ -65,10 +65,11 @@ class InvoicePdfPerformanceTest extends TestCase
         foreach (['members', 'seasons', 'invoice_lines', 'invoice_workflow_statuses'] as $table) {
             $this->assertStringNotContainsString('from "clubora"."'.$table.'"', $sql);
         }
-        // Module access and profile download policy each re-read membership, never display relations.
+        // Fresh access plus import-ownership metadata; never load display relations.
         $queries = $this->db->getQueryLog();
-        $this->assertLessThanOrEqual(3, count($queries));
-        $authorization = array_filter($queries, fn ($query) => ! str_contains($query['query'], 'from "clubora"."invoices"'));
+        $this->assertLessThanOrEqual(5, count($queries));
+        $authorization = array_filter($queries, fn ($query) => str_contains($query['query'], '"tenant_accounts"'));
+        $this->assertCount(2, $authorization);
         foreach ($authorization as $query) {
             $this->assertStringContainsString('"tenant_accounts"', $query['query']);
         }

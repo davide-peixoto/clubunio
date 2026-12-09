@@ -16,7 +16,8 @@ final class MobileChatDeltaTest extends TestCase
         try { $checks=$probe->run($this->app); }
         catch(\Throwable $error) { throw new \RuntimeException($probe->stage.': '.$error->getMessage(),0,$error); }
         $this->assertGreaterThanOrEqual(50,$checks);
-        $this->assertLessThanOrEqual(16,$probe->idleQueries);
+        // Three bounded parental-consent reads were added to fresh chat authorization.
+        $this->assertLessThanOrEqual(19,$probe->idleQueries);
         $this->assertSame(0,\Illuminate\Support\Facades\DB::connection('clubunio')->transactionLevel());
         fwrite(STDOUT,'Chat delta kernel checks '.$checks.' idleSQL='.$probe->idleQueries."; rollback verified\n");
     }

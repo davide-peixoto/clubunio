@@ -1,0 +1,23 @@
+<?php
+return [
+    'provisioning_hint' => 'Domain-Schritte ausführen und SMTP, OpenAI und Domain-Verbindung prüfen.',
+    'search_users' => 'Vereinsbenutzer suchen',
+    'workspace' => 'Plattform', 'owner' => 'Owner-Bereich', 'overview' => 'Übersicht',
+    'clubs' => 'Vereine', 'billing' => 'Abrechnung', 'operations' => 'Betrieb', 'accounts' => 'Plattformbenutzer',
+    'menu' => 'Navigation öffnen', 'close' => 'Schliessen', 'navigation' => 'Hauptnavigation',
+    'account' => 'Mein Konto', 'club_admin' => 'Zur Vereinsverwaltung', 'skip' => 'Zum Inhalt',
+    'clubs_intro' => 'Alle Vereine an einem Ort. Wähle einen Verein für Einrichtung, Support und Verwaltung.',
+    'club_intro' => 'Alle Aufgaben für diesen Verein – klar nach Arbeitsbereich geordnet.',
+    'overview_intro' => 'Deine Plattform auf einen Blick. Vereine, Support und Betrieb im Blick behalten.',
+    'open_club' => 'Verein öffnen', 'club_workspace' => 'Vereinsbereiche', 'general' => 'Verein & Design',
+    'infrastructure' => 'Domains & Speicher', 'memberships' => 'Vereinsbenutzer', 'activity' => 'Protokoll',
+    'quick_actions' => 'Nächste Schritte', 'onboarding_hint' => 'Einrichtung abschliessen und Daten importieren.',
+    'subscription_hint' => 'Paket, Laufzeit und Abrechnung verwalten.', 'smtp_hint' => 'E-Mail-Versand für diesen Verein einrichten.',
+    'operations_hint' => 'Betriebsnachweise und Systemstatus prüfen.', 'edit_license' => 'Lizenz ändern',
+    'sync_details' => 'Synchronisation im Detail', 'assign_user' => 'Benutzer zuordnen',
+    'create_intro' => 'Lege den Verein an. Anschliessend führt dich der Einrichtungsassistent durch die weiteren Schritte.',
+    'create_account_hint' => 'Fehlt ein bestehendes Administratorkonto? Erstelle zuerst ein persönliches Konto für die Vereinszuordnung.',
+    'data_details' => 'Datengrundlage anzeigen', 'no_clubs' => 'Keine Vereine gefunden. Passe die Suche an oder erstelle einen Verein.',
+    'errors' => 'Fehler · 7 Tage', 'last_sync' => 'Letzte Synchronisation',
+    'identity' => 'Vereinsprofil', 'identity_hint' => 'Name, Kennung und Erscheinungsbild deines Vereins.',
+];

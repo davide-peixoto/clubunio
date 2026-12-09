@@ -16,7 +16,7 @@ return [
     ],
     'modes' => ['own' => 'Own OpenAI project', 'clubunio' => 'Managed by ClubUnio', 'unknown' => 'Not configured'],
     'purposes' => ['training' => 'Training', 'club' => 'Club'],
-    'tasks' => ['training' => 'Training planning', 'assistant' => 'Assistant', 'mobile' => 'Mobile app', 'unknown' => 'Other'],
+    'tasks' => ['training' => 'Training planning', 'assistant' => 'Assistant', 'mobile' => 'Mobile app', 'expense' => 'Expense receipt analysis', 'unknown' => 'Other'],
     'states' => [
         'removing' => 'Detachment pending',
         'creating' => 'Creating', 'stored' => 'Stored', 'attention' => 'Needs attention', 'archived' => 'Archived',

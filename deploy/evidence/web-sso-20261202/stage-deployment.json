@@ -1,0 +1,11 @@
+{
+  "environment": "stage",
+  "files": 13,
+  "enabled": true,
+  "idle_minutes": 60,
+  "encrypted_backup_roundtrip": true,
+  "other_cached_config_preserved": true,
+  "composer_lock_preserved": true,
+  "backup": "/root/clubunio-releases/web-sso-stage-20261202/before-1796199731205357099",
+  "ddl": 0
+}

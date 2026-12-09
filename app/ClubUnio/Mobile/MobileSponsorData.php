@@ -52,7 +52,7 @@ final class MobileSponsorData {
         abort_unless($view||$enter,403);
         $mine=$enter&&(!$view||!$create) ? array_fill_keys($s->participants($actor,$tenant,$event,['scope'=>'mine'])->whereIn('p.id',$ids)->pluck('p.id')->all(),true) : [];
         $team=!$view&&$enter ? array_fill_keys($s->participants($actor,$tenant,$event,['scope'=>'teams'])->whereIn('p.id',$ids)->pluck('p.id')->all(),true) : [];
-        $own=array_fill_keys($access->represented($actor,$tenant)->whereIn('id',$rows->pluck('member_id'))->pluck('clubora.members.id')->all(),true);
+        $own=array_fill_keys($access->represented($actor,$tenant, false, 'billing')->whereIn('id',$rows->pluck('member_id'))->pluck('clubora.members.id')->all(),true);
         $public=app(SponsorRunPublicService::class)->publicEnabled($tenant);
         return $rows->map(fn($p)=>$this->participant($actor,$tenant,$p,$summary[$p->id]??null,[
             'view'=>$view||isset($mine[$p->id])||isset($team[$p->id]),'add'=>$create||($enter&&isset($mine[$p->id])),
@@ -61,7 +61,7 @@ final class MobileSponsorData {
     public function participant(Account $actor,Tenant $tenant,object $p,?array $summary,?array $read=null): array {
         $s=app(SponsorRunService::class);
         $model=$read===null ? SponsorRunParticipant::where('tenant_id',$tenant->id)->findOrFail($p->id) : null;
-        $own=$read===null && app(MemberAccessService::class)->represented($actor,$tenant)->whereKey($p->member_id)->exists();
+        $own=$read===null && app(MemberAccessService::class)->represented($actor,$tenant, false, 'billing')->whereKey($p->member_id)->exists();
         return ['ParticipantID'=>(int)$p->id,'MitgliederID'=>(int)$p->member_id,'TeamSaisonID'=>(int)$p->team_season_id,
             'Vorname'=>$p->first_name,'Nachname'=>$p->last_name,'Team'=>$p->team_label,'ParticipationRequired'=>(bool)$p->required,
             'CheckedInAt'=>$p->checked_in_at,'Laps'=>$p->final_laps ?? $p->draft_laps,'ApprovedAt'=>$p->approved_at,'Revision'=>(int)$p->revision,

@@ -39,7 +39,11 @@ class ExpenseLinesRelationManager extends DossierRelationManager
             return $allowed;
         };
 
-        return parent::table($table)->headerActions([
+        return parent::table($table)->pushColumns([
+            \Filament\Tables\Columns\TextColumn::make('sfv_match_id')->label(trans('expense_match.match'))->prefix('#')->placeholder('–'),
+            \Filament\Tables\Columns\TextColumn::make('match_exception_label')->label(trans('expense_match.exception'))->wrap()
+                ->description(fn ($record) => $record->match_exception_reason)->color('warning'),
+        ])->headerActions([
             Action::make('newLine')->label('Position erfassen')->icon('heroicon-o-plus')->slideOver()->visible($editable)
                 ->fillForm(fn () => ['expense_revision' => $this->getOwnerRecord()->fresh()->revision, 'active' => true])
                 ->schema(fn () => ExpenseFields::line($this->getOwnerRecord()))->after(fn () => $this->financeLinesChanged())
@@ -65,7 +69,7 @@ class ExpenseLinesRelationManager extends DossierRelationManager
                 ->url(fn ($record) => route('clubunio.expenses.document', ['tenant' => Filament::getTenant()->slug, 'line' => $record->id]))->openUrlInNewTab(),
             Action::make('editLine')->label('Bearbeiten')->icon('heroicon-o-pencil-square')->iconButton()->tooltip(__('Position bearbeiten'))->slideOver()->visible($editable)
                 ->after(fn () => $this->financeLinesChanged())
-                ->fillForm(fn ($record) => $record->only(['revision', 'expense_type_id', 'game_type_id', 'opponent', 'amount', 'notes', 'active']) + ['expense_revision' => $this->getOwnerRecord()->fresh()->revision])
+                ->fillForm(fn ($record) => $record->only(['revision', 'expense_type_id', 'game_type_id', 'opponent', 'amount', 'notes', 'active', ...\App\ClubUnio\Services\ExpenseMatchIntegrity::FIELDS]) + ['expense_revision' => $this->getOwnerRecord()->fresh()->revision])
                 ->schema(fn () => ExpenseFields::line($this->getOwnerRecord()))
                 ->action(fn ($record, array $data) => FormMutation::run($this, fn () => app(ExpenseService::class)->saveLine(
                     Filament::auth()->user(), Filament::getTenant(), $this->getOwnerRecord()->id, $record->id, $data))),

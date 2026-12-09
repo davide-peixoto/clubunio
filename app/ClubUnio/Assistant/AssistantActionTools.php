@@ -8,6 +8,7 @@ use App\ClubUnio\Models\Member;
 use App\ClubUnio\Models\Tenant;
 use App\ClubUnio\Services\BackofficeReadContext;
 use App\ClubUnio\Services\BusReservationService;
+use App\ClubUnio\Services\ContributionInvoiceService;
 use App\ClubUnio\Services\ExpenseService;
 use App\ClubUnio\Services\ImpersonationService;
 use App\ClubUnio\Services\LookupTranslations;
@@ -26,7 +27,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Only these seven operations are supported. No acceptance/member creation,
+ * Only the allowlisted operations are supported. No acceptance/member creation,
  * financial release/payment, deletion, roles, URLs or external provider calls.
  * The caller owns durable approval, expiry and single-execution claims. Never
  * expose execute directly as a model tool. Keep _revision in approved arguments.
@@ -36,6 +37,8 @@ class AssistantActionTools
     private const CONTACT = ['email', 'street', 'house_number', 'postal_code', 'city', 'phone_private', 'phone_business', 'mobile'];
 
     private const OPERATIONS = [
+        'prepare_bexio_transfer' => ['invoices', 'send'],
+        'prepare_contribution_draft' => ['contributions', 'create'],
         'prepare_member_contact' => ['members', 'update'],
         'prepare_registration_review' => ['registrations', 'approve'],
         'prepare_bus_approve' => ['bus', 'approve'],
@@ -52,6 +55,7 @@ class AssistantActionTools
         $definitions = [];
         foreach (array_keys(self::OPERATIONS) as $name) {
             $properties = ['id' => $id] + match ($name) {
+                'prepare_contribution_draft' => ['season_id' => $id],
                 'prepare_member_contact' => ['changes' => ['type' => 'array', 'minItems' => 1, 'maxItems' => count(self::CONTACT),
                     'items' => $this->objectSchema(['field' => ['type' => 'string', 'enum' => self::CONTACT],
                         'value' => ['type' => ['string', 'null'], 'maxLength' => 255]])]],
@@ -74,6 +78,19 @@ class AssistantActionTools
             $this->known($name);
             $actor = $this->authorize($actor, $tenant, $name, $arguments);
             $data = $this->normalize($name, $arguments);
+            if ($name === 'prepare_bexio_transfer') {
+                $prepared = app(AssistantBexioTransfer::class)->prepare($actor, $tenant, $data['id']);
+                if (array_key_exists('_revision', $arguments)) {
+                    $this->checkRevision($arguments['_revision'], $prepared['fingerprint']);
+                }
+
+                return ['operation' => $name, 'arguments' => $data + ['_revision' => $prepared['fingerprint']],
+                    'revision' => $prepared['fingerprint'], 'preview' => ['title' => __('assistant.action.prepare_bexio_transfer'),
+                        'changes' => [$this->change('id', $data['id'], $data['id']), $this->change('subject', $prepared['recipient'], $prepared['recipient']),
+                            $this->change('contribution_cents', null, $prepared['total_cents']), $this->change('bexio_contact', null, $prepared['contact_id']),
+                            $this->change('line_count', null, $prepared['line_count'])],
+                        'effects' => [__('assistant.action.effect.bexio_transfer')]]];
+            }
             $state = $this->inspect($actor, $tenant, $name, $data, false);
             $revision = $this->fingerprint($actor, $tenant, $name, $data, $state['snapshot']);
             if (array_key_exists('_revision', $arguments)) {
@@ -93,6 +110,19 @@ class AssistantActionTools
         // Reject calls without a prepared snapshot before opening a transaction.
         $this->checkRevision($arguments['_revision'] ?? null, null);
 
+        if ($operation === 'prepare_bexio_transfer') {
+            return $this->freshContext(function () use ($actor, $tenant, $operation, $arguments) {
+                $actor = $this->authorize($actor, $tenant, $operation, $arguments);
+                $data = $this->normalize($operation, $arguments);
+                $result = app(AssistantBexioTransfer::class)->transfer($actor, $tenant, $data['id'], $arguments['_revision']);
+                if (! $result['full_transfer_verified']) {
+                    throw ValidationException::withMessages(['bexio' => trans('assistant_bexio.attention')]);
+                }
+
+                return $result;
+            });
+        }
+
         return $this->freshContext(fn () => DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $operation, $arguments) {
             $tenant = Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             $actor = $this->authorize($actor, $tenant, $operation, $arguments, true);
@@ -100,6 +130,14 @@ class AssistantActionTools
             $state = $this->inspect($actor, $tenant, $operation, $data, true);
             $this->checkRevision($arguments['_revision'], $this->fingerprint($actor, $tenant, $operation, $data, $state['snapshot']));
             $row = $state['row'];
+            if ($operation === 'prepare_contribution_draft') {
+                $invoice = app(ContributionInvoiceService::class)->create(
+                    $actor, $tenant, $data['id'], $data['season_id'], $state['calculation']['fingerprint']);
+
+                return ['operation' => $operation, 'status' => 'executed', 'id' => (int) $invoice->id,
+                    'invoice_id' => (int) $invoice->id, 'revision' => (string) $invoice->revision,
+                    'bexio_verified' => false, 'stage' => 'draft'];
+            }
             $revision = match ($operation) {
                 'prepare_member_contact' => MemberService::version(app(MemberService::class)->update($actor, $tenant, $data['id'],
                     array_column($data['changes'], 'value', 'field') + ['_version' => MemberService::version($row)])),
@@ -163,6 +201,11 @@ class AssistantActionTools
             ->when($lock, fn ($q) => $q->lockForUpdate())->first();
         abort_unless($membership && in_array($membership->role, ['admin', 'office'], true), 403);
         [$module, $function] = self::OPERATIONS[$name];
+        if ($name === 'prepare_contribution_draft') {
+            app(ModulePermissionService::class)->authorize($actor, $tenant, 'invoices', 'view');
+            app(ModulePermissionService::class)->authorize($actor, $tenant, 'invoices', 'create');
+            app(ModulePermissionService::class)->authorize($actor, $tenant, 'members', 'view');
+        }
         if ($name === 'prepare_expense_status' && ($arguments['status'] ?? null) === 'R') {
             $function = 'cancel';
         }
@@ -250,6 +293,7 @@ class AssistantActionTools
     private function inspect(Account $actor, Tenant $tenant, string $name, array $data, bool $lock): array
     {
         return match ($name) {
+            'prepare_contribution_draft' => $this->contributionDraft($actor, $tenant, $data, $lock),
             'prepare_member_contact' => $this->member($tenant, $data, $lock),
             'prepare_registration_review' => $this->registration($actor, $tenant, $data, $lock),
             'prepare_bus_approve', 'prepare_bus_reject' => $this->bus($actor, $tenant, $name, $data, $lock),
@@ -283,6 +327,23 @@ class AssistantActionTools
         }
 
         return $this->state($row, $changes, ['audit', 'contact'], [$recipient, $status]);
+    }
+
+    private function contributionDraft(Account $actor, Tenant $tenant, array $data, bool $lock): array
+    {
+        $member = app(MemberAccessService::class)->activeMembers($tenant)
+            ->when($lock, fn ($query) => $query->lockForUpdate())->findOrFail($data['id']);
+        $calculation = app(ContributionInvoiceService::class)
+            ->preview($actor, $tenant, $data['id'], $data['season_id']);
+        if (AssistantContributionTools::classification($calculation) !== 'missing') {
+            $this->invalid('id', 'business');
+        }
+
+        return $this->state($member, [
+            $this->change('subject', $calculation['member'], $calculation['member']),
+            $this->change('season', $calculation['season'], $calculation['season']),
+            $this->change('contribution_cents', null, $calculation['net_cents']),
+        ], ['audit', 'contribution_draft'], [$calculation]) + ['calculation' => $calculation];
     }
 
     private function registration(Account $actor, Tenant $tenant, array $data, bool $lock): array

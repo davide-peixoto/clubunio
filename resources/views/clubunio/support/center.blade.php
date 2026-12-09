@@ -91,6 +91,14 @@
             <h3>{{ trans('support.updates') }}</h3>
             @foreach($updates as $post)<p>{{ $post->body }}</p>@endforeach
         @endif
+        @if($staff && !$platform && !empty($selected->platform_support_open))
+        <form method="post" enctype="multipart/form-data">@csrf<input type="hidden" name="ticket" value="{{ $selected->id }}">
+            <h3>{{ trans('owner_erpnext.reply_to_owner') }}</h3><p>{{ trans('owner_erpnext.staff_reply_help') }}</p>
+            <label>{{ trans('support.body') }}<textarea name="body" maxlength="10000" required></textarea></label>
+            <label>{{ trans('support.attachment') }}<input type="file" name="attachment" accept="image/png,image/jpeg,application/pdf"></label>
+            <button name="operation" value="platform_reply">{{ trans('support.reply') }}</button>
+        </form>
+        @endif
         @if($selected->status !== 'closed')
             <form method="post" enctype="multipart/form-data">@csrf
                 <input type="hidden" name="ticket" value="{{ $selected->id }}">

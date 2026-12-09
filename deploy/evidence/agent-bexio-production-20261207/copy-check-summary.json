@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "release_id": "f4fc06a1579d4d1ba8d3b24b80c35b08",
+  "source_commit": "acb02dbdbee03212b36d0a065d9b52eda5f25343",
+  "schema_sha256": "2c27ea69429a43833bbc55b8cbdf1f4f7aa6a91d3efdc58630016c7c183865f1",
+  "native_checks": 273,
+  "merge": {
+    "inserted": 6,
+    "updated": 144,
+    "missing_review": 0,
+    "conflicts": 0
+  },
+  "repeat_writes": 0,
+  "live_writes": false,
+  "completed_utc": "2026-12-07T09:17:37.606785+00:00",
+  "cleanup": {
+    "pending": []
+  }
+}

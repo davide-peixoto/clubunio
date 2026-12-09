@@ -27,15 +27,13 @@ class WorkspaceLegacyFormComponentsTest extends TestCase
             $this->assertStringContainsString('@csrf', $source, $view);
             $this->assertStringContainsString("@include('clubunio.workspace.context')", $source, $view);
             $this->assertDoesNotMatchRegularExpression('/<x-filament::(?:button|icon-button)\b[^>]*\sclass="(?:primary|icon-button)"/', $source);
-            $file = tempnam(sys_get_temp_dir(), 'clubunio-blade-');
-            try {
-                file_put_contents($file, Blade::compileString($source));
-                $lint = new Process([PHP_BINARY, '-l', $file]);
-                $lint->run();
-                $this->assertTrue($lint->isSuccessful(), $view.': '.$lint->getOutput().$lint->getErrorOutput());
-            } finally {
-                unlink($file);
-            }
+            // Keep the real PHP compiler check without shared Windows temp-file I/O.
+            // Concurrent complete suites can delay child-process startup considerably.
+            $lint = new Process([PHP_BINARY, '-l']);
+            $lint->setInput(Blade::compileString($source));
+            $lint->setTimeout(180);
+            $lint->run();
+            $this->assertTrue($lint->isSuccessful(), $view.': '.$lint->getOutput().$lint->getErrorOutput());
         }
     }
 
@@ -142,7 +140,7 @@ class WorkspaceLegacyFormComponentsTest extends TestCase
         foreach ([true, false] as $ready) {
             $source = preg_replace('/@extends\([^\n]+\)\r?\n/', '', $this->source('bexio/connection'));
             $html = Blade::render(str_replace(["@section('native-content')", '@endsection'], '', $source), [
-                'tenant' => (object) ['slug' => 'fixture'], 'connected' => false, 'ready' => $ready,
+                'tenant' => (object) ['slug' => 'fixture'], 'connected' => false, 'ready' => $ready, 'active' => true,
                 'callback' => 'https://example.invalid/bexio/callback',
             ]);
             $xpath = $this->xpath($html);

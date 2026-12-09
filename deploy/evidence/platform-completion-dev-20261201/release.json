@@ -1,0 +1,129 @@
+{
+  "recorded_at": "2026-12-01T09:47:03.799791+00:00",
+  "environment": "dev",
+  "source_commit": "17d9af4b064d4b33438e6e3fd24ba6c3277b4832",
+  "release": "/var/www/svs-laravel/releases/20261128-clubunio-bexio-members-v1",
+  "runtime_files": 56,
+  "migrations": 2,
+  "new_tables": 8,
+  "backup": {
+    "database": "clubunio_dev",
+    "cipher_sha256": "c81645cbf6da1f9b47a0ae77368bfb0338bbaf8ee26f1e7d7c1e8d5ce161afea",
+    "decode_verified": true,
+    "restore_verified": true,
+    "restored_tables": 314,
+    "migrations": 2,
+    "new_tables": 8,
+    "live_ddl_rollback_verified": true
+  },
+  "ddl": {
+    "database": "clubunio_dev",
+    "migrations": 2,
+    "new_tables": 8,
+    "backup_verified": true,
+    "ddl_sha256": "7eeb8f444faef1a2805e1809d777481c0577e9a9d9e53a0bd1201fd053f748b9",
+    "cipher_sha256": "c81645cbf6da1f9b47a0ae77368bfb0338bbaf8ee26f1e7d7c1e8d5ce161afea"
+  },
+  "native_checks": {
+    "render": 16,
+    "completion": 26,
+    "relations": 41
+  },
+  "native_fixture_rollback": true,
+  "ci": {
+    "run_id": 46620433000,
+    "job_id": 142548444544,
+    "url": "https://github.com/davide-peixoto/clubunio/actions/runs/46620433000",
+    "status": "success",
+    "tests": 130,
+    "assertions": 1068,
+    "skipped": 0,
+    "postgresql_cases": 8
+  },
+  "local": {
+    "tests": 122,
+    "assertions": 940,
+    "translations": "pass",
+    "json_keys": 3076,
+    "languages": [
+      "de",
+      "en"
+    ],
+    "react_loopback_chrome": "pass"
+  },
+  "verification": {
+    "files_verified": 56,
+    "mismatches": [],
+    "native_authentication_unchanged": true,
+    "existing_env_bytes_preserved": true,
+    "maintenance": false
+  },
+  "timers": {
+    "pi_local": "active",
+    "pi_retention": "active",
+    "vps_public": "active"
+  },
+  "fpm_status": {
+    "loopback_measured": true,
+    "public_http_status": 404
+  },
+  "binding_route": {
+    "enabled": true,
+    "host": "svs-pi-server",
+    "path_prefix": "/.well-known/clubunio-binding/",
+    "other_dotpaths_unchanged": true,
+    "before_sha256": "a4bde86ed407eafd41fc40c999c2bb67d6206bc99c6716e8d6073f3b745986f7",
+    "after_sha256": "cd651587bdd360fce864c0a18e6f3618ee373ebd188e4f53246ece1af83ad2e2"
+  },
+  "independent_monitor": {
+    "environment": "dev",
+    "timer": "active",
+    "service_result": "success",
+    "user": "clubunio-monitor",
+    "private_config_mode": "0600",
+    "spool_mode": "0700",
+    "public_target": "https://dev.clubunio.ch/up",
+    "ingest_authenticated": true
+  },
+  "provider_acceptance": {
+    "tenant_id": 4,
+    "host": "dev-clubunio.svsissach.ch",
+    "dns": "pass",
+    "tls": "pass",
+    "instance_binding": "pass",
+    "ownership_challenge": "pending",
+    "dns_provider": "microsoft365",
+    "dns_mutation": "manual_guided",
+    "smtp": "unconfigured",
+    "openai": "unconfigured",
+    "no_mail_submitted": true,
+    "no_openai_request": true,
+    "no_dns_records_changed": true
+  },
+  "browser": {
+    "live_authenticated_acceptance": "blocked_by_chrome_dns",
+    "error": "DNS_PROBE_FINISHED_NXDOMAIN",
+    "local_react_navigation_and_dialogs": "pass"
+  },
+  "payment_automation": false,
+  "stage_prod_modified": false,
+  "initial_source_commit": "7afa423ea0945640d2dea6019a98cb0a6cc6dfea",
+  "native_checks_source_commit": "7afa423ea0945640d2dea6019a98cb0a6cc6dfea",
+  "react_followup": {
+    "files": 2,
+    "targeted_protocol_tests": 13,
+    "targeted_protocol_assertions": 111,
+    "full_ci": "success"
+  },
+  "initial_ci": {
+    "run_id": 46617449461,
+    "job_id": 142538118362,
+    "url": "https://github.com/davide-peixoto/clubunio/actions/runs/46617449461",
+    "status": "success",
+    "tests": 130,
+    "assertions": 1068,
+    "skipped": 0,
+    "postgresql_cases": 8
+  },
+  "existing_config_values_unchanged": true
+}

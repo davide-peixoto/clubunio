@@ -233,6 +233,18 @@ class BexioInvoiceImportUiTest extends TestCase
         $this->assertTrue($actions['editHeader']->isVisible());
     }
 
+    public function test_archived_native_invoice_keeps_restore_without_requesting_an_active_source(): void
+    {
+        $this->work->shouldReceive('providerOwned')->once()->andReturnFalse();
+        $this->work->shouldNotReceive('source');
+        $page = $this->invoicePage();
+        $page->record->forceFill(['active' => false, 'bexio_invoice_id' => null, 'legacy_id' => null]);
+        $page->record->setRelation('workflowStatus', (new \App\ClubUnio\Models\InvoiceWorkflowStatus)->forceFill(['code' => 'cancelled']));
+        $actions = collect((new \ReflectionMethod(ViewInvoice::class, 'getHeaderActions'))->invoke($page))->keyBy(fn ($action) => $action->getName());
+        $this->assertTrue($actions['document']->isHidden());
+        $this->assertTrue($actions['restore']->isVisible());
+    }
+
     public static function amounts(): array
     {
         return [[10810, 'CHF 108.10'], ['5', 'CHF 0.05'], [0, 'CHF 0.00'], [-5, 'CHF -0.05'],

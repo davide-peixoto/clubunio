@@ -146,6 +146,7 @@ class ExpenseService
         $data = Validator::make($input, ['revision' => 'required|integer|min:1', 'status_id' => 'required|integer', 'reason' => 'required|string|min:10|max:500'])->validate();
 
         return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $data) {
+            app(ExpenseMatchIntegrity::class)->lock($tenant);
             $expense = $this->visible($actor, $tenant)->lockForUpdate()->findOrFail($id);
             $this->revision($expense, $data['revision']);
             $status = ExpenseStatus::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)->findOrFail($data['status_id']);
@@ -153,6 +154,10 @@ class ExpenseService
                 return $expense;
             }
             abort_unless(in_array($status->code, $this->targets($actor, $tenant, $expense), true), 403);
+            if (in_array($status->code, ['O', 'F', 'Z'], true)) {
+                // Check before native lifecycle triggers reacquire claims, for a useful conflict response.
+                app(ExpenseMatchIntegrity::class)->validateLines($tenant, $expense);
+            }
             if (in_array($status->code, ['F', 'Z'], true)) {
                 if (app(DocumentUploadService::class)->table()->where('tenant_id', $tenant->id)->where('kind', 'expense')->where('state', 'pending')
                     ->whereIn('object_id', $expense->activeLines()->select('id'))->exists()) {
@@ -183,6 +188,7 @@ class ExpenseService
                 $values += ['paid_on' => $today, 'paid_by' => $actor->username];
             }
             $expense->forceFill($values)->save();
+            app(ExpenseMatchIntegrity::class)->sync($tenant, $expense, in_array($status->code, ['O', 'F', 'Z'], true));
             $this->audit($actor, $tenant, 'expenses', $expense->id, $before, $values + ['reason' => $data['reason']]);
             app(ExpenseMessageService::class)->record($tenant, $expense->fresh(['status', 'member', 'season', 'round', 'teamSeason.team']));
 
@@ -212,6 +218,7 @@ class ExpenseService
         $this->fields($input, ['revision', 'member_id', 'team_season_id', 'bank_account_id', 'round_id', 'notes']);
 
         return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $input) {
+            app(ExpenseMatchIntegrity::class)->lock($tenant);
             $e = $id ? $this->visible($actor, $tenant)->lockForUpdate()->findOrFail($id) : new Expense;
             if ($id) {
                 abort_unless($this->editable($actor, $tenant, $e), 403);
@@ -269,9 +276,10 @@ class ExpenseService
 
     public function saveLine(Account $actor, Tenant $tenant, int $expenseId, ?int $id, array $input): ExpenseLine
     {
-        $this->fields($input, ['revision', 'expense_revision', 'expense_type_id', 'game_type_id', 'opponent', 'amount', 'notes', 'active']);
+        $this->fields($input, ['revision', 'expense_revision', 'expense_type_id', 'game_type_id', 'opponent', 'amount', 'notes', 'active', ...ExpenseMatchIntegrity::FIELDS]);
 
         return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $expenseId, $id, $input) {
+            app(ExpenseMatchIntegrity::class)->lock($tenant);
             $e = $this->visible($actor, $tenant)->lockForUpdate()->findOrFail($expenseId);
             abort_unless($this->editable($actor, $tenant, $e, $id ? 'update' : 'create'), 403);
             $this->revision($e, $input['expense_revision'] ?? 0);
@@ -279,15 +287,17 @@ class ExpenseService
             if ($id) {
                 $this->revision($line, $input['revision'] ?? 0);
             }
-            $fields = ['expense_type_id', 'game_type_id', 'opponent', 'amount', 'notes', 'active'];
+            $fields = ['expense_type_id', 'game_type_id', 'opponent', 'amount', 'notes', 'active', ...ExpenseMatchIntegrity::FIELDS];
             $values = array_replace($id ? $line->only($fields) : ['active' => true], array_intersect_key($input, array_flip($fields)));
             $rules = ['expense_type_id' => ['required', 'integer', Rule::exists('clubunio.clubora.expense_types', 'id')->where(fn ($q) => $q->where('tenant_id', $tenant->id)->where('active', true))],
                 'game_type_id' => ['nullable', 'integer', Rule::exists('clubunio.clubora.game_types', 'id')->where(fn ($q) => $q->where('tenant_id', $tenant->id)->where('active', true))],
-                'amount' => ['nullable', 'regex:/^\d{1,9}(\.\d{1,4})?$/'], 'opponent' => 'nullable|string|max:255', 'notes' => 'nullable|string|max:4000', 'active' => 'required|boolean'];
+                'amount' => ['nullable', 'regex:/^\d{1,9}(\.\d{1,4})?$/'], 'opponent' => 'nullable|string|max:255', 'notes' => 'nullable|string|max:4000', 'active' => 'required|boolean',
+                'sfv_match_id' => 'nullable|integer|min:1', 'match_exception_kind' => 'nullable|in:tournament,other', 'match_exception_label' => 'nullable|string|max:255', 'match_exception_reason' => 'nullable|string|max:1000'];
             $data = Validator::make($values, $rules)->validate();
             if ($id && (bool) $line->active !== (bool) $data['active']) {
                 abort_unless($this->editable($actor, $tenant, $e, $data['active'] ? 'restore' : 'deactivate'), 403);
             }
+            $data = app(ExpenseMatchIntegrity::class)->prepare($tenant, $e, $data, $id ? $line : null);
             $changed = ! $id || (int) $line->expense_type_id !== (int) $data['expense_type_id'];
             $suggested = $changed ? $this->suggestion($tenant, $e, $data['expense_type_id']) : $line->suggested_amount;
             if (($data['amount'] ?? null) === null && $suggested !== null) {
@@ -299,6 +309,7 @@ class ExpenseService
             $before = $id ? $line->only($fields) : null;
             $data += ['suggested_amount' => $suggested, 'suggestion_accepted' => $suggested === null || $this->units($data['amount']) === $this->units($suggested)];
             $line->forceFill($data + ['tenant_id' => $tenant->id, 'expense_id' => $e->id, 'revision' => $id ? $line->revision + 1 : 1])->save();
+            app(ExpenseMatchIntegrity::class)->sync($tenant, $e);
             $e->forceFill(['revision' => $e->revision + 1])->save();
             $this->audit($actor, $tenant, 'expense_lines', $line->id, $before, $data);
 

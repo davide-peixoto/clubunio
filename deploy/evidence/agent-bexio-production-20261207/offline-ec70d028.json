@@ -1,0 +1,10 @@
+{
+  "source_commit": "ec70d0280eee6a0a25260010a373e0386048757e",
+  "runner": ".githooks/pre-push / tools/pre-push-checks.py",
+  "passed": 2674,
+  "assertions": 151890,
+  "skipped_explicit_native_opt_ins": 1296,
+  "duration_seconds": 1655.72,
+  "translations": 3092,
+  "push_outcome": "rejected_due_to_concurrent_remote_ref_update"
+}

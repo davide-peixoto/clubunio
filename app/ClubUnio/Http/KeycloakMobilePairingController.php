@@ -16,7 +16,10 @@ final class KeycloakMobilePairingController
 
     public static function available(string $origin): bool
     {
-        return config('clubunio-security.enabled') === true && KeycloakMobileAssurance::level() !== null
+        return config('clubunio-security.enabled') === true
+            && config('clubunio-verein-oidc.enabled') === true
+            && config('clubunio-verein-oidc.mobile_enabled') === true
+            && KeycloakMobileAssurance::level() !== null
             && ((config('clubunio-security.origin') === $origin && config('clubunio-verein-oidc.origin') === $origin)
                 || app(\App\ClubUnio\Services\VereinOidcDomain::class)->configuration(Request::create($origin)) !== null);
     }

@@ -130,10 +130,11 @@ class ClubUnioPanelProvider extends PanelProvider
             ->renderHook('panels::footer', fn () => view('clubunio.brand.panel-attribution'))
             ->renderHook('panels::body.end', fn () => auth('clubunio')->check() ? view('clubunio.support.launcher') : '')
             ->renderHook('panels::body.end', fn () => view('clubunio.workspace.tools'))
+            ->renderHook('panels::body.end', fn () => view('clubunio.session-activity'))
             ->renderHook('panels::auth.login.form.after', fn () => view('clubunio.language-switcher'))
             ->renderHook('panels::topbar.end', fn () => view('clubunio.react-navigation'))
             ->renderHook('panels::topbar.end', fn () => view('clubunio.language-switcher'))
-            ->assets([Css::make('clubunio', public_path('css/svs.css'))->html('<link href="/css/svs.css?v=language-header-v4" rel="stylesheet" data-navigate-track />')])
+            ->assets([Css::make('clubunio', public_path('css/svs.css'))->html('<link href="/css/svs.css?v=dossier-tabs-v5" rel="stylesheet" data-navigate-track />')])
             ->tenant(Tenant::class, slugAttribute: 'slug', ownershipRelationship: 'tenant')
             ->tenantMenu(false)
             ->tenantMiddleware([UseActiveTenant::class], isPersistent: true)
@@ -147,6 +148,7 @@ class ClubUnioPanelProvider extends PanelProvider
             ->resources([
                 AnnouncementResource::class,
                 MaterialReceiptResource::class,
+                \App\ClubUnio\Resources\TeamMaterialResource::class,
                 LegacyMaterialReceiptResource::class,
                 MemberChangeRequestResource::class,
                 ClubEventResource::class,
@@ -201,6 +203,7 @@ class ClubUnioPanelProvider extends PanelProvider
                 MemberDocumentResource::class,
                 MemberResource::class, SettingResource::class,
                 \App\ClubUnio\Resources\MobileAppAnnouncementResource::class,
+                \App\ClubUnio\Resources\MobileModuleReleaseResource::class,
                 \App\ClubUnio\Resources\MobileKeyboxResource::class,
                 TeamResource::class, TeamSeasonResource::class,
                 SeasonResource::class, RegistrationResource::class,
@@ -218,6 +221,7 @@ class ClubUnioPanelProvider extends PanelProvider
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
+                \App\ClubUnio\Http\OwnerSupportMiddleware::class,
                 \App\ClubUnio\Http\RequireStrongWebSession::class,
                 \App\ClubUnio\Http\UseLanguage::class,
                 AuthenticateSession::class,
@@ -229,7 +233,8 @@ class ClubUnioPanelProvider extends PanelProvider
             ])->authMiddleware([Authenticate::class])
             ->pages([\App\ClubUnio\Pages\TenantAiSettings::class])
             ->pages([\App\ClubUnio\Pages\PersonalProfile::class])
-            ->pages([\App\ClubUnio\Pages\Clubhouse::class])
+            ->pages([\App\ClubUnio\Pages\Clubhouse::class, \App\ClubUnio\Pages\ClubhouseRequests::class])
+            ->pages([\App\ClubUnio\Pages\MaterialInventory::class, \App\ClubUnio\Pages\MigrationReviews::class])
             ->userMenuItems([
                 'personal-profile' => \Filament\Actions\Action::make('personal-profile')
                     ->label(fn () => trans('account-security.profile_title'))

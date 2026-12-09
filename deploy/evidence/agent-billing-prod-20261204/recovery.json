@@ -1,0 +1,12 @@
+{
+  "recovered_previous_approved_permit": true,
+  "schema_and_runtime_unchanged": true,
+  "current_native_business_state_preserved": true,
+  "independent_changed_tables": [
+    "automatic_team_planning_settings"
+  ],
+  "recovery_native_checks": 272,
+  "new_permit_created": false,
+  "live_delta_writes": 0,
+  "previous_release": "5293443095fc4d4d8c062cea699610fc"
+}

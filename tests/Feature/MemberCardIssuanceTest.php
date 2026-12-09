@@ -27,8 +27,8 @@ class MemberCardIssuanceTest extends TestCase
         $this->db->beginTransaction();
         $this->db->statement("SET LOCAL application_name='member-card-synthetic-rollback'");
         $this->tenant = Tenant::create(['slug' => 'card-qa-'.bin2hex(random_bytes(5)), 'name' => 'Synthetic Card Club']);
-        $status = new MemberStatus; $status->forceFill(['tenant_id' => $this->tenant->id, 'name' => 'Explicitly eligible', 'member_card_eligible' => true, 'active' => true])->save();
-        $type = new MemberType; $type->forceFill(['tenant_id' => $this->tenant->id, 'name' => 'Synthetic', 'active' => true])->save();
+        $status = new MemberStatus; $status->forceFill(['tenant_id' => $this->tenant->id, 'code' => 'qa', 'name' => 'Explicitly eligible', 'member_card_eligible' => true, 'active' => true])->save();
+        $type = new MemberType; $type->forceFill(['tenant_id' => $this->tenant->id, 'code' => 'qa', 'name' => 'Synthetic', 'active' => true])->save();
         $this->member = new Member; $this->member->forceFill(['tenant_id' => $this->tenant->id,
             'first_name' => 'Synthetic', 'last_name' => 'Card Holder', 'status_id' => $status->id, 'type_id' => $type->id,
             'birth_date' => '2007-08-06', 'email' => 'PRIVATE@example.invalid', 'mother_name' => 'PRIVATE PARENT'])->save();

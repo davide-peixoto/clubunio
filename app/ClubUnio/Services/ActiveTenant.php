@@ -18,6 +18,11 @@ class ActiveTenant
 
     public function resolve(Request $request): Tenant
     {
+        if (app(OwnerSupport::class)->active()) {
+            $tenant = app(OwnerSupport::class)->tenant($request->user('clubunio'));
+            abort_unless($tenant, 403);
+            return $tenant;
+        }
         if ($simulation = $request->attributes->get('clubunio_impersonation')) {
             $tenant = Tenant::findOrFail($simulation->tenant_id);
             abort_unless($request->user('clubunio')?->canAccessTenant($tenant), 403);

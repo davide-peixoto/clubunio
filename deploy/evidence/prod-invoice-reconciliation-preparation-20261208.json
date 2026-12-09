@@ -1,0 +1,50 @@
+{
+  "production_applied": false,
+  "production_ledger": 53,
+  "source_code_commit": "0d762c9c",
+  "source_invoice_count": 3361,
+  "source_get_count": 4494,
+  "invoice_copy": {
+    "category_assigned": 9602,
+    "season_assigned": 2379,
+    "workflow_assigned": 3353,
+    "payment_status_updated": 1,
+    "line_status_updated": 1,
+    "contribution_lines_assigned": 1913,
+    "bindings_confirmed": 416,
+    "native_amount_differences_preserved": 20,
+    "calendar_year_unassigned": 307,
+    "invoices_changed": 9653,
+    "repeat_writes": 0,
+    "protected_fingerprints": 365,
+    "rollback_preserved_tables": 362,
+    "outbound": 0,
+    "classified_delta_preserved": true,
+    "classified_delta_repeat_writes": 0
+  },
+  "gate_candidate_copy": {
+    "status": "passed",
+    "schema_migrations": 199,
+    "schema_sha256": "2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf",
+    "native_checks": 285,
+    "merge": {
+      "inserted": 3,
+      "updated": 91,
+      "conflicts": 0,
+      "missing_review": 0
+    },
+    "repeat_writes": 0,
+    "new_inactive_membership_audit": true,
+    "unexpected_native_trigger_rollback": true,
+    "canonical_representative_protection": true,
+    "cleanup_pending": [],
+    "gate_sha256": "c16e8e3f7da4b3ca26a58ceec7f33a64ca05efa70e80446e9adcc5fbf826f154"
+  },
+  "offline_targeted": {
+    "backend_tests": 42,
+    "assertions": 704,
+    "gate_tests": 17,
+    "translation_keys": 3092
+  },
+  "pending": "Explicit operator exception for the documented one-time tested release-wrapper bootstrap; then normal guarded invoice release"
+}

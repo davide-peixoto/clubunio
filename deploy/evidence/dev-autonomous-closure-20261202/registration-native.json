@@ -1,0 +1,24 @@
+{
+  "target": "dev",
+  "checks": [
+    "preview_classifies",
+    "preview_no_writes",
+    "preserved_mother_name",
+    "preserved_mother_email",
+    "preserved_mother_mobile",
+    "preserved_billing_recipient_id",
+    "preserved_notes",
+    "preserved_ahv",
+    "no_login_nomination",
+    "explicit_billing_preserved",
+    "no_contact_or_authority_created",
+    "idempotent",
+    "accepted_untouched",
+    "stale_rejected",
+    "revocation",
+    "no_outbound"
+  ],
+  "rollback": true,
+  "failed": false,
+  "outbound": 0
+}

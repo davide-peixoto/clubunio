@@ -18,6 +18,7 @@ final class SupportAccess
         abort_unless(app(MemberAccessService::class)->canEnter($actor, $tenant)
             || app(ModulePermissionService::class)->canEnter($actor, $tenant), 403);
 
+        if (app(OwnerSupport::class)->allows($actor, $tenant)) return 'admin';
         return (string) DB::connection('clubunio')->table('clubora.tenant_accounts')
             ->where('tenant_id', $tenant->id)->where('account_id', $actor->id)->value('role');
     }

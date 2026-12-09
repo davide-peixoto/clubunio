@@ -1,0 +1,11 @@
+{
+  "target": "stage",
+  "applied": true,
+  "schema_backup": "/root/clubunio-releases/agent-bexio-db-stage-1796391686017783126/schema-before.dump.enc",
+  "backup_decode_verified": true,
+  "ddl_rollback_verified": true,
+  "ddl_sha256": "b1e6fdf8fe6d026ee5e6048795356ae27713502552dbab2198b9a58b56075ba4",
+  "new_ledger_rows": 0,
+  "existing_business_data_changed": false,
+  "runtime_delete_truncate_revoked": true
+}

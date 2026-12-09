@@ -186,7 +186,7 @@ class SponsorRunService
         return $q->where(function ($q) use ($scope, $access, $actor, $tenant) {
             $q->whereRaw('1=0');
             if (in_array($scope, ['all', 'mine'], true)) {
-                $q->orWhereIn('p.member_id', $access->represented($actor, $tenant)->select('clubora.members.id'));
+                $q->orWhereIn('p.member_id', $access->represented($actor, $tenant, false, 'billing')->select('clubora.members.id'));
             }
             if (in_array($scope, ['all', 'teams'], true)) {
                 $q->orWhereIn('p.member_id', $this->db()->table('clubora.team_players')->where('tenant_id', $tenant->id)->where('active', true)

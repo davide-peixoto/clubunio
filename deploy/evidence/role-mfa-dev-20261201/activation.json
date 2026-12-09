@@ -1,0 +1,108 @@
+{
+  "environment": "dev",
+  "changed_bindings": [
+    {
+      "before": {
+        "client_id": "clubunio-sv-sissach-dev",
+        "binding_name": "browser",
+        "alias": "clubunio-verein-dev-mfa"
+      },
+      "after": {
+        "client_id": "clubunio-sv-sissach-dev",
+        "binding_name": "browser",
+        "alias": "clubunio-verein-dev-stepup-v3"
+      }
+    },
+    {
+      "before": {
+        "client_id": "clubunio-verein-dev",
+        "binding_name": "browser",
+        "alias": "clubunio-verein-dev-mfa"
+      },
+      "after": {
+        "client_id": "clubunio-verein-dev",
+        "binding_name": "browser",
+        "alias": "clubunio-verein-dev-stepup-v3"
+      }
+    }
+  ],
+  "all_other_bindings_unchanged": true,
+  "realm_browser_unchanged": true,
+  "all_client_rows_and_attributes_unchanged": true,
+  "stage_prod_unchanged": true,
+  "console_logout_side_effect_reverted": true,
+  "bindings_before": [
+    {
+      "client_id": "clubunio-platform-prod",
+      "binding_name": "browser",
+      "alias": "clubunio-verein-dev-mfa"
+    },
+    {
+      "client_id": "clubunio-platform-stage",
+      "binding_name": "browser",
+      "alias": "clubunio-verein-dev-mfa"
+    },
+    {
+      "client_id": "clubunio-sv-sissach-dev",
+      "binding_name": "browser",
+      "alias": "clubunio-verein-dev-mfa"
+    },
+    {
+      "client_id": "clubunio-verein-dev",
+      "binding_name": "browser",
+      "alias": "clubunio-verein-dev-mfa"
+    },
+    {
+      "client_id": "clubunio-verein-prod",
+      "binding_name": "browser",
+      "alias": "clubunio-verein-dev-mfa"
+    },
+    {
+      "client_id": "clubunio-verein-stage",
+      "binding_name": "browser",
+      "alias": "clubunio-verein-dev-mfa"
+    }
+  ],
+  "bindings_after": [
+    {
+      "client_id": "clubunio-platform-prod",
+      "binding_name": "browser",
+      "alias": "clubunio-verein-dev-mfa"
+    },
+    {
+      "client_id": "clubunio-platform-stage",
+      "binding_name": "browser",
+      "alias": "clubunio-verein-dev-mfa"
+    },
+    {
+      "client_id": "clubunio-sv-sissach-dev",
+      "binding_name": "browser",
+      "alias": "clubunio-verein-dev-stepup-v3"
+    },
+    {
+      "client_id": "clubunio-verein-dev",
+      "binding_name": "browser",
+      "alias": "clubunio-verein-dev-stepup-v3"
+    },
+    {
+      "client_id": "clubunio-verein-prod",
+      "binding_name": "browser",
+      "alias": "clubunio-verein-dev-mfa"
+    },
+    {
+      "client_id": "clubunio-verein-stage",
+      "binding_name": "browser",
+      "alias": "clubunio-verein-dev-mfa"
+    }
+  ],
+  "client_settings_digest_before": {
+    "algorithm": "sha256",
+    "value": "709088e60aefe026dcd362cf815c303adb490f948715fe88e09c7b276909f781"
+  },
+  "client_settings_digest_after": {
+    "algorithm": "sha256",
+    "value": "709088e60aefe026dcd362cf815c303adb490f948715fe88e09c7b276909f781"
+  },
+  "synthetic_test_identities_remaining": 0,
+  "role_mfa_policy_activated": false
+}

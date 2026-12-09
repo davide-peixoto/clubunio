@@ -59,6 +59,11 @@ final class ChatAccess
         $this->remember($actor, $tenant, 'enter', function () use ($actor, $tenant) {
             $fresh = app(MobileReadContext::class)->freshActor($actor);
             abort_unless($fresh?->active && !$fresh->api_only, 403);
+            app(\App\ClubUnio\Services\ChatParentalConsent::class)->authorize($fresh, $tenant);
+        if (app(\App\ClubUnio\Services\MobileModuleReleases::class)->enabled()) {
+            abort_unless(in_array('Chat', app(\App\ClubUnio\Services\MobileModuleSettings::class)->visibleKeys($actor,$tenant), true), 403);
+        }
+
             if ($this->isProfile($fresh, $tenant)) {
                 app(ModulePermissionService::class)->authorize($fresh, $tenant, 'chat', 'view');
             } else {
@@ -79,7 +84,7 @@ final class ChatAccess
             catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) { return false; }
             $permissions = app(ModulePermissionService::class);
             if ($this->isProfile($actor, $tenant)) return $permissions->allows($actor, $tenant, 'chat', $function);
-            if (in_array($function, ['announce', 'groups'], true)) {
+            if (in_array($function, ['announce', 'groups', 'create_group'], true)) {
                 $role = $this->remember($actor, $tenant, 'role', fn () => app(MemberAccessService::class)->membership($actor, $tenant)?->role);
                 return in_array($role, ['admin', 'office'], true);
             }
@@ -106,6 +111,11 @@ final class ChatAccess
             request()->attributes->remove($context);
         }
         abort_unless($this->allows($actor, $tenant, $function), 403);
+    }
+
+    public function childSafetyNotice(Account $actor, Tenant $tenant): bool
+    {
+        return $this->remember($actor,$tenant,'child-safety-notice',fn()=>app(\App\ClubUnio\Services\ChatParentalConsent::class)->needsSafetyNotice($actor,$tenant));
     }
 
     public function admin(Account $actor, Tenant $tenant): bool
@@ -143,18 +153,24 @@ final class ChatAccess
     private function profileContacts(Account $actor, Tenant $tenant)
     {
         // Profiles can initiate contact with the office, never discover arbitrary private pairs.
-        return DB::connection('clubunio')->table('clubora.accounts as a')
+        $query=DB::connection('clubunio')->table('clubora.accounts as a')
             ->join('clubora.tenant_accounts as ta', 'ta.account_id', '=', 'a.id')
             ->where('ta.tenant_id', $tenant->id)->whereIn('ta.role', ['admin', 'office'])
             ->where('a.active', true)->where('a.api_only', false)->where('a.id', '<>', $actor->id)
             ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('clubora.chat_blocks as b')->where('b.tenant_id', $tenant->id)
                 ->where(fn ($q) => $q->where(fn ($q) => $q->where('b.account_id', $actor->id)->whereColumn('b.other_account_id', 'a.id'))
                     ->orWhere(fn ($q) => $q->whereColumn('b.account_id', 'a.id')->where('b.other_account_id', $actor->id))));
+        return app(\App\ClubUnio\Services\MobileModuleReleases::class)->restrictContacts($query,$tenant,'a','ta');
     }
 
     public function canContact(Account $actor, Account $other, Tenant $tenant): bool
     {
         $this->enter($actor, $tenant);
+        if (app(\App\ClubUnio\Services\MobileModuleReleases::class)->enabled()) {
+            try { $this->enter($other,$tenant); }
+            catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) { return false; }
+        }
+        if (!app(\App\ClubUnio\Services\ChatParentalConsent::class)->allows($other,$tenant)) return false;
         $profile = $this->isProfile($actor, $tenant);
         $otherProfile = $this->isProfile($other, $tenant);
         if (!$profile && !$otherProfile) return app(MobileAccess::class)->canContact($actor, $other, $tenant);

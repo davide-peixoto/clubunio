@@ -17,7 +17,10 @@ final class PermissionCatalog
         'field_availability' => 'Platzverfügbarkeit und Bemerkungen', 'signage' => 'Signage',
         'announcements' => 'Ankündigungen', 'chat' => 'Chats', 'events' => 'Veranstaltungen',
         'sponsor_runs' => 'Sponsorenlauf',
+        'team_material' => 'team_material.title',
+        'material_inventory' => 'material_inventory.title',
         'clubhouse_hours' => 'clubhouse.hours_permission', 'clubhouse_menus' => 'clubhouse.menus_permission',
+        'clubhouse_requests' => 'clubhouse_requests.permission',
         'reports' => 'Listen und Auswertungen', 'catalogs' => 'Stammdaten',
         'templates' => 'Nachrichtenvorlagen', 'social_media' => 'Social Media', 'tasks' => 'work_hub.tasks',
     ];
@@ -32,22 +35,34 @@ final class PermissionCatalog
         'transfer' => 'Saisonübernahme',
         'poll' => 'Umfragen erstellen', 'announce' => 'Vereinsnachrichten veröffentlichen',
         'moderate' => 'Gruppenmeldungen moderieren', 'groups' => 'Alle Mannschafts- und Staffchats anzeigen',
+        'create_group' => 'club_chat_groups.create_permission',
+        'issue' => 'team_material.issue', 'return' => 'team_material.return',
+        'loss' => 'team_material.loss', 'damage' => 'team_material.damage',
+        'replacement' => 'team_material.replacement', 'carryover' => 'team_material.carryover',
+        'catalogs' => 'team_material.catalogs',
         'schedule' => 'Automatische Beiträge planen', 'assign' => 'work_hub.assign_right', 'complete' => 'work_hub.complete_right',
     ];
 
     public static function functions(string $module): array
     {
+        if ($module === 'registrations') return array_intersect_key(self::FUNCTIONS, array_flip(['view', 'create', 'update', 'copy', 'deactivate', 'restore', 'download', 'upload', 'approve', 'send'])) + array_combine(
+            ['sport_review', 'trial_feedback', 'accept', 'license', 'configure'],
+            array_map(fn ($key) => 'registration_process.permissions.'.$key, ['sport_review', 'trial_feedback', 'accept', 'license', 'configure']));
+        if ($module === 'material_inventory') return ['view' => 'material_inventory.view', 'manage' => 'material_inventory.manage', 'transfer' => 'material_inventory.transfer', 'inventory' => 'material_inventory.inventory', 'dispose' => 'material_inventory.dispose', 'season_close' => 'material_inventory.season_close'];
+        if ($module === 'team_material') return array_intersect_key(self::FUNCTIONS, array_flip(['view', 'create', 'update', 'issue', 'return', 'loss', 'damage', 'replacement', 'carryover', 'catalogs']));
         if ($module === 'clubhouse_hours') return array_intersect_key(self::FUNCTIONS, array_flip(['view', 'update']));
         if ($module === 'clubhouse_menus') return array_intersect_key(self::FUNCTIONS, array_flip(['view', 'update', 'send']));
+        if ($module === 'clubhouse_requests') return array_intersect_key(self::FUNCTIONS, array_flip(['view', 'create', 'update', 'approve', 'cancel', 'export']));
         if ($module === 'tasks') return array_intersect_key(self::FUNCTIONS, array_flip(['view','create','update','assign','complete','deactivate','restore']));
         if ($module === 'chat') {
-            return array_intersect_key(self::FUNCTIONS, array_flip(['view', 'send', 'upload', 'download', 'poll', 'announce', 'moderate', 'groups']));
+            return array_intersect_key(self::FUNCTIONS, array_flip(['view', 'send', 'upload', 'download', 'poll', 'announce', 'moderate', 'groups', 'create_group']));
         }
         if ($module === 'field_availability') {
             return array_intersect_key(self::FUNCTIONS, array_flip(['view', 'update']));
         }
         $extra = match ($module) {
             'invoices', 'expenses', 'credits' => ['download', 'upload', 'export', 'approve', 'send', 'cancel', 'sync'],
+            'contributions' => ['export', 'approve'],
             'registrations', 'member_changes' => ['download', 'upload', 'approve', 'send'],
             'documents' => ['download', 'upload', 'send', 'cancel', 'sync'],
             'seasons', 'teams' => ['transfer', 'export'],

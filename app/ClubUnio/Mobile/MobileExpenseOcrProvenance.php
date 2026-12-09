@@ -57,8 +57,9 @@ final class MobileExpenseOcrProvenance
             && now()->isBefore($draft->expires_at), 409, 'OCR-Belegquelle ist nicht mehr aktuell.');
         $work = DB::connection('clubunio')->table('clubora.mobile_ai_work')->where('tenant_id', $tenant->id)->where('account_id', $actor->id)
             ->where('id', $input['ocr_work_id'])->sharedLock()->first();
-        abort_unless($work && $work->operation === 'expense_ocr' && $work->provider === 'azure_document_intelligence'
-            && $work->model === AzureExpenseOcrProvider::MODEL.'@'.AzureExpenseOcrProvider::VERSION
+        abort_unless($work && $work->operation === 'expense_ocr' && (($work->provider === 'azure_document_intelligence'
+            && $work->model === AzureExpenseOcrProvider::MODEL.'@'.AzureExpenseOcrProvider::VERSION)
+            || ($work->provider === OpenAiExpenseOcrProvider::WORK_PROVIDER && $work->model === OpenAiExpenseOcrProvider::MODEL.'@'.OpenAiExpenseOcrProvider::SCHEMA))
             && $work->state === 'succeeded' && $work->result_encrypted && (int) $work->revision === (int) $draft->revision, 409, 'Kein passender erfolgreicher OCR-Auftrag.');
         try { $value = json_decode(Crypt::decryptString($work->result_encrypted), true, 64, JSON_THROW_ON_ERROR); }
         catch (\Throwable) { abort(409, 'OCR-Ergebnis kann nicht bestaetigt werden.'); }
@@ -67,8 +68,7 @@ final class MobileExpenseOcrProvenance
             && is_string($source['sha256'] ?? null) && hash_equals($draft->sha256, $source['sha256'])
             && ($source['scanner_version'] ?? null) === $draft->scanner_version
             && ($source['scanned_at'] ?? null) === \Carbon\CarbonImmutable::parse($draft->scanned_at)->utc()->toIso8601String()
-            && ($value['meta']['provider'] ?? null) === 'azure_document_intelligence' && ($value['meta']['model'] ?? null) === AzureExpenseOcrProvider::MODEL
-            && ($value['meta']['pages'] ?? null) === 1, 409, 'OCR-Quelle stimmt nicht mit dem gescannten Beleg ueberein.');
+            && self::providerMatches($work, $value['meta'] ?? []), 409, 'OCR-Quelle stimmt nicht mit dem gescannten Beleg ueberein.');
         $suggested = $value['suggestion']['Betrag'] ?? null;
         abort_unless(is_int($suggested) || is_float($suggested), 409, 'OCR enthaelt keinen belegten Betrag.');
         abort_unless(is_finite((float) $suggested) && $suggested > 0 && $suggested <= 999999999.99
@@ -77,6 +77,16 @@ final class MobileExpenseOcrProvenance
         abort_unless(self::units((string) $input['ai_suggested_amount']) === self::units($amount), 409, 'Angezeigter OCR-Betrag stimmt nicht ueberein.');
         return ['ocr_account_id' => (int) $actor->id, 'work_id' => $work->id, 'draft_id' => $draft->id,
             'draft_revision' => (int) $draft->revision, 'source_sha256' => $draft->sha256, 'suggested_amount' => $amount, 'source_replaced' => false];
+    }
+
+    public static function providerMatches(object $work, array $meta): bool
+    {
+        if (($meta['pages'] ?? null) !== 1) return false;
+        if ($work->provider === 'azure_document_intelligence') return $work->model === AzureExpenseOcrProvider::MODEL.'@'.AzureExpenseOcrProvider::VERSION
+            && ($meta['provider'] ?? null) === 'azure_document_intelligence' && ($meta['model'] ?? null) === AzureExpenseOcrProvider::MODEL;
+        return $work->provider === OpenAiExpenseOcrProvider::WORK_PROVIDER && $work->model === OpenAiExpenseOcrProvider::MODEL.'@'.OpenAiExpenseOcrProvider::SCHEMA
+            && ($meta['provider'] ?? null) === 'openai' && ($meta['model'] ?? null) === OpenAiExpenseOcrProvider::MODEL
+            && ($meta['schema'] ?? null) === OpenAiExpenseOcrProvider::SCHEMA && in_array($meta['mode'] ?? null, ['own','clubunio'], true);
     }
 
     public function record(Account $actor, Tenant $tenant, ExpenseLine $line, ?array $claim, bool $newReceipt): void

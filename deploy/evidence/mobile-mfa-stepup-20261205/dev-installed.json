@@ -1,0 +1,40 @@
+{
+  "target": "dev",
+  "files": 2,
+  "source_commit": "3e0f1c39efd29ab29cddef3eb7cbe0770dd7a5b4",
+  "backup": "/root/clubunio-releases/mfa-stepup-dev-1796497304476851920",
+  "qa": {
+    "checks": {
+      "de-ordinary-age": true,
+      "de-ordinary-pkce": true,
+      "de-stepup-age": true,
+      "de-stepup-pkce": true,
+      "de-stepup-mfa": true,
+      "de-mobile-age": true,
+      "de-mobile-no-prompt": true,
+      "de-mobile-pkce": true,
+      "de-mobile-mfa": true,
+      "de-legacy-age": true,
+      "de-legacy-pkce": true,
+      "de-legacy-mfa": true,
+      "en-ordinary-age": true,
+      "en-ordinary-pkce": true,
+      "en-stepup-age": true,
+      "en-stepup-pkce": true,
+      "en-stepup-mfa": true,
+      "en-mobile-age": true,
+      "en-mobile-no-prompt": true,
+      "en-mobile-pkce": true,
+      "en-mobile-mfa": true,
+      "en-legacy-age": true,
+      "en-legacy-pkce": true,
+      "en-legacy-mfa": true
+    },
+    "failed": false,
+    "rollback": true,
+    "database_writes": 0,
+    "outbound": 0
+  },
+  "protected_configuration_preserved": true,
+  "data_migration": false
+}

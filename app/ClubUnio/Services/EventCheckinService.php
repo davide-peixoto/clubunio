@@ -44,7 +44,8 @@ class EventCheckinService
     {
         return ['ID' => (int) $event->id, 'Revision' => (int)$event->revision, 'Name' => (string)$event->name, 'Location' => (string)$event->location,
             'Enabled' => (bool) $event->checkin_enabled, 'OpensAt' => $event->checkin_opens_at?->toIso8601String(),
-            'ClosesAt' => $event->checkin_closes_at?->toIso8601String(), 'IsOpen' => $this->isOpen($event)];
+            'ClosesAt' => $event->checkin_closes_at?->toIso8601String(), 'IsOpen' => $this->isOpen($event),
+            'EligibilityHint' => app(EventEligibility::class)->hint($event)];
     }
 
     /** Read-only; displaying an unconfigured event does not mint a QR. */
@@ -148,7 +149,8 @@ class EventCheckinService
     {
         $query = app(MemberAccessService::class)->represented($actor, $tenant, true)
             ->whereHas('status', fn ($q) => $q->where('active', true));
-        if ($event->team_id) {
+        // Unconfigured events retain their existing check-in invitation behavior.
+        if ((! app(EventEligibility::class)->enabledFor((int) $tenant->id) || ! $event->eligibility_configured) && $event->team_id) {
             $query->where(function ($q) use ($tenant, $event) {
                 $q->whereExists(fn ($a) => $a->selectRaw('1')->from('clubora.event_guests as invite')
                     ->where('invite.tenant_id', $tenant->id)->where('invite.club_event_id', $event->id)
@@ -169,10 +171,13 @@ class EventCheckinService
     {
         $this->requireEnabled(); app(MobileAccess::class)->enter($actor, $tenant);
         $code = $this->code($token, $tenant); $event = $this->event($tenant, (int)$code->event_id);
-        $members = $this->candidates($actor, $tenant, $event)->get();
+        $candidates = $this->candidates($actor, $tenant, $event)->get();
+        $members = $candidates
+            ->filter(fn ($member) => app(EventEligibility::class)->reason($event, $member) === null)->values();
         $present = $this->attendance()->where('tenant_id', $tenant->id)->where('event_id', $event->id)
             ->whereIn('member_id', $members->modelKeys())->get()->keyBy('member_id');
         return ['Event' => $this->dto($event), 'TokenRevision' => (int)$code->revision,
+            'EligibilityNotice' => $candidates->count() > $members->count() ? trans('event_eligibility.clarify') : '',
             'Members' => $members->map(fn ($m) => ['ID' => (int)$m->id, 'Name' => trim($m->first_name.' '.$m->last_name),
                 'Present' => isset($present[$m->id]), 'CheckedInAt' => isset($present[$m->id]) ? CarbonImmutable::parse($present[$m->id]->checked_in_at)->toIso8601String() : null])->all()];
     }
@@ -194,10 +199,9 @@ class EventCheckinService
             $actor = Account::whereKey($actor->id)->where('active', true)->where('api_only', false)->sharedLock()->first();
             abort_unless($actor, 401);
             app(MobileAccess::class)->enter($actor, $tenant);
-            $link = DB::connection('clubunio')->table('clubora.account_member_links')->where('tenant_id', $tenant->id)
-                ->where('account_id', $actor->id)->where('member_id', $d['MemberID'])->where('kind', 'self')->where('state', 'approved')->sharedLock()->first();
-            abort_unless($link, 403);
+            abort_unless(app(MemberAccessService::class)->represented($actor, $tenant, true)->whereKey($d['MemberID'])->exists(), 403);
             $member = $this->candidates($actor, $tenant, $event)->whereKey($d['MemberID'])->sharedLock()->firstOrFail();
+            app(EventEligibility::class)->assertEligible($event, $member);
             $existing = $this->attendance()->where('tenant_id', $tenant->id)->where('event_id', $event->id)->where('member_id', $member->id)->first();
             if (!$existing) {
                 abort_unless($this->isOpen($event), 409, __('Event check-in is currently closed.'));

@@ -56,7 +56,7 @@ class SponsorRunPublicService
         return $this->core->db()->transaction(function () use ($actor, $tenant, $participantId, $action, $input) {
             [$e, $p] = $this->core->lockedParticipant($tenant, $participantId);
             $manage = $this->core->allows($actor, $tenant, $action === 'show' ? 'view' : 'send');
-            $own = app(MemberAccessService::class)->represented($actor, $tenant)->whereKey($p->member_id)->first();
+            $own = app(MemberAccessService::class)->represented($actor, $tenant, false, 'billing')->whereKey($p->member_id)->first();
             abort_unless($manage || $own, 403);
             $table = $this->core->db()->table('clubora.sponsor_run_links')->where('tenant_id', $tenant->id)->where('participant_id', $participantId);
             $old = (clone $table)->lockForUpdate()->first();
@@ -251,7 +251,10 @@ class SponsorRunPublicService
         $state = 'failed';
         try {
             $payload = json_decode(Crypt::decryptString($row->payload_encrypted), true, 512, JSON_THROW_ON_ERROR);
-            $sent = Mail::mailer('clubunio_test')->raw($payload['body'], fn ($mail) => $mail->to(TestMailGuard::RECIPIENT)->from(config('clubunio-integrations.from'), 'ClubUnio Test')->subject($payload['title']));
+            $mailSettings = app(TenantMailSettings::class);
+            $fromAddress = $mailSettings->fromAddress($tenant->id);
+            $sent = $mailSettings->mailer($tenant->id)->send(['raw'=>$payload['body']], ['clubunio_reply_to_tenant_id'=>(int)$tenant->id],
+                fn ($mail) => $mail->to(TestMailGuard::RECIPIENT)->from($fromAddress, 'ClubUnio Test')->subject($payload['title']));
             $state = $sent ? 'accepted' : 'failed';
         } catch (\Throwable) {
             // Ambiguous transport outcomes are never automatically retried.

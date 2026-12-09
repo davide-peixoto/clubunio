@@ -22,7 +22,7 @@ if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 10000
 }
 
 $fields = [];
-foreach (['club' => 120, 'name' => 120, 'email' => 254, 'message' => 1200, 'members' => 7, 'plan' => 16, 'kind' => 8] as $key => $limit) {
+foreach (['club' => 120, 'name' => 120, 'email' => 140, 'message' => 1200, 'members' => 7, 'plan' => 16, 'kind' => 8] as $key => $limit) {
     $value = $_POST[$key] ?? '';
     if (!is_string($value) || strlen($value) > 4 * $limit || preg_match('//u', $value) !== 1
         || preg_match_all('/./us', $value) > $limit) {
@@ -94,6 +94,19 @@ if (CAPTCHA_REQUIRED) {
     }
 }
 
+require_once __DIR__.'/website-crm.php';
+$crm = new \App\ClubUnio\Services\WebsiteCrmOutbox('/var/lib/clubunio-website-crm');
+$crmQueued = false;
+if ($crm->enabled()) {
+    try {
+        $crm->enqueue($fields + ['interests' => $interests], $locale,
+            is_string($_POST['request_id'] ?? null) ? $_POST['request_id'] : null);
+        $crmQueued = true;
+    } catch (\Throwable) {
+        $finish('failure');
+    }
+}
+
 $host = getenv('CLUBUNIO_MARKETING_SMTP_HOST');
 $from = getenv('CLUBUNIO_MARKETING_MAIL_FROM');
 $port = (int) (getenv('CLUBUNIO_MARKETING_SMTP_PORT') ?: 465);
@@ -101,7 +114,7 @@ $user = getenv('CLUBUNIO_MARKETING_SMTP_USERNAME');
 $password = getenv('CLUBUNIO_MARKETING_SMTP_PASSWORD');
 if (!$host || !preg_match('/^[a-z0-9.-]+$/iD', $host) || !filter_var($from, FILTER_VALIDATE_EMAIL)
     || !$user || !$password || $port < 1 || $port > 65535 || !function_exists('curl_init')) {
-    $finish('failure');
+    $finish($crmQueued ? 'success' : 'failure');
 }
 
 $recipient = 'info@clubunio.com';
@@ -134,4 +147,4 @@ curl_setopt_array($smtp, [
 ]);
 $sent = curl_exec($smtp) !== false;
 fclose($stream);
-$finish($sent ? 'success' : 'failure');
+$finish(($crmQueued || $sent) ? 'success' : 'failure');

@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "schema_sha256": "cc94b736fe23b479877d76b512a90ed9f9a01d9f188c32736aa78380b79ac6dc",
+  "snapshot_sha256": "f64a0cc01fb2e9c2e0f83d82b99bbc14b7f4415ce58f641aab5d5e2e8a4f74cd",
+  "backup_sha256": "1007c95384ff999de4c48b3a8aca80cd9f010075fcd3af16da9a4614e7990862",
+  "merge": {
+    "inserted": 3,
+    "updated": 98,
+    "missing_review": 0,
+    "conflicts": 0
+  },
+  "mapping_version": "e3a5c7251a07a870f7b5c138620b0920238be8469eeef291ff62c74bf9f8928b",
+  "repeat_writes": 0,
+  "native_checks": 268,
+  "live_writes": false,
+  "plan_sha256": "3b2a791278c00fbb64c2c7bf4b252a9510b561302de7eb5b249e5a1c50132ab4",
+  "release_id": "b1b413989c6246afa55d094ae27a695e",
+  "source_commit": "0e7911589412b30c2a052bf68f7645edcab7ab98",
+  "completed_utc": "2026-12-03T21:44:17.702972+00:00",
+  "gate_sha256": "299c68bd19207b56c53e4d6f722094184c60e6c472ff08ebc0080a16fb30909d",
+  "runtime_baseline_mismatches": []
+}

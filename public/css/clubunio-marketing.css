@@ -829,6 +829,6 @@ a[data-lightbox] { cursor: zoom-in; }
     .backend-features { gap: 26px; }
     .phone-shot { max-width: 260px; }
 }
-.hero-image { height: auto; aspect-ratio: 2290 / 1120; }
+.hero-image { height: auto; aspect-ratio: 2289 / 1063; }
 .header nav { flex-wrap: wrap; row-gap: 10px; }
 @media (max-width: 700px) { .header nav { justify-content: flex-start; column-gap: 16px; } }

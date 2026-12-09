@@ -1,0 +1,2 @@
+# A blank context line in a unified patch is one required space.
+*.diff whitespace=-blank-at-eol,-blank-at-eof

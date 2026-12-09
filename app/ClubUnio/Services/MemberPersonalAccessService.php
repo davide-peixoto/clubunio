@@ -44,7 +44,7 @@ class MemberPersonalAccessService
             return __('Mitgliedschaft nicht aktiv');
         }
         $today = now('Europe/Zurich')->toDateString();
-        if ($link->kind === 'parent' && ! app(ParentAccessPolicy::class)->effective($link, $member)) {
+        if ($link->kind === 'parent' && ! app(ParentAccessPolicy::class)->effective($link, $member, 'view')) {
             return __('Elternvertretung nicht wirksam');
         }
 

@@ -22,7 +22,7 @@ final class MobileTeamsData
         app(MobileSeasonScope::class)->teams($q, $tenant, 'ts.season_id');
         if (! app(ModulePermissionService::class)->allows($actor, $tenant, 'teams', 'view')) {
             abort_if($access->membership($actor, $tenant)?->role === 'profile', 403);
-            $own = $access->represented($actor, $tenant)->pluck('id');
+            $own = $access->represented($actor, $tenant, false, 'schedule')->pluck('id');
             $responsible = $access->responsibleTeams($actor, $tenant);
             $q->where(function ($q) use ($tenant, $own, $responsible) {
                 $q->whereIn('ts.id', $responsible);
@@ -31,7 +31,7 @@ final class MobileTeamsData
                 }
             });
         }
-        return $q->select(['ts.id', 'ts.team_id', 'ts.season_id', 'ts.label']);
+        return $q->select(['ts.id', 'ts.team_id', 'ts.season_id', 'ts.label', 't.name as team_name']);
     }
 
     private function capabilities(Account $actor, Tenant $tenant): array
@@ -44,7 +44,9 @@ final class MobileTeamsData
     private function teamDto(Account $actor, Tenant $tenant, object $team, ?array $capabilities = null): array
     {
         return ['TeamSaisonID' => (int) $team->id, 'TeamID' => (int) $team->team_id, 'SaisonID' => (int) $team->season_id,
-            'Bezeichnung' => $team->label] + ($capabilities ?? $this->capabilities($actor, $tenant));
+            'Bezeichnung' => $team->label,
+            'material_allowed' => app(\App\ClubUnio\Services\TeamMaterialAccess::class)->allows($actor, $tenant, (int) $team->id),
+        ] + ($capabilities ?? $this->capabilities($actor, $tenant));
     }
 
     public function summaries(Request $r, Account $actor, Tenant $tenant): array
@@ -56,7 +58,19 @@ final class MobileTeamsData
             ->offset($d['start'] ?? 0)->limit($d['recperpage'] ?? 100)->get();
         // An out-of-range/empty page has no window row from which to read total.
         $total = $rows->isNotEmpty() ? (int) $rows->first()->mobile_total : (clone $q)->count();
-        return ['Teams' => $rows->map(fn ($row) => $this->teamDto($actor, $tenant, $row, $capabilities))->all(), 'totalRecordCount' => $total];
+        $ordering = app(\App\ClubUnio\Services\TeamOrderSettings::class);
+        $positions = $ordering->positions($tenant);
+        $memberIds = app(MemberAccessService::class)->represented($actor, $tenant, false, 'schedule')->pluck('clubora.members.id');
+        $ownTeams = [];
+        if ($memberIds->isNotEmpty()) {
+            foreach (['team_staff', 'team_players'] as $table) {
+                foreach ($this->table($tenant, $table)->where('active', true)->whereIn('member_id', $memberIds)->pluck('team_season_id') as $ownId) $ownTeams[(int) $ownId] = true;
+            }
+        }
+        return ['Teams' => $rows->map(fn ($row) => $this->teamDto($actor, $tenant, $row, $capabilities) + [
+            'IsOwnTeam' => isset($ownTeams[$row->id]),
+            'DisplayOrder' => $ordering->position($positions, (int) $row->team_id, $row->team_name),
+        ])->all(), 'totalRecordCount' => $total];
     }
 
     public function team(Account $actor, Tenant $tenant, int $id): object
@@ -82,7 +96,7 @@ final class MobileTeamsData
         $mode = app(MemberTeamAccessService::class)->forAuthorizedTeam($actor, $tenant, $id);
         $staffIds = array_fill_keys($staff->pluck('member_id')->all(), true);
         $direct = app(MobileMemberData::class)->direct($actor, $tenant);
-        $own = array_fill_keys($access->represented($actor, $tenant)->whereIn('clubora.members.id', $ids)->pluck('id')->all(), true);
+        $own = array_fill_keys($access->represented($actor, $tenant, false, 'schedule')->whereIn('clubora.members.id', $ids)->pluck('id')->all(), true);
         $full = in_array($mode, ['full', 'trainer'], true);
         $members = Member::withoutGlobalScopes()->where('tenant_id', $tenant->id)->whereIn('id', $ids)->get(['id', 'first_name', 'last_name',
             'email', 'mobile', 'city', 'birth_date', 'street', 'house_number', 'postal_code', 'phone_private', 'phone_business',
@@ -101,7 +115,7 @@ final class MobileTeamsData
             }
             return [(int) $m->id => $d];
         });
-        $functions = $this->table($tenant, 'staff_functions')->get(['id', 'code', 'name'])->keyBy('id');
+        $functions = $this->table($tenant, 'staff_functions')->get(['id', 'code', 'name', 'sort_order'])->keyBy('id');
         $person = function ($row, string $kind) use ($mode, $members, $id): array {
             $person = $members->get($row->member_id) ?? [];
             if ($mode === 'parent' && $kind === 'players') return array_intersect_key($person, array_flip(['MitgliederID', 'Vorname', 'Nachname']))
@@ -110,9 +124,14 @@ final class MobileTeamsData
         };
         $merge = fn ($rows, $kind) => $rows->map(fn ($row) => $this->assignment($row, $kind) + $person($row, $kind)
             + ($kind === 'staff' ? ['Bezeichnung' => $functions->get($row->staff_function_id)?->name ?? '',
-                'IsTrainer' => MemberTeamAccessService::trainerFunction($functions->get($row->staff_function_id))] : []))->all();
+                'IsTrainer' => MemberTeamAccessService::trainerFunction($functions->get($row->staff_function_id)),
+                'StaffFunctionCode' => $functions->get($row->staff_function_id)?->code,
+                'StaffFunctionOrder' => (int) ($functions->get($row->staff_function_id)?->sort_order ?? 0),
+                'StaffDisplayPriority' => \App\ClubUnio\Services\TeamPresentationOrder::staffPriority($functions->get($row->staff_function_id))] : []))->all();
         $registrations = $this->registrationRows($actor,$tenant,$team);
-        return ['Team' => $this->teamDto($actor, $tenant, $team), 'Staff' => $merge($staff, 'staff'), 'Players' => $merge($players, 'players'),
+        $orderedStaff = $merge($staff, 'staff');
+        usort($orderedStaff, [\App\ClubUnio\Services\TeamPresentationOrder::class, 'compareStaff']);
+        return ['Team' => $this->teamDto($actor, $tenant, $team), 'Staff' => $orderedStaff, 'Players' => $merge($players, 'players'),
             'Trainings' => $this->trainingsForAuthorizedTeam($tenant, $id), 'Registrations' => $registrations, 'Members' => $members->values()->all()];
     }
 
@@ -176,7 +195,8 @@ final class MobileTeamsData
         $resolved=$this->team($actor,$tenant,$team);
         $row=$this->teamRegistrations($actor,$tenant,$team)->with(['status'=>fn($q)=>$q->withoutGlobalScopes()->where('tenant_id',$tenant->id)])
             ->whereKey($registration)->firstOrFail();
-        if (!$this->privateRegistrations($actor,$tenant)) return $this->basicRegistration($row,$resolved);
+        if (!$this->privateRegistrations($actor,$tenant)) return $this->basicRegistration($row,$resolved) + [
+            'HasAdmissionProcess' => app(\App\ClubUnio\Services\RegistrationProcessService::class)->managed($row) || app(\App\ClubUnio\Services\RegistrationProcessService::class)->enabled($tenant)];
         abort_unless(config('clubunio-mobile.native_registrations_enabled',false),503);
         return app(MobileRegistrationData::class)->details($actor,$tenant,$registration)+['CanReadPrivateDetails'=>true];
     }

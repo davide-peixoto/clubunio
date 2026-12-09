@@ -10,6 +10,7 @@ use App\ClubUnio\Services\KeycloakMobileAssurance;
 use App\ClubUnio\Services\KeycloakWebAssurance;
 use App\ClubUnio\Services\AccountSecurity;
 use App\ClubUnio\Services\MemberAccessService;
+use App\ClubUnio\Services\RegistrationApplicantService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -46,20 +47,25 @@ final class PlatformOidcController
         }
         abort_unless($config['enabled'] && $request->isSecure() && $request->getSchemeAndHttpHost() === $config['origin'], 404);
         abort_unless($config['client'] && $config['secret'] && is_array($config['subjects'])
-            && ($config['subjects'] || ($club && $config['invites_enabled'])), 503);
+            && ($config['subjects'] || $club), 503);
         return $config + ['guard' => $club ? 'clubunio' : 'platform',
             'callback' => $config['origin'].($club ? '/vereinslogin/oidc/callback' : '/platform/oidc/callback')];
     }
 
-    public function start(Request $request)
+    public function start(Request $request, ?array $linkedPair = null, bool $forceFreshAuthentication = false)
     {
         $config = $this->configuration($request);
+        $roleMfa = $config['guard'] === 'clubunio' && app(\App\ClubUnio\Services\RoleMfaPolicy::class)->enabled();
+        $stepUp = $roleMfa ? $request->session()->pull('clubunio.oidc.step_up') : null;
+        if ($stepUp !== null) {
+            abort_unless(is_array($stepUp) && ($stepUp['expires'] ?? 0) >= time(), 403);
+        }
         $invitation = null;
-        $pair = null;
+        $pair = $stepUp['pair'] ?? $linkedPair;
         $platformMigration = $request->routeIs('clubunio.verein.oidc.platform-migration');
         abort_if($platformMigration && !\App\ClubUnio\Services\PlatformAdminKeycloakLink::configured(), 404);
         if ($request->routeIs('clubunio.verein.oidc.mobile.start', 'clubunio.verein.oidc.mobile.native')) {
-            abort_unless($config['mobile_enabled'] && $config['invites_enabled'], 404);
+            abort_unless($config['mobile_enabled'], 404);
             $native = $request->routeIs('clubunio.verein.oidc.mobile.native');
             app(KeycloakMobilePairingController::class)->validPair($request, $native);
             $pair = $request->only(['pair', 'confirmation']) + ['native' => $native];
@@ -70,23 +76,30 @@ final class PlatformOidcController
             abort_unless(is_string($secret) && preg_match('/\A[0-9a-f]{64}\z/', $secret), 403);
             $invitation = hash('sha256', $secret);
         }
+        $freshAuthentication = $forceFreshAuthentication || $invitation !== null || $pair !== null || $platformMigration || $stepUp !== null;
         $state = bin2hex(random_bytes(32));
         $nonce = bin2hex(random_bytes(32));
         $verifier = bin2hex(random_bytes(32));
         $request->session()->put($config['guard'].'.oidc.pending', compact('state','nonce','verifier','invitation','pair','platformMigration') + [
             'expires' => time() + 300, 'callback' => $config['callback'], 'client' => $config['client'],
+            'step_up' => $stepUp, 'fresh_authentication' => $freshAuthentication,
         ]);
 
         $level = $pair !== null ? KeycloakMobileAssurance::level()
             : KeycloakWebAssurance::requiredLevel($config['guard'] === 'platform');
         abort_if($level === null, 503);
+        $strong = ! $roleMfa || $platformMigration || $stepUp !== null;
         return redirect()->away($config['issuer'].'/protocol/openid-connect/auth?'.http_build_query([
             'response_type' => 'code', 'scope' => 'openid', 'client_id' => $config['client'],
             'redirect_uri' => $config['callback'], 'state' => $state, 'nonce' => $nonce,
             'code_challenge' => rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '='), 'code_challenge_method' => 'S256',
             'ui_locales' => app()->getLocale(),
-            ...($invitation !== null || $pair !== null || $platformMigration ? ['prompt' => 'login'] : []),
-            'claims' => json_encode(['id_token' => ['acr' => ['essential' => true, 'values' => [$level]]]], JSON_THROW_ON_ERROR), 'max_age' => 0,
+            ...($forceFreshAuthentication || $invitation !== null || ($pair !== null && $stepUp === null) || $platformMigration ? ['prompt' => 'login'] : []),
+            ...($strong ? ['claims' => json_encode(['id_token' => ['acr' => ['essential' => true, 'values' => [$level]]]], JSON_THROW_ON_ERROR)] : []),
+            // Role step-up follows a verified first factor: retain the existing
+            // five-minute freshness contract without asking for that factor twice.
+            ...($freshAuthentication || ! config('clubunio-web-sso.enabled', false)
+                ? ['max_age' => $stepUp !== null && ! $forceFreshAuthentication && config('clubunio-web-sso.enabled', false) ? 300 : 0] : []),
         ]))->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer');
     }
 
@@ -110,6 +123,19 @@ final class PlatformOidcController
 
     public function callback(Request $request, PlatformAdministrationService $platform)
     {
+        // Email verification returns to the exact URI already allowed by the
+        // client. No code/state means navigation only, never authentication.
+        $ids = config('clubunio-verein-oidc.automatic_identity_tenant_ids', []);
+        if ($request->isMethod('GET') && $request->query->count() === 0
+            && $request->routeIs('clubunio.verein.oidc.callback') && count($ids) === 1
+            && $request->getSchemeAndHttpHost() === config('clubunio-verein-oidc.origin')) {
+            $languages = app(\App\ClubUnio\Services\LanguagePreferences::class);
+            $locale = $languages->resolve($request->getPreferredLanguage(array_keys($languages->enabled())));
+            $return = \Illuminate\Support\Facades\URL::temporarySignedRoute('clubunio.registration.app-return', now()->addMinutes(10),
+                ['locale'=>$locale,'club'=>(int) $ids[0]], absolute:false);
+            return redirect()->to(config('clubunio-verein-oidc.origin').$return)
+                ->header('Cache-Control','private, no-store')->header('Referrer-Policy','no-referrer');
+        }
         $config = $this->configuration($request);
         $pending = $request->session()->pull($config['guard'].'.oidc.pending');
         $state = $request->query('state');
@@ -121,21 +147,36 @@ final class PlatformOidcController
             abort_unless(($pending['callback'] ?? null) === $config['callback']
                 && ($pending['client'] ?? null) === $config['client'], 403);
         }
-        $claims = app(KeycloakCodeExchange::class)->verify($config, $code, $pending['verifier'], $pending['nonce']);
+        $exchange = app(KeycloakCodeExchange::class);
+        $claims = $exchange->verify($config, $code, $pending['verifier'], $pending['nonce']);
+        $webTokens = $exchange instanceof KeycloakCodeExchange ? $exchange->webTokens() : null;
         $club = $config['guard'] === 'clubunio';
-        $clubMfa = $club;
+        $roleMfa = $club && app(\App\ClubUnio\Services\RoleMfaPolicy::class)->enabled();
         $level = is_array($pending['pair'] ?? null) ? KeycloakMobileAssurance::level()
             : KeycloakWebAssurance::requiredLevel(!$club);
         abort_if($level === null, 503);
-        abort_unless(KeycloakMobileAssurance::accepts($claims, $level, time()), 403);
+        $freshAuthentication = ($pending['fresh_authentication'] ?? true) === true;
+        $acceptedMfa = $freshAuthentication
+            ? KeycloakMobileAssurance::accepts($claims, $level, time())
+            : KeycloakWebAssurance::acceptsAuthentication($claims, $level);
+        $clubMfa = $club && $acceptedMfa;
+        if ($freshAuthentication) {
+            abort_unless(is_int($claims->auth_time ?? null) && $claims->auth_time >= time() - 300 && $claims->auth_time <= time() + 10, 403);
+        }
+        if (! $roleMfa || ($pending['platformMigration'] ?? false) === true || ($pending['step_up'] ?? null) !== null) {
+            abort_unless($acceptedMfa, 403);
+        } else {
+            abort_unless(KeycloakWebAssurance::acceptsAuthentication($claims), 403);
+        }
         if ($club && ($pending['platformMigration'] ?? false) === true) {
             $actor = app(\App\ClubUnio\Services\PlatformAdminKeycloakLink::class)->resolve($claims);
             abort_unless($actor, 403);
             $assurance = KeycloakWebAssurance::proof($actor, $claims, true);
             Auth::guard('platform')->login($actor);
             $request->session()->regenerate();
-            $request->session()->put('platform.oidc.expires', min($claims->exp + 1800, time() + 1800));
+            $request->session()->put('platform.oidc.expires', KeycloakWebAssurance::expires($claims));
             $request->session()->put('platform.oidc.assurance', $assurance);
+            \App\ClubUnio\Services\KeycloakWebActivity::remember($request, 'platform', $webTokens);
 
             return redirect()->route('clubunio.platform.index')->header('Cache-Control', 'no-store');
         }
@@ -143,34 +184,61 @@ final class PlatformOidcController
         $id = $config['subjects'][$claims->sub] ?? null;
         // An unlinked subject's earlier logout cannot yet resolve to a local account.
         // First linking therefore never authorizes a session with the linking token.
-        $linkedBefore = $id !== null || ($club && $config['invites_enabled']
+        $linkedBefore = $id !== null || ($club
             && $links->accountId($claims->iss, $claims->sub) !== null);
-        if ($club && $config['invites_enabled']) {
+        // Disabling new invitations must not revoke an already verified identity link.
+        if ($club) {
             if (is_string($pending['invitation'] ?? null)) {
                 $id = (int) $links->accept($pending['invitation'], $claims, $clubMfa)->id;
             } elseif ($id === null) {
                 $id = $links->accountId($claims->iss, $claims->sub);
-                if ($id === null && !isset($config['tenant']) && !is_array($pending['pair'] ?? null)) {
+                if ($id === null) {
+                    $id = app(RegistrationApplicantService::class)->activate($claims, $config['tenant'] ?? null);
+                }
+                if ($id === null && $config['invites_enabled'] && !isset($config['tenant']) && !is_array($pending['pair'] ?? null)) {
                     $id = app(\App\ClubUnio\Services\PlatformKeycloakMigration::class)->activate($claims, $clubMfa);
                 }
             }
         }
-        if ($club && !$linkedBefore && is_int($id) && $id > 0 && !is_array($pending['pair'] ?? null)) {
-            return $this->start($request);
+        if ($club && !$linkedBefore && is_int($id) && $id > 0) {
+            return $this->start($request, is_array($pending['pair'] ?? null) ? $pending['pair'] : null, true);
         }
         $actor = is_int($id) && $id > 0 ? Account::find($id) : null;
+        if ($club && $actor !== null) {
+            app(\App\ClubUnio\Services\AutomaticClubIdentity::class)->verifiedLogin($actor,$claims,$config['tenant'] ?? null);
+            $actor->refresh();
+        }
+        if ($roleMfa && $actor?->active && ! $actor->api_only) {
+            if ($stepUp = ($pending['step_up'] ?? null)) {
+                abort_unless(($stepUp['account_id'] ?? null) === (int) $actor->id && ($stepUp['subject'] ?? null) === $claims->sub, 403);
+            }
+            if (KeycloakWebAssurance::requiresMfa($actor) && ! $clubMfa) {
+                $request->session()->put('clubunio.oidc.step_up', ['account_id' => (int) $actor->id,
+                    'subject' => $claims->sub, 'pair' => $pending['pair'] ?? null, 'expires' => time() + 300]);
+
+                return $this->start($request);
+            }
+        }
+        $applications = $club && $actor?->active && ! $actor->api_only
+            ? app(RegistrationApplicantService::class)->applications($actor, $config['tenant'] ?? null) : [];
+        // Status-only identities must not gain member-parent links as a login side effect.
         if ($club && $actor?->active && ! $actor->api_only
+            && !app(RegistrationApplicantService::class)->isApplicantOnly($actor)
             && (($config['subjects'][$claims->sub] ?? null) === (int) $actor->id
                 || $links->accountId($claims->iss, $claims->sub) === (int) $actor->id)) {
             app(\App\ClubUnio\Services\ParentAccessService::class)->verifiedLogin($actor, $claims, $config['tenant'] ?? null);
         }
-        if (isset($config['tenant'])) {
-            abort_unless($actor?->active && ! $actor->api_only && app(MemberAccessService::class)->canEnter($actor, $config['tenant']), 403);
+        $pairing = $club && is_array($pending['pair'] ?? null);
+        if (isset($config['tenant']) && $pairing) {
+            abort_unless($actor?->active && ! $actor->api_only
+                && (app(MemberAccessService::class)->canEnter($actor, $config['tenant']) || $applications !== []), 403);
         }
-        if ($club && is_array($pending['pair'] ?? null)) {
-            abort_unless($config['mobile_enabled'] && $config['invites_enabled'] && $actor?->active
-                && ! $actor->api_only && $links->accountId($claims->iss, $claims->sub) === (int) $actor->id, 403);
-            abort_unless($actor->tenants()->get()->contains(fn ($tenant) => app(MemberAccessService::class)->canEnter($actor, $tenant)), 403);
+        if ($pairing) {
+            abort_unless($config['mobile_enabled'] && $actor?->active
+                && ! $actor->api_only && (($config['subjects'][$claims->sub] ?? null) === (int) $actor->id
+                    || $links->accountId($claims->iss, $claims->sub) === (int) $actor->id), 403);
+            abort_unless($actor->tenants()->get()->contains(fn ($tenant) => app(MemberAccessService::class)->canEnter($actor, $tenant))
+                || $applications !== [], 403);
             $returnSecret = app(KeycloakMobilePairingController::class)->complete($pending['pair'], $actor, $claims, $config['origin']);
             if ($returnSecret !== null) {
                 $scheme = $config['mobile_callback_scheme'] ?? 'clubunio-auth';
@@ -182,6 +250,35 @@ final class PlatformOidcController
             return response()->view('clubunio.keycloak-mobile', ['pair' => null])
                 ->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer');
         }
+        $statusOnly = $club && $applications !== [] && $actor?->active && ! $actor->api_only && ! $actor->hasBackofficeTenant()
+            && !(isset($config['tenant']) ? app(MemberAccessService::class)->canEnter($actor, $config['tenant'])
+                : $actor->tenants()->get()->contains(fn ($tenant) => app(MemberAccessService::class)->canEnter($actor, $tenant)));
+        if ($statusOnly) {
+            $local = app(AccountSecurity::class);
+            abort_if(!$clubMfa && $local->requiresStrongLogin($actor), 403);
+            $assurance = KeycloakWebAssurance::proof($actor, $claims);
+            Auth::guard('portal')->login($actor);
+            $request->session()->forget(['clubunio.emergency.portal', 'clubunio.federated.portal']);
+            $request->session()->regenerate();
+            $request->session()->put('portal.oidc.assurance', $assurance);
+            \App\ClubUnio\Services\KeycloakWebActivity::remember($request, 'portal', $webTokens);
+            $request->session()->put('portal.oidc.account', (int) $actor->id);
+            $request->session()->put('portal.oidc.subject', $claims->sub);
+            $request->session()->put('portal.oidc.origin', $config['origin']);
+            $request->session()->put('portal.oidc.expires', KeycloakWebAssurance::expires($claims));
+            if ($clubMfa || $roleMfa) {
+                $request->session()->put('clubunio.federated.portal', [
+                    'id' => (int) $actor->id, 'subject' => $claims->sub, 'stamp' => $local->stamp($actor),
+                    'expires' => KeycloakWebAssurance::expires($claims),
+                ]);
+            }
+
+            return redirect()->route('clubunio.applicant.status')
+                ->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer');
+        }
+        if (isset($config['tenant'])) {
+            abort_unless($actor?->active && ! $actor->api_only && app(MemberAccessService::class)->canEnter($actor, $config['tenant']), 403);
+        }
         if ($club && $config['invites_enabled'] && $actor?->active && ! $actor->api_only && ! $actor->hasBackofficeTenant()) {
             $local = app(AccountSecurity::class);
             abort_if(!$clubMfa && $local->requiresStrongLogin($actor), 403);
@@ -192,10 +289,15 @@ final class PlatformOidcController
             $request->session()->forget(['clubunio.emergency.portal', 'clubunio.federated.portal']);
             $request->session()->regenerate();
             $request->session()->put('portal.oidc.assurance', $assurance);
-            if ($clubMfa) {
+            \App\ClubUnio\Services\KeycloakWebActivity::remember($request, 'portal', $webTokens);
+            $request->session()->put('portal.oidc.account', (int) $actor->id);
+            $request->session()->put('portal.oidc.subject', $claims->sub);
+            $request->session()->put('portal.oidc.origin', $config['origin']);
+            $request->session()->put('portal.oidc.expires', KeycloakWebAssurance::expires($claims));
+            if ($clubMfa || $roleMfa) {
                 $request->session()->put('clubunio.federated.portal', [
                     'id' => (int) $actor->id, 'subject' => $claims->sub, 'stamp' => $local->stamp($actor),
-                    'expires' => min($claims->exp + 1800, time() + 1800),
+                    'expires' => KeycloakWebAssurance::expires($claims),
                 ]);
             }
 
@@ -206,8 +308,9 @@ final class PlatformOidcController
         $assurance = KeycloakWebAssurance::proof($actor, $claims, !$club);
         Auth::guard($config['guard'])->login($actor);
         $request->session()->regenerate();
-        $request->session()->put($config['guard'].'.oidc.expires', min($claims->exp + 1800, time() + 1800));
+        $request->session()->put($config['guard'].'.oidc.expires', KeycloakWebAssurance::expires($claims));
         $request->session()->put($config['guard'].'.oidc.assurance', $assurance);
+        \App\ClubUnio\Services\KeycloakWebActivity::remember($request, $config['guard'], $webTokens);
         if ($club) {
             $request->session()->put('clubunio.oidc.account', (int) $actor->id);
             $request->session()->put('clubunio.oidc.subject', $claims->sub);

@@ -216,11 +216,11 @@ class BexioDispatchTrialTest extends TestCase
         $this->service->simulate($this->actor, $this->tenant, $id, 'simulated');
     }
 
-    public function test_parent_recipient_is_not_silently_replaced_by_member(): void
+    public function test_legacy_parent_lookup_does_not_replace_explicit_member_invoice_contact(): void
     {
         $this->db->table('billing_recipients')->where('tenant_id', $this->tenant->id)->update(['email_field' => 'mother_email']);
-        $this->expectException(ValidationException::class);
-        $this->service->preview($this->actor, $this->tenant, 'invoice', $this->invoice);
+        $this->assertGreaterThan(0, $this->service->preview($this->actor, $this->tenant, 'invoice', $this->invoice));
+        $this->assertSame(123, (int) Invoice::findOrFail($this->invoice)->member->bexio_contact_id);
     }
 
     public function test_missing_settings_have_no_guessed_defaults(): void
@@ -377,13 +377,13 @@ class BexioDispatchTrialTest extends TestCase
         $this->assignParent($member);
     }
 
-    public function test_changed_parent_name_blocks_existing_mapping(): void
+    public function test_changed_legacy_parent_name_preserves_explicit_member_invoice_contact(): void
     {
         $member = $this->parentMember();
         $this->assignParent($member);
         $member->forceFill(['mother_name' => 'Other Mother'])->save();
-        $this->expectException(ValidationException::class);
-        $this->service->preview($this->actor, $this->tenant, 'invoice', $this->invoice);
+        $this->assertGreaterThan(0, $this->service->preview($this->actor, $this->tenant, 'invoice', $this->invoice));
+        $this->assertSame(123, (int) $member->fresh()->bexio_contact_id);
     }
 
     public function test_mapping_rejects_missing_parent_email(): void

@@ -7,6 +7,7 @@ use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Expense;
 use App\ClubUnio\Models\Invoice;
 use App\ClubUnio\Models\Registration;
+use App\ClubUnio\Models\Season;
 use App\ClubUnio\Models\Tenant;
 use App\ClubUnio\Services\BackofficeReadContext;
 use App\ClubUnio\Services\BusReservationService;
@@ -32,6 +33,19 @@ class AssistantReadTools
             'description' => 'YYYY-MM-DD; null or omitted means today in Europe/Zurich.'];
         $status = fn (array $values) => ['type' => ['string', 'null'], 'enum' => [null, ...$values]];
         $tools = [
+            'read_bexio_transfer' => ['DEV/Stage only: read and fully compare a claimed transfer against the pinned test company, intended recipient fields, all positions, tax, currency and amount. Reconciles an uncertain POST by reading only. Never creates or retries a POST. Does not issue or email the Bexio draft.', [
+                'invoice_id' => ['type' => 'integer', 'minimum' => 1],
+            ]],
+            'read_invoice_bexio_check' => ['Read current Bexio invoice status and amount through the existing reconciliation service; records a local audit check but applies no changes. Does not verify every position/contact or imply a successful full transfer. No retries or creation for missing remote IDs.', [
+                'invoice_id' => ['type' => 'integer', 'minimum' => 1],
+            ]],
+            'read_contribution_seasons' => ['List active seasons and their exact IDs before choosing a contribution season. Start after=0, follow next_after until null.', [
+                'after' => ['type' => 'integer', 'minimum' => 0],
+            ]],
+            'read_contribution_audit' => ['Audit a page of active players in an explicit season. Classifies existing invoices, missing drafts, exemptions and exceptions using contribution rules. Not all club members are players. Follow next_after until null; page counts are not club totals. No writes or Bexio calls.', [
+                'season_id' => ['type' => 'integer', 'minimum' => 1],
+                'after' => ['type' => 'integer', 'minimum' => 0],
+            ]],
             'read_daily_briefing' => ['Current active members and pending work, plus reservations overlapping the selected Zurich day. Not a historical snapshot. Invoice overdue counts are unavailable.', ['date' => $date]],
             'read_members' => ['Search active members by literal name or company. No contacts, birth dates, notes or account data. At most 20 results.', [
                 'query' => ['type' => 'string', 'maxLength' => 120],
@@ -82,6 +96,8 @@ class AssistantReadTools
                     ->whereIn('role', ['admin', 'office'])->exists(), 403);
             $args = $this->arguments($name, $arguments);
             $modules = match ($name) {
+                'read_bexio_transfer', 'read_invoice_bexio_check' => ['invoices', 'bexio'],
+                'read_contribution_seasons', 'read_contribution_audit' => ['contributions', 'invoices', 'members'],
                 'read_daily_briefing' => ['members', 'registrations', 'expenses', 'invoices', 'bus', 'competitions'],
                 'read_reservations' => match ($args['kind']) {
                     'bus' => ['bus'], 'pitch' => ['competitions'], default => ['bus', 'competitions'],
@@ -93,6 +109,10 @@ class AssistantReadTools
             }
 
             return match ($name) {
+                'read_bexio_transfer' => app(AssistantBexioTransfer::class)->check($fresh, $tenant, $args['invoice_id']),
+                'read_invoice_bexio_check' => app(AssistantInvoiceBexioTools::class)->check($fresh, $tenant, $args['invoice_id']),
+                'read_contribution_seasons' => $this->contributionSeasons($tenant, $args['after']),
+                'read_contribution_audit' => app(AssistantContributionTools::class)->audit($fresh, $tenant, $args['season_id'], $args['after']),
                 'read_daily_briefing' => $this->briefing($fresh, $tenant, $args['date']),
                 'read_members' => $this->members($tenant, $args['query'], $args['limit']),
                 'read_registrations' => $this->registrations($tenant, $args['status'] ?? 'pending', $args['query'] ?? ''),
@@ -124,7 +144,7 @@ class AssistantReadTools
             if ($key === 'limit' && ! array_key_exists($key, $arguments)) {
                 continue;
             }
-            if (($schema['type'] === 'integer' && (! is_int($value) || $value < 1))
+            if (($schema['type'] === 'integer' && (! is_int($value) || $value < ($schema['minimum'] ?? 1)))
                 || ($schema['type'] !== 'integer' && ! is_string($value))
                 || (is_string($value) && isset($schema['maxLength']) && mb_strlen($value) > $schema['maxLength'])
                 || (isset($schema['enum']) && ! in_array($value, $schema['enum'], true))) {
@@ -149,6 +169,18 @@ class AssistantReadTools
     private function invalid(string $field): never
     {
         throw ValidationException::withMessages([$field => __('assistant.read.invalid_arguments')]);
+    }
+
+    private function contributionSeasons(Tenant $tenant, int $after): array
+    {
+        $query = Season::where('tenant_id', $tenant->id)->where('active', true)->where('id', '>', $after);
+        $total = (clone $query)->count();
+        $rows = $query->orderBy('id')->limit(self::LIMIT)->get(['id', 'name'])->map(fn ($season) => [
+            'id' => (int) $season->id, 'label' => $season->name,
+        ])->all();
+
+        return $this->result('assistant_billing.seasons', $rows, $total)
+            + ['next_after' => $total > count($rows) ? $rows[array_key_last($rows)]['id'] : null];
     }
 
     private function result(string $title, array $rows, ?int $total, array $coverage = [], array $counts = []): array

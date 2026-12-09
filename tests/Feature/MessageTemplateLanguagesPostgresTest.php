@@ -142,7 +142,7 @@ class MessageTemplateLanguagesPostgresTest extends TestCase
     {
         config(['clubunio-integrations.test_mail_enabled' => true, 'clubunio-integrations.smtp.host' => 'fixture.invalid', 'clubunio-integrations.from' => 'fixture@example.invalid']);
         $bodies = [];
-        $mailer = \Mockery::mock();
+        $mailer = \Mockery::mock(\Illuminate\Contracts\Mail\Mailer::class);
         $mailer->shouldReceive('send')->twice()->andReturnUsing(function ($view, $data, $callback) use (&$bodies) {
             $body = $view['raw'];
             $bodies[] = $body;
@@ -150,11 +150,14 @@ class MessageTemplateLanguagesPostgresTest extends TestCase
             $mail->shouldReceive('to')->once()->with(TestMailGuard::RECIPIENT)->andReturnSelf();
             $mail->shouldReceive('from')->once()->with('fixture@example.invalid', 'ClubUnio Test')->andReturnSelf();
             $mail->shouldReceive('subject')->once()->andReturnSelf();
+            $mail->shouldReceive('getSymfonyMessage')->once()->andReturn(new \Symfony\Component\Mime\Email);
             $callback($mail);
 
             return new \stdClass;
         });
-        Mail::shouldReceive('mailer')->twice()->with('clubunio_test')->andReturn($mailer);
+        $settings = $this->mock(\App\ClubUnio\Services\TenantMailSettings::class);
+        $settings->shouldReceive('fromAddress')->twice()->with($this->tenant->id)->andReturn('fixture@example.invalid');
+        $settings->shouldReceive('mailer')->twice()->with($this->tenant->id)->andReturn($mailer);
         foreach (['en-GB', 'de-CH'] as $locale) {
             app()->setLocale($locale === 'en-GB' ? 'de' : 'en');
             $template = $this->template('registration.received', $locale, 'email');

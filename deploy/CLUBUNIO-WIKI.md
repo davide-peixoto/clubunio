@@ -1,6 +1,65 @@
 # ClubUnio-Wiki für App und Webverwaltung
 
-## Aktuelle Freigabe einschließlich PROD – 24.11.2026
+## Inhaltserweiterung vom 03.12.2026 – Stage/PROD ausgeliefert
+
+Auf Benutzerauftrag nach Stage-Abnahme auch PROD über das verbindliche
+Release-Gate aktualisiert. Je 62 Dateien installiert, 766 native und 69 HTTPS-
+Prüfungen je Instanz erfolgreich. DEV bleibt beim bisherigen Stand.
+[Releasebeleg, Gate und Rückweg](CLUBUNIO-HELP-LIBRARY-RELEASE-20261203.md).
+
+Die versionierten Kataloge enthalten jetzt **34 App- und 60 Web-Anleitungen je
+Deutsch und Englisch** (94 Themen, 188 Sprachfassungen). Gegenüber dem letzten
+Rollout sind 9 App- und 16 Web-Anleitungen hinzugekommen. Bestehende Themen-IDs
+bleiben stabil; Chat-Einstieg und Materialrückgabe wurden an die neuen Abläufe
+angepasst. Die bestehende Suche erfasst auch die neuen Schritte und Hinweise.
+
+Neue gemeinsame Themen: Materialausgabe und Empfangsbestätigung, Clubhaus mit
+Anfragen/Reservationen, Trainingsabsage und Wiederherstellung, gesetzliche
+Vertretung/Rechnungsempfang, Event-Check-in, Modulverfügbarkeit und Anmeldung/
+Sitzungsende. App zusätzlich: Sportanlage mit getrennten Bereichen sowie
+Supportdiagnose und Updatehinweis. Web zusätzlich: App-Modulfreigaben, Inventur/
+Saisonabschluss, Speisekartenimport, Beitragsentscheidungen, Migrationsprüffälle,
+Freigabekontext, Mannschaftsautomatik, Integrationseinstellungen und Plattform/
+Supportmodus.
+
+Fachquellen sind insbesondere CLUBUNIO-APP-MODULE-RELEASES.md,
+CLUBUNIO-SPORT-SECTIONS.md, CLUBUNIO-MATERIAL-INVENTORY.md,
+CLUBUNIO-CLUBHOUSE-EXTENSIONS.md, CLUBUNIO-CONTRIBUTION-DECISIONS.md,
+CLUBUNIO-REPRESENTATIVE-BILLING.md, CLUBUNIO-MOBILE-TRAINING-RESTORE.md,
+CLUBUNIO-EVENT-CHECKIN-RELEASE.md, CLUBUNIO-SUPPORT-DIAGNOSTICS-UPDATES.md,
+CLUBUNIO-MIGRATION-REVIEW-LIST-20261202.md, CLUBUNIO-APPROVAL-CONTEXT-20261202.md,
+CLUBUNIO-OWNER-COCKPIT.md und der aktuelle Stand in README/Roadmap/PI.
+Die Hilfe erklärt Verfügbarkeitsgrenzen statt offene App-Builds, Providerabnahmen
+oder einzelne DEV-Funktionen als überall ausgeliefert darzustellen.
+
+Schrittübersichten lokal mit dem bestehenden Bildgenerator reproduziert;
+Videos bleiben pausiert. Das neue Ergänzungsinventar
+`CLUBUNIO-WIKI-EXTENSION-20261203-MANIFEST.json` enthält nur neue beziehungsweise
+inhaltlich geänderte Themenbilder. Der separate Releasebeleg dokumentiert die
+tatsächliche Auslieferung. Generierte PNG-Dateien bleiben ausserhalb von Git;
+für weitere Releases anhand des Inventars übertragen oder mit
+`tools/build-support-media.py` reproduzieren.
+
+Prüfung: DE/EN-Katalogprüfung mit `php tools/check-translations.php` und bestehende
+`SupportKnowledgeTest`/`SupportHelpCatalogTest` für Vollständigkeit, Sprachparität,
+Schrittsuche, sichere Darstellung und unveränderte Zugriffsgrenzen. Bildgenerator
+erstellt 188 Übersichten ohne Überlauf; neue DE/EN-Bilder visuell stichprobengeprüft.
+
+Migration: keine DDL, kein Datenimport und keine neue Funktionsfreigabe. Für die
+Auslieferung vier Extra-Kataloge plus zwei App-Grundkataloge und Medien gemeinsam
+übernehmen; alte Bilder der geänderten Themen ersetzen, bestehende Screenshots
+erhalten. Anschliessend Übersetzungs-/Viewcache gemäss Zielbetrieb erneuern und
+Suche, App-API und Webanzeige je Sprache prüfen. Die App nutzt denselben
+Serverkatalog; für diese Inhaltserweiterung ist keine native Codeänderung nötig.
+Ein bereits kompatibler App-Build für strukturierte Hilfe bleibt Voraussetzung.
+
+Stage/PROD wurden mit diesem Katalog-/Mediendelta über den geprüften Ablauf
+aktualisiert; DEV unverändert. Das verbindliche Release-Gate aus
+CLUBUNIO-PROD-RELEASE-GATE.md wurde erfolgreich durchlaufen. Rückweg: genau diese
+Kataloge und ersetzten Bilder aus der Releasesicherung wiederherstellen; neue
+Medien nur anhand Ergänzungsinventar entfernen, keine historischen Nachweise.
+
+## Historischer Freigabestand einschließlich PROD – 24.11.2026
 
 Nach ausdrücklichem Benutzerauftrag wurde der Bild-only-Stand jetzt auch auf
 PROD übernommen. Alle drei Umgebungen liefern25 App-/44 Web-Anleitungen je DE/EN

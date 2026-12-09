@@ -15,7 +15,7 @@ final class PlatformSupportWorkspaceTest extends TestCase
     {
         parent::setUp();
         config(['app.url' => 'http://localhost', 'clubunio-support.enabled' => true,
-            'clubunio-support.zammad.enabled' => true, 'clubunio-support.triage_enabled' => true,
+            'clubunio-support.triage_enabled' => true,
             'clubunio-security.enabled' => false,
             'database.connections.clubunio' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']]);
         DB::purge('clubunio');
@@ -29,7 +29,6 @@ CREATE TABLE clubora.support_tickets (id text PRIMARY KEY, tenant_id integer, su
 CREATE TABLE clubora.support_posts (id integer PRIMARY KEY, ticket_id text, body text, internal boolean, created_at text);
 CREATE TABLE clubora.support_attachments (id text, post_id integer, filename text, mime text);
 CREATE TABLE clubora.support_triage (ticket_id text, topic text, draft text, provider_generated boolean);
-CREATE TABLE clubora.support_zammad_exports (ticket_id text);
 CREATE TABLE clubora.support_articles (id integer PRIMARY KEY, tenant_id integer, audience text, published boolean, locale text, title text, body text, video_url text);
 CREATE TABLE clubora.support_public_requests (id text, tenant_id integer, payload text, created_at text);
 INSERT INTO clubora.accounts VALUES (1,'Synthetic operator',1,0,'de'),(2,'Synthetic other',1,0,'en');
@@ -60,7 +59,7 @@ SQL);
             ->assertDontSee('Synthetic escalation');
         $this->get('/platform/support?status=waiting&assignee=1&q=Synthetic+club&ticket='.self::PLATFORM)
             ->assertOk()->assertSee('aria-current="true"', false)->assertSee('Synthetic escalation')
-            ->assertSee('Synthetic technical details')->assertSee('Interne Notiz')->assertSee('Zammad-Übergabe');
+            ->assertSee('Synthetic technical details')->assertSee('Interne Notiz')->assertSee('ERPNext-Support')->assertDontSee('Zammad');
         $this->get('/platform/support?ticket='.self::CLUB)->assertNotFound();
     }
 

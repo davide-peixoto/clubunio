@@ -55,7 +55,7 @@ class MobileLanguageHeaderTest extends TestCase
             $this->withSession(['clubunio.locale' => $locale])->get('/login')
                 ->assertOk()->assertHeader('Content-Language', $locale)
                 ->assertSee('class="cu-language-switcher"', false)
-                ->assertSee('/css/svs.css?v=language-header-v4', false)
+                ->assertSee('/css/svs.css?v=dossier-tabs-v5', false)
                 ->assertSee('onchange="this.form.requestSubmit()"', false);
         }
     }

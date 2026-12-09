@@ -1,0 +1,13 @@
+{
+  "automatic_planning.enabled": true,
+  "automatic_planning.tenant_ids": [4],
+  "clubunio-chat-groups.enabled": true,
+  "clubunio-chat-groups.tenant_ids": [4],
+  "clubunio-event-eligibility.enabled": true,
+  "clubunio-event-eligibility.tenant_ids": [4],
+  "clubunio-representatives.enabled": false,
+  "clubunio-representatives.tenant_ids": [],
+  "clubunio-role-mfa.enabled": false,
+  "clubunio-team-material.enabled": true,
+  "clubunio-team-material.tenant_ids": [4]
+}

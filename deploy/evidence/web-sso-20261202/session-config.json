@@ -1,0 +1,41 @@
+[
+  {
+    "environment": "stage",
+    "sso": true,
+    "session": {
+      "driver": "file",
+      "lifetime": 60,
+      "cookie": "clubunio_stage",
+      "domain": null,
+      "secure": true,
+      "http_only": true,
+      "same_site": "lax"
+    }
+  },
+  {
+    "environment": "prod",
+    "sso": true,
+    "session": {
+      "driver": "file",
+      "lifetime": 60,
+      "cookie": "clubunio_prod",
+      "domain": null,
+      "secure": true,
+      "http_only": true,
+      "same_site": "lax"
+    }
+  },
+  {
+    "environment": "dev",
+    "sso": true,
+    "session": {
+      "driver": "file",
+      "lifetime": 60,
+      "cookie": "clubora_staging_session",
+      "domain": null,
+      "secure": true,
+      "http_only": true,
+      "same_site": "lax"
+    }
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "environment": "dev",
+  "source_files": 9,
+  "native_checks": 25,
+  "role_mfa_enabled": true,
+  "durable_flag": true,
+  "other_environment_bytes_preserved": true,
+  "other_cached_config_values_preserved": true,
+  "composer_lock_unchanged": true,
+  "encrypted_backup_roundtrip_verified": true,
+  "schema_migrations": 0,
+  "database_fixtures_rolled_back": true,
+  "stage_prod_touched": false
+}

@@ -34,12 +34,13 @@ final class MobileExpenseOptions
         $catalog = fn ($table) => $db->table('clubora.'.$table)->where('tenant_id', $tenant->id)->where('active', true)->orderBy('name')->orderBy('id');
         $teamRows = $teams->orderBy('ts.label')->orderBy('ts.id')->get(['ts.id', 'ts.label', 'ts.team_id', 't.laundry_allowance']);
 
-        return ['members' => $own->map(fn ($m) => ['id' => (int) $m->id, 'name' => trim($m->first_name.' '.$m->last_name)])->all(),
+        return ['filters' => app(\App\ClubUnio\Services\ExpenseFilters::class)->options(app(ExpenseService::class)->visible($actor, $tenant), (int) $tenant->id),
+            'members' => $own->map(fn ($m) => ['id' => (int) $m->id, 'name' => trim($m->first_name.' '.$m->last_name)])->all(),
             'seasons' => $season ? [['id' => (int) $season->id, 'label' => $season->name]] : [],
             'teams' => $teamRows
                 ->map(fn ($t) => ['id' => (int) $t->id, 'label' => $t->label, 'team_id' => (int) $t->team_id, 'laundry' => $t->laundry_allowance])->all(),
             'rounds' => $catalog('expense_rounds')->get(['id', 'code', 'name'])->all(),
-            'types' => $catalog('expense_types')->get(['id', 'name', 'receipt_required', 'amount_source'])->all(),
+            'types' => $catalog('expense_types')->get(['id', 'name', 'receipt_required', 'amount_source', ...(app(\App\ClubUnio\Services\ExpenseMatchIntegrity::class)->available() ? ['match_category'] : [])])->all(),
             'game_types' => $catalog('game_types')->get(['id', 'code', 'name'])->all(),
             'institutions' => $catalog('banks')->get(['id', 'name'])->all(),
             'capabilities' => ['upload' => (bool) config('clubunio-mobile.uploads_enabled'), 'ai' => false,

@@ -5,6 +5,7 @@ namespace App\ClubUnio\Models;
 class ClubEvent extends CatalogModel
 {
     protected $casts = ['active' => 'boolean', 'checkin_enabled' => 'boolean',
+        'starts_at' => 'immutable_datetime', 'minimum_age' => 'integer', 'eligibility_configured' => 'boolean',
         'checkin_opens_at' => 'immutable_datetime', 'checkin_closes_at' => 'immutable_datetime'];
 
     public function checkins()

@@ -1,0 +1,51 @@
+{
+  "release_id": "2a57c7f451374a2ca3e017a6640db5e5",
+  "status": "activated",
+  "target": "prod",
+  "source_commit": "0de8c7da",
+  "schema_sha256": "a5b431f93feaac18e5679e4255569afae46f27eb8be987856e8e3d699c3d118b",
+  "schema_unchanged": true,
+  "migrations": 184,
+  "applied": {
+    "changed_members": 81,
+    "already_applied": 0,
+    "filled_fields": {
+      "sfv_person_id": 78,
+      "js_number": 19,
+      "email": 1,
+      "nationality_id": 40,
+      "ahv": 37,
+      "pass_number": 28,
+      "mobile": 1,
+      "birth_date": 1,
+      "phone_private": 2
+    },
+    "replaced_fields": {
+      "birth_date": 9
+    },
+    "outbound_work": 0
+  },
+  "live_repeat_writes": 0,
+  "gate_native_checks": 257,
+  "runtime_baseline_mismatches": [],
+  "other_copy_tables_preserved": 335,
+  "copy_delta_after_data": {
+    "inserted": 3,
+    "updated": 98,
+    "conflicts": 0
+  },
+  "copy_delta_repeat_writes": 0,
+  "further_authorised_data_changes": 0,
+  "unresolved_source_cases": 22,
+  "field_exceptions": 10,
+  "native_identity": {
+    "db": "clubunio_prod",
+    "role": "clubunio_prod_app"
+  },
+  "https_health": 200,
+  "open_member_reviews": 41,
+  "open_registration_reviews": 0,
+  "dev_stage_changed": false,
+  "live_delta_invoked": false,
+  "personal_data_or_secrets_in_evidence": false
+}

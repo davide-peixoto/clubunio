@@ -25,7 +25,7 @@ final class ClubhouseMenus
     public function row(object $row): array
     {
         $data = (array) $row;
-        foreach (['channels', 'document', 'published_snapshot'] as $key) {
+        foreach (['channels', 'document', 'published_snapshot', 'structured_content'] as $key) {
             $data[$key] = $this->decode($data[$key] ?? null);
         }
         // Storage locators never belong in client payloads, including management responses.
@@ -50,9 +50,14 @@ final class ClubhouseMenus
         $data = Validator::make($input, ['title_de' => 'required|string|max:160', 'title_en' => 'nullable|string|max:160',
             'body_de' => 'nullable|string|max:20000', 'body_en' => 'nullable|string|max:20000',
             'valid_from' => 'required|date_format:Y-m-d', 'valid_until' => 'required|date_format:Y-m-d|after_or_equal:valid_from',
-            'channels' => 'present|array|max:2', 'channels.*' => 'required|in:web,app|distinct',
-            'revision' => $id ? 'required|integer|min:1' : 'prohibited'])->validate();
+            'channels' => 'present|array|max:3', 'channels.*' => 'required|in:web,app,signage|distinct',
+            'revision' => $id ? 'required|integer|min:1' : 'prohibited', 'structured_content'=>'sometimes|nullable|array'])->validate();
 
+        if (array_key_exists('structured_content', $input)) {
+            $content=app(ClubhouseMenuContent::class)->validate($input['structured_content'] ?? ['version'=>1,'sections'=>[]]);
+            app(ClubhouseMenuImages::class)->validateReferences($tenant,$id,$content);
+            $data['structured_content'] = json_encode($content, JSON_THROW_ON_ERROR);
+        }
         return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $data) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             app(ClubhouseAccess::class)->authorize($actor, $tenant, 'menus.write');
@@ -122,7 +127,10 @@ final class ClubhouseMenus
             if ($operation === 'publish') {
                 abort_if($row->status === 'archived', 422);
                 $channels = $this->decode($row->channels);
-                if ($channels === [] || (! trim((string) $row->body_de) && ! trim((string) $row->body_en) && ! $row->document)) {
+                $structured = $this->decode($row->structured_content ?? null);
+                if ($structured !== null) $structured = app(ClubhouseMenuContent::class)->validate($structured);
+                $hasItems = collect($structured['sections'] ?? [])->contains(fn ($section)=>count($section['items']) > 0);
+                if ($channels === [] || (! trim((string) $row->body_de) && ! trim((string) $row->body_en) && ! $row->document && ! $hasItems)) {
                     throw ValidationException::withMessages(['body_de' => trans('clubhouse.content_required')]);
                 }
                 $document = $this->decode($row->document);
@@ -131,7 +139,7 @@ final class ClubhouseMenus
                     app(DocumentSafety::class)->assertClean($this->documentBytes($tenant, $row->id, $document));
                 }
                 $snapshot = collect((array) $row)->only(['title_de', 'title_en', 'body_de', 'body_en', 'valid_from', 'valid_until'])->all()
-                    + ['channels' => $channels, 'document' => $document];
+                    + ['channels' => $channels, 'document' => $document, 'structured_content' => $structured];
 
                 return ['published_snapshot' => json_encode($snapshot, JSON_THROW_ON_ERROR), 'published_at' => now(), 'status' => 'published'];
             }
@@ -178,10 +186,11 @@ final class ClubhouseMenus
         }
     }
 
-    public function published(Tenant $tenant, string $channel): array
+    public function published(Tenant $tenant, string $channel, ?string $date = null): array
     {
-        abort_unless(in_array($channel, ['web', 'app'], true), 422);
-        $date = now(app(ClubhouseHours::class)->timezone($tenant))->toDateString();
+        abort_unless(in_array($channel, ['web', 'app', 'signage'], true), 422);
+        $date ??= now(app(ClubhouseHours::class)->timezone($tenant))->toDateString();
+        Validator::make(['date'=>$date], ['date'=>'required|date_format:Y-m-d'])->validate();
         $rows = $this->query($tenant)->whereNotNull('published_snapshot')
             ->where('published_snapshot->valid_from', '<=', $date)->where('published_snapshot->valid_until', '>=', $date)
             ->whereJsonContains('published_snapshot->channels', $channel)
@@ -198,6 +207,7 @@ final class ClubhouseMenus
             $result[] = ['id' => (int) $row->id, 'title' => $snapshot['title_'.$locale] ?: $snapshot['title_'.$other],
                 'body' => $snapshot['body_'.$locale] ?: ($snapshot['body_'.$other] ?? ''),
                 'language_fallback' => ! $snapshot['title_'.$locale] || (! $snapshot['body_'.$locale] && (bool) $snapshot['body_'.$other]),
+                'structured_content' => isset($snapshot['structured_content']) ? app(ClubhouseMenuContent::class)->localized($snapshot['structured_content'], $locale) : null,
                 'valid_from' => $snapshot['valid_from'], 'valid_until' => $snapshot['valid_until'], 'has_document' => $snapshot['document'] !== null];
         }
 
@@ -212,6 +222,21 @@ final class ClubhouseMenus
         abort_unless($document, 404);
 
         return $this->documentBytes($tenant, $id, $document);
+    }
+
+    public function startImport(Account $actor, Tenant $tenant, int $menuId, int $revision, UploadedFile $file): array
+    {
+        return app(ClubhouseMenuImports::class)->startImport($actor,$tenant,$menuId,$revision,$file);
+    }
+
+    public function importStatus(Account $actor, Tenant $tenant, int $importId): array
+    {
+        return app(ClubhouseMenuImports::class)->importStatus($actor,$tenant,$importId);
+    }
+
+    public function applyImport(Account $actor, Tenant $tenant, int $menuId, int $revision, int $importId, array $contentReviewed): array
+    {
+        return app(ClubhouseMenuImports::class)->applyImport($actor,$tenant,$menuId,$revision,$importId,$contentReviewed);
     }
 
     public function publishedDocument(Tenant $tenant, int $id, string $channel): string

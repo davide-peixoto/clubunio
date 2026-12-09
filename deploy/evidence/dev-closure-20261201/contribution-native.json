@@ -1,0 +1,28 @@
+{
+  "target": "dev",
+  "checks": [
+    "two_teams_require_selection",
+    "explicit_team_tariff",
+    "preview_does_not_save_team",
+    "selection_changes_signed_context",
+    "existing_comparison_and_keep",
+    "keep_preserves_invoice_line",
+    "rejected_Illuminate\\Validation\\ValidationException",
+    "dialog_render_de",
+    "dialog_render_en",
+    "no_remote_intents",
+    "remote_feature_disabled",
+    "native_jsonb",
+    "rejected_Illuminate\\Database\\QueryException",
+    "rejected_Illuminate\\Database\\QueryException",
+    "rejected_Illuminate\\Database\\QueryException",
+    "rejected_Illuminate\\Database\\QueryException",
+    "rejected_Illuminate\\Database\\QueryException",
+    "runtime_no_intent_delete",
+    "runtime_no_ddl",
+    "rejected_Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+    "fixtures_rolled_back"
+  ],
+  "rollback": true,
+  "provider_calls": false
+}

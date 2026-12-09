@@ -7,6 +7,7 @@ class AppleWalletPush
 {
     public function send(string $token, string $type): int
     {
+        app(\App\ClubUnio\Services\MessageDeliveryGate::class)->assertAllowed();
         if (! preg_match('/\A[0-9a-f]{64,200}\z/iD', $token) || $type !== config('clubunio-wallet.pass_type_identifier')
             || ! function_exists('curl_init') || ! defined('CURL_HTTP_VERSION_2_0')) {
             throw new \RuntimeException('wallet_push_unavailable');

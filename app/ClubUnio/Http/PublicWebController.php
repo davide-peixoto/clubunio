@@ -18,9 +18,31 @@ use Illuminate\Validation\ValidationException;
 
 class PublicWebController
 {
+    public function domainSignage(Request $request)
+    {
+        $tenant = app(\App\ClubUnio\Services\TenantDomainService::class)->current();
+        abort_unless($tenant, 404);
+
+        return $this->signage($request, $tenant);
+    }
+
     public function signage(Request $request, Tenant $tenant)
     {
         app(PublicWebService::class)->authorize($tenant, 'signage');
+        if ($request->query('mode') === 'clubhouse') {
+            $signage = app(\App\ClubUnio\Services\ClubhouseSignage::class);
+            $zone = app(\App\ClubUnio\Services\ClubhouseHours::class)->timezone($tenant);
+            $date = now($zone)->toDateString();
+            $locale = $request->query('locale');
+            if ($locale !== null) {
+                abort_unless(is_string($locale) && array_key_exists($locale, config('clubunio-languages.enabled')), 422);
+                app()->setLocale($locale);
+            }
+            $clubhouse = $signage->display($tenant, $date);
+            $data = app(SignageService::class)->publicDisplay($tenant, ['date'=>$date]);
+            return response()->view('clubunio.public.clubhouse-signage', $data + compact('tenant','clubhouse'))
+                ->header('Cache-Control','no-store')->header('X-Robots-Tag','noindex, nofollow');
+        }
         $periods = TrainingOption::where('tenant_id', $tenant->id)->where('category', 'period')->where('active', true)->orderBy('sort_order')->get();
         $brand = app(SignageBrandService::class)->read($tenant);
         $configured = $periods->firstWhere('id', $brand['period_id'])?->id;
@@ -49,8 +71,11 @@ class PublicWebController
 
         $billingEmailFields = DB::connection('clubunio')->table('clubora.billing_recipients')
             ->where('tenant_id', $tenant->id)->where('active', true)->pluck('email_field', 'id');
+        $representativeRelations = app(\App\ClubUnio\Services\RepresentativeService::class)->relationOptions($tenant);
+        $representativesEnabled = app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($tenant);
+        $canonicalBillingEnabled = app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->enabled($tenant);
 
-        return response()->view('clubunio.public.registration', compact('tenant', 'form', 'choices', 'billingEmailFields'))->header('Cache-Control', 'private, no-store')->header('X-Robots-Tag', 'noindex, nofollow');
+        return response()->view('clubunio.public.registration', compact('tenant', 'form', 'choices', 'billingEmailFields', 'representativeRelations', 'representativesEnabled', 'canonicalBillingEnabled'))->header('Cache-Control', 'private, no-store')->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
     public function submit(Request $request, Tenant $tenant)
@@ -86,6 +111,7 @@ class PublicWebController
                 foreach ($request->file('identity', []) as $file) {
                     $documents->addPublic($tenant, $r, $form['id'], 'identity', $file);
                 }
+                app(\App\ClubUnio\Services\RegistrationApplicantService::class)->enqueue($tenant, $r);
             });
         } catch (ValidationException $e) {
             throw $e;

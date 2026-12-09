@@ -1,0 +1,5 @@
+{
+  "frappe/erpnext:v16.62.0": "frappe/erpnext@sha256:255ce419f8a3e1fbb61e9f46fccbb0a5bbc4413865f9bc780e1930db5e8ae247",
+  "mariadb:11.8": "mariadb@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24",
+  "redis:8.6-alpine": "redis@sha256:91c71f9ea78fa3fe268ff832a985c48e592244f707993773f8b3e1b244ac1137"
+}

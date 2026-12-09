@@ -1,5 +1,8 @@
 <?php
 return [
+    'no_active_lines'=>'Keine aktiven Positionen',
+    'person'=>'Person', 'team'=>'Mannschaft', 'season'=>'Saison', 'created_by'=>'Erstellt / beantragt von',
+    'created_at'=>'Erfasst am', 'end'=>'Ende', 'not_recorded'=>'Nicht dokumentiert', 'review_entry'=>':label prüfen',
     'group'=>'Mein Arbeitsbereich', 'home'=>'Mein Verein', 'approvals'=>'Freigabezentrale', 'conflicts'=>'Planungskonflikte',
     'intro'=>'Deine Aufgaben, Termine und Ansichten für diesen Verein.', 'quick'=>'Schnellaktionen', 'favorites'=>'Favoriten',
     'favorite_toggle'=>'Favorit umschalten: :name', 'modules'=>'Meine Module', 'recent'=>'Zuletzt verwendet', 'clear_recent'=>'Verlauf leeren',

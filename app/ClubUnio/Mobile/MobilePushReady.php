@@ -7,6 +7,7 @@ final class MobilePushReady
 {
     public function available(?Request $request = null): bool
     {
+        if (! app(\App\ClubUnio\Services\MessageDeliveryGate::class)->allowed()) return false;
         $request ??= request();
         if (! config('clubunio-mobile-push.enabled', false) || ! config('clubunio-mobile-push.delivery_enabled', false)
             || ! in_array('personal-push-v1', explode(',', $request->header('X-ClubUnio-Mobile-Features', '')), true)) return false;

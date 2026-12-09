@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-03",
+  "target": "prod",
+  "direct_approved_cases": 16,
+  "changed_members": 16,
+  "changed_fields": 53,
+  "filled_fields": {
+    "sfv_person_id": 16,
+    "pass_number": 9,
+    "ahv": 8,
+    "birth_date": 2,
+    "email": 2,
+    "nationality_id": 5,
+    "phone_business": 1,
+    "js_number": 4,
+    "mobile": 1
+  },
+  "replaced_fields": {
+    "birth_date": 5
+  },
+  "data_repeat_writes": 0,
+  "post_delta_repeat_writes": 0,
+  "other_tables_preserved": 346,
+  "unselected_members_preserved": true,
+  "schema_unchanged": true,
+  "migrations": 188,
+  "gate_release_id": "62305b26e48049048d363810c9e7de0e",
+  "gate_native_checks": 268,
+  "gate_activated": true,
+  "outbound_work": 0,
+  "encrypted_backup_verified": true,
+  "post_reconcile_writes": 0,
+  "http_up": 200,
+  "duplicate_merges_pending": 2,
+  "unknown_cases_remaining": 4,
+  "spreadsheet_overwritten": false,
+  "dev_stage_changed": false
+}

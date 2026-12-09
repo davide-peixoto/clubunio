@@ -376,7 +376,7 @@ class DocumentSeriesService
             $access = app(MemberAccessService::class);
             abort_unless($actor->fresh() && $access->canEnter($actor->fresh(), $tenant), 403);
             $row = DocumentSeriesRecipient::where('tenant_id', $tenant->id)->where('series_id', $series)
-                ->whereIn('member_id', $access->represented($actor->fresh(), $tenant)->select('clubora.members.id'))->findOrFail($recipient);
+                ->whereIn('member_id', $access->represented($actor->fresh(), $tenant, false, 'documents')->select('clubora.members.id'))->findOrFail($recipient);
             $parent = DocumentSeries::where('tenant_id', $tenant->id)->findOrFail($series);
             abort_unless(hash_equals($parent->snapshot_hash, DocumentSeriesRenderer::hash($parent->snapshot))
                 && hash_equals($row->snapshot_hash, DocumentSeriesRenderer::hash($row->snapshot)), 409);

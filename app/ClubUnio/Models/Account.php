@@ -42,6 +42,8 @@ class Account extends Authenticatable implements FilamentUser, HasName, HasTenan
 
     public function getTenants(Panel $panel): array|Collection
     {
+        $support = app(\App\ClubUnio\Services\OwnerSupport::class);
+        if ($support->active()) return collect(array_filter([$support->tenant($this)]));
         if (! $this->active) {
             return collect();
         }
@@ -54,11 +56,15 @@ class Account extends Authenticatable implements FilamentUser, HasName, HasTenan
 
     public function canAccessTenant(Model $tenant): bool
     {
+        $support = app(\App\ClubUnio\Services\OwnerSupport::class);
+        if ($support->active()) return $tenant instanceof Tenant && $support->allows($this, $tenant);
         return $this->active && $tenant instanceof Tenant && app(ModulePermissionService::class)->canEnter($this, $tenant);
     }
 
     public function hasUnrestrictedBackofficeAccess(Model $tenant): bool
     {
+        $support = app(\App\ClubUnio\Services\OwnerSupport::class);
+        if ($support->active()) return $tenant instanceof Tenant && $support->allows($this, $tenant);
         if (! $this->active || ! $tenant instanceof Tenant) {
             return false;
         }
@@ -75,6 +81,8 @@ class Account extends Authenticatable implements FilamentUser, HasName, HasTenan
 
     public function hasBackofficeTenant(): bool
     {
+        $support = app(\App\ClubUnio\Services\OwnerSupport::class);
+        if ($support->active()) return $support->tenant($this) !== null;
         if (! $this->active) {
             return false;
         }

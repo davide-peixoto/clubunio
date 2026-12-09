@@ -1,0 +1,86 @@
+{
+  "recorded_at": "2026-12-03T11:00:25.042552+00:00",
+  "configuration": {
+    "user": "info@clubunio.com",
+    "user_type": "System User",
+    "desk_roles": 44,
+    "system_manager": true,
+    "sales_manager": true,
+    "subject_linked": true,
+    "signup_disabled": true,
+    "company_count": 0,
+    "provider": "keycloak",
+    "client": "clubunio-erp-prod",
+    "keycloak_user_unchanged": true,
+    "exact_callback": true,
+    "mfa_acr": "clubunio-mobile-mfa"
+  },
+  "erp_copy": {
+    "copy_provisioning": "pass",
+    "idempotent": true,
+    "subject_and_email_guards": true,
+    "oauth_url": "pass",
+    "user": "info@clubunio.com",
+    "user_type": "System User",
+    "desk_roles": 44,
+    "system_manager": true,
+    "sales_manager": true,
+    "subject_linked": true,
+    "signup_disabled": true,
+    "company_count": 0,
+    "provider": "keycloak"
+  },
+  "http_check": {
+    "login_button": "pass",
+    "oauth_client_and_callback": "pass",
+    "mfa_acr": "clubunio-mobile-mfa",
+    "named_user": "info@clubunio.com",
+    "system_manager": true,
+    "sales_manager": true,
+    "stored_roles": 44,
+    "subject_linked": true,
+    "social_signup_denied": true,
+    "technical_recovery_login": "pass",
+    "company_count": 0,
+    "human_sso_browser": "pending"
+  },
+  "release_gate": {
+    "status": "passed",
+    "schema_sha256": "a5b431f93feaac18e5679e4255569afae46f27eb8be987856e8e3d699c3d118b",
+    "snapshot_sha256": "7805d236af918f462e4685b7e4ad50b78dbfc9db47ab77ee4fe5bcd671b67858",
+    "backup_sha256": "2eb54a4eb6f112effb6d744a893e134a37e1061f85bc124b128ea20ad7fda750",
+    "merge": {
+      "inserted": 0,
+      "updated": 98,
+      "missing_review": 0,
+      "conflicts": 0
+    },
+    "mapping_version": "e3a5c7251a07a870f7b5c138620b0920238be8469eeef291ff62c74bf9f8928b",
+    "repeat_writes": 0,
+    "native_checks": 257,
+    "live_writes": false,
+    "plan_sha256": "085515b1e7c41fb6e3e86d973264f3c0690a5da29ac06b43f7992cca07cf55c8",
+    "release_id": "139a45964ebe47409d0c8f7cf084b87a",
+    "source_commit": "323a0ba402c3c209caa1f81ef4331ed29d018b6b",
+    "completed_utc": "2026-12-03T10:57:49.901038+00:00",
+    "gate_sha256": "299c68bd19207b56c53e4d6f722094184c60e6c472ff08ebc0080a16fb30909d",
+    "runtime_baseline_mismatches": []
+  },
+  "temporary_admin_removed": true,
+  "backup": {
+    "file": "20261203T105835Z.aesgcm",
+    "bytes": 3095117,
+    "sha256": "d317a520acf85485796545eaa1466142604415f6c195792b094d5d56a7c45901",
+    "decrypt_verified": true,
+    "offsite": false
+  },
+  "restore": {
+    "restore_verified": true,
+    "tables": 797,
+    "company_count": 0,
+    "temporary_database_removed": true
+  },
+  "company_setup_completed": false,
+  "mail_sent": false,
+  "website_form_connected": false
+}

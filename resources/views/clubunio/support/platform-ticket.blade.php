@@ -17,10 +17,10 @@
             </select></label>
             <button name="operation" value="assign" class="sp-button">{{ trans('support.assign') }}</button>
         </form>
-        <form method="post">@csrf
+        @if(empty($erpnextLinked))<form method="post">@csrf
             <input type="hidden" name="ticket" value="{{ $selected->id }}">
             <button name="operation" value="close" class="sp-button">@svg('heroicon-o-check-circle') {{ trans('support.close') }}</button>
-        </form>
+        </form>@endif
     </div>
 @endif
 <div class="sp-thread">
@@ -43,8 +43,8 @@
 @if(!empty($triage?->draft))
     <details class="sp-disclosure"><summary>@svg('heroicon-o-sparkles') {{ trans('support.triage') }}</summary><p>{{ $triage->draft }}</p></details>
 @endif
-@isset($zammad)
-    @include('clubunio.support.zammad-handoff')
+@isset($erpnext)
+    @include('clubunio.support.erpnext-handoff')
 @endisset
 @if($selected->status !== 'closed')
     <form method="post" enctype="multipart/form-data" class="sp-composer">@csrf

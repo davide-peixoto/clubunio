@@ -34,9 +34,14 @@ use Filament\Http\Middleware\SetUpPanel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/account-deletion/{locale?}', \App\ClubUnio\Http\AccountDeletionInformationController::class)->where('locale', '[a-z]{2}')->name('clubunio.account-deletion');
+
 require __DIR__.'/clubunio-platform.php';
 require __DIR__.'/clubunio-social-insights.php';
 require __DIR__.'/clubunio-clubhouse.php';
+require __DIR__.'/clubunio-material-inventory.php';
+require __DIR__.'/clubunio-member-association.php';
+require __DIR__.'/clubunio-sfv-members.php';
 Route::get('/help', \App\ClubUnio\Http\SupportCenterController::class)->name('clubunio.support.help');
 Route::post('/help', \App\ClubUnio\Http\SupportCenterController::class)->middleware('throttle:6,1');
 Route::match(['get','post'], '/help/sign-in', \App\ClubUnio\Http\PublicSupportIntake::class)
@@ -80,6 +85,7 @@ Route::middleware('auth:clubunio')->group(function () {
     Route::get('/api-docs/openapi.json', [\App\ClubUnio\Http\ApiDocumentationController::class, 'specification'])->name('clubunio.api-docs.specification');
 });
 
+Route::get('/signage', [PublicWebController::class, 'domainSignage'])->middleware('throttle:120,1')->name('clubunio.public.domain-signage');
 Route::get('/signage/{tenant:slug}', [PublicWebController::class, 'signage'])->middleware('throttle:120,1')->name('clubunio.public.signage');
 Route::get('/join/{tenant:slug}', [PublicWebController::class, 'registration'])->middleware('throttle:60,1')->name('clubunio.public.registration');
 Route::post('/join/{tenant:slug}', [PublicWebController::class, 'submit'])->middleware('throttle:5,10')->name('clubunio.public.registration.submit');
@@ -136,6 +142,8 @@ Route::middleware('auth:portal')->group(function () {
     Route::post('/portal/{tenant:slug}/notifications/read-all', [NotificationPortalController::class, 'readAll'])->name('clubunio.portal.notifications.read-all');
     Route::post('/portal/{tenant:slug}/notifications/{notification}/read', [NotificationPortalController::class, 'read'])->whereNumber('notification')->name('clubunio.portal.notifications.read');
     Route::get('/portal/{tenant:slug}/registrations', [RegistrationPortalController::class, 'index'])->name('clubunio.portal.registrations');
+    Route::get('/portal/{tenant:slug}/registrations/{registration}/process', [RegistrationPortalController::class, 'process'])->whereNumber('registration')->name('clubunio.portal.registration.process');
+    Route::post('/portal/{tenant:slug}/registrations/{registration}/process/{operation}', [RegistrationPortalController::class, 'processWrite'])->whereNumber('registration')->whereIn('operation', ['transition', 'trials', 'feedback'])->middleware('throttle:30,1')->name('clubunio.portal.registration.process.write');
     Route::get('/portal/{tenant:slug}/registrations/{registration}', [RegistrationPortalController::class, 'show'])->whereNumber('registration')->name('clubunio.portal.registration');
     Route::post('/portal/{tenant:slug}/registrations/{registration}', [RegistrationPortalController::class, 'update'])->whereNumber('registration')->name('clubunio.portal.registration.update');
     Route::get('/portal/{tenant:slug}/registration-documents/{document}', [RegistrationPortalController::class, 'document'])->whereNumber('document')->name('clubunio.portal.registration.document');
@@ -288,3 +296,15 @@ Route::get('/clubora-documents/{tenant:slug}/{document}', function (Request $req
 Route::get('/clubora-registration-documents/{tenant:slug}/{document}', function (Request $request, Tenant $tenant, int $document) {
     return app(MemberDocumentService::class)->openRegistration($request->user('clubunio'), $tenant, $document, $request->boolean('download'));
 })->middleware('auth:clubunio')->whereNumber('document')->name('clubunio.registrations.document');
+
+// Interaction-driven heartbeat; no anonymous or background polling keep-alive.
+Route::post('/auth/activity', function (Request $request) {
+    abort_unless(config('clubunio-web-sso.enabled'), 404);
+    foreach (['platform', 'clubunio', 'portal'] as $guard) {
+        if (($actor = $request->user($guard)) && \App\ClubUnio\Services\KeycloakWebAssurance::acceptsSession(
+            $actor, $request->session()->get($guard.'.oidc.assurance'), $guard === 'platform')) {
+            return response()->noContent()->header('Cache-Control', 'private, no-store');
+        }
+    }
+    abort(401);
+})->middleware('throttle:3,1')->name('clubunio.auth.activity');

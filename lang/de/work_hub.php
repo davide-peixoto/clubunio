@@ -1,5 +1,6 @@
 <?php
 return [
+ 'search_shortcut'=>'Objektsuche · Ctrl/⌘+Shift+F',
  'member_status'=>'Status','member_type'=>'Mitgliederart','billing_recipient'=>'Rechnung an','mother_email'=>'E-Mail Mutter','father_email'=>'E-Mail Vater',
  'round'=>'Runde','bank'=>'Bankkonto',
  'search'=>'Objektsuche','search_hint'=>'Mitglieder, Rechnungen, Dokumente und Termine suchen. Mindestens zwei Zeichen; bis zu sechs Treffer je Bereich.',

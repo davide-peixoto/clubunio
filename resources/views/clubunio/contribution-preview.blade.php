@@ -1,38 +1,32 @@
 <x-filament-panels::page>
-    @php($canCreateDraft = \App\ClubUnio\Resources\ProfileUi::allows('contributions', 'create') && \App\ClubUnio\Resources\ProfileUi::allows('invoices', 'create'))
-    @error('contribution')
-        <p role="alert">{{ $message }}</p>
-    @enderror
-    @if ($calculation)
-        <dl class="clubunio-contribution-summary">
-            <div><dt>{{ __('Mitglied') }}</dt><dd>{{ $calculation['member'] }}</dd></div>
-            <div><dt>{{ __('Saison') }}</dt><dd>{{ $calculation['season'] }}</dd></div>
-            <div><dt>{{ __('Beitragssatz') }}</dt><dd>{{ $calculation['price'] }}</dd></div>
-            <div><dt>{{ __('Bruttobetrag') }}</dt><dd>{{ __('CHF') }} {{ number_format($calculation['gross_cents'] / 100, 2, '.', "'") }}</dd></div>
-            <div><dt>{{ $calculation['discount_reason'] }}</dt><dd>{{ __('CHF') }} {{ number_format($calculation['discount_cents'] / 100, 2, '.', "'") }}</dd></div>
-            <div><dt>{{ __('Nettobetrag') }}</dt><dd>{{ __('CHF') }} {{ number_format($calculation['net_cents'] / 100, 2, '.', "'") }}</dd></div>
-        </dl>
-        @if ($calculation['existing_invoice_id'])
-            <p>{{ __('Für dieses Mitglied besteht bereits ein Saisonbeitrag. Es wird keine neue Rechnung erstellt.') }}</p>
-            @if(\App\ClubUnio\Resources\ProfileUi::allows('invoices'))
-            <div><x-filament::button tag="a" :href="\App\ClubUnio\Resources\InvoiceResource::getUrl('view', ['record' => $calculation['existing_invoice_id']])" icon="heroicon-o-document-text">{{ __('Bestehende Rechnung öffnen') }}</x-filament::button></div>
-            @endif
-        @elseif($canCreateDraft)
-            <div><x-filament::button wire:click="createDraft" wire:confirm="{{ __('Beitragsrechnung als pendenten Entwurf erstellen? Es erfolgt kein Versand.') }}" wire:loading.attr="disabled" icon="heroicon-o-document-plus">{{ __('Rechnungsentwurf erstellen') }}</x-filament::button></div>
-        @endif
+    @if($errors->any())
+        <div role="alert" class="space-y-1 break-words">
+            @foreach($errors->all() as $message)<p>{{ $message }}</p>@endforeach
+        </div>
+    @endif
+    @if($decision)
+        <div class="flex min-w-0 flex-wrap items-center justify-between gap-3">
+            <p class="min-w-0 break-words"><strong>{{ $decision['member'] }}</strong> / {{ $decision['season'] }}</p>
+            <x-filament::button color="gray" icon="heroicon-o-calculator" wire:click="openDecision({{ $decisionContext['member_id'] }}, {{ $decisionContext['season_id'] }})" wire:loading.attr="disabled">{{ trans('contribution_decisions.open') }}</x-filament::button>
+        </div>
     @endif
     @if($batch)
-    <x-filament::section heading="{{ __('Saisonlauf') }}">
-        <div style="overflow-x:auto"><table class="cu-admin-journal clubunio-batch-table"><thead><tr><th>{{ __('Mitglied') }}</th><th>{{ __('Netto CHF') }}</th><th>{{ __('Prüfung') }}</th></tr></thead><tbody>
-        @foreach($batch['rows'] as $row)
-        <tr><td>{{ $row['member'] }}</td><td>{{ isset($row['net_cents']) ? number_format($row['net_cents']/100,2,'.',"'") : '–' }}</td><td>{{ $row['error'] ?? (!empty($row['existing_invoice_id']) ? __('Bereits vorhanden') : __('Entwurf möglich')) }}</td></tr>
-        @endforeach
-        </tbody></table></div>
-        @if($canCreateDraft && !$batchResults && count($batch['rows']))
-        <x-filament::button wire:click="createBatch" wire:loading.attr="disabled" wire:confirm="{{ __('Geprüfte Beiträge dieses Pakets als Entwürfe erstellen? Keine Freigabe und kein Versand.') }}">{{ __('Entwürfe erstellen') }}</x-filament::button>
-        @endif
-        @foreach($batchResults as $result)<p>{{ $result['member'] }}: {{ $result['result'] }}</p>@endforeach
-        @if($batch['next'])<x-filament::button color="gray" wire:click="nextBatch" wire:loading.attr="disabled">{{ __('Nächste 25 prüfen') }}</x-filament::button>@endif
-    </x-filament::section>
+        <section class="min-w-0 space-y-4" aria-labelledby="contribution-batch-heading">
+            <h2 id="contribution-batch-heading" class="text-lg font-semibold">{{ trans('contribution_decisions.batch_title') }}</h2>
+            <ul class="divide-y divide-gray-200 dark:divide-white/10">
+                @foreach($batch['rows'] as $row)
+                    <li wire:key="contribution-row-{{ $batch['season_id'] }}-{{ $row['member_id'] }}" class="flex min-w-0 flex-wrap items-center justify-between gap-3 py-3">
+                        <div class="min-w-0 space-y-1">
+                            <p class="break-words font-medium">{{ $row['member'] }}</p>
+                            <p class="break-words text-sm">{{ $row['error'] ?? (!empty($row['existing_invoice_id']) ? trans('contribution_decisions.status_existing') : trans('contribution_decisions.status_possible')) }}</p>
+                            @if(isset($row['net_cents']))<p class="text-sm">{{ trans('contribution_decisions.net') }}: CHF {{ number_format($row['net_cents'] / 100, 2, '.', "'") }}</p>@endif
+                        </div>
+                        <x-filament::button color="gray" icon="heroicon-o-calculator" wire:click="openDecision({{ $row['member_id'] }}, {{ $batch['season_id'] }})" wire:loading.attr="disabled">{{ trans('contribution_decisions.open') }}</x-filament::button>
+                    </li>
+                @endforeach
+            </ul>
+            @if($batch['next'])<x-filament::button color="gray" icon="heroicon-o-arrow-right" wire:click="nextBatch" wire:loading.attr="disabled">{{ trans('contribution_decisions.next_batch') }}</x-filament::button>@endif
+        </section>
     @endif
+    @include('clubunio.contribution-decision')
 </x-filament-panels::page>

@@ -1,0 +1,41 @@
+services:
+  configurator:
+    mem_limit: 512m
+  backend:
+    mem_limit: 768m
+    environment:
+      GUNICORN_WORKERS: 1
+      GUNICORN_THREADS: 2
+  frontend:
+    ports: ["127.0.0.1:18080:8080"]
+    mem_limit: 128m
+    environment:
+      FRAPPE_SITE_NAME_HEADER: erp.clubunio.com
+      TRUST_UPSTREAM_FORWARDED_PROTO: "on"
+      CLIENT_MAX_BODY_SIZE: 20m
+  websocket:
+    mem_limit: 192m
+  queue-short:
+    mem_limit: 512m
+  queue-long:
+    mem_limit: 512m
+  scheduler:
+    mem_limit: 256m
+  db:
+    mem_limit: 768m
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+      - --innodb-snapshot-isolation=OFF
+      - --innodb-buffer-pool-size=128M
+      - --max-connections=80
+  redis-cache:
+    mem_limit: 128m
+    command: redis-server --maxmemory 80mb --maxmemory-policy allkeys-lru
+  redis-queue:
+    mem_limit: 128m
+volumes:
+  sites:
+  db-data:
+  redis-queue-data:

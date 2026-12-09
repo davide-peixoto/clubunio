@@ -28,6 +28,30 @@ use Tests\TestCase;
 
 class TenantDocumentStorageTest extends TestCase
 {
+    public function test_legacy_reads_reuse_only_the_own_encrypted_source_profile_without_activating_it(): void
+    {
+        config(['clubunio-storage.profiles_enabled' => false, 'clubunio-integrations.azure.enabled' => false,
+            'clubunio-integrations.azure.account' => '', 'clubunio-integrations.azure.key' => '']);
+        DB::connection('clubunio')->table('clubora.tenant_storage_profiles')->insert([
+            'id' => '8e48608d-1b48-4286-a957-3824947be97a', 'tenant_id' => 1, 'provider' => 'azure',
+            'account' => 'fixturestore', 'container' => 'svs-prod-private', 'active' => false,
+            'encrypted_key' => \Illuminate\Support\Facades\Crypt::encryptString('synthetic-secret'),
+        ]);
+        $reader = \Mockery::mock(AzureDocumentReader::class);
+        $reader->shouldReceive('readLegacyAt')->once()->withArgs(fn ($folder, $name, $destination) =>
+            $folder === 'upload/anmeldungen/' && $name === 'photo.jpeg'
+            && $destination === ['enabled' => true, 'account' => 'fixturestore', 'container' => 'svs-prod-private', 'key' => 'synthetic-secret'])
+            ->andReturn('safe-image');
+        app()->instance(AzureDocumentReader::class, $reader);
+        $storage = app(TenantDocumentStorage::class);
+        $this->assertSame('safe-image', $storage->read($this->tenant(1, 'legacy'), 'upload/anmeldungen/', 'photo.jpeg'));
+        $this->assertNull($storage->active($this->tenant(1, 'legacy')));
+        $this->assertFalse((bool) DB::connection('clubunio')->table('clubora.tenant_storage_profiles')->value('active'));
+        $this->assertFalse(config('clubunio-integrations.azure.enabled'));
+        $this->expectException(HttpException::class);
+        $storage->read($this->tenant(2), 'upload/anmeldungen/', 'photo.jpeg');
+    }
+
     private const FILE = '8e48608d-1b48-4286-a957-3824947be97a.pdf';
 
     protected function setUp(): void
@@ -343,8 +367,9 @@ class TenantDocumentStorageTest extends TestCase
         $tenant = $this->tenant(41);
         $tenant->forceFill(['name' => 'Synthetic tenant', 'platform_revision' => 1]);
         $variables = ['tenant' => $tenant, 'brand' => ['color' => '#123456', 'ink' => '#ffffff', 'title' => 'Test', 'logo' => '/logo.png'],
-            'errors' => new ViewErrorBag, 'storageProfile' => null, 'storageDestinations' => []];
-        foreach (['domains', 'accounts', 'roles', 'profiles', 'changes'] as $key) {
+            'errors' => new ViewErrorBag, 'storageProfile' => null, 'storageDestinations' => [],
+            'metrics' => ['members' => 0, 'errors_7' => 0], 'syncOperations' => []];
+        foreach (['domains', 'accounts', 'roles', 'profiles', 'changes', 'migrationRows'] as $key) {
             $variables[$key] = collect();
         }
         foreach (['de' => 'Nur Zugangsdaten aktualisieren', 'en' => 'Update credentials only'] as $locale => $label) {

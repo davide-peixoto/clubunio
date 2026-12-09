@@ -1,0 +1,19 @@
+{
+  "app/ClubUnio/Pages/ContributionPreview.php": "ad0bd0a57925331ccf63942d300f61b8943405e4e3cb97f284e5a1ecf60f239a",
+  "app/ClubUnio/Services/BexioSandboxDispatchService.php": "772131a08e8d5906fe97d5e60e15be8b83abd0ea5b44edbecdf3f75aa1bfecb3",
+  "app/ClubUnio/Services/ContributionBexioAdjustmentClient.php": "5973b834c0414d3c611e6428b43968838af318c0de3704be2bf35be09b7fc580",
+  "app/ClubUnio/Services/ContributionBexioAdjustmentService.php": "4b77d22e80add848d17c95bc1cbfdccc3789908c2c4b64f3a733e8519890ec29",
+  "app/ClubUnio/Services/ContributionBexioDispatchProjection.php": "5643eebb2bcb370526b9bc14261487a16bfa6f6cfbaaa2e501ace04359c2d012",
+  "app/ClubUnio/Services/ContributionDecisionService.php": "bfa643e0ee9f021259bcd29c94aa7665fcc4d36bdc00eaca9a8c7b3cd3384655",
+  "app/ClubUnio/Services/ContributionInvoiceAdjustmentService.php": "2411a4b6f119d4bbf7ee14979056403c8bda8a88368b5f9d766c48bcc8084e08",
+  "app/ClubUnio/Services/ContributionInvoiceService.php": "8171eb93bb2b7bdfef9612c523eeae6cf9fd72d80957e1404f62d54e64896e84",
+  "app/Console/Commands/ReconcileContributionAdjustment.php": "815795cda7e8118ec0575cf44e23c921871cc6caeb467c0e72fa666628a1faa0",
+  "config/clubunio-contribution-adjustments.php": "95e9a609ea56be2a7d50a205f13c339160ce7258203ac0e14d45400f0ea4511b",
+  "database/clubunio/2026_12_01_050010_contribution_bexio_adjustments.php": "367076b9d3e8157a488a9cf5a8e9759dc7df488fa483f1266ec814fc50fd9dfc",
+  "lang/de/contribution_bexio_adjustments.php": "f0456b905b95e450a354d0e7ce75b5461f7620fac764e915f9fe2420dd653a95",
+  "lang/de/contribution_decisions.php": "250e5d3674640bb3b0bc98af36ddcc4a44c46d13570e92d1a5deb3c21ea39146",
+  "lang/en/contribution_bexio_adjustments.php": "a5a3fbd65dc7925caeb6009028202e09508dd29fb741caba3c56349d807772d9",
+  "lang/en/contribution_decisions.php": "3959fb5a3681efaf2df4d511fdb7812cdd90e09bf6adaccff585d5645ced040a",
+  "resources/views/clubunio/contribution-decision.blade.php": "1669b975592df0c62f8829c188e087be5e83cfd36e9deb4ea85556f70d5d16cc",
+  "resources/views/clubunio/contribution-preview.blade.php": "a6a6781fe3282ea465b6826fe0c77e63397c80f39886495145c122508e86eb34"
+}

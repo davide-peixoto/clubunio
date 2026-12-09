@@ -5,6 +5,9 @@
 <p class="notice">{{ trans('public-registration.test_notice') }}</p>
 @if(session('submitted'))
     <section role="status"><h2>{{ trans('public-registration.received_title') }}</h2><p>{{ trans('public-registration.received_body') }}</p>
+        @if(app(\App\ClubUnio\Services\RegistrationApplicantService::class)->enabled($tenant))
+            <p>{{ trans('registration_onboarding.received_help') }}</p>
+        @endif
         @if(session('uploads_pending'))<p>{{ __('Die Anhänge sind geschützt gespeichert. Ihre Übertragung wird intern geprüft; bitte nicht erneut anmelden.') }}</p>@endif
         <a href="{{ route('clubunio.public.registration', ['tenant'=>$tenant->slug, 'new'=>1]) }}">{{ __('Weitere Anmeldung erfassen') }}</a></section>
 @else
@@ -28,12 +31,27 @@
     @endforeach
         <label>{{ __('Land *') }}<select name="country_id" required><option value="">{{ __('Bitte wählen') }}</option>@foreach($choices['country_id'] as $id=>$name)<option value="{{ $id }}" @selected((string)old('country_id')===(string)$id)>{{ $name }}</option>@endforeach</select></label>
     </div></fieldset>
+    @if($representativesEnabled ?? false)
+        @include('clubunio.public.representatives')
+    @endif
+    @if($canonicalBillingEnabled ?? false)
+        <fieldset><legend>{{ trans('billing_recipients.label') }}</legend>
+            <label>{{ trans('billing_recipients.label') }} *<select name="billing_recipient_key" required data-intake-billing
+                data-today="{{ now('Europe/Zurich')->toDateString() }}" data-self-label="{{ trans('billing_recipients.self') }}">
+                <option value="">{{ trans('billing_recipients.choose') }}</option>
+                @foreach(app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->intakeOptions($tenant, old('representatives', []), old('birth_date')) as $key => $label)
+                    <option value="{{ $key }}" @selected((old('billing_recipient_key') ?: 'self') === $key)>{{ $label }}</option>
+                @endforeach
+            </select></label>
+        </fieldset>
+    @else
     <fieldset><legend>{{ __('Eltern und Rechnungsempfänger') }}</legend><div class="form-grid">
     @foreach(['mother_name'=>__('Name Mutter'),'mother_email'=>__('E-Mail Mutter'),'mother_mobile'=>__('Mobile Mutter'),'father_name'=>__('Name Vater'),'father_email'=>__('E-Mail Vater'),'father_mobile'=>__('Mobile Vater')] as $key=>$label)
         <label>{{ $label }}<input name="{{ $key }}" type="{{ str_contains($key,'email')?'email':'text' }}" value="{{ old($key) }}" maxlength="{{ str_contains($key,'mobile')?50:254 }}"></label>
     @endforeach
         <label>{{ __('Rechnungsempfänger *') }}<select name="billing_recipient_id" required><option value="">{{ __('Bitte wählen') }}</option>@foreach($choices['billing_recipient_id'] as $id=>$name)<option data-email-field="{{ $billingEmailFields[$id] ?? '' }}" value="{{ $id }}" @selected((string)old('billing_recipient_id')===(string)$id)>{{ $name }}</option>@endforeach</select></label>
     </div></fieldset>
+    @endif
     <fieldset><legend>{{ __('Vorverein') }}</legend><div class="form-grid">
         <label>{{ __('Bereits in einem Verein gespielt') }} *<select name="has_previous_club" required><option value="">{{ __('Bitte wählen') }}</option><option value="J" @selected(old('has_previous_club')==='J')>{{ __('Ja') }}</option><option value="N" @selected(old('has_previous_club')==='N')>{{ __('Nein') }}</option></select></label>
         <label data-previous-club>{{ __('Vorverein') }}<input name="previous_club" value="{{ old('previous_club') }}" maxlength="255"></label>
@@ -47,6 +65,6 @@
     <label class="consent"><input type="checkbox" name="consent" value="1" required @checked(old('consent'))>{{ trans('public-registration.consent') }}</label>
     <button type="submit">{{ trans('public-registration.submit') }}</button>
     </form>
-    <script src="{{ asset('js/clubunio-registration.js') }}" defer></script>
+    <script src="{{ asset('js/clubunio-registration.js') }}?v=3" defer></script>
 @endif
 @endsection

@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-08",
+  "backend_commit": "47a045f5d72b2a40da563f42df52acc6c7c55b1c",
+  "mobile_integration_commit": "5c7bc4ba0d4d5028cb6089c10e5411b232ab4849",
+  "targets": [
+    "dev",
+    "stage",
+    "prod"
+  ],
+  "files_per_target": 38,
+  "health_all": 200,
+  "unauthenticated_new_routes_all": 401,
+  "protected_configuration_preserved": true,
+  "prod_release_id": "0e0fd4ea0eb44d6a9335640502993c81",
+  "prod_gate_status": "activated",
+  "prod_schema_sha256": "2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf",
+  "prod_migrations": 199,
+  "native_copy_checks_per_target": 38,
+  "openai_final_synthetic": "completed",
+  "provider_automatic_retries": false,
+  "real_expenses_created_by_probe": false,
+  "store_publication": false,
+  "production_app_catalog_changed": false,
+  "ios_signed_build_and_device_acceptance": "operator Mac prerequisite"
+}

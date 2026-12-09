@@ -1,0 +1,62 @@
+{
+  "de": {
+    "target": "stage",
+    "company": "SVS Api Test",
+    "phase": "invoice_checked",
+    "member_id": 5325,
+    "invoice_id": 13602,
+    "contact_id": 9,
+    "remote_invoice_id": "20",
+    "result": {
+      "title": "Vollst\u00e4ndiger Bexio-Abgleich",
+      "summary": "Nur ausdr\u00fccklich freigegebene Umgebungen und verifizierte Bexio-Firmen. Gepr\u00fcft werden Empf\u00e4ngerfelder, s\u00e4mtliche Positionen, W\u00e4hrung, Steuer und Betrag. Keine Rechnungsfreigabe, E-Mail oder Zahlung.",
+      "rows": [
+        {
+          "id": 13602,
+          "label": "Rechnung 13602",
+          "state": "verified",
+          "status_label": "Empf\u00e4nger, Positionen und Betrag best\u00e4tigt",
+          "summary": ""
+        }
+      ],
+      "total": 1,
+      "returned": 1,
+      "has_more": false,
+      "full_transfer_verified": true,
+      "checked_at": "2026-12-07T08:52:47+00:00",
+      "mismatches": []
+    },
+    "mail_sent": 0,
+    "payments_created": 0
+  },
+  "en": {
+    "target": "stage",
+    "company": "SVS Api Test",
+    "phase": "invoice_checked",
+    "member_id": 5325,
+    "invoice_id": 13602,
+    "contact_id": 9,
+    "remote_invoice_id": "20",
+    "result": {
+      "title": "Full Bexio reconciliation",
+      "summary": "Explicitly enabled environments and verified Bexio companies only. Checks recipient fields, all positions, currency, tax and amount. No invoice issue, email or payment.",
+      "rows": [
+        {
+          "id": 13602,
+          "label": "Invoice 13602",
+          "state": "verified",
+          "status_label": "Recipient, positions and amount confirmed",
+          "summary": ""
+        }
+      ],
+      "total": 1,
+      "returned": 1,
+      "has_more": false,
+      "full_transfer_verified": true,
+      "checked_at": "2026-12-07T08:52:49+00:00",
+      "mismatches": []
+    },
+    "mail_sent": 0,
+    "payments_created": 0
+  }
+}

@@ -280,7 +280,7 @@ class ViewTranslationsTest extends TestCase
     {
         foreach (['public/registration' => 3, 'portal/member-edit' => 1] as $view => $count) {
             $source = file_get_contents($this->root().'/resources/views/clubunio/'.$view.'.blade.php');
-            preg_match_all('/<option value="\{\{ \$id \}\}".*?>(.*?)<\/option>/s', $source, $matches);
+            preg_match_all('/<option\b[^>]* value="\{\{ \$id \}\}".*?>(.*?)<\/option>/s', $source, $matches);
             $this->assertCount($count, $matches[1]);
             foreach ($matches[1] as $label) {
                 foreach (['de', 'en'] as $locale) {

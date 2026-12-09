@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'title'=>'Clubhaus Signage', 'channel'=>'Signage / Clubhaus-TV',
+    'settings'=>'Clubhaus-Bildschirm', 'mode'=>'Anzeigemodus', 'sports'=>'Sport und Anlagen',
+    'enabled'=>'Öffentlichen Clubhaus-Bildschirm aktivieren',
+    'publish_hint'=>'Es erscheinen nur gültige, für Signage veröffentlichte Menükarten. Die bestehende öffentliche Signage-Freigabe bleibt Voraussetzung.',
+    'featured'=>'Tagesangebot aus der Menükarte', 'image'=>'Foto des Tagesangebots (Bildadresse)',
+    'safe_image'=>'Lokales Bild unter /images/ oder /brand/ oder HTTPS-Bildadresse ohne Zugangsdaten, Parameter und Fragment verwenden.',
+    'invalid_featured'=>'Bitte ein vorhandenes Angebot dieses Vereins wählen.',
+    'sponsors'=>'Sponsorenlogos in Anzeigereihenfolge', 'add_sponsor'=>'Sponsor hinzufügen',
+    'sponsor_name'=>'Sponsorname / Alternativtext', 'sponsor_logo'=>'Logo-Bildadresse',
+    'preview_drafts'=>'Entwürfe intern zur Vorschau verwenden',
+    'draft_warning'=>'Interne Entwurfsvorschau – diese Angebote sind nicht öffentlich freigegeben.',
+    'welcome'=>'Willkommen im Clubhaus', 'tagline'=>'Gutes Essen. Guter Fussball. Gemeinsam.',
+    'recommended'=>'HEUTE EMPFOHLEN', 'food_drinks'=>'Küche & Getränke', 'today_games'=>'Heute auf dem Platz',
+    'next_game'=>'Als Nächstes · :time', 'enjoy'=>'En Guete!', 'prices'=>'Alle Preise in CHF',
+    'price_on_request'=>'Auf Anfrage', 'no_menu'=>'Aktuell keine Angebote verfügbar.',
+    'opening_today'=>'Clubhaus heute:', 'no_hours'=>'Keine Öffnungszeiten hinterlegt',
+    'allergen_info'=>'Allergenauskunft beim Team', 'partners'=>'UNSERE PARTNER',
+    'thanks'=>'Danke für eure Unterstützung', 'stale'=>'Verbindung unterbrochen · letzter verfügbarer Stand:',
+    'section_en'=>'Abschnitt (Englisch)', 'name_en'=>'Artikelname (Englisch)',
+    'description_en'=>'Beschreibung (Englisch)', 'allergens_en'=>'Allergene (Englisch)',
+    'dietary_en'=>'Ernährungshinweise (Englisch)', 'sold_out'=>'Ausverkauft – auf dem Bildschirm ausblenden',
+    'category'=>'Angebotskategorie', 'food'=>'Speisen', 'softdrinks'=>'Softdrinks', 'beer'=>'Biere', 'other'=>'Weitere Angebote',
+    'language_fallback'=>'Fehlende englische Varianten verwenden den deutschen Originaltext. Bestehende Freitexte werden nicht automatisch übersetzt.',
+];
