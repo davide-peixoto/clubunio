@@ -81,7 +81,14 @@ class MobileKeycloakRegistrationTest extends TestCase
         Http::assertSent(fn ($r) => $r->method()==='POST' && $r->url()===self::USERS
             && $r['credentials']===[['type'=>'password','value'=>self::PASSWORD,'temporary'=>false]]
             && $r['requiredActions']===['VERIFY_EMAIL'] && !isset($r['realmRoles']) && $r['emailVerified']===false);
-        Http::assertSent(fn ($r) => str_contains($r->url(),'/send-verify-email?') && str_contains($r->url(),'client_id=club'));
+        Http::assertSent(function ($r) {
+            if (!str_contains($r->url(),'/send-verify-email?')) return false;
+            parse_str(parse_url($r->url(),PHP_URL_QUERY),$query);
+            $return = Request::create($query['redirect_uri'] ?? 'https://invalid.test');
+            return $query['client_id']==='club' && $return->getSchemeAndHttpHost()===self::ORIGIN
+                && $return->getPathInfo()==='/vereinslogin/oidc/callback'
+                && $return->query->count()===0;
+        });
         $this->assertSame(1,$this->db->table('clubora.object_changes')->count());
     }
 

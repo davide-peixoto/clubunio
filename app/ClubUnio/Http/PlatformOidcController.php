@@ -123,6 +123,19 @@ final class PlatformOidcController
 
     public function callback(Request $request, PlatformAdministrationService $platform)
     {
+        // Email verification returns to the exact URI already allowed by the
+        // client. No code/state means navigation only, never authentication.
+        $ids = config('clubunio-verein-oidc.automatic_identity_tenant_ids', []);
+        if ($request->isMethod('GET') && $request->query->count() === 0
+            && $request->routeIs('clubunio.verein.oidc.callback') && count($ids) === 1
+            && $request->getSchemeAndHttpHost() === config('clubunio-verein-oidc.origin')) {
+            $languages = app(\App\ClubUnio\Services\LanguagePreferences::class);
+            $locale = $languages->resolve($request->getPreferredLanguage(array_keys($languages->enabled())));
+            $return = \Illuminate\Support\Facades\URL::temporarySignedRoute('clubunio.registration.app-return', now()->addMinutes(10),
+                ['locale'=>$locale,'club'=>(int) $ids[0]], absolute:false);
+            return redirect()->to(config('clubunio-verein-oidc.origin').$return)
+                ->header('Cache-Control','private, no-store')->header('Referrer-Policy','no-referrer');
+        }
         $config = $this->configuration($request);
         $pending = $request->session()->pull($config['guard'].'.oidc.pending');
         $state = $request->query('state');

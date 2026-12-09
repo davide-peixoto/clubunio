@@ -54,8 +54,10 @@ final class KeycloakMigrationGateway
         if (!$this->applicantSubject($subject)) throw new RuntimeException('Invalid app account subject.');
         [$http, $url, $user] = $this->recipient($subject, $email);
         if (($user['emailVerified'] ?? null) !== false) throw new RuntimeException('App account verification state changed.');
-        // No redirect override: the configured client base URL is already reviewed.
-        $query = http_build_query(['lifespan' => 86400, 'client_id' => $configuration['client']], '', '&', PHP_QUERY_RFC3986);
+        // Reuse the exact already approved client callback. A bare return is
+        // navigation only; OIDC callbacks with parameters keep full validation.
+        $query = http_build_query(['lifespan' => 86400, 'client_id' => $configuration['client'],
+            'redirect_uri'=>$configuration['origin'].'/vereinslogin/oidc/callback'], '', '&', PHP_QUERY_RFC3986);
         if ($http->put($url.'/send-verify-email?'.$query)->status() !== 204) {
             throw new RuntimeException('Keycloak app verification outcome requires review.');
         }

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'app_return_scheme' => env('CLUBUNIO_REGISTRATION_APP_RETURN_SCHEME', 'com-my-clubunio-core-event'),
     'enabled' => env('CLUBUNIO_REGISTRATION_ONBOARDING_ENABLED', false),
     'send_enabled' => env('CLUBUNIO_REGISTRATION_ONBOARDING_SEND_ENABLED', false),
     'test_only' => env('CLUBUNIO_REGISTRATION_ONBOARDING_TEST_ONLY', true),

@@ -13,6 +13,9 @@ require __DIR__.'/clubunio-platform-import-relations.php';
 require __DIR__.'/clubunio-platform-provisioning.php';
 require __DIR__.'/clubunio-platform-integrations.php';
 
+Route::get('/app/registration/return', \App\ClubUnio\Http\RegistrationAppReturnController::class)
+    ->middleware('throttle:30,1')->name('clubunio.registration.app-return');
+
 Route::get('/application-status', [\App\ClubUnio\Http\RegistrationApplicantController::class, 'status'])
     ->middleware(['auth:portal', 'throttle:60,1'])->name('clubunio.applicant.status');
 

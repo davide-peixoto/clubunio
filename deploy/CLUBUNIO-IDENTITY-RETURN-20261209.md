@@ -1,0 +1,61 @@
+# Registrierung: automatischer Zugang und App-Rueckweg
+
+Auftrag09.12.2026: Stage-Testkonto fuer erneute Registrierung entfernen,
+E-Mail-Verifikationsrueckweg ergaenzen und automatische Mitglieder-/Eltern-/
+Trainer-/TL-Zuordnung auf DEV und PROD nachziehen.
+
+## Vertrag
+
+Die eigene E-Mail und der Name von Mitglied1626 stimmen auf Stage ueberein.
+Der Benutzer hat das bisherige Austrittsdatum entfernt; der aktive Abgleich
+erkennt das Mitglied jetzt. Nur das zuvor angelegte inaktive Stage-Testkonto,
+seine einzige Registrierungsakte und seine exakt gebundene Keycloak-Identitaet
+wurden nach verschluesselter und entschluesselungsgepruefter Sicherung entfernt.
+Keine Mitgliederdaten oder anderen Konten geaendert; keine entsprechenden Konten
+auf DEV/PROD vorhanden. Die lokale Transaktion wurde nach der Ablehnung der
+geschuetzten Audit-Metadaten zurueckgerollt; anschliessend wurde der eng begrenzte
+lokale Reset als DB-Owner abgeschlossen. Keine erweiterten Runtime-Rechte.
+
+Die Verifikationsmail verwendet die exakte bereits freigegebene Client-
+Callbackadresse. Nur GET ohne Queryparameter auf dem Vereinscallback erzeugt
+einen zehn Minuten gueltigen signierten Navigationslink; kein Login, keine
+Identitaetsbestaetigung und kein Verbrauch eines laufenden Loginzustands.
+Callbacks mit code/state/error bleiben im vollstaendigen OIDC-Verfahren.
+Die DE/EN-Fortsetzungsseite oeffnet die vorhandene App-Marken-URL mit eigenem
+registration-Host, ohne Konto, Token oder E-Mail in der URL. Bei Browserblockade
+bleiben ein expliziter Oeffnen-Link und ein Hinweis zur manuellen Anmeldung.
+Keine neuen Keycloak-Redirects, Wildcards oder Administratorcredentials noetig.
+
+Die App behandelt den Link als unbestaetigten Navigationshinweis. Nur erlaubte
+Origins/Markenschemata und gueltige Vereinsreferenzen, keine Uebernahme von
+Sitzungen, keine Rollen aus dem Link. Die eigene Anmeldung prueft die bestaetigte
+Identitaet, aktuelle Mitgliedschaft und sportliche Funktion frisch. Admin,
+Geschaeftsstelle, Clubhaus, manuelle Profile und ausdrueckliche Sperren bleiben
+erhalten. Unbekannte/mehrdeutige Angaben erzeugen kein Konto und keine Mail.
+Der neue native Handler benoetigt einen neuen App-Build; physische iOS-Abnahme
+und Verteilung sind getrennt vom Serverrelease nachzuweisen.
+
+## Release und Abnahme
+
+Eigene Pakete pro Runtime, Dreiwegeabgleich statt pauschalem Ueberschreiben.
+Explizite SVS-Freigabe DEV4, Stage3, PROD12. DEV benoetigt zusaetzlich den
+bisher fehlenden App-Keycloak-Adapter; lokale Reset-/Enrollmentwege im
+OIDC-only-Modus bleiben geschlossen. Bestehende ERP-/Mail-/Providerkonfiguration
+wird nicht aus einer anderen Umgebung uebernommen.
+
+16 gezielte Backendtests/84 Assertions und synthetische App-Linktests bestanden.
+Je45 native Checks auf frischen verschluesselten Datenbankkopien pruefen
+OIDC-Callback, Tokenredeem, Vereinskontext, Rollenauf-/Abstufung, Elternrechte,
+Sperren, Wiederholung und DE/EN-Rueckweg. Alle358/361/362 Tabellen nach Rollback
+identisch. Keine echte Provideranfrage oder Nachricht durch die Kopietests.
+PROD-Code-/Konfigurationsrelease ausschliesslich ueber den verbindlichen
+SVS-Releasewrapper: frische Kopie, Schemaidentitaet, Delta-Erhaltung und
+Wiederholung. Auslieferungs-/HTTP-Belege unter
+[evidence/identity-return-20261209](evidence/identity-return-20261209).
+Vollstaendige Tests vor jedem Push und anschliessende CI-Pruefung verbindlich.
+
+Vor Ruecknahme die privaten Vorimages unter
+`/root/clubunio-releases/identity-return-ENV-20261209/apply-*/before` pruefen.
+Nur eigene exakte Dateien/Allowlistwerte und Cache gemeinsam zuruecknehmen;
+keine ganze Datenbank oder fremde Konfiguration zurueckspielen. Korrekte seitdem
+entstandene Konten, Zuordnungen und Audits erhalten.
