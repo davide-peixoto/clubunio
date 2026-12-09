@@ -29,7 +29,7 @@ print(json.dumps(out))''');print(json.dumps(result));return
   m={'target':env,'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT).decode().strip(),'files':{},'before':{},'tenant_id':{'dev':4,'stage':3,'prod':12}[env],'origin':{'dev':'https://dev.clubunio.ch','stage':'https://stage.clubunio.com','prod':'https://app.clubunio.com'}[env]}
   for n in names:
    old=base64.b64decode(native[n])if native[n]is not None else None;new=(ROOT/n).read_bytes().replace(b'\r\n',b'\n').replace(b'clubora.',b'clubunio.')
-   ref='HEAD'if env=='stage'or n in RETURN else'0ae1b4dc^'
+   ref='848bd57b^'if env=='stage'or n in RETURN else'0ae1b4dc^'
    if env=='dev'and(n in DEV_PREREQUISITES or n in ['app/ClubUnio/Mobile/MobileKeycloakRegistration.php','app/ClubUnio/Services/KeycloakMigrationGateway.php','lang/de/identity_registration.php','lang/en/identity_registration.php']):ref='f1499e12^'
    ancestor=git(ref,n)
    if old is None:assert ancestor is None,n;merged=new

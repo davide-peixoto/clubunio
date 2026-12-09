@@ -26,6 +26,14 @@ registration-Host, ohne Konto, Token oder E-Mail in der URL. Bei Browserblockade
 bleiben ein expliziter Oeffnen-Link und ein Hinweis zur manuellen Anmeldung.
 Keine neuen Keycloak-Redirects, Wildcards oder Administratorcredentials noetig.
 
+Auf der Keycloak-Infoseite wird zusaetzlich ausschliesslich deren vorhandener
+Ruecklink zu einer der drei exakten, querylosen Vereinscallbackadressen automatisch
+geoeffnet. Das oeffentliche Themeskript ignoriert andere Aktionen, fremde Origins,
+andere Pfade, Zugangsdaten, Query und Fragment.15 synthetische JavaScript-Pruefungen
+und der tatsaechliche Info-Templatevertrag von Keycloak26.8.2 geprueft. Sechs
+oeffentliche Theme-Dateien, keine Realm-/Client-/Kontoeinstellung; wegen des
+gemeinsamen Keycloak auch separat durch den PROD-Releasewrapper.
+
 Die App behandelt den Link als unbestaetigten Navigationshinweis. Nur erlaubte
 Origins/Markenschemata und gueltige Vereinsreferenzen, keine Uebernahme von
 Sitzungen, keine Rollen aus dem Link. Die eigene Anmeldung prueft die bestaetigte

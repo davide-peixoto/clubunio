@@ -37,6 +37,9 @@ def main():
    hba.write_bytes(''.join(rules).encode()+hba.read_bytes());configured=True;sql('postgres','SELECT pg_reload_conf()')
    def fingerprints():return json.loads(sql(db,"""CREATE TEMP TABLE fp(n text,h text);DO $$ DECLARE t record;h text;BEGIN FOR t IN SELECT tablename FROM pg_tables WHERE schemaname='clubunio' ORDER BY tablename LOOP EXECUTE format('SELECT md5(coalesce(string_agg(to_jsonb(r)::text,%L ORDER BY to_jsonb(r)::text),%L)) FROM clubunio.%I r','','',t.tablename)INTO h;INSERT INTO fp VALUES(t.tablename,h);END LOOP;END $$;SELECT coalesce(json_object_agg(n,h),'{}')FROM fp;"""))
    before=fingerprints();variables=os.environ.copy()
+   # Laravel may rebuild these manifests during root-run clone bootstrap.
+   # Keep generated QA caches outside every live app directory.
+   variables['APP_SERVICES_CACHE']=str(home/'services-qa.php');variables['APP_PACKAGES_CACHE']=str(home/'packages-qa.php')
    if env=='dev':variables['APP_CONFIG_CACHE']=str(home/'dev-config.php')
    result=json.loads(run([php,str(home/'qa.php'),str(root),str(home),db],variables=variables))
    assert result['native_checks']>=44 and result['rolled_back']and result['provider_requests']==0 and fingerprints()==before
