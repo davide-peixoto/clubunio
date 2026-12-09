@@ -1,5 +1,16 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Weitere PROD-Rechnungszuordnungen abgeschlossen (09.12.2026)
+
+65 Kategorien,38 Saisonzuordnungen und7 Beitragsmarkierungen auf101 Rechnungen
+ergaenzt. Nur bereits bestaetigte lokale Originalmetadaten mit exakten Quellhashes;
+keine Preis-, Zahlstatus- oder Saldoaenderung. Alle19 vorherigen Betragskorrekturen
+erhalten. Frische PROD-Kopien, Delta-Erhaltung, Wiederholung0Writes,285 native
+Checks je Release und369 Fachfingerprints bestanden. Aktive Mitglieder- und
+Registrierungs-Migrationslisten0offen.13 uneindeutige Altbelege und8 externe
+Faelle getrennt dokumentiert; Bexio lieferte eine HTML-Wartungsseite statt JSON.
+[Abnahme und genaue Restliste](CLUBUNIO-INVOICE-PENDING-20261209.md).
+
 ## PROD-Rechnungen: 20 Betraege und307 Kalenderbeitraege nachgeprueft (08.12.2026)
 
 19 eindeutige Preis-/Rabattabweichungen aus Bexio-Originalpositionen korrigiert;

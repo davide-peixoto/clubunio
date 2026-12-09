@@ -1,5 +1,16 @@
 # ClubUnio
 
+## Weitere PROD-Rechnungszuordnungen abgeschlossen (09.12.2026)
+
+65 Kategorien,38 Saisonzuordnungen und7 Beitragsmarkierungen auf101 Rechnungen
+ergaenzt. Nur bereits bestaetigte lokale Originalmetadaten mit exakten Quellhashes;
+keine Preis-, Zahlstatus- oder Saldoaenderung. Alle19 vorherigen Betragskorrekturen
+erhalten. Frische PROD-Kopien, Delta-Erhaltung, Wiederholung0Writes,285 native
+Checks je Release und369 Fachfingerprints bestanden. Aktive Mitglieder- und
+Registrierungs-Migrationslisten0offen.13 uneindeutige Altbelege und8 externe
+Faelle getrennt dokumentiert; Bexio lieferte eine HTML-Wartungsseite statt JSON.
+[Abnahme und genaue Restliste](deploy/CLUBUNIO-INVOICE-PENDING-20261209.md).
+
 ## Automatische Vereinszuordnung auf Stage (09.12.2026)
 
 SV Sissach3: eindeutige Mitglieder-/Elternzuordnung nach bestaetigter Identitaet;
