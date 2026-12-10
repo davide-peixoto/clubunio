@@ -173,7 +173,7 @@ final class MobileIdentityChallenges
         $account=Account::find($challenge->account_id); $email=$this->emails()->where('account_id',$challenge->account_id)->first();
         return $account && $account->active && !$account->api_only && (int)$account->revision===$payload['account_revision']
             && hash_equals($payload['password_sha256'],hash('sha256',$account->password)) && (int)($email?->revision??0)===$payload['email_revision']
-            && app(\App\ClubUnio\Services\MemberAccessService::class)->canEnter($account,$tenant)
+            && app(MobileAccess::class)->canEnter($account,$tenant)
             && DB::connection('clubunio')->table('clubora.mobile_sessions')->where('id',$payload['session_id'])->where('account_id',$account->id)
                 ->whereNull('revoked_at')->where('expires_at','>',now()->toIso8601String())->exists();
     }
@@ -200,7 +200,7 @@ final class MobileIdentityChallenges
             ->where('membership.role','member')->where('membership.portal_enabled',true)
             ->when($bound, fn ($q) => $q->where('mobile_identity_challenges.tenant_id',$bound->id))->distinct()->limit(10)->pluck('mobile_identity_challenges.tenant_id');
         foreach (Tenant::whereIn('id',$ids)->get() as $tenant) {
-            if (!app(\App\ClubUnio\Services\MemberAccessService::class)->canEnter($fresh,$tenant)) { return true; }
+            if (!app(MobileAccess::class)->canEnter($fresh,$tenant)) { return true; }
         }
         return false;
     }
@@ -283,7 +283,7 @@ final class MobileIdentityChallenges
                 'after_value'=>json_encode(['event'=>'self_registration_email_verified','role'=>'member','access'=>'pending_member_link_review'],JSON_THROW_ON_ERROR)]);
             $this->finish($row,(int)$account->id);
             $this->bindEmail($account,$payload['email'],$row,'self_registration');
-            return ['confirmed'=>true,'access_pending'=>! app(\App\ClubUnio\Services\MemberAccessService::class)->canEnter($account,$tenant)];
+            return ['confirmed'=>true,'access_pending'=>! app(MobileAccess::class)->canEnter($account,$tenant)];
         });
     }
     public function reset(Request $request): array

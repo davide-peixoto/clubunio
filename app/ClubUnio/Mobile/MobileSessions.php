@@ -51,7 +51,7 @@ final class MobileSessions
         $security = app(AccountSecurity::class);
         $bound = app(TenantDomainService::class)->resolve($request);
         $tenants = $actor->tenants()->get()->filter(fn ($tenant) => (! $bound || $bound->is($tenant))
-            && app(\App\ClubUnio\Services\MemberAccessService::class)->canEnter($actor, $tenant));
+            && app(MobileAccess::class)->canEnter($actor, $tenant));
         $canTrack = $tenants->isEmpty() && app(MobileIdentityChallenges::class)->applications($actor, $bound) !== [];
         if ($tenants->isEmpty() && !$canTrack && config('clubunio-mobile.public_identity.enabled', false)
             && app(MobileIdentityChallenges::class)->accessPending($actor, $bound)) {

@@ -13,8 +13,19 @@ final class MobileAccess
     public function enter(Account $actor, Tenant $tenant): void
     {
         $fresh = app(MobileReadContext::class)->freshActor($actor);
-        abort_unless($fresh?->active && ! $fresh->api_only
-            && app(MemberAccessService::class)->canEnter($fresh, $tenant), 403);
+        abort_unless($fresh && $this->canEnter($fresh, $tenant), 403);
+    }
+
+    public function canEnter(Account $actor, Tenant $tenant): bool
+    {
+        if (! $actor->active || $actor->api_only) return false;
+        $access = app(MemberAccessService::class);
+        if ($access->canEnter($actor, $tenant)) return true;
+        if (! app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($tenant)) return false;
+
+        return app(\App\ClubUnio\Services\PortalReadContext::class)->accessFact($actor, 'mobile-representative-entry:'.$tenant->id,
+            fn () => (bool) $access->membership($actor, $tenant)?->portal_enabled
+                && $access->represented($actor, $tenant, false, 'entry')->exists());
     }
 
     public function admin(Account $actor, Tenant $tenant): bool
