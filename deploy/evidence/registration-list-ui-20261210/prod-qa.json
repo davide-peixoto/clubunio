@@ -1,0 +1,21 @@
+{
+  "checks": 74,
+  "roles_compared": [
+    "admin",
+    "trainer"
+  ],
+  "visibility_preserved": true,
+  "provider_requests": 0,
+  "business_writes": 0,
+  "languages": [
+    "de",
+    "en"
+  ],
+  "target": "prod",
+  "payload_sha256": "3c71a5cf347b93c85b2bea75dc8914e6e56f52955561928c77e56a744a234c6a",
+  "owner_sha256": "676022c342b6fa903a51235ac1adec230c17d1207e510eca43dfa2a4c0c1079a",
+  "qa_sha256": "01745fec56c266991b32bb4945dd9902ffe3d4195020de7abd5677e86eafe059",
+  "tables_preserved": 362,
+  "backup_verified": true,
+  "completed_epoch": 1796928219.0261335
+}

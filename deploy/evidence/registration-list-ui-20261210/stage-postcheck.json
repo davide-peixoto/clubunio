@@ -1,0 +1,22 @@
+{
+  "target": "stage",
+  "source_commit": "d673d2aa2a2fd04dd158724713aef47e26971e82",
+  "hashes": {
+    "app/ClubUnio/Resources/RegistrationResource.php": "74ccc4c6ab17807b31fd0136c0f012b05f429a0b111c120cca3285e0960e31c8",
+    "lang/de/registration_ui.php": "df14ebfb45e2e104a1f29d18d56c78a05cd3e9509c07a1ef641be1d6403fd3c7",
+    "lang/en/registration_ui.php": "81a2b1c1713b911078a382d48434519ea018bbb16a401d8f74027b187bea097f"
+  },
+  "readable": {
+    "app/ClubUnio/Resources/RegistrationResource.php": true,
+    "lang/de/registration_ui.php": true,
+    "lang/en/registration_ui.php": true
+  },
+  "protected_configuration_unchanged": true,
+  "earlier_selected_source_repairs": 0,
+  "https": {
+    "https://stage.clubunio.com/up": 200,
+    "https://stage.clubunio.com/registrations": 302
+  },
+  "business_writes": 0,
+  "browser_visual_status": "pending_authenticated_session"
+}

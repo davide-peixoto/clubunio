@@ -1,5 +1,18 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Anmeldungsaktionen und Prozessfilter (10.12.2026)
+
+- [x] Zeilenaktionen auf Aufnahme-Hauptaktion und thematisch getrenntes Menue reduziert.
+- [x] Einstellungen zusammengefasst, Formularlink dezent, Namensklick auf bestehende Details.
+- [x] Sichtbare Prozess-/Lizenzfilter mit DE/EN-Lookups und vereinsbezogenen Gesamtzahlen.
+- [x] 17 Offline-Regressionen/232 Assertions, Gruppenrechte und Namensklick nachgewiesen.
+- [x] DEV/Stage je75 native Kopiechecks;358/361 Tabellen und Aktionssichtbarkeit erhalten.
+- [x] PROD74 Kopiechecks/362 Tabellen, Gate285 Checks und Wiederholung0Writes; HTTPS bestanden.
+- [ ] Angemeldete Desktop-/Mobile-Abnahme nach Rueckgabe der Stage-Browsersitzung.
+
+Vor Push vollstaendiger isolierter Gesamtlauf, danach neue GitHub-Checks pruefen.
+[Vertrag und Releasebelege](CLUBUNIO-REGISTRATION-LIST-UI-20261210.md).
+
 ## PROD: Elternsicht getrennt von Rechnungsempfaengermigration (10.12.2026)
 
 - [x] Fehlende persoenliche Kindersicht auf importiertefalse-Loginrechte eingegrenzt.

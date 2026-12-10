@@ -1,5 +1,21 @@
 # ClubUnio migration work packages
 
+## Mitgliederanmeldungen: Aktions- und Filterdarstellung (10.12.2026)
+
+Reine UI-Promotion: Resource und zwei DE/EN-Sprachkataloge, keine neue DDL,
+kein Anmeldestatus-Backfill und keine erneute Aufnahme-/Beitragsverbuchung.
+Bestehende Status-/Lookup-IDs, Abschluesse, Verknuepfungen, Rollen und Freitexte
+bleiben erhalten. Aufnahmeschritt und Lizenzstatus getrennt vom Anmeldestatus
+filtern; Zaehler sind mandantenbezogene Gesamtzahlen. Deaktivierte, noch verwendete
+Lookup-Werte bleiben auffindbar. Namensklick und Menue verwenden bestehende Actions.
+DEV/Stage je75, PROD74 Kopiechecks; alle358/361/362 Tabellen unveraendert, keine
+Provideraufrufe. PROD-Codepromotion ueber Gate285/Repeat0, gleicher Schemahash;
+kein Live-Delta und kein Neustart des beendeten Importjobs. Alle drei Instanzen
+mit identischen UI-Dateihashes, lesbaren Quellen und erfolgreichen HTTPS-Proben.
+Browserabschluss nach Stage-Anmeldung weiterhin offen, siehe
+[Releasebeleg](CLUBUNIO-REGISTRATION-LIST-UI-20261210.md).
+Keine E-Mails, Pushs, Aktivierungen oder neuen Providerjobs aus diesem Paket.
+
 ## SV-Sissach-App auf PROD (10.12.2026)
 
 Mobile-Bootstrap und Apple-/Android-App-Links für `my.svsissach.ch`

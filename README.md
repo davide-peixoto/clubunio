@@ -1,5 +1,16 @@
 # ClubUnio
 
+## Mitgliederanmeldungen: kompakte Aktionen (10.12.2026)
+
+Eine Aufnahme-Hauptaktion und ein gruppiertes Drei-Punkte-Menue statt der breiten
+Aktionsleiste; Einstellungen gebuendelt, Namensklick oeffnet bestehende Details.
+Anmeldestatus bleibt getrennt von sichtbaren Aufnahme-/Lizenzfiltern mit
+mandantenbezogenen Lookup-Zaehlern. DE/EN, keine neuen Rollen oder Datenmigration.
+DEV/Stage je75, PROD74 native Kopiechecks bestanden; alle drei Instanzen aktualisiert.
+PROD-Gate285 Checks, Wiederholung0Writes und unveraendertes Schema bestaetigt.
+Angemeldete Desktop-/Mobile-Sichtpruefung wartet auf die Stage-Anmeldung.
+[Bedienvertrag, Abnahme und Rueckweg](deploy/CLUBUNIO-REGISTRATION-LIST-UI-20261210.md).
+
 ## PROD: Kindersicht und Eltern-Loginmigration (10.12.2026)
 
 Zwei bestaetigte Vatervertretungen hatten nach dem Kontaktimport keine

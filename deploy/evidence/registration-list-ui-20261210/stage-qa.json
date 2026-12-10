@@ -1,0 +1,22 @@
+{
+  "checks": 75,
+  "roles_compared": [
+    "office",
+    "member",
+    "admin"
+  ],
+  "visibility_preserved": true,
+  "provider_requests": 0,
+  "business_writes": 0,
+  "languages": [
+    "de",
+    "en"
+  ],
+  "target": "stage",
+  "payload_sha256": "12f5ed7539ee79ae42ad7cc78583875fc7c3658120417d5b378a4aaa814fd605",
+  "owner_sha256": "676022c342b6fa903a51235ac1adec230c17d1207e510eca43dfa2a4c0c1079a",
+  "qa_sha256": "01745fec56c266991b32bb4945dd9902ffe3d4195020de7abd5677e86eafe059",
+  "tables_preserved": 361,
+  "backup_verified": true,
+  "completed_epoch": 1796927989.6756537
+}

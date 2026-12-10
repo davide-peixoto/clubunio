@@ -1,5 +1,18 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Anmeldungsaktionen und Prozessfilter (10.12.2026)
+
+Kompakte Resource mit zwei Zeilenaktionen, sichtbaren Lookup-Filtern und
+bestehendem Detailaufruf auf DEV installiert.75 native Checks auf frischer
+DEV-Kopie am VPS mit unveraenderter Aktionssicht fuer Geschaeftsstelle, Trainer,
+Mitglied/Eltern, Admin und technische Leitung;358 Tabellen erhalten.
+Vorher unlesbare Resource und zwei Sprachverzeichnisse gezielt der vorgesehenen
+App-Lesegruppe zugaenglich gemacht; vorherige Dateimodi/Gruppen privat gesichert.
+Keine Fachrechte-, Konfigurations-, Provider- oder Datenbankaenderung.
+Stage und PROD ebenfalls aktualisiert; PROD ueber Gate285/Repeat0 bei gleichem Schema.
+Angemeldete Desktop-/Mobile-Sichtpruefung wartet noch auf die Stage-Anmeldung.
+[Abnahme und Rueckweg](CLUBUNIO-REGISTRATION-LIST-UI-20261210.md).
+
 ## PROD: bestaetigte Kindersicht korrigiert (10.12.2026)
 
 Zwei importierte gesetzliche Vatervertretungen mit deaktivierten Loginrechten
