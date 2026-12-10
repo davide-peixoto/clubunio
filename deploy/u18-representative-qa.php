@@ -54,12 +54,19 @@ try {
     $foreign = clone $row;
     $foreign->tenant_id = -1;
     if ($policy->effective($foreign, $member, 'billing')) throw new LogicException('Foreign dossier accepted');
+    $livewire = new class extends Livewire\Component implements Filament\Schemas\Contracts\HasSchemas {
+        use Filament\Schemas\Concerns\InteractsWithSchemas;
+    };
     foreach (['de', 'en'] as $locale) {
         $app->setLocale($locale);
         $fields = RepresentativeFields::office(new App\ClubUnio\Models\Tenant);
         $firstRight = collect($fields)->first(fn ($field) => $field->getName() === 'right_view');
-        if (! $firstRight || $firstRight->getHelperText() !== trans('representatives.automatic_minor_rights')
-            || $firstRight->getHelperText() === 'representatives.automatic_minor_rights') {
+        if (! $firstRight) throw new LogicException('View right switch missing');
+        $schema = Filament\Schemas\Schema::make($livewire)->components([$firstRight]);
+        $text = $schema->getComponents()[0]
+            ->getChildSchema(Filament\Forms\Components\Toggle::BELOW_CONTENT_SCHEMA_KEY)
+            ->getComponents()[0]->getContent();
+        if ($text !== trans('representatives.automatic_minor_rights') || $text === 'representatives.automatic_minor_rights') {
             throw new LogicException('Translated form notice missing');
         }
     }
