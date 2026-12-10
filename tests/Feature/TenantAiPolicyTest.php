@@ -58,7 +58,7 @@ class TenantAiPolicyTest extends TestCase
         $this->assertCount(13,$snapshot);
         foreach (TenantAiFeatures::ALL as $feature) {
             $this->assertSame('legacy',$snapshot[$feature]['audience']);
-            $this->assertTrue($this->policy->allows(null,$this->tenant,$feature));
+            $this->assertSame($feature !== 'import_mapping',$this->policy->allows(null,$this->tenant,$feature));
         }
         $this->assertSame([], $this->policy->gateway($this->tenant,'training'));
         Http::assertNothingSent();
@@ -178,6 +178,8 @@ class TenantAiPolicyTest extends TestCase
         $this->assertFalse($operations['correct']);
         $this->assertTrue($operations['friendly']);
         $this->assertFalse($this->policy->capabilities($this->admin,$this->tenant)['assistant']);
+        $this->assertFalse($this->policy->capabilities($this->admin,$this->tenant)['import_mapping']);
+        $this->assertTrue($this->policy->capabilities(Account::findOrFail(3),$this->tenant)['import_mapping']);
         Http::assertNothingSent();
     }
 

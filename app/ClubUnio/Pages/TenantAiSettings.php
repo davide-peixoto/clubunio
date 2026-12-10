@@ -269,6 +269,7 @@ class TenantAiSettings extends Page
         $knowledge = app(TenantAiKnowledge::class);
         $configuration->authorize($actor, $tenant);
         $knowledgeAllowed = $this->knowledgeAllowed();
+        $usage = array_map(fn ($row): array => (array) $row, $configuration->usage($actor, $tenant));
 
         return [
             'tenant' => $tenant,
@@ -277,7 +278,8 @@ class TenantAiSettings extends Page
             ]),
             'stores' => $knowledgeAllowed ? array_map(fn ($row): array => (array) $row, $knowledge->stores($actor, $tenant)) : [],
             'documents' => $knowledgeAllowed ? array_map(fn ($row): array => (array) $row, $knowledge->documents($actor, $tenant)) : [],
-            'usage' => array_map(fn ($row): array => (array) $row, $configuration->usage($actor, $tenant)),
+            'usage' => $usage,
+            'budgetUsed' => array_sum(array_column($usage, 'cost_microusd')),
             'privateUploads' => $this->privateTemporaryUploads(),
             'policies' => app(TenantAiPolicy::class)->snapshot($tenant),
             'billingReport' => app(PlatformAiBilling::class)->ready()

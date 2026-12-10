@@ -487,4 +487,47 @@ class TenantAiTest extends TestCase
         $this->assertSame('attention',$this->configuration()->table('stores')->sole()->state);
         $this->assertHttpStatus(503,fn()=>$knowledge->trainingStores($this->tenant));
     }
+
+    public function test_central_existing_own_profile_budget_edit_preserves_credentials_and_store_links(): void
+    {
+        $this->enable($this->tenant);
+        $store=$this->store($this->tenant);
+        $before=(array)$this->configuration()->table()->sole();
+        DB::connection('clubunio')->table('clubora.tenant_accounts')->where('account_id',$this->platform->id)->delete();
+        $this->configuration()->save($this->platform,$this->tenant,$this->input($this->tenant,[
+            'api_key'=>null,'enabled'=>true,'privacy_reviewed'=>true,'monthly_limit_microusd'=>40000000]),true);
+        $after=(array)$this->configuration()->table()->sole();
+        foreach (['mode','project_id','encrypted_key','key_hash','verified_fingerprint'] as $field) $this->assertSame($before[$field],$after[$field]);
+        $this->assertSame(40000000,$after['monthly_limit_microusd']);
+        $this->assertSame($store,$this->configuration()->table('stores')->sole()->id);
+        foreach ([['mode'=>'clubunio','api_key'=>null],['project_id'=>'proj_changed','api_key'=>null],['api_key'=>'sk-synthetic_changed_key']] as $change) {
+            $this->assertHttpStatus(403,fn ()=>$this->configuration()->save($this->platform,$this->tenant,$this->input($this->tenant,$change),true));
+        }
+    }
+
+    public function test_central_store_creation_quarantines_provider_result_after_operator_revocation(): void
+    {
+        $this->enable($this->tenant,$this->platform,['mode'=>'clubunio']);
+        DB::connection('clubunio')->table('clubora.tenant_accounts')->where('account_id',$this->platform->id)->delete();
+        Http::fake(['https://api.openai.com/v1/vector_stores'=>function () {
+            DB::connection('clubunio')->table('clubora.platform_admins')->where('account_id',$this->platform->id)->update(['active'=>false]);
+            return Http::response(['id'=>'vs_synthetic_revoked']);
+        }]);
+        $this->assertHttpStatus(502,fn () => app(TenantAiKnowledge::class)->createStore($this->platform,$this->tenant,'Synthetic reviewed store','training',true));
+        $row=$this->configuration()->table('stores')->sole();
+        $this->assertSame('attention',$row->state);
+        $this->assertSame('vs_synthetic_revoked',$row->remote_id);
+        $this->assertSame(0,$this->configuration()->table('events')->where('action','store.created')->count());
+    }
+
+    public function test_store_creation_quarantines_provider_result_after_connection_revision_change(): void
+    {
+        $this->enable($this->tenant);
+        Http::fake(['https://api.openai.com/v1/vector_stores'=>function () {
+            $this->configuration()->table()->where('tenant_id',$this->tenant->id)->increment('revision');
+            return Http::response(['id'=>'vs_synthetic_stale']);
+        }]);
+        $this->assertHttpStatus(502,fn () => app(TenantAiKnowledge::class)->createStore($this->admin,$this->tenant,'Synthetic stale store'));
+        $this->assertSame('attention',$this->configuration()->table('stores')->sole()->state);
+    }
 }

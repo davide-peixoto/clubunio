@@ -23,8 +23,10 @@ final class PlatformAiController
                 } elseif ($request->input('operation') === 'verify') {
                     $configuration->verify($actor,$tenant,true);
                 } else {
+                    $current = $configuration->summary($tenant);
+                    $mode = $current['revision'] > 0 ? $current['mode'] : 'clubunio';
                     $configuration->save($actor,$tenant,[
-                        'mode'=>'clubunio','project_id'=>$request->input('project_id'), 'api_key'=>$request->input('api_key'),
+                        'mode'=>$mode,'project_id'=>$request->input('project_id'), 'api_key'=>$request->input('api_key'),
                         'revision'=>$request->integer('revision'),'enabled'=>$request->boolean('enabled'),
                         'privacy_reviewed'=>$request->boolean('privacy_reviewed'),
                         'monthly_limit_microusd'=>(int)round((float)$request->input('monthly_limit_usd')*1_000_000),

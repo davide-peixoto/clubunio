@@ -134,11 +134,12 @@ final class TenantAiPolicy
     {
         abort_unless(in_array($feature, TenantAiFeatures::ALL, true), 422);
         if (!$this->platformAllows($feature)) return false;
+        if ($feature === 'import_mapping' && (!$actor || !app(PlatformAdministrationService::class)->allowed($actor))) return false;
         $row = $this->ready() ? $this->rows($tenant)->where('feature', $feature)->first() : null;
         // Missing/legacy rows preserve existing domain rights; they never grant domain access.
         if (!$row) return true;
         if (!$row->enabled) return false;
-        if ($feature === 'import_mapping') return $actor && app(PlatformAdministrationService::class)->allowed($actor);
+        if ($feature === 'import_mapping') return true;
         if (!$actor || request()->attributes->has('clubunio_impersonation')
             || (request()->hasSession() && request()->session()->has(ImpersonationService::KEY))) return false;
         $fresh = Account::withoutGlobalScopes()->whereKey($actor->id)->first();

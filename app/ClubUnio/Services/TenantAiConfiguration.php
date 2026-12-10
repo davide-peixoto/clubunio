@@ -41,7 +41,6 @@ final class TenantAiConfiguration
     public function save(Account $actor, Tenant $tenant, array $input, bool $platformProvisioning = false): void
     {
         $this->configurationAccess($actor, $tenant, $platformProvisioning);
-        abort_if($platformProvisioning && ($input['mode'] ?? '')!=='clubunio',403);
         $data = Validator::make($input, ['mode' => 'required|in:own,clubunio',
             'project_id' => ['nullable','string','regex:/^proj_[A-Za-z0-9_-]{1,90}$/D'],
             'api_key' => ['nullable','string','max:1024','regex:/^sk-[A-Za-z0-9_-]{10,1000}$/D'],
@@ -55,6 +54,15 @@ final class TenantAiConfiguration
             $platform = app(PlatformAdministrationService::class)->allowed($actor);
             $project = $data['project_id'] ?: null;
             $newKey = trim($data['api_key'] ?? '');
+            if ($platformProvisioning) {
+                // Central administration may adjust an existing own profile's budget/gates,
+                // but must neither replace its owner's credentials nor silently convert it.
+                if (($old->mode ?? null) === 'own') {
+                    abort_unless($data['mode'] === 'own' && $project === $old->project_id && $newKey === '', 403);
+                } else {
+                    abort_unless($data['mode'] === 'clubunio', 403);
+                }
+            }
             if (!$platform && ($data['mode'] === 'clubunio' || ($old->mode ?? '') === 'clubunio')) {
                 abort_if($newKey !== '' || $project !== ($old->project_id ?? null), 403);
                 abort_if($old && (int)$data['monthly_limit_microusd'] > (int)$old->monthly_limit_microusd,403);

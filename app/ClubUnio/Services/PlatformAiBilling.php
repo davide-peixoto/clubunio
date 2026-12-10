@@ -15,13 +15,20 @@ final class PlatformAiBilling
     public function ready(): bool { return $this->db()->getSchemaBuilder()->hasTable('clubora.platform_ai_tariffs'); }
     private function authorize(Account $actor): void
     {
+        $this->rejectImpersonation();
         app(PlatformAdministrationService::class)->authorize($actor);
         abort_unless($this->ready(), 503);
     }
     private function lock(Account $actor, int $tenantId): void
     {
+        $this->rejectImpersonation();
         app(PlatformAdministrationService::class)->authorize($actor, true);
         Tenant::whereKey($tenantId)->lockForUpdate()->firstOrFail();
+    }
+    private function rejectImpersonation(): void
+    {
+        abort_if(request()->attributes->has('clubunio_impersonation')
+            || (request()->hasSession() && request()->session()->has(ImpersonationService::KEY)),403);
     }
     private function month(string $month, bool $closed = false): array
     {
@@ -134,10 +141,10 @@ final class PlatformAiBilling
         $external = [];
         if ($this->db()->getSchemaBuilder()->hasTable('clubora.mobile_ai_work')) {
             [$start, $end] = $this->month($month);
-            foreach ($this->db()->table('clubora.mobile_ai_work')->where('tenant_id', $tenantId)->where('provider', '!=', 'openai')
+            foreach ($this->db()->table('clubora.mobile_ai_work')->where('tenant_id', $tenantId)->whereIn('provider', ['azure_openai','azure_translator','azure_document_intelligence'])
                 ->where('created_at', '>=', $start)->where('created_at', '<', $end)->get() as $row) {
                 $key = $row->provider.'|'.$row->operation;
-                $external[$key] ??= ['provider' => $row->provider, 'feature' => 'chat_'.$row->operation, 'requests' => 0,
+                $external[$key] ??= ['provider' => $row->provider, 'feature' => $row->provider === 'azure_document_intelligence' ? 'expense_ocr' : 'chat_'.$row->operation, 'requests' => 0,
                     'estimated_microusd' => 0, 'reserved_microusd' => 0, 'mode' => 'legacy_unknown', 'billable' => false];
                 $external[$key]['requests']++;
                 if ($row->state === 'succeeded') $external[$key]['estimated_microusd'] += (int) ($row->actual_microusd ?? 0);

@@ -255,6 +255,8 @@ final class PlatformAiBillingTest extends TestCase
         $db->table('clubora.mobile_ai_work')->insert([
             ['tenant_id' => 10, 'provider' => 'azure_openai', 'operation' => 'correct', 'state' => 'succeeded', 'actual_microusd' => 250000, 'reserved_microusd' => 1000000, 'created_at' => '2026-11-20 12:00:00'],
             ['tenant_id' => 10, 'provider' => 'openai', 'operation' => 'correct', 'state' => 'succeeded', 'actual_microusd' => 250000, 'reserved_microusd' => 1000000, 'created_at' => '2026-11-20 12:00:00'],
+            ['tenant_id' => 10, 'provider' => 'openai_receipt', 'operation' => 'expense_ocr', 'state' => 'succeeded', 'actual_microusd' => 250000, 'reserved_microusd' => 0, 'created_at' => '2026-11-20 12:00:00'],
+            ['tenant_id' => 10, 'provider' => 'openai_training', 'operation' => 'training_generate', 'state' => 'succeeded', 'actual_microusd' => 250000, 'reserved_microusd' => 0, 'created_at' => '2026-11-20 12:00:00'],
         ]);
         $report = $this->service->report($this->actor, 10, '2026-11');
         $this->assertCount(1, $report['external_provider_groups']);
@@ -288,5 +290,30 @@ final class PlatformAiBillingTest extends TestCase
         $this->assertStatus(403, fn () => $this->service->clubReport($clubAdmin, Tenant::findOrFail(20), '2026-11'));
         $db->table('clubora.tenant_accounts')->update(['role' => 'trainer']);
         $this->assertStatus(403, fn () => $this->service->clubReport($clubAdmin, Tenant::findOrFail(10), '2026-11'));
+    }
+
+    public function test_billing_rejects_both_impersonation_contexts_before_writes_or_provider_calls(): void
+    {
+        request()->attributes->set('clubunio_impersonation',(object)['target_id'=>2]);
+        $this->assertStatus(403,fn ()=>$this->tariff());
+        $this->assertStatus(403,fn ()=>$this->service->report($this->actor,10,'2026-11'));
+        request()->attributes->remove('clubunio_impersonation');
+        $this->withSession([\App\ClubUnio\Services\ImpersonationService::KEY=>['synthetic'=>true]]);
+        request()->setLaravelSession($this->app['session.store']);
+        $this->assertStatus(403,fn ()=>$this->tariff());
+        $this->assertSame(0,DB::connection('clubunio')->table('clubora.platform_ai_tariffs')->count());
+        Http::assertNothingSent();
+    }
+
+    public function test_azure_receipt_ledger_is_not_mislabelled_as_chat_or_mirrored_openai_usage(): void
+    {
+        $db=DB::connection('clubunio');
+        $db->statement('CREATE TABLE clubora.mobile_ai_work (tenant_id integer,provider text,operation text,state text,actual_microusd integer,reserved_microusd integer,created_at text)');
+        $db->table('clubora.mobile_ai_work')->insert(['tenant_id'=>10,'provider'=>'azure_document_intelligence','operation'=>'expense_ocr',
+            'state'=>'succeeded','actual_microusd'=>250000,'reserved_microusd'=>1000000,'created_at'=>'2026-11-20 12:00:00']);
+        $groups=$this->service->report($this->actor,10,'2026-11')['external_provider_groups'];
+        $this->assertCount(1,$groups);
+        $this->assertSame('expense_ocr',$groups[0]['feature']);
+        $this->assertFalse($groups[0]['billable']);
     }
 }

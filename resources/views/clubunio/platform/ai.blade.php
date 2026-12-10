@@ -6,8 +6,8 @@
 <section class="cu-ai-card"><p>{{ trans('ai_platform.project_hint') }}</p><p>{{ trans('ai_platform.mode') }}: {{ trans('tenant_ai.modes.'.$configuration['mode']) }}</p>
 <form method="post" class="platform-form">@csrf
 <input type="hidden" name="revision" value="{{ $configuration['revision'] }}">
-<label>{{ trans('tenant_ai.fields.project_id') }}<input name="project_id" value="{{ $configuration['project_id'] }}" maxlength="100"></label>
-<label>{{ trans('tenant_ai.fields.api_key') }}<input name="api_key" type="password" autocomplete="new-password" maxlength="1024"></label>
+<label>{{ trans('tenant_ai.fields.project_id') }}<input name="project_id" value="{{ $configuration['project_id'] }}" maxlength="100" @readonly($configuration['revision'] > 0 && $configuration['mode'] === 'own')></label>
+@unless($configuration['revision'] > 0 && $configuration['mode'] === 'own')<label>{{ trans('tenant_ai.fields.api_key') }}<input name="api_key" type="password" autocomplete="new-password" maxlength="1024"></label>@endunless
 <label>{{ trans('tenant_ai.fields.monthly_limit_usd') }}<input name="monthly_limit_usd" type="number" min="0.01" max="1000" step="0.01" value="{{ $configuration['monthly_limit_microusd']/1000000 }}" required></label>
 <label><input name="privacy_reviewed" type="checkbox" value="1" @checked($configuration['privacy_reviewed'])>{{ trans('tenant_ai.fields.privacy_reviewed') }}</label>
 <label><input name="enabled" type="checkbox" value="1" @checked($configuration['enabled'])>{{ trans('tenant_ai.fields.enabled') }}</label>

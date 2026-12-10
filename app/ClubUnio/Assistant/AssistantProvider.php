@@ -15,12 +15,11 @@ class AssistantProvider
     {
         if (!config('clubunio-assistant.enabled') || config('clubunio-tenant-ai.emergency_stop',false)) return false;
         if (config('clubunio-tenant-ai.enabled')) {
-            $approved = app(\App\ClubUnio\Services\TenantAiPolicy::class)->platformDecision('assistant')
-                ?? (config('clubunio-assistant.provider_enabled') === true && config('clubunio-assistant.privacy_reviewed') === true);
-            if (!$tenant || !$approved) {
-                return false;
-            }
+            if (!$tenant) return false;
             try {
+                $approved = app(\App\ClubUnio\Services\TenantAiPolicy::class)->platformDecision('assistant')
+                    ?? (config('clubunio-assistant.provider_enabled') === true && config('clubunio-assistant.privacy_reviewed') === true);
+                if (!$approved) return false;
                 app(TenantAiConfiguration::class)->credentials($tenant);
 
                 return true;

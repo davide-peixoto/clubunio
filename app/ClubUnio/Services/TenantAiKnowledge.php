@@ -55,16 +55,35 @@ final class TenantAiKnowledge
     {
         $this->authorizeStoreProvisioning($actor, $tenant, $platform);
         Validator::make(compact('name','purpose'),['name'=>'required|string|max:160','purpose'=>'required|in:training,club'])->validate();
-        $this->config()->credentials($tenant);
-        $id = $this->rows($tenant,'stores')->insertGetId(['tenant_id'=>$tenant->id,'name'=>$name,'purpose'=>$purpose,'state'=>'creating']);
+        [$id,$credentials] = DB::connection('clubunio')->transaction(function () use ($actor,$tenant,$name,$purpose,$platform): array {
+            Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
+            $this->authorizeStoreProvisioning($actor,$tenant,$platform);
+            $credentials = $this->config()->credentials($tenant);
+            $id = $this->rows($tenant,'stores')->insertGetId(['tenant_id'=>$tenant->id,'name'=>$name,'purpose'=>$purpose,'state'=>'creating']);
+            return [$id,$credentials];
+        });
+        $remoteId = null;
         try {
-            $r = $this->client($tenant)->post('https://api.openai.com/v1/vector_stores',
+            $this->authorizeStoreProvisioning($actor,$tenant,$platform);
+            $current = $this->config()->credentials($tenant);
+            abort_unless($current['fingerprint']===$credentials['fingerprint'] && $current['revision']===$credentials['revision'],409);
+            $r = $this->client($tenant,$credentials)->post('https://api.openai.com/v1/vector_stores',
                 ['name'=>$name,'metadata'=>['clubunio_scope'=>$this->scope($tenant),'clubunio_store'=>(string)$id]]);
             abort_unless($r->successful() && preg_match('/^vs_[A-Za-z0-9_-]+$/D',(string)$r->json('id')),502);
-            $this->rows($tenant,'stores')->where('id',$id)->update(['remote_id'=>$r->json('id'),'state'=>'ready']);
-            $this->config()->event($tenant,$actor,'store.created',$id);
+            $remoteId = $r->json('id');
+            DB::connection('clubunio')->transaction(function () use ($actor,$tenant,$platform,$credentials,$id,$remoteId): void {
+                Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
+                $this->authorizeStoreProvisioning($actor,$tenant,$platform);
+                $current = $this->config()->credentials($tenant);
+                abort_unless($current['fingerprint']===$credentials['fingerprint'] && $current['revision']===$credentials['revision'],409);
+                abort_unless($this->rows($tenant,'stores')->where('id',$id)->where('state','creating')
+                    ->update(['remote_id'=>$remoteId,'state'=>'ready'])===1,409);
+                $this->config()->event($tenant,$actor,'store.created',$id);
+            });
         } catch (\Throwable) {
-            $this->rows($tenant,'stores')->where('id',$id)->update(['state'=>'attention']);
+            $attention = ['state'=>'attention'];
+            if ($remoteId && !$this->config()->table('stores')->where('remote_id',$remoteId)->exists()) $attention['remote_id']=$remoteId;
+            $this->rows($tenant,'stores')->where('id',$id)->update($attention);
             abort(502,trans('tenant_ai.provider_failed'));
         }
     }

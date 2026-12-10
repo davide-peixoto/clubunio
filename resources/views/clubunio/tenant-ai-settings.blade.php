@@ -36,6 +36,8 @@
                     </div>
                 @endforeach
             </dl>
+            <p>{{ trans('ai_platform.budget_remaining', ['amount'=>number_format(max(0, $configuration['monthly_limit_microusd']-$budgetUsed)/1000000,2,'.','')]) }}</p>
+            @if($budgetUsed*100 >= $configuration['monthly_limit_microusd']*80)<p role="alert">{{ trans('ai_platform.budget_warning') }}</p>@endif
             <div class="flex flex-wrap gap-2">
                 {{ $this->configureAction }}
                 {{ $this->verifyAction }}
@@ -77,6 +79,7 @@
     </x-filament::section>
 
     <x-filament::section :heading="trans('tenant_ai.sections.index')">
+        <p>{{ trans('ai_platform.legacy_index_hint') }}</p>
         <div class="space-y-4">
             {{ $this->uploadAction }}
             @unless($privateUploads)

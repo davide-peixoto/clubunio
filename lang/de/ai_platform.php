@@ -1,6 +1,9 @@
 <?php
 return [
+ 'budget_remaining'=>'Verfügbares Monatsbudget nach geschätzter Nutzung und Reservierungen: :amount USD.', 'budget_warning'=>'Mindestens 80 % des Monatsbudgets sind verbraucht oder reserviert. Prüfe Nutzung und offene Aufrufe.',
  'allocation_hint'=>'Bei gemeinsamem Anbieterprojekt nur die dieser Umgebung zugeordneten Kosten verrechnen.',
+ 'external_usage'=>'Weitere Anbieter', 'external_hint'=>'Diese Altnutzung hat keinen belegten Bereitstellungsmodus und wird separat ausgewiesen. Sie wird nicht automatisch weiterverrechnet.',
+ 'legacy_index_hint'=>'Bereits beim Anbieter indexierte Dateien bleiben im übernommenen Wissensspeicher suchbar. Die Dokumentliste zeigt die über ClubUnio verwalteten Originale.',
  'show'=>'Anzeigen', 'summary'=>'Monatsübersicht', 'payable'=>'Rechnungsvorschauen (CHF)',
  'readiness'=>['tariff_required'=>'Tarif mit Umrechnungskurs fehlt.','provider_reconciliation_required'=>'Anbieterbeleg und Speicherkosten müssen abgeglichen werden.','usage_changed'=>'Nutzung hat sich nach dem Abgleich verändert. Erneute Prüfung erforderlich.','month_open'=>'Der Monat ist noch nicht abgeschlossen.'],
  'delivery_states'=>['sending'=>'Übertragung läuft','attention'=>'Übertragung muss geprüft werden','drafted'=>'Rechnungsentwurf erstellt'],
