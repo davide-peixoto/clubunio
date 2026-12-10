@@ -37,6 +37,33 @@ Der Owner-Adapter erhält die Datei-Eigentümer und POSIX-ACLs bei der
 Installation. Die Vorherbilder liegen in `before-install`. Ein
 späterer Rückweg läuft erneut über den PROD-Release-Wrapper.
 
+## Profilaufruf nach der Anmeldung
+
+Der native Profilcontroller enthielt eine nicht initialisierte
+Foto-Berechtigung. Der Account-Abschnitt des Stage-Patches behebt
+auch den identischen PROD-Befund. Er berechnet die Berechtigung mit
+dem bereits vorhandenen `ProfilePhotoService`; der Stage-Pilot-
+Abschnitt gehört nur nach Stage. [Nativer Account-Patch](runtime-adapters/stage-store-review-20261210.patch).
+
+Acht lesende Profilprüfungen in DE/EN auf der PROD-Kopie sowie acht
+Prüfungen mit dem Kandidaten als tatsächlicher PROD-App-Benutzer
+bestätigten HTTP 200. Der Gate-Release ist
+`049b55901df548f0893e1c80fff0e898`. Der private Ordner
+`/root/clubunio-releases/svs-mobile-profile-20261210` enthält
+Kopiebeleg, exakten Kandidaten, Rückweg und die Ausgabe des erneuten
+Apply in `apply-retry.json`.
+
+Beim ersten Versuch war die generierte Laravel-Datei `services.php`
+für den App-Benutzer nicht lesbar. Nach dem FPM-Neuladen lieferten
+die Gesundheits- und Bootstrap-Endpunkte vorübergehend HTTP 500.
+Der Profilcode wurde zurückgerollt. Die vorherige Importfreigabe
+wurde nach Abgleich von Schema, Runtime, Konfiguration und
+Push-Schlüssel bytegenau wiederhergestellt. Die Wiederherstellung
+der App-Leserechte änderte den Inhalt der Cachedatei nicht.
+Beide Gesundheitsendpunkte und der Vereins-Bootstrap lieferten
+danach wieder 200. Der erneute Kopietest verwendet eigene
+Laravel-Cachepfade ausserhalb der produktiven App.
+
 ## Push und Geräteabnahme
 
 Das Firebase-Projekt für beide Vereinskennungen ist `my-sv-sissach`.
