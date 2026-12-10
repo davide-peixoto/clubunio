@@ -13,6 +13,7 @@ use App\ClubUnio\Services\RegistrationMessageService;
 use App\ClubUnio\Services\RegistrationReviewService;
 use App\ClubUnio\Services\StatusAppearance;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\ViewAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\FileUpload;
@@ -26,6 +27,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Filament\Tables\Enums\FiltersLayout;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -98,15 +100,18 @@ class RegistrationResource extends CatalogResource
     public static function table(Table $table): Table
     {
         return $table->headerActions([
-            RegistrationProcessActions::configure(), AdmissionContributionActions::policy(),
+            ActionGroup::make([RegistrationProcessActions::configure(), AdmissionContributionActions::policy()])
+                ->label(trans('registration_ui.settings'))->icon('heroicon-o-cog-6-tooth')->button()->outlined()->color('gray')
+                ->dropdownPlacement('bottom-end')->dropdownTeleport(),
             Action::make('publicForm')->label('Öffentliches Anmeldeformular')->icon('heroicon-o-arrow-top-right-on-square')
+                ->link()->color('gray')
                 ->url(fn () => route('clubunio.public.registration', Filament::getTenant()->slug))->openUrlInNewTab(),
             Action::make('newRegistration')->label('Anmeldung erfassen')->icon('heroicon-o-plus')->slideOver()->schema([Grid::make(2)->schema(RegistrationFields::applicant())])
                 ->action(fn (array $data, $livewire) => FormMutation::run($livewire, fn () => app(RegistrationDataService::class)->save(Filament::auth()->user(), Filament::getTenant(), null, $data))),
         ])->columns([
             TextColumn::make('id')->label('Nr.')->sortable(),
-            TextColumn::make('first_name')->label('Vorname')->searchable()->sortable(),
-            TextColumn::make('last_name')->label('Nachname')->searchable()->sortable(),
+            TextColumn::make('first_name')->label('Vorname')->searchable()->sortable()->action('view'),
+            TextColumn::make('last_name')->label('Nachname')->searchable()->sortable()->action('view'),
             TextColumn::make('status.name')->label('Status')->badge()->color(fn ($state) => StatusAppearance::palette($state))->sortable(),
             TextColumn::make('process.stage')->label(trans('registration_process.title'))->badge()
                 ->visible(fn () => app(\App\ClubUnio\Services\RegistrationProcessService::class)->installed())
@@ -120,15 +125,16 @@ class RegistrationResource extends CatalogResource
             TextColumn::make('technicalLead.display_name')->label('Technischer Leiter')->placeholder(__('Nicht zugeordnet')),
             TextColumn::make('submitted_at')->label('Eingereicht')->dateTime('d.m.Y H:i')->sortable(),
         ])->filters([
-            SelectFilter::make('admission_stage')->label(trans('registration_process.title'))->visible(fn () => app(\App\ClubUnio\Services\RegistrationProcessService::class)->installed())
-                ->options(fn () => app(\App\ClubUnio\Services\RegistrationProcessService::class)->options(Filament::getTenant())['stage'] ?? [])
+            SelectFilter::make('admission_stage')->label(trans('registration_ui.process_filter'))->visible(fn () => app(\App\ClubUnio\Services\RegistrationProcessService::class)->installed())
+                ->options(fn () => static::processFilterOptions('stage'))
                 ->query(fn (Builder $query, array $data) => $query->when($data['value'] ?? null, fn ($q, $value) => $q->whereHas('process', fn ($p) => $p->where('stage', $value)))),
             SelectFilter::make('admission_license')->label(trans('registration_process.license_label'))->visible(fn () => app(\App\ClubUnio\Services\RegistrationProcessService::class)->installed())
-                ->options(fn () => app(\App\ClubUnio\Services\RegistrationProcessService::class)->options(Filament::getTenant())['license'] ?? [])
+                ->options(fn () => static::processFilterOptions('license'))
                 ->query(fn (Builder $query, array $data) => $query->when($data['value'] ?? null, fn ($q, $value) => $q->whereHas('process', fn ($p) => $p->where('license_state', $value)))),
             SelectFilter::make('status_id')->label('Status')->options(fn () => RegistrationStatus::where('tenant_id', Filament::getTenant()->id)->orderBy('sort_order')->localizedPluck('name', 'id')),
             SelectFilter::make('team_season_id')->label('Mannschaft / Saison')->searchable()->options(fn () => TeamSeason::where('tenant_id', Filament::getTenant()->id)->orderBy('label')->pluck('label', 'id')),
-        ])->recordActions([ViewAction::make()->slideOver()->iconButton()->tooltip(__('Details')),
+        ])->filtersLayout(FiltersLayout::AboveContent)->filtersFormColumns(['default' => 1, 'md' => 2, 'xl' => 4])
+            ->recordActions(static::organizeRecordActions([ViewAction::make()->slideOver()->tooltip(__('Details')),
             ...RegistrationApplicantActions::make(),
             ...RegistrationProcessActions::make(),
             Action::make('duplicates')->label('Dubletten prüfen')->icon('heroicon-o-user-group')->iconButton()->tooltip(__('Dubletten prüfen'))->slideOver()
@@ -194,8 +200,73 @@ class RegistrationResource extends CatalogResource
                 ])
                 ->action(fn (Registration $record, array $data, $livewire) => FormMutation::run($livewire,
                     fn () => app(RegistrationReviewService::class)->review(Filament::auth()->user(), Filament::getTenant(), $record->id, $data))),
-        ])
+        ]))
             ->deferFilters(false)->persistFiltersInSession()->persistSearchInSession()->defaultSort('submitted_at', 'desc')->paginated([25, 50, 100]);
+    }
+
+    /** Reuse the existing action instances so their authorization and mutations stay intact. */
+    private static function organizeRecordActions(array $actions): array
+    {
+        $primary = null;
+        $sections = ['record' => [], 'workflow' => [], 'access' => [], 'communication' => [], 'documents' => [], 'danger' => []];
+        foreach ($actions as $action) {
+            if ($action instanceof ActionGroup) {
+                $normalSteps = [];
+                $dangerSteps = [];
+                foreach ($action->getActions() as $step) {
+                    $danger = in_array($step->getName(), ['admission_reject', 'admission_withdraw'], true);
+                    if ($danger) $step->color('danger')->requiresConfirmation();
+                    else $step->color('gray');
+                    if ($danger) $dangerSteps[] = $step;
+                    else $normalSteps[] = $step;
+                }
+                // Keep the workflow group's own visibility guard on both sections.
+                $sections['danger'][] = (clone $action)->actions($dangerSteps)->dropdown(false);
+                $sections['workflow'][] = $action->actions($normalSteps)->dropdown(false);
+                continue;
+            }
+            $name = $action->getName();
+            if ($name === 'admissionOverview') {
+                $primary = $action->label(fn (Registration $record) => trans('registration_ui.'.(
+                    $record->accepted_at || $record->status?->workflow_key === 'accepted' || $record->process?->completed_at
+                    || in_array($record->process?->stage, ['accepted', 'rejected', 'withdrawn'], true) ? 'view_process' : 'edit_process')))
+                    ->color('gray')->size('sm');
+                continue;
+            }
+            $action->view(Action::GROUPED_VIEW);
+            $section = match ($name) {
+                'applicantAccess', 'approveApplicantAccess', 'linkApplicantAccount' => 'access',
+                'testMail', 'messages' => 'communication',
+                'documents', 'upload' => 'documents',
+                'removeDocument', 'revokeApplicantAccess' => 'danger',
+                default => 'record',
+            };
+            if ($section === 'danger') $action->color('danger')->requiresConfirmation();
+            else $action->color('gray');
+            $sections[$section][] = $action;
+        }
+        $groups = [];
+        foreach ($sections as $items) {
+            if ($items !== []) $groups[] = ActionGroup::make($items)->dropdown(false);
+        }
+        $menu = ActionGroup::make($groups)->label(trans('registration_ui.more_actions'))->tooltip(trans('registration_ui.more_actions'))
+            ->icon('heroicon-o-ellipsis-horizontal')->color('gray')->iconButton()->size('lg')
+            ->dropdownPlacement('bottom-end')->dropdownWidth('sm')->dropdownMaxHeight('min(70vh, 32rem)')->dropdownTeleport();
+        return $primary ? [$primary, $menu] : [$menu];
+    }
+
+    public static function processFilterOptions(string $category): array
+    {
+        if (! app(\App\ClubUnio\Services\RegistrationProcessService::class)->installed()) return [];
+        $column = match ($category) { 'stage' => 'stage', 'license' => 'license_state' };
+        $counts = \App\ClubUnio\Models\RegistrationProcess::where('tenant_id', Filament::getTenant()->id)
+            ->whereIn('registration_id', static::getEloquentQuery()->select('id'))
+            ->selectRaw($column.', count(*) as total')->groupBy($column)->pluck('total', $column);
+        $language = app()->getLocale() === 'en' ? 'en' : 'de';
+        return DB::connection('clubunio')->table('clubora.registration_process_options')
+            ->where('tenant_id', Filament::getTenant()->id)->where('category', $category)->orderBy('sort_order')->get()
+            ->filter(fn ($option) => $option->active || ($counts[$option->code] ?? 0) > 0)
+            ->mapWithKeys(fn ($option) => [$option->code => ($option->{'name_'.$language} ?: $option->name_de).' ('.($counts[$option->code] ?? 0).')'])->all();
     }
 
     public static function getPages(): array
