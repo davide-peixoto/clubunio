@@ -314,6 +314,7 @@ CREATE TABLE clubora.object_changes (tenant_id integer,actor_id integer,object_t
 ALTER TABLE clubora.tenant_accounts ADD COLUMN mobile_profile_id integer;');
         foreach (['Teamplanung','Spesen'] as $key) $this->db->table('clubora.mobile_module_options')->insert(['tenant_id'=>$this->tenant->id,'key'=>$key,'name'=>$key]);
         (require base_path('database/clubunio/2026_11_30_010000_mobile_module_releases.php'))->up();
+        (require base_path('database/clubunio/2026_12_10_210000_mobile_penalty_release_window.php'))->up();
         config(['clubunio-mobile.module_releases_enabled'=>true]);
     }
 
@@ -386,6 +387,45 @@ ALTER TABLE clubora.tenant_accounts ADD COLUMN mobile_profile_id integer;');
         $input['revision']=2;$input['account_ids']=[$foreign->id];
         try {$service->save($this->admin,$this->tenant,$row->id,$input);$this->fail('Foreign pilot accepted');}
         catch (HttpExceptionInterface $e) {$this->assertSame(422,$e->getStatusCode());}
+    }
+
+    public function test_penalty_requires_a_scheduled_release_and_expires_in_both_menu_and_api(): void
+    {
+        $this->moduleReleaseFixture();
+        config(['clubunio-mobile.native_penalty_enabled'=>true]);
+        $this->withToken($this->token($this->admin))->withHeader('X-ClubUnio-Mobile-Features', 'penalty-v1');
+        $this->getJson($this->url('modules'))->assertOk()->assertJsonMissing(['key'=>'Penalty']);
+        $this->getJson($this->url('penalty/options'))->assertForbidden();
+
+        $start = CarbonImmutable::now()->startOfSecond()->addMinute();
+        $end = $start->addMinutes(5);
+        $service = app(\App\ClubUnio\Services\MobileModuleReleases::class);
+        $input = ['module_key'=>'Penalty', 'mode'=>'all', 'roles'=>[], 'profile_ids'=>[],
+            'account_ids'=>[], 'revision'=>0, 'reason'=>'Scheduled synthetic challenge'];
+        try {
+            $service->save($this->admin, $this->tenant, null, $input + ['starts_at'=>$end, 'ends_at'=>$start]);
+            $this->fail('A reversed challenge window was accepted');
+        } catch (\Illuminate\Validation\ValidationException $error) {
+            $this->assertArrayHasKey('ends_at', $error->errors());
+        }
+        $service->save($this->admin, $this->tenant, null, $input + [
+            'starts_at'=>$start->toDateTimeString(), 'ends_at'=>$end->toDateTimeString(),
+        ]);
+        try {
+            $this->travelTo($start->subSecond());
+            $this->getJson($this->url('modules'))->assertOk()->assertJsonMissing(['key'=>'Penalty']);
+            $this->getJson($this->url('penalty/options'))->assertForbidden();
+            $this->travelTo($start);
+            $this->getJson($this->url('modules'))->assertOk()->assertJsonFragment([
+                'key'=>'Penalty', 'available'=>true, 'available_until'=>$end->toIso8601String(),
+            ]);
+            $this->getJson($this->url('penalty/options'))->assertOk();
+            $this->travelTo($end);
+            $this->getJson($this->url('modules'))->assertOk()->assertJsonMissing(['key'=>'Penalty']);
+            $this->getJson($this->url('penalty/options'))->assertForbidden();
+        } finally {
+            $this->travelBack();
+        }
     }
 
     public function test_nonchat_release_off_is_enforced_by_api_and_does_not_disable_unrelated_module(): void

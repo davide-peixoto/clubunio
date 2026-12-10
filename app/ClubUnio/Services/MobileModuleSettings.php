@@ -12,7 +12,7 @@ final class MobileModuleSettings
         'Spesen'=>'Spesen', 'Mitglieder'=>'Mitglieder', 'Platzverfugbarkeit'=>'app-modules.sports_facility',
         'MitgliederAnmeldungen'=>'Mitgliederanmeldungen', 'Teams'=>'Meine Mannschaften',
         'Teamplanung'=>'Teamplanung', 'Trainingsplaner'=>'KI-Trainingsplanung',
-        'BusReservationen'=>'Busreservierungen', 'Dokumente'=>'Dokumente', 'Sponsorenlauf'=>'Sponsorenlauf', 'Penalty'=>'Vereinschallenge',
+        'BusReservationen'=>'Busreservierungen', 'Dokumente'=>'Dokumente', 'Sponsorenlauf'=>'Sponsorenlauf', 'Penalty'=>'app-modules.penalty',
         'Clubhaus'=>'clubhouse.title',
         'Material'=>'material_inventory.title',
     ];
@@ -24,6 +24,7 @@ final class MobileModuleSettings
             ->pluck('name','key')->map(fn ($label, $key) => match($key) {
                 'Chat'=>trans('app-modules.chat'), 'Platzverfugbarkeit'=>trans('app-modules.sports_facility'),
                 'Material'=>trans('material_inventory.title'),
+                'Penalty'=>trans('app-modules.penalty'),
                 default=>$key === 'Clubhaus' && $label === 'Clubhaus' ? trans('clubhouse.title') : $label,
             })->all();
     }

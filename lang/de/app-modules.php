@@ -1,6 +1,9 @@
 <?php
 return [
     'chat_translation'=>'Chatübersetzung',
+    'penalty'=>'Vereinschallenge',
+    'starts_at'=>'Challenge-Beginn',
+    'ends_at'=>'Challenge-Ende',
     'sports_facility'=>'Sportanlage',
     'facility_status'=>'Sportanlage – Anlagenstatus',
     'pitch_reservations'=>'Sportanlage – Platzreservationen',

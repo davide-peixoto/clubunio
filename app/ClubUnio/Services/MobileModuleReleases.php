@@ -6,6 +6,7 @@ use App\ClubUnio\Models\{Account, Tenant, MobileModuleRelease};
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Carbon\CarbonImmutable;
 
 /** Release audience is an additional restriction, never a business permission. */
 final class MobileModuleReleases
@@ -33,14 +34,17 @@ final class MobileModuleReleases
     public function allowedKeys(Account $actor, Tenant $tenant, array $keys): array
     {
         $keys=array_values(array_intersect($keys,array_keys(self::MODULES)));
-        if (! $this->enabled()) return $keys;
+        if (! $this->enabled()) return array_values(array_diff($keys, ['Penalty']));
         if (! $actor->active || $actor->api_only || ! $this->ready()) return [];
         $db=DB::connection('clubunio');
         $link=$db->table('clubora.tenant_accounts')->where('tenant_id',$tenant->id)->where('account_id',$actor->id)->first();
         if (! $link) return [];
         $rows=MobileModuleRelease::withoutGlobalScopes()->where('tenant_id',$tenant->id)->whereIn('module_key',$keys)->get()->keyBy('module_key');
-        return array_values(array_filter($keys,function($key) use($rows,$actor,$link){
+        $now = CarbonImmutable::now();
+        return array_values(array_filter($keys,function($key) use($rows,$actor,$link,$now){
             $row=$rows->get($key);
+            if ($key === 'Penalty' && (! $row?->starts_at || ! $row->ends_at
+                || $now->lt($row->starts_at) || $now->gte($row->ends_at))) return false;
             if (! $row) return $key!=='Chat';
             if ($row->mode==='off') return false;
             if ($row->mode==='all') return true;
@@ -75,13 +79,19 @@ final class MobileModuleReleases
         return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $input) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             abort_unless($this->enabled() && $this->ready() && app(AccountAdministrationService::class)->allowed($actor, $tenant), 403);
+            $scheduled = ($input['module_key'] ?? null) === 'Penalty' && ($input['mode'] ?? null) !== 'off';
             $data = Validator::make($input, [
                 'module_key' => ['required', Rule::in(array_keys(self::MODULES))],
                 'mode' => ['required', Rule::in(['off', 'pilot', 'all'])],
+                'starts_at' => $scheduled ? ['required', 'date'] : ['exclude'],
+                'ends_at' => $scheduled ? ['required', 'date', 'after:starts_at'] : ['exclude'],
                 'roles' => 'present|array|max:20', 'roles.*' => ['string', 'distinct', Rule::in(['admin','office','technical_lead','trainer','member','parent','player','profile'])],
                 'profile_ids' => 'present|array|max:100', 'profile_ids.*' => 'integer|min:1|distinct',
                 'account_ids' => 'present|array|max:200', 'account_ids.*' => 'integer|min:1|distinct',
                 'revision' => 'required|integer|min:0', 'reason' => 'required|string|min:10|max:500',
+            ], [], [
+                'starts_at' => trans('app-modules.starts_at'),
+                'ends_at' => trans('app-modules.ends_at'),
             ])->validate();
             $db = DB::connection('clubunio');
             foreach ($data['profile_ids'] as $profile) {
@@ -96,12 +106,25 @@ final class MobileModuleReleases
                 throw \Illuminate\Validation\ValidationException::withMessages(['revision'=>trans('app-modules.conflict')]);
             }
             abort_if(! $id && ((int) $data['revision'] !== 0 || MobileModuleRelease::where('tenant_id',$tenant->id)->where('module_key',$data['module_key'])->exists()), 409);
-            $before = $id ? $row->only(['module_key','mode','roles','profile_ids','account_ids','revision']) : null;
+            $auditFields = ['module_key','mode','roles','profile_ids','account_ids','revision'];
+            if ($data['module_key'] === 'Penalty') {
+                array_push($auditFields, 'starts_at', 'ends_at');
+                $window = [
+                    'starts_at' => $scheduled ? CarbonImmutable::parse($data['starts_at'])->utc() : null,
+                    'ends_at' => $scheduled ? CarbonImmutable::parse($data['ends_at'])->utc() : null,
+                ];
+                if ($scheduled) {
+                    $db->table('clubora.mobile_module_options')->insertOrIgnore([
+                        'tenant_id'=>$tenant->id, 'key'=>'Penalty', 'name'=>self::MODULES['Penalty'], 'active'=>true,
+                    ]);
+                }
+            }
+            $before = $id ? $row->only($auditFields) : null;
             $row->forceFill(['tenant_id'=>$tenant->id,'module_key'=>$data['module_key'],'mode'=>$data['mode'],
                 'roles'=>array_values($data['roles']), 'profile_ids'=>array_map('intval',$data['profile_ids']),
-                'account_ids'=>array_map('intval',$data['account_ids']), 'revision'=>($row->revision ?? 0)+1])->save();
+                'account_ids'=>array_map('intval',$data['account_ids']), 'revision'=>($row->revision ?? 0)+1] + ($window ?? []))->save();
             $db->table('clubora.object_changes')->insert(['tenant_id'=>$tenant->id,'actor_id'=>$actor->id,'object_type'=>'mobile_module_releases','object_id'=>$row->id,
-                'before_value'=>json_encode($before,JSON_THROW_ON_ERROR),'after_value'=>json_encode($row->only(['module_key','mode','roles','profile_ids','account_ids','revision'])+['reason'=>$data['reason']],JSON_THROW_ON_ERROR)]);
+                'before_value'=>json_encode($before,JSON_THROW_ON_ERROR),'after_value'=>json_encode($row->only($auditFields)+['reason'=>$data['reason']],JSON_THROW_ON_ERROR)]);
             return $row;
         });
     }

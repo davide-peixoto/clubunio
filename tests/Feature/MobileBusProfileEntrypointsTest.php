@@ -58,10 +58,16 @@ final class MobileBusProfileEntrypointsTest extends TestCase
         Http::assertNothingSent(); Mail::assertNothingSent();
     }
     public function test_challenge_requires_explicit_configured_and_personally_visible_option(): void {
+        config(['clubunio-mobile.module_releases_enabled'=>true]);
         $service=app(MobilePenaltyAccess::class);
         self::assertFalse($service->canPlay($this->actor,$this->tenant));
         $this->getJson($this->base.'/penalty/options')->assertForbidden();
         $this->db->table('clubora.mobile_module_options')->insert(['tenant_id'=>$this->tenant->id,'key'=>'Penalty','name'=>'Vereinschallenge','active'=>true]);
+        $this->getJson($this->base.'/penalty/options')->assertForbidden();
+        $this->insert('mobile_module_releases', [
+            'module_key'=>'Penalty', 'mode'=>'all', 'roles'=>'[]', 'profile_ids'=>'[]', 'account_ids'=>'[]',
+            'starts_at'=>now()->subDay(), 'ends_at'=>now()->addDay(),
+        ]);
         self::assertTrue($service->canPlay($this->actor,$this->tenant));
         $this->getJson($this->base.'/penalty/options')->assertOk()->assertJsonPath('data.allowed',true)->assertJsonPath('data.tenantName','Synthetic club');
         $this->getJson($this->base.'/modules')->assertOk()->assertJsonFragment(['key'=>'Penalty','available'=>true,'native'=>true]);

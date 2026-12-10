@@ -24,7 +24,30 @@ Die vorhandenen Moduloptionen und App-Profile bleiben die zusätzliche Basis;
 bei neuen Vereins-Onboardings müssen auch die Moduloptionen angelegt werden.
 Fehlende Chat-Freigaben bleiben gesperrt. Andere Module behalten ohne neue
 Freigabezeile ihre bisherige Verfügbarkeit, damit die Einführung keine übrigen
-Abläufe pauschal abschaltet.
+Abläufe pauschal abschaltet. Die Vereinschallenge benötigt eine Freigabe mit
+einem gültigen Zeitraum.
+
+### Vereinschallenge planen
+
+Unter **App → App-Modulfreigaben → Vereinschallenge** die Zielgruppe über
+**Ein** oder **Testbetrieb** freigeben und Beginn und Ende in Schweizer
+Ortszeit setzen. Der Beginn gilt inklusive, das Ende exklusiv. **Aus**
+schliesst die Challenge sofort. Eine fehlende Moduloption wird beim Planen
+angelegt. Bestehende App-Profile, Moduloptionen und die native
+Challenge-Freigabe der Instanz gelten zusätzlich.
+
+Die App erhält das Ende als `available_until` nur für berechtigte, aktuell
+sichtbare Vereinschallenges und blendet Menü- und Dashboard-Einträge nach
+Ablauf aus. Bei der nächsten Menüöffnung fragt sie den Freigabestand ab.
+Die API prüft den Zeitraum auch für gewertete Runden, Rangliste und Reset.
+Ergebnisse bleiben gespeichert. Mitglieder-Langdruck und Ladeanzeige
+starten weiterhin das lokale Training.
+
+Vor dem Backend-Code die Migration
+`2026_12_10_210000_mobile_penalty_release_window` anwenden und die vorhandenen
+Freigaben prüfen. Früher aktivierte Penalty-Freigaben ohne Zeitraum bleiben
+geschlossen, bis ein Admin einen Zeitraum einträgt. Das Ausblenden bei
+geöffneter App erfordert den zugehörigen neuen Mobile-Build.
 
 ## Ausgelieferte Freigabe
 

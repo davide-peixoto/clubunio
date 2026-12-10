@@ -4,9 +4,10 @@ namespace App\ClubUnio\Resources;
 use App\ClubUnio\Models\{MobileModuleRelease,Account};
 use App\ClubUnio\Services\{MobileModuleReleases,MobileModuleSettings,AccountAdministrationService};
 use Filament\Facades\Filament;
-use Filament\Forms\Components\{Select,Textarea,Hidden};
+use Filament\Forms\Components\{Select,Textarea,Hidden,DateTimePicker};
 use Filament\Actions\{CreateAction,EditAction,Action};
 use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -41,9 +42,14 @@ class MobileModuleReleaseResource extends CatalogResource
             ->getOptionLabelsUsing(fn(array $values)=>static::accounts('',$values));
     }
     public static function form(Schema $schema): Schema {
+        $scheduled = fn (Get $get) => $get('module_key') === 'Penalty' && in_array($get('mode'), ['all', 'pilot'], true);
         return $schema->components([
-            Select::make('module_key')->label(trans('app-modules.module'))->options(array_map(fn($name)=>__($name),MobileModuleReleases::MODULES))->required(),
-            Select::make('mode')->label(trans('app-modules.mode'))->options(['off'=>trans('app-modules.off'),'pilot'=>trans('app-modules.pilot'),'all'=>trans('app-modules.all')])->default('off')->required(),
+            Select::make('module_key')->label(trans('app-modules.module'))->options(array_map(fn($name)=>__($name),MobileModuleReleases::MODULES))->required()->live(),
+            Select::make('mode')->label(trans('app-modules.mode'))->options(['off'=>trans('app-modules.off'),'pilot'=>trans('app-modules.pilot'),'all'=>trans('app-modules.all')])->default('off')->required()->live(),
+            DateTimePicker::make('starts_at')->label(trans('app-modules.starts_at'))
+                ->timezone('Europe/Zurich')->seconds(false)->visible($scheduled)->required($scheduled),
+            DateTimePicker::make('ends_at')->label(trans('app-modules.ends_at'))
+                ->timezone('Europe/Zurich')->seconds(false)->visible($scheduled)->required($scheduled)->after('starts_at'),
             Select::make('roles')->label(trans('app-modules.roles'))->multiple()->default([])->options(collect(['admin','office','technical_lead','trainer','member','parent','player','profile'])->mapWithKeys(fn($role)=>[$role=>trans('app-modules.'.$role)])->all()),
             Select::make('profile_ids')->label(trans('app-modules.profiles'))->multiple()->default([])->options(fn()=>DB::connection('clubunio')->table('clubora.access_profiles')->where('tenant_id',Filament::getTenant()->id)->where('active',true)->pluck('name','id')->all()),
             static::userSelect('account_ids')->multiple()->default([]),
@@ -56,6 +62,7 @@ class MobileModuleReleaseResource extends CatalogResource
         return $table->columns([
             TextColumn::make('module_key')->label(trans('app-modules.module'))->formatStateUsing(fn($state)=>__(MobileModuleReleases::MODULES[$state]??$state)),
             TextColumn::make('mode')->label(trans('app-modules.mode'))->formatStateUsing(fn($state)=>trans('app-modules.'.$state)),
+            TextColumn::make('ends_at')->label(trans('app-modules.ends_at'))->dateTime('d.m.Y H:i', 'Europe/Zurich'),
             TextColumn::make('revision')->label(trans('app-modules.revision')),
         ])->headerActions([CreateAction::make()->using(fn($data,$livewire)=>$save(null,$data,$livewire))])->recordActions([
             EditAction::make()->using(fn($record,$data,$livewire)=>$save($record,$data,$livewire)),

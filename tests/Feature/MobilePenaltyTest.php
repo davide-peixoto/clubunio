@@ -19,13 +19,20 @@ class MobilePenaltyTest extends TestCase
         parent::setUp();
         if (getenv('CLUBUNIO_TEST_DB') !== '1') $this->markTestSkipped('Opt-in isolated rolled-back PostgreSQL required');
         config(['clubunio-mobile.enabled' => true, 'clubunio-mobile.native_penalty_enabled' => true,
+            'clubunio-mobile.module_releases_enabled' => true,
             'clubunio-mobile-push.enabled' => false, 'cache.default' => 'array', 'hashing.bcrypt.rounds' => 4]);
         Http::preventStrayRequests(); Mail::fake(); $this->db = DB::connection('clubunio');
         $this->assertSame('db_acdf8d_dclubora', $this->db->getDatabaseName());
         $this->db->beginTransaction(); $this->db->statement("SET LOCAL application_name TO 'clubunio-mobile-penalty-test'");
         $this->tenant = Tenant::create(['slug' => 'penalty-'.bin2hex(random_bytes(6)), 'name' => 'Synthetic challenge']);
         $this->foreign = Tenant::create(['slug' => 'penalty-foreign-'.bin2hex(random_bytes(6)), 'name' => 'Synthetic foreign']);
-        foreach ([$this->tenant, $this->foreign] as $tenant) $this->db->table('clubora.mobile_module_options')->insert(['tenant_id' => $tenant->id, 'key' => 'Penalty', 'name' => 'Vereinschallenge']);
+        foreach ([$this->tenant, $this->foreign] as $tenant) {
+            $this->db->table('clubora.mobile_module_options')->insert(['tenant_id' => $tenant->id, 'key' => 'Penalty', 'name' => 'Vereinschallenge']);
+            $this->db->table('clubora.mobile_module_releases')->insert([
+                'tenant_id'=>$tenant->id, 'module_key'=>'Penalty', 'mode'=>'all', 'roles'=>'[]', 'profile_ids'=>'[]', 'account_ids'=>'[]',
+                'starts_at'=>now()->subDay(), 'ends_at'=>now()->addDay(),
+            ]);
+        }
         foreach (['admin', 'member', 'other'] as $role) {
             $account = new Account; $account->forceFill(['username' => 'penalty-'.bin2hex(random_bytes(8)), 'display_name' => 'Synthetic '.$role,
                 'active' => true, 'api_only' => false, 'password' => bcrypt('fixture')])->save();

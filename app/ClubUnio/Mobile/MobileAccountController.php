@@ -114,6 +114,12 @@ final class MobileAccountController
             if (! in_array($key, $visibleKeys, true)) { continue; }
             $followupAllowed = app(MobileFollowupModules::class)->allowed($key, $actor, $tenant);
             $penaltyAllowed = $key === 'Penalty' && app(MobilePenaltyAccess::class)->canPlay($actor, $tenant);
+            if ($key === 'Penalty' && ! $penaltyAllowed) continue;
+            $challengeEnd = $penaltyAllowed
+                ? \App\ClubUnio\Models\MobileModuleRelease::withoutGlobalScopes()
+                    ->where('tenant_id', $tenant->id)->where('module_key', 'Penalty')->first()?->ends_at
+                : null;
+            if ($penaltyAllowed && (! $challengeEnd || ! $challengeEnd->isFuture())) continue;
             $allowed = app(ModulePermissionService::class)->allows($actor, $tenant, $permission, 'view')
                 || ($key === 'Spesen' && config('clubunio-mobile.native_expenses_enabled') && app(\App\ClubUnio\Services\ExpenseService::class)->portalAllowed($actor, $tenant))
                 || ($key === 'Dokumente' && config('clubunio-mobile.native_documents_enabled') && app(\App\ClubUnio\Services\MemberAccessService::class)->represented($actor, $tenant, false, 'documents')->exists())
@@ -152,7 +158,8 @@ final class MobileAccountController
                 }
                 $modules[] = ['key' => $key, 'available' => $key === 'Teamplanung' || $native, 'native' => $native, 'work' => $work]
                     + ($count === null ? [] : ['work_count' => $count])
-                    + ($key === 'Platzverfugbarkeit' ? ['pitch_planning' => $pitchNative, 'facilities' => $facilitiesNative] : []);
+                    + ($key === 'Platzverfugbarkeit' ? ['pitch_planning' => $pitchNative, 'facilities' => $facilitiesNative] : [])
+                    + ($challengeEnd ? ['available_until' => $challengeEnd->toIso8601String()] : []);
             }
         }
         if (in_array('family-intake-v1', $supported, true) && $role !== null && $role !== 'profile'
