@@ -12,6 +12,7 @@ require __DIR__.'/clubunio-platform-monitoring.php';
 require __DIR__.'/clubunio-platform-import-relations.php';
 require __DIR__.'/clubunio-platform-provisioning.php';
 require __DIR__.'/clubunio-platform-integrations.php';
+require __DIR__.'/clubunio-platform-ai.php';
 
 Route::get('/app/registration/return', \App\ClubUnio\Http\RegistrationAppReturnController::class)
     ->middleware('throttle:30,1')->name('clubunio.registration.app-return');

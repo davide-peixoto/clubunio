@@ -11,6 +11,7 @@ class TrainingPlanAi
 {
     public function generate(Tenant $tenant, array $input, ?array $draft = null, array $limits = [], ?array $providerConfiguration = null): array
     {
+        app(TenantAiPolicy::class)->gateway($tenant, 'training', 'training_plan');
         $scoped = config('clubunio-tenant-ai.enabled');
         $config = $scoped ? ['OPENAI_TRAINING_MODEL'=>OpenAiModels::TRAINING] : ($providerConfiguration ?? []);
         $stores = $scoped ? app(TenantAiKnowledge::class)->trainingStores($tenant) : [];

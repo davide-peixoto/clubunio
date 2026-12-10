@@ -5,7 +5,8 @@
     $trainingAllows = fn (string $function) => \App\ClubUnio\Resources\ProfileUi::profileAllows($actor, $tenant, 'training', $function);
     $permissions = app(\App\ClubUnio\Services\ModulePermissionService::class);
     $editable = $editable && $trainingAllows('update');
-    $canReview = !$row->archived_at && ($canManage || $permissions->allows($actor, $tenant, 'training', 'approve')) && $trainingAllows('approve');
+    $canReview = !$row->archived_at && ($canManage || $permissions->allows($actor, $tenant, 'training', 'approve')) && $trainingAllows('approve')
+        && app(\App\ClubUnio\Services\TenantAiPolicy::class)->allows($actor,$tenant,'training_plan');
     $archiveFunction = $row->archived_at ? 'restore' : 'deactivate';
     $canArchive = ($canManage || $permissions->allows($actor, $tenant, 'training', $archiveFunction)) && $trainingAllows($archiveFunction)
         && !($row->archived_at && ($row->legacy_quality_pending ?? false));

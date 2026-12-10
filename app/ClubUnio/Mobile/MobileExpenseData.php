@@ -89,7 +89,8 @@ final class MobileExpenseData
             'institutions' => $this->table($tenant, 'banks')->where('active', true)->orderBy('name')->get(['id','name','clearing_number'])->all(),
             'capabilities' => ['upload' => (bool) config('clubunio-mobile.uploads_enabled') && app(\App\ClubUnio\Services\TenantDocumentStorage::class)->canUpload($tenant),
                 'ai' => count(array_intersect(['expense-ocr-v1','expense-ocr-v2'], array_map('trim', explode(',', substr((string) request()->header('X-ClubUnio-Mobile-Features', ''), 0, 512))))) > 0
-                    && app(MobileExpenseOcr::class)->available($tenant),
+                    && app(MobileExpenseOcr::class)->available($tenant)
+                    && app(\App\ClubUnio\Services\TenantAiPolicy::class)->allows($actor,$tenant,'expense_ocr'),
                 'create' => $own->isNotEmpty() && count($teams) > 0]];
     }
     private function matchReady(): bool { return app(\App\ClubUnio\Services\ExpenseMatchIntegrity::class)->available(); }

@@ -22,7 +22,8 @@ final class MobileTrainingData
                 implode("\n", array_map(fn ($exercise) => $exercise['durationMinutes'].' Min. '.$exercise['title'], $row->plan['exercises'])),
             'sharedTeamSaisonId' => $service->sharedTeam($tenant, $row),
             'canEdit' => $service->can($actor, $tenant, 'update', $row), 'canShare' => $service->can($actor, $tenant, 'send', $row),
-            'canReview' => $service->can($actor, $tenant, 'update', $row) && $service->can($actor, $tenant, 'approve', $row) && app(MobileTrainingWork::class)->available($tenant),
+            'canReview' => $service->can($actor, $tenant, 'update', $row) && $service->can($actor, $tenant, 'approve', $row) && app(MobileTrainingWork::class)->available($tenant)
+                && app(\App\ClubUnio\Services\TenantAiPolicy::class)->allows($actor,$tenant,'training_plan'),
             'canDownload' => $service->can($actor, $tenant, 'download'),
             'hasPdf' => $service->can($actor, $tenant, 'download'),
         ]);

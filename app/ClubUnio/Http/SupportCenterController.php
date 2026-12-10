@@ -70,7 +70,7 @@ final class SupportCenterController
             $article = $this->access->findArticle($input['body'], $club, $staff, $platform, $locale);
             $answer = $article
                 ? ['text' => $article->body, 'source' => null, 'article' => ['id' => $article->id, 'title' => $article->title], 'ai' => false]
-                : app(\App\ClubUnio\Services\SupportGuide::class)->answer($input['body'], $locale, $input['previous_topic'] ?? null);
+                : app(\App\ClubUnio\Services\SupportGuide::class)->answer($input['body'], $locale, $input['previous_topic'] ?? null, $club ? Tenant::findOrFail($club) : null, $actor);
             return response()->json(['data' => $answer])->header('Cache-Control', 'private, no-store');
         }
         if ($request->isMethod('POST')) {

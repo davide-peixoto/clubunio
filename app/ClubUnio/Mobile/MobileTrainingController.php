@@ -32,7 +32,8 @@ final class MobileTrainingController implements \Illuminate\Routing\Controllers\
         [$actor, $tenant, $service] = $this->context($request);
         $teams = $service->teams($actor, $tenant);
         return response()->json(['data' => ['teams' => $teams->map(fn ($t) => ['id' => (int) $t->id, 'label' => $t->label])->all(),
-            'canGenerate' => $teams->isNotEmpty() && $service->can($actor, $tenant, 'create') && app(MobileTrainingWork::class)->available($tenant)]]);
+            'canGenerate' => $teams->isNotEmpty() && $service->can($actor, $tenant, 'create') && app(MobileTrainingWork::class)->available($tenant)
+                && app(\App\ClubUnio\Services\TenantAiPolicy::class)->allows($actor,$tenant,'training_plan')]]);
     }
     public function show(Request $request)
     {

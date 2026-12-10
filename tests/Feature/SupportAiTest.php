@@ -16,6 +16,16 @@ final class SupportAiTest extends TestCase
             'clubunio-support.openai_key' => 'synthetic', 'clubunio-support.openai_project' => 'proj_synthetic',
             'clubunio-support.model' => 'gpt-6-luna']);
         Http::preventStrayRequests();
+        config(['database.connections.clubunio' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']]);
+        DB::purge('clubunio');
+        DB::connection('clubunio')->unprepared(<<<'SQL'
+ATTACH DATABASE ':memory:' AS clubora;
+CREATE TABLE clubora.platform_ai_policies (feature TEXT PRIMARY KEY, enabled INTEGER, privacy_reviewed INTEGER);
+CREATE TABLE clubora.tenants (id INTEGER PRIMARY KEY);
+CREATE TABLE clubora.accounts (id INTEGER PRIMARY KEY, active INTEGER DEFAULT 1, api_only INTEGER DEFAULT 0);
+INSERT INTO clubora.tenants VALUES (1);
+INSERT INTO clubora.accounts (id) VALUES (1);
+SQL);
     }
 
     public function test_conversation_only_reuses_allowlisted_context_and_falls_back(): void
@@ -30,13 +40,10 @@ final class SupportAiTest extends TestCase
 
     public function test_triage_checks_scope_and_only_transmits_curated_public_text(): void
     {
-        config(['database.connections.clubunio' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']]);
-        DB::purge('clubunio');
         DB::connection('clubunio')->unprepared(<<<'SQL'
-ATTACH DATABASE ':memory:' AS clubora;
-CREATE TABLE clubora.support_tickets (id text, tenant_id integer, audience text, status text, subject text);
+CREATE TABLE clubora.support_tickets (id text, tenant_id integer, audience text, status text, subject text, requester_id integer DEFAULT 1);
 CREATE TABLE clubora.support_triage (ticket_id text PRIMARY KEY, topic text, draft text, provider_generated boolean);
-INSERT INTO clubora.support_tickets VALUES
+INSERT INTO clubora.support_tickets (id,tenant_id,audience,status,subject) VALUES
 ('a',1,'club','open','Passkey private-marker-club'),
 ('b',1,'platform','open','Expense private-marker-platform'),
 ('c',1,'club','open','private-marker-unmatched');

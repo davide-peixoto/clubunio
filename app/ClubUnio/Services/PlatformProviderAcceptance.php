@@ -72,6 +72,7 @@ class PlatformProviderAcceptance
                     $metadata = app(PlatformSmtpConnectionProbe::class)->inspect(json_decode(Crypt::decryptString($row->encrypted_config), true, flags: JSON_THROW_ON_ERROR));
                     $code = 'smtp_authenticated';
                 } elseif ($kind === 'openai') {
+                    app(TenantAiPolicy::class)->authorize($actor, $tenant, 'import_mapping');
                     $response = app(TenantAiGateway::class)->respond($tenant, 'assistant', ['model' => OpenAiModels::TEXT, 'store' => false, 'max_output_tokens' => 64,
                         'input' => [['role' => 'system', 'content' => 'Return only a JSON object mapping these synthetic column headers to their indexes: first_name, last_name.'],
                             ['role' => 'user', 'content' => '{"headers":["first_name","last_name"],"synthetic":true}']], 'text' => ['format' => ['type' => 'json_object']]]);

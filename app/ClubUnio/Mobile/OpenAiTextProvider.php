@@ -13,6 +13,7 @@ final class OpenAiTextProvider implements AiTextProvider
 
     public function transform(string $operation, string $text, string $language): array
     {
+        if ($this->tenant) app(\App\ClubUnio\Services\TenantAiPolicy::class)->gateway($this->tenant, 'mobile', 'chat_'.$operation);
         $config = config('clubunio-mobile.ai.'.($this->azure ? 'azure_openai' : 'openai'));
         $scoped = !$this->azure && config('clubunio-tenant-ai.enabled');
         abort_unless($scoped ? $this->tenant !== null : (is_string($config['key'] ?? null) && $config['key'] !== ''), 503);

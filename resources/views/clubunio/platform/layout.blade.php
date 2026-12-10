@@ -19,6 +19,7 @@
 <nav aria-label="{{ trans('platform_redesign.navigation') }}">
 @php($navigation = [
 ['clubunio.platform.owner', 'platform_redesign.overview', 'heroicon-o-squares-2x2', request()->routeIs('clubunio.platform.owner')],
+['clubunio.platform.ai-workspace', 'ai_platform.title', 'heroicon-o-sparkles', request()->routeIs('clubunio.platform.ai-workspace','clubunio.platform.ai-policy','clubunio.platform.ai-billing*')],
 ['clubunio.platform.index', 'platform_redesign.clubs', 'heroicon-o-building-office-2', request()->routeIs('clubunio.platform.index','clubunio.platform.show','clubunio.platform.onboarding*','clubunio.platform.smtp*','clubunio.platform.subscription','clubunio.platform.ai*','clubunio.platform.provisioning')],
 ['clubunio.platform.subscriptions', 'platform_redesign.billing', 'heroicon-o-credit-card', request()->routeIs('clubunio.platform.subscriptions*')],
 ['clubunio.platform.erpnext', 'owner_erpnext.title', 'heroicon-o-building-office', request()->routeIs('clubunio.platform.erpnext')],

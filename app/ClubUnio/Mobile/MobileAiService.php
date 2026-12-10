@@ -18,6 +18,7 @@ final class MobileAiService
             app(MobileSessions::class)->authenticate(request());
         }
         app(ChatAccess::class)->authorize($actor, $tenant, 'send');
+        app(\App\ClubUnio\Services\TenantAiPolicy::class)->authorize($actor, $tenant, 'chat_'.$data['operation']);
         $this->languages($data['operation'])->validateLanguage($data['language']);
         if ($data['operation'] === 'translate') {
             app(ChatPreferences::class)->allowTranslation($actor, $tenant, $data['language']);

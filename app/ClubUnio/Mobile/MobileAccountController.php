@@ -188,6 +188,8 @@ final class MobileAccountController
         $chat = app(ChatAccess::class)->allows($actor,$tenant,'view');
         if ($chat) $modules[] = ['key'=>'Chat','available'=>true,'native'=>true];
         $modules[] = ['key' => 'Profil', 'available' => true];
-        return response()->json(['data' => ['modules' => $modules, 'chat_available'=>$chat]]);
+        $aiPolicy=app(\App\ClubUnio\Services\TenantAiPolicy::class);
+        return response()->json(['data' => ['modules' => $modules, 'chat_available'=>$chat,
+            'ai_features'=>$aiPolicy->capabilities($actor,$tenant), 'ai_operations'=>$aiPolicy->chatOperations($actor,$tenant)]]);
     }
 }

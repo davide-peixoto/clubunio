@@ -45,11 +45,20 @@ final class MobileController
         $tenants = $actor->tenants()->get()->filter(fn ($t) => app(MemberAccessService::class)->canEnter($actor, $t));
         $bound = app(\App\ClubUnio\Services\TenantDomainService::class)->resolve($r);
         $language = app(MobileLanguages::class)->forAccount($actor);
+        $aiOperations = array_fill_keys(['translate','correct','friendly','shorten','check'], true);
+        $aiTenants = $tenants->filter(fn ($t) => !$bound || $bound->is($t));
+        foreach ($aiTenants as $aiTenant) {
+            foreach (app(\App\ClubUnio\Services\TenantAiPolicy::class)->chatOperations($actor,$aiTenant) as $operation=>$allowed) {
+                $aiOperations[$operation] = $aiOperations[$operation] && $allowed;
+            }
+        }
+        if ($aiTenants->isEmpty()) $aiOperations = array_fill_keys(array_keys($aiOperations),false);
         return $this->data(['account' => ['id' => (int) $actor->id, 'name' => $actor->display_name, 'username' => $actor->username],
             'language' => $language['language'], 'language_policy' => $language['language_policy'], 'language_fallback' => $language['language_fallback'],
             'tenants' => $tenants->filter(fn ($t) => ! $bound || $bound->is($t))->map(fn ($t) => ['id' => (int) $t->id, 'name' => $t->name])->values(),
             'membership_applications' => app(MobileIdentityChallenges::class)->applications($actor, $bound),
-            'capabilities' => ['push' => app(MobilePushReady::class)->available($r), 'uploads' => (bool) config('clubunio-mobile.uploads_enabled'), 'ai' => (bool) config('clubunio-mobile.ai.enabled')]]);
+            'capabilities' => ['push' => app(MobilePushReady::class)->available($r), 'uploads' => (bool) config('clubunio-mobile.uploads_enabled'),
+                'ai' => !in_array(false,$aiOperations,true), 'ai_operations'=>$aiOperations]]);
     }
 
     public function sessions(Request $r)
@@ -108,7 +117,9 @@ final class MobileController
     {
         $d = $r->validate(['after' => 'nullable|integer|min:0', 'before' => 'nullable|integer|min:1']);
         abort_if(! empty($d['after']) && ! empty($d['before']), 422);
-        return response()->json(app(ChatService::class)->messages($this->actor($r), $this->tenant($r), (int) $r->route('chat'), (int) ($d['after'] ?? 0), (int) ($d['before'] ?? 0)));
+        $result = app(ChatService::class)->messages($this->actor($r), $this->tenant($r), (int) $r->route('chat'), (int) ($d['after'] ?? 0), (int) ($d['before'] ?? 0));
+        $result['meta']['ai_operations'] = app(\App\ClubUnio\Services\TenantAiPolicy::class)->chatOperations($this->actor($r),$this->tenant($r));
+        return response()->json($result);
     }
 
     public function messageByClient(Request $r)

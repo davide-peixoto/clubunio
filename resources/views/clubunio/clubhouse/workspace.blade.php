@@ -1,6 +1,6 @@
 <div class="cu-clubhouse">
     <link rel="stylesheet" href="{{ asset('css/clubunio-clubhouse.css') }}?v=1">
-    @if($imagePreviewId && $data['capabilities']['menus_write'])
+    @if($imagePreviewId && $data['capabilities']['menus_write'] && $data['capabilities']['menu_images_ai'])
         <section class="cu-ch-band">
             <h2>{{ trans('clubhouse_images.preview') }}</h2><p>{{ trans('clubhouse_images.preview_hint') }}</p>
             <img src="{{ route('clubunio.clubhouse.image-preview',['tenant'=>$tenant->slug,'image'=>$imagePreviewId]) }}" alt="{{ trans('clubhouse_images.preview_alt') }}" style="max-width:100%;width:360px;border-radius:12px">
@@ -68,7 +68,7 @@
     @elseif($tab === 'menus')
         <section class="cu-ch-band">
             <header><h2>{{ trans('clubhouse.menus') }}</h2>@if($data['capabilities']['menus_write']){{ $this->newMenuAction }}@endif</header>
-            @if($data['capabilities']['menus_write'] && !$canStartMenuImport)<p role="status">{{ trans('owner_support.queued_import_membership') }}</p>@endif
+            @if($data['capabilities']['menus_write'] && !$canStartMenuImport && app(\App\ClubUnio\Services\OwnerSupport::class)->active())<p role="status">{{ trans('owner_support.queued_import_membership') }}</p>@endif
             <div class="cu-ch-filters"><label>{{ trans('clubhouse.search') }}<x-filament::input.wrapper><x-filament::input type="search" wire:model.live.debounce.350ms="menuSearch" /></x-filament::input.wrapper></label>
                 <label>{{ trans('clubhouse.state') }}<x-filament::input.wrapper><x-filament::input.select wire:model.live="menuStatus"><option value="all">{{ trans('clubhouse.all') }}</option>@foreach($data['statuses'] as $status)<option value="{{ $status['code'] }}">{{ $status['label'] }}</option>@endforeach</x-filament::input.select></x-filament::input.wrapper></label></div>
             <ul class="cu-ch-menu-list">@forelse($menus as $menu)

@@ -38,6 +38,9 @@ SQL);
 
     public function test_provider_never_receives_the_raw_question(): void
     {
+        config(['database.connections.clubunio' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']]);
+        DB::purge('clubunio');
+        DB::connection('clubunio')->unprepared("ATTACH DATABASE ':memory:' AS clubora; CREATE TABLE clubora.platform_ai_policies (feature TEXT PRIMARY KEY, enabled INTEGER, privacy_reviewed INTEGER)");
         config(['clubunio-support.openai_key' => 'synthetic', 'clubunio-support.openai_project' => 'proj_synthetic',
             'clubunio-support.model' => \App\ClubUnio\Services\OpenAiModels::TEXT]);
         Http::preventStrayRequests();

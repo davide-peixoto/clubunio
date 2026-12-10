@@ -44,7 +44,7 @@ final class SupportGuide
         };
     }
 
-    public function answer(string $question, string $locale, ?string $previousTopic = null): array
+    public function answer(string $question, string $locale, ?string $previousTopic = null, ?\App\ClubUnio\Models\Tenant $tenant = null, ?\App\ClubUnio\Models\Account $actor = null): array
     {
         $locale = in_array($locale, ['de', 'en'], true) ? $locale : 'de';
         $topic = $this->topic($question);
@@ -53,30 +53,42 @@ final class SupportGuide
             && preg_match('/^(?:and then|what next|how exactly|what now|und dann|wie weiter|wie genau|und jetzt)[?!. ]*$/iu', trim($question))) {
             $topic = $previousTopic;
         }
-        return $this->answerForTopic($topic,$locale);
+        return $this->answerForTopic($topic,$locale,$tenant,$actor);
     }
 
-    public function answerForTopic(?string $topic,string $locale): array
+    public function answerForTopic(?string $topic,string $locale, ?\App\ClubUnio\Models\Tenant $tenant = null, ?\App\ClubUnio\Models\Account $actor = null): array
     {
         $locale=in_array($locale,['de','en'],true)?$locale:'de';
         if(!in_array($topic,self::TOPICS,true))return ['text'=>trans('support.handoff',locale:$locale),'source'=>null,'ai'=>false];
         $article=$this->faq($locale)[$topic]??null;
         if(!is_array($article))return ['text'=>trans('support.handoff',locale:$locale),'source'=>null,'ai'=>false];
         $fallback = ['text' => $article['body'], 'source' => $topic, 'ai' => false];
+        $policy = app(TenantAiPolicy::class);
+        try {
+            if (!$policy->platformAllows('support_help') || ($tenant && !$policy->allows($actor,$tenant,'support_help'))) return $fallback;
+        } catch (\Illuminate\Database\QueryException) {
+            // A missing policy database must never block curated help or permit an external call.
+            return $fallback;
+        }
         // Expanded known help is already concise. Preserve existing legacy AI behavior,
         // but add no provider calls or costs for the new curated topics.
         if(!in_array($topic,['login','expense'],true))return $fallback;
         $config = config('clubunio-support');
-        if (!$config['openai_key'] || !$config['openai_project'] || !OpenAiModels::supports($config['model'])) return $fallback;
+        $scoped = $tenant && config('clubunio-tenant-ai.enabled') && $policy->configured($tenant,'support_help');
+        if ((!$scoped && (!$config['openai_key'] || !$config['openai_project'])) || !OpenAiModels::supports($config['model'])) return $fallback;
         try {
+            if ($tenant) $policy->authorize($actor,$tenant,'support_help');
             // Only curated public text and an allowlisted topic leave ClubUnio.
-            $result = Http::withToken($config['openai_key'])->withHeaders(['OpenAI-Project' => $config['openai_project']])
-                ->withoutRedirecting()->connectTimeout(3)->timeout(10)->post('https://api.openai.com/v1/responses', [
+            $payload = [
                     'model' => $config['model'], 'store' => false, 'max_output_tokens' => 300,
                     'reasoning' => OpenAiModels::reasoning($config['model']),
                     'instructions' => 'Summarize the provided public support article in its own language. Do not invent steps or request personal data. You cannot take any action.',
                     'input' => $article['title']."\n".$article['body'],
-                ]);
+                ];
+            $result = $scoped ? app(TenantAiGateway::class)->respond($tenant,'assistant',$payload)
+                : Http::withToken($config['openai_key'])->withHeaders(['OpenAI-Project' => $config['openai_project']])
+                    ->withoutRedirecting()->connectTimeout(3)->timeout(10)->post('https://api.openai.com/v1/responses',$payload);
+            if (!$policy->platformAllows('support_help') || ($tenant && !$policy->allows($actor,$tenant,'support_help'))) return $fallback;
             if ($result->successful() && $result->json('status', 'completed') === 'completed') {
                 foreach ((array) $result->json('output') as $item) {
                     foreach ($item['content'] ?? [] as $part) {

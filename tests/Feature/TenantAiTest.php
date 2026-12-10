@@ -457,6 +457,21 @@ class TenantAiTest extends TestCase
         Http::assertNotSent(fn($r)=>str_contains($r->url(),'/vector_stores/') && $r->method()==='POST');
     }
 
+    public function test_platform_can_provision_managed_stores_without_document_access_or_club_role(): void
+    {
+        $this->enable($this->tenant, $this->platform, ['mode'=>'clubunio']);
+        DB::connection('clubunio')->table('clubora.tenant_accounts')->where('account_id',2)->delete();
+        Http::fake(['https://api.openai.com/v1/vector_stores/vs_synthetic_managed' => Http::response([
+            'id'=>'vs_synthetic_managed','status'=>'completed','usage_bytes'=>123,'metadata'=>[],
+        ])]);
+        $knowledge = app(TenantAiKnowledge::class);
+        $knowledge->attachStore($this->platform,$this->tenant,'Synthetic managed','training','vs_synthetic_managed',true);
+        $this->assertSame('vs_synthetic_managed',$this->configuration()->table('stores')->sole()->remote_id);
+        $this->assertHttpStatus(403,fn ()=>$knowledge->documents($this->platform,$this->tenant));
+        $this->assertHttpStatus(403,fn ()=>$knowledge->attachStore($this->admin,$this->tenant,'Synthetic','training','vs_other',true));
+        Http::assertNotSent(fn ($r)=>$r->method()!=='GET');
+    }
+
     public function test_uncertain_attachment_keeps_store_quarantined_after_document_removal(): void
     {
         $this->enable($this->tenant);

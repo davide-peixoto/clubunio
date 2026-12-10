@@ -2,7 +2,7 @@
 @section('content')
 @php($workspaceComponents = (bool) request()->attributes->get('clubunioWorkspace'))
 <h1>{{ __('Neuer Trainingsplan') }}</h1>
-@if(\App\ClubUnio\Resources\ProfileUi::profileAllows($actor, $tenant, 'training', 'create'))
+@if(\App\ClubUnio\Resources\ProfileUi::profileAllows($actor, $tenant, 'training', 'create') && app(\App\ClubUnio\Services\TenantAiPolicy::class)->allows($actor,$tenant,'training_plan'))
 <form class="toolbar" method="get"><label>{{ __('Saison') }}
 @if($workspaceComponents)<x-filament::input.wrapper><x-filament::input.select name="season">@foreach($seasons as $season)<option value="{{ $season->id }}" @selected($selectedSeason === $season->id)>{{ $season->name }}</option>@endforeach</x-filament::input.select></x-filament::input.wrapper>@else<select name="season">@foreach($seasons as $season)<option value="{{ $season->id }}" @selected($selectedSeason === $season->id)>{{ $season->name }}</option>@endforeach</select>@endif</label>
 @if($workspaceComponents)<x-filament::button type="submit" color="gray">{{ __('Saison wählen') }}</x-filament::button>@else<button type="submit">{{ __('Saison wählen') }}</button>@endif</form>

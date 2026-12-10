@@ -71,7 +71,8 @@ final class ClubhouseWorkspace extends Component implements HasActions, HasSchem
     public function generateMenuImageAction(): Action
     {
         return Action::make('generateMenuImage')->label(trans('clubhouse_images.generate'))->icon('heroicon-o-sparkles')
-            ->visible(fn ()=>$this->imagePreviewId===null && $this->can('menus.write'))
+            ->visible(fn ()=>$this->imagePreviewId===null && $this->can('menus.write')
+                && app(\App\ClubUnio\Services\TenantAiPolicy::class)->allows(...[...$this->context(),'clubhouse_menu_image']))
             ->schema(fn(array $arguments)=>[Hidden::make('revision'),Hidden::make('request_id'),
                 Select::make('item')->label(trans('clubhouse_images.dish'))->required()->options(fn()=>app(\App\ClubUnio\Services\ClubhouseMenuImages::class)->choices(...[...$this->context(),(int)$arguments['id']])),
                 Textarea::make('details')->label(trans('clubhouse_images.details'))->maxLength(500),
@@ -333,7 +334,8 @@ final class ClubhouseWorkspace extends Component implements HasActions, HasSchem
     public function reviewImportAction(): Action
     {
         return Action::make('reviewImport')->label(trans('clubhouse_import.review'))->icon('heroicon-o-clipboard-document-check')
-            ->visible(fn () => $this->can('menus.write'))->schema([
+            ->visible(fn () => $this->can('menus.write')
+                && app(\App\ClubUnio\Services\TenantAiPolicy::class)->allows(...[...$this->context(),'clubhouse_menu_import']))->schema([
                 TextInput::make('import_id')->label(trans('clubhouse_import.import_id'))->integer()->required()->live()
                     ->afterStateUpdated(function ($state,Set $set) {
                         if (! $state) return;
@@ -367,7 +369,8 @@ final class ClubhouseWorkspace extends Component implements HasActions, HasSchem
     public function originalImportAction(): Action
     {
         return Action::make('originalImport')->label(trans('clubhouse_import.original'))->icon('heroicon-o-document-arrow-down')
-            ->visible(fn () => $this->can('menus.write'))
+            ->visible(fn () => $this->can('menus.write')
+                && app(\App\ClubUnio\Services\TenantAiPolicy::class)->allows(...[...$this->context(),'clubhouse_menu_import']))
             ->action(function (array $arguments) {
                 return app(\App\ClubUnio\Services\ClubhouseMenuImports::class)->original(...[...$this->context(),(int)$arguments['import']]);
             });

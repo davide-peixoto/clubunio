@@ -63,7 +63,8 @@ class TrainingPlansTable extends PlanningAdminTable
                     ->url(LegacyTrainingPlanResource::getUrl())
                     ->visible(fn () => ProfileUi::profileAllows($actor, $tenant, 'training', 'view')),
                 Action::make('create')->label('Neuer Trainingsplan')->icon('heroicon-o-plus')->url(route('clubunio.training.create', $tenant->slug))
-                    ->visible(fn () => ProfileUi::profileAllows($actor, $tenant, 'training', 'create')),
+                    ->visible(fn () => ProfileUi::profileAllows($actor, $tenant, 'training', 'create')
+                        && app(\App\ClubUnio\Services\TenantAiPolicy::class)->allows($actor,$tenant,'training_plan')),
             ])
             ->defaultSort('updated_at', 'desc')->paginationPageOptions([10, 20, 50, 100])->defaultPaginationPageOption(20)
             ->modelLabel(__('Trainingsplan'))->pluralModelLabel(__('Trainingspläne'))

@@ -1,0 +1,57 @@
+name: AI platform acceptance
+on:
+  push:
+    paths:
+      - 'app/ClubUnio/**'
+      - 'resources/views/clubunio/**'
+      - 'public/css/clubunio-ai-workspace.css'
+      - 'lang/**'
+      - 'routes/**'
+      - 'config/clubunio-ai-billing.php'
+      - 'database/clubunio/**'
+      - 'tests/Feature/*Ai*'
+      - 'tools/ai-platform*'
+      - '.github/workflows/ai-platform.yml'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ai-platform-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      MAIL_MAILER: array
+      QUEUE_CONNECTION: sync
+      CLUBUNIO_TEST_DB: '0'
+      CLUBUNIO_OWNER_NATIVE_TEST: '0'
+      CLUBUNIO_AI_VISUAL_DIR: storage/framework/testing/ai-visual
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, dom, xml, simplexml, xmlwriter, zip, gd, pdo_sqlite, bcmath
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-scripts
+      - run: cp .env.example .env && php artisan key:generate --force
+      - run: php tools/check-translations.php
+      - run: php artisan test --compact --filter='TenantAi|PlatformAi|SupportCenterTest'
+      - run: python3 tools/ai-platform-visual.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-platform-responsive-proof
+          path: storage/framework/testing/ai-visual
+          retention-days: 14

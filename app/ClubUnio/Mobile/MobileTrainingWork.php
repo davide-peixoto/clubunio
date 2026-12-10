@@ -51,6 +51,7 @@ final class MobileTrainingWork
     }
     public function reserve(Request $request, Account $actor, Tenant $tenant, string $operation)
     {
+        app(\App\ClubUnio\Services\TenantAiPolicy::class)->authorize($actor, $tenant, 'training_plan');
         $d = $request->validate(['request_key' => 'required|uuid', 'consent' => 'required|accepted', 'previous_work' => 'sometimes|nullable|uuid']);
         $config = $this->configuration($tenant);
         $service = app(MobileTrainingPlanService::class);
@@ -117,6 +118,7 @@ final class MobileTrainingWork
         abort_unless($session, 401);
         $actor = Account::whereKey($work->account_id)->where('active', true)->where('api_only', false)->firstOrFail();
         $tenant = Tenant::findOrFail($work->tenant_id);
+        app(\App\ClubUnio\Services\TenantAiPolicy::class)->authorize($actor, $tenant, 'training_plan');
         app(MobileAccess::class)->enter($actor, $tenant);
         abort_unless(config('clubunio-mobile.native_training_enabled', false), 503);
         $key = 'mobile.current_season.'.$tenant->id.'.'.now('Europe/Zurich')->toDateString();
@@ -171,6 +173,7 @@ final class MobileTrainingWork
     }
     public function read(Account $actor, Tenant $tenant, string $id): array
     {
+        app(\App\ClubUnio\Services\TenantAiPolicy::class)->authorize($actor, $tenant, 'training_plan');
         app(MobileAccess::class)->enter($actor, $tenant);
         $work = $this->owned($actor, $tenant, $id);
         $payload = json_decode(Crypt::decryptString($work->result_encrypted), true, 64, JSON_THROW_ON_ERROR);

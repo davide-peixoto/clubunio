@@ -3,8 +3,9 @@
 namespace App\ClubUnio\Http;
 
 use App\ClubUnio\Models\Tenant;
-use App\ClubUnio\Services\{PlatformAdministrationService, TenantAiConfiguration};
+use App\ClubUnio\Services\{PlatformAdministrationService, TenantAiConfiguration, TenantAiKnowledge};
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 final class PlatformAiController
 {
@@ -15,7 +16,11 @@ final class PlatformAiController
         abort_unless(config('clubunio-tenant-ai.enabled'),404);
         if ($request->isMethod('post')) {
             try {
-                if ($request->input('operation') === 'verify') {
+                if ($request->input('operation') === 'create_store') {
+                    app(TenantAiKnowledge::class)->createStore($actor,$tenant,(string)$request->input('name'),(string)$request->input('purpose'),true);
+                } elseif ($request->input('operation') === 'attach_store') {
+                    app(TenantAiKnowledge::class)->attachStore($actor,$tenant,(string)$request->input('name'),(string)$request->input('purpose'),(string)$request->input('remote_id'),true);
+                } elseif ($request->input('operation') === 'verify') {
                     $configuration->verify($actor,$tenant,true);
                 } else {
                     $configuration->save($actor,$tenant,[
@@ -31,7 +36,8 @@ final class PlatformAiController
             }
             return back()->with('notice',trans('tenant_ai.completed'));
         }
-        return response()->view('clubunio.platform.ai',['tenant'=>$tenant,'actor'=>$actor,'configuration'=>$configuration->summary($tenant)])
+        return response()->view('clubunio.platform.ai',['tenant'=>$tenant,'actor'=>$actor,'configuration'=>$configuration->summary($tenant),
+            'stores'=>DB::connection('clubunio')->table('clubora.tenant_ai_stores')->where('tenant_id',$tenant->id)->where('state','!=','archived')->get(['id','name','purpose','remote_id','state','usage_bytes'])])
             ->header('Cache-Control','private, no-store');
     }
 }

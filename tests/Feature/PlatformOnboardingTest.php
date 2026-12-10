@@ -117,7 +117,7 @@ class PlatformOnboardingTest extends TestCase
         config(['clubunio-platform-oidc.enabled'=>false]);
         $this->withoutMiddleware();
         $mapping = \Mockery::mock(\App\ClubUnio\Services\PlatformImportMapping::class);
-        $mapping->shouldReceive('suggest')->once()->with(\Mockery::on(fn($tenant)=>$tenant->id===1),'teams',['Source','Team'])->andReturn(['external_id'=>0,'name'=>1]);
+        $mapping->shouldReceive('suggest')->once()->with(\Mockery::on(fn($tenant)=>$tenant->id===1),'teams',['Source','Team'],\Mockery::on(fn($actor)=>$actor->id===$this->actor->id))->andReturn(['external_id'=>0,'name'=>1]);
         $this->app->instance(\App\ClubUnio\Services\PlatformImportMapping::class,$mapping);
         $url = route('clubunio.platform.onboarding.suggest',1);
         $this->actingAs($this->actor,'clubunio')->postJson($url,['kind'=>'teams','headers'=>'Source, Team'])->assertUnprocessable();

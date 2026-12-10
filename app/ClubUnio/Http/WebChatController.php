@@ -167,7 +167,8 @@ final class WebChatController
         $result['uploads_enabled'] = (bool)config('clubunio-mobile.uploads_enabled');
         $result['configure_system_groups'] = app(\App\ClubUnio\Mobile\ChatGroupSystemSettings::class)->canConfigure($actor, $tenant);
         $result['create_group'] = $result['create_group'] && $result['send'] && app(\App\ClubUnio\Mobile\ChatGroups::class)->available($tenant);
-        $result['ai_enabled'] = (bool)config('clubunio-mobile.ai.enabled');
+        $result['ai_operations'] = app(\App\ClubUnio\Services\TenantAiPolicy::class)->chatOperations($actor,$tenant);
+        $result['ai_enabled'] = $result['send'] && in_array(true,$result['ai_operations'],true);
         $result['push_enabled'] = (bool)config('clubunio-mobile-push.enabled');
         return $result;
     }

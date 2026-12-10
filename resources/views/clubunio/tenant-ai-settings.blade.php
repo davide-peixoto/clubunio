@@ -1,8 +1,21 @@
 <x-filament-panels::page>
     @pushOnce('styles')
         <link rel="stylesheet" href="{{ asset('css/clubunio-tenant-ai.css') }}?v=20261123-2">
+        <link rel="stylesheet" href="{{ asset('css/clubunio-ai-workspace.css') }}">
     @endPushOnce
     <div class="cu-tenant-ai">
+    <x-filament::section :heading="trans('ai_platform.permissions')">
+        <p>{{ trans('ai_platform.permissions_hint') }}</p>
+        <div class="cu-ai-policy-list">
+        @foreach($policies as $feature => $policy)
+            @continue($feature === 'import_mapping')
+            <div class="cu-ai-policy-item" wire:key="ai-policy-{{ $feature }}"><div>
+                <strong>{{ trans('ai_platform.features.'.$feature) }}</strong>
+                <p>{{ !$policy['enabled'] ? trans('ai_platform.disabled') : ($policy['audience'] === 'roles' ? implode(', ', array_map(fn ($role) => trans('ai_platform.role_names.'.$role), $policy['roles'])) : trans('ai_platform.'.$policy['audience'])) }}</p>
+            </div>{{ ($this->permissionAction)(['feature'=>$feature]) }}</div>
+        @endforeach
+        </div>
+    </x-filament::section>
     <x-filament::section :heading="trans('tenant_ai.sections.configuration')">
         <div class="space-y-4">
             <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -105,6 +118,15 @@
     </x-filament::section>
 
     <x-filament::section :heading="trans('tenant_ai.sections.usage')">
+        @if($billingReport)
+            <p>{{ trans('ai_platform.billing.notice') }}</p>
+            @if($billingReport['preview'])<p>{{ trans('ai_platform.billing.amount') }}: {{ number_format($billingReport['preview']['total_minor']/100,2,'.','') }}</p>@endif
+            <div class="cu-ai-policy-list">
+            @foreach($billingReport['groups'] as $group)
+                <div class="cu-ai-policy-item"><div><strong>{{ $group['feature'] === 'legacy_unattributed' ? trans('ai_platform.billing.legacy_unattributed') : trans('ai_platform.features.'.$group['feature']) }}</strong><p>{{ trans('ai_platform.billing.requests') }}: {{ $group['requests'] }} · {{ trans('ai_platform.billing.estimated') }}: {{ number_format($group['estimated_microusd']/1000000,6,'.','') }} · {{ trans('ai_platform.billing.reserved') }}: {{ number_format($group['reserved_microusd']/1000000,6,'.','') }}</p></div></div>
+            @endforeach
+            </div>
+        @endif
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <caption class="sr-only">{{ trans('tenant_ai.sections.usage') }}</caption>

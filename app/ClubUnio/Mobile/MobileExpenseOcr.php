@@ -36,6 +36,7 @@ final class MobileExpenseOcr
         abort_unless((int) $fresh->id === (int) $actor->id, 401);
         app(MobileAccess::class)->enter($fresh, $tenant);
         abort_unless(app(ExpenseService::class)->portalAllowed($fresh, $tenant), 403);
+        app(\App\ClubUnio\Services\TenantAiPolicy::class)->authorize($fresh, $tenant, 'expense_ocr');
         $row = app(MobileExpenseReceipts::class)->owned($fresh, $tenant, $id);
         abort_unless($row->state === 'clean' && $row->bytes_encrypted && (int) $row->revision === $revision
             && now()->isBefore($row->expires_at) && $row->scanned_at && $row->scanner_version !== '', 409, 'Belegentwurf ist nicht mehr aktuell.');

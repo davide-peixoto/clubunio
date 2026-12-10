@@ -87,6 +87,7 @@ class TrainingPlanService
 
     public function generate(Account $actor, Tenant $tenant, array $input, string $key, ?Closure $authorization = null): int
     {
+        app(TenantAiPolicy::class)->authorize($actor, $tenant, 'training_plan');
         $this->authorizeOperation($actor, $tenant, 'create');
         $input = $this->input($actor, $tenant, $input);
         $attempt = $this->reserve($actor, $tenant, $key, 'generate');
@@ -125,6 +126,7 @@ class TrainingPlanService
 
     private function reviewCandidate(Account $actor, Tenant $tenant, int $id, int $revision, string $key, ?array $draft, array $inputChanges, ?Closure $authorization): array
     {
+        app(TenantAiPolicy::class)->authorize($actor, $tenant, 'training_plan');
         $this->authorizeOperation($actor, $tenant, 'approve');
         $row = $this->get($actor, $tenant, $id, true, 'approve');
         $this->revision($row, $revision);
@@ -272,9 +274,12 @@ class TrainingPlanService
 
     private function call(Account $actor, Tenant $tenant, object $attempt, array $input, ?array $draft = null): array
     {
+        app(TenantAiPolicy::class)->authorize($actor, $tenant, 'training_plan');
         unset($input['team_season_id']);
         try {
-            return $this->providerCall($tenant, $input, $draft);
+            $result = $this->providerCall($tenant, $input, $draft);
+            app(TenantAiPolicy::class)->authorize($actor, $tenant, 'training_plan');
+            return $result;
         } catch (\Throwable $error) {
             $this->finish($attempt, 'failed');
             DB::connection('clubunio')->table('clubora.training_plan_requests')->where('id', $attempt->id)->update(['provider_status' => (int) $error->getCode()]);

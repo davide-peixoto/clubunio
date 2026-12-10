@@ -235,7 +235,7 @@ export class ClubUnioChat {
                 if (row.can_edit) actions.append(this.iconButton('edit', 'Bearbeiten', () => this.edit(row)));
                 if (row.can_delete) actions.append(this.iconButton('delete', 'Entfernen', () => this.confirm('Nachricht entfernen?', async () => this.updateMessage('delete', row))));
                 if (this.chat?.kind !== 'direct') actions.append(this.iconButton('report', 'Melden', () => this.report(row)));
-                if (this.cap.ai_enabled && this.chat?.chat_preferences?.translation_enabled) actions.append(this.iconButton('translate', 'Übersetzen', () => this.ai(row)));
+                if (this.cap.ai_enabled && this.aiAllowed('translate') && this.chat?.chat_preferences?.translation_enabled) actions.append(this.iconButton('translate', 'Übersetzen', () => this.ai(row)));
             }
             item.append(actions); list.append(item);
         }
@@ -269,7 +269,7 @@ export class ClubUnioChat {
         this.root.querySelector('[data-send]').setAttribute('aria-label', this.root.querySelector('[data-send]').title);
         for (const [action, show] of Object.entries({mute: chat && this.cap.send, reports: chat?.can_moderate && this.cap.moderate,
             block: chat?.other_account_id && this.cap.send, attachment: this.cap.upload && this.cap.uploads_enabled, camera: this.cap.upload && this.cap.uploads_enabled,
-            poll: chat?.can_poll && this.cap.poll, event: chat?.can_link_event, ai: this.cap.ai_enabled && this.cap.send})) {
+            poll: chat?.can_poll && this.cap.poll, event: chat?.can_link_event, ai: this.cap.ai_enabled && this.cap.send && ['correct','friendly','shorten','check'].some(op => this.aiAllowed(op))})) {
             this.root.querySelector(`[data-action=${action}]`).hidden = !show;
         }
         const mute = this.root.querySelector('[data-action=mute]'); mute.title = this.t(chat?.muted ? 'Stummschaltung aufheben' : 'Stummschalten'); mute.setAttribute('aria-label', mute.title);
@@ -555,12 +555,18 @@ export class ClubUnioChat {
             if (this.chat) this.chat.chat_preferences = r.data; this.dialog.close(); this.renderMessages();
         });
     }
+    aiAllowed(operation) {
+        return this.cap.ai_operations && typeof this.cap.ai_operations === 'object'
+            ? this.cap.ai_operations[operation] === true : this.cap.ai_enabled === true;
+    }
     ai(row = null) {
         if (!this.chat || !this.cap.ai_enabled || this.draft().pending) return;
+        const choices = (row ? [['translate', 'Übersetzen']] : [['correct', 'Korrigieren'], ['friendly', 'Freundlicher formulieren'], ['shorten', 'Kürzen'], ['check', 'Prüfen']]).filter(([value]) => this.aiAllowed(value));
+        if (!choices.length) return;
         const body = this.open(row ? 'Übersetzen' : 'KI-Textassistenz'), form = make('form'), operation = make('select');
         const version = this.dialogVersion, draft = this.draft(), source = row ? row.text : this.text.value;
         const language = row ? this.chat.chat_preferences?.target_language : this.config.locale;
-        for (const [value, text] of row ? [['translate', 'Übersetzen']] : [['correct', 'Korrigieren'], ['friendly', 'Freundlicher formulieren'], ['shorten', 'Kürzen'], ['check', 'Prüfen']]) {
+        for (const [value, text] of choices) {
             const o = make('option', this.t(text)); o.value = value; operation.append(o);
         }
         operation.setAttribute('aria-label', this.t('KI-Textassistenz')); form.append(operation);

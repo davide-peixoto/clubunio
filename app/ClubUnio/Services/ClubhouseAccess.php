@@ -92,7 +92,7 @@ final class ClubhouseAccess
     public function capabilities(Account $actor, Tenant $tenant): array
     {
         if (! $this->ready() || ! $this->member($actor, $tenant)) {
-            return array_fill_keys(['manage', 'hours_write', 'menus_write', 'menus_publish', 'admin', 'request_create', 'request_manage', 'request_approve'], false);
+            return array_fill_keys(['manage', 'hours_write', 'menus_write', 'menus_publish', 'admin', 'request_create', 'request_manage', 'request_approve', 'menu_import_ai', 'menu_images_ai'], false);
         }
         $grant = $this->grantFor($actor, $tenant);
 
@@ -100,6 +100,8 @@ final class ClubhouseAccess
             'hours_write' => $this->allowedMember($actor, $tenant, 'hours.write', $grant),
             'menus_write' => $this->allowedMember($actor, $tenant, 'menus.write', $grant),
             'menus_publish' => $this->allowedMember($actor, $tenant, 'menus.publish', $grant),
+            'menu_import_ai' => $this->allowedMember($actor,$tenant,'menus.write',$grant) && app(TenantAiPolicy::class)->allows($actor,$tenant,'clubhouse_menu_import'),
+            'menu_images_ai' => $this->allowedMember($actor,$tenant,'menus.write',$grant) && app(TenantAiPolicy::class)->allows($actor,$tenant,'clubhouse_menu_image'),
             'admin' => $this->administrator($actor, $tenant)]
             + app(ClubhouseReservationAccess::class)->capabilities($actor, $tenant);
     }

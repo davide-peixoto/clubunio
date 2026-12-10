@@ -38,6 +38,7 @@ final class OpenAiExpenseOcrWork
     private function draft(Account $actor, Tenant $tenant, string $id, int $revision): array
     {
         abort_unless(app(ExpenseService::class)->portalAllowed($actor, $tenant), 403);
+        app(\App\ClubUnio\Services\TenantAiPolicy::class)->authorize($actor, $tenant, 'expense_ocr');
         $row = app(MobileExpenseReceipts::class)->owned($actor, $tenant, $id);
         abort_unless($row->state === 'clean' && $row->bytes_encrypted && (int) $row->revision === $revision
             && now()->isBefore($row->expires_at) && $row->scanned_at && is_string($row->scanner_version) && $row->scanner_version !== '', 409, trans('expense_ocr.source_changed'));

@@ -24,21 +24,36 @@ final class TenantAiKnowledge
     public function stores(Account $actor, Tenant $tenant): array
     {
         $this->config()->authorize($actor,$tenant);
+        app(TenantAiPolicy::class)->authorize($actor,$tenant,'knowledge_manage');
         return $this->rows($tenant,'stores')->where('state','!=','archived')->orderBy('id')->get()->all();
     }
 
     public function documents(Account $actor, Tenant $tenant): array
     {
         $this->config()->authorize($actor,$tenant);
+        app(TenantAiPolicy::class)->authorize($actor,$tenant,'knowledge_manage');
         return $this->config()->table('documents')->from('clubora.tenant_ai_documents as d')
             ->join('clubora.tenant_ai_stores as s',fn ($j)=>$j->on('s.id','=','d.store_id')->on('s.tenant_id','=','d.tenant_id'))
             ->where('d.tenant_id',$tenant->id)->where('d.state','!=','archived')
             ->orderByDesc('d.id')->limit(200)->get(['d.*','s.name as store_name'])->all();
     }
 
-    public function createStore(Account $actor, Tenant $tenant, string $name, string $purpose = 'training'): void
+    private function authorizeStoreProvisioning(Account $actor, Tenant $tenant, bool $platform): void
     {
-        $this->config()->authorize($actor,$tenant);
+        if (!$platform) {
+            $this->config()->authorize($actor, $tenant);
+            app(TenantAiPolicy::class)->authorize($actor, $tenant, 'knowledge_manage');
+            return;
+        }
+        app(PlatformAdministrationService::class)->authorize($actor);
+        abort_unless(config('clubunio-tenant-ai.enabled') && $this->config()->summary($tenant)['mode'] === 'clubunio', 403);
+        abort_if(request()->attributes->has('clubunio_impersonation') || (request()->hasSession() && request()->session()->has(ImpersonationService::KEY)), 403);
+        abort_unless(app(TenantAiPolicy::class)->platformAllows('knowledge_manage'), 403);
+    }
+
+    public function createStore(Account $actor, Tenant $tenant, string $name, string $purpose = 'training', bool $platform = false): void
+    {
+        $this->authorizeStoreProvisioning($actor, $tenant, $platform);
         Validator::make(compact('name','purpose'),['name'=>'required|string|max:160','purpose'=>'required|in:training,club'])->validate();
         $this->config()->credentials($tenant);
         $id = $this->rows($tenant,'stores')->insertGetId(['tenant_id'=>$tenant->id,'name'=>$name,'purpose'=>$purpose,'state'=>'creating']);
@@ -54,9 +69,9 @@ final class TenantAiKnowledge
         }
     }
 
-    public function attachStore(Account $actor, Tenant $tenant, string $name, string $purpose, string $remoteId): void
+    public function attachStore(Account $actor, Tenant $tenant, string $name, string $purpose, string $remoteId, bool $platform = false): void
     {
-        $this->config()->authorize($actor,$tenant);
+        $this->authorizeStoreProvisioning($actor, $tenant, $platform);
         Validator::make(compact('name','purpose','remoteId'),['name'=>'required|string|max:160','purpose'=>'required|in:training,club',
             'remoteId'=>['required','regex:/^vs_[A-Za-z0-9_-]{1,90}$/D']])->validate();
         $credentials = $this->config()->credentials($tenant);
@@ -64,9 +79,9 @@ final class TenantAiKnowledge
         abort_unless($r->successful() && $r->json('id')===$remoteId,502,trans('tenant_ai.connection_failed'));
         $scope = $r->json('metadata.clubunio_scope');
         abort_if($scope && !hash_equals($this->scope($tenant),$scope),403);
-        DB::connection('clubunio')->transaction(function () use ($actor,$tenant,$name,$purpose,$remoteId,$r,$credentials) {
+        DB::connection('clubunio')->transaction(function () use ($actor,$tenant,$name,$purpose,$remoteId,$r,$credentials,$platform) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
-            $this->config()->authorize($actor,$tenant);
+            $this->authorizeStoreProvisioning($actor, $tenant, $platform);
             $current = $this->config()->credentials($tenant);
             abort_unless($current['fingerprint']===$credentials['fingerprint'] && $current['revision']===$credentials['revision'],409);
             abort_if($this->config()->table('stores')->where('remote_id',$remoteId)->exists(),409);
@@ -79,6 +94,7 @@ final class TenantAiKnowledge
     public function upload(Account $actor, Tenant $tenant, int $storeId, UploadedFile $file): void
     {
         $this->config()->authorize($actor,$tenant);
+        app(TenantAiPolicy::class)->authorize($actor,$tenant,'knowledge_manage');
         Validator::make(['file'=>$file],['file'=>'required|file|max:20480|mimes:pdf,txt,md,docx'])->validate();
         $store = $this->rows($tenant,'stores')->where('id',$storeId)->where('state','ready')->first();
         abort_unless($store && $store->remote_id,404);
@@ -88,6 +104,7 @@ final class TenantAiKnowledge
         $id = DB::connection('clubunio')->transaction(function () use ($actor,$tenant,$storeId,$name,$file,$bytes) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             $this->config()->authorize($actor,$tenant);
+            app(TenantAiPolicy::class)->authorize($actor,$tenant,'knowledge_manage');
             abort_unless($this->rows($tenant,'stores')->where('id',$storeId)->where('state','ready')->exists(),409);
             $this->config()->table()->where('tenant_id',$tenant->id)->increment('revision');
             return $this->rows($tenant,'documents')->insertGetId(['tenant_id'=>$tenant->id,'store_id'=>$storeId,'name'=>$name,
@@ -108,6 +125,7 @@ final class TenantAiKnowledge
     private function index(Account $actor, Tenant $tenant, int $id): void
     {
         $this->config()->authorize($actor,$tenant);
+        app(TenantAiPolicy::class)->authorize($actor,$tenant,'knowledge_manage');
         $document = $this->rows($tenant,'documents')->where('id',$id)->first();
         abort_unless($document && $document->folder && $document->state==='stored',409);
         $store = $this->rows($tenant,'stores')->where('id',$document->store_id)->where('state','ready')->first();
@@ -128,6 +146,7 @@ final class TenantAiKnowledge
                 $current = $this->rows($tenant,'documents')->where('id',$id)->lockForUpdate()->first();
                 abort_unless($current && $current->state==='uploading',409);
                 $this->config()->authorize($actor,$tenant);
+                app(TenantAiPolicy::class)->authorize($actor,$tenant,'knowledge_manage');
                 $this->rows($tenant,'documents')->where('id',$id)->update(['state'=>'indexing']);
                 $r = $this->client($tenant)->post('https://api.openai.com/v1/vector_stores/'.$store->remote_id.'/files',['file_id'=>$remote]);
                 abort_unless($r->successful(),502);
@@ -148,6 +167,7 @@ final class TenantAiKnowledge
     public function refresh(Account $actor, Tenant $tenant, int $id): void
     {
         $this->config()->authorize($actor,$tenant);
+        app(TenantAiPolicy::class)->authorize($actor,$tenant,'knowledge_manage');
         $d = $this->rows($tenant,'documents')->where('id',$id)->where('state','!=','archived')->first();
         abort_unless($d && $d->remote_file_id,404);
         if ($d->state==='removing') { $this->remove($actor,$tenant,$id); return; }
@@ -166,12 +186,14 @@ final class TenantAiKnowledge
     public function remove(Account $actor, Tenant $tenant, int $id): void
     {
         $this->config()->authorize($actor,$tenant);
+        app(TenantAiPolicy::class)->authorize($actor,$tenant,'knowledge_manage');
         $d = $this->rows($tenant,'documents')->where('id',$id)->where('state','!=','archived')->first();
         abort_unless($d,404);
         $s = $this->rows($tenant,'stores')->where('id',$d->store_id)->first();
         DB::connection('clubunio')->transaction(function () use ($actor,$tenant,$id) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             $this->config()->authorize($actor,$tenant);
+            app(TenantAiPolicy::class)->authorize($actor,$tenant,'knowledge_manage');
             $changed = $this->rows($tenant,'documents')->where('id',$id)->whereNotIn('state',['removing','archived'])
                 ->update(['state'=>'removing','error_code'=>'detach_pending']);
             if ($changed) $this->config()->table()->where('tenant_id',$tenant->id)->increment('revision');
@@ -187,6 +209,7 @@ final class TenantAiKnowledge
     public function removeStore(Account $actor, Tenant $tenant, int $id): void
     {
         $this->config()->authorize($actor,$tenant);
+        app(TenantAiPolicy::class)->authorize($actor,$tenant,'knowledge_manage');
         $store = $this->rows($tenant,'stores')->where('id',$id)->where('state','!=','archived')->first();
         abort_unless($store,404);
         abort_if($this->rows($tenant,'documents')->where('store_id',$id)->where('state','!=','archived')->exists(),409);
@@ -198,6 +221,7 @@ final class TenantAiKnowledge
     public function download(Account $actor, Tenant $tenant, int $id)
     {
         $this->config()->authorize($actor,$tenant);
+        app(TenantAiPolicy::class)->authorize($actor,$tenant,'knowledge_manage');
         $d = $this->rows($tenant,'documents')->where('id',$id)->first();
         abort_unless($d && $d->folder,404);
         $bytes = app(TenantDocumentStorage::class)->read($tenant,$d->folder,$d->filename);

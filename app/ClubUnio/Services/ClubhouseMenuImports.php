@@ -19,11 +19,13 @@ final class ClubhouseMenuImports
     private function authorize(Account $actor, Tenant $tenant): void
     {
         app(ClubhouseAccess::class)->authorize($actor->fresh() ?? abort(403), $tenant->fresh() ?? abort(403), 'menus.write');
+        app(TenantAiPolicy::class)->authorize($actor, $tenant, 'clubhouse_menu_import');
     }
 
     /** Additional support boundary; ordinary menu authorization remains mandatory. */
     public function supportsQueuedStart(Account $actor, Tenant $tenant): bool
     {
+        if (!app(TenantAiPolicy::class)->allows($actor,$tenant,'clubhouse_menu_import')) return false;
         $support = app(OwnerSupport::class);
         if (! $support->active()) return true;
         if (! $support->allows($actor, $tenant)

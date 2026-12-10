@@ -13,9 +13,11 @@ class AssistantProvider
 {
     public function enabled(?Tenant $tenant = null): bool
     {
+        if (!config('clubunio-assistant.enabled') || config('clubunio-tenant-ai.emergency_stop',false)) return false;
         if (config('clubunio-tenant-ai.enabled')) {
-            if (! $tenant || config('clubunio-assistant.provider_enabled') !== true
-                || config('clubunio-assistant.privacy_reviewed') !== true) {
+            $approved = app(\App\ClubUnio\Services\TenantAiPolicy::class)->platformDecision('assistant')
+                ?? (config('clubunio-assistant.provider_enabled') === true && config('clubunio-assistant.privacy_reviewed') === true);
+            if (!$tenant || !$approved) {
                 return false;
             }
             try {
@@ -34,6 +36,7 @@ class AssistantProvider
 
     public function respond(array $input, array $tools, string $locale, ?Tenant $tenant = null): array
     {
+        if ($tenant) app(\App\ClubUnio\Services\TenantAiPolicy::class)->gateway($tenant, 'assistant', 'assistant');
         if (! $this->enabled($tenant)) {
             throw ValidationException::withMessages(['assistant' => __('assistant.provider_disabled')]);
         }

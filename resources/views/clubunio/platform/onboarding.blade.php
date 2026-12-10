@@ -114,6 +114,7 @@
         </form>
     </section>
 
+    @if($aiMappingAllowed ?? true)
     <details class="cu-platform-disclosure cu-platform-card" @if($aiOpen) open @endif><summary>{{ trans('platform_onboarding.redesign.advanced_ai') }}</summary><p class="cu-platform-muted">{{ trans('platform_onboarding.ai_help') }}</p>
         <form method="post" action="{{ route('clubunio.platform.onboarding.suggest', $tenant->id) }}" class="platform-form">
             @csrf
@@ -123,6 +124,7 @@
         </form>
     </details>
 
+        @endif
     @if(\Illuminate\Support\Facades\Route::has('clubunio.platform.onboarding.document'))
     <details class="cu-platform-disclosure cu-platform-card" @if(old('member_external_id')!==null || old('document_type_external_id')!==null) open @endif><summary>{{ trans('platform_onboarding.relations.document_title') }}</summary><p class="cu-platform-muted">{{ trans('platform_onboarding.relations.document_help') }}</p>
         <form method="post" enctype="multipart/form-data" action="{{ route('clubunio.platform.onboarding.document',$tenant->id) }}" class="platform-form">@csrf

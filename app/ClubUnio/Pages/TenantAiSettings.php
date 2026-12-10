@@ -7,6 +7,9 @@ use App\ClubUnio\Services\ImpersonationService;
 use App\ClubUnio\Services\PlatformAdministrationService;
 use App\ClubUnio\Services\TenantAiConfiguration;
 use App\ClubUnio\Services\TenantAiKnowledge;
+use App\ClubUnio\Services\TenantAiFeatures;
+use App\ClubUnio\Services\TenantAiPolicy;
+use App\ClubUnio\Services\PlatformAiBilling;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\FileUpload;
@@ -133,9 +136,33 @@ class TenantAiSettings extends Page
             });
     }
 
+    public function permissionAction(): Action
+    {
+        return Action::make('permission')->label(trans('ai_platform.edit_permission'))->icon('heroicon-o-shield-check')
+            ->fillForm(function (array $arguments): array {
+                $this->assertContext();
+                $feature = (string) ($arguments['feature'] ?? '');
+                abort_unless(in_array($feature, TenantAiFeatures::ALL, true) && $feature !== 'import_mapping', 422);
+                return app(TenantAiPolicy::class)->snapshot(Filament::getTenant())[$feature] + ['feature' => $feature];
+            })
+            ->schema([
+                Hidden::make('feature')->required(), Hidden::make('revision')->required(),
+                Toggle::make('enabled')->label(trans('ai_platform.enabled')),
+                Select::make('audience')->label(trans('ai_platform.audience'))->required()->live()
+                    ->options(['legacy'=>trans('ai_platform.legacy'),'all'=>trans('ai_platform.all'),'roles'=>trans('ai_platform.roles')]),
+                Select::make('roles')->label(trans('ai_platform.roles_label'))->multiple()
+                    ->options(array_combine(TenantAiFeatures::ROLES, array_map(fn ($role) => trans('ai_platform.role_names.'.$role), TenantAiFeatures::ROLES)))
+                    ->visible(fn (Get $get): bool => $get('audience') === 'roles')->required(fn (Get $get): bool => $get('audience') === 'roles'),
+            ])
+            ->action(function (array $data, Action $action): void {
+                $this->run(fn () => app(TenantAiPolicy::class)->save(Filament::auth()->user(), Filament::getTenant(), $data + ['roles'=>[]]), $action);
+            });
+    }
+
     public function createStoreAction(): Action
     {
         return Action::make('createStore')->label(trans('tenant_ai.actions.create_store'))->icon('heroicon-o-plus')
+            ->visible(fn (): bool => $this->knowledgeAllowed())
             ->schema([
                 TextInput::make('name')->label(trans('tenant_ai.fields.name'))->required()->maxLength(160),
                 Select::make('purpose')->label(trans('tenant_ai.fields.purpose'))->required()->default('training')
@@ -151,6 +178,7 @@ class TenantAiSettings extends Page
     public function removeStoreAction(): Action
     {
         return Action::make('removeStore')->label(trans('tenant_ai.actions.remove_store'))->icon('heroicon-o-trash')
+            ->visible(fn (): bool => $this->knowledgeAllowed())
             ->color('danger')->iconButton()->tooltip(trans('tenant_ai.actions.remove_store'))
             ->requiresConfirmation()->modalDescription(trans('tenant_ai.remove_store_confirmation'))
             ->action(function (array $arguments, Action $action): void {
@@ -163,6 +191,7 @@ class TenantAiSettings extends Page
     public function attachStoreAction(): Action
     {
         return Action::make('attachStore')->label(trans('tenant_ai.actions.attach_store'))->icon('heroicon-o-link')
+            ->visible(fn (): bool => $this->knowledgeAllowed())
             ->requiresConfirmation()->modalDescription(trans('tenant_ai.attach_store_confirmation'))
             ->schema([
                 TextInput::make('name')->label(trans('tenant_ai.fields.name'))->required()->maxLength(160),
@@ -181,6 +210,7 @@ class TenantAiSettings extends Page
     public function uploadAction(): Action
     {
         return Action::make('upload')->label(trans('tenant_ai.actions.upload'))->icon('heroicon-o-arrow-up-tray')
+            ->visible(fn (): bool => $this->knowledgeAllowed())
             ->modalDescription(trans('tenant_ai.replacement'))
             ->disabled(fn (): bool => ! $this->privateTemporaryUploads())
             ->schema([
@@ -207,6 +237,7 @@ class TenantAiSettings extends Page
     public function refreshDocumentAction(): Action
     {
         return Action::make('refreshDocument')->label(trans('tenant_ai.actions.refresh'))->icon('heroicon-o-arrow-path')
+            ->visible(fn (): bool => $this->knowledgeAllowed())
             ->iconButton()->tooltip(trans('tenant_ai.actions.refresh'))
             ->requiresConfirmation()->modalDescription(trans('tenant_ai.refresh_confirmation'))
             ->action(function (array $arguments, Action $action): void {
@@ -219,6 +250,7 @@ class TenantAiSettings extends Page
     public function removeDocumentAction(): Action
     {
         return Action::make('removeDocument')->label(trans('tenant_ai.actions.remove'))->icon('heroicon-o-trash')
+            ->visible(fn (): bool => $this->knowledgeAllowed())
             ->iconButton()->tooltip(trans('tenant_ai.actions.remove'))
             ->color('danger')->requiresConfirmation()->modalDescription(trans('tenant_ai.remove_confirmation'))
             ->action(function (array $arguments, Action $action): void {
@@ -236,16 +268,20 @@ class TenantAiSettings extends Page
         $configuration = app(TenantAiConfiguration::class);
         $knowledge = app(TenantAiKnowledge::class);
         $configuration->authorize($actor, $tenant);
+        $knowledgeAllowed = $this->knowledgeAllowed();
 
         return [
             'tenant' => $tenant,
             'configuration' => Arr::only($configuration->summary($tenant), [
                 'mode', 'project_id', 'key_present', 'enabled', 'privacy_reviewed', 'monthly_limit_microusd', 'revision', 'verified',
             ]),
-            'stores' => array_map(fn ($row): array => (array) $row, $knowledge->stores($actor, $tenant)),
-            'documents' => array_map(fn ($row): array => (array) $row, $knowledge->documents($actor, $tenant)),
+            'stores' => $knowledgeAllowed ? array_map(fn ($row): array => (array) $row, $knowledge->stores($actor, $tenant)) : [],
+            'documents' => $knowledgeAllowed ? array_map(fn ($row): array => (array) $row, $knowledge->documents($actor, $tenant)) : [],
             'usage' => array_map(fn ($row): array => (array) $row, $configuration->usage($actor, $tenant)),
             'privateUploads' => $this->privateTemporaryUploads(),
+            'policies' => app(TenantAiPolicy::class)->snapshot($tenant),
+            'billingReport' => app(PlatformAiBilling::class)->ready()
+                ? app(PlatformAiBilling::class)->clubReport($actor, $tenant, now()->format('Y-m')) : null,
         ];
     }
 
@@ -259,6 +295,12 @@ class TenantAiSettings extends Page
     private function platformAdministrator(): bool
     {
         return app(PlatformAdministrationService::class)->allowed(Filament::auth()->user());
+    }
+
+    private function knowledgeAllowed(): bool
+    {
+        $tenant = Filament::getTenant();
+        return $tenant && app(TenantAiPolicy::class)->allows(Filament::auth()->user(), $tenant, 'knowledge_manage');
     }
 
     private function managedConfigurationLocked(): bool

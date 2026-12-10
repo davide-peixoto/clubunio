@@ -29,7 +29,8 @@ final class PlatformOnboardingController
                 'preview'=>$preview ? ['id'=>$preview['batch']->id,'kind'=>$preview['batch']->kind,'status'=>$preview['batch']->status,'rows'=>$preview['rows']] : null,
             ])->header('Cache-Control','private, no-store');
         }
-        return response()->view('clubunio.platform.onboarding',compact('tenant','actor','onboarding','imports','preview','evidence'))->header('Cache-Control','private, no-store');
+        $aiMappingAllowed = app(\App\ClubUnio\Services\TenantAiPolicy::class)->allows($actor,$tenant,'import_mapping');
+        return response()->view('clubunio.platform.onboarding',compact('tenant','actor','onboarding','imports','preview','evidence','aiMappingAllowed'))->header('Cache-Control','private, no-store');
     }
     public function save(Request $request,int $id,PlatformOnboarding $service)
     {
@@ -70,7 +71,7 @@ final class PlatformOnboardingController
         app(PlatformAdministrationService::class)->authorize($actor);
         $headers = array_map('trim',explode(',',$data['headers'])); abort_if(count($headers)>20,422);
         // Only explicitly entered column names leave ClubUnio; no member rows or documents.
-        $suggestion = $mapping->suggest($tenant,$data['kind'],$headers);
+        $suggestion = $mapping->suggest($tenant,$data['kind'],$headers,$request->user(PlatformOidcController::guard($request)));
         if ($request->expectsJson()) return response()->json(['kind'=>$data['kind'],'mapping'=>$suggestion]);
         return redirect()->route('clubunio.platform.onboarding',$id)->with('mapping_suggestion',$suggestion)->with('mapping_kind',$data['kind']);
     }

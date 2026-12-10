@@ -28,6 +28,7 @@ final class TenantAiGateway
 
     public function respond(Tenant $tenant, string $task, array $payload, ?array $document = null, ?string $requestId = null, ?Closure $authorization = null): \Illuminate\Http\Client\Response
     {
+        $access = app(TenantAiPolicy::class)->gateway($tenant, $task);
         abort_unless(in_array($task, ['training','assistant','mobile','clubhouse','expense'], true), 422);
         abort_if($document !== null && !in_array($task, ['clubhouse','expense'], true), 422);
         if ($task === 'expense') {
@@ -64,8 +65,9 @@ final class TenantAiGateway
         abort_if(strlen(json_encode($payload, JSON_THROW_ON_ERROR)) > 131072, 413);
         $reserve = OpenAiModels::cost($model, 272000, $payload['max_output_tokens']) + ($task === 'training' ? 10_000 : 0);
         $id = $task === 'expense' ? $requestId : (string) Str::uuid();
-        DB::connection('clubunio')->transaction(function () use ($tenant, $credentials, $config, $id, $task, $model, $reserve) {
+        DB::connection('clubunio')->transaction(function () use ($tenant, $credentials, $config, $id, $task, $model, $reserve, $access) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
+            app(TenantAiPolicy::class)->gateway($tenant, $task);
             $current = $config->credentials($tenant);
             abort_unless($current['fingerprint'] === $credentials['fingerprint'] && $current['revision'] === $credentials['revision'], 409);
             // A repeated durable receipt work ID never starts another paid request.
@@ -79,11 +81,12 @@ final class TenantAiGateway
                     ->where('created_at','>=',now()->startOfMonth())->count() >= 100,429,trans('clubhouse_import.quota'));
             }
             $config->table('usage')->insert(['id'=>$id,'tenant_id'=>$tenant->id,'task'=>$task,'mode'=>$credentials['mode'],
-                'project_id'=>$credentials['project'],'model'=>$model,'reserved_microusd'=>$reserve]);
+                'project_id'=>$credentials['project'],'model'=>$model,'reserved_microusd'=>$reserve]+app(TenantAiPolicy::class)->usageColumns($access));
         });
         $remote = null;
         try {
             $authorization?->__invoke();
+            app(TenantAiPolicy::class)->gateway($tenant, $task);
             if (in_array($task, ['clubhouse','expense'], true)) {
                 $current = $config->credentials($tenant->fresh() ?? abort(403));
                 abort_unless($current['fingerprint'] === $credentials['fingerprint'] && $current['revision'] === $credentials['revision'],409);
@@ -120,6 +123,7 @@ final class TenantAiGateway
             $current = $config->credentials($tenant);
             abort_unless($current['fingerprint'] === $credentials['fingerprint'] && $current['revision'] === $credentials['revision'], 409);
             $authorization?->__invoke();
+            app(TenantAiPolicy::class)->gateway($tenant, $task);
             return $response;
         } catch (\Throwable $error) {
             $config->table('usage')->where('id',$id)->where('tenant_id',$tenant->id)->where('state','running')

@@ -21,11 +21,13 @@ class AssistantAccess
             ->join('clubora.tenant_accounts as ta', 'ta.account_id', '=', 'a.id')
             ->join('clubora.tenants as t', 't.id', '=', 'ta.tenant_id')
             ->where('a.id', $actor->id)->where('a.active', true)->where('a.api_only', false)
-            ->where('ta.tenant_id', $tenant->id)->whereIn('ta.role', ['admin', 'office'])->exists();
+            ->where('ta.tenant_id', $tenant->id)->whereIn('ta.role', ['admin', 'office'])->exists()
+            && app(\App\ClubUnio\Services\TenantAiPolicy::class)->allows($actor,$tenant,'assistant');
     }
 
     public function authorize(Account $actor, Tenant $tenant): void
     {
         abort_unless($this->allows($actor, $tenant), 403);
+        app(\App\ClubUnio\Services\TenantAiPolicy::class)->authorize($actor, $tenant, 'assistant');
     }
 }
