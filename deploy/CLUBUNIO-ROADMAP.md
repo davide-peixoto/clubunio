@@ -2,13 +2,17 @@
 
 ## PROD-Kundendomains (10.12.2026)
 
-- [x] Cloudflare for SaaS durch Betreiber freigeschaltet; Kundennameserver bleiben bestehen.
-- [x] Exakten Host my.svsissach.ch mit Besitznachweis und delegierter DCV vorbereitet.
-- [x] Frische native PROD-Kopie:8 Pruefungen,362 Tabellen unveraendert; keine Aktivierung.
-- [ ] Kunden-DNS-Nachweise, Fallback/Origin-TLS, OIDC und Signage vollstaendig abnehmen.
-- [ ] Traffic-CNAME erst nach gepruefter PROD-Promotion freigeben.
+- [x] Cloudflare for SaaS freigeschaltet; Kundennameserver bleiben bestehen.
+- [x] Kunden-TXT, delegierte DCV und CNAME auf customers.clubunio.com bestaetigt.
+- [x] Hostname/Zertifikat/Fallback aktiv; verifizierter Origin-TLS-Tunnel gesund.
+- [x] Exakte PROD-Konfiguration auf frischer Kopie:40 Checks,362 Tabellen erhalten.
+- [x] Keycloak-Kopie19 geschuetzte Vergleiche; exakt ergaenzte Domain-Rueckwege.
+- [x] Hostbindung mit Routing-/Owner-Fixture; PROD-Gate285 und Repeat0Writes.
+- [x] Oeffentliche Login-/Signage-, Cache-/Cookie-/Isolations- und Browserpruefung.
+- [ ] Persoenlicher Benutzerlogin einschliesslich MFA auf neuer Kundendomain.
+- [ ] RunCloud-Erneuerungsverwaltung fuer ersetztes Origin-Zertifikat abgleichen.
 
-[Abnahme und Voraussetzungen](CLUBUNIO-CUSTOM-DOMAIN-PROD-20261210.md).
+[Abnahme und Betriebsstand](CLUBUNIO-CUSTOM-DOMAIN-PROD-20261210.md).
 
 ## main-Promotion auf alle Instanzen (09.12.2026)
 

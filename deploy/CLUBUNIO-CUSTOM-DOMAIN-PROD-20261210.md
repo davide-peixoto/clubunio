@@ -1,90 +1,136 @@
 # PROD-Kundendomain: my.svsissach.ch (10.12.2026)
 
-## Freigabe und DNS-Verantwortung
+## DNS und bestehende PROD-Instanz
 
-Der Betreiber hat Cloudflare for SaaS fuer produktive ClubUnio-Kundendomains
-freigegeben und die erstmalige Zahlungs-/Vertragsfreischaltung selbst abgeschlossen.
-Cloudflare bestaetigt das aktivierte Produkt. Keine Uebernahme der Kundenzone,
-kein Nameserverwechsel und keine Verwaltung von Microsoft-365-Mailrecords.
-Der Kunde setzt nur die ihm mitgeteilten einzelnen DNS-Eintraege selbst.
+`app.clubunio.com` bleibt die zentrale produktive ClubUnio-Instanz mit derselben
+Datenbank. `my.svsissach.ch` bindet ausschliesslich SV Sissach12 an diese Instanz.
+`customers.clubunio.com` ist das gemeinsame technische Cloudflare-CNAME-Ziel,
+keine weitere App oder Datenbank. Die Kundenadresse bleibt im Browser erhalten.
 
-## Vorbereiteter Stand
+Cloudflare for SaaS wurde durch den Betreiber freigegeben; die erstmalige
+Zahlungs-/Vertragsfreischaltung hat er selbst abgeschlossen. Kunden behalten
+Nameserver und DNS-Verwaltung, einschliesslich ihrer Mailrecords. Der Kunde hat
+folgende Eintraege selbst gesetzt:
 
-`my.svsissach.ch` wurde als exakter Custom Hostname in der ClubUnio-Zone angelegt,
-mit TXT-Zertifikatsvalidierung, TLS mindestens1.2 und TLS1.3 aktiviert.
-Die API liefert den Besitznachweis unter `_cf-custom-hostname.my` und den
-dauerhaften CNAME fuer delegierte Zertifikatsvalidierung unter `_acme-challenge.my`.
-Konkrete Werte stehen im privaten Vorbereitungsbeleg und wurden dem Betreiber
-mitgeteilt. Delegierte DCV ermoeglicht spaetere Zertifikatserneuerung ohne
-regelmaessig neue Kundeneintraege. Keine zusaetzlichen TXT-DCV-Werte am gleichen
-Namen neben dem delegierten CNAME anlegen.
+| Typ | Name unter svsissach.ch | Zweck/Ziel |
+| --- | --- | --- |
+| CNAME | my | customers.clubunio.com |
+| TXT | _cf-custom-hostname.my | Individueller Besitznachweis aus privatem Beleg |
+| CNAME | _acme-challenge.my | Individuelles delegiertes Cloudflare-DCV-Ziel |
 
-Wichtig: Der eigentliche Traffic-Eintrag `my` bleibt vorerst unveraendert.
-Zum Zeitpunkt der Vorbereitung zeigt er weiterhin auf45.58.159.19; die
-autoritativen Nameserver liegen bei Microsoft. `customers.clubunio.com` ist
-lediglich das geplante gemeinsame CNAME-Ziel und noch kein freigegebenes Liveziel.
-Cloudflare meldet Hostname/Zertifikat ausstehend; der Fallback-Origin fehlt noch.
-Weder vollstaendige Anbindung noch erfolgreiche HTTPS-/Login-Abnahme behaupten.
+Alle vier autoritativen Microsoft-Nameserver und der oeffentliche Resolver
+bestaetigen das Traffic-Ziel; beobachtete TTL1800Sekunden. Einzelne lokale
+Resolver hatten noch das vorherige CNAME-Ziel im Cache. Keine weitere
+DNS-Aenderung erforderlich. Besitznachweis und delegierten DCV-CNAME bestehen
+lassen; keine zusaetzlichen TXT-DCV-Werte neben dem delegierten CNAME anlegen.
+DCV ermoeglicht automatische Edge-Zertifikatserneuerung ohne weitere Kundeneintraege.
 
-## Frische native PROD-Kopie
+## Cloudflare und Origin
 
-Neues privates PROD-Backup und vollstaendiger Restore auf eigener isolierter DB.
-Acht native Pruefungen mit unveraenderter tatsaechlicher PROD-Runtime bestanden:
-unvollstaendige Domainverifikation wird durch DB-Constraint bzw. Resolver
-abgewiesen, vollstaendige Verifikation bindet nur SV Sissach12, fremde
-Mandantenparameter aendern diese Bindung nicht, zentrale und unbekannte Hosts
-behalten ihren bisherigen Kontext. Die simulierte Verifikation wird vollstaendig
-zurueckgerollt. Alle362 Tabellenfingerprints identisch; Kopie-DB entfernt.
-Keine Provider-/Mailaktion und keine produktive Domainaktivierung.
+Custom Hostname und Zertifikat sind aktiv, Mindest-TLS1.2, TLS1.3 aktiviert.
+Fallback-Origin `customers.clubunio.com` aktiv, als proxied Tunnel-CNAME angelegt.
+Tunnel `clubunio-prod-custom-domains` gesund mit vier Verbindungen. Nur der exakte
+Custom Host wird an `https://127.0.0.1:443` weitergeleitet; sonst404.
+Origin-SNI `app.clubunio.com`, Zertifikatspruefung aktiv (`noTLSVerify=false`).
+Die Zoneneinstellung bleibt `full`; keinen zonenweiten `strict`-Betrieb behaupten.
 
-Die erste Verbindung zur Kopie wurde wie vorgesehen durch pg_hba abgewiesen.
-Der erfolgreiche Test verwendet eine nur auf die frische Kopie, bestehende
-App-Rolle und127.0.0.1 begrenzte SSL-/SCRAM-Regel; danach exakt entfernt und
-PostgreSQL-Konfiguration neu geladen. Bestehende Live-Zugriffsregeln erhalten.
-Ungueltige Kombinationen der Verifikationsflags werden vom vorhandenen
-DB-Constraint verhindert und im Test als Abweisung geprueft, ohne ihn zu lockern.
+Offizielle cloudflared-Version2026.12.0, SHA256 gegen GitHub-Release geprueft.
+Eigener gehaerteter systemd-Dienst mit DynamicUser und LoadCredential; Token
+root-privat. Keine neuen eingehenden Firewallports oder fachlichen Providerjobs.
+
+## Anwendung und Anmeldung
+
+Release `313d527d3dbd467da9be74e4d8274920` ergaenzt nur Domain-/OIDC-Zuordnung und
+technisches CNAME-Ziel; sonstige Konfiguration, Secrets, Versand-/Jobschalter
+bewahrt. Aktivierung durch vorhandenen PlatformAdministrationService mit
+Revision-CAS und Audit; keine direkten Live-SQL-Schreiboperationen.
+
+Bestehender Keycloak-Client `clubunio-verein-prod`: genau Callback
+`https://my.svsissach.ch/vereinslogin/oidc/callback`, Logout-Rueckweg
+`https://my.svsissach.ch/` und Web-Origin `https://my.svsissach.ch` ergaenzt.
+Zuerst isolierte Keycloak-Kopie, danach authentifizierte Admin-Oberflaeche und
+exakter semantischer Vergleich mit dem Kandidaten. Bestehende App-URLs,
+Clientsecret, PKCE S256, MFA, Rollen und Konten erhalten.
+
+Hostbindungsrelease `ca9ffe79e27b47ca83ba8663a894817d` ergaenzt ausschliesslich
+`server_name my.svsissach.ch;` im vorhandenen RunCloud-Include
+`/etc/nginx-rc/extra.d/ClubUnioProd.location.main-before.custom-domains.conf`.
+Generierte RunCloud-Konfiguration erhalten. Nginx-Konfigurationstest, Reload,
+begrenztes Warten auf neue Worker, genaue Vereinsmarke und zentrale `/up`-Probe.
+Der konfigurierte Signage-Titel lautet `Sportverein Sissach`; Freitext erhalten.
+
+## Pruefungen und Releasevertrag
+
+- Erste frische PROD-Kopie:8 Domainchecks,362 Tabellenfingerprints identisch.
+- Exakter Konfigurationskandidat:40 native Domain-/OIDC-/Servicechecks,
+  alle362 Tabellen nach Rollback unveraendert; Kopie entfernt.
+- Keycloak-Kopie:19 geschuetzte Vergleiche, kein Identitaetsserver gestartet,
+  keine Tokens oder E-Mails erzeugt.
+- Routing:5 isolierte Nginx-Pruefungen und lesende Probe der echten App ueber
+  separaten Loopback-Listener.
+- Echter Deploymenthelfer im isolierten Dateifixture: alte Worker bis zum
+  anschliessenden Erfolg sowie begrenzter Fehler mit eigenem Alias-Rollback.
+- Angewandte PROD-Promotionen durch verbindlichen Wrapper mit frischer Kopie,
+  285 nativen Erhaltungschecks, Delta-/Wiederholungspruefung und0Repeat-Writes.
+
+Schema199Migrationen, SHA256
+`2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf`,
+alle16 Importer-Runtimehashes und Ledger59 erhalten. Kein Live-Delta durch die
+Releases. Keine Fachdatenauffrischung; DEV/Stage, Pi, Rollen und Mail erhalten.
+
+## Abgebrochene Hostbindungsversuche
+
+`c0f23184425447d0a61f0ba8fc47a3b5`: unmittelbare Probe traf alte Nginx-Worker;
+ausserdem war die erwartete Kurzbezeichnung falsch. Eigener Alias entfernt und
+Nginx erneut geladen. `03eb346e663f460c80b3b80548cb9f1a`: fehlende Python-Imports
+im Deploymenthelfer; ebenfalls eigener Alias entfernt. Keine generierten
+Konfigurationen oder Fachdaten zurueckgesetzt. Der korrigierte dritte Kandidat
+prueft beide Ausfuehrungszweige seines tatsaechlichen Helfers vor der Versiegelung.
+
+Das Gate sperrte nach jedem fehlgeschlagenen Ownerkommando den Import.
+Wiederhergestellt wurde ausschliesslich das bytegleiche bereits gepruefte
+Permit des erfolgreichen Domainreleases313d527d unter exklusiver Zyklussperre:
+2450 Releasefiles,16 Runtimefiles, Schema, Ledger59, Konfigurations-/Umgebungshashes
+und Alias-Rollback kontrolliert. Kein neuer ungepruefter Vertrag, kein
+Baseline-Reset und kein abgeschalteter Guard.
 
 ## TLS-Schluesselvorfall und kontrollierter Austausch
 
-Ein zu breiter lesender Dateiaufruf gab versehentlich den privaten bestehenden
-TLS-Schluessel fuer app.clubunio.com in eine Werkzeugausgabe aus. Keine
-Schluesselinhalte, privaten Konfigurationen oder Dumps in Git aufnehmen.
-Ein neues oeffentlich vertrauenswuerdiges Zertifikat mit neu erzeugtem Schluessel
-wurde per ACME-Webroot vorbereitet und ueber das verbindliche PROD-Release-Gate
-installiert. Release `28583acce6db4068a1e2c2a4d7801bc2`:285 native Checks,
-Wiederholung0Writes, kein Live-Delta, kein Runtime-Drift und Schemahash
-`2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf`
-unveraendert. Nginx-Konfiguration geprueft und schonend neu geladen; HTTPS `/up`
-erfolgreich. Das oeffentlich ausgelieferte neue Zertifikat wurde bytegenau
-nachgeprueft; anschliessend das alte Zertifikat wegen Schluesselkompromittierung
-bei der CA widerrufen. Alte TLS-Vorherbilder niemals wieder aktivieren.
+Ein zu breiter lesender Dateiaufruf gab versehentlich den bisherigen privaten
+TLS-Schluessel fuer app.clubunio.com in eine Werkzeugausgabe aus. Der Fehler
+wurde mitgeteilt. Keine Schluesselinhalte, privaten Konfigurationen oder Dumps
+in Git aufnehmen. Neues oeffentlich vertrauenswuerdiges Zertifikat mit neuem
+Schluessel per ACME-Webroot vorbereitet und durch Release
+`28583acce6db4068a1e2c2a4d7801bc2` installiert:285 native Checks,
+Wiederholung0Writes, Schema/Runtime unveraendert. Rechte und ACLs erhalten,
+Nginx geprueft und neu geladen, ausgeliefertes Zertifikat bytegenau verifiziert.
+Altes Zertifikat wegen Schluesselkompromittierung bei der CA widerrufen;
+alte TLS-Vorherbilder niemals wieder aktivieren.
+
 Die Verwaltung der naechsten RunCloud-Erneuerung bleibt separat abzugleichen;
 die private Certbot-Vorbereitung ist kein neu installierter Erneuerungsdienst.
-Keine Domainaktivierung, Fachdatenaenderung oder Live-Delta durch diesen Austausch.
+Cloudflare-Edge-Zertifikate besitzen dagegen bereits die delegierte DCV.
+[Sanitisierter TLS-Releasebeleg](evidence/prod-custom-domain-tls-20261210.json).
 
-Ein erster inspect-Aufruf stoppte an zu offenen Dateimodi des Windows-
-Quellexports. Ausschliesslich die eigene frisch exportierte Snapshotkopie unter
-dem neuen runs-Verzeichnis wurde auf root-private Datei-/Verzeichnismodi gesetzt;
-Inhalte, Guard und bestehende Releases unveraendert. Danach inspect, exakter
-Schemaabgleich und apply mit erneuter vollstaendiger Kopiepruefung bestanden.
+## Oeffentliche Abnahme und verbleibende Betriebspruefungen
 
-[Sanitisierter Releasebeleg](evidence/prod-custom-domain-tls-20261210.json).
-Vor Sync wird der neue Dokumentationscommit durch die vollstaendige isolierte
-Offline-Suite des verpflichtenden pre-push-Hooks geprueft.
+Hostbindung und oeffentliche HTTP-/Browserabnahme bestanden. Login leitet mit
+korrektem Custom-Domain-Callback und PKCE S256 zu Keycloak; Loginformular,
+Passkey und Passwort-Reset im Browser sichtbar. Signage `/signage` HTTP200
+mit Sissacher Trainingsplan, `no-store` und Cloudflare-Status DYNAMIC. Sichere
+hostgebundene Cookies, ignorierte fremde Mandantenparameter und Plattform404
+auf der Kundendomain geprueft. Zentrale App `/up` und kanonische Signage200,
+zentraler Kurzalias `/signage` weiterhin404. HTTP-Login leitet auf HTTPS um.
+Browser zeigt den bestehenden TEST-Hinweis der Signage; diesen Betriebsparameter
+nicht durch die Domainfreischaltung geaendert.
 
-Private Vorbereitung/Kopie-/TLS-Belege:
-`/root/clubunio-releases/custom-domain-20261210` bzw.
+Letztes Gate aktiviert,285 Erhaltungschecks, Wiederholung0Writes, kein
+Runtime-Drift; Importpermit an genau diesen erfolgreichen Releasebeleg gebunden.
+[Sanitisierter Gesamtbeleg](evidence/prod-custom-domain-20261210.json).
+Ein echter Benutzerlogin einschliesslich MFA ist separat zu bestaetigen.
+Kein generisches SaaS-Kundenonboarding als fertig ausweisen.
+
+Private Belege: `/root/clubunio-releases/custom-domain-20261210` und
 `storage/app/private/prod-migration/custom-domain-20261210`.
-
-## Verbleibende Abnahme vor Traffic-Umschaltung
-
-- Kunde setzt Besitz-TXT und delegierten DCV-CNAME; oeffentlich nachpruefen.
-- Gemeinsamen Fallback/Traffic-Ziel, Origin-Zertifikate und strikte TLS-Pruefung
-  konfigurieren und mit tatsaechlichem Custom Host/SNI testen. Die Zone stand
-  bei Vorbereitung auf `full`; keinen erfolgreichen `strict`-Betrieb behaupten.
-- Exakte Domain-/Origin-/OIDC-Konfiguration zuerst auf frischer PROD-Kopie
-  pruefen und produktiv ausschliesslich ueber den Release-Wrapper anwenden.
-- Erst danach eigentlichen Kunden-CNAME freigeben; Login, Mandantenisolation,
-  Signage unter `/signage` und geeignete Cache-Regeln Ende zu Ende pruefen.
-- DEV/Stage, Kundennameserver, Mailkonfiguration und bestehende Fachbearbeitung
-  bleiben erhalten. Kein generisches SaaS-Onboarding als fertig ausweisen.
+Dokumentations-Sync nur mit vollstaendiger isolierter Offline-Suite fuer den
+exakten neuen Commit und anschliessender Kontrolle seines GitHub-Status.

@@ -1,0 +1,87 @@
+{
+  "release_id": "ca9ffe79e27b47ca83ba8663a894817d",
+  "status": "passed",
+  "schema_sha256": "2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf",
+  "source_commit": "2577943e61081d8be53bf11b4499399d67b74b36",
+  "native_checks": 285,
+  "repeat_writes": 0,
+  "live_writes": false,
+  "runtime_baseline_mismatches": [],
+  "completed_utc": "2026-12-10T10:19:59.124992+00:00",
+  "host_bound": true,
+  "local_signage_http": 200,
+  "central_prod_up": 200,
+  "generated_runcloud_files_changed": false,
+  "database_changes": false,
+  "import_permit_bound_to_release": true,
+  "nginx_readiness": {
+    "statuses": [
+      "404",
+      "404",
+      "404",
+      "200"
+    ],
+    "expected_tenant_brand": true
+  },
+  "domain_release_id": "313d527d3dbd467da9be74e4d8274920",
+  "domain_copy_checks": 40,
+  "domain_copy_preserved_tables": 362,
+  "keycloak_protected_checks": 19,
+  "routing_checks": 5,
+  "owner_fixture_branches": 2,
+  "custom_hostname_status": "active",
+  "custom_hostname_ssl_status": "active",
+  "fallback_origin": "customers.clubunio.com",
+  "tunnel_status": "healthy",
+  "tunnel_connections": 4,
+  "dns_authoritative_servers_verified": 4,
+  "public_http": {
+    "/": {
+      "status": 302,
+      "cloudflare": true,
+      "cache_control": "no-store, private"
+    },
+    "/login": {
+      "status": 302,
+      "cloudflare": true,
+      "cache_control": "max-age=0, must-revalidate, no-cache, no-store, private"
+    },
+    "/vereinslogin/oidc/start": {
+      "status": 302,
+      "cloudflare": true,
+      "cache_control": "no-store, private",
+      "callback_correct": true,
+      "pkce_s256": true
+    },
+    "/signage": {
+      "status": 200,
+      "cloudflare": true,
+      "cache_control": "max-age=0, must-revalidate, no-cache, no-store, private",
+      "tenant_brand_verified": true,
+      "cache_status": "DYNAMIC"
+    },
+    "/platform": {
+      "status": 404,
+      "cloudflare": true,
+      "cache_control": "no-cache, private"
+    },
+    "secure_host_bound_cookies": true,
+    "foreign_tenant_parameter_ignored": true,
+    "central_prod_up": 200,
+    "central_alias_retains_404": true,
+    "central_canonical_signage": 200,
+    "http_login_status": 302,
+    "http_login_redirect_host": "my.svsissach.ch",
+    "http_login_redirect_scheme": "https",
+    "passed": true,
+    "actual_user_mfa_login_performed": false
+  },
+  "browser_signage_verified": true,
+  "browser_keycloak_login_form_verified": true,
+  "actual_user_mfa_login_performed": false,
+  "runcloud_origin_renewal_reconciliation": "pending",
+  "previous_failed_host_releases": [
+    "c0f23184425447d0a61f0ba8fc47a3b5",
+    "03eb346e663f460c80b3b80548cb9f1a"
+  ]
+}

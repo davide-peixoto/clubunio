@@ -1,11 +1,14 @@
 # ClubUnio
 
-## PROD-Kundendomain vorbereitet (10.12.2026)
+## PROD-Kundendomain angebunden (10.12.2026)
 
-Cloudflare for SaaS freigeschaltet, my.svsissach.ch zur Vorvalidierung angelegt.
-Kunde verwaltet seine DNS selbst. Acht native Tests auf frischer PROD-Kopie,
-362 Tabellen unveraendert; noch keine produktive Domain-/Traffic-Umschaltung.
-[DNS-Verfahren, Abnahme und offene Voraussetzungen](deploy/CLUBUNIO-CUSTOM-DOMAIN-PROD-20261210.md).
+my.svsissach.ch fuehrt ueber Cloudflare zur bestehenden PROD-Instanz;
+customers.clubunio.com ist nur das technische CNAME-Ziel. Kunden-DNS bleibt beim
+Kunden. Login-Weiterleitung und Signage /signage oeffentlich und im Browser
+geprueft;40 native Kopiechecks,362 Tabellen erhalten,19 Keycloak-Vergleiche und
+PROD-Gate285 Checks/Wiederholung0Writes bestanden. Kein Live-Delta.
+Persoenliche MFA-Abnahme und RunCloud-Origin-Zertifikatserneuerung separat offen.
+[Abnahme und Betriebsstand](deploy/CLUBUNIO-CUSTOM-DOMAIN-PROD-20261210.md).
 
 ## main auf DEV, Stage und PROD nachgezogen (09.12.2026)
 
