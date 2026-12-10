@@ -262,7 +262,9 @@ class BexioInvoiceImportService
             }
         }
 
-        return app(MemberMergeAliases::class)->index($tenant, $connectionHash, $index);
+        $index = app(MemberMergeAliases::class)->index($tenant, $connectionHash, $index);
+
+        return app(BexioContactBindings::class)->index($tenant, $connectionHash, $index);
     }
 
     public function member(array $index, array $contact): array
@@ -270,6 +272,9 @@ class BexioInvoiceImportService
         $number = $this->number($contact['nr'] ?? null);
         if ($number === null) {
             return [null, 'contact_number_invalid'];
+        }
+        if ($confirmed = app(BexioContactBindings::class)->resolve($index, $contact)) {
+            return $confirmed;
         }
         $contactId = (string) $contact['id'];
         $candidates = ($index['contacts'][$contactId] ?? []) + ($index['numbers'][$number] ?? []);
