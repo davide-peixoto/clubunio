@@ -222,6 +222,9 @@ class BexioInvoiceImportService
 
     private function missingContact(Tenant $tenant, string $hash, int $run, array $detail): string
     {
+        if ($approved = app(BexioContactBindings::class)->historical($tenant, $hash, $detail)) {
+            return $this->mirror($tenant, $hash, $run, $detail, null, $approved['currency'], [], $approved['member']);
+        }
         $identity = ['tenant_id' => $tenant->id, 'connection_hash' => $hash, 'remote_id' => (string) $detail['id']];
         $old = $this->table('s')->where($identity)->first();
         $links = Invoice::where('tenant_id', $tenant->id)->where('bexio_invoice_id', (string) $detail['id'])->pluck('id');
@@ -291,16 +294,16 @@ class BexioInvoiceImportService
         return [$member, null];
     }
 
-    private function mirror(Tenant $tenant, string $hash, int $run, array $data, array $contact, array $currency, array $members): string
+    private function mirror(Tenant $tenant, string $hash, int $run, array $data, ?array $contact, array $currency, array $members, ?Member $historicalMember = null): string
     {
         $identity = ['tenant_id' => $tenant->id, 'connection_hash' => $hash, 'remote_id' => (string) $data['id']];
         $old = $this->table('s')->where($identity)->first();
-        $metadata = ['run_id' => $run, 'contact_id' => (string) $contact['id'],
-            'contact_number' => mb_substr((string) ($contact['nr'] ?? ''), 0, 255),
+        $metadata = ['run_id' => $run, 'contact_id' => (string) ($contact['id'] ?? $data['contact_id']),
+            'contact_number' => $contact === null ? null : mb_substr((string) ($contact['nr'] ?? ''), 0, 255),
             'document_nr' => mb_substr((string) ($data['document_nr'] ?? ''), 0, 255),
             'remote_status' => (string) ($data['kb_item_status_id'] ?? ''),
             'observed_at' => now(), 'updated_at' => now(), 'created_at' => $old?->created_at ?? now()];
-        [$member, $attention] = $this->member($members, $contact);
+        [$member, $attention] = $contact === null ? [$historicalMember, $historicalMember ? null : 'source_contact_unavailable'] : $this->member($members, $contact);
         $currencyCode = $currency['name'] ?? '';
         $balance = [];
         if (! $attention) {
