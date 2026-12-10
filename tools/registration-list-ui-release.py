@@ -14,6 +14,7 @@ COMMON = runpy.run_path(str(ROOT / 'tools/main-runtime-promotion.py'))
 remote, upload, SSH = COMMON['remote'], COMMON['upload'], COMMON['SSH']
 NAMES = ['app/ClubUnio/Resources/RegistrationResource.php', 'lang/de/registration_ui.php', 'lang/en/registration_ui.php']
 BASE = 'ec96820c'
+FIRST_UI = '880e6cf1'
 
 
 def sha(content):
@@ -49,6 +50,11 @@ print(json.dumps({'root':str(r),'files':{n:base64.b64encode((r/n).read_bytes()).
             before[name] = sha(native) if native is not None else None
             if name.endswith('RegistrationResource.php') and native is not None:
                 previous = subprocess.check_output(['git', 'show', base + ':' + name], cwd=ROOT).replace(b'\r\n', b'\n').replace(b'clubora.', b'clubunio.')
+                initial_ui = subprocess.check_output(['git', 'show', FIRST_UI + ':' + name], cwd=ROOT).replace(b'\r\n', b'\n').replace(b'clubora.', b'clubunio.')
+                if native.replace(b'\r\n', b'\n') == initial_ui:
+                    previous = initial_ui
+                if native.replace(b'\r\n', b'\n') == content:
+                    previous = content
                 with tempfile.TemporaryDirectory(dir=WORK) as folder:
                     paths = [Path(folder) / n for n in ['native', 'base', 'candidate']]
                     for path, data in zip(paths, [native.replace(b'\r\n', b'\n'), previous, content]):
@@ -57,6 +63,8 @@ print(json.dumps({'root':str(r),'files':{n:base64.b64encode((r/n).read_bytes()).
                     assert result.returncode == 0, 'Native registration differences require explicit review'
                     content = result.stdout
                 assert b'private static function organizeRecordActions' in content, 'Missing registration UI delta'
+            elif native is not None:
+                assert native.replace(b'\r\n', b'\n') == content, 'Existing UI translations require review'
             files[name] = content
         manifest = {'target': env, 'source_commit': commit, 'base_commit': base, 'tenant_id': {'dev': 4, 'stage': 3, 'prod': 12}[env],
                     'files': {n: base64.b64encode(b).decode() for n, b in files.items()},
@@ -78,7 +86,7 @@ sys.stdout.buffer.write(b.getvalue())
 """
             archive = subprocess.run(SSH + [host, 'sudo -n python3 -'], input=code.encode(), capture_output=True, check=True, timeout=180).stdout
             upload('root@vps.clubunio.com', home, {'native.tar.gz': archive})
-            remote('root@vps.clubunio.com', "from pathlib import Path;import tarfile,json;p=Path(" + repr(home) + ");d=p/'native';assert not d.exists();d.mkdir(mode=0o700);t=tarfile.open(p/'native.tar.gz');assert all(not Path(x.name).is_absolute() and '..' not in Path(x.name).parts and (x.isfile()or x.isdir())for x in t);t.extractall(d,filter='data');print(json.dumps(True))")
+            remote('root@vps.clubunio.com', "from pathlib import Path;import tarfile,json,uuid;p=Path(" + repr(home) + ");d=p/'native';assert not d.is_symlink();\nif d.exists():\n assert d.is_dir() and (d/'bootstrap/app.php').is_file();d.rename(p/('native-before-'+uuid.uuid4().hex))\nd.mkdir(mode=0o700);t=tarfile.open(p/'native.tar.gz');assert all(not Path(x.name).is_absolute() and '..' not in Path(x.name).parts and (x.isfile()or x.isdir())for x in t);t.extractall(d,filter='data');print(json.dumps(True))")
         print(json.dumps({'target': env, 'prepared': True, 'source_commit': commit, 'files': len(files), 'payload_sha256': sha(payload)}))
         return
     if mode in ['qa', 'install']:

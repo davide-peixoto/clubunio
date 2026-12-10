@@ -109,6 +109,17 @@ try {
             $check(count($table->getHeaderActions()[0]->getFlatActions()) === 2);
             $check($table->getFiltersLayout() === \Filament\Tables\Enums\FiltersLayout::AboveContent);
             $check($table->getFiltersFormColumns() === ['default' => 1, 'md' => 2, 'xl' => 4]);
+            $record = RegistrationResource::getEloquentQuery()->orderByDesc('id')->firstOrFail();
+            $page = new class {
+                public array $mounted = [];
+                public function mountTableAction($name, $key): void { $this->mounted[] = [$name, $key]; }
+            };
+            foreach (['first_name', 'last_name'] as $column) {
+                $callback = $table->getColumn($column)->getAction();
+                $check($callback instanceof Closure);
+                $callback($record, $page);
+            }
+            $check($page->mounted === [['view', $record->id], ['view', $record->id]]);
             foreach (['view', 'applicant', 'applicantAccess', 'linkApplicantAccount', 'messages', 'documents', 'admission_reject', 'admission_license'] as $name) {
                 $check(isset($actions[1]->getFlatActions()[$name]));
             }

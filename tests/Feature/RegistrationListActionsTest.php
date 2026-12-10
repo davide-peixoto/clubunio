@@ -78,6 +78,19 @@ class RegistrationListActionsTest extends TestCase
         }
     }
 
+    public function test_name_clicks_mount_the_existing_view_action(): void
+    {
+        $record = (new Registration)->forceFill(['id' => 7, 'tenant_id' => 1]);
+        $table = RegistrationResource::table(Table::make(new ListRegistrations));
+        $page = \Mockery::mock(ListRegistrations::class)->makePartial();
+        $page->shouldReceive('mountTableAction')->twice()->with('view', 7);
+        foreach (['first_name', 'last_name'] as $column) {
+            $callback = $table->getColumn($column)->getAction();
+            $this->assertInstanceOf(\Closure::class, $callback);
+            $callback($record, $page);
+        }
+    }
+
     public function test_group_and_action_visibility_guards_are_preserved_after_regrouping(): void
     {
         foreach ([false, true] as $allowed) {

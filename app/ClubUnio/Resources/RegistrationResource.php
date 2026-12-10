@@ -110,8 +110,10 @@ class RegistrationResource extends CatalogResource
                 ->action(fn (array $data, $livewire) => FormMutation::run($livewire, fn () => app(RegistrationDataService::class)->save(Filament::auth()->user(), Filament::getTenant(), null, $data))),
         ])->columns([
             TextColumn::make('id')->label('Nr.')->sortable(),
-            TextColumn::make('first_name')->label('Vorname')->searchable()->sortable()->action('view'),
-            TextColumn::make('last_name')->label('Nachname')->searchable()->sortable()->action('view'),
+            TextColumn::make('first_name')->label('Vorname')->searchable()->sortable()
+                ->action(fn (Registration $record, $livewire) => $livewire->mountTableAction('view', $record->getKey())),
+            TextColumn::make('last_name')->label('Nachname')->searchable()->sortable()
+                ->action(fn (Registration $record, $livewire) => $livewire->mountTableAction('view', $record->getKey())),
             TextColumn::make('status.name')->label('Status')->badge()->color(fn ($state) => StatusAppearance::palette($state))->sortable(),
             TextColumn::make('process.stage')->label(trans('registration_process.title'))->badge()
                 ->visible(fn () => app(\App\ClubUnio\Services\RegistrationProcessService::class)->installed())
