@@ -1,5 +1,13 @@
 # ClubUnio
 
+## Gesetzliche U18-Vertretungen auf PROD (11.12.2026)
+
+Genehmigte gesetzliche Vertretungen mit verifiziertem persönlichem Zugang
+erhalten die fünf Kinderdossierrechte automatisch bis zum 18. Geburtstag.
+Code-Release mit 285 Erhaltungsprüfungen, ohne Tabellenmigration.
+[Regel, Abnahme und Rückweg](deploy/CLUBUNIO-U18-REPRESENTATIVE-ACCESS-20261210.md).
+
+
 ## PROD: Daten-Nacharbeit ausgefuehrt (10.12.2026)
 
 Zwölf weitere Elternbeziehungen korrigiert und einen Login mit vertippter E-Mail

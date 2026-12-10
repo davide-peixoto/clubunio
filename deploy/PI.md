@@ -1,5 +1,13 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Gesetzliche U18-Vertretungen auf PROD (11.12.2026)
+
+Genehmigte gesetzliche Vertretungen mit verifiziertem persönlichem Zugang
+erhalten die fünf Kinderdossierrechte automatisch bis zum 18. Geburtstag.
+Code-Release mit 285 Erhaltungsprüfungen, ohne Tabellenmigration.
+[Regel, Abnahme und Rückweg](CLUBUNIO-U18-REPRESENTATIVE-ACCESS-20261210.md).
+
+
 ## PROD: Daten-Nacharbeit angewandt und live geprueft (10.12.2026)
 
 PROD allein:12 Elternzuordnungen und fehlerhafter Login korrigiert;6 bestaetigte
