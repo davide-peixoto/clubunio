@@ -1,5 +1,16 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## PROD: authentifizierter Aufruf nach Login (10.12.2026)
+
+- [x] 500 auf frischer PROD-Kopie durch originale Sitzungs-Middleware reproduziert.
+- [x] Sicheren Ursprung vor beiden Guards initialisiert; native Haertungen erhalten.
+- [x] 24 authentifizierte Kopiechecks, echter Kernel200,362 Tabellen unveraendert.
+- [x] Sechs Offline-Regressionen und reproduzierbarer nativer Adapter dokumentiert.
+- [x] PROD-Gate285, Wiederholung0Writes, Konfiguration/Secrets/Fachdaten erhalten.
+- [x] Oeffentliche Gesundheits-/Signage-/Loginpruefungen und Browser-Anmeldeseite.
+
+[Abnahme und Releasebeleg](CLUBUNIO-POSTLOGIN-500-PROD-20261210.md).
+
 ## SV-Sissach-Anmeldedesign auf PROD (10.12.2026)
 
 - [x] Enger eigener OIDC-Client fuer my.svsissach.ch mit stabilem Vereinsdesign.

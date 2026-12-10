@@ -1,5 +1,14 @@
 # ClubUnio
 
+## PROD:500 nach Login korrigiert (10.12.2026)
+
+Fehlende Ursprungsvariablen in der nativen Sitzungspruefung ergaenzt; bestehende
+PROD-Haertungen erhalten. Fehler auf frischer Kopie reproduziert, danach24
+Checks fuer angemeldete Verwaltungs-/Portalsitzungen und echte HTTP-Verarbeitung
+bestanden;362 Tabellen unveraendert. Sechs Offline-Regressionen ergaenzt.
+PROD-Gate285/Repeat0, keine Konfigurations-/Fachdatenauffrischung oder Live-Delta.
+[Ursache, Korrektur und Abnahme](deploy/CLUBUNIO-POSTLOGIN-500-PROD-20261210.md).
+
 ## SV-Sissach-Anmeldung auf Kundendomain (10.12.2026)
 
 my.svsissach.ch nutzt jetzt den eigenen PROD-Client mit stabilem SV-Sissach-

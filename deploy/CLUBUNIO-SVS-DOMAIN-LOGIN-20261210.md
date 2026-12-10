@@ -1,5 +1,10 @@
 # SV-Sissach-Anmeldung fuer my.svsissach.ch (10.12.2026)
 
+Nachtrag: Der danach gemeldete500 nach erfolgreicher Anmeldung wurde in der
+nativen Anwendungssitzungspruefung korrigiert. Der authentifizierte Folgeaufruf
+ist jetzt Bestandteil der Kopieabnahme.
+[Fehlerursache und gepruefter Fix](CLUBUNIO-POSTLOGIN-500-PROD-20261210.md).
+
 ## Ziel und genaue Zuordnung
 
 Die Kundendomain verwendet den eigenen vertraulichen OIDC-Client

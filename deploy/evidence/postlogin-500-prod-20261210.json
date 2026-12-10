@@ -1,0 +1,39 @@
+{
+  "release_id": "a6a30ea3092044b7a0769a1e2e023523",
+  "source_commit": "2ac991892b8e525ccdee4c908b3f1667e0c00a94",
+  "status": "passed",
+  "schema_sha256": "2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf",
+  "native_checks": 285,
+  "repeat_writes": 0,
+  "live_writes": false,
+  "runtime_baseline_mismatches": [],
+  "merge": {
+    "inserted": 0,
+    "updated": 92,
+    "missing_review": 0,
+    "conflicts": 0
+  },
+  "completed_utc": "2026-12-10T12:20:17.295531+00:00",
+  "middleware_before_sha256": "91e2a00377c00dc5b70f093ac419201606c747234e75e606f8b168636d909b5f",
+  "middleware_candidate_sha256": "3eeb2902c30c305bdddd3ca277142b364a76718ffa4c47850d09b9e13bbe1889",
+  "configuration_and_secrets_unchanged": true,
+  "import_permit_bound_to_release": true,
+  "reproduced_on_copy": true,
+  "native_authenticated_checks": 24,
+  "copy_tables_preserved": 362,
+  "authenticated_kernel_http": 200,
+  "guards_verified": [
+    "clubunio",
+    "portal"
+  ],
+  "offline_regressions_added": 6,
+  "offline_focused_assertions": 14,
+  "public_http": {
+    "https://app.clubunio.com/up": 200,
+    "https://my.svsissach.ch/login": 302,
+    "https://my.svsissach.ch/vereinslogin/oidc/start": 302,
+    "https://my.svsissach.ch/signage": 200
+  },
+  "browser_svs_login_form_verified": true,
+  "actual_browser_authenticated_session_verified": false
+}
