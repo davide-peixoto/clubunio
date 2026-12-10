@@ -53,5 +53,8 @@ jobs:
         if: always()
         with:
           name: ai-platform-responsive-proof
-          path: storage/framework/testing/ai-visual
+          path: |
+            storage/framework/testing/ai-visual/*.html
+            storage/framework/testing/ai-visual/*.png
+            storage/framework/testing/ai-visual/visual-proof.json
           retention-days: 14

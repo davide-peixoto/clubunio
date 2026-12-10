@@ -1,5 +1,6 @@
 <?php
 return [
+ 'invoice_not_configured'=>'ERPNext draft transfer has not been configured yet. Monthly previews remain available.',
  'budget_remaining'=>'Monthly budget available after estimated usage and reservations: USD :amount.', 'budget_warning'=>'At least 80% of the monthly budget is used or reserved. Review usage and pending calls.',
  'allocation_hint'=>'For shared provider projects, bill only costs allocated to this environment.',
  'external_usage'=>'Other providers', 'external_hint'=>'This historical usage has no verified provisioning mode and is shown separately. It is not billed automatically.',

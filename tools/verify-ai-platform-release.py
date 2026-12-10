@@ -40,6 +40,10 @@ print(json.dumps({'target':m['target'],'source_commit':installed['source_commit'
         origins = [origin, 'https://my.svsissach.ch'] if env == 'prod' else [origin]
         for base in origins:
             for suffix, expected in [('/up',200),('/platform/ai',302),('/platform/tenants/'+str(manifest['tenant_id'])+'/ai-billing',302),('/css/clubunio-ai-workspace.css',200)]:
+                # Customer domains deliberately reject platform administration
+                # before authentication; verify that boundary stays closed.
+                if base != origin and suffix.startswith('/platform/'):
+                    expected = 404
                 request = urllib.request.Request(base + suffix, headers={'User-Agent': 'ClubUnio-release-readiness'})
                 try:
                     response = urllib.request.build_opener(NoRedirect()).open(request, timeout=30)

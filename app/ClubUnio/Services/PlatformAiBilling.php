@@ -159,6 +159,8 @@ final class PlatformAiBilling
                 'project_ids' => $rows->pluck('project_id')->unique()->values()->all(), 'shared_project_requires_allocation' => true],
             'delivery' => $preview ? $this->table('invoice_deliveries')->where('preview_id', $preview->id)->first() : null,
             'readiness' => $readiness, 'external_provider_groups' => array_values($external),
+            'invoice_configuration_ready' => config('clubunio-ai-billing.erpnext_drafts_enabled') === true
+                && (string) config('clubunio-ai-billing.erpnext_company') !== '' && (string) config('clubunio-ai-billing.erpnext_item_code') !== '',
             'external_providers_require_separate_reconciliation' => true, 'support_global_cost_is_platform_expense' => true];
     }
 

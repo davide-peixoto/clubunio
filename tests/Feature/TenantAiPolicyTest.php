@@ -215,4 +215,12 @@ class TenantAiPolicyTest extends TestCase
         $this->denied(fn ()=>$this->policy->gateway($this->tenant,'assistant'),503);
         Http::assertNothingSent();
     }
+
+    public function test_mobile_capability_projection_fails_closed_without_platform_administration_schema(): void
+    {
+        DB::connection('clubunio')->statement('DROP TABLE clubora.platform_admins');
+        $capabilities=$this->policy->capabilities($this->admin,$this->tenant);
+        $this->assertFalse($capabilities['import_mapping']);
+        $this->assertTrue($capabilities['expense_ocr']);
+    }
 }

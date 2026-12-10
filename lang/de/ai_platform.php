@@ -1,5 +1,6 @@
 <?php
 return [
+ 'invoice_not_configured'=>'Die ERPNext-Entwurfsübertragung ist noch nicht eingerichtet. Monatsvorschauen bleiben verfügbar.',
  'budget_remaining'=>'Verfügbares Monatsbudget nach geschätzter Nutzung und Reservierungen: :amount USD.', 'budget_warning'=>'Mindestens 80 % des Monatsbudgets sind verbraucht oder reserviert. Prüfe Nutzung und offene Aufrufe.',
  'allocation_hint'=>'Bei gemeinsamem Anbieterprojekt nur die dieser Umgebung zugeordneten Kosten verrechnen.',
  'external_usage'=>'Weitere Anbieter', 'external_hint'=>'Diese Altnutzung hat keinen belegten Bereitstellungsmodus und wird separat ausgewiesen. Sie wird nicht automatisch weiterverrechnet.',

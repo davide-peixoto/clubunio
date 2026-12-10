@@ -7,6 +7,7 @@ import runpy
 import subprocess
 import sys
 import tempfile
+import shlex
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / 'storage/app/private/ai-platform-20261210'
@@ -19,6 +20,16 @@ MIGRATIONS = ['2026_12_10_230000_tenant_ai_policies', '2026_12_10_230200_platfor
 
 def sha(content):
     return hashlib.sha256(content).hexdigest()
+
+
+def upload(host, home, files, sudo=False):
+    # A length-bounded read avoids waiting for delayed SSH stdin EOF on Windows.
+    # Verify the entire payload before atomically replacing a private artifact.
+    for name, content in files.items():
+        assert '/' not in name and '\\' not in name
+        code = "from pathlib import Path;import sys,os,hashlib;os.umask(0o077);p=Path(" + repr(home) + ");p.mkdir(parents=True,exist_ok=True,mode=0o700);b=sys.stdin.buffer.read(" + str(len(content)) + ");assert len(b)==" + str(len(content)) + " and hashlib.sha256(b).hexdigest()==" + repr(sha(content)) + ";f=p/" + repr(name) + ";q=f.with_name(f.name+'.upload-next');assert not q.exists() and not f.is_symlink();q.write_bytes(b);q.chmod(0o600);q.replace(f)"
+        subprocess.run(SSH + [host, ('sudo -n ' if sudo else '') + 'python3 -c ' + shlex.quote(code)],
+                       input=content, capture_output=True, check=True, timeout=180)
 
 
 def migration_sql(env):
@@ -68,7 +79,12 @@ print(json.dumps({'root':str(r),'files':{n:base64.b64encode((r/n).read_bytes()).
         base = subprocess.check_output(['git', 'rev-parse', BASE + '^{commit}'], cwd=ROOT, text=True).strip()
         files, before = {}, {}
         for name in NAMES:
-            content = (ROOT / name).read_bytes().replace(b'\r\n', b'\n').replace(b'clubora.', b'clubunio.')
+            working = (ROOT / name).read_bytes().replace(b'\r\n', b'\n')
+            recorded = subprocess.run(['git', 'show', commit + ':' + name], cwd=ROOT, capture_output=True)
+            assert recorded.returncode == 0 and working == recorded.stdout.replace(b'\r\n', b'\n'), 'Commit selected runtime changes before preparing release: ' + name
+            # Use the proven committed bytes, then apply the reviewed native
+            # schema adapter. A dirty working tree cannot claim this commit.
+            content = recorded.stdout.replace(b'\r\n', b'\n').replace(b'clubora.', b'clubunio.')
             native = base64.b64decode(inventory['files'][name]) if inventory['files'][name] else None
             before[name] = sha(native) if native is not None else None
             if native is not None and native.replace(b'\r\n', b'\n') != content:
@@ -130,6 +146,8 @@ sys.stdout.buffer.write(b.getvalue())
         return
     if mode in ['qa', 'install', 'ddl']:
         assert not (env == 'prod' and mode == 'install'), 'PROD must use the gate'
+        manifest = json.loads((WORK / (env + '-payload.json')).read_text())
+        assert set(manifest['files']) == set(NAMES), 'Runtime scope changed; refresh inventory and prepare before QA or deployment'
         pin = sha((WORK / (env + '-payload.json')).read_bytes())
         destination = 'root@vps.clubunio.com' if mode in ['qa', 'ddl'] else host
         if mode == 'qa':

@@ -25,10 +25,12 @@
 <label class="cu-ai-span">{{ trans('ai_platform.billing.reason') }}<input name="reason" minlength="10" maxlength="500" required></label><button class="primary cu-ai-span">{{ trans('ai_platform.billing.save_reconciliation') }}</button></form>@endif
 </section>
 <section class="cu-ai-card"><h2>{{ trans('ai_platform.billing.preview') }}</h2>
+@unless($report['invoice_configuration_ready'] ?? false)<p role="status">{{ trans('ai_platform.invoice_not_configured') }}</p>@endunless
 @if($report['preview'])<p>{{ trans('ai_platform.billing.amount') }}: {{ number_format($report['preview']->total_minor/100,2,'.','') }}</p><p>{{ trans('ai_platform.billing.draft_hint') }}</p>
 @if($report['delivery'])<p>{{ trans('ai_platform.delivery_states.'.$report['delivery']->status) }} {{ $report['delivery']->invoice_id }}</p>@endif
-<form method="post" class="cu-ai-form-grid">@csrf<input type="hidden" name="operation" value="draft"><input type="hidden" name="month" value="{{ $month }}"><input type="hidden" name="preview_id" value="{{ $report['preview']->id }}"><input type="hidden" name="expected_fingerprint" value="{{ $report['preview']->fingerprint }}">
+@if($report['invoice_configuration_ready'] ?? false)<form method="post" class="cu-ai-form-grid">@csrf<input type="hidden" name="operation" value="draft"><input type="hidden" name="month" value="{{ $month }}"><input type="hidden" name="preview_id" value="{{ $report['preview']->id }}"><input type="hidden" name="expected_fingerprint" value="{{ $report['preview']->fingerprint }}">
 <label>{{ trans('ai_platform.billing.description') }}<input name="description" value="{{ trans('ai_platform.billing.default_description') }} {{ $month }}" maxlength="250" required></label><label>{{ trans('ai_platform.billing.reason') }}<input name="reason" minlength="10" maxlength="500" required></label><label class="cu-ai-span"><span><input type="checkbox" name="confirmed" value="1" required> {{ trans('ai_platform.billing.confirm_draft') }}</span></label><button class="primary cu-ai-span">{{ trans('ai_platform.billing.send_draft') }}</button></form>
+@endif
 @elseif(!$report['readiness'])<form method="post" class="cu-ai-form-grid">@csrf<input type="hidden" name="operation" value="preview"><input type="hidden" name="month" value="{{ $month }}"><input type="hidden" name="tariff_id" value="{{ $report['tariff']->id }}"><input type="hidden" name="reconciliation_id" value="{{ $report['reconciliation']->id }}"><label>{{ trans('ai_platform.billing.reason') }}<input name="reason" minlength="10" maxlength="500" required></label><button>{{ trans('ai_platform.billing.create_preview') }}</button></form>@else<p>{{ trans('ai_platform.billing.not_ready') }}</p>@endif
 </section></div>
 @endsection

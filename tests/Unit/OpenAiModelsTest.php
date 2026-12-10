@@ -61,6 +61,10 @@ final class OpenAiModelsTest extends TestCase
 
     public function test_training_retains_strict_retrieval_and_rejects_unreviewed_models(): void
     {
+        // The provider boundary now consults the policy registry even for legacy credentials.
+        config(['database.connections.clubunio'=>['driver'=>'sqlite','database'=>':memory:','prefix'=>'']]);
+        \Illuminate\Support\Facades\DB::purge('clubunio');
+        \Illuminate\Support\Facades\DB::connection('clubunio')->statement("ATTACH DATABASE ':memory:' AS clubora");
         Http::preventStrayRequests();
         Http::fake(['api.openai.com/v1/responses' => Http::response([], 503)]);
         $tenant = new \App\ClubUnio\Models\Tenant;

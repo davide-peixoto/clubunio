@@ -5,9 +5,11 @@ The transport reads only the explicitly listed paths from
 are merged with each native baseline; unrelated native adaptations are retained.
 There is no whole-repository replacement or secret/configuration-file promotion.
 
-Before release, commit the tested final source and regenerate every manifest.
-Working-tree manifests are permitted for copy rehearsals only; their base commit
-label must never be presented as evidence that unfinished code was released.
+Before preparing any bundle, commit every selected runtime path. The transport
+compares each file with its exact recorded commit bytes (normalising only line
+endings) and rejects dirty or untracked runtime files, including for copy tests.
+Regenerate every manifest after the final source changes; unrelated unselected
+documentation edits do not enter the application bundle.
 
 For each target, use `python tools/ai-platform-release.py ENV inventory`, then
 `prepare`, then `qa`. QA restores a fresh encrypted, verified database backup,
