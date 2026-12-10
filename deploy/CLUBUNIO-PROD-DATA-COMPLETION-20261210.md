@@ -1,5 +1,10 @@
 # SV Sissach: weitere Datenkorrekturen auf PROD (10.12.2026)
 
+Nachtrag 11.12.2026: Auch die zwei letzten Bexio-Rechnungen sind inzwischen auf PROD
+zugeordnet, beide PDFs live geprueft; alle 3362 Belege ohne Status-/Betraegdifferenz
+und ohne offenen Importfall. Die geloeschten Stammkontakte wurden nicht erfunden.
+[Abschliessender Live-Nachweis](CLUBUNIO-PROD-BEXIO-ORPHAN-HISTORY-20261211.md).
+
 ## Ausgefuehrt und live nachgelesen
 
 Release `11e7079106a24bf492dd8d8a3f6cd66d` auf **clubunio_prod angewandt**. Eigenstaendige

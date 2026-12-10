@@ -1,5 +1,14 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## PROD: alle 3362 Bexio-Rechnungen zugeordnet und live geprueft (11.12.2026)
+
+Auch die letzten zwei Rechnungen mit geloeschtem Stammkontakt anhand der
+authentifizierten Originalempfaenger eindeutig zugeordnet. Auf frischer PROD-Kopie
+geprueft, ueber das Release-Gate tatsaechlich angewandt und beide PDFs live gelesen.
+Alle 3362 Belege: 0 Status-/Betraegdifferenzen und 0 offene Rechnungs-Importfaelle.
+Keine unbekannte Kontaktnummer erfunden, keine vorhandenen Rechnungen ueberschrieben.
+[PROD-Abnahme und verbleibende benoetigte Angaben](CLUBUNIO-PROD-BEXIO-ORPHAN-HISTORY-20261211.md).
+
 ## Gesetzliche U18-Vertretungen auf PROD (11.12.2026)
 
 Genehmigte gesetzliche Vertretungen mit verifiziertem persönlichem Zugang
@@ -17,7 +26,7 @@ Code-Release mit 285 Erhaltungsprüfungen, ohne Tabellenmigration.
 - [x]16 offiziell noch unterminierte SFV-Spiele ohne falsche Platzbelegung;1130 Aussentrainingsvorkommen/0 Ueberlappung.
 - [x] Kopie19478/354 andere Tabellen erhalten; Gate285/Repeat0 und30 echte PROD-App-Benutzerchecks.
 - [ ] Fuer3 Familien eindeutigen Eltern-Login festlegen;6 Beziehungsangaben auf4 Kinder verteilt.
-- [ ]2 bei Bexio nicht abrufbare Quellkontakte klaeren; historisch fehlende Perioden/Mischleistungen erhalten.
+- [x]2 geloeschte Bexio-Kontakte ueber signierte Originalrechnungsidentitaet geloest; keine offenen Rechnungs-Importfaelle. Historisch fehlende Perioden/Mischleistungen erhalten.
 - [ ] Physischer Igloo-PIN-/Schlosstest durch Betreiber.
 
 Tatsaechlich auf clubunio_prod angewandt; keine Wiederaufnahme des PHPMaker-Abgleichs.
