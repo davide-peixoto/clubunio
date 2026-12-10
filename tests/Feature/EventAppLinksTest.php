@@ -41,6 +41,33 @@ class EventAppLinksTest extends TestCase
         (new EventAppLinks)->apple('unrelated.example');
     }
 
+    public function test_svs_production_has_its_own_store_ids_and_certificate(): void
+    {
+        config([
+            'clubunio-event-links.apple_team' => 'XP7296D478',
+            'clubunio-event-links.android_fingerprints.svs_test' => [str_repeat('ab', 32)],
+            'clubunio-event-links.android_fingerprints.svs_prod' => [],
+        ]);
+
+        $service = new EventAppLinks;
+        $host = 'my.svsissach.ch';
+        $this->assertSame([[
+            'appIDs' => ['XP7296D478.com.my.sportvereinSissach'],
+            'components' => [['/' => '/event-check-in/*']],
+        ]], $service->apple($host)['applinks']['details']);
+        $this->assertSame([], $service->android($host));
+
+        config(['clubunio-event-links.android_fingerprints.svs_prod' => [str_repeat('cd', 32)]]);
+        $this->get('https://'.$host.'/.well-known/assetlinks.json')->assertExactJson([[
+            'relation' => ['delegate_permission/common.handle_all_urls'],
+            'target' => [
+                'namespace' => 'android_app',
+                'package_name' => 'com.my.sportvereinsissach',
+                'sha256_cert_fingerprints' => [implode(':', array_fill(0, 32, 'CD'))],
+            ],
+        ]]);
+    }
+
     public function test_association_routes_are_public_https_json_without_redirects(): void
     {
         config(['clubunio-event-links.apple_team' => 'XP7296D478']);

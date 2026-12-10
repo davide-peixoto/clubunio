@@ -3,11 +3,13 @@
 $profiles = [
     'core' => ['ios' => 'com.my.clubunio.core', 'android' => 'com.my.clubunio.core', 'scheme' => 'com-my-clubunio-core-event', 'label' => 'ClubUnio'],
     'svs_test' => ['ios' => 'com.my.sportvereinSissach.test', 'android' => 'com.my.sportvereinsissach.test', 'scheme' => 'com-my-sportvereinsissach-test-event', 'label' => 'My SV Sissach Test'],
+    'svs_prod' => ['ios' => 'com.my.sportvereinSissach', 'android' => 'com.my.sportvereinsissach', 'scheme' => 'com-my-sportvereinsissach-event', 'label' => 'My SV Sissach'],
 ];
 $hosts = [
     'dev.clubunio.ch' => ['core'], 'stage.clubunio.com' => ['core'],
     'dev-clubunio.svsissach.ch' => ['svs_test', 'core'],
     'stage-clubunio.svsissach.ch' => ['svs_test', 'core'],
+    'my.svsissach.ch' => ['svs_prod'],
 ];
 $custom = json_decode((string) env('CLUBUNIO_EVENT_LINK_HOSTS', ''), true);
 if (is_array($custom)) $hosts = $custom;
@@ -22,5 +24,6 @@ return [
     'android_fingerprints' => [
         'core' => array_filter(array_map('trim', explode(',', (string) env('CLUBUNIO_APP_LINKS_ANDROID_CORE_SHA256', '')))),
         'svs_test' => array_filter(array_map('trim', explode(',', (string) env('CLUBUNIO_APP_LINKS_ANDROID_SVS_SHA256', '')))),
+        'svs_prod' => array_filter(array_map('trim', explode(',', (string) env('CLUBUNIO_APP_LINKS_ANDROID_SVS_PROD_SHA256', '')))),
     ],
 ];

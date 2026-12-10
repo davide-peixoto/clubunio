@@ -9,7 +9,14 @@ class EventAppLinks
         // Hostnames contain dots; use direct keys rather than Laravel dot notation.
         $ids = ((array) config('clubunio-event-links.host_profiles'))[strtolower($host)] ?? null;
         abort_unless(is_array($ids), 404);
-        return array_values(array_filter(array_map(fn ($id) => is_string($id) ? config('clubunio-event-links.profiles.'.$id) : null, $ids), 'is_array'));
+        $profiles = (array) config('clubunio-event-links.profiles');
+        $assigned = [];
+        foreach ($ids as $id) {
+            if (is_string($id) && is_array($profiles[$id] ?? null)) {
+                $assigned[$id] = $profiles[$id];
+            }
+        }
+        return $assigned;
     }
 
     public function apple(string $host): array
@@ -29,8 +36,7 @@ class EventAppLinks
     public function android(string $host): array
     {
         $result = [];
-        foreach ($this->profiles($host) as $profile) {
-            $key = $profile['android'] === 'com.my.clubunio.core' ? 'core' : 'svs_test';
+        foreach ($this->profiles($host) as $key => $profile) {
             $fingerprints = [];
             foreach ((array) config('clubunio-event-links.android_fingerprints.'.$key, []) as $fingerprint) {
                 $hex = strtoupper(str_replace(':', '', trim((string) $fingerprint)));
