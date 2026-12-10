@@ -1,0 +1,93 @@
+{
+  "release_id": "3b85e49939cd46719aa1fc2f07393d87",
+  "status": "passed",
+  "schema_sha256": "2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf",
+  "source_commit": "2b70c4d2d08f623f731ff916bee84d277ee40df2",
+  "native_checks": 285,
+  "repeat_writes": 0,
+  "live_writes": false,
+  "runtime_baseline_mismatches": [],
+  "completed_utc": "2026-12-10T11:22:24.886807+00:00",
+  "merge": {
+    "inserted": 0,
+    "updated": 92,
+    "missing_review": 0,
+    "conflicts": 0
+  },
+  "applied": true,
+  "only_domain_client_and_backchannel_allowlist": true,
+  "central_prod_up": 200,
+  "identity_ui_exactly_verified": true,
+  "accounts_or_roles_changed": false,
+  "provider_jobs_activated": false,
+  "live_sql_writes": false,
+  "database_migrations": false,
+  "import_permit_bound_to_release": true,
+  "configuration_matches_copy_candidate": true,
+  "identity_copy_checks": 22,
+  "application_copy_checks": 71,
+  "application_copy_unchanged_tables": 362,
+  "copy_runs": 2,
+  "owner_posix_fixture_branches": 2,
+  "client": "clubunio-sv-sissach-prod",
+  "theme": "sv-sissach-glass",
+  "public_http": {
+    "final_backend_verification": true,
+    "actual_user_mfa_login_performed": false,
+    "de": {
+      "login_http": 200,
+      "reset_http": 200,
+      "svs_css_verified": true,
+      "svs_logo_verified": true,
+      "native_login_fields": true,
+      "passkeys_visible": true,
+      "self_registration_disabled": true
+    },
+    "en": {
+      "login_http": 200,
+      "reset_http": 200,
+      "svs_css_verified": true,
+      "svs_logo_verified": true,
+      "native_login_fields": true,
+      "passkeys_visible": true,
+      "self_registration_disabled": true
+    },
+    "clubunio-verein-prod": {
+      "login_http": 200,
+      "clubunio_theme": true
+    },
+    "clubunio-platform-prod": {
+      "login_http": 200,
+      "clubunio_theme": true
+    },
+    "foreign_callback_http": 400,
+    "missing_pkce_rejected": true,
+    "client_secret_authenticated_without_user_tokens": true,
+    "https://my.svsissach.ch": {
+      "status": 302,
+      "client": "clubunio-sv-sissach-prod",
+      "callback_correct": true,
+      "pkce_s256": true
+    },
+    "https://app.clubunio.com": {
+      "status": 302,
+      "client": "clubunio-verein-prod",
+      "callback_correct": true,
+      "pkce_s256": true
+    },
+    "signage_http": 200,
+    "central_prod_up": 200,
+    "passed": true,
+    "checks": 27,
+    "emails_sent": false,
+    "provider_jobs_activated": false
+  },
+  "browser": {
+    "login_verified": true,
+    "reset_form_verified": true,
+    "brand": "SV Sissach",
+    "accent": "#b51c38",
+    "logo": "sv-sissach-glass/img/svs-logo.png"
+  },
+  "actual_user_mfa_login_performed": false
+}

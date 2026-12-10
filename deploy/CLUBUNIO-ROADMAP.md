@@ -1,5 +1,17 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## SV-Sissach-Anmeldedesign auf PROD (10.12.2026)
+
+- [x] Enger eigener OIDC-Client fuer my.svsissach.ch mit stabilem Vereinsdesign.
+- [x] Keycloak-Kopie22 geschuetzte Vergleiche und ausdruecklich freigegebener UI-Import.
+- [x] Zwei frische PROD-Kopien je71 Checks/362 Tabellen erhalten; eigenes Clientsecret.
+- [x] Backchannel-Allowlist, PKCE/MFA-Bindung und zentrale Clientauswahl geprueft.
+- [x] PROD-Wrapper285 Erhaltungschecks, Wiederholung0Writes, kein Live-Delta.
+- [x] 27 oeffentliche DE/EN-, Reset-, Callback-/Secret-/PKCE- und Signagepruefungen.
+- [x] Browser zeigt Vereinslogo/rote Akzente auf Login und Passwort-Reset-Seite.
+
+[Zuordnung und Releasebeleg](CLUBUNIO-SVS-DOMAIN-LOGIN-20261210.md).
+
 ## PROD-Kundendomains (10.12.2026)
 
 - [x] Cloudflare for SaaS freigeschaltet; Kundennameserver bleiben bestehen.

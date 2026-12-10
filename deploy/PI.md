@@ -1,5 +1,14 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## SV-Sissach-Anmeldung auf Kundendomain (10.12.2026)
+
+my.svsissach.ch nutzt jetzt den eigenen PROD-Client mit stabilem SV-Sissach-
+Design. DE/EN-Login und Passwort-Reset-Seite mit Vereinslogo/roten Akzenten
+geprueft; zentraler Login bleibt bei ClubUnio. Zwei frische PROD-Kopien je71
+Checks/362 unveraenderte Tabellen,22 Keycloak-Vergleiche, PROD-Gate285/Repeat0
+und27 oeffentliche Checks bestanden. Keine Fachdatenaenderung oder Live-Delta.
+[Zuordnung und Abnahme](CLUBUNIO-SVS-DOMAIN-LOGIN-20261210.md).
+
 ## PROD-Kundendomain angebunden (10.12.2026)
 
 my.svsissach.ch fuehrt ueber Cloudflare zur bestehenden PROD-Instanz;

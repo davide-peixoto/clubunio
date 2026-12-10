@@ -1,5 +1,10 @@
 # PROD-Kundendomain: my.svsissach.ch (10.12.2026)
 
+Nachtrag: Die Kundendomain verwendet inzwischen den eigenen Client mit
+SV-Sissach-Design. Die unten beschriebene erste OIDC-Anbindung wurde gezielt
+weitergefuehrt; zentrale ClubUnio-Clients bleiben bestehen.
+[Nachfolgender Designrelease und Abnahme](CLUBUNIO-SVS-DOMAIN-LOGIN-20261210.md).
+
 ## DNS und bestehende PROD-Instanz
 
 `app.clubunio.com` bleibt die zentrale produktive ClubUnio-Instanz mit derselben
