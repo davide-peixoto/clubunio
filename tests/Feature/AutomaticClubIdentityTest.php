@@ -40,7 +40,7 @@ class AutomaticClubIdentityTest extends TestCase
             'staff_functions(id integer primary key,tenant_id integer,code text,name text,active integer)',
             'technical_leads(id integer primary key,tenant_id integer,team_season_id integer,member_id integer,active integer)',
             'canonical_contacts(id integer primary key,tenant_id integer,kind text,name text,contact_name text,email text,login_email text)',
-            'member_representatives(id integer primary key,tenant_id integer,member_id integer,contact_id integer,state text,approved_by integer,approved_at text,login_enabled integer,right_view integer,right_schedule integer,right_documents integer,right_billing integer,right_update integer,valid_from text,valid_until text)',
+            'member_representatives(id integer primary key,tenant_id integer,member_id integer,contact_id integer,state text,approved_by integer,approved_at text,login_enabled integer,is_legal integer,right_view integer,right_schedule integer,right_documents integer,right_billing integer,right_update integer,valid_from text,valid_until text)',
         ] as $sql) $this->db->statement('CREATE TABLE clubora.'.$sql);
         $this->insert('tenants',['id'=>1,'slug'=>'synthetic','name'=>'Synthetic']);
         $this->insert('accounts',['id'=>1,'username'=>'member@example.invalid','display_name'=>'Ana Sample','password'=>'unusable','active'=>false,'api_only'=>false]);
@@ -184,7 +184,7 @@ class AutomaticClubIdentityTest extends TestCase
     {
         $this->db->table('clubora.members')->update(['email'=>null,'first_name'=>'Child','birth_date'=>'2016-01-01','mother_email'=>'stale@example.invalid','mother_name'=>'Stale Parent']);
         $this->insert('canonical_contacts',['id'=>1,'tenant_id'=>1,'kind'=>'person','name'=>'Ana Sample','email'=>'member@example.invalid','login_email'=>'member@example.invalid']);
-        $this->insert('member_representatives',['id'=>1,'tenant_id'=>1,'member_id'=>1,'contact_id'=>1,'state'=>'approved','approved_by'=>2,'approved_at'=>'2026-01-01','login_enabled'=>true,'right_view'=>true]);
+        $this->insert('member_representatives',['id'=>1,'tenant_id'=>1,'member_id'=>1,'contact_id'=>1,'state'=>'approved','approved_by'=>2,'approved_at'=>'2026-01-01','login_enabled'=>true,'is_legal'=>true,'right_view'=>false]);
         $service=app(AutomaticClubIdentity::class);$this->assertNull($service->candidates(Tenant::find(1),'stale@example.invalid','Stale','Parent'));
         $this->login();$link=$this->db->table('clubora.account_member_links')->sole();$this->assertSame(1,$link->representative_id);$this->assertSame('approved',$link->state);
         $this->db->table('clubora.member_representatives')->update(['state'=>'revoked']);$this->assertNull($service->candidates(Tenant::find(1),'member@example.invalid','Ana','Sample'));

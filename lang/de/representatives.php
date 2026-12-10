@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'automatic_minor_rights' => 'Genehmigte gesetzliche Vertretungen mit verifiziertem persönlichem Zugang erhalten für ihr minderjähriges Kind automatisch Zugriff auf alle fünf Bereiche. In anderen Fällen gelten die einzelnen Schalter und die bestehenden Freigaben.',
     'intake_help' => 'Für Minderjährige mindestens eine gültige gesetzliche Vertretung erfassen. Rechnungsempfänger ausdrücklich wählen; persönliche Zugriffsrechte werden separat geprüft.',
     'migration_review' => 'Bestehende Anmeldeangaben müssen für gesetzliche Vertretung oder Rechnungsempfang geprüft und vervollständigt werden.',
     'title' => 'Vertretungen', 'add' => 'Vertretung hinzufuegen', 'edit' => 'Vertretung bearbeiten',
