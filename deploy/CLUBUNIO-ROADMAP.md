@@ -1,5 +1,17 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## PROD: Elternsicht getrennt von Rechnungsempfaengermigration (10.12.2026)
+
+- [x] Fehlende persoenliche Kindersicht auf importiertefalse-Loginrechte eingegrenzt.
+- [x] Zwei bestaetigte Vaterbeziehungen nach Kopie23/Gate285 korrigiert.
+- [x] Zwoelf PROD-App-Benutzerchecks: beide Kinder in Liste/Teamprojektion/Dossier.
+- [x] Rolle, Mitglieder-/Rechnungsempfaengerdaten und andere Rechte erhalten.
+- [ ]343 weitere gesetzliche Vertretungsbeziehungen: gesonderter Loginabgleich.
+- [ ] Bei kommenden Testpersonen Elternrechte zusaetzlich zur Keycloak-Einladung pruefen.
+
+Die fruehere Liste0offen betraf Rechnungsempfaenger, keinen vollstaendigen
+Eltern-Loginabschluss. [Nachweis und Grenzen](CLUBUNIO-PARENT-LOGIN-PROD-20261210.md).
+
 ## PROD-Teststart (10.12.2026)
 
 - [x] Alban/Kiona und beide angeforderten Davide-Konten aktiv und wirksam berechtigt.
@@ -7,7 +19,7 @@
 - [x] Chat-Pilot aufgehoben; keine Einladung oder Benachrichtigung verschickt.
 - [x] Kopie17 Checks/362 Tabellen, exakter Chatpfad360 andere Tabellen erhalten.
 - [x] Gate285/Repeat0, frischer Quellvergleich0Delta, kein Live-Import.
-- [x] Mitglieder/Anmeldungen0 offen,34 Planlinks,0 Aussentrainingskonflikte.
+- [x] Rechnungsempfaenger-/Anmeldungsreview0 offen,34 Planlinks,0 Aussentrainingskonflikte.
 - [x] Keycloak-Service, SMTP-TLS/Auth, Bexio-JSON/PDF und beide PROD-Urspruenge geprueft.
 - [ ] Weitere Testpersonen nach Betreiberliste aktivieren; persoenliche Geraeteabnahme.
 - [ ] Igloo: persoenliche Boxen/Grants, Betriebsfreigaben und Hardwareabnahme.

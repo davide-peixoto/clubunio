@@ -1,0 +1,40 @@
+{
+  "status": "activated",
+  "release_id": "616597a69a7e4e9d9442682266da9ae8",
+  "source_commit": "52af097ae28eaf9d402b62cc43bdbf2ee8eb3461",
+  "completed_utc": "2026-12-10T18:35:01.450901+00:00",
+  "tenant_id": 12,
+  "parent_accounts_corrected": 1,
+  "children_corrected": 2,
+  "copy_checks": 23,
+  "copy_other_tables_preserved": 358,
+  "copy_total_tables": 362,
+  "app_user_readback_checks": 12,
+  "native_checks": 285,
+  "repeat_writes": 0,
+  "copy_source_delta": {
+    "inserted": 0,
+    "updated": 0,
+    "missing_review": 0,
+    "conflicts": 0
+  },
+  "runtime_baseline_mismatches": [],
+  "schema_sha256": "2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf",
+  "view_visible_children": 2,
+  "schedule_visible_children": 2,
+  "app_directory_children": 2,
+  "child_dossiers_readable": 2,
+  "roles_changed": false,
+  "member_records_changed": false,
+  "billing_recipient_records_changed": false,
+  "other_representative_capabilities_changed": false,
+  "emails_sent": 0,
+  "provider_actions": 0,
+  "live_phpmaker_import": false,
+  "remaining": {
+    "remaining_parent_relations_without_login": 343,
+    "pending_parent_links": 25,
+    "approved_parent_links": 3
+  },
+  "prod_up": 200
+}

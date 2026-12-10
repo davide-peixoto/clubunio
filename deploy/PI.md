@@ -1,5 +1,13 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## PROD: bestaetigte Kindersicht korrigiert (10.12.2026)
+
+Zwei importierte gesetzliche Vatervertretungen mit deaktivierten Loginrechten
+nach Kopie23/Gate285 korrigiert;12 produktive App-Benutzerchecks liefern beide
+Kinder, Termine und Dossiers. Keine Rollen-/Rechnungsempfaenger-/Provideraktion.
+343 andere gesetzliche Vertretungsbeziehungen bleiben als eigene Loginpendenz
+sichtbar. [Abnahme und Abgrenzung](CLUBUNIO-PARENT-LOGIN-PROD-20261210.md).
+
 ## PROD-Teststart (10.12.2026)
 
 Vier bestehende Zugaenge wirksam geprueft; Keycloak-Einladungsweg, allgemeine

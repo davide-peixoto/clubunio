@@ -46,7 +46,7 @@ allgemeine SMTP-, Marketing-, Provider- oder Zahlungseinstellung freigegeben.
 | Bereich | Nachweis / verbleibender Umfang |
 | --- | --- |
 | Schema |199 Migrationen ausgefuehrt; keine ausstehende Datei der nativen App.|
-| Mitglieder / Anmeldungen |Live-Fachlisten jeweils0 offen;216 Mitgliederfaelle erledigt,820 historische/inaktive Faelle bewusst ausgeklammert.|
+| Rechnungsempfaenger-/Anmeldungsreview |Live-Fachlisten jeweils0 offen;216 Mitgliederfaelle erledigt,820 historische/inaktive Faelle bewusst ausgeklammert.|
 | Rechnungsempfaenger |Abschlussvorschau0 offene Selbst-Fallbacks/0 neu zu verknuepfende Vertreter; bestehende kanonische Entscheidungen erhalten.|
 | Trainingsplaene |34 verifizierte Verknuepfungen,0 fehlende Planlinks. Historische Reviewkennzeichen bleiben als Archivnachweise erhalten;19 Qualitaetsprueffaelle sind kein fehlender Erstimport.|
 | Planung |1'452 Vorkommen10.12.2026 bis30.06.2027 geprueft;0 Konfliktreferenzen bei Aussentrainings,0 abgesagte Eintraege in der Belegungsprojektion.|
@@ -114,3 +114,12 @@ Rueckweg nur fuer die drei belegten Flags und die unveraenderte eigene
 Chatrevision; keine ganze Datenbank oder spaetere Fachbearbeitung ersetzen.
 Konfigurationsaustausch erhaelt UID/GID, Dateimodus und POSIX-ACLs.
 Gesamttest vor Push und exakten neuen GitHub-Status pruefen.
+
+## Nachtrag: Eltern-Loginrechte
+
+Die oben genannten0 offenen Mitgliederfaelle messen Rechnungsempfaenger, nicht
+Eltern-Loginrechte. Nach der persoenlichen Rueckmeldung wurden zwei bestaetigte
+Vaterbeziehungen korrigiert; beide Kinder sind produktiv in App und Dossiers
+sichtbar.343 weitere gesetzliche Vertretungsbeziehungen brauchen gesonderten
+Loginabgleich. Keine pauschale Elternfreigabe durch Teststart oder Einladung.
+[Ursache und aktueller Restbestand](CLUBUNIO-PARENT-LOGIN-PROD-20261210.md).

@@ -1,11 +1,21 @@
 # ClubUnio
 
+## PROD: Kindersicht und Eltern-Loginmigration (10.12.2026)
+
+Zwei bestaetigte Vatervertretungen hatten nach dem Kontaktimport keine
+Login-/Ansicht-/Terminrechte. Nach Kopie23/Gate285 sind beide Kinder in
+App-Mitgliederliste, Teamprojektion und Dossier sichtbar;12 produktive
+App-Benutzerchecks bestanden. Rolle und Rechnungsempfaenger erhalten.
+343 weitere gesetzliche Vertretungsbeziehungen brauchen separaten Loginabgleich;
+die Rechnungsempfaengerliste0offen ist dafuer kein Abschlussnachweis.
+[Ursache, Korrektur und Restbestand](deploy/CLUBUNIO-PARENT-LOGIN-PROD-20261210.md).
+
 ## PROD-Teststart und verbleibende Fachfaelle (10.12.2026)
 
 Vier persoenliche Testzugaenge geprueft; Plattform-Keycloak-Einladungen, allgemeine
 Vorstartsperre und Chat-Pilotfilter gezielt freigegeben. Frische PROD-Kopie17
 Checks, Gate285/Repeat0, eingefrorener Quellvergleich0Delta; Live-Importer bleibt
-beendet. Mitglieder/Anmeldungen0 offen,34 Trainingsplaene verknuepft. Verbleibende
+beendet. Rechnungsempfaenger-/Anmeldungsreview0 offen,34 Trainingsplaene verknuepft. Verbleibende
 Spiel-/Rechnungs-/Igloo-Faelle und Grenzen der Selbstregistrierung sind benannt.
 [Abnahme und Testablauf](deploy/CLUBUNIO-PROD-TESTSTART-20261210.md).
 
