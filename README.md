@@ -1,5 +1,14 @@
 # ClubUnio
 
+## PROD-Teststart und verbleibende Fachfaelle (10.12.2026)
+
+Vier persoenliche Testzugaenge geprueft; Plattform-Keycloak-Einladungen, allgemeine
+Vorstartsperre und Chat-Pilotfilter gezielt freigegeben. Frische PROD-Kopie17
+Checks, Gate285/Repeat0, eingefrorener Quellvergleich0Delta; Live-Importer bleibt
+beendet. Mitglieder/Anmeldungen0 offen,34 Trainingsplaene verknuepft. Verbleibende
+Spiel-/Rechnungs-/Igloo-Faelle und Grenzen der Selbstregistrierung sind benannt.
+[Abnahme und Testablauf](deploy/CLUBUNIO-PROD-TESTSTART-20261210.md).
+
 ## PROD:500 nach Login korrigiert (10.12.2026)
 
 Fehlende Ursprungsvariablen in der nativen Sitzungspruefung ergaenzt; bestehende

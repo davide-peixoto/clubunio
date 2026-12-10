@@ -1,5 +1,24 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## PROD-Teststart (10.12.2026)
+
+- [x] Alban/Kiona und beide angeforderten Davide-Konten aktiv und wirksam berechtigt.
+- [x] Plattform-Keycloak-Einladungen und allgemeine Vorstartsperre gezielt freigegeben.
+- [x] Chat-Pilot aufgehoben; keine Einladung oder Benachrichtigung verschickt.
+- [x] Kopie17 Checks/362 Tabellen, exakter Chatpfad360 andere Tabellen erhalten.
+- [x] Gate285/Repeat0, frischer Quellvergleich0Delta, kein Live-Import.
+- [x] Mitglieder/Anmeldungen0 offen,34 Planlinks,0 Aussentrainingskonflikte.
+- [x] Keycloak-Service, SMTP-TLS/Auth, Bexio-JSON/PDF und beide PROD-Urspruenge geprueft.
+- [ ] Weitere Testpersonen nach Betreiberliste aktivieren; persoenliche Geraeteabnahme.
+- [ ] Igloo: persoenliche Boxen/Grants, Betriebsfreigaben und Hardwareabnahme.
+- [ ] Sieben Spielueberlappungspaare mit00:00-Platzhalterzeiten fachlich terminieren.
+- [ ] Acht Bexio-Bindungs-/404-Faelle,13 mehrdeutige Rechnungsklassifikationen.
+- [ ] Oeffentliche Selbst-/Vereinsregistrierung auf Kundendomain separat abnehmen.
+
+Hallentermine/Platzsperren erhalten; alte Elternkandidaten nicht pauschal freigegeben.
+Der regelmaessige PHPMaker-Abgleich bleibt beendet.
+[Pruefung und verbleibende Grenzen](CLUBUNIO-PROD-TESTSTART-20261210.md).
+
 ## PROD: authentifizierter Aufruf nach Login (10.12.2026)
 
 - [x] 500 auf frischer PROD-Kopie durch originale Sitzungs-Middleware reproduziert.

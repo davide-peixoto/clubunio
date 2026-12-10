@@ -1,5 +1,13 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## PROD-Teststart (10.12.2026)
+
+Vier bestehende Zugaenge wirksam geprueft; Keycloak-Einladungsweg, allgemeine
+Vorstartsperre und Chat-Pilotfilter nach Kopie17/Gate285/Repeat0 freigegeben.
+Keine Nachrichten oder Live-Importe. Sourcevergleich auf Kopie0Delta; beendeter
+PHPMaker-Runner bleibt beendet. Fachliche und physische Grenzen ausdruecklich
+aufgelistet: [Abnahme und Testablauf](CLUBUNIO-PROD-TESTSTART-20261210.md).
+
 ## PROD:500 nach Login korrigiert (10.12.2026)
 
 Fehlende Ursprungsvariablen in der nativen Sitzungspruefung ergaenzt; bestehende

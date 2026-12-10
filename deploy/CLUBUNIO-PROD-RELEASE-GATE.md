@@ -1,5 +1,11 @@
 # Verbindlicher PROD-Release mit SV-Sissach-Importvertrag
 
+Betriebsnachtrag10.12.2026: Der Betreiber hat den normalen PHPMaker-Abgleich
+beendet; die12-Stunden-Automation wurde entfernt. Das Erhaltungs-/Release-Gate
+bleibt verbindlich. Ein export-only Snapshot fuer Kopietests startet keinen
+normalen Live-Import und erteilt keine neue Freigabe fuer einen solchen Lauf.
+[Teststart und aktueller Stand](CLUBUNIO-PROD-TESTSTART-20261210.md).
+
 Betreiberfreigabe 02.12.2026: Schemaabgleich kuenftig im Releaseprozess und
 weiterhin zuerst auf einer PROD-Kopie testen. Der bestehende12-Stunden-Importer
 bleibt streng; der Release liefert ihm rechtzeitig den geprueften Zielvertrag.

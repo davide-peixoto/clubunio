@@ -137,3 +137,12 @@ Für Stage gelten diese Prüfschritte
 4. Unter **Spesen** einen synthetischen Beleg als Entwurf erfassen.
 5. Mit den Reviewer-Konten den Zugriff auf andere Vereine, fremde
    Mitglieder und die Plattform prüfen.
+
+## Nachtrag: Vorstartsperre aufgehoben
+
+Am10.12.2026 um19:13 Europe/Zurich wurde die allgemeine Vorstartsperre
+auf Betreiberauftrag nach frischer PROD-Kopie und Release-Gate aufgehoben.
+Die oben dokumentierte fruehere Versandsperre beschreibt den damaligen Stand.
+Push-Registry und Providerkonfiguration blieben unveraendert, keine Nachricht
+wurde gesendet. Persoenliche Registrierung/Zustellung auf den Testgeraeten
+bleibt abzunehmen. [Abnahme und Grenzen](CLUBUNIO-PROD-TESTSTART-20261210.md).

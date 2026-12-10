@@ -1,0 +1,117 @@
+{
+  "release_id": "acdf5a4d0af64e809448e8b0e4230090",
+  "source_commit": "ec96820c525f3b81d2c8df05bbb84f4ec5670abe",
+  "completed_utc": "2026-12-10T18:13:09.398269+00:00",
+  "status": "activated",
+  "tenant_id": 12,
+  "schema_sha256": "2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf",
+  "native_checks": 285,
+  "repeat_writes": 0,
+  "runtime_baseline_mismatches": [],
+  "copy_source_delta": {
+    "inserted": 0,
+    "updated": 0,
+    "missing_review": 0,
+    "conflicts": 0
+  },
+  "accounts_checked": [
+    88,
+    105,
+    106,
+    130
+  ],
+  "copy_checks": 17,
+  "rollback_unchanged_tables": 362,
+  "exact_chat_change_other_tables_preserved": 360,
+  "runtime_after": {
+    "migration_enabled": true,
+    "delivery_allowed": true,
+    "automatic_identity": true,
+    "parent_access": true,
+    "chat_mode": "all",
+    "smtp_enabled": false,
+    "accounts": {
+      "88": {
+        "active": true,
+        "portal": true,
+        "chat": true
+      },
+      "105": {
+        "active": true,
+        "portal": true,
+        "chat": true
+      },
+      "106": {
+        "active": true,
+        "portal": true,
+        "chat": true
+      },
+      "130": {
+        "active": true,
+        "portal": true,
+        "chat": true
+      }
+    }
+  },
+  "http_after": [
+    {
+      "host": "app.clubunio.com",
+      "path": "/up",
+      "status": 200
+    },
+    {
+      "host": "my.svsissach.ch",
+      "path": "/up",
+      "status": 200
+    },
+    {
+      "host": "my.svsissach.ch",
+      "path": "/login",
+      "status": 302
+    },
+    {
+      "host": "my.svsissach.ch",
+      "path": "/signage",
+      "status": 200
+    },
+    {
+      "host": "my.svsissach.ch",
+      "path": "/api/mobile/v1/public/bootstrap",
+      "status": 200,
+      "flags": {
+        "maintenanceMode": false,
+        "maintenanceMessage": null,
+        "loginAllowed": true,
+        "registrationActive": false,
+        "membershipActive": false,
+        "roleGuideAvailable": false,
+        "pushAdminAvailable": false,
+        "passwordLoginAvailable": false,
+        "strongLoginAvailable": false,
+        "keycloakLoginAvailable": true
+      }
+    }
+  ],
+  "smtp_readiness": {
+    "sent_messages": 0,
+    "tls_verified": true,
+    "smtp_auth_status": 235,
+    "authenticated": true
+  },
+  "invitations_sent": 0,
+  "mails_sent": 0,
+  "provider_pin_actions": 0,
+  "bexio_attention_cases_rechecked": 8,
+  "bexio_pdf_valid": true,
+  "member_review_open": 0,
+  "registration_review_open": 0,
+  "verified_training_plan_links": 34,
+  "training_plan_missing_links": 0,
+  "outdoor_training_conflicts": 0,
+  "spring_match_placeholder_conflict_pairs": 7,
+  "hall_changes": false,
+  "legacy_parent_candidates_not_bulk_approved": 27,
+  "igloohome_personal_boxes": 0,
+  "live_phpmaker_import": false,
+  "recurring_phpmaker_sync": "ended"
+}
