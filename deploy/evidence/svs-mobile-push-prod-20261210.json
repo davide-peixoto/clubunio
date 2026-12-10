@@ -1,0 +1,24 @@
+{
+  "release_id": "3c9fabc3e75d4b6cb00cf9115de9afc6",
+  "source_commit": "1d35c37823e6164c20c0686703334913c3e25035",
+  "status": "activated",
+  "tenant": 12,
+  "origin": "https://my.svsissach.ch",
+  "firebase_project": "my-sv-sissach",
+  "native_app_ids": {
+    "ios": "com.my.sportvereinSissach",
+    "android": "com.my.sportvereinsissach"
+  },
+  "credential_matches_archived_legacy_import": true,
+  "fcm_oauth_verified": true,
+  "fcm_validate_only_status": 200,
+  "push_sent": false,
+  "general_delivery_held": true,
+  "live_app_user_read_only_checks": 8,
+  "copy_push_checks": 9,
+  "copy_native_preservation_checks": 285,
+  "copy_repeat_writes": 0,
+  "live_import_writes": false,
+  "runtime_baseline_mismatches": [],
+  "schema_sha256": "2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf"
+}

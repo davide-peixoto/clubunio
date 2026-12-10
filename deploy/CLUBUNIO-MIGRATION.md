@@ -6,8 +6,11 @@ Mobile-Bootstrap und Apple-/Android-App-Links für `my.svsissach.ch`
 produktiv freigegeben. 12 native App-Prüfungen auf der PROD-Kopie;
 285 Checks im Importvertrag, gleiches Schema und Wiederholung ohne
 Schreibvorgänge. Der native Anmeldepfad erreicht Keycloak über den
-richtigen Clubclient. Geräte-Login, Push-Dienstkonto, iOS-Provisionierung
-und Store-Review-Zugänge bleiben offene Abnahmen.
+richtigen Clubclient. Die Push-Registry für beide Vereinskennungen ist
+mit dem wiederverwendeten Firebase-Dienstkonto auf PROD eingerichtet.
+Der allgemeine Versand bleibt gesperrt. Beide Review-Konten für den
+synthetischen Stage-Mandanten sind aktiv und getestet. Geräte-Login,
+iOS-Provisionierung und Push-Zustellung bleiben offene Abnahmen.
 [Freigabe und Releasebeleg](CLUBUNIO-SVS-MOBILE-PROD-20261210.md).
 
 ## DNS-Wechsel zu Cloudflare bei Namecheap (09.12.2026)

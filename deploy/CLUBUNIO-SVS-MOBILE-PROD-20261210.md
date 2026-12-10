@@ -43,11 +43,26 @@ Das Firebase-Projekt für beide Vereinskennungen ist `my-sv-sissach`.
 Im Sissacher Firebase-Konto ist FCM HTTP v1 aktiv. Die iOS-App hat
 APNs-Schlüssel für Entwicklung und Produktion. Die vorhandenen
 Dienstkontodateien auf dem Arbeitsplatz gehören zu `clubunio-e8d01`.
-Im alten SV-Sissach-App-Repository wurden die beiden Clientdateien
-gefunden. Ein Dienstkontoschlüssel war dort nicht vorhanden. Sobald der
-berechtigte FCM-Zugang verfügbar ist, müssen beide Vereinspakete in
-`CLUBUNIO_MOBILE_PUSH_APPS` an dieses Projekt, Mandant 12 und die
-exakte PROD-Origin gebunden werden.
+Die frühere Übernahme aus dem alten Backend hat das Vereins-Dienstkonto
+bereits verschlüsselt unter `FCM_SERVICE_ACCOUNT_JSON` in Mandant 12
+hinterlegt. Der Schlüssel entspricht dem privaten Importbeleg vom
+02.12.2026. Der OAuth- und der FCM-HTTP-v1-Test mit `validate_only`
+waren erfolgreich. Der Test sendete keine Benachrichtigung.
+
+Release `3c9fabc3e75d4b6cb00cf9115de9afc6` hat die beiden
+Vereinskennungen in der PROD-Push-Registry aktiviert. Beide Einträge
+sind an Mandant 12, `https://my.svsissach.ch` und das Vereinsprojekt
+gebunden. Die App liest den vorhandenen Schlüssel über eine private,
+für den PROD-App-Benutzer lesbare Datei. Die Core-Einträge blieben
+erhalten. Neun Push-Prüfungen auf der Kopie, acht weitere lesend als
+tatsächlicher PROD-App-Benutzer und 285 Checks im Release-Gate bestanden.
+
+Die allgemeine PROD-Versandsperre ist weiterhin wirksam. Die App kann
+daher noch keine produktiven Pushs zustellen. Private Release- und
+Vorherbilder liegen in `/root/clubunio-releases/svs-mobile-push-20261210`.
+Die unabhängigen Zuordnungen wurden auch über Apples AASA-CDN und
+Googles Digital Asset Links geprüft.
+[Sanitisierter Push-Beleg](evidence/svs-mobile-push-prod-20261210.json).
 
 Am 10.12.2026 wurde Associated Domains für die bestehende iOS-App-ID
 aktiviert und nach erneutem Öffnen geprüft. Push Notifications war
@@ -65,20 +80,29 @@ Serverseite separat.
 
 ## Review-Testzugänge
 
-Je ein Konto für Apple und Google mit rein synthetischen Vereinsdaten
-vorbereiten. Die bestehende Stage-Review-Instanz ist ausserhalb des
-festen PROD-Profils. Für die Store-Binärdatei muss der Review-Einstieg
-einen isolierten Datensatz erreichbar machen. Das Konto darf weder
-den produktiven SV-Sissach-Datenbestand noch Plattformzugriff erhalten.
-Vor dem Hinterlegen der Zugänge im Store die Anmeldung mit der
-einzureichenden Binärdatei reproduzieren. Zugangsdaten bleiben in
-privater Ablage.
+Die beiden vorbereiteten Konten wurden auf ausdrücklichen Auftrag
+ausschliesslich auf Stage aktiviert. Sie haben jeweils genau eine
+Trainerzuordnung im synthetischen Mandanten 184, private Ablage und
+keinen Plattformzugriff. Das produktive Vereinsprofil bleibt fest
+an Mandant 12 gebunden. In den Stores sind die Stage-Zugänge daher
+noch nicht als Zugang für die PROD-Binärdatei eingetragen.
 
-Die lesende Stage-Abnahme vom 10.12.2026 hat beide isolierten Konten
-im synthetischen Mandanten 184, jeweils genau eine Trainerzuordnung,
-die private Ablage und sechs synthetische Mitglieder bestätigt. Die
-Konten sind weiterhin im Status `pending_keycloak`. Die Prüfung der
-Einreichung verwendet nach verfügbarer Verknüpfung diese Schritte
+Der vollständige native HTTPS-Anmeldeablauf war für beide Konten
+erfolgreich, einschliesslich Keycloak, Rücksprung und Token-Einlösung.
+Profil, Bootstrap, My Teams, Teamplanung und Mitglieder lieferten 200.
+Der Zugriff auf SV Sissach Stage lieferte 403. Beide Testsitzungen
+wurden widerrufen.
+
+Die native Stage-Pilotliste erhielt genau die beiden Reviewkonten.
+Bei der Profilprüfung wurde ausserdem eine fehlende Initialisierung
+der Foto-Berechtigung entdeckt. Sie verwendet jetzt die vorhandene
+Berechtigungsprüfung. Der Stage-Adapter hat 14 lesende Prüfungen
+bestanden. [Reproduzierbarer Stage-Patch](runtime-adapters/stage-store-review-20261210.patch).
+
+Die privaten Zugangsdaten liegen auf dem VPS unter
+`/root/clubunio-review/stage/credentials.json` und auf dem
+Betreiberarbeitsplatz in `C:\ClubUnio-Secrets\store-review`.
+Für Stage gelten diese Prüfschritte
 
 1. Im signierten Build anmelden und den sichtbaren Demoverein prüfen.
 2. Einen Demotermin unter **Termine** öffnen und die Teilnahme bestätigen.

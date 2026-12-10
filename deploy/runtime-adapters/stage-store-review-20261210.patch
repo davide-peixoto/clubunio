@@ -1,0 +1,31 @@
+--- a/app/ClubUnio/Mobile/StageMobilePilot.php
++++ b/app/ClubUnio/Mobile/StageMobilePilot.php
+@@ -19,6 +19,7 @@
+         return $slug === match ($username) {
+             self::REVIEW_ACCOUNT => 'sv-sissach-refresh',
+             self::TRAINER_ACCOUNT => 'sv-sissach',
++            'review.apple@clubunio.com', 'review.google@clubunio.com' => 'clubunio-store-review',
+             default => self::TENANT,
+         };
+     }
+--- a/app/ClubUnio/Mobile/MobileAccountController.php
++++ b/app/ClubUnio/Mobile/MobileAccountController.php
+@@ -5,6 +5,8 @@
+ use App\ClubUnio\Models\Account;
+ use App\ClubUnio\Services\KeycloakAccountConsole;
+ use App\ClubUnio\Services\ModulePermissionService;
++use App\ClubUnio\Services\ProfilePhotoService;
++use App\ClubUnio\Services\TenantDomainService;
+ use Illuminate\Http\Request;
+ use Illuminate\Support\Facades\DB;
+ use Illuminate\Support\Facades\Hash;
+@@ -17,6 +19,9 @@
+     {
+         $actor = $request->attributes->get('mobile.actor');
+         $language = app(MobileLanguages::class)->forAccount($actor);
++        $photoAllowed = app(ProfilePhotoService::class)->canUpload(
++            $actor, app(TenantDomainService::class)->resolve($request),
++        );
+         return response()->json(['data' => ['id' => (int) $actor->id,
+             'username' => $actor->username, 'name' => $actor->display_name,
+             'language' => $language['language'], 'language_policy' => $language['language_policy'], 'language_fallback' => $language['language_fallback'],
