@@ -1,0 +1,19 @@
+{
+  "release_id": "28583acce6db4068a1e2c2a4d7801bc2",
+  "status": "passed",
+  "native_checks": 285,
+  "repeat_writes": 0,
+  "live_delta_executed": false,
+  "schema_sha256": "2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf",
+  "runtime_baseline_mismatches": [],
+  "tls_new_private_key_installed": true,
+  "public_new_certificate_verified": true,
+  "old_certificate_revoked": true,
+  "domain_copy_checks": 8,
+  "domain_copy_preserved_tables": 362,
+  "customer_domain_activated": false,
+  "customer_dns_changed": false,
+  "fallback_origin_configured": false,
+  "custom_hostname_status": "pending",
+  "custom_hostname_ssl_status": "pending_validation"
+}

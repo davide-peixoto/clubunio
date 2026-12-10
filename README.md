@@ -1,5 +1,12 @@
 # ClubUnio
 
+## PROD-Kundendomain vorbereitet (10.12.2026)
+
+Cloudflare for SaaS freigeschaltet, my.svsissach.ch zur Vorvalidierung angelegt.
+Kunde verwaltet seine DNS selbst. Acht native Tests auf frischer PROD-Kopie,
+362 Tabellen unveraendert; noch keine produktive Domain-/Traffic-Umschaltung.
+[DNS-Verfahren, Abnahme und offene Voraussetzungen](deploy/CLUBUNIO-CUSTOM-DOMAIN-PROD-20261210.md).
+
 ## main auf DEV, Stage und PROD nachgezogen (09.12.2026)
 
 Anwendungsstand `0ae9a22f` mit den nativen Sicherheits-/Umgebungsadaptern sowie

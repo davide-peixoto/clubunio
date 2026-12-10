@@ -1,5 +1,15 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## PROD-Kundendomains (10.12.2026)
+
+- [x] Cloudflare for SaaS durch Betreiber freigeschaltet; Kundennameserver bleiben bestehen.
+- [x] Exakten Host my.svsissach.ch mit Besitznachweis und delegierter DCV vorbereitet.
+- [x] Frische native PROD-Kopie:8 Pruefungen,362 Tabellen unveraendert; keine Aktivierung.
+- [ ] Kunden-DNS-Nachweise, Fallback/Origin-TLS, OIDC und Signage vollstaendig abnehmen.
+- [ ] Traffic-CNAME erst nach gepruefter PROD-Promotion freigeben.
+
+[Abnahme und Voraussetzungen](CLUBUNIO-CUSTOM-DOMAIN-PROD-20261210.md).
+
 ## main-Promotion auf alle Instanzen (09.12.2026)
 
 - [x] main-Anwendungsstand0ae9a22f mit nativen Erweiterungen auf DEV/Stage/PROD.
