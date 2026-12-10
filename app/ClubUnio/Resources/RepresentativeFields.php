@@ -35,7 +35,8 @@ final class RepresentativeFields
         $fields = [Hidden::make('revision')->default(0), ...self::contact($tenant),
             Select::make('state')->label(trans('representatives.state'))->required()->default('approved')
                 ->options(collect(['pending','approved','revoked'])->mapWithKeys(fn ($key) => [$key => trans('representatives.'.$key)])->all())];
-        foreach (RepresentativeService::RIGHTS as $right) $fields[] = Toggle::make('right_'.$right)->label(trans('representatives.'.$right))->default($right === 'view');
+        foreach (RepresentativeService::RIGHTS as $right) $fields[] = Toggle::make('right_'.$right)->label(trans('representatives.'.$right))->default($right === 'view')
+            ->helperText($right === 'view' ? trans('representatives.automatic_minor_rights') : null);
         foreach ($fields as $field) $field->translateLabel(false);
         return $fields;
     }

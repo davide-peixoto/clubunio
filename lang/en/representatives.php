@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'automatic_minor_rights' => 'Approved legal representatives with verified personal access automatically receive access to all five areas for their minor child. In other cases, the individual switches and existing approvals apply.',
     'intake_help' => 'For minors, enter at least one valid legal representative. Select the billing recipient explicitly; personal access rights are checked separately.',
     'migration_review' => 'Existing application details require review and completion for legal representation or billing.',
     'title' => 'Representatives', 'add' => 'Add representative', 'edit' => 'Edit representative',
