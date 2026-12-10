@@ -88,6 +88,8 @@ class PitchPlanningProjection
         foreach (Competition::where('tenant_id', $tenant->id)->where('active', true)->whereBetween('plays_on', [$queryFrom, $to])->get() as $competition) {
             $setting = $settings->get($competition->id);
             if ($setting?->withdrawn || ! $competition->field_id || ! $competition->starts_at) continue;
+            // Federation date-only placeholders do not establish a physical reservation.
+            if ($competition->source === 'SFV' && in_array((string) $competition->starts_at, ['00:00', '00:00:00'], true)) continue;
             $entry = $this->competition($competition, $setting, ($teams->get($competition->id) ?? collect())->pluck('team_season_id')->all());
             $entries[] = $entry;
         }
