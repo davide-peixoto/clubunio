@@ -2,8 +2,8 @@
 
 namespace App\ClubUnio\Mobile;
 
-use App\ClubUnio\Models\{Account, Member, MemberChangeRequest, Tenant};
-use App\ClubUnio\Services\{InvoiceAccessService, InvoiceTaxService, MemberAccessService, MemberChangeService, MemberService, ModulePermissionService, MemberTeamAccessService};
+use App\ClubUnio\Models\{Account, Member, MemberChangeRequest, MemberRepresentative, Tenant};
+use App\ClubUnio\Services\{InvoiceAccessService, InvoiceTaxService, MemberAccessService, MemberChangeService, MemberService, ModulePermissionService, MemberTeamAccessService, RepresentativeService};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -14,6 +14,7 @@ final class MobileMemberData
         'Mobile' => 'mobile', 'Email' => 'email', 'Homepage' => 'website', 'Mutter' => 'mother_name', 'MobileMutter' => 'mother_mobile',
         'EmailMutter' => 'mother_email', 'Vater' => 'father_name', 'MobileVater' => 'father_mobile', 'EmailVater' => 'father_email', 'RechnungAn' => 'billing_recipient_id'];
     public const CLASSIFICATION = ['Status' => 'status_id', 'MitgliederArt' => 'type_id'];
+    private const LEGACY_PARENT_FIELDS = ['Mutter', 'MobileMutter', 'EmailMutter', 'Vater', 'MobileVater', 'EmailVater'];
     public const STATES = ['pending' => 'OFFEN', 'approved' => 'GENEHMIGT', 'rejected' => 'ABGELEHNT', 'withdrawn' => 'ZURUECKGEZOGEN'];
 
     public function table(Tenant $tenant, string $table) { return DB::connection('clubunio')->table('clubora.'.$table)->where('tenant_id', $tenant->id); }
@@ -63,6 +64,8 @@ final class MobileMemberData
         if ($direct && $this->canEditClassification($actor, $tenant)) {
             $fields = [...$fields, ...array_keys(self::CLASSIFICATION)];
         }
+        $representativesEnabled = app(RepresentativeService::class)->enabled($tenant);
+        if ($representativesEnabled) $fields = array_values(array_diff($fields, self::LEGACY_PARENT_FIELDS));
         $canonicalBilling = app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->enabled($tenant);
         if ($canonicalBilling) $fields = array_values(array_diff($fields, ['RechnungAn']));
         if (! $direct) { $fields = array_values(array_diff($fields, ['Homepage'])); }
@@ -71,7 +74,7 @@ final class MobileMemberData
         $documents = !$teamRestricted && (bool) config('clubunio-mobile.native_documents_enabled', false) && in_array('member-documents-v1', $features, true)
             && (($own && $this->represented($actor, $tenant, $id, 'documents')) || app(ModulePermissionService::class)->allows($actor, $tenant, 'documents', 'view'));
         $dto = ['MitgliederID' => (int) $m->id, 'Vorname' => $m->first_name, 'Nachname' => $m->last_name,
-            'CanManageRepresentatives' => !$teamRestricted && app(\App\ClubUnio\Services\RepresentativeService::class)->enabled($tenant)
+            'CanManageRepresentatives' => !$teamRestricted && !$m->archived_at && $representativesEnabled
                 && ! $actor->api_only && ($actor->fresh()?->hasUnrestrictedBackofficeAccess($tenant) ?? false),
             'Email' => $m->email, 'Mobile' => $m->mobile, 'Ort' => $m->city, 'CanEdit' => $editable,
             'ChangeMode' => $editable ? ($direct ? 'direct' : 'request') : 'none', 'EditableFields' => $fields,
@@ -81,6 +84,9 @@ final class MobileMemberData
                 && in_array('member-id-card-v1', $features, true)
                 && ($own || app(ModulePermissionService::class)->allows($actor, $tenant, 'members', 'view'))];
         if (! $full) { return $dto; }
+        if ($representativesEnabled) {
+            $dto['Representatives'] = $this->representativeContacts($tenant, $id);
+        }
         foreach (['Status' => ['member_statuses', 'status_id'], 'MitgliederArt' => ['member_types', 'type_id']] as $key => [$table, $column]) {
             $lookup = $m->{$column} ? $this->table($tenant, $table)->where('id', $m->{$column})->first(['id', 'name']) : null;
             $dto[$key] = $lookup?->id;
@@ -113,6 +119,28 @@ final class MobileMemberData
         return $dto;
     }
 
+    public function representativeContacts(Tenant $tenant, int $memberId): array
+    {
+        $today = now('Europe/Zurich')->toDateString();
+        return MemberRepresentative::withoutGlobalScopes()->where('tenant_id', $tenant->id)
+            ->where('member_id', $memberId)->where('state', 'approved')
+            ->where(fn ($q) => $q->whereNull('valid_from')->orWhere('valid_from', '<=', $today))
+            ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', $today))
+            ->with([
+                'contact' => fn ($q) => $q->withoutGlobalScopes()->where('tenant_id', $tenant->id),
+                'relationType' => fn ($q) => $q->withoutGlobalScopes()->where('tenant_id', $tenant->id),
+            ])->orderByDesc('is_legal')->orderBy('id')->get()
+            ->filter(fn ($row) => $row->contact !== null)
+            ->map(fn ($row) => [
+                'name' => $row->contact->name,
+                'contact_name' => $row->contact->contact_name,
+                'email' => $row->contact->email,
+                'mobile' => $row->contact->mobile,
+                'is_legal' => $row->is_legal,
+                'relation_label' => $row->relationType?->label,
+            ])->values()->all();
+    }
+
     public function options(Account $actor, Tenant $tenant, int $id, ?int $teamId = null): array
     {
         [$m, $mode] = $teamId === null ? [$this->member($actor, $tenant, $id), null]
@@ -135,9 +163,14 @@ final class MobileMemberData
 
     public function invoices(Request $r, Account $actor, Tenant $tenant, int $id): array
     {
-        $this->member($actor, $tenant, $id);
-        // Match the existing personal invoice/PDF contract; roster visibility grants no financial access.
-        abort_unless(app(MobileAccess::class)->canViewAllInvoices($actor, $tenant) || $this->represented($actor, $tenant, $id, 'billing'), 403);
+        app(MobileAccess::class)->enter($actor, $tenant);
+        $billing = $this->represented($actor, $tenant, $id, 'billing');
+        $billingEntry = $billing && config('clubunio-mobile.native_members_enabled', false)
+            && in_array('Mitglieder', app(\App\ClubUnio\Services\MobileModuleSettings::class)->visibleKeys($actor, $tenant), true);
+        if (! $billingEntry) {
+            $this->member($actor, $tenant, $id);
+            abort_unless($billing || app(MobileAccess::class)->canViewAllInvoices($actor, $tenant), 403);
+        }
         $d = $r->validate(['start' => 'nullable|integer|min:0|max:100000', 'recperpage' => 'nullable|integer|min:1|max:100']);
         $query = app(InvoiceAccessService::class)->visible($actor, $tenant)->where('member_id', $id);
         $total = (clone $query)->count();

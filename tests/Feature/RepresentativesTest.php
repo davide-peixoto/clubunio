@@ -746,6 +746,43 @@ SQL);
         }
     }
 
+    public function test_schedule_only_representative_can_enter_mobile_without_dossier_access(): void
+    {
+        $this->save(['name' => 'Legal guardian', 'email' => 'legal@example.invalid', 'login_email' => null, 'login_enabled' => false]);
+        $row = $this->save(['is_legal' => false, 'right_view' => false, 'right_schedule' => true]);
+        $this->verify();
+
+        $access = app(\App\ClubUnio\Services\MemberAccessService::class);
+        $mobile = app(\App\ClubUnio\Mobile\MobileAccess::class);
+        $this->assertFalse($access->canEnter($this->parent, $this->tenant));
+        $this->assertTrue($mobile->canEnter($this->parent, $this->tenant));
+        $this->assertTrue($access->represented($this->parent, $this->tenant, false, 'schedule')->whereKey(1)->exists());
+        $this->assertFalse($access->represented($this->parent, $this->tenant, false, 'view')->whereKey(1)->exists());
+
+        $profile = app(ParentAccessService::class)->profile($this->parent, $this->tenant);
+        $this->assertSame(['schedule'], $profile['Children'][0]['Rights']);
+        $this->assertSame('approved', $profile['Children'][0]['State']);
+        $this->assertFalse($profile['Children'][0]['CanReadInvoices']);
+
+        DB::connection('clubunio')->table('clubora.member_representatives')->where('id', $row->id)->update(['login_enabled' => false]);
+        $this->assertFalse($mobile->canEnter($this->parent, $this->tenant));
+    }
+
+    public function test_mobile_contact_projection_uses_current_contacts_without_exposing_grants(): void
+    {
+        $this->save();
+        $this->save(['name' => 'Past contact', 'email' => 'past@example.invalid', 'login_email' => null,
+            'login_enabled' => false, 'is_legal' => false, 'valid_until' => '2026-11-29']);
+        app()->setLocale('en');
+
+        $data = app(\App\ClubUnio\Mobile\MobileMemberData::class);
+        $this->assertSame([[
+            'name' => 'Guardian', 'contact_name' => null, 'email' => 'guardian@example.invalid',
+            'mobile' => null, 'is_legal' => true, 'relation_label' => 'Mother',
+        ]], $data->representativeContacts($this->tenant, 1));
+        $this->assertSame([], $data->representativeContacts($this->tenant, 2));
+    }
+
     public function test_inactive_or_api_only_accounts_and_archived_members_cannot_keep_canonical_access(): void
     {
         $this->save(); $this->verify(); $link = $this->link();

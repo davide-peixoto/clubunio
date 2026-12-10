@@ -71,7 +71,7 @@ final class ParentAccessPolicy
 
     private function assertRight(string $right): void
     {
-        if ($right !== 'legacy' && ! in_array($right, RepresentativeService::RIGHTS, true)) throw new \InvalidArgumentException('Unknown representative right');
+        if (! in_array($right, ['legacy', 'entry', ...RepresentativeService::RIGHTS], true)) throw new \InvalidArgumentException('Unknown representative right');
     }
 
     /** One source of truth for synchronization, SQL scopes and object decisions. */
@@ -131,6 +131,12 @@ final class ParentAccessPolicy
                 $minor->where('r.is_legal', true)->where($birthColumn, '<=', $today)
                     ->whereRaw($this->birthdayComparison($birth, '>'), [$today]);
             })->orWhere(function ($explicit) use ($right) {
+                if ($right === 'entry') {
+                    foreach (RepresentativeService::RIGHTS as $capability) {
+                        $explicit->orWhere('r.right_'.$capability, true);
+                    }
+                    return;
+                }
                 foreach ($right === 'legacy' ? RepresentativeService::RIGHTS : [$right] as $capability) {
                     $explicit->where('r.right_'.$capability, true);
                 }

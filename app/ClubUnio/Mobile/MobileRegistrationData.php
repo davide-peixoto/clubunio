@@ -69,6 +69,12 @@ final class MobileRegistrationData
         $dto = $this->summary($r);
         $dto['HasAdmissionProcess'] = app(\App\ClubUnio\Services\RegistrationProcessService::class)->managed($r) || app(\App\ClubUnio\Services\RegistrationProcessService::class)->enabled($tenant);
         foreach (self::FIELDS as $legacy => $field) { $dto[$legacy] = $values[$field] ?? null; }
+        $representatives = app(\App\ClubUnio\Services\RepresentativeService::class);
+        $dto['RepresentativesEnabled'] = $representatives->enabled($tenant);
+        if ($dto['RepresentativesEnabled']) {
+            $dto['Representatives'] = $values['representatives'] ?? [];
+            $dto['RepresentativeRelations'] = $representatives->relationOptions($tenant);
+        }
         // The original country picker uses codes; IDs remain the canonical server contract.
         foreach (['Land' => 'country_id', 'Nationalitaet' => 'nationality_id'] as $field => $idField) {
             $country = $this->table($tenant, 'countries')->where('id', $values[$idField] ?? null)->first(['code', 'iso3', 'name']);
