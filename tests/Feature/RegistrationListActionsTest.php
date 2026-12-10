@@ -91,6 +91,13 @@ class RegistrationListActionsTest extends TestCase
         }
     }
 
+    public function test_details_without_a_bound_row_does_not_authorize_a_missing_record(): void
+    {
+        $actions = RegistrationResource::table(Table::make(new ListRegistrations))->getFlatRecordActions();
+        $this->assertTrue($actions['view']->isHiddenInGroup());
+        $this->assertSame(__('Anmeldedaten bearbeiten'), $actions['applicant']->getModalHeading());
+    }
+
     public function test_group_and_action_visibility_guards_are_preserved_after_regrouping(): void
     {
         foreach ([false, true] as $allowed) {

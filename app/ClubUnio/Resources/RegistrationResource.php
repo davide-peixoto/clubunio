@@ -136,7 +136,9 @@ class RegistrationResource extends CatalogResource
             SelectFilter::make('status_id')->label('Status')->options(fn () => RegistrationStatus::where('tenant_id', Filament::getTenant()->id)->orderBy('sort_order')->localizedPluck('name', 'id')),
             SelectFilter::make('team_season_id')->label('Mannschaft / Saison')->searchable()->options(fn () => TeamSeason::where('tenant_id', Filament::getTenant()->id)->orderBy('label')->pluck('label', 'id')),
         ])->filtersLayout(FiltersLayout::AboveContent)->filtersFormColumns(['default' => 1, 'md' => 2, 'xl' => 4])
-            ->recordActions(static::organizeRecordActions([ViewAction::make()->slideOver()->tooltip(__('Details')),
+            ->recordActions(static::organizeRecordActions([ViewAction::make()
+                ->visible(fn (?Registration $record): bool => $record !== null)
+                ->slideOver()->tooltip(__('Details')),
             ...RegistrationApplicantActions::make(),
             ...RegistrationProcessActions::make(),
             Action::make('duplicates')->label('Dubletten prüfen')->icon('heroicon-o-user-group')->iconButton()->tooltip(__('Dubletten prüfen'))->slideOver()
