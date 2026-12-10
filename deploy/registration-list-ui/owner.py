@@ -55,7 +55,11 @@ def main():
 
     def unchanged():
         assert all(sha(root / n) == h for n, h in manifest['before'].items()), 'Concurrent application source change'
-        assert all(sha(root / n) == h for n, h in manifest['protected'].items()), 'Protected configuration changed'
+        protected = manifest['protected']
+        if mode == 'qa' and env == 'dev':
+            # DEV's private env files stay on the Pi; only its pinned cache is transported.
+            protected = {n: h for n, h in protected.items() if n in ['bootstrap/cache/config.php', 'composer.lock']}
+        assert all(sha(root / n) == h for n, h in protected.items()), 'Protected configuration changed'
 
     unchanged()
     if mode == 'qa':
@@ -105,8 +109,10 @@ def main():
             for p in [lab, *lab.rglob('*')]:
                 if p.is_symlink():
                     continue
+                run(['setfacl', '-b', str(p)])
                 os.chown(p, 0, group)
                 p.chmod(0o750 if p.is_dir() else 0o640)
+                run(['setfacl', '-m', 'u:' + user + (':r-x,g::---' if p.is_dir() else ':r--,g::---'), str(p)])
             for p in [lab / 'storage', *list((lab / 'storage').rglob('*'))]:
                 os.chown(p, pwd.getpwnam(user).pw_uid, group)
             hba.write_bytes(''.join(rules).encode() + hba.read_bytes())
@@ -128,6 +134,8 @@ def main():
             (home / 'qa-proof.json').write_text(json.dumps(proof, indent=2))
             print(json.dumps(proof))
         finally:
+            if (lab / 'storage/private-qa-error.log').is_file():
+                shutil.copy2(lab / 'storage/private-qa-error.log', home / 'private-qa-error.log')
             if configured:
                 content = hba.read_bytes()
                 for rule in rules:
@@ -147,6 +155,8 @@ def main():
     backup = home / ('install-' + uuid.uuid4().hex)
     backup.mkdir(mode=0o700)
     installed = []
+    repaired_acls = {}
+    repaired_modes = {}
     for n in files:
         p = root / n
         assert not p.is_symlink() and p.resolve().is_relative_to(root)
@@ -177,6 +187,22 @@ def main():
             assert sha(p) == manifest['before'][n]
             temporary.replace(p)
             installed.append(n)
+            if subprocess.run(['runuser', '-u', user, '--', 'test', '-r', str(p)], capture_output=True).returncode:
+                for entry in [*reversed(list(p.parents)), p]:
+                    if entry == root or not entry.is_relative_to(root):
+                        continue
+                    access = '-x' if entry.is_dir() else '-r'
+                    if subprocess.run(['runuser', '-u', user, '--', 'test', access, str(entry)], capture_output=True).returncode:
+                        assert entry.stat().st_uid == 0 and not entry.is_symlink(), 'Unexpected source owner'
+                        if env == 'dev' and not shutil.which('getfacl'):
+                            assert 'system.posix_acl_access' not in os.listxattr(entry), 'ACL utility required for existing ACL'
+                            previous = entry.stat()
+                            repaired_modes[str(entry)] = {'uid': previous.st_uid, 'gid': previous.st_gid, 'mode': previous.st_mode & 0o7777}
+                            os.chown(entry, 0, pwd.getpwnam(user).pw_gid)
+                            entry.chmod((previous.st_mode & 0o7777) | (0o050 if entry.is_dir() else 0o040))
+                        else:
+                            repaired_acls[str(entry)] = run(['getfacl', '--absolute-names', '--access', str(entry)])
+                            run(['setfacl', '-m', 'u:' + user + (':r-x' if entry.is_dir() else ':r--'), str(entry)])
             run(['test', '-r', str(p)], actor=True)
         run([php, 'artisan', 'view:clear'], actor=True)
         probe = "require 'vendor/autoload.php';$a=require 'bootstrap/app.php';$a->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();$n=Illuminate\\Support\\Facades\\DB::connection('clubunio')->selectOne('select current_database() n')->n;if($n!==$argv[1])exit(3);foreach(['de','en']as$l){if(trans('registration_ui.more_actions',[],$l)==='registration_ui.more_actions')exit(4);}echo json_encode(['boot'=>true,'translations'=>true]);"
@@ -184,7 +210,10 @@ def main():
         assert all(sha(root / n) == manifest['hashes'][n] for n in files)
         assert all(sha(root / n) == h for n, h in manifest['protected'].items())
         proof = dict(result, target=env, source_commit=manifest['source_commit'], hashes=manifest['hashes'],
-                     copy_checks=proof['checks'], tables_preserved=proof['tables_preserved'], business_writes=0, protected_configuration_unchanged=True)
+                     copy_checks=proof['checks'], tables_preserved=proof['tables_preserved'], business_writes=0,
+                     protected_configuration_unchanged=True, selected_source_read_repairs=len(repaired_acls) + len(repaired_modes))
+        (backup / 'source-acls-before.json').write_text(json.dumps({n: acl.decode() for n, acl in repaired_acls.items()}, indent=2))
+        (backup / 'source-modes-before.json').write_text(json.dumps(repaired_modes, indent=2))
         (home / 'installed.json').write_text(json.dumps(proof, indent=2))
         print(json.dumps(proof))
     except BaseException:
@@ -198,6 +227,13 @@ def main():
                 os.chown(p, old.st_uid, old.st_gid)
             else:
                 p.unlink()
+        for name, acl in reversed(list(repaired_acls.items())):
+            if Path(name).exists():
+                run(['setfacl', '--restore=-'], acl)
+        for name, previous in reversed(list(repaired_modes.items())):
+            if Path(name).exists():
+                os.chown(name, previous['uid'], previous['gid'])
+                Path(name).chmod(previous['mode'])
         raise
 
 

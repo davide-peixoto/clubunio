@@ -13,6 +13,7 @@ WORK = ROOT / 'storage/app/private/registration-list-ui-20261210'
 COMMON = runpy.run_path(str(ROOT / 'tools/main-runtime-promotion.py'))
 remote, upload, SSH = COMMON['remote'], COMMON['upload'], COMMON['SSH']
 NAMES = ['app/ClubUnio/Resources/RegistrationResource.php', 'lang/de/registration_ui.php', 'lang/en/registration_ui.php']
+BASE = 'ec96820c'
 
 
 def sha(content):
@@ -40,7 +41,7 @@ print(json.dumps({'root':str(r),'files':{n:base64.b64encode((r/n).read_bytes()).
     if mode == 'prepare':
         inventory = json.loads((WORK / (env + '-inventory.json')).read_text())
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
-        base = subprocess.check_output(['git', 'rev-parse', commit + '^'], cwd=ROOT, text=True).strip()
+        base = subprocess.check_output(['git', 'rev-parse', BASE + '^{commit}'], cwd=ROOT, text=True).strip()
         files, before = {}, {}
         for name in NAMES:
             content = subprocess.check_output(['git', 'show', commit + ':' + name], cwd=ROOT).replace(b'\r\n', b'\n').replace(b'clubora.', b'clubunio.')
@@ -55,8 +56,9 @@ print(json.dumps({'root':str(r),'files':{n:base64.b64encode((r/n).read_bytes()).
                     result = subprocess.run(['git', 'merge-file', '-p', *map(str, paths)], capture_output=True, cwd=ROOT)
                     assert result.returncode == 0, 'Native registration differences require explicit review'
                     content = result.stdout
+                assert b'private static function organizeRecordActions' in content, 'Missing registration UI delta'
             files[name] = content
-        manifest = {'target': env, 'source_commit': commit, 'tenant_id': {'dev': 4, 'stage': 3, 'prod': 12}[env],
+        manifest = {'target': env, 'source_commit': commit, 'base_commit': base, 'tenant_id': {'dev': 4, 'stage': 3, 'prod': 12}[env],
                     'files': {n: base64.b64encode(b).decode() for n, b in files.items()},
                     'hashes': {n: sha(b) for n, b in files.items()}, 'before': before, 'protected': inventory['protected']}
         payload = json.dumps(manifest, indent=2).encode()
@@ -83,6 +85,12 @@ sys.stdout.buffer.write(b.getvalue())
         assert not (env == 'prod' and mode == 'install'), 'PROD must use the gate'
         pin = sha((WORK / (env + '-payload.json')).read_bytes())
         destination = 'root@vps.clubunio.com' if mode == 'qa' else host
+        if mode == 'qa':
+            helpers = {'owner.py': (ROOT / 'deploy/registration-list-ui/owner.py').read_bytes(),
+                       'qa.php': (ROOT / 'deploy/registration-list-ui/qa.php').read_bytes()}
+            upload(destination, home, helpers)
+            if env == 'dev':
+                upload(host, home, helpers, sudo=True)
         code = """from pathlib import Path
 import subprocess,json
 h=Path(HOME);r=subprocess.run(['/usr/bin/python3',str(h/'owner.py'),MODE,ENV,str(h/'payload.json'),PIN],capture_output=True);(h/(MODE+'-private.log')).write_bytes(r.stdout+r.stderr)

@@ -110,7 +110,7 @@ CREATE TABLE clubora.registrations (id integer PRIMARY KEY, tenant_id integer);
 CREATE TABLE clubora.registration_processes (id integer PRIMARY KEY, registration_id integer, tenant_id integer, stage text, license_state text);
 CREATE TABLE clubora.registration_process_options (tenant_id integer, category text, code text, name_de text, name_en text, sort_order integer, active boolean);
 INSERT INTO clubora.registrations VALUES (1, 1), (2, 1), (3, 2);
-INSERT INTO clubora.registration_processes VALUES (1, 1, 1, 'recommended', 'needs_info'), (2, 2, 1, 'withdrawn', 'not_started'), (3, 3, 2, 'recommended', 'needs_info');
+INSERT INTO clubora.registration_processes VALUES (1, 1, 1, 'recommended', 'needs_info'), (2, 2, 1, 'withdrawn', 'not_started'), (3, 3, 2, 'recommended', 'needs_info'), (4, 3, 1, 'recommended', 'needs_info');
 INSERT INTO clubora.registration_process_options VALUES
 (1, 'stage', 'recommended', 'Zusage', 'Recommended', 1, 1),
 (1, 'stage', 'withdrawn', 'Zurueckgezogen', 'Withdrawn', 2, 0),

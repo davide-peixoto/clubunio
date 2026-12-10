@@ -81,6 +81,7 @@ try {
             $table = RegistrationResource::table(Table::make(new ListRegistrations));
             $actions = [];
             foreach ($table->getRecordActions() as $item) {
+                $item->record($record);
                 if ($item instanceof ActionGroup) $actions += $item->getFlatActions();
                 else $actions[$item->getName()] = $item;
             }
@@ -106,7 +107,7 @@ try {
             $check($actions[1]->getLabel() === trans('registration_ui.more_actions'));
             $check(count($table->getHeaderActions()) === 3);
             $check(count($table->getHeaderActions()[0]->getFlatActions()) === 2);
-            $check($table->getFiltersLayout() === Filament\Tables\Enums\FiltersLayout::AboveContent);
+            $check($table->getFiltersLayout() === \Filament\Tables\Enums\FiltersLayout::AboveContent);
             $check($table->getFiltersFormColumns() === ['default' => 1, 'md' => 2, 'xl' => 4]);
             foreach (['view', 'applicant', 'applicantAccess', 'linkApplicantAccount', 'messages', 'documents', 'admission_reject', 'admission_license'] as $name) {
                 $check(isset($actions[1]->getFlatActions()[$name]));
