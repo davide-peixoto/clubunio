@@ -1,5 +1,18 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## PROD: Igloo und Eltern-Loginabgleich (10.12.2026)
+
+- [x] Drei Igloo-Geraete aus autorisiertem PHPMaker-Bestand verschluesselt uebernommen.
+- [x] OAuth/Geraete200 und drei exakte Anbieterzuordnungen nachgewiesen.
+- [x]323 initiale eindeutige gesetzliche Elternbeziehungen ueber bestehenden Dienst vorbereitet.
+- [x] Kopie358 Checks/356 unveraenderte Tabellen; Release-Gate vor echter PROD-Anwendung.
+- [x] Als tatsaechlicher PROD-App-Benutzer nachgelesen: drei Boxen,323 Beziehungen, zwei Gmail-Kinder.
+- [ ]20 unvollstaendige/mehrdeutige Elternbeziehungen einzeln klaeren.
+- [ ] Physischer Igloo-PIN-/Schlosstest; bisher keine PIN erzeugt.
+
+Kein normaler PHPMaker-Delta-Lauf, keine automatische Kontoaktivierung.
+[Umfang und Belege](CLUBUNIO-PROD-IGLOO-PARENTS-20261210.md).
+
 ## Anmeldungsaktionen und Prozessfilter (10.12.2026)
 
 - [x] Zeilenaktionen auf Aufnahme-Hauptaktion und thematisch getrenntes Menue reduziert.

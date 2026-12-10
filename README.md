@@ -1,5 +1,14 @@
 # ClubUnio
 
+## PROD: Igloo und323 Elternbeziehungen produktiv uebernommen (10.12.2026)
+
+Nach Kopie358 und erneutem Release-Gate auf der echten `clubunio_prod`
+angewandt; als `clubunio-prod` separat live nachgelesen. Drei Igloo-Boxen aktiv,
+323 eindeutige Eltern-Loginbeziehungen vorbereitet, Gmail weiterhin zwei Kinder.
+20 mehrdeutige/unvollstaendige Beziehungen und der physische Igloo-Test bleiben
+offen. Keine Rollen-/Rechnungs-/Trainingsaenderung oder Wiederaufnahme des
+PHPMaker-Abgleichs. [Abnahme und genauer Umfang](deploy/CLUBUNIO-PROD-IGLOO-PARENTS-20261210.md).
+
 ## Mitgliederanmeldungen: kompakte Aktionen (10.12.2026)
 
 Eine Aufnahme-Hauptaktion und ein gruppiertes Drei-Punkte-Menue statt der breiten

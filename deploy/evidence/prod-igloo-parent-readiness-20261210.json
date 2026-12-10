@@ -1,0 +1,40 @@
+{
+  "status": "applied_and_live_verified",
+  "release_id": "924d74812e474f30bf405bb2141bd89f",
+  "source_commit": "d72ed53ed07adaa5fe0e5b009b2958da6856a01b",
+  "live_verified_at": "2026-12-10T21:46:46+01:00",
+  "database": "clubunio_prod",
+  "app_user": "clubunio-prod",
+  "copy_checks": 358,
+  "copy_tables": 362,
+  "copy_other_tables_preserved": 356,
+  "parents_updated": 323,
+  "remaining_parent_relations": 20,
+  "remaining_parent_reasons": {
+    "missing_valid_email": 1,
+    "shared_or_ambiguous_email": 16,
+    "source_identity_mismatch": 3
+  },
+  "igloo_boxes_created": 3,
+  "personal_grants_created": 2,
+  "oauth_status": 200,
+  "device_list_status": 200,
+  "all_source_devices_found": true,
+  "credentials_rotated": false,
+  "pins_generated": 0,
+  "physical_lock_tested": false,
+  "emergency_codes_rotated": false,
+  "emails_sent": 0,
+  "provider_writes": 0,
+  "roles_members_invoices_training_preserved": true,
+  "gmail_children_view": 2,
+  "gmail_children_schedule": 2,
+  "live_phpmaker_import": false,
+  "schema_sha256": "2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf",
+  "native_checks": 285,
+  "repeat_writes": 0,
+  "https_health_from_vps": {
+    "https://app.clubunio.com/up": 200,
+    "https://my.svsissach.ch/up": 200
+  }
+}

@@ -1,5 +1,13 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## PROD: Igloo und Elternrechte tatsaechlich angewandt (10.12.2026)
+
+Nur PROD-Daten-/Konfigurationspaket, keine DEV-/Stage-Aenderung: drei Igloo-Boxen
+und323 eindeutige Elternbeziehungen nach Kopie358 und Release-Gate uebernommen.
+Separater Read-only-Nachweis als `clubunio-prod` auf `clubunio_prod` bestaetigt
+den echten Anwendungsstand.20 Beziehungen sowie physischer Igloo-Test offen.
+[Details und Rueckweg](CLUBUNIO-PROD-IGLOO-PARENTS-20261210.md).
+
 ## Anmeldungsaktionen und Prozessfilter (10.12.2026)
 
 Kompakte Resource mit zwei Zeilenaktionen, sichtbaren Lookup-Filtern und

@@ -1,5 +1,10 @@
 # PROD: Kindersicht nach Vertreter-Migration (10.12.2026)
 
+Aktualisierung spaeter am10.12.:323 weitere Elternbeziehungen und drei Igloo-Boxen
+auf PROD angewandt und live nachgelesen;20 Elternbeziehungen und Hardwaretest
+bleiben offen. Die folgenden Zahlen sind der historische Stand vor diesem Paket.
+[Neuer PROD-Nachweis](CLUBUNIO-PROD-IGLOO-PARENTS-20261210.md).
+
 ## Ursache und Einordnung
 
 Der Betreiber meldet nach dem Teststart, dass sein bestehendes persoenliches
