@@ -1,5 +1,15 @@
 # ClubUnio
 
+## PROD: Daten-Nacharbeit ausgefuehrt (10.12.2026)
+
+Zwölf weitere Elternbeziehungen korrigiert und einen Login mit vertippter E-Mail
+deaktiviert. Sechs Bexio-Identitaeten bestaetigt, sechs Rechnungen neu uebernommen,
+ein vorhandenes Original erhalten.3360 zugeordnete Rechnungen aktuell verglichen:
+keine ungeklaerten Status-/Betraegdifferenzen.16 SFV-Datumsplatzhalter belegen
+keinen Platz;1130 Aussentrainingsvorkommen ohne Ueberlappung. Nach Kopie19478/
+Gate285 auf echter PROD angewandt, separat30 App-Benutzerchecks bestanden.
+[Live-Nachweis und verbleibende benoetigte Angaben](deploy/CLUBUNIO-PROD-DATA-COMPLETION-20261210.md).
+
 ## PROD: Igloo und323 Elternbeziehungen produktiv uebernommen (10.12.2026)
 
 Nach Kopie358 und erneutem Release-Gate auf der echten `clubunio_prod`

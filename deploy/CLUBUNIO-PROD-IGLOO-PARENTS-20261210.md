@@ -1,5 +1,11 @@
 # PROD: Igloo und weitere Elternzuordnungen (10.12.2026)
 
+Aktueller Folgeabgleich10.12.: weitere Eltern-/Bexio-Korrekturen auf PROD angewandt,
+3360 Bindungen ohne ungeklaerte Status-/Betraegdifferenz live bestaetigt;
+2 fehlende Bexio-Kontakte und konkrete Familienangaben bleiben offen.
+[Neuer aktueller PROD-Nachweis](CLUBUNIO-PROD-DATA-COMPLETION-20261210.md).
+Die folgenden bisherigen Zaehler beschreiben die jeweils fruehere Abnahme.
+
 ## Tatsaechlich produktiver Stand
 
 Release `924d74812e474f30bf405bb2141bd89f` wurde ueber das verbindliche

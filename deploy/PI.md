@@ -1,5 +1,14 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## PROD: Daten-Nacharbeit angewandt und live geprueft (10.12.2026)
+
+PROD allein:12 Elternzuordnungen und fehlerhafter Login korrigiert;6 bestaetigte
+Bexio-Kontaktbindungen,6 neue Rechnungen,1 Originalbindung erhalten.3360 aktuelle
+Zuordnungen ohne ungeklaerte Status-/Betraegdifferenzen.16 SFV-Datumsplatzhalter
+reservieren keinen Platz mehr;1130 Aussentrainingsvorkommen ohne Ueberlappung.
+Kopie19478/Gate285/Repeat0, echte PROD-Anwendung und30 separate App-Benutzerchecks.
+[Grenzen und benoetigte Familienangaben](CLUBUNIO-PROD-DATA-COMPLETION-20261210.md).
+
 ## PROD: Igloo und Elternrechte tatsaechlich angewandt (10.12.2026)
 
 Nur PROD-Daten-/Konfigurationspaket, keine DEV-/Stage-Aenderung: drei Igloo-Boxen

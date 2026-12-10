@@ -1,5 +1,11 @@
 # SV Sissach PROD: verbleibende Rechnungs- und Migrationsfaelle (09.12.2026)
 
+Aktueller Folgeabgleich10.12.: weitere Eltern-/Bexio-Korrekturen auf PROD angewandt,
+3360 Bindungen ohne ungeklaerte Status-/Betraegdifferenz live bestaetigt;
+2 fehlende Bexio-Kontakte und konkrete Familienangaben bleiben offen.
+[Neuer aktueller PROD-Nachweis](CLUBUNIO-PROD-DATA-COMPLETION-20261210.md).
+Die folgenden bisherigen Zaehler beschreiben die jeweils fruehere Abnahme.
+
 ## Auftrag und Quelle
 
 Alle dokumentierten Rechnungs-/Migrationspendenzen nachpruefen und eindeutige
