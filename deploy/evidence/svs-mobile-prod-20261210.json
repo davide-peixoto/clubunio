@@ -1,0 +1,23 @@
+{
+  "release_id": "02026e78e99b4222b9004328f57c45ec",
+  "source_commit": "6d910100e12cf61ea4455014fee48082d8d472e8",
+  "status": "activated",
+  "schema_sha256": "2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf",
+  "migrations": 199,
+  "preservation_checks": 285,
+  "copy_app_checks": 12,
+  "copy_merge_inserted": 0,
+  "copy_merge_updated": 0,
+  "copy_merge_conflicts": 0,
+  "copy_repeat_writes": 0,
+  "live_import_writes": false,
+  "runtime_baseline_mismatches": [],
+  "tenant": 12,
+  "mobile_bootstrap_status": 200,
+  "apple_association_status": 200,
+  "android_association_status": 200,
+  "native_login_start_status": 302,
+  "keycloak_login_form_status": 200,
+  "keycloak_pkce": "S256",
+  "full_device_login_verified": false
+}

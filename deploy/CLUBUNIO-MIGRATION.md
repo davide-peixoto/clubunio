@@ -1,5 +1,15 @@
 # ClubUnio migration work packages
 
+## SV-Sissach-App auf PROD (10.12.2026)
+
+Mobile-Bootstrap und Apple-/Android-App-Links für `my.svsissach.ch`
+produktiv freigegeben. 12 native App-Prüfungen auf der PROD-Kopie;
+285 Checks im Importvertrag, gleiches Schema und Wiederholung ohne
+Schreibvorgänge. Der native Anmeldepfad erreicht Keycloak über den
+richtigen Clubclient. Geräte-Login, Push-Dienstkonto, iOS-Provisionierung
+und Store-Review-Zugänge bleiben offene Abnahmen.
+[Freigabe und Releasebeleg](CLUBUNIO-SVS-MOBILE-PROD-20261210.md).
+
 ## DNS-Wechsel zu Cloudflare bei Namecheap (09.12.2026)
 
 Beide Registrar-Einstellungen auf Custom DNS mit noor/zahir.ns.cloudflare.com gespeichert und nach Neuladen bestätigt. 15/12 Records übernommen, beide Cloudflare-Nameserver inhaltlich geprüft; elf HTTPS-Prüfungen und Mail-TLS erfolgreich. Öffentliche Delegation im ersten Nachweis noch in Verteilung. Ausschliesslich DNS-only; keine App-/DB-Migration oder Proxy-Aktivierung. [Abnahme, Sicherung und Rückweg](CLUBUNIO-CLOUDFLARE-DNS-20261209.md).
