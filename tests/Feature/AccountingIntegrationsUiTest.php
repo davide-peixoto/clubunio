@@ -11,6 +11,8 @@ use Tests\TestCase;
 /** A secret-bearing DTO boundary double; authorization/routing/rendering remain real. */
 final class AccountingUiContract
 {
+    // Longer than asset mtimes: the former 9002 canary also matched ?v=1796990022.
+    public const OTHER_TENANT_REVISION = 900200900200;
     public array $reads = [];
     public array $adoptions = [];
     public bool $selected = true;
@@ -30,7 +32,7 @@ final class AccountingUiContract
             $rows[$provider] = ['provider' => $provider, 'mode' => 'accounting',
                 'selected' => $selected, 'adopted' => $selected,
                 'status' => $selected ? ($tenant === 10 ? 'ready' : 'stale') : 'unconfigured',
-                'revision' => $tenant === 10 ? 3 : 9002, 'source_type' => 'tenant_settings',
+                'revision' => $tenant === 10 ? 3 : self::OTHER_TENANT_REVISION, 'source_type' => 'tenant_settings',
                 'source_managed' => true, 'source_available' => $selected,
                 'reference_valid' => $selected && $tenant === 10,
                 'verification' => 'local_reference', 'reason' => null, 'connection_id' => 33,
@@ -128,7 +130,7 @@ SQL);
                 ->assertSee('https://erp.platform.example')->assertSee('platform-owner')
                 ->assertDontSee('DTO_PRIVATE_CANARY')->assertDontSee('OLD_PRIVATE_CANARY')
                 ->assertDontSee('OWNER_PRIVATE_KEY_CANARY')->assertDontSee('OWNER_PRIVATE_SECRET_CANARY')
-                ->assertDontSee('9002');
+                ->assertDontSee((string) AccountingUiContract::OTHER_TENANT_REVISION);
             $xp = $this->xpath($response->getContent());
             $this->assertSame(1, $xp->query('//*[@data-accounting-connections]')->length);
             $this->assertSame(1, $xp->query('//*[@data-accounting-platform-scope]')->length);
@@ -144,7 +146,7 @@ SQL);
         }
         $this->assertSame([10, 10], $this->accounting->reads);
         $this->assertSame([], $this->accounting->adoptions);
-        $this->get('/platform/tenants/20/integrations')->assertOk()->assertSee('9002');
+        $this->get('/platform/tenants/20/integrations')->assertOk()->assertSee((string) AccountingUiContract::OTHER_TENANT_REVISION);
         $this->assertSame([10, 10, 20], $this->accounting->reads);
         $this->assertSame(0, DB::connection('clubunio')->table('clubora.platform_changes')->count());
         Http::assertNothingSent();

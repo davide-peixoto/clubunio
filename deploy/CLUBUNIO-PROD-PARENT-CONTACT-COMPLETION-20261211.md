@@ -52,3 +52,16 @@ ausstehende oder gesperrte Zuordnungen werden nicht überschrieben.
 
 Die personenbezogene Prüfliste liegt ausschließlich im geschützten
 PROD-Nacharbeitsverzeichnis. [Anonymisierter Release-Beleg](evidence/prod-parent-contact-completion-20261211.json).
+
+## Repository-Prüfung
+
+Der erste vollständige isolierte Pre-Push-Lauf bestand mit 3015 Tests und
+158009 Assertions. GitHub deckte danach einen zeitabhängigen bestehenden
+Buchhaltungs-UI-Test auf: Die Fremdmandanten-Testrevision `9002` konnte auch im
+Asset-Zeitstempel `?v=1796990022` vorkommen. Die Fixture verwendet jetzt eine
+längere eindeutige numerische Revision; positive und negative Mandantenprüfung,
+DTO-/Secret-Canaries und exakte Mandanten-Leseliste bleiben erhalten.
+Mit isolierten synthetischen Asset-Dateien und genau diesem Zeitstempel ist der
+alte Fehler reproduziert und die Korrektur erfolgreich geprüft. Keine produktive
+Ansicht oder Daten geändert; vollständiger Pre-Push-Lauf für den korrigierten
+Commit erneut erforderlich.
