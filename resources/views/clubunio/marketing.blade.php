@@ -12,7 +12,7 @@ $worlds = ['teams' => ['planning','veo'], 'people' => ['members','app_profile'],
 <link rel="canonical" href="{{ route('clubunio.marketing', ['locale' => $locale]) }}">
 @foreach($languages as $code => $name)<link rel="alternate" hreflang="{{ $code }}" href="{{ route('clubunio.marketing', ['locale' => $code]) }}">@endforeach
 <link rel="icon" type="image/svg+xml" href="/brand/blue-v1/clubunio-symbol.svg?v=3"><link rel="stylesheet" href="/css/clubunio-marketing.css?v=20261207">
-<link rel="stylesheet" href="/css/clubunio-relaunch.css?v=20261207-shots">
+<link rel="stylesheet" href="/css/clubunio-relaunch.css?v=20261211-security">
 <script src="/js/clubunio-marketing.js?v=20261207" defer></script>
 <script src="/js/clubunio-website-crm.js?v=1" defer></script>
 </head>
@@ -40,6 +40,10 @@ $worlds = ['teams' => ['planning','veo'], 'people' => ['members','app_profile'],
 <div class="world-panels">@foreach($worlds as $world => $screens)@include('clubunio.marketing-world')@endforeach</div>
 <div class="smart-strip" id="app"><span class="smart-label">{{ $t('refresh_app_ai') }}</span><p>{{ $t('refresh_app_ai_text') }}</p><a href="#inquiry">{{ $t('refresh_discuss') }} ↗</a></div></section>
 <section class="connection-section" id="integrations"><div class="wrap section connection-content"><div><p class="eyebrow">{{ $t('refresh_connections_label') }}</p><h2>{{ $t('refresh_connections_title') }}</h2></div><div><div class="provider-links"><details><summary>bexio</summary><p>{{ $t('refresh_bexio') }}</p></details><details><summary>SFV / ASF</summary><p>{{ $t('refresh_sfv') }}</p></details><details><summary>{{ $t('smtp_title') }}</summary><p>{{ $t('refresh_smtp') }}</p></details></div><p class="small-note">{{ $t('refresh_provider_note') }}</p></div></div></section>
+<section class="wrap section security-section" id="security" aria-labelledby="security-title">
+<p class="eyebrow">{{ $t('security_label') }}</p><div class="section-heading"><h2 id="security-title">{{ $t('security_title') }}</h2><p>{{ $t('security_intro') }}</p></div>
+<div class="security-grid">@foreach(['access', 'data', 'cloudflare'] as $topic)<details @if($topic === 'cloudflare') open @endif><summary>{{ $t('security_'.$topic.'_title') }}</summary><p>{{ $t('security_'.$topic.'_text') }}</p></details>@endforeach</div>
+</section>
 <section class="wrap section story" id="about"><div><p class="eyebrow">{{ $t('about') }}</p><h2>{{ $t('refresh_story_title') }}</h2><p>{{ $t('refresh_story_text') }}</p><details><summary>{{ $t('refresh_story_more') }}</summary><p>{{ $t('refresh_story_more_text') }}</p></details></div><div class="reference-card" id="references"><p class="eyebrow">{{ $t('references') }}</p><h3>SV Sissach</h3><p>{{ $t('refresh_reference') }}</p><div class="trust-badges"><span>{{ $t('refresh_swiss') }}</span><span>{{ $t('hosting') }}</span></div></div></section>
 <section class="offer-section" id="pricing"><div class="wrap section"><div class="section-heading"><div><p class="eyebrow">{{ $t('refresh_offer') }}</p><h2>{{ $t('refresh_offer_title') }}</h2></div><p>{{ $t('refresh_offer_text') }}</p></div><div class="offer-options" aria-label="{{ $t('inquiry_count') }}">@foreach($plans as $plan)<a href="#inquiry" data-inquiry-kind="quote" data-inquiry-plan="{{ $plan['key'] }}">{{ $t('up_to', ['count' => number_format($plan['members'], 0, '.', $locale === 'de' ? '’' : ',')]) }} <span aria-hidden="true">↗</span></a>@endforeach</div><p class="offer-extras" id="extras">{{ $t('refresh_extras') }}</p>
 <details class="inquiry-disclosure" id="inquiry" @if(session('marketing_inquiry_sent') || session('errors')?->has('inquiry')) open @endif><summary>{{ $t('refresh_inquiry') }} <span aria-hidden="true">↗</span></summary><div class="inquiry-body">@include('clubunio.marketing-inquiry')</div></details></div></section>

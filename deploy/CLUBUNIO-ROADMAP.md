@@ -1,5 +1,13 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Website: Sicherheit und neue Funktionen (11.12.2026)
+
+Kompakte DE/EN-Startseite mit Familienzugriffen, geteilten Spesenbelegen, KI und
+Vereinsdomain. Eigener Sicherheitsbereich mit Web-MFA, Zugriffsrechten und
+Datensicherung; Cloudflare ausdrücklich zum öffentlichen GoLive. Formular und
+ERPNext-Übergabe bleiben erhalten. [Umfang und Releasevertrag](CLUBUNIO-WEBSITE-SECURITY-20261211.md).
+
+
 ## PROD: Chat-Testbetrieb für SV Sissach (11.12.2026)
 
 Chat ist wieder auf Admin und Geschäftsstelle beschränkt. Die Modulfreigabe

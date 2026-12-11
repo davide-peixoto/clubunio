@@ -1,5 +1,13 @@
 # ClubUnio
 
+## Website: Sicherheit und neue Funktionen (11.12.2026)
+
+Kompakte DE/EN-Startseite mit Familienzugriffen, geteilten Spesenbelegen, KI und
+Vereinsdomain. Eigener Sicherheitsbereich mit Web-MFA, Zugriffsrechten und
+Datensicherung; Cloudflare ausdrücklich zum öffentlichen GoLive. Formular und
+ERPNext-Übergabe bleiben erhalten. [Umfang und Releasevertrag](deploy/CLUBUNIO-WEBSITE-SECURITY-20261211.md).
+
+
 ## PROD: fehlende zweite Elternkontakte ergänzt (11.12.2026)
 
 Alle 2454 SV-Sissach-Mitglieder geprüft und 348 eindeutige Elternbeziehungen
