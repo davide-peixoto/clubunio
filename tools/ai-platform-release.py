@@ -16,7 +16,7 @@ WORK = ROOT / 'storage/app/private/ai-platform-20261210'
 COMMON = runpy.run_path(str(ROOT / 'tools/main-runtime-promotion.py'))
 remote, upload, SSH = COMMON['remote'], COMMON['upload'], COMMON['SSH']
 NAMES = []
-BASE = 'ac75b979'
+BASE = '51f2e0ee3891594e71bd79db78f73452b0ae4ded'
 MIGRATIONS = ['2026_12_10_230000_tenant_ai_policies', '2026_12_10_230200_platform_ai_billing', '2026_12_10_230300_openai_costs']
 
 
