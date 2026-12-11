@@ -93,6 +93,15 @@ class LegacyParentContactCompletionTest extends TestCase
         }
     }
 
+    public function test_first_canonical_contacts_cannot_disable_an_existing_unreviewed_legacy_login(): void
+    {
+        $s=$this->fixture();$s['members'][0]['birth_date']='1980-01-01';$s['members'][0]['billing_recipient_mode']='self';$s['members'][0]['billing_representative_id']=null;
+        $s['representatives']=[];$s['contacts']=[];$s['ledgers'][0]['reason']='self';
+        $s['account_links']=[['tenant_id'=>12,'member_id'=>1,'kind'=>'parent','state'=>'approved','source'=>'verified_parent_login','representative_id'=>null,'reviewed_by'=>null]];
+        $p=(new LegacyParentContactCompletion)->plan($s);self::assertSame(0,$p['counts']['eligible']);self::assertSame('existing_legacy_access_requires_separate_cutover',$p['review'][0]['reason']);
+        $s['account_links'][0]['reviewed_by']=106;self::assertSame(2,(new LegacyParentContactCompletion)->plan($s)['counts']['eligible']);
+    }
+
     public function test_a_named_parent_without_email_or_phone_can_be_recorded_without_inventing_channels(): void
     {
         $s=$this->fixture();$s['members'][0]['mother_email']=null;$s['members'][0]['mother_mobile']=null;

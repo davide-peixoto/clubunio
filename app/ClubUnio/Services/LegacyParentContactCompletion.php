@@ -26,7 +26,7 @@ final class LegacyParentContactCompletion
             'current_ids' => app(MemberAccessService::class)->activeMembers($tenant)->orderBy('id')->pluck('id')->map(fn ($id) => (int) $id)->all(),
             'members' => $read('members'), 'representatives' => $read('member_representatives'),
             'contacts' => $read('canonical_contacts'), 'types' => $read('representative_relation_types'),
-            'ledgers' => $read('representative_billing_migrations')];
+            'ledgers' => $read('representative_billing_migrations'), 'account_links' => $read('account_member_links')];
     }
 
     public function plan(array $s): array
@@ -37,6 +37,10 @@ final class LegacyParentContactCompletion
         foreach ($s['representatives'] as $r) if ((int) $r['tenant_id'] === $tenant) $reps[$r['member_id']][] = $r;
         foreach ($s['ledgers'] as $r) if ((int) $r['tenant_id'] === $tenant) $ledgers[$r['member_id']][] = $r;
         foreach ($s['types'] as $r) if ((int) $r['tenant_id'] === $tenant && $r['active'] && in_array($r['code'], ['mother', 'father'], true)) $relationIds[$r['code']][] = (int) $r['id'];
+        $legacyAccess = [];
+        foreach ($s['account_links'] ?? [] as $l) if ((int) $l['tenant_id'] === $tenant && ($l['kind'] ?? null) === 'parent'
+            && ($l['state'] ?? null) === 'approved' && ($l['source'] ?? null) === 'verified_parent_login'
+            && empty($l['representative_id']) && empty($l['reviewed_by'])) $legacyAccess[(int) $l['member_id']] = true;
         $currentReps = array_column($s['representatives'], null, 'id'); $removed = []; $historicalRoles = []; $fieldReviews = [];
         foreach ($s['history'] ?? [] as $event) foreach (['before_value', 'after_value'] as $field) {
             $v = json_decode($event[$field] ?? 'null', true);
@@ -73,6 +77,8 @@ final class LegacyParentContactCompletion
                 if ($sameRole !== []) { $counts['existing_parent_sides_preserved']++; continue; }
                 if (!isset($current[$m['id']])) { $counts['historical_sides_unchanged']++; continue; }
                 $reason = $this->sourceProblem($source);
+                // The first canonical contact must not implicitly cut over a still-effective legacy login.
+                if ($reason === null && $own === [] && isset($legacyAccess[$m['id']])) $reason = 'existing_legacy_access_requires_separate_cutover';
                 $other = $this->source($m, $side === 'mother' ? 'father' : 'mother');
                 if ($reason === null && $other['name'] !== '' && $this->name($other['name']) === $this->name($source['name'])) $reason = 'indistinguishable_parent_names';
                 $history = $ledgers[$m['id']] ?? [];
