@@ -39,3 +39,21 @@ Dossierrecht, über 18 ohne/mit Freigabe, Widerruf sowie deaktiviertem Modul
 prüfen. Neue und bestehende Anmeldungen sowie die Geschäftsstellensicht
 überprüfen. Die physische Geräteabnahme und ein neuer nativer App-Build sind
 separate Schritte. Für PROD gilt der bestehende Release-Gate.
+
+## Auslieferung am 11.12.2026
+
+Die Mitglieder-API für gesetzliche Vertretungen ist auf DEV, Stage und PROD aktiv.
+Laufzeitbasis ist `b9ca6afc32a427caae79da513ca164f22168854c`. Die Auslieferung
+umfasst die kanonische Dossierprojektion und die getrennten Modulberechtigungen.
+
+| Umgebung | Prüfungen auf Datenbankkopie | Live-Abnahme |
+| --- | ---: | --- |
+| DEV | 84 | 5 Mitgliederprojektionen, `/up` HTTP 200 |
+| Stage | 84 | 5 Mitgliederprojektionen, `/up` HTTP 200 |
+| PROD | 87 | 5 Mitgliederprojektionen, `/up` HTTP 200 |
+
+Das PROD-Release-Gate `acc1c4917b664a07b1ad188cf7ee0ebe` wurde aktiviert.
+Die native Regression umfasste 293 Prüfungen. Der Wiederholungslauf hatte
+keine Schreibvorgänge. Das Release erforderte weder eine Schemamigration noch
+einen erneuten Import. Die Live-Abnahme las nur API-Projektionen und den
+Statusendpunkt. Die Geräteabnahme steht noch aus.

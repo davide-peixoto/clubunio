@@ -1,5 +1,12 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Gesetzliche Vertretungen in der App (11.12.2026)
+
+Die kanonische Mitglieder-API ist auf DEV, Stage und PROD aktiv. Pro Umgebung
+wurden fünf Mitgliederprojektionen live geprüft. Der PROD-Release erfolgte über
+das Release-Gate, ohne Datenmigration. Die Geräteabnahme steht noch aus.
+[Berechtigungen und Auslieferungsbeleg](CLUBUNIO-MOBILE-REPRESENTATIVE-ACCESS-20261211.md)
+
 ## KI-Plattform: sequenziell ausgeliefert (11.12.2026)
 
 - [x] 13 KI-Funktionsbereiche, zentrale Plattformfreigabe und Vereins-/Rollenrichtlinien.
