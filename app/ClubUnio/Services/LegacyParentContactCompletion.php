@@ -20,7 +20,9 @@ final class LegacyParentContactCompletion
 
         $history = DB::connection('clubunio')->table('clubora.object_changes')->where('tenant_id', $tenant->id)
             ->where('object_type', 'member_representatives')->orderBy('id')->get(['object_id', 'before_value', 'after_value'])->map(fn ($r) => (array) $r)->all();
-        return ['tenant_id' => (int) $tenant->id, 'today' => now('Europe/Zurich')->toDateString(), 'history' => $history,
+        $omitted = DB::connection('clubunio')->table('clubora.object_changes')->where('tenant_id', $tenant->id)->where('object_type', 'members')
+            ->where('after_value->operation', 'parent_contact_fallback_20261202')->orderBy('id')->get(['object_id', 'after_value'])->map(fn ($r) => (array) $r)->all();
+        return ['tenant_id' => (int) $tenant->id, 'today' => now('Europe/Zurich')->toDateString(), 'history' => $history, 'omitted_history' => $omitted,
             'current_ids' => app(MemberAccessService::class)->activeMembers($tenant)->orderBy('id')->pluck('id')->map(fn ($id) => (int) $id)->all(),
             'members' => $read('members'), 'representatives' => $read('member_representatives'),
             'contacts' => $read('canonical_contacts'), 'types' => $read('representative_relation_types'),
@@ -50,6 +52,12 @@ final class LegacyParentContactCompletion
                 if ($fields !== []) $fieldReviews[$r['member_id'].':'.$v['side']] = ['member_id' => (int) $r['member_id'], 'side' => $v['side'], 'fields' => $fields];
             }
         }
+        $omittedParents = [];
+        foreach ($s['omitted_history'] ?? [] as $event) {
+            $v = json_decode($event['after_value'] ?? 'null', true);
+            if (!is_array($v) || ($v['operation'] ?? null) !== 'parent_contact_fallback_20261202') continue;
+            foreach ($v['unmigrated_legacy_parent_sides'] ?? [] as $side) if (in_array($side, ['mother', 'father'], true)) $omittedParents[(int) $event['object_id']][$side] = true;
+        }
         $counts = ['members_scanned' => count($s['members']), 'current_members' => count($current),
             'source_parent_sides' => 0, 'existing_parent_sides_preserved' => 0, 'historical_sides_unchanged' => 0,
             'eligible' => 0, 'review' => 0, 'field_review' => 0]; $candidates = []; $review = [];
@@ -71,24 +79,28 @@ final class LegacyParentContactCompletion
                 $ledger = count($history) === 1 ? $history[0] : null;
                 $minor = $this->minor($m['birth_date'] ?? null, $s['today']);
                 $copy = $ledger && $ledger['state'] === 'migrated' && in_array($ledger['reason'], ['copy_mother', 'copy_father'], true);
-                $selfContact = $ledger && $minor === false && $own === []
+                $fallback = $ledger && $ledger['state'] === 'review' && $ledger['reason'] === 'invalid_email'
+                    && isset($omittedParents[$m['id']][$side]) && ($m['billing_recipient_mode'] ?? null) === 'representative' && !empty($m['billing_representative_id']);
+                $selfContact = $ledger && $own === []
                     && ($m['billing_recipient_mode'] ?? null) === 'self' && empty($m['billing_representative_id'])
-                    && (($ledger['state'] === 'migrated' && $ledger['reason'] === 'self')
-                        || ($ledger['state'] === 'review' && $ledger['reason'] === 'invalid_email'));
+                    && (($minor === false && $ledger['state'] === 'migrated' && $ledger['reason'] === 'self')
+                        || ($ledger['state'] === 'review' && $ledger['reason'] === 'invalid_email'
+                            && ($minor === false || ($minor === true && $source['email'] !== null && !$this->validChannel('email', $source['email'])))));
                 if ($reason === null && (isset($removed[$m['id']]) || isset($historicalRoles[$m['id']][$side]))) $reason = 'previous_parent_relation_removed_or_retyped';
-                if ($reason === null && !$copy && !$selfContact) $reason = 'no_single_parent_copy_provenance';
+                if ($reason === null && !$copy && !$fallback && !$selfContact) $reason = 'no_single_parent_copy_provenance';
                 $anchor = null;
-                if ($reason === null && $copy) {
-                    foreach ($own as $r) if ((int) $r['id'] === (int) $ledger['selected_representative_id']) $anchor = $r;
-                    $anchorSide = substr($ledger['reason'], 5);
+                if ($reason === null && ($copy || $fallback)) {
+                    $anchorId = $copy ? $ledger['selected_representative_id'] : $m['billing_representative_id'];
+                    foreach ($own as $r) if ((int) $r['id'] === (int) $anchorId) $anchor = $r;
                     $contact = $anchor ? ($contacts[$anchor['contact_id']] ?? null) : null;
                     $type = $anchor ? ($types[$anchor['relation_type_id']] ?? null) : null;
+                    $anchorSide = $copy ? substr($ledger['reason'], 5) : ($type['code'] ?? null);
                     if (!$anchor || !$contact || !$type || (int) $contact['tenant_id'] !== $tenant || (int) $type['tenant_id'] !== $tenant
-                        || $type['code'] !== $anchorSide || !$type['active'] || $anchorSide === $side
+                        || $type['code'] !== $anchorSide || !in_array($anchorSide, ['mother', 'father'], true) || !$type['active'] || $anchorSide === $side
                         || $anchor['state'] !== 'approved' || !$anchor['is_legal'] || $contact['kind'] !== 'person'
                         || (!empty($anchor['valid_from']) && substr($anchor['valid_from'], 0, 10) > $s['today'])
                         || (!empty($anchor['valid_until']) && substr($anchor['valid_until'], 0, 10) < $s['today'])
-                        || !$this->same($this->source($m, $anchorSide), $contact)) $reason = 'existing_parent_changed_or_unavailable';
+                        || ($copy && !$this->same($this->source($m, $anchorSide), $contact))) $reason = 'existing_parent_changed_or_unavailable';
                     elseif ($this->name($source['name']) === $this->name($contact['name'])) $reason = 'indistinguishable_parent_names';
                 }
                 if ($reason === null && count($relationIds[$side] ?? []) !== 1) $reason = 'missing_or_ambiguous_relation_type';

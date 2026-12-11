@@ -57,6 +57,25 @@ class LegacyParentContactCompletionTest extends TestCase
             self::assertSame($before,$s);self::assertSame([$field],$p['fieldReviews'][0]['fields']);}
     }
 
+    public function test_an_explicit_omission_audit_allows_the_missing_parent_while_preserving_a_manually_updated_anchor(): void
+    {
+        $s=$this->fixture();$s['ledgers'][0]['state']='review';$s['ledgers'][0]['reason']='invalid_email';$s['ledgers'][0]['selected_representative_id']=null;
+        $s['members'][0]['mother_email']='old-invalid-email';$s['contacts'][0]['email']='manually-corrected@example.test';
+        self::assertSame(0,(new LegacyParentContactCompletion)->plan($s)['counts']['eligible']);
+        $s['omitted_history']=[['object_id'=>1,'after_value'=>json_encode(['operation'=>'parent_contact_fallback_20261202','unmigrated_legacy_parent_sides'=>['mother']])]];
+        $before=$s;$p=(new LegacyParentContactCompletion)->plan($s);self::assertSame(1,$p['counts']['eligible']);self::assertSame(20,$p['candidates'][0]['anchor_id']);
+        self::assertSame(1,$p['counts']['field_review']);self::assertSame($before,$s);
+    }
+
+    public function test_a_named_minor_parent_omitted_for_invalid_email_can_be_recorded_without_changing_self_billing(): void
+    {
+        $s=$this->fixture();$s['representatives']=[];$s['contacts']=[];$s['members'][0]['billing_recipient_mode']='self';$s['members'][0]['billing_representative_id']=null;
+        $s['ledgers'][0]['state']='review';$s['ledgers'][0]['reason']='invalid_email';$s['members'][0]['mother_email']='old-invalid-email';
+        $s['members'][0]['father_name']=null;$s['members'][0]['father_email']=null;$s['members'][0]['father_mobile']=null;
+        $p=(new LegacyParentContactCompletion)->plan($s);self::assertSame(1,$p['counts']['eligible']);self::assertTrue($p['candidates'][0]['is_legal']);
+        self::assertNull($p['candidates'][0]['contact']['email']);self::assertNull($p['candidates'][0]['anchor_id']);
+    }
+
     public function test_removed_or_retyped_relationships_are_not_resurrected_from_legacy_fields(): void
     {
         foreach([99,20]as$id){$s=$this->fixture();$s['history'][]=['object_id'=>$id,'before_value'=>json_encode(['member_id'=>1,'relation_type_id'=>1]),'after_value'=>null];
