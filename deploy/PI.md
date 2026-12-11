@@ -1,5 +1,17 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## PROD: fehlende zweite Elternkontakte ergänzt (11.12.2026)
+
+Alle 2454 SV-Sissach-Mitglieder geprüft und 348 eindeutige Elternbeziehungen
+ergänzt (126 Mütter, 222 Väter). Zuerst auf frischer PROD-Kopie getestet, dann
+über das versiegelte Release-Gate angewandt und als echter App-Benutzer live
+nachgeprüft. Beide gemeldeten Kinder haben Mutter und Vater im Dossier.
+Bestehende Vertreter, Zugriffsrechte und Rechnungsempfänger erhalten.
+Zwölf unbenannte Elternangaben und sieben fehlerhafte Kontaktfelder brauchen
+noch manuelle Quelldatenkorrektur; Normalimport bleibt beendet.
+[Abgleich, Erhaltung und Grenzen](CLUBUNIO-PROD-PARENT-CONTACT-COMPLETION-20261211.md).
+
+
 ## KI-Plattform nach nativer Abnahme ausgerollt (11.12.2026)
 
 DEV: verschluesselte gepruefte Sicherung und drei additive Migrationen am VPS,
