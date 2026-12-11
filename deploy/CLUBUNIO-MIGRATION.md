@@ -1,5 +1,13 @@
 # ClubUnio migration work packages
 
+## MFA bei Keycloak-Einladungen (11.12.2026)
+
+Der Einladungsablauf verlangt die zweite Faktor-Einrichtung rollenabhängig.
+Einladungen mit bereits erstelltem Link können im Plattformbereich durch
+einen manuell bestätigten Versand erneuert werden. Das Paket benötigt keine
+Daten- oder Schemamigration. Der lesende PHPMaker-Export dient dem Kopietest.
+[Auslieferung und Betriebsnachweis](CLUBUNIO-MFA-ADMIN-OFFICE-20261211.md).
+
 ## KI-Plattformmigration abgeschlossen (11.12.2026)
 
 Auf DEV, Stage und PROD drei additive Migrationen angewandt: acht Tabellen fuer

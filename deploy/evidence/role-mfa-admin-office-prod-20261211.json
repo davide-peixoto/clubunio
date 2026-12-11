@@ -1,0 +1,45 @@
+{
+  "release_id": "a5dc29dab9654ce4badad67683c2949b",
+  "source_commit": "9e7a4dac8c7385c869bfcdfc569eaa91de84e055",
+  "completed_utc": "2026-12-11T21:36:32.371846+00:00",
+  "schema_sha256": "22dcaac19e599a43d7a24f2be62662a8c2a411cfaf99766ee86cf8f77e3dcc8d",
+  "native_preservation_checks": 293,
+  "copy_merge": {
+    "inserted": 0,
+    "updated": 0,
+    "missing_review": 0,
+    "conflicts": 0
+  },
+  "repeat_writes": 0,
+  "snapshot": {
+    "completed_utc": "2026-12-11T21:22:50+00:00",
+    "tables": 100,
+    "rows": 56611,
+    "verified_files": 102
+  },
+  "mfa": {
+    "checks": 20,
+    "roles": {
+      "admin": true,
+      "office": true,
+      "trainer": false,
+      "member": false,
+      "technical_lead": false
+    },
+    "read_only_database": true,
+    "files": 3,
+    "https_health": 200
+  },
+  "production_readback": {
+    "test_cohort": {
+      "active": 4,
+      "role_mfa_required": 3,
+      "strong_login_required": 3
+    },
+    "operator_managed_invites_enabled": true,
+    "delivery_gate_open": true
+  },
+  "live_import_performed": false,
+  "real_keycloak_calls": 0,
+  "invitations_sent": 0
+}

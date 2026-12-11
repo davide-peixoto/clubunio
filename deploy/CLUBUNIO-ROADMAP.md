@@ -1,5 +1,13 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Rollenbasierte MFA bei Anmeldung und Einladung (11.12.2026)
+
+Vereinsadmins und Geschäftsstelle müssen einen zweiten Faktor einrichten.
+Die Regel gilt für Web-/App-Login und Keycloak-Einladungen. Plattformadmins
+und bereits eingerichtete Faktoren behalten ihren Schutz. Alte Einladungslinks
+werden beim manuell bestätigten Versand durch neue Links ersetzt.
+[Regel und PROD-Abnahme](CLUBUNIO-MFA-ADMIN-OFFICE-20261211.md).
+
 ## Hilfe nach jüngsten Funktionen nachführen (11.12.2026)
 
 - [x] Seit dem Hilfe-Stand vom 03.12. ausgelieferte Entwicklungen abgeglichen:
