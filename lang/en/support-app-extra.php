@@ -107,29 +107,25 @@ return [
         ],
     ],
     'registrations' => [
-        'title' => 'Review member registrations with permission',
-        'intro' => 'Registrations is the authorised review view for submitted membership or trial-training requests.',
+        'title' => 'Search applications and check admission progress',
+        'intro' => 'The app module shows authorised membership and trial-training requests; admission, licensing and contribution remain separate.',
         'steps' => [
             [
-                'title' => 'Open Registrations',
-                'body' => 'Open Registrations from the module menu if available. Find the application and check person, status and team.',
+                'title' => 'Open Applications',
+                'body' => 'Open Applications in the correct club and check team and filters. Completed applications are hidden by default; include them through the offered search option when needed.',
             ],
             [
-                'title' => 'Review details and attachments',
-                'body' => 'Open the detail view and check released information and available attachments. Download only documents needed for your task.',
+                'title' => 'Review details',
+                'body' => 'Open the request and check released details, evidence and admission progress. A saved application or positive coach feedback is not final club admission.',
             ],
             [
-                'title' => 'Choose assignment or status action',
-                'body' => 'Use offered editing, team assignment or status actions. Check their scope and complete required fields before confirming.',
-            ],
-            [
-                'title' => 'Check the new state',
-                'body' => 'Reload the confirmed application and inspect status and assignment. After a conflict or unclear network result, check the current state first.',
+                'title' => 'Use an authorised action',
+                'body' => 'Use only offered editing, assignment and process actions. Use web administration for the full guided admission workflow where needed. Reload the current state after conflicts.',
             ],
         ],
         'notes' => [
-            'Coaches handle only authorised team-related applications; this does not grant general admission or financial rights.',
-            'Accepted applications may remain traceable in Registrations even when no longer shown in My Teams.',
+            'Coaches see only permitted team-related details. This grants no private representative, identity-document or financial data.',
+            'The search switch deletes no completed applications and requires a compatible app build. General status changes do not bypass admission or licence permissions.',
         ],
     ],
     'approvals' => [
@@ -270,7 +266,7 @@ return [
             ],
         ],
         'notes' => [
-            'An invoice recipient does not automatically receive a login or access to the child profile. Parent access also depends on verified links and the applicable age policy.',
+            'Recipient selection alone grants no login. Legal U18 representatives with an approved valid relationship and enabled, verified personal access receive the five child dossier permissions; from age 18, individual permissions and consent apply.',
             'Selecting a contact does not automatically correct or resend existing invoices. Do not guess unknown dates of birth or contact details.',
         ],
     ],
@@ -382,6 +378,226 @@ return [
         'notes' => [
             'Diagnostics contain sanitised technical events and device/version details, not passwords or message content. Do not add credentials to the ticket either.',
             'No banner appears without an actual published release in the catalogue. Updates are optional; the form and banner require a compatible native build.',
+        ],
+    ],
+    'registration_access' => [
+        'title' => 'Register a personal account and return to the app',
+        'intro' => 'Account registration, club assignment and a membership application are separate workflows.',
+        'steps' => [
+            [
+                'title' => 'Open registration',
+                'body' => 'Use the registration entry offered by the app and check the club. Enter your own email and correct personal details. If you already have an account, sign in normally.',
+            ],
+            [
+                'title' => 'Verify your email',
+                'body' => 'Open the verification link in the received message. Use Open app on the continuation page. If the browser blocks the switch, open the app yourself and start sign-in.',
+            ],
+            [
+                'title' => 'Check access',
+                'body' => 'After sign-in, check the account, club and available modules. Automatic assignment requires a unique verified identity and an enabled club matching process; ask the club office about ambiguous cases.',
+            ],
+        ],
+        'notes' => [
+            'A registered or locally activated account is not yet membership, an invitation or general administrative permission. Coaching and technical leadership roles are checked against current assignments.',
+            'Automatic return to the app requires a compatible native build. Do not use another parent’s email or create repeated accounts to resolve an uncertain assignment.',
+        ],
+    ],
+    'representative_access' => [
+        'title' => 'Check effective parent and representative permissions',
+        'intro' => 'Contact details, verified personal access and permissions for a child are managed separately.',
+        'steps' => [
+            [
+                'title' => 'Check the child and relationship',
+                'body' => 'Open the authorised child or representative view. Check the confirmed current relationship. An additional mother or father contact alone does not grant personal access.',
+            ],
+            [
+                'title' => 'Review effective permissions',
+                'body' => 'Approved valid legal representatives with enabled, verified access receive viewing, events, documents, invoices and change requests until the child’s eighteenth birthday. Check the effective permissions shown in Profile.',
+            ],
+            [
+                'title' => 'Resolve a specific difference',
+                'body' => 'From age 18, stored individual permissions and required consent apply. If data or actions are missing, tell the club office the child and module. Available representative actions may also be offered with a single functional permission.',
+            ],
+        ],
+        'notes' => [
+            'App entry and web portal entry have separate requirements. Entry grants no additional module permissions; blocks, expiry and revocation are checked afresh.',
+            'Invoice receipt and chat consent for a child’s own account under 13 are separate decisions. Do not interpret existing contact details as login approval.',
+        ],
+    ],
+    'privacy_requests' => [
+        'title' => 'Request account deletion and follow its progress',
+        'intro' => 'An account deletion request starts a personal privacy review and does not automatically end membership.',
+        'steps' => [
+            [
+                'title' => 'Open privacy settings',
+                'body' => 'In Profile, open Privacy and chat permissions and check the account and club. Choose Request account deletion if available.',
+            ],
+            [
+                'title' => 'Confirm deliberately',
+                'body' => 'Read the confirmation dialog and explicitly confirm the intended request. The existing support area must be enabled. If the outcome is uncertain, check the displayed request status first.',
+            ],
+            [
+                'title' => 'Answer follow-up questions',
+                'body' => 'Follow the personal case in Help and Support. Clarify identity, scope, other club access and required retention with the club office. A closed case alone does not mean technical deletion has been performed.',
+            ],
+        ],
+        'notes' => [
+            'Membership, invoices, documents and the shared sign-in account are not automatically deleted. Leaving the club is a separate matter.',
+            'The profile feature requires a compatible app build. Actual deletion of data or access is reviewed and documented separately.',
+        ],
+    ],
+    'child_chat_consent' => [
+        'title' => 'Approve chat for a child’s own account under 13',
+        'intro' => 'Chat consent is separate from parent access to the child’s dossier and from the club module release.',
+        'steps' => [
+            [
+                'title' => 'Use an authorised parent account',
+                'body' => 'Open Privacy and chat permissions in Profile with your own authorised parent account. Select the correct child. A contact entry or unconfirmed relationship does not authorise a decision.',
+            ],
+            [
+                'title' => 'Review the decision',
+                'body' => 'Read the safety notice and confirm legal authority in the dialog. Complete the requested fresh authentication, then deliberately grant or revoke consent.',
+            ],
+            [
+                'title' => 'Check current status',
+                'body' => 'Check the saved decision. If another change occurred, reload the current state. Changes to the relationship or verification may require fresh consent.',
+            ],
+        ],
+        'notes' => [
+            'From the thirteenth birthday, this child consent is no longer required. Club release, module, team and contact permissions still apply; consent does not open a restricted chat pilot.',
+            'Clarify unknown dates of birth with the club office first. Revocation does not instantly remove previously read content from every device.',
+        ],
+    ],
+    'expense_match_rules' => [
+        'title' => 'Assign referee and kit laundry expenses to an SFV match',
+        'intro' => 'For each regular SFV match, the club may have only one active line per category: referee or kit laundry.',
+        'steps' => [
+            [
+                'title' => 'Select a match in the club context',
+                'body' => 'Open the expense line and select the offered match for the team and season. Check match number and category. A name or date alone does not replace a confirmed SFV match assignment.',
+            ],
+            [
+                'title' => 'Resolve duplicates',
+                'body' => 'If the category is already claimed, clarify the existing case with the responsible person. Open, submitted, approved and paid expenses still hold the claim; using another account does not bypass it.',
+            ],
+            [
+                'title' => 'Document an exception',
+                'body' => 'For a tournament or other event, use only the explicit exception option. Enter the event name and a meaningful reason of at least ten characters. Review the line again before submission.',
+            ],
+        ],
+        'notes' => [
+            'The two categories are independent. Existing lines are not assigned retrospectively; material changes and submission require the appropriate assignment.',
+            'Final rejection or deactivation may release a claim. Reopening checks it again; do not duplicate receipts to bypass the check.',
+        ],
+    ],
+    'invoice_history' => [
+        'title' => 'Check invoice history, original PDFs and payment balances',
+        'intro' => 'Imported original invoices and newly created club invoices may have different evidence and editing options.',
+        'steps' => [
+            [
+                'title' => 'Open an authorised invoice',
+                'body' => 'Open invoices for the correct person and check season or period and filters. For representatives, effective invoice permission and app module release also apply.',
+            ],
+            [
+                'title' => 'Compare the original and display',
+                'body' => 'Open the offered original PDF and compare recipient, positions, amount and current payment balance. Historical mixed services or missing periods are not replaced with an invented season.',
+            ],
+            [
+                'title' => 'Report a difference',
+                'body' => 'Tell the club office the invoice reference and affected field. If an original is temporarily unavailable, reload before creating a new invoice.',
+            ],
+        ],
+        'notes' => [
+            'An imported historical invoice is not a new claim or an instruction to pay again. Check its displayed balance separately.',
+            'An accounting connection grants no general editing, delivery or payment permission. Do not overwrite historical originals to make corrections.',
+        ],
+    ],
+    'ai_features' => [
+        'title' => 'Use AI suggestions deliberately and check their limits',
+        'intro' => 'AI features require the relevant platform release, club policy, functional permission and configured connection.',
+        'steps' => [
+            [
+                'title' => 'Check feature and context',
+                'body' => 'Check the correct club and specific offered action, such as receipt analysis, training planning or chat editing. App language and chat translation remain separate.',
+            ],
+            [
+                'title' => 'Start deliberately',
+                'body' => 'Read the processing and cost notice. Start only the intended job and, if processing takes longer, check its existing status before requesting it again.',
+            ],
+            [
+                'title' => 'Review the result',
+                'body' => 'Compare suggestions with the original. Correct names, amounts, allergens and dates using reliable information. Applying, saving, submitting and publishing remain separate actions where offered.',
+            ],
+        ],
+        'notes' => [
+            'AI approval grants no new functional permission. Budget, privacy approval, role policy and emergency stops may further restrict an offered feature.',
+            'Uncertain jobs may retain reserved costs. Do not assume automatic retries and never enter keys in support requests.',
+        ],
+    ],
+    'shared_expense_receipts' => [
+        'title' => 'Share email content, PDFs and images as expense evidence',
+        'intro' => 'A compatible app build provides a sharing wizard for explicitly supplied content; it does not read a mailbox.',
+        'steps' => [
+            [
+                'title' => 'Share content to ClubUnio',
+                'body' => 'Share a PDF, image or available email text to the app. On iOS the extension stages the delivery; then open the main app yourself. If Apple Mail does not share text, copy it or use Print → PDF preview → Share.',
+            ],
+            [
+                'title' => 'Select club and expense',
+                'body' => 'Check account and club before uploading. Select an existing open expense or create a new one. When switching context, do not reuse sources from another account or club.',
+            ],
+            [
+                'title' => 'Review suggestions and files',
+                'body' => 'Check amount, date, match and every file. Assign each source explicitly to a line; referee and laundry lines require a match or a reasoned exception. After saving, check the existing expense before retrying.',
+            ],
+        ],
+        'notes' => [
+            'Shared sender details and analysis values are unverified suggestions. An email without an attachment can become a PDF from visible text; shared URLs are not fetched.',
+            'AI analysis requires separate approval and budget. Sharing prepares or saves evidence but grants no approval or payout. iOS signing and device acceptance are separate prerequisites.',
+        ],
+    ],
+    'invoice_payment_tests' => [
+        'title' => 'Understand payment notices and enabled test checkouts',
+        'intro' => 'An offered payment action depends on the invoice, outstanding amount, club release and specific provider binding.',
+        'steps' => [
+            [
+                'title' => 'Check the invoice',
+                'body' => 'Open the correct invoice and check recipient and outstanding amount. If a payment action is missing, do not substitute unrelated links or payment routes.',
+            ],
+            [
+                'title' => 'Read the test label',
+                'body' => 'Before an enabled test, read whether it is a simulation or sandbox. Use only the explicitly intended test data. A simulation performs no real payment or invoice posting.',
+            ],
+            [
+                'title' => 'Check return and status',
+                'body' => 'Return to the app after the test and reload the current status. A browser return alone is not proof of payment. If the result is uncertain, check the existing attempt before starting another.',
+            ],
+        ],
+        'notes' => [
+            'Sandbox and simulation workflows do not authorise real payments. Existing test implementation does not automatically enable PROD online payments.',
+            'A running attempt does not silently switch provider. App build, module permission and account release are additional requirements.',
+        ],
+    ],
+    'federation_status' => [
+        'title' => 'Check SFV status and automatic match adoption',
+        'intro' => 'Known association matches can be adopted through the active season when team automation is enabled.',
+        'steps' => [
+            [
+                'title' => 'Open the team and SFV status',
+                'body' => 'Open team planning and the offered SFV status tab. Check team and season and select All if needed.',
+            ],
+            [
+                'title' => 'Read the adoption state',
+                'body' => 'Distinguish adopted, removed, awaiting automation, manual workflow and review required. Pending does not mean a session has been created. Missing definitive kick-off times require clarification.',
+            ],
+            [
+                'title' => 'Use manual actions deliberately',
+                'body' => 'For teams without automation, use only the offered manual adoption step. With automation enabled, do not create parallel manual events for pending rows. Check the event actually created in the calendar.',
+            ],
+        ],
+        'notes' => [
+            'Known matches through season end do not guarantee association matches that have not been supplied yet. Training retains its separate planning horizon.',
+            'The new status tab requires a compatible app build. Manual changes and removed events remain protected; a review notice is not a pitch reservation.',
         ],
     ],
 ];

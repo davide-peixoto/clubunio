@@ -1,5 +1,33 @@
 # ClubUnio-Wiki für App und Webverwaltung
 
+## Inhaltspflege vom 11.12.2026 – noch nicht ausgeliefert
+
+Die aktuellen Repository-Kataloge umfassen **44 App- und 77 Web-Anleitungen je
+DE/EN** (121 Themen, 242 Sprachfassungen). Seit 03.12. wurden 10 App- und 17
+Web-Themen ergänzt. Bestehende Themen-IDs bleiben erhalten; Elternzugriff,
+Rechnungsempfang, Familienzuordnung und Anmeldungsabläufe wurden nachgeführt.
+Auch die ältere FAQ liefert jetzt die kanonische Vertreter-/U18-Regel.
+
+Neue Themen: Registrierung/App-Rückweg, wirksame Vertretungsrechte,
+Kontolöschantrag, Chatfreigabe unter 13, spielbezogene Spesen-Dublettenprüfung,
+Rechnungshistorie und allgemeine KI-Nutzung; App zusätzlich Teilen-Assistent,
+Zahlungstests und SFV-Status. Web zusätzlich geführte Aufnahme, Eintrittsbeiträge,
+kompakte Anmeldungsaktionen, KI-Rechte/Projekte/Speicher und Istkosten,
+Buchhaltungsreferenzen, Rechnungsassistent, Sandbox-Routing, Menübilder und
+Clubhaus-Bildschirm. Funktions-, Rollen-, Provider- und Buildgrenzen bleiben in
+den Anleitungen ausdrücklich beschrieben.
+
+242 bebilderte Übersichten lokal reproduziert; das Ergänzungsinventar
+`CLUBUNIO-WIKI-EXTENSION-20261211-MANIFEST.json` enthält 68 neue/geänderte Bilder
+mit Inhalts- und Quellenhash. Bestehende Screenshots bleiben erhalten. Videos
+werden weiterhin nicht publiziert. Generierte Medien bleiben ausserhalb von Git.
+
+Diese Inhaltspflege ist noch kein DEV-/Stage-/PROD-Release. Der folgende
+03.12.-Abschnitt dokumentiert die damalige Auslieferung; der spätere
+main-Nachzug vom 09.12. ergänzt die Hilfe-Bilder auf DEV, siehe
+CLUBUNIO-MAIN-PROMOTION-20261209.md. Aktueller Prüf-/Auslieferungsplan und
+fachliche Quellen: [Hilfe-Update 11.12.](CLUBUNIO-HELP-UPDATE-20261211.md).
+
 ## Inhaltserweiterung vom 03.12.2026 – Stage/PROD ausgeliefert
 
 Auf Benutzerauftrag nach Stage-Abnahme auch PROD über das verbindliche

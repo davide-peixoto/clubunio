@@ -1,5 +1,13 @@
 # ClubUnio
 
+## Hilfe für App und Web auf Stand 11.12.2026 vorbereitet
+
+44 App-/77 Web-Anleitungen jeweils DE/EN: KI-Rechte/Kosten, geführte Aufnahme,
+geteilte Spesenbelege, aktuelle Vertreterrechte, Datenschutz, Rechnungen und
+Integrationen ergänzt. Bestehende Eltern-FAQ und Anmeldungsanleitungen korrigiert;
+Schrittbilder reproduziert. Diese Inhaltserweiterung ist noch nicht ausgerollt.
+[Umfang, Quellen und Auslieferungsplan](deploy/CLUBUNIO-HELP-UPDATE-20261211.md).
+
 ## Website: Sicherheit und neue Funktionen (11.12.2026)
 
 Kompakte DE/EN-Startseite mit Familienzugriffen, geteilten Spesenbelegen, KI und

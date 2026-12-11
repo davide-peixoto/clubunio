@@ -487,7 +487,7 @@ return [
             ],
             [
                 'title' => 'Check parent login separately',
-                'body' => 'If a parent account cannot see a child, review the verified account link and age-based consent in the designated area.',
+                'body' => 'If a parent account cannot see a child, check the approved current representation and verified personal access. U18 automation, individual permissions from age 18 and consent remain separate from the family group.',
             ],
         ],
         'notes' => [
@@ -763,7 +763,7 @@ return [
             ],
         ],
         'notes' => [
-            'An invoice recipient does not automatically receive a login or access to the child profile. Parent access also depends on verified links and the applicable age policy.',
+            'Recipient selection alone grants no login. Legal U18 representatives with an approved valid relationship and enabled, verified personal access receive the five child dossier permissions; from age 18, individual permissions and consent apply.',
             'Selecting a contact does not automatically correct or resend existing invoices. Do not guess unknown dates of birth or contact details.',
         ],
     ],
@@ -1029,6 +1029,388 @@ return [
         'notes' => [
             'Platform functions require separate permissions. Support access is personally audited and is not a general club role.',
             'Billing previews are not automatic invoicing or real bank payments. Review provider access, domain activation and publication separately.',
+        ],
+    ],
+    'registration_access' => [
+        'title' => 'Register a personal account and return to the app',
+        'intro' => 'Account registration, club assignment and a membership application are separate workflows.',
+        'steps' => [
+            [
+                'title' => 'Open registration',
+                'body' => 'Use the registration entry offered by the app and check the club. Enter your own email and correct personal details. If you already have an account, sign in normally.',
+            ],
+            [
+                'title' => 'Verify your email',
+                'body' => 'Open the verification link in the received message. Use Open app on the continuation page. If the browser blocks the switch, open the app yourself and start sign-in.',
+            ],
+            [
+                'title' => 'Check access',
+                'body' => 'After sign-in, check the account, club and available modules. Automatic assignment requires a unique verified identity and an enabled club matching process; ask the club office about ambiguous cases.',
+            ],
+        ],
+        'notes' => [
+            'A registered or locally activated account is not yet membership, an invitation or general administrative permission. Coaching and technical leadership roles are checked against current assignments.',
+            'Automatic return to the app requires a compatible native build. Do not use another parent’s email or create repeated accounts to resolve an uncertain assignment.',
+        ],
+    ],
+    'representative_access' => [
+        'title' => 'Check effective parent and representative permissions',
+        'intro' => 'Contact details, verified personal access and permissions for a child are managed separately.',
+        'steps' => [
+            [
+                'title' => 'Check the child and relationship',
+                'body' => 'Open the authorised child or representative view. Check the confirmed current relationship. An additional mother or father contact alone does not grant personal access.',
+            ],
+            [
+                'title' => 'Review effective permissions',
+                'body' => 'Approved valid legal representatives with enabled, verified access receive viewing, events, documents, invoices and change requests until the child’s eighteenth birthday. Check the effective permissions shown in Profile.',
+            ],
+            [
+                'title' => 'Resolve a specific difference',
+                'body' => 'From age 18, stored individual permissions and required consent apply. If data or actions are missing, tell the club office the child and module. Available representative actions may also be offered with a single functional permission.',
+            ],
+        ],
+        'notes' => [
+            'App entry and web portal entry have separate requirements. Entry grants no additional module permissions; blocks, expiry and revocation are checked afresh.',
+            'Invoice receipt and chat consent for a child’s own account under 13 are separate decisions. Do not interpret existing contact details as login approval.',
+        ],
+    ],
+    'privacy_requests' => [
+        'title' => 'Request account deletion and follow its progress',
+        'intro' => 'An account deletion request starts a personal privacy review and does not automatically end membership.',
+        'steps' => [
+            [
+                'title' => 'Open privacy settings',
+                'body' => 'In Profile, open Privacy and chat permissions and check the account and club. Choose Request account deletion if available.',
+            ],
+            [
+                'title' => 'Confirm deliberately',
+                'body' => 'Read the confirmation dialog and explicitly confirm the intended request. The existing support area must be enabled. If the outcome is uncertain, check the displayed request status first.',
+            ],
+            [
+                'title' => 'Answer follow-up questions',
+                'body' => 'Follow the personal case in Help and Support. Clarify identity, scope, other club access and required retention with the club office. A closed case alone does not mean technical deletion has been performed.',
+            ],
+        ],
+        'notes' => [
+            'Membership, invoices, documents and the shared sign-in account are not automatically deleted. Leaving the club is a separate matter.',
+            'The profile feature requires a compatible app build. Actual deletion of data or access is reviewed and documented separately.',
+        ],
+    ],
+    'child_chat_consent' => [
+        'title' => 'Approve chat for a child’s own account under 13',
+        'intro' => 'Chat consent is separate from parent access to the child’s dossier and from the club module release.',
+        'steps' => [
+            [
+                'title' => 'Use an authorised parent account',
+                'body' => 'Open Privacy and chat permissions in Profile with your own authorised parent account. Select the correct child. A contact entry or unconfirmed relationship does not authorise a decision.',
+            ],
+            [
+                'title' => 'Review the decision',
+                'body' => 'Read the safety notice and confirm legal authority in the dialog. Complete the requested fresh authentication, then deliberately grant or revoke consent.',
+            ],
+            [
+                'title' => 'Check current status',
+                'body' => 'Check the saved decision. If another change occurred, reload the current state. Changes to the relationship or verification may require fresh consent.',
+            ],
+        ],
+        'notes' => [
+            'From the thirteenth birthday, this child consent is no longer required. Club release, module, team and contact permissions still apply; consent does not open a restricted chat pilot.',
+            'Clarify unknown dates of birth with the club office first. Revocation does not instantly remove previously read content from every device.',
+        ],
+    ],
+    'expense_match_rules' => [
+        'title' => 'Assign referee and kit laundry expenses to an SFV match',
+        'intro' => 'For each regular SFV match, the club may have only one active line per category: referee or kit laundry.',
+        'steps' => [
+            [
+                'title' => 'Select a match in the club context',
+                'body' => 'Open the expense line and select the offered match for the team and season. Check match number and category. A name or date alone does not replace a confirmed SFV match assignment.',
+            ],
+            [
+                'title' => 'Resolve duplicates',
+                'body' => 'If the category is already claimed, clarify the existing case with the responsible person. Open, submitted, approved and paid expenses still hold the claim; using another account does not bypass it.',
+            ],
+            [
+                'title' => 'Document an exception',
+                'body' => 'For a tournament or other event, use only the explicit exception option. Enter the event name and a meaningful reason of at least ten characters. Review the line again before submission.',
+            ],
+        ],
+        'notes' => [
+            'The two categories are independent. Existing lines are not assigned retrospectively; material changes and submission require the appropriate assignment.',
+            'Final rejection or deactivation may release a claim. Reopening checks it again; do not duplicate receipts to bypass the check.',
+        ],
+    ],
+    'invoice_history' => [
+        'title' => 'Check invoice history, original PDFs and payment balances',
+        'intro' => 'Imported original invoices and newly created club invoices may have different evidence and editing options.',
+        'steps' => [
+            [
+                'title' => 'Open an authorised invoice',
+                'body' => 'Open invoices for the correct person and check season or period and filters. For representatives, effective invoice permission and app module release also apply.',
+            ],
+            [
+                'title' => 'Compare the original and display',
+                'body' => 'Open the offered original PDF and compare recipient, positions, amount and current payment balance. Historical mixed services or missing periods are not replaced with an invented season.',
+            ],
+            [
+                'title' => 'Report a difference',
+                'body' => 'Tell the club office the invoice reference and affected field. If an original is temporarily unavailable, reload before creating a new invoice.',
+            ],
+        ],
+        'notes' => [
+            'An imported historical invoice is not a new claim or an instruction to pay again. Check its displayed balance separately.',
+            'An accounting connection grants no general editing, delivery or payment permission. Do not overwrite historical originals to make corrections.',
+        ],
+    ],
+    'ai_features' => [
+        'title' => 'Use AI suggestions deliberately and check their limits',
+        'intro' => 'AI features require the relevant platform release, club policy, functional permission and configured connection.',
+        'steps' => [
+            [
+                'title' => 'Check feature and context',
+                'body' => 'Check the correct club and specific offered action, such as receipt analysis, training planning or chat editing. App language and chat translation remain separate.',
+            ],
+            [
+                'title' => 'Start deliberately',
+                'body' => 'Read the processing and cost notice. Start only the intended job and, if processing takes longer, check its existing status before requesting it again.',
+            ],
+            [
+                'title' => 'Review the result',
+                'body' => 'Compare suggestions with the original. Correct names, amounts, allergens and dates using reliable information. Applying, saving, submitting and publishing remain separate actions where offered.',
+            ],
+        ],
+        'notes' => [
+            'AI approval grants no new functional permission. Budget, privacy approval, role policy and emergency stops may further restrict an offered feature.',
+            'Uncertain jobs may retain reserved costs. Do not assume automatic retries and never enter keys in support requests.',
+        ],
+    ],
+    'admission_process' => [
+        'title' => 'Handle admission, trial training and licensing separately',
+        'intro' => 'The guided process separates sporting recommendation, final club admission, licensing and contribution approval.',
+        'steps' => [
+            [
+                'title' => 'Prepare admission',
+                'body' => 'Open Membership applications and View/edit admission. Check team, season and technical lead. Use the waiting list and review date where appropriate.',
+            ],
+            [
+                'title' => 'Record trial training and feedback',
+                'body' => 'The technical lead records training and actual attendance. Assigned coaches provide their own feedback. A positive recommendation requires completed training and current positive feedback for that specific team.',
+            ],
+            [
+                'title' => 'Check consent and joining date',
+                'body' => 'Record consent and evidence and the agreed joining date within the season. For minors, the consenting legal representative must be present in the application.',
+            ],
+            [
+                'title' => 'Complete admission',
+                'body' => 'Only the authorised final admission action creates membership. Check duplicates, representatives and invoice recipient. A sporting recommendation alone creates no member.',
+            ],
+            [
+                'title' => 'Complete licensing and contributions',
+                'body' => 'Handle association licensing separately with required evidence or confirmed exemption. Then approve the contribution decision and use the existing individual or season calculation.',
+            ],
+        ],
+        'notes' => [
+            'Association registration is manual; a local licence confirmation does not submit an SFV application. Form privacy consent does not replace admission consent.',
+            'Technical leadership gains no general admission or invoice permissions. Identity or representative changes may invalidate previous recommendations and consent.',
+        ],
+    ],
+    'admission_contributions' => [
+        'title' => 'Set admission contributions and seasonal reductions',
+        'intro' => 'Joining rules and approved individual decisions govern new contribution calculations; existing invoices are not silently adjusted.',
+        'steps' => [
+            [
+                'title' => 'Check the season rule',
+                'body' => 'Open admission contribution settings under Contributions or Membership applications. Check the cut-off date, percentage and family discount handling. Without a configured cut-off, no half-year reduction is invented.',
+            ],
+            [
+                'title' => 'Document the individual decision',
+                'body' => 'Check member, season and agreed joining date. Use the standard rule, an explicit percentage, fixed amount or reasoned cooperation with a named partner. Check the required licence state and approval permission.',
+            ],
+            [
+                'title' => 'Compare the calculation',
+                'body' => 'Review the approved preview and use the existing contribution dialog. A zero amount records the decision without creating a zero invoice. Later rule changes do not rewrite an existing draft.',
+            ],
+        ],
+        'notes' => [
+            'The agreed joining date determines the reduction, not the later licence processing date. A cooperation exemption is not permanent free membership.',
+            'Contribution approval, invoice creation and accounting transfer remain separate. Do not alter existing amounts or contribution markers to bypass checks.',
+        ],
+    ],
+    'registration_list' => [
+        'title' => 'Use compact application actions and process filters',
+        'intro' => 'Application status, admission stage and licence status are separate filters and decisions.',
+        'steps' => [
+            [
+                'title' => 'Open an application',
+                'body' => 'Open Membership applications. Clicking a first or last name shows details; View/edit admission opens the guided process. Use Create application for a new request.',
+            ],
+            [
+                'title' => 'Choose further actions',
+                'body' => 'Use the three-dot menu for authorised master data, admission, access, communication and document actions. Admission process and contribution settings are grouped under Settings.',
+            ],
+            [
+                'title' => 'Combine filters deliberately',
+                'body' => 'Combine application-status tabs, admission stage, licence status, team/season and search. Process counts are club totals, not the result count of your current search. Check saved filters if results are unexpected.',
+            ],
+        ],
+        'notes' => [
+            'In the app, completed applications are hidden by default; the offered search option explicitly includes them. This neither deletes records nor changes detail access.',
+            'Moving an action into a menu grants no new permission. Do not bypass admission or licensing through a general status change.',
+        ],
+    ],
+    'ai_management' => [
+        'title' => 'Manage AI feature permissions, club projects and knowledge stores',
+        'intro' => 'Platform release and club policy apply in addition to existing functional permissions.',
+        'steps' => [
+            [
+                'title' => 'Check platform policy',
+                'body' => 'As an authorised platform user, open AI management. Check release and privacy approval per feature and the specific club project. Another club or a global key is not a silent fallback.',
+            ],
+            [
+                'title' => 'Set club policy',
+                'body' => 'As an authorised club administrator, open AI settings. For each feature choose blocked, existing permissions, all functionally eligible users or selected roles. Review and save against the current version.',
+            ],
+            [
+                'title' => 'Check connection and store',
+                'body' => 'Check project verification, budget and the correct knowledge-store binding. Viewing existing stores does not upload or index them again. Document management requires its own AI permission and functional authorisation.',
+            ],
+        ],
+        'notes' => [
+            'The 13 areas cover receipt analysis, training plans, assistant, translation and four chat text actions, menu import/image, support help, import mapping and knowledge management. Import mapping remains a platform permission.',
+            'Missing existing policies retain documented prior behaviour. Emergency stops and fresh role checks remain effective; a new policy bypasses no functional permissions.',
+        ],
+    ],
+    'ai_costs' => [
+        'title' => 'Distinguish actual AI costs, tariffs and invoice previews',
+        'intro' => 'Token estimates, actual provider monthly costs and approved onward billing are different kinds of evidence.',
+        'steps' => [
+            [
+                'title' => 'Configure the cost source',
+                'body' => 'In platform AI management, check the separate organisation admin connection and project assignment. Enter credentials only in the protected form. An inference key does not replace cost administrator access.',
+            ],
+            [
+                'title' => 'Review the monthly observation',
+                'body' => 'Check month, project and provider evidence. Current months are provisional. Token-based feature allocations remain estimates; shared projects must not be billed in full for each environment.',
+            ],
+            [
+                'title' => 'Check tariff and preview',
+                'body' => 'Review the club tariff version, markup, included amount and explicit exchange rate with source. A 200 percent markup means costs times three. Month closure and preview require the requested complete evidence.',
+            ],
+        ],
+        'notes' => [
+            'Without admin access, actual organisation costs are not fetched. Uncertain reservations and historical usage remain separately identified; do not present estimates as confirmed invoices.',
+            'ERPNext transfer requires its own configuration and approval and creates a draft only. A preview is not a final invoice, delivery or payment.',
+        ],
+    ],
+    'accounting_integrations' => [
+        'title' => 'Check central Bexio and ERPNext references',
+        'intro' => 'The integration platform shows club-bound references to existing accounting connections without copying credentials.',
+        'steps' => [
+            [
+                'title' => 'Check the club binding',
+                'body' => 'As an authorised platform user, open accounting integrations and select the target club. Check provider and displayed company binding. ClubUnio’s own ERPNext belongs to the separate platform context.',
+            ],
+            [
+                'title' => 'Read configuration status',
+                'body' => 'Distinguish locally valid configuration from a real provider connection check. An adopted reference is not a new OAuth sign-in or an additional synchronisation workflow.',
+            ],
+            [
+                'title' => 'Review a specific transfer',
+                'body' => 'Before an explicitly enabled invoice transfer, use the existing preview and recipient/position checks. If company binding or OAuth connection changes, clarify the reference with the administrator.',
+            ],
+        ],
+        'notes' => [
+            'A reference enables no automatic invoice creation, transfer or online payment. Existing company pins and write approvals remain authoritative.',
+            'Do not copy tokens to new clubs or restore them from old backups. A configuration display is not proof of a current live connection.',
+        ],
+    ],
+    'invoice_assistant' => [
+        'title' => 'Use the invoice assistant and individual Bexio drafts',
+        'intro' => 'The assistant supports contribution and invoice review; every new invoice or transfer remains an explicit individual decision.',
+        'steps' => [
+            [
+                'title' => 'Select the review scope',
+                'body' => 'Open the existing assistant in the authorised club context and check season, contribution gaps and exceptions. Read existing invoices and outstanding review reasons before creating another invoice.',
+            ],
+            [
+                'title' => 'Review the draft',
+                'body' => 'Check member, recipient, contribution approval, positions, discount and final amount. Confirm only the offered individual draft. Do not resolve uncertain assignments by creating an additional invoice.',
+            ],
+            [
+                'title' => 'Reconcile the transfer',
+                'body' => 'Use Bexio transfer only for an explicitly enabled club and matching company. Check the full recipient, position and amount comparison. If the outcome is uncertain, inspect the existing transfer before creating it again.',
+            ],
+        ],
+        'notes' => [
+            'An enabled individual Bexio creation produces a draft, not an issued invoice, message or payment. Local approval is not general provider write access.',
+            'Existing accounting/invoice bindings, transfer journal and delivery blocks remain effective. A technical retry is not an instruction for a second provider POST.',
+        ],
+    ],
+    'payment_setup' => [
+        'title' => 'Check payment connections and sandbox routing',
+        'intro' => 'Payment provider, specific account, purpose and approval are configured separately.',
+        'steps' => [
+            [
+                'title' => 'Select the connection',
+                'body' => 'Open authorised integration management and check target club, provider, account and sandbox label. Use only the designated encrypted forms for credentials.',
+            ],
+            [
+                'title' => 'Check the purpose',
+                'body' => 'Review offered routing for default, membership contributions, general invoices and sponsor runs. Distinguish off, own connection and explicitly inherited default. A stored provider name alone is insufficient.',
+            ],
+            [
+                'title' => 'Compare test and result',
+                'body' => 'Start only an explicitly enabled sandbox or simulation workflow. Check the stored attempt and confirmed provider status; browser return alone confirms no payment receipt.',
+            ],
+        ],
+        'notes' => [
+            'Sandbox transports for Stripe, SumUp and Saferpay do not authorise PROD payments. Deferred providers and sponsor-run workflows do not become executable merely by setting a route.',
+            'Disabled accounts block new attempts. Existing attempts do not silently switch provider; real payments require separate approval.',
+        ],
+    ],
+    'clubhouse_menu_images' => [
+        'title' => 'Generate, review and deliberately apply an AI menu image',
+        'intro' => 'The image action creates a private preview for a saved structured menu.',
+        'steps' => [
+            [
+                'title' => 'Select dish and job',
+                'body' => 'Open the authorised menu and Create menu image with AI. Select the dish, optionally add presentation instructions and read the cost notice before explicitly confirming.',
+            ],
+            [
+                'title' => 'Review the preview',
+                'body' => 'Check the generated image and choose Apply or Discard. An AI image is an illustration, not evidence of the actual served dish or its allergens.',
+            ],
+            [
+                'title' => 'Check draft and channel',
+                'body' => 'Applying changes only the draft. Check daily special and image in the clubhouse screen and explicitly publish the appropriate valid channel version before it should appear publicly.',
+            ],
+        ],
+        'notes' => [
+            'Club AI, privacy approval, budget, role policy and menu permission are required. An uncertain image job is not automatically retried at additional cost.',
+            'Later draft changes do not replace existing publication snapshots. Do not share private image paths or preview access.',
+        ],
+    ],
+    'clubhouse_screen' => [
+        'title' => 'Publish the clubhouse screen and menu channels',
+        'intro' => 'The clubhouse screen shows released offers and menus through its own signage channel.',
+        'steps' => [
+            [
+                'title' => 'Open the preview',
+                'body' => 'Open Clubhouse → Clubhouse screen and check date and language. An offered draft preview is visible only to authorised editors and is not public approval.',
+            ],
+            [
+                'title' => 'Review the content',
+                'body' => 'Check daily special, price, image and ordered sponsors with their validity. Maintain required language versions. Check sold-out items and missing details before publication.',
+            ],
+            [
+                'title' => 'Release signage deliberately',
+                'body' => 'Publish the valid menu version for signage and check the offered public player. The club’s public signage release must be active. Web and app publication are maintained separately.',
+            ],
+        ],
+        'notes' => [
+            'A saved draft or app menu release does not publish a signage menu. Changes require a new channel publication.',
+            'Photos and AI illustrations are selected deliberately; viewing triggers no automatic AI job. Check the public view on days without matches as well.',
         ],
     ],
 ];

@@ -92,15 +92,30 @@ return [
         'notes' => ['Coach permissions apply to authorised teams, not all members or family invoices.', 'Hiding accepted trial-training requests does not change the separate Registrations module.'],
     ],
     'members' => [
-        'title' => 'Open your member details and children',
-        'intro' => 'Members shows personal, represented or administratively authorised records. Every dossier is authorised again.',
+        'title' => 'Open personal member data, children and representative actions',
+        'intro' => 'Members shows personal, represented or administratively released data according to effective permissions.',
         'steps' => [
-            ['title' => 'Open a member', 'body' => 'Tap Members in the bottom navigation, find the entry and open its card directly.'],
-            ['title' => 'Check details and actions', 'body' => 'Review personal details, address and communication. Use offered actions for documents, invoices, member card or changes.'],
-            ['title' => 'Check access to children', 'body' => 'Check that your verified sign-in email is recorded as a parent address for the child. Under-18 access may then be approved automatically unless a manual block exists.'],
-            ['title' => 'Manage adult parent access', 'body' => 'Adult members require explicit consent. As an authorised member, open Parent access / Parent logins in Profile and approve or revoke the access. Contact the office if the link is unclear.'],
+            [
+                'title' => 'Select the member',
+                'body' => 'Open Members and deliberately select the correct person. For representatives, check child, club and current relationship.',
+            ],
+            [
+                'title' => 'Open a functional action',
+                'body' => 'Use the offered events, documents, invoices and change actions. A single invoice permission may allow a representative action without granting the full child dossier.',
+            ],
+            [
+                'title' => 'Check parent access',
+                'body' => 'Check effective permissions in Profile. Approved valid legal U18 representatives with enabled, verified access receive the five child dossier permissions. From age 18, individual permissions and required consent apply.',
+            ],
+            [
+                'title' => 'Clarify missing links',
+                'body' => 'Ask the club office to check the canonical representation and personal access. Old mother/father fields in the dossier are not freely editable login approvals.',
+            ],
         ],
-        'notes' => ['A shared email alone does not grant access to arbitrary dossiers. Adult rules apply from the eighteenth birthday.', 'Coaches open team members through My Teams. This does not give parents access to other players’ details.'],
+        'notes' => [
+            'An additional contact address or invoice recipient selection grants no login. Module release, blocks and revocation are checked separately.',
+            'A coach’s team-member view still includes only permitted details. New representative views require a compatible app build.',
+        ],
     ],
     'membership' => [
         'title' => 'Apply for membership or register another child',

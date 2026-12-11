@@ -1,5 +1,21 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Hilfe nach jüngsten Funktionen nachführen (11.12.2026)
+
+- [x] Seit dem Hilfe-Stand vom 03.12. ausgelieferte Entwicklungen abgeglichen:
+  KI-Plattform, Aufnahme/Eintrittsbeiträge, Vertretungszugriff, Spesen teilen,
+  SFV-Status, Buchhaltung, Zahlungs-Sandbox und Clubhaus-Signage.
+- [x] 10 neue App-/17 neue Web-Themen DE/EN; insgesamt 44 App-/77 Web-Anleitungen.
+  Bestehende Eltern-/Vertreter-/Anmeldetexte einschliesslich FAQ korrigiert.
+- [x] 242 Schrittübersichten reproduziert, 68 neue/geänderte Bilder inventarisiert;
+  DE/EN-Stichproben visuell geprüft. Videos bleiben pausiert.
+- Vollständiger isolierter Repositorytest vor Push über den verbindlichen Hook;
+  danach den GitHub-Status genau des gepushten Commits prüfen.
+- [ ] Späteres Help-Release mit den zehn Katalogen und dem Medieninventar prüfen
+  und separat ausliefern; PROD ausschliesslich über das verbindliche Release-Gate.
+  Dieser Auftrag ändert keine Liveinstanz und aktiviert keine Funktion.
+[Quellen, Bedienungsumfang und Auslieferungsplan](CLUBUNIO-HELP-UPDATE-20261211.md).
+
 ## Website: Sicherheit und neue Funktionen (11.12.2026)
 
 Kompakte DE/EN-Startseite mit Familienzugriffen, geteilten Spesenbelegen, KI und

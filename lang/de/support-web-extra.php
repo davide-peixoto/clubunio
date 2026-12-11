@@ -487,7 +487,7 @@ return [
             ],
             [
                 'title' => 'Elternlogin separat prüfen',
-                'body' => 'Wenn ein Elternkonto ein Kind nicht sieht, prüfe die bestätigte Kontoverknüpfung und Altersfreigabe im dafür vorgesehenen Bereich.',
+                'body' => 'Wenn ein Elternkonto ein Kind nicht sieht, prüfe die genehmigte aktuelle Vertretung und den verifizierten persönlichen Zugang. U18-Automatik, Einzelrechte ab 18 und Einwilligung bleiben von der Familiengruppe getrennt.',
             ],
         ],
         'notes' => [
@@ -763,7 +763,7 @@ return [
             ],
         ],
         'notes' => [
-            'Ein Rechnungsempfänger erhält dadurch kein Login und kein Zugriffsrecht auf das Kinderprofil. Elternzugriff hängt zusätzlich von geprüfter Zuordnung und der geltenden Altersregel ab.',
+            'Die Empfängerauswahl allein erteilt kein Login. Gesetzliche U18-Vertretungen mit genehmigter gültiger Beziehung und aktiviertem, verifiziertem persönlichem Zugang erhalten die fünf Kinderdossierrechte; ab 18 gelten Einzelrechte und Einwilligung.',
             'Bestehende Rechnungen werden durch die Kontaktwahl nicht automatisch korrigiert oder neu versandt. Keine unbekannten Geburtsdaten oder Kontakte schätzen.',
         ],
     ],
@@ -1029,6 +1029,388 @@ return [
         'notes' => [
             'Plattformfunktionen benötigen eigene Berechtigungen. Der Supportzugriff wird persönlich protokolliert und ist keine allgemeine Vereinsrolle.',
             'Abrechnungsvorschauen sind keine automatische Fakturierung oder echte Bankzahlung. Anbieterzugänge, Domainaktivierung und Veröffentlichung jeweils separat fachlich prüfen.',
+        ],
+    ],
+    'registration_access' => [
+        'title' => 'Ein persönliches Konto registrieren und zur App zurückkehren',
+        'intro' => 'Kontoregistrierung, Vereinszuordnung und ein Antrag auf Mitgliedschaft sind getrennte Abläufe.',
+        'steps' => [
+            [
+                'title' => 'Registrierung öffnen',
+                'body' => 'Nutze den angebotenen Registrierungseinstieg der App und prüfe den Verein. Verwende deine eigene E-Mail und korrekte Personendaten. Ein bestehendes Konto meldest du regulär an.',
+            ],
+            [
+                'title' => 'E-Mail bestätigen',
+                'body' => 'Öffne den Verifikationslink aus der erhaltenen Nachricht. Nutze auf der Fortsetzungsseite App öffnen. Falls der Browser den Wechsel verhindert, öffne die App selbst und starte die Anmeldung.',
+            ],
+            [
+                'title' => 'Zugang kontrollieren',
+                'body' => 'Prüfe nach der Anmeldung Konto, Verein und verfügbare Module. Automatische Zuordnungen erfolgen nur bei eindeutiger bestätigter Identität und freigegebenem Vereinsabgleich; unklare Fälle klärt die Geschäftsstelle.',
+            ],
+        ],
+        'notes' => [
+            'Ein registriertes oder lokal aktiviertes Konto ist noch keine Mitgliedschaft, Einladung oder allgemeine Verwaltungsberechtigung. Trainer- und Leitungsfunktionen werden aus aktuellen Zuordnungen geprüft.',
+            'Der automatische App-Rückweg benötigt einen passenden nativen Build. Nutze keine fremde Elternadresse und lege bei unklarer Zuordnung nicht wiederholt Konten an.',
+        ],
+    ],
+    'representative_access' => [
+        'title' => 'Wirksame Eltern- und Vertretungsrechte prüfen',
+        'intro' => 'Kontaktdaten, verifizierter persönlicher Zugang und Rechte auf das Kind werden getrennt verwaltet.',
+        'steps' => [
+            [
+                'title' => 'Kind und Beziehung prüfen',
+                'body' => 'Öffne das berechtigt angebotene Kind beziehungsweise die Vertreteransicht. Prüfe die bestätigte aktuelle Beziehung. Ein zusätzlicher Mutter- oder Vaterkontakt allein ist noch kein persönlicher Zugang.',
+            ],
+            [
+                'title' => 'Wirksame Rechte kontrollieren',
+                'body' => 'Genehmigte gültige gesetzliche Vertretungen mit aktiviertem, verifiziertem Zugang erhalten bis zum 18. Geburtstag Ansehen, Termine, Dokumente, Rechnungen und Änderungsanträge. Prüfe die tatsächlich angezeigten Rechte im Profil.',
+            ],
+            [
+                'title' => 'Abweichung gezielt klären',
+                'body' => 'Ab 18 gelten die gespeicherten Einzelrechte und die erforderliche Einwilligung. Bei fehlenden Daten oder Aktionen nenne der Geschäftsstelle das betroffene Kind und Modul. Verfügbare Vertreteraktionen können auch mit einem einzelnen Fachrecht angeboten werden.',
+            ],
+        ],
+        'notes' => [
+            'App-Einstieg und Web-Portal-Einstieg haben getrennte Voraussetzungen. Ein Einstieg erteilt keine weiteren Modulrechte; Sperre, Ablauf und Widerruf werden frisch geprüft.',
+            'Rechnungsempfang und Chatfreigabe für ein eigenes Kinderkonto unter 13 sind separate Entscheidungen. Bestehende Kontaktangaben nicht als Loginfreigabe interpretieren.',
+        ],
+    ],
+    'privacy_requests' => [
+        'title' => 'Kontolöschung beantragen und Bearbeitung verfolgen',
+        'intro' => 'Ein Kontolöschantrag startet eine persönliche Datenschutzklärung und beendet nicht automatisch die Mitgliedschaft.',
+        'steps' => [
+            [
+                'title' => 'Datenschutz öffnen',
+                'body' => 'Öffne im Profil Datenschutz und Chatfreigaben und kontrolliere Konto und Verein. Wähle Kontolöschung beantragen, wenn die Aktion verfügbar ist.',
+            ],
+            [
+                'title' => 'Antrag bewusst bestätigen',
+                'body' => 'Lies den Bestätigungsdialog und bestätige den gewünschten Antrag ausdrücklich. Der bestehende Supportbereich muss aktiviert sein. Prüfe bei unklarem Ergebnis zuerst den angezeigten Antragsstatus.',
+            ],
+            [
+                'title' => 'Rückfragen beantworten',
+                'body' => 'Verfolge den persönlichen Vorgang unter Hilfe und Support. Kläre mit der Geschäftsstelle Identität, Umfang, weitere Vereinszugriffe und notwendige Aufbewahrung. Ein abgeschlossener Vorgang bedeutet allein keine technisch ausgeführte Löschung.',
+            ],
+        ],
+        'notes' => [
+            'Es werden nicht automatisch Mitgliedschaft, Rechnungen, Dokumente oder das gemeinsame Anmeldekonto gelöscht. Ein Vereinsaustritt ist separat zu klären.',
+            'Die Profilfunktion benötigt einen passenden App-Build. Eine tatsächliche Daten- oder Zugangslöschung wird gesondert geprüft und dokumentiert.',
+        ],
+    ],
+    'child_chat_consent' => [
+        'title' => 'Chat für ein eigenes Kinderkonto unter 13 freigeben',
+        'intro' => 'Die Chat-Zustimmung ist von den Elternrechten auf das Kinderdossier und von der Vereins-Modulfreigabe getrennt.',
+        'steps' => [
+            [
+                'title' => 'Berechtigten Elternzugang wählen',
+                'body' => 'Öffne Datenschutz und Chatfreigaben im Profil mit deinem eigenen berechtigten Elternkonto. Wähle das richtige Kind. Eine reine Kontaktangabe oder unbestätigte Beziehung berechtigt nicht zur Entscheidung.',
+            ],
+            [
+                'title' => 'Entscheidung prüfen',
+                'body' => 'Lies den Sicherheitshinweis und bestätige im Dialog die gesetzliche Vertretungsbefugnis. Schließe die verlangte erneute Authentifizierung ab und erteile oder widerrufe die Zustimmung bewusst.',
+            ],
+            [
+                'title' => 'Aktuellen Status kontrollieren',
+                'body' => 'Prüfe die gespeicherte Entscheidung. Bei einer zwischenzeitlichen Änderung lade den aktuellen Stand erneut. Nach Änderungen an Beziehung oder Legitimierung kann eine neue Zustimmung erforderlich sein.',
+            ],
+        ],
+        'notes' => [
+            'Ab dem 13. Geburtstag ist diese Kinderzustimmung nicht mehr erforderlich. Vereinsfreigabe, Modul-, Team- und Kontaktrechte gelten weiterhin; eine Zustimmung öffnet keinen gesperrten Chat-Pilot.',
+            'Unbekanntes Geburtsdatum zuerst mit der Geschäftsstelle klären. Bereits gelesene Inhalte werden durch Widerruf nicht sofort von allen Geräten gelöscht.',
+        ],
+    ],
+    'expense_match_rules' => [
+        'title' => 'Schiedsrichter- und Dresswäschespesen einem SFV-Spiel zuordnen',
+        'intro' => 'Je regulärem SFV-Spiel darf im Verein nur eine aktive Position pro Kategorie Schiedsrichter beziehungsweise Dresswäsche bestehen.',
+        'steps' => [
+            [
+                'title' => 'Spiel aus dem Vereinskontext wählen',
+                'body' => 'Öffne die Spesenposition und wähle das angebotene Spiel aus Mannschaft und Saison. Prüfe Spielnummer und Kategorie. Name oder Datum allein ersetzen keine bestätigte SFV-Spielzuordnung.',
+            ],
+            [
+                'title' => 'Doppelmeldung klären',
+                'body' => 'Ist die Kategorie bereits belegt, kläre den vorhandenen Vorgang mit der zuständigen Stelle. Ein offener, eingereichter, freigegebener oder bezahlter Beleg belegt den Schlüssel weiterhin; ein zweites Konto umgeht dies nicht.',
+            ],
+            [
+                'title' => 'Ausnahme dokumentieren',
+                'body' => 'Nutze für ein Turnier oder einen anderen Anlass nur die ausdrückliche Ausnahme. Erfasse Anlassbezeichnung und eine nachvollziehbare Begründung mit mindestens zehn Zeichen. Prüfe die Position vor dem Einreichen erneut.',
+            ],
+        ],
+        'notes' => [
+            'Die beiden Kategorien sind unabhängig. Bestehende Positionen werden nicht nachträglich einem Spiel zugeordnet; wesentliche Änderungen und Einreichung verlangen die passende Zuordnung.',
+            'Ein endgültig abgelehnter oder deaktivierter Vorgang kann den Anspruch freigeben. Wiederöffnen prüft ihn erneut; Belege nicht zur Umgehung der Prüfung duplizieren.',
+        ],
+    ],
+    'invoice_history' => [
+        'title' => 'Rechnungshistorie, Original-PDF und Zahlungssaldo prüfen',
+        'intro' => 'Importierte Originalrechnungen und neu erstellte Vereinsrechnungen können unterschiedliche Nachweise und Bearbeitungsmöglichkeiten besitzen.',
+        'steps' => [
+            [
+                'title' => 'Rechnung berechtigt öffnen',
+                'body' => 'Öffne die Rechnungsansicht für die richtige Person und prüfe Saison beziehungsweise Zeitraum und Filter. Bei Vertretungen gelten das wirksame Rechnungsrecht und die App-Modulfreigabe zusätzlich.',
+            ],
+            [
+                'title' => 'Original und Anzeige vergleichen',
+                'body' => 'Öffne das angebotene Original-PDF und vergleiche Empfänger, Positionen, Betrag und aktuellen Zahlungssaldo. Historische Mischleistungen oder fehlende Perioden werden nicht durch eine erfundene Saison ersetzt.',
+            ],
+            [
+                'title' => 'Abweichung melden',
+                'body' => 'Melde eine konkrete Differenz mit Rechnungsreferenz und betroffenem Feld an die Geschäftsstelle. Bei einem vorübergehend nicht erreichbaren Original zuerst erneut laden, statt eine neue Rechnung anzulegen.',
+            ],
+        ],
+        'notes' => [
+            'Ein importierter historischer Beleg ist keine neue Forderung und keine Aufforderung, erneut zu bezahlen. Der angezeigte Saldo bleibt gesondert zu prüfen.',
+            'Eine Buchhaltungsanbindung erteilt keine pauschalen Änderungs-, Versand- oder Zahlungsrechte. Historische Originale nicht zur Korrektur überschreiben.',
+        ],
+    ],
+    'ai_features' => [
+        'title' => 'KI-Vorschläge bewusst verwenden und Grenzen prüfen',
+        'intro' => 'KI-Funktionen benötigen die passende Plattformfreigabe, Vereinsrichtlinie, Fachberechtigung und eingerichtete Verbindung.',
+        'steps' => [
+            [
+                'title' => 'Funktion und Kontext prüfen',
+                'body' => 'Prüfe den richtigen Verein und die konkret angebotene Aktion, etwa Beleganalyse, Trainingsplanung oder Chatbearbeitung. App-Sprache und Chatübersetzung bleiben getrennt.',
+            ],
+            [
+                'title' => 'Auftrag bewusst starten',
+                'body' => 'Lies Datenverarbeitungs- und Kostenhinweis. Starte nur den gewünschten Auftrag und kontrolliere bei längerer Laufzeit dessen bestehenden Status, bevor du ihn erneut anforderst.',
+            ],
+            [
+                'title' => 'Ergebnis fachlich kontrollieren',
+                'body' => 'Vergleiche Vorschläge mit dem Original. Korrigiere Namen, Beträge, Allergene und Termine anhand verlässlicher Angaben. Übernehmen, Speichern, Einreichen und Veröffentlichen bleiben die jeweils angebotenen eigenen Schritte.',
+            ],
+        ],
+        'notes' => [
+            'Eine KI-Freigabe erteilt keine neuen Fachrechte. Budget, Datenschutzfreigabe, Rollenrichtlinie und Notstopp können eine angebotene Funktion zusätzlich begrenzen.',
+            'Unklare Aufträge können reservierte Kosten behalten. Keine automatische Wiederholung annehmen und keine Schlüssel in Supportanfragen eingeben.',
+        ],
+    ],
+    'admission_process' => [
+        'title' => 'Aufnahme, Probetraining und Lizenz getrennt bearbeiten',
+        'intro' => 'Der geführte Prozess trennt sportliche Empfehlung, endgültige Vereinsaufnahme, Lizenz und Beitragsfreigabe.',
+        'steps' => [
+            [
+                'title' => 'Aufnahme vorbereiten',
+                'body' => 'Öffne Mitgliederanmeldungen und Aufnahme ansehen/bearbeiten. Prüfe Mannschaft, Saison und technische Leitung. Nutze bei Bedarf die Warteliste mit Wiedervorlage.',
+            ],
+            [
+                'title' => 'Probetraining und Feedback dokumentieren',
+                'body' => 'Die technische Leitung erfasst Training und tatsächliche Teilnahme. Zugeordnete Trainer geben ihr eigenes Feedback ab. Für eine positive Empfehlung müssen absolviertes Training und aktuelles positives Feedback genau zur Mannschaft passen.',
+            ],
+            [
+                'title' => 'Einverständnis und Eintritt prüfen',
+                'body' => 'Dokumentiere Einverständnis und Nachweis sowie den vereinbarten Eintritt innerhalb der Saison. Bei Minderjährigen muss die zustimmende gesetzliche Vertretung im Antrag vorhanden sein.',
+            ],
+            [
+                'title' => 'Endgültig aufnehmen',
+                'body' => 'Nur die berechtigte Aufnahmeaktion legt die Mitgliedschaft an. Prüfe Dubletten, Vertretungen und Rechnungsempfänger. Eine sportliche Zusage allein erstellt kein Mitglied.',
+            ],
+            [
+                'title' => 'Lizenz und Beitrag abschliessen',
+                'body' => 'Bearbeite Verband/Lizenz separat mit erforderlichem Nachweis oder bestätigtem Nichtbedarf. Danach gib den Beitragsentscheid frei und nutze die bestehende Einzel- oder Saisonberechnung.',
+            ],
+        ],
+        'notes' => [
+            'Die Verbandsanmeldung erfolgt manuell; eine lokale Lizenzbestätigung sendet keine Anmeldung an den SFV. Datenschutz-Zustimmung im Formular ersetzt nicht das Aufnahme-Einverständnis.',
+            'Technische Leitung erhält keine pauschalen Aufnahme- oder Rechnungsrechte. Änderungen an Identität oder Vertretung können bisherige Empfehlungen und Einverständnisse entwerten.',
+        ],
+    ],
+    'admission_contributions' => [
+        'title' => 'Eintrittsbeitrag und saisonbezogene Reduktionen festlegen',
+        'intro' => 'Eintrittsregeln und genehmigte Einzelentscheide bestimmen neue Beitragsberechnungen; bestehende Rechnungen werden nicht still angepasst.',
+        'steps' => [
+            [
+                'title' => 'Saisonregel prüfen',
+                'body' => 'Öffne die Einstellungen zu Eintrittsbeiträgen unter Beiträge oder Mitgliederanmeldungen. Prüfe Stichtag, Prozentsatz und die Behandlung des Familienrabatts. Ohne gepflegten Stichtag gilt keine erfundene Halbjahresreduktion.',
+            ],
+            [
+                'title' => 'Einzelentscheid dokumentieren',
+                'body' => 'Prüfe Mitglied, Saison und vereinbarten Eintritt. Nutze Standardregel, ausdrücklichen Prozentsatz, Fixbetrag oder begründete Kooperation mit benanntem Partner. Kontrolliere den erforderlichen Lizenzstand und deine Freigaberechte.',
+            ],
+            [
+                'title' => 'Berechnung vergleichen',
+                'body' => 'Prüfe die genehmigte Vorschau und nutze den bestehenden Beitragsdialog. Bei null Franken wird der Entscheid dokumentiert und keine Nullrechnung erzeugt. Spätere Regeländerungen schreiben einen bestehenden Entwurf nicht um.',
+            ],
+        ],
+        'notes' => [
+            'Der vereinbarte Eintritt bestimmt die Reduktion, nicht der spätere Lizenzbearbeitungstag. Eine Kooperationsbefreiung ist keine dauerhafte Freimitgliedschaft.',
+            'Beitragsfreigabe, Rechnungserstellung und Buchhaltungsübertragung bleiben getrennt. Bestehende Beträge oder Rechnungsmerkmale nicht zur Umgehung der Prüfung ändern.',
+        ],
+    ],
+    'registration_list' => [
+        'title' => 'Kompakte Anmeldungsaktionen und Prozessfilter nutzen',
+        'intro' => 'Anmeldestatus, Aufnahmeschritt und Lizenzstatus sind getrennte Filter und Entscheidungen.',
+        'steps' => [
+            [
+                'title' => 'Antrag öffnen',
+                'body' => 'Öffne Mitgliederanmeldungen. Ein Klick auf Vor- oder Nachname zeigt Details; Aufnahme ansehen/bearbeiten öffnet den geführten Prozess. Neue Anträge erfasst du über Anmeldung erfassen.',
+            ],
+            [
+                'title' => 'Weitere Aktionen wählen',
+                'body' => 'Nutze das Drei-Punkte-Menü für berechtigte Stammdaten-, Aufnahme-, Zugangs-, Kommunikations- und Dokumentenaktionen. Aufnahmeprozess und Eintrittsbeiträge findest du unter Einstellungen.',
+            ],
+            [
+                'title' => 'Filter bewusst kombinieren',
+                'body' => 'Kombiniere Anmeldestatus-Reiter, Aufnahmeschritt, Lizenzstatus, Mannschaft/Saison und Suche. Die Zahlen an den Prozesswerten sind Vereinstotale, keine Trefferzahl deiner aktuellen Suche. Bei unerwarteten Ergebnissen prüfe gespeicherte Filter.',
+            ],
+        ],
+        'notes' => [
+            'In der App sind abgeschlossene Anmeldungen standardmässig ausgeblendet; die angebotene Suchoption schliesst sie ausdrücklich ein. Das ist keine Löschung oder Änderung der Detailrechte.',
+            'Ein umgruppierter Menüeintrag erteilt keine neuen Rechte. Aufnahme und Lizenz nicht über einen allgemeinen Statuswechsel umgehen.',
+        ],
+    ],
+    'ai_management' => [
+        'title' => 'KI-Funktionsrechte, Vereinsprojekte und Wissensspeicher verwalten',
+        'intro' => 'Plattformfreigabe und Vereinsrichtlinie wirken zusätzlich zu den bestehenden Fachrechten.',
+        'steps' => [
+            [
+                'title' => 'Plattformvorgaben prüfen',
+                'body' => 'Öffne als Plattformberechtigter die KI-Verwaltung. Prüfe Freigabe und Datenschutz je Funktion sowie das konkrete Vereinsprojekt. Ein anderer Verein oder ein globaler Schlüssel ist kein stiller Ersatz.',
+            ],
+            [
+                'title' => 'Vereinsrichtlinie festlegen',
+                'body' => 'Öffne als berechtigter Vereinsadmin die KI-Einstellungen. Wähle je Funktion gesperrt, bisherige Rechte, alle fachlich Berechtigten oder ausgewählte Rollen. Prüfe die Auswahl und speichere gegen den aktuellen Stand.',
+            ],
+            [
+                'title' => 'Verbindung und Speicher kontrollieren',
+                'body' => 'Prüfe Projektverifikation, Budget und passende Wissensspeicherbindung. Bestehende Speicher werden nicht durch blosses Anzeigen neu hochgeladen oder indexiert. Dokumentverwaltung benötigt ihr eigenes KI-Recht und die fachliche Berechtigung.',
+            ],
+        ],
+        'notes' => [
+            'Die 13 Bereiche umfassen Beleganalyse, Trainingsplan, Assistent, Übersetzung und vier Chat-Textaktionen, Menüimport/-bild, Supporthilfe, Importzuordnung und Wissensverwaltung. Importzuordnung bleibt Plattformrecht.',
+            'Bestehende fehlende Richtlinien verwenden den dokumentierten bisherigen Betrieb. Notstopp und frische Rollenprüfung bleiben wirksam; eine neue Richtlinie umgeht keine Fachrechte.',
+        ],
+    ],
+    'ai_costs' => [
+        'title' => 'KI-Istkosten, Tarif und Rechnungsvorschau unterscheiden',
+        'intro' => 'Token-Schätzungen, tatsächliche Anbieter-Monatskosten und eine freigegebene Weiterverrechnung sind unterschiedliche Nachweise.',
+        'steps' => [
+            [
+                'title' => 'Kostenquelle einrichten',
+                'body' => 'Prüfe in der Plattform-KI-Verwaltung den separaten Organisations-Adminzugang und die Projektzuordnung. Hinterlege Zugangsdaten nur im geschützten Formular. Ein Inferenzschlüssel ersetzt keinen Kosten-Adminzugang.',
+            ],
+            [
+                'title' => 'Monatsstand prüfen',
+                'body' => 'Prüfe Monat, Projekt und Anbieterbeleg. Laufende Monate sind vorläufig. Funktionsaufteilungen anhand Tokens bleiben Schätzungen; gemeinsame Projekte dürfen nicht je Umgebung vollständig verrechnet werden.',
+            ],
+            [
+                'title' => 'Tarif und Vorschau kontrollieren',
+                'body' => 'Prüfe die Vereins-Tarifversion, Aufschlag, Inklusivbetrag sowie expliziten Wechselkurs mit Quelle. 200 Prozent Aufschlag bedeutet Kosten mal drei. Monatsabschluss und Vorschau benötigen die verlangten vollständigen Nachweise.',
+            ],
+        ],
+        'notes' => [
+            'Ohne Adminzugang werden keine tatsächlichen Organisationskosten abgerufen. Unklare Reservierungen und Altnutzung bleiben gesondert ausgewiesen; keine Schätzwerte als bestätigte Rechnung ausgeben.',
+            'Eine ERPNext-Übergabe benötigt eigene Konfiguration und Freigabe und erzeugt nur einen Entwurf. Vorschau ist keine finale Rechnung, kein Versand und keine Zahlung.',
+        ],
+    ],
+    'accounting_integrations' => [
+        'title' => 'Zentrale Bexio- und ERPNext-Referenzen prüfen',
+        'intro' => 'Die Integrationsplattform zeigt vereinsgebundene Referenzen auf bestehende Buchhaltungsanbindungen, ohne deren Zugangsdaten zu kopieren.',
+        'steps' => [
+            [
+                'title' => 'Vereinsbindung kontrollieren',
+                'body' => 'Öffne als berechtigter Plattformbenutzer die Buchhaltungsintegrationen und wähle den Zielverein. Prüfe Anbieter und angezeigte Firmenbindung. ClubUnios eigenes ERPNext gehört zum separaten Plattformkontext.',
+            ],
+            [
+                'title' => 'Konfigurationsstatus lesen',
+                'body' => 'Unterscheide lokal gültige Konfiguration von einer echten Anbieter-Verbindungsprüfung. Eine übernommene Referenz ist keine neue OAuth-Anmeldung und kein zusätzlicher Synchronisationsweg.',
+            ],
+            [
+                'title' => 'Transfer gezielt prüfen',
+                'body' => 'Nutze vor einer ausdrücklich freigegebenen Rechnungsübertragung die vorhandene Vorschau und Empfänger-/Positionsprüfung. Bei geänderter Firmenbindung oder neuer OAuth-Verbindung kläre die Referenz mit der Administration.',
+            ],
+        ],
+        'notes' => [
+            'Die Referenz aktiviert keine automatische Rechnungserzeugung, Übertragung oder Onlinezahlung. Bestehende Firmenpins und Schreibfreigaben bleiben massgeblich.',
+            'Tokens nicht in neue Vereine kopieren oder aus alten Sicherungen zurücksetzen. Eine Konfigurationsanzeige ist kein Nachweis einer aktuellen Liveverbindung.',
+        ],
+    ],
+    'invoice_assistant' => [
+        'title' => 'Rechnungsassistent und einzelne Bexio-Entwürfe verwenden',
+        'intro' => 'Der Assistent unterstützt die Beitrags- und Rechnungsprüfung; jede neue Rechnung beziehungsweise Übertragung bleibt ein bewusster Einzelentscheid.',
+        'steps' => [
+            [
+                'title' => 'Prüfumfang auswählen',
+                'body' => 'Öffne den vorhandenen Assistenten im berechtigten Vereinskontext und prüfe Saison, Beitragslücken und Ausnahmen. Lies bestehende Rechnungen und offene Prüfgründe vor einer neuen Anlage.',
+            ],
+            [
+                'title' => 'Entwurf kontrollieren',
+                'body' => 'Prüfe Mitglied, Empfänger, Beitragsfreigabe, Positionen, Rabatt und Endbetrag. Bestätige nur den angebotenen Einzelentwurf. Unklare Zuordnung nicht durch eine zusätzliche Rechnung umgehen.',
+            ],
+            [
+                'title' => 'Übertragung abgleichen',
+                'body' => 'Nutze eine Bexio-Übertragung nur bei ausdrücklich freigegebenem Verein und passender Firma. Prüfe den vollständigen Empfänger-, Positions- und Betragsabgleich. Bei unklarem Ergebnis zuerst den vorhandenen Transfer nachlesen, statt nochmals anzulegen.',
+            ],
+        ],
+        'notes' => [
+            'Eine freigegebene Einzelanlage in Bexio erstellt einen Entwurf, keine ausgegebene Rechnung, Nachricht oder Zahlung. Lokale Freigabe ist kein allgemeiner Provider-Schreibzugang.',
+            'Vorhandene Buchhaltungs-/Rechnungsbindungen, Transferjournal und Versandsperren bleiben wirksam. Eine technische Wiederholung ist kein Auftrag für einen zweiten Provider-POST.',
+        ],
+    ],
+    'payment_setup' => [
+        'title' => 'Zahlungsverbindungen und Sandbox-Routing prüfen',
+        'intro' => 'Zahlungsanbieter, konkretes Konto, Verwendungszweck und Freigabe werden getrennt konfiguriert.',
+        'steps' => [
+            [
+                'title' => 'Verbindung auswählen',
+                'body' => 'Öffne die berechtigte Integrationsverwaltung und prüfe Zielverein, Anbieter, Konto sowie Sandbox-Kennzeichnung. Nutze nur die vorgesehenen verschlüsselten Formulare für Zugangsdaten.',
+            ],
+            [
+                'title' => 'Verwendungszweck prüfen',
+                'body' => 'Kontrolliere das angebotene Routing für Standard, Mitgliederbeiträge, allgemeine Rechnungen und Sponsorenlauf. Unterscheide aus, eigene Verbindung und ausdrücklich geerbten Standard. Ein gespeicherter Anbietername allein genügt nicht.',
+            ],
+            [
+                'title' => 'Test und Ergebnis vergleichen',
+                'body' => 'Starte nur einen ausdrücklich freigegebenen Sandbox- oder Simulationsablauf. Prüfe gespeicherten Versuch und den bestätigten Anbieterstatus; Browserrückkehr allein bestätigt keinen Zahlungseingang.',
+            ],
+        ],
+        'notes' => [
+            'Sandbox-Transporte für Stripe, SumUp und Saferpay sind keine PROD-Zahlungsfreigabe. Zurückgestellte Anbieter und Sponsorenlauf-Abläufe werden durch eine Routingeinstellung nicht automatisch ausführbar.',
+            'Deaktivierte Konten sperren neue Versuche. Bestehende Versuche wechseln ihren Anbieter nicht still; echte Zahlungen bleiben ohne gesonderte Freigabe ausgeschlossen.',
+        ],
+    ],
+    'clubhouse_menu_images' => [
+        'title' => 'KI-Menübild erzeugen, prüfen und bewusst übernehmen',
+        'intro' => 'Die Bildaktion erzeugt eine private Vorschau für eine gespeicherte strukturierte Menükarte.',
+        'steps' => [
+            [
+                'title' => 'Gericht und Auftrag wählen',
+                'body' => 'Öffne die berechtigte Menükarte und Menübild mit KI erstellen. Wähle das Gericht, ergänze bei Bedarf Darstellungswünsche und lies den Kostenhinweis vor der ausdrücklichen Bestätigung.',
+            ],
+            [
+                'title' => 'Vorschau prüfen',
+                'body' => 'Prüfe das erzeugte Bild fachlich und entscheide Übernehmen oder Verwerfen. Ein KI-Bild ist eine Illustration, kein Nachweis der tatsächlich servierten Speise oder ihrer Allergene.',
+            ],
+            [
+                'title' => 'Entwurf und Kanal kontrollieren',
+                'body' => 'Übernehmen aktualisiert nur den Entwurf. Prüfe Tagesangebot und Bild im Clubhaus-Bildschirm und veröffentliche die passende gültige Kanalversion ausdrücklich, bevor sie öffentlich erscheinen soll.',
+            ],
+        ],
+        'notes' => [
+            'Vereins-KI, Datenschutzfreigabe, Budget, Rollenrichtlinie und Menürechte sind Voraussetzung. Ein unklarer Bildauftrag wird nicht automatisch kostenpflichtig wiederholt.',
+            'Spätere Entwurfsänderungen ersetzen bestehende Publikationssnapshots nicht. Keine privaten Bildpfade oder Vorschauzugänge weitergeben.',
+        ],
+    ],
+    'clubhouse_screen' => [
+        'title' => 'Clubhaus-Bildschirm und Menükanäle veröffentlichen',
+        'intro' => 'Der Clubhaus-Bildschirm zeigt freigegebene Angebote und Menüs im eigenen Signage-Kanal.',
+        'steps' => [
+            [
+                'title' => 'Vorschau öffnen',
+                'body' => 'Öffne Clubhaus → Clubhaus-Bildschirm und prüfe Datum sowie Sprache. Eine angebotene Entwurfsvorschau ist nur für berechtigte Redakteure sichtbar und noch keine öffentliche Freigabe.',
+            ],
+            [
+                'title' => 'Inhalte kontrollieren',
+                'body' => 'Prüfe Tagesangebot, Preis, Foto und geordnete Sponsoren mit ihrer Gültigkeit. Pflege benötigte Sprachvarianten. Kontrolliere ausverkaufte Artikel und fehlende Angaben vor der Publikation.',
+            ],
+            [
+                'title' => 'Signage gezielt freigeben',
+                'body' => 'Veröffentliche die gültige Menüversion für signage und prüfe den angebotenen öffentlichen Player. Die öffentliche Signage-Freigabe des Vereins muss aktiv sein. Web- und App-Veröffentlichungen werden getrennt gepflegt.',
+            ],
+        ],
+        'notes' => [
+            'Ein gespeicherter Entwurf oder eine App-Menüfreigabe veröffentlicht keine Signage-Karte. Nach Änderungen ist eine erneute Kanalpublikation erforderlich.',
+            'Fotos und KI-Illustrationen werden bewusst gewählt; beim Anzeigen entsteht kein automatischer KI-Auftrag. Prüfe die öffentliche Ansicht auch an spielfreien Tagen.',
         ],
     ],
 ];

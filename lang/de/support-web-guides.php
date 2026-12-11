@@ -226,7 +226,7 @@ return [
             ],
             [
                 'title' => 'Elternzugriff klären',
-                'body' => 'Fehlt ein Kind, lasse die hinterlegte Elternadresse und die bestätigte Kontoverknüpfung prüfen. Volljährige benötigen eine ausdrückliche Freigabe.',
+                'body' => 'Fehlt ein Kind, lasse die genehmigte aktuelle Vertretung und den aktivierten, verifizierten persönlichen Zugang prüfen. Gesetzliche U18-Vertretungen erhalten die fünf Kinderdossierrechte; ab 18 gelten Einzelrechte und Einwilligung.',
             ],
         ],
         'notes' => [
@@ -235,29 +235,25 @@ return [
         ],
     ],
     'membership' => [
-        'title' => 'Mitgliedschaftsanmeldungen prüfen',
-        'intro' => 'Öffentliche Vereinsanmeldung und administrative Bearbeitung sind getrennte Abläufe.',
+        'title' => 'Mitgliedschaftsanträge im geführten Prozess bearbeiten',
+        'intro' => 'Die Webverwaltung trennt Antrag, sportlichen Entscheid, endgültige Aufnahme, Lizenz und Beitragsfreigabe.',
         'steps' => [
             [
-                'title' => 'Vereinsformular verwenden',
-                'body' => 'Nutze für eine Anmeldung den veröffentlichten Link des richtigen Vereins. Prüfe den Vereinsnamen vor der Eingabe persönlicher Daten.',
+                'title' => 'Antrag und Filter prüfen',
+                'body' => 'Öffne Mitgliederanmeldungen und wähle den Antrag. Prüfe Anmeldestatus, Aufnahmeschritt und Lizenzstatus getrennt. Der Namensklick öffnet Details.',
             ],
             [
-                'title' => 'Pflichtangaben ergänzen',
-                'body' => 'Erfasse Adresse, Kontakte und Rechnungsangaben sowie geforderte Anhänge. Die Pflicht-E-Mail hängt auch vom gewählten Rechnungsempfänger ab.',
+                'title' => 'Aufnahme öffnen',
+                'body' => 'Wähle Aufnahme ansehen/bearbeiten. Prüfe Mannschaft, Saison, Probetraining und aktuelles Trainerfeedback. Dokumentiere erforderliches Einverständnis und vereinbarten Eintritt.',
             ],
             [
-                'title' => 'Anmeldung prüfen',
-                'body' => 'Berechtigte Personen öffnen Anmeldungen und die Anfrage. Kontrolliere Unterlagen, Status und Mannschaftszuordnung.',
-            ],
-            [
-                'title' => 'Entscheidung speichern',
-                'body' => 'Wähle den zulässigen Status und ergänze die geforderte Begründung. Prüfe anschliessend Entscheidung und gegebenenfalls entstandene Mitgliedszuordnung.',
+                'title' => 'Entscheidung und Nachlauf prüfen',
+                'body' => 'Nutze die endgültige Aufnahme nur mit entsprechender Berechtigung. Bearbeite danach Lizenz und Beitragsentscheid separat. Weitere Aktionen und Einstellungen sind in den angebotenen Menüs gruppiert.',
             ],
         ],
         'notes' => [
-            'Eine Anfrage ist noch keine Aufnahme. Fotos und Ausweise gehören in die geschützten Uploadfelder, nicht in den Supportfreitext.',
-            'Akzeptierte Probetrainingsanmeldungen können aus App-Teamdetails verschwinden und bleiben unter Anmeldungen nachvollziehbar.',
+            'Eine Anmeldung erzeugt noch kein Mitglied oder eine Rechnung. Die Datenschutzzustimmung ersetzt nicht das fachliche Aufnahme-Einverständnis.',
+            'Lizenznachweis und manuelle Verbandsanmeldung bleiben getrennt. Veraltete Vorschauen neu laden; keine doppelte Mitgliedsanlage durch Wiederholung.',
         ],
     ],
     'wallet' => [

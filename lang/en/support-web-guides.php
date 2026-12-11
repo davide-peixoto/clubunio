@@ -226,7 +226,7 @@ return [
             ],
             [
                 'title' => 'Resolve parent access',
-                'body' => 'If a child is missing, have the stored parent email and verified account link checked. Adults require explicit consent.',
+                'body' => 'If a child is missing, have the approved current representation and enabled, verified personal access checked. Legal U18 representatives receive the five child dossier permissions; from age 18, individual permissions and consent apply.',
             ],
         ],
         'notes' => [
@@ -235,29 +235,25 @@ return [
         ],
     ],
     'membership' => [
-        'title' => 'Review membership applications',
-        'intro' => 'Public club registration and administrative review are separate workflows.',
+        'title' => 'Process membership applications through guided admission',
+        'intro' => 'Web administration separates the application, sporting decision, final admission, licence and contribution approval.',
         'steps' => [
             [
-                'title' => 'Use the club form',
-                'body' => 'Use the published registration link for the correct club. Check the club name before entering personal data.',
+                'title' => 'Check application and filters',
+                'body' => 'Open Membership applications and select the request. Check application status, admission stage and licence status separately. Clicking the name opens details.',
             ],
             [
-                'title' => 'Complete required details',
-                'body' => 'Provide address, contact and billing information plus requested attachments. The required email also depends on the billing recipient.',
+                'title' => 'Open admission',
+                'body' => 'Choose View/edit admission. Check team, season, trial training and current coach feedback. Record required consent and agreed joining date.',
             ],
             [
-                'title' => 'Review the application',
-                'body' => 'Authorised reviewers open Registrations and the application. Check documents, status and team assignment.',
-            ],
-            [
-                'title' => 'Save the decision',
-                'body' => 'Choose an allowed status and enter the required reason. Afterwards check the decision and any resulting member assignment.',
+                'title' => 'Review decision and follow-up',
+                'body' => 'Use final admission only with the appropriate permission. Then handle licensing and contribution decision separately. Further actions and settings are grouped in the offered menus.',
             ],
         ],
         'notes' => [
-            'An application is not yet admission. Photos and identity documents belong in protected upload fields, not support free text.',
-            'Accepted trial applications may disappear from app team details while remaining traceable in Registrations.',
+            'An application does not yet create a member or invoice. Privacy consent does not replace business consent to admission.',
+            'Licence evidence and manual association registration remain separate. Reload stale previews; retries must not create duplicate members.',
         ],
     ],
     'wallet' => [

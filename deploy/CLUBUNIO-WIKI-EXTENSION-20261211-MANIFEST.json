@@ -1,0 +1,420 @@
+{
+  "format": 1,
+  "date": "2026-12-11",
+  "status": "prepared_not_deployed",
+  "videos_published": false,
+  "guide_counts_per_locale": {
+    "app": 44,
+    "web": 77
+  },
+  "assets": [
+    {
+      "path": "de/app/ai_features.png",
+      "bytes": 37855,
+      "sha256": "98b99525bafb35dd8df0f3dfef6895783b33755a208c98fec1fed26595a9d913",
+      "source_sha256": "c88e4ec11523e814f6b49556380c38488755c186f6dac88972c319883118efcf"
+    },
+    {
+      "path": "de/app/child_chat_consent.png",
+      "bytes": 35651,
+      "sha256": "50435881dc39229f190489d3e4ba33737eda27806d7487a5f913f82bb74798b5",
+      "source_sha256": "15ba77e6b78c156214f961c16b2efc807757c4b2bafab91b32ec48393bf58785"
+    },
+    {
+      "path": "de/app/expense_match_rules.png",
+      "bytes": 40532,
+      "sha256": "b0ee95c3134caafb9344bcb048fdb6244d0634af41199fdbfab9180608f78d06",
+      "source_sha256": "fe13c3f89e41dd549303c3fb81761529c44d5f732f55b9aecf333693fc8af49a"
+    },
+    {
+      "path": "de/app/federation_status.png",
+      "bytes": 37664,
+      "sha256": "a17972b9e88d7892192e02c813b8a8ae74ba3060ebdf886b1931d98ea37b16fd",
+      "source_sha256": "53b8e0f3a949e470cd2c3b616963b993c32a98e1e56dea9ca053668ea6871e20"
+    },
+    {
+      "path": "de/app/invoice_history.png",
+      "bytes": 37506,
+      "sha256": "39686b88ffb43176a2a8c0214338fbf173845a26d304f28e5bc63d9dc932c498",
+      "source_sha256": "c325bbebc318c1d12eb89e1d5028146f1ac6883784f55fe58545f6e482fc2af8"
+    },
+    {
+      "path": "de/app/invoice_payment_tests.png",
+      "bytes": 36055,
+      "sha256": "89899d9bded29a700992a35fea56b9c51fa546ff9381989b5cab05a4ccde55c0",
+      "source_sha256": "468a7dc695bd3168bcad93d8e242423a3358d1a0508337fbbf13320b3e074838"
+    },
+    {
+      "path": "de/app/members.png",
+      "bytes": 36915,
+      "sha256": "27d8e77e2a0dec653bd9d3c1687a347dceb6b7646c72d1bfa0cddc958b923c77",
+      "source_sha256": "9510ba19969b2b141d39d9bd0a0411cdca39c0d63fb756b1be1d9befbd1fdfcf"
+    },
+    {
+      "path": "de/app/privacy_requests.png",
+      "bytes": 36144,
+      "sha256": "a22bf940bc32af5ebd47af13096e239372487686c11b1da4d380fd506d38a7e4",
+      "source_sha256": "da2eb219930842fc81d8a7a252ffff27c1337968c6f1a8b60f1ba180d61c283b"
+    },
+    {
+      "path": "de/app/registration_access.png",
+      "bytes": 33634,
+      "sha256": "8f52594ee0ff3e58f51e44fd70352c27d9ed5ce7ba16bba265f1abd89b43bf85",
+      "source_sha256": "ef6515855e30008fe8962d7e5131791c4367151865be10c92afc568b9054f936"
+    },
+    {
+      "path": "de/app/registrations.png",
+      "bytes": 33729,
+      "sha256": "06284055c643644943c9183be82580948f638b1c9b5f899eb77927b86bbfb486",
+      "source_sha256": "d84f9c34e563a1cbd9b8da4d940982b5f52885843b95ef3da05524b43117df93"
+    },
+    {
+      "path": "de/app/representative_access.png",
+      "bytes": 37140,
+      "sha256": "d3c8166f2a92f6ec04fa4470779f57337f24368ee038c8d4e51461185f079002",
+      "source_sha256": "0c4fb32dea9b7d18394a79238e2062e83a056d2c3d4d2c8f2b84c423588b1feb"
+    },
+    {
+      "path": "de/app/representatives_billing.png",
+      "bytes": 34956,
+      "sha256": "34e9d62852bf07937a9d6f35898b5d75f4bd5dd0102cd9a6d8a31a3fce166a23",
+      "source_sha256": "79d122dd9f32b3f7e50bbfdd5bf7437c8ddfc316cc6276af2174ce4266f7fef3"
+    },
+    {
+      "path": "de/app/shared_expense_receipts.png",
+      "bytes": 36648,
+      "sha256": "250291da2eae46d00b4f9e2df4d84cb20c1a23cf401744a0f959c972437c543f",
+      "source_sha256": "8dee3d30db110169a976ff5c6f8bfbbd44234cda478476e525c959867a903f8a"
+    },
+    {
+      "path": "de/web/accounting_integrations.png",
+      "bytes": 35838,
+      "sha256": "083f9a9da3057d4967bb9148d6f2063d173a8500303df1a9669676619b1995c6",
+      "source_sha256": "a7698c4c9bf20b2928165b4325638745d4af4de9b76f262cfec004e66683dc72"
+    },
+    {
+      "path": "de/web/admission_contributions.png",
+      "bytes": 34856,
+      "sha256": "a36045dbbf4274be13bf343a8b7695d3e40c1c19762ded6475685dbdf3bf5e9f",
+      "source_sha256": "83c8cefe43bb5b2bcc85f07e1f9a02cf3945985ad0953669889a7c8b0d40e50d"
+    },
+    {
+      "path": "de/web/admission_process.png",
+      "bytes": 44515,
+      "sha256": "e3393302836b08d6960f1b2de95393e3f3417a59f69ecc615574ea1f242d1b51",
+      "source_sha256": "48004f1b6c4171dff0f27b02f0bdcd9aec30f9933c097b2aa811c69e351f2130"
+    },
+    {
+      "path": "de/web/ai_costs.png",
+      "bytes": 36202,
+      "sha256": "132acae27cbc41ada9ef64ce7744cc4b0599ab9bf6cc5c84118926bbb0cfa2f8",
+      "source_sha256": "db2bdb4a7d11dab10d86db40aa2a3b23f16b5210ff739f133f5c1be7ed615121"
+    },
+    {
+      "path": "de/web/ai_features.png",
+      "bytes": 38974,
+      "sha256": "7265f4da2f752064385e3a022171f4d1c87e36f5dad77352d1acd0ef8b7c194a",
+      "source_sha256": "c88e4ec11523e814f6b49556380c38488755c186f6dac88972c319883118efcf"
+    },
+    {
+      "path": "de/web/ai_management.png",
+      "bytes": 40294,
+      "sha256": "44cc15bdcdcff24183d106ad47018614dcf94dad2fc37ead72f83e4d75fd7707",
+      "source_sha256": "9f03239ad3d9597a729cb605884edf5e5af5a084de6ff76dc4d00d785b5abe2f"
+    },
+    {
+      "path": "de/web/child_chat_consent.png",
+      "bytes": 36776,
+      "sha256": "704cba94c3017e425084927be9c95df34a31f7eabc58b234554b8753eb4ddd72",
+      "source_sha256": "15ba77e6b78c156214f961c16b2efc807757c4b2bafab91b32ec48393bf58785"
+    },
+    {
+      "path": "de/web/clubhouse_menu_images.png",
+      "bytes": 37322,
+      "sha256": "d995d76d4bbcd6d4a7b743d7980da92090ff8dcab0a790762c60ec683fde5c64",
+      "source_sha256": "ecf470fb0a40d8880473a0e2df07163709a617ae12ba815076d6a8606bf1ef3d"
+    },
+    {
+      "path": "de/web/clubhouse_screen.png",
+      "bytes": 35024,
+      "sha256": "446d0ca9d815ef311a816a6d4e71e99bdf8078f725a03586be9f066ac905e6ee",
+      "source_sha256": "f7deb3102aecaa1e17ae3be8683a169f14d33175749369db9331df7903eec4e8"
+    },
+    {
+      "path": "de/web/expense_match_rules.png",
+      "bytes": 41601,
+      "sha256": "53fd770bb1ff4abc36ee6fe7e0e097a5bb17441c5f23c1045e83bb1dea6ad0c9",
+      "source_sha256": "fe13c3f89e41dd549303c3fb81761529c44d5f732f55b9aecf333693fc8af49a"
+    },
+    {
+      "path": "de/web/families.png",
+      "bytes": 35494,
+      "sha256": "87c8917b37573172d604ab7ac2a27829911334b654ffd23d1ea97ffadba40f15",
+      "source_sha256": "1fa16f0070c939c4119ea642510788cc65aecf5bd62b81def337fd82e5b5f95b"
+    },
+    {
+      "path": "de/web/invoice_assistant.png",
+      "bytes": 36296,
+      "sha256": "157045c998de5e8d4be4308b16520708598e28611b6be7574fbac6d52be2d445",
+      "source_sha256": "90ceacc889153391de6833b823824852b1ed22de759499d2a55d70857e1a58dd"
+    },
+    {
+      "path": "de/web/invoice_history.png",
+      "bytes": 38632,
+      "sha256": "9c5517277e0d8a7bef6daa50ac81fc904691d379fe1590b412e7a3b45382cb79",
+      "source_sha256": "c325bbebc318c1d12eb89e1d5028146f1ac6883784f55fe58545f6e482fc2af8"
+    },
+    {
+      "path": "de/web/members.png",
+      "bytes": 37808,
+      "sha256": "4c97725b3edad61f96715d0409f6e9a35b5a9b5048b4d4599b66471c302121c2",
+      "source_sha256": "e4a9e52ff99eb36e1d2676912535701c959f3b1434e03c572200bcfc078a73e0"
+    },
+    {
+      "path": "de/web/membership.png",
+      "bytes": 36663,
+      "sha256": "c1370cc835b9e64c055c27251ac8db8fdcb2cf3134b9dd995ff7384069b0ca1d",
+      "source_sha256": "817d39826efd79d3caf1aba8290eed3f85e247fb067bb315c3da06d6812219c1"
+    },
+    {
+      "path": "de/web/payment_setup.png",
+      "bytes": 38618,
+      "sha256": "faf48e980d6121d9e288136385f73278ff3bbcf4d1226c23bd02c926d78dd82c",
+      "source_sha256": "b1ca7dd8232651c1088c7890ec45a6afb98eaaffe11f219e9c4e55651a565cff"
+    },
+    {
+      "path": "de/web/privacy_requests.png",
+      "bytes": 37258,
+      "sha256": "02cb365dc73002cbcf3e5f9d654e13087c58f718436d173122214a10a9ecaf92",
+      "source_sha256": "da2eb219930842fc81d8a7a252ffff27c1337968c6f1a8b60f1ba180d61c283b"
+    },
+    {
+      "path": "de/web/registration_access.png",
+      "bytes": 34779,
+      "sha256": "ae04bd55ef7d458877b27ea186ba8943e4915bd7bca6e87bd5594b4dfe76f814",
+      "source_sha256": "ef6515855e30008fe8962d7e5131791c4367151865be10c92afc568b9054f936"
+    },
+    {
+      "path": "de/web/registration_list.png",
+      "bytes": 36220,
+      "sha256": "26fe28572fb1826736572cd5b5c58d370adc253ff65a025795dfa06d2cbe7578",
+      "source_sha256": "83c31108d03d4cebb26da5c6cfaa327e9ac9ec7c3d64b6d05c68137951a1c77d"
+    },
+    {
+      "path": "de/web/representative_access.png",
+      "bytes": 38248,
+      "sha256": "9d7e4e2d22fc3e5634190ed07414ac91add31ffad1848b8ff00ecd9309325b3a",
+      "source_sha256": "0c4fb32dea9b7d18394a79238e2062e83a056d2c3d4d2c8f2b84c423588b1feb"
+    },
+    {
+      "path": "de/web/representatives_billing.png",
+      "bytes": 36164,
+      "sha256": "10badefb30d76e15d0af7e0467dbd0270f8ebfc564408fc5793220cb5b2e5711",
+      "source_sha256": "79d122dd9f32b3f7e50bbfdd5bf7437c8ddfc316cc6276af2174ce4266f7fef3"
+    },
+    {
+      "path": "en/app/ai_features.png",
+      "bytes": 34174,
+      "sha256": "e868613faadcda96b898843e328493b8fee78224ec30f07a61fd7b9dae506c42",
+      "source_sha256": "e07571d90de5a279dc376dbbd959bb519e7bcc88b0aee1f9689c14b515a568f0"
+    },
+    {
+      "path": "en/app/child_chat_consent.png",
+      "bytes": 34855,
+      "sha256": "3619a4fa6bf3b47a3c142e84e2bc6ee6737e89124c69da4c4abff36b5f521012",
+      "source_sha256": "37ffe17bd5e443a4d58e2432245d1aafc93da27de8042090b5bf8e5e0ff5860c"
+    },
+    {
+      "path": "en/app/expense_match_rules.png",
+      "bytes": 37497,
+      "sha256": "b945df6dc63205726d14d37aa6f2e9f1d8dbae64200e3a30dd477cc1b511339c",
+      "source_sha256": "5cab417edd5d95f86b2901154fd90e3c1d5183eb8e31d4f0111e76aeb6825717"
+    },
+    {
+      "path": "en/app/federation_status.png",
+      "bytes": 36564,
+      "sha256": "337c25993122e07e204f4b7dfcdb5ff6971c26756a3345b9610aa6019c288fc1",
+      "source_sha256": "022ee979aa8a4ffdc8be1fe92ec47a0c5d6d2ef20cef8f3669d80d3f49680e79"
+    },
+    {
+      "path": "en/app/invoice_history.png",
+      "bytes": 38219,
+      "sha256": "08561b271cb419813e583abbad82dee817b9c5ec97dc3444db3eb915bf389c31",
+      "source_sha256": "c30ec7f64a03840800e0c29b7755814e3544c1cfa9d0a47128b2b75f71007a8c"
+    },
+    {
+      "path": "en/app/invoice_payment_tests.png",
+      "bytes": 32512,
+      "sha256": "cb1b46d5999b7da25f1d36fe0074dd519c0bd8b74a556822128f2e2ac7ee4c6e",
+      "source_sha256": "e30516cd9064c5555d162b535e4df023fae59f545cd715ebad648a367c5f90f1"
+    },
+    {
+      "path": "en/app/members.png",
+      "bytes": 38697,
+      "sha256": "ce141337465f5e319b71cce8a2420d79ac0064bdb536e1fe20dff6f5fd0fe1b0",
+      "source_sha256": "f8463386053e14ea78ae9e6d940b0b883a9fe054c007e4198f2aa1d2280ef509"
+    },
+    {
+      "path": "en/app/privacy_requests.png",
+      "bytes": 35767,
+      "sha256": "3f9bacf2d650f1ddcb358fce4621e38bf4164758dd4574644de1b0be1976dca9",
+      "source_sha256": "d103518cfbd572e379a855347f076c38565bf349cf25da029665bac00acf4cbf"
+    },
+    {
+      "path": "en/app/registration_access.png",
+      "bytes": 31716,
+      "sha256": "db44b25127213b17bc0dc542833470d939d90ac7148565fcc7c762a1553e9c94",
+      "source_sha256": "579261c1d0d572448ab85234021ca897f2672c197661bcfb012c98c002d2a44f"
+    },
+    {
+      "path": "en/app/registrations.png",
+      "bytes": 33616,
+      "sha256": "b8517456e74775b544c8beca7ecbf4b86f8fcd96dac27c893ac13a18fb2ff4f5",
+      "source_sha256": "033534a8004ac82cf53d019730628516737927b612b1616f8b0fcdb618f2fc20"
+    },
+    {
+      "path": "en/app/representative_access.png",
+      "bytes": 35901,
+      "sha256": "79d3733246b092a9cccb7f06aa9b3ce72b85d76ed34a73d3b8ccba155e0dfef3",
+      "source_sha256": "682798a07a5013e6922770ecad05f5531141123388a9623ba52c81602e3bba32"
+    },
+    {
+      "path": "en/app/representatives_billing.png",
+      "bytes": 31852,
+      "sha256": "0204c340b1d40d703ff920a40b5f0eebb3ed50853a5b6b25def13210ae80fd8e",
+      "source_sha256": "ba9a7c7d03d314ac084418c361b358dcdb5fbb2064bf0a4882d3eac60ca7d362"
+    },
+    {
+      "path": "en/app/shared_expense_receipts.png",
+      "bytes": 37358,
+      "sha256": "a713478437b9068e21a1f503db65a19fc3d6bd52da00f16fe8190368ff51e6cd",
+      "source_sha256": "4135e4a3bb7d7f2c74332ef550214d30d406815c9df8c6295e71652be073cc8f"
+    },
+    {
+      "path": "en/web/accounting_integrations.png",
+      "bytes": 36948,
+      "sha256": "727ba6200d718222a599b4bda611d03b4e0ddf954f2b610aecc3ad2f66f4f370",
+      "source_sha256": "1c4b611fb9fd9f4eb21b6084c7c5c52114c5210d9f496477ed81cbe96ac2b6c6"
+    },
+    {
+      "path": "en/web/admission_contributions.png",
+      "bytes": 35232,
+      "sha256": "0aaf7d2e98a549d1f84b3e51bbfae78a7ff9c1bca016dd580892843ecc53188b",
+      "source_sha256": "71fac9f9d3ae9988f2ffdb462cc5fe6bb9d2ea11bc7bfbdbfceaf4ae06b9dcd7"
+    },
+    {
+      "path": "en/web/admission_process.png",
+      "bytes": 45074,
+      "sha256": "0d1dff8b0e329ad89426f8554d200fdd76318a5358c985f8455e2170357de0c8",
+      "source_sha256": "a252e21c57822162822688f5da13b1bdbad83350e8dc895e14692c1966f35737"
+    },
+    {
+      "path": "en/web/ai_costs.png",
+      "bytes": 39008,
+      "sha256": "744f6232298c453fcd8905aa53355a77f7116db766f0b63810ab7796aa6edb68",
+      "source_sha256": "61045fb0a4895b5c56d890a59cdf734b23eeaceb85a6572ea933dda1893c490d"
+    },
+    {
+      "path": "en/web/ai_features.png",
+      "bytes": 35729,
+      "sha256": "15f16cd27d35cf60c698cd7ac623fe1c8395a980eab0fdcf0199d3472e3d5a3e",
+      "source_sha256": "e07571d90de5a279dc376dbbd959bb519e7bcc88b0aee1f9689c14b515a568f0"
+    },
+    {
+      "path": "en/web/ai_management.png",
+      "bytes": 39748,
+      "sha256": "f87f8cfd5582b549c628da4c18e5e6ea2eba2b5b233259b7d92ec6aaed775f2f",
+      "source_sha256": "a11e668a27244819dc58fcc8ab1c32fac2b4a3392ffa129116d6f2a57303b75e"
+    },
+    {
+      "path": "en/web/child_chat_consent.png",
+      "bytes": 36408,
+      "sha256": "f5b896acc0def44550092f2dda3f40e68ff952d3cbcbc0c789bd3024666c50d8",
+      "source_sha256": "37ffe17bd5e443a4d58e2432245d1aafc93da27de8042090b5bf8e5e0ff5860c"
+    },
+    {
+      "path": "en/web/clubhouse_menu_images.png",
+      "bytes": 35183,
+      "sha256": "901687e85b6d5e75d085631c95cb8de94f597b6ed86dffe813d8e291a56cf396",
+      "source_sha256": "4d992cd5164b5584ca3eb28215d7d48bd68786c337dbb36f285ff41ff3c44ee9"
+    },
+    {
+      "path": "en/web/clubhouse_screen.png",
+      "bytes": 33577,
+      "sha256": "389398d372aefcbd2954198bb949922c3855124c33e147bee5db58c7840e3953",
+      "source_sha256": "6f3eb57b4a5b11e6e75216f28a9a3106eb89f2b06cacde4457431d1b4240b78a"
+    },
+    {
+      "path": "en/web/expense_match_rules.png",
+      "bytes": 38998,
+      "sha256": "c3139b46f3c25d5d2bd4a8fcdb616453b169d7976e495a60da6539fafe958f94",
+      "source_sha256": "5cab417edd5d95f86b2901154fd90e3c1d5183eb8e31d4f0111e76aeb6825717"
+    },
+    {
+      "path": "en/web/families.png",
+      "bytes": 36862,
+      "sha256": "cdce6d254f60ffcb43af869362b2eb23bd4abfd035742a26856f52e149ea0884",
+      "source_sha256": "9af2079c20cf84a3862d0b85122b84a937f643be2cff86b2ddeaf838adbdb0ca"
+    },
+    {
+      "path": "en/web/invoice_assistant.png",
+      "bytes": 34856,
+      "sha256": "dbc235f1e8b593bb6522370ecccf688fcd02129e5b27d14c51a471eaadc9c953",
+      "source_sha256": "21e8597f2648309ce1e0643a2b81272b0834024b9606378146f6b21ab708cca4"
+    },
+    {
+      "path": "en/web/invoice_history.png",
+      "bytes": 39737,
+      "sha256": "17a5096b4e716b82af77ddbcefda502532eafbdfe4f046262921bfe25e5e4155",
+      "source_sha256": "c30ec7f64a03840800e0c29b7755814e3544c1cfa9d0a47128b2b75f71007a8c"
+    },
+    {
+      "path": "en/web/members.png",
+      "bytes": 37972,
+      "sha256": "056e72c787c15d2b08260132be314d7607aa4d9fb374f9e1c728acf1c1f35db6",
+      "source_sha256": "710580da5a21644a86d92652d4bc458a0fa63834da72fdcc68f6f213a73ee81c"
+    },
+    {
+      "path": "en/web/membership.png",
+      "bytes": 37459,
+      "sha256": "158c3acf0d76f28915c30870c0f3e8980180b6daa8e2dab459181d6b60c59805",
+      "source_sha256": "00b7ab7683e3328f7eea0476c32f48b49165ec0f20178147cfbc15918e81af59"
+    },
+    {
+      "path": "en/web/payment_setup.png",
+      "bytes": 35490,
+      "sha256": "5a593a25b0e6f8ed853b78c292a7d27b475cd8ba5f5d43860c90807b6e1df439",
+      "source_sha256": "010ae5772a9cdae7116af7f56a98a68ed6dcf6652343e8a3631c22845dcf9a9c"
+    },
+    {
+      "path": "en/web/privacy_requests.png",
+      "bytes": 37225,
+      "sha256": "dae7b79e8790c55ce67d5c82a160d36d88cd8df35e29327d42de710a130643b6",
+      "source_sha256": "d103518cfbd572e379a855347f076c38565bf349cf25da029665bac00acf4cbf"
+    },
+    {
+      "path": "en/web/registration_access.png",
+      "bytes": 33204,
+      "sha256": "9b6708b8a96f4385a8ba98cc7e731ca1443e4fcbafb95cae068ad32a7155026c",
+      "source_sha256": "579261c1d0d572448ab85234021ca897f2672c197661bcfb012c98c002d2a44f"
+    },
+    {
+      "path": "en/web/registration_list.png",
+      "bytes": 34329,
+      "sha256": "0a2be99351ec955e42dd57bfb2af543cf6c6e1e6de8fb0bbe2f07e7bd01622fb",
+      "source_sha256": "e970ef6e3e767a3230062ecc5a427fecb5b4a32f977c5a891d95d735e7a0f807"
+    },
+    {
+      "path": "en/web/representative_access.png",
+      "bytes": 37357,
+      "sha256": "2ec9f2075ef072853d569ca0af24683602060729cc65338cda05999522af71fd",
+      "source_sha256": "682798a07a5013e6922770ecad05f5531141123388a9623ba52c81602e3bba32"
+    },
+    {
+      "path": "en/web/representatives_billing.png",
+      "bytes": 33340,
+      "sha256": "a319515a7fee4caf49d6e09aea7756da476e6ce288c8a4b8f9659daeeea58f73",
+      "source_sha256": "ba9a7c7d03d314ac084418c361b358dcdb5fbb2064bf0a4882d3eac60ca7d362"
+    }
+  ]
+}

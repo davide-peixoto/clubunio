@@ -92,15 +92,30 @@ return [
         'notes' => ['Trainerrechte gelten für freigegebene eigene Teams, nicht pauschal für alle Mitglieder oder Familienrechnungen.', 'Das Ausblenden akzeptierter Probetrainingsanfragen verändert das getrennte Modul Anmeldungen nicht.'],
     ],
     'members' => [
-        'title' => 'Eigene Mitgliederdaten und Kinder öffnen',
-        'intro' => 'Mitglieder zeigt persönliche, vertretene oder administrativ freigegebene Datensätze. Jedes Dossier wird erneut autorisiert.',
+        'title' => 'Eigene Mitgliederdaten, Kinder und Vertreteraktionen öffnen',
+        'intro' => 'Mitglieder zeigt persönliche, vertretene oder administrativ freigegebene Daten entsprechend den jeweils wirksamen Rechten.',
         'steps' => [
-            ['title' => 'Mitglied öffnen', 'body' => 'Tippe unten auf Mitglieder, suche den Eintrag und öffne seine Karte direkt.'],
-            ['title' => 'Angaben und Aktionen prüfen', 'body' => 'Prüfe Stammdaten, Adresse und Kommunikation. Nutze angebotene Aktionen für Dokumente, Rechnungen, Mitgliederausweis oder Änderungen.'],
-            ['title' => 'Kinderzugriff kontrollieren', 'body' => 'Prüfe, ob deine verifizierte Login-E-Mail als Elternadresse beim Kind hinterlegt ist. Unter 18-Jährige können damit automatisch freigegeben werden, sofern keine manuelle Sperre besteht.'],
-            ['title' => 'Erwachsene Elternfreigabe verwalten', 'body' => 'Volljährige Mitglieder benötigen eine ausdrückliche Freigabe. Öffne als berechtigtes Mitglied im Profil Elternfreigabe / Elternlogins und bestätige oder widerrufe den Zugang. Bei unklarer Zuordnung hilft die Geschäftsstelle.'],
+            [
+                'title' => 'Mitglied auswählen',
+                'body' => 'Öffne Mitglieder und wähle bewusst die richtige Person. Bei Vertretungen prüfe Kind, Verein und aktuelle Beziehung.',
+            ],
+            [
+                'title' => 'Fachaktion öffnen',
+                'body' => 'Nutze die angebotenen Aktionen für Termine, Dokumente, Rechnungen und Änderungen. Ein einzelnes Rechnungsrecht kann eine Vertreteraktion erlauben, ohne ein vollständiges Kinderdossier freizugeben.',
+            ],
+            [
+                'title' => 'Elternzugriff prüfen',
+                'body' => 'Prüfe die tatsächlich wirksamen Rechte im Profil. Bestätigte gültige gesetzliche U18-Vertretungen mit aktiviertem, verifiziertem Zugang erhalten die fünf Kinderdossierrechte. Ab 18 gelten Einzelrechte und erforderliche Einwilligung.',
+            ],
+            [
+                'title' => 'Fehlende Zuordnung klären',
+                'body' => 'Bitte die Geschäftsstelle um Prüfung der kanonischen Vertretung und des persönlichen Zugangs. Alte Mutter-/Vaterfelder im Dossier sind keine frei bearbeitbare Loginfreigabe.',
+            ],
         ],
-        'notes' => ['Eine gemeinsame E-Mail-Adresse allein gibt keinen Zugriff auf beliebige Dossiers. Ab dem 18. Geburtstag gelten die Erwachsenenregeln.', 'Trainer öffnen Teammitglieder über My Teams. Eltern erhalten dadurch keine fremden Spielerdetails.'],
+        'notes' => [
+            'Eine zusätzliche Kontaktadresse oder Rechnungsempfängerauswahl erteilt kein Login. Modulfreigaben, Sperren und Widerruf werden separat geprüft.',
+            'Eine Trainersicht auf Teammitglieder enthält weiterhin nur die erlaubten Angaben. Neue Vertreteransichten benötigen einen passenden App-Build.',
+        ],
     ],
     'membership' => [
         'title' => 'Mitgliedschaft oder weiteres Kind anmelden',

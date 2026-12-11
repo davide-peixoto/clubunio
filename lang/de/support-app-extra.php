@@ -107,29 +107,25 @@ return [
         ],
     ],
     'registrations' => [
-        'title' => 'Mitgliederanmeldungen als berechtigte Stelle prüfen',
-        'intro' => 'Anmeldungen ist die berechtigte Bearbeitungsansicht für eingegangene Mitgliedschafts- oder Probetrainingsanfragen.',
+        'title' => 'Anmeldungen suchen und Aufnahmestand prüfen',
+        'intro' => 'Das App-Modul zeigt berechtigte Mitgliedschafts- und Probetrainingsanträge; Aufnahme, Lizenz und Beitrag bleiben getrennt.',
         'steps' => [
             [
                 'title' => 'Anmeldungen öffnen',
-                'body' => 'Öffne Anmeldungen im Modulmenü, wenn verfügbar. Suche den Antrag und prüfe Person, Status und Mannschaft.',
+                'body' => 'Öffne Anmeldungen im richtigen Verein und prüfe Mannschaft sowie Filter. Abgeschlossene Anmeldungen sind standardmässig ausgeblendet; schliesse sie bei Bedarf über die angebotene Suchoption ein.',
             ],
             [
-                'title' => 'Angaben und Anhänge prüfen',
-                'body' => 'Öffne die Detailansicht und kontrolliere die freigegebenen Angaben und vorhandenen Anhänge. Lade nur Dokumente, die du für deine Aufgabe benötigst.',
+                'title' => 'Details kontrollieren',
+                'body' => 'Öffne den Antrag und prüfe die freigegebenen Angaben, Nachweise und den Aufnahmestand. Ein gespeicherter Antrag oder positives Trainerfeedback ist noch keine endgültige Vereinsaufnahme.',
             ],
             [
-                'title' => 'Zuweisung oder Statusaktion wählen',
-                'body' => 'Nutze die angebotene Bearbeitung, Mannschaftszuweisung oder Statusaktion. Prüfe den angezeigten Umfang und vervollständige die verlangten Angaben vor der Bestätigung.',
-            ],
-            [
-                'title' => 'Neuen Stand kontrollieren',
-                'body' => 'Lade den bestätigten Antrag erneut und kontrolliere Status und Zuordnung. Bei einem Konflikt oder unklarem Netzwerkfehler zuerst den aktuellen Stand prüfen.',
+                'title' => 'Berechtigte Aktion verwenden',
+                'body' => 'Nutze nur angebotene Bearbeitungs-, Zuordnungs- und Prozessaktionen. Für die vollständige geführte Aufnahme verwende bei Bedarf die Webverwaltung. Lade nach Konflikten den aktuellen Stand.',
             ],
         ],
         'notes' => [
-            'Trainer bearbeiten nur freigegebene teambezogene Anmeldungen; allgemeine Aufnahme- und Finanzrechte entstehen daraus nicht.',
-            'Akzeptierte Anmeldungen können im Modul Anmeldungen weiter nachvollziehbar bleiben, auch wenn sie unter My Teams nicht mehr erscheinen.',
+            'Trainer sehen nur die erlaubten teambezogenen Angaben. Private Vertretungs-, Ausweis- oder Finanzdaten werden dadurch nicht freigegeben.',
+            'Der Suchschalter löscht keine abgeschlossenen Anträge und benötigt einen passenden App-Build. Der allgemeine Statuswechsel umgeht keine Aufnahme-/Lizenzrechte.',
         ],
     ],
     'approvals' => [
@@ -270,7 +266,7 @@ return [
             ],
         ],
         'notes' => [
-            'Ein Rechnungsempfänger erhält dadurch kein Login und kein Zugriffsrecht auf das Kinderprofil. Elternzugriff hängt zusätzlich von geprüfter Zuordnung und der geltenden Altersregel ab.',
+            'Die Empfängerauswahl allein erteilt kein Login. Gesetzliche U18-Vertretungen mit genehmigter gültiger Beziehung und aktiviertem, verifiziertem persönlichem Zugang erhalten die fünf Kinderdossierrechte; ab 18 gelten Einzelrechte und Einwilligung.',
             'Bestehende Rechnungen werden durch die Kontaktwahl nicht automatisch korrigiert oder neu versandt. Keine unbekannten Geburtsdaten oder Kontakte schätzen.',
         ],
     ],
@@ -382,6 +378,226 @@ return [
         'notes' => [
             'Diagnose enthält bereinigte technische Ereignisse und Geräte-/Versionsangaben, keine Passwörter oder Nachrichteninhalte. Ergänze auch im Ticket keine Zugangsdaten.',
             'Ohne tatsächlich hinterlegte Veröffentlichung erscheint kein Updatebanner. Der Hinweis ist kein Zwangsupdate; Formular und Banner benötigen einen passenden nativen Build.',
+        ],
+    ],
+    'registration_access' => [
+        'title' => 'Ein persönliches Konto registrieren und zur App zurückkehren',
+        'intro' => 'Kontoregistrierung, Vereinszuordnung und ein Antrag auf Mitgliedschaft sind getrennte Abläufe.',
+        'steps' => [
+            [
+                'title' => 'Registrierung öffnen',
+                'body' => 'Nutze den angebotenen Registrierungseinstieg der App und prüfe den Verein. Verwende deine eigene E-Mail und korrekte Personendaten. Ein bestehendes Konto meldest du regulär an.',
+            ],
+            [
+                'title' => 'E-Mail bestätigen',
+                'body' => 'Öffne den Verifikationslink aus der erhaltenen Nachricht. Nutze auf der Fortsetzungsseite App öffnen. Falls der Browser den Wechsel verhindert, öffne die App selbst und starte die Anmeldung.',
+            ],
+            [
+                'title' => 'Zugang kontrollieren',
+                'body' => 'Prüfe nach der Anmeldung Konto, Verein und verfügbare Module. Automatische Zuordnungen erfolgen nur bei eindeutiger bestätigter Identität und freigegebenem Vereinsabgleich; unklare Fälle klärt die Geschäftsstelle.',
+            ],
+        ],
+        'notes' => [
+            'Ein registriertes oder lokal aktiviertes Konto ist noch keine Mitgliedschaft, Einladung oder allgemeine Verwaltungsberechtigung. Trainer- und Leitungsfunktionen werden aus aktuellen Zuordnungen geprüft.',
+            'Der automatische App-Rückweg benötigt einen passenden nativen Build. Nutze keine fremde Elternadresse und lege bei unklarer Zuordnung nicht wiederholt Konten an.',
+        ],
+    ],
+    'representative_access' => [
+        'title' => 'Wirksame Eltern- und Vertretungsrechte prüfen',
+        'intro' => 'Kontaktdaten, verifizierter persönlicher Zugang und Rechte auf das Kind werden getrennt verwaltet.',
+        'steps' => [
+            [
+                'title' => 'Kind und Beziehung prüfen',
+                'body' => 'Öffne das berechtigt angebotene Kind beziehungsweise die Vertreteransicht. Prüfe die bestätigte aktuelle Beziehung. Ein zusätzlicher Mutter- oder Vaterkontakt allein ist noch kein persönlicher Zugang.',
+            ],
+            [
+                'title' => 'Wirksame Rechte kontrollieren',
+                'body' => 'Genehmigte gültige gesetzliche Vertretungen mit aktiviertem, verifiziertem Zugang erhalten bis zum 18. Geburtstag Ansehen, Termine, Dokumente, Rechnungen und Änderungsanträge. Prüfe die tatsächlich angezeigten Rechte im Profil.',
+            ],
+            [
+                'title' => 'Abweichung gezielt klären',
+                'body' => 'Ab 18 gelten die gespeicherten Einzelrechte und die erforderliche Einwilligung. Bei fehlenden Daten oder Aktionen nenne der Geschäftsstelle das betroffene Kind und Modul. Verfügbare Vertreteraktionen können auch mit einem einzelnen Fachrecht angeboten werden.',
+            ],
+        ],
+        'notes' => [
+            'App-Einstieg und Web-Portal-Einstieg haben getrennte Voraussetzungen. Ein Einstieg erteilt keine weiteren Modulrechte; Sperre, Ablauf und Widerruf werden frisch geprüft.',
+            'Rechnungsempfang und Chatfreigabe für ein eigenes Kinderkonto unter 13 sind separate Entscheidungen. Bestehende Kontaktangaben nicht als Loginfreigabe interpretieren.',
+        ],
+    ],
+    'privacy_requests' => [
+        'title' => 'Kontolöschung beantragen und Bearbeitung verfolgen',
+        'intro' => 'Ein Kontolöschantrag startet eine persönliche Datenschutzklärung und beendet nicht automatisch die Mitgliedschaft.',
+        'steps' => [
+            [
+                'title' => 'Datenschutz öffnen',
+                'body' => 'Öffne im Profil Datenschutz und Chatfreigaben und kontrolliere Konto und Verein. Wähle Kontolöschung beantragen, wenn die Aktion verfügbar ist.',
+            ],
+            [
+                'title' => 'Antrag bewusst bestätigen',
+                'body' => 'Lies den Bestätigungsdialog und bestätige den gewünschten Antrag ausdrücklich. Der bestehende Supportbereich muss aktiviert sein. Prüfe bei unklarem Ergebnis zuerst den angezeigten Antragsstatus.',
+            ],
+            [
+                'title' => 'Rückfragen beantworten',
+                'body' => 'Verfolge den persönlichen Vorgang unter Hilfe und Support. Kläre mit der Geschäftsstelle Identität, Umfang, weitere Vereinszugriffe und notwendige Aufbewahrung. Ein abgeschlossener Vorgang bedeutet allein keine technisch ausgeführte Löschung.',
+            ],
+        ],
+        'notes' => [
+            'Es werden nicht automatisch Mitgliedschaft, Rechnungen, Dokumente oder das gemeinsame Anmeldekonto gelöscht. Ein Vereinsaustritt ist separat zu klären.',
+            'Die Profilfunktion benötigt einen passenden App-Build. Eine tatsächliche Daten- oder Zugangslöschung wird gesondert geprüft und dokumentiert.',
+        ],
+    ],
+    'child_chat_consent' => [
+        'title' => 'Chat für ein eigenes Kinderkonto unter 13 freigeben',
+        'intro' => 'Die Chat-Zustimmung ist von den Elternrechten auf das Kinderdossier und von der Vereins-Modulfreigabe getrennt.',
+        'steps' => [
+            [
+                'title' => 'Berechtigten Elternzugang wählen',
+                'body' => 'Öffne Datenschutz und Chatfreigaben im Profil mit deinem eigenen berechtigten Elternkonto. Wähle das richtige Kind. Eine reine Kontaktangabe oder unbestätigte Beziehung berechtigt nicht zur Entscheidung.',
+            ],
+            [
+                'title' => 'Entscheidung prüfen',
+                'body' => 'Lies den Sicherheitshinweis und bestätige im Dialog die gesetzliche Vertretungsbefugnis. Schließe die verlangte erneute Authentifizierung ab und erteile oder widerrufe die Zustimmung bewusst.',
+            ],
+            [
+                'title' => 'Aktuellen Status kontrollieren',
+                'body' => 'Prüfe die gespeicherte Entscheidung. Bei einer zwischenzeitlichen Änderung lade den aktuellen Stand erneut. Nach Änderungen an Beziehung oder Legitimierung kann eine neue Zustimmung erforderlich sein.',
+            ],
+        ],
+        'notes' => [
+            'Ab dem 13. Geburtstag ist diese Kinderzustimmung nicht mehr erforderlich. Vereinsfreigabe, Modul-, Team- und Kontaktrechte gelten weiterhin; eine Zustimmung öffnet keinen gesperrten Chat-Pilot.',
+            'Unbekanntes Geburtsdatum zuerst mit der Geschäftsstelle klären. Bereits gelesene Inhalte werden durch Widerruf nicht sofort von allen Geräten gelöscht.',
+        ],
+    ],
+    'expense_match_rules' => [
+        'title' => 'Schiedsrichter- und Dresswäschespesen einem SFV-Spiel zuordnen',
+        'intro' => 'Je regulärem SFV-Spiel darf im Verein nur eine aktive Position pro Kategorie Schiedsrichter beziehungsweise Dresswäsche bestehen.',
+        'steps' => [
+            [
+                'title' => 'Spiel aus dem Vereinskontext wählen',
+                'body' => 'Öffne die Spesenposition und wähle das angebotene Spiel aus Mannschaft und Saison. Prüfe Spielnummer und Kategorie. Name oder Datum allein ersetzen keine bestätigte SFV-Spielzuordnung.',
+            ],
+            [
+                'title' => 'Doppelmeldung klären',
+                'body' => 'Ist die Kategorie bereits belegt, kläre den vorhandenen Vorgang mit der zuständigen Stelle. Ein offener, eingereichter, freigegebener oder bezahlter Beleg belegt den Schlüssel weiterhin; ein zweites Konto umgeht dies nicht.',
+            ],
+            [
+                'title' => 'Ausnahme dokumentieren',
+                'body' => 'Nutze für ein Turnier oder einen anderen Anlass nur die ausdrückliche Ausnahme. Erfasse Anlassbezeichnung und eine nachvollziehbare Begründung mit mindestens zehn Zeichen. Prüfe die Position vor dem Einreichen erneut.',
+            ],
+        ],
+        'notes' => [
+            'Die beiden Kategorien sind unabhängig. Bestehende Positionen werden nicht nachträglich einem Spiel zugeordnet; wesentliche Änderungen und Einreichung verlangen die passende Zuordnung.',
+            'Ein endgültig abgelehnter oder deaktivierter Vorgang kann den Anspruch freigeben. Wiederöffnen prüft ihn erneut; Belege nicht zur Umgehung der Prüfung duplizieren.',
+        ],
+    ],
+    'invoice_history' => [
+        'title' => 'Rechnungshistorie, Original-PDF und Zahlungssaldo prüfen',
+        'intro' => 'Importierte Originalrechnungen und neu erstellte Vereinsrechnungen können unterschiedliche Nachweise und Bearbeitungsmöglichkeiten besitzen.',
+        'steps' => [
+            [
+                'title' => 'Rechnung berechtigt öffnen',
+                'body' => 'Öffne die Rechnungsansicht für die richtige Person und prüfe Saison beziehungsweise Zeitraum und Filter. Bei Vertretungen gelten das wirksame Rechnungsrecht und die App-Modulfreigabe zusätzlich.',
+            ],
+            [
+                'title' => 'Original und Anzeige vergleichen',
+                'body' => 'Öffne das angebotene Original-PDF und vergleiche Empfänger, Positionen, Betrag und aktuellen Zahlungssaldo. Historische Mischleistungen oder fehlende Perioden werden nicht durch eine erfundene Saison ersetzt.',
+            ],
+            [
+                'title' => 'Abweichung melden',
+                'body' => 'Melde eine konkrete Differenz mit Rechnungsreferenz und betroffenem Feld an die Geschäftsstelle. Bei einem vorübergehend nicht erreichbaren Original zuerst erneut laden, statt eine neue Rechnung anzulegen.',
+            ],
+        ],
+        'notes' => [
+            'Ein importierter historischer Beleg ist keine neue Forderung und keine Aufforderung, erneut zu bezahlen. Der angezeigte Saldo bleibt gesondert zu prüfen.',
+            'Eine Buchhaltungsanbindung erteilt keine pauschalen Änderungs-, Versand- oder Zahlungsrechte. Historische Originale nicht zur Korrektur überschreiben.',
+        ],
+    ],
+    'ai_features' => [
+        'title' => 'KI-Vorschläge bewusst verwenden und Grenzen prüfen',
+        'intro' => 'KI-Funktionen benötigen die passende Plattformfreigabe, Vereinsrichtlinie, Fachberechtigung und eingerichtete Verbindung.',
+        'steps' => [
+            [
+                'title' => 'Funktion und Kontext prüfen',
+                'body' => 'Prüfe den richtigen Verein und die konkret angebotene Aktion, etwa Beleganalyse, Trainingsplanung oder Chatbearbeitung. App-Sprache und Chatübersetzung bleiben getrennt.',
+            ],
+            [
+                'title' => 'Auftrag bewusst starten',
+                'body' => 'Lies Datenverarbeitungs- und Kostenhinweis. Starte nur den gewünschten Auftrag und kontrolliere bei längerer Laufzeit dessen bestehenden Status, bevor du ihn erneut anforderst.',
+            ],
+            [
+                'title' => 'Ergebnis fachlich kontrollieren',
+                'body' => 'Vergleiche Vorschläge mit dem Original. Korrigiere Namen, Beträge, Allergene und Termine anhand verlässlicher Angaben. Übernehmen, Speichern, Einreichen und Veröffentlichen bleiben die jeweils angebotenen eigenen Schritte.',
+            ],
+        ],
+        'notes' => [
+            'Eine KI-Freigabe erteilt keine neuen Fachrechte. Budget, Datenschutzfreigabe, Rollenrichtlinie und Notstopp können eine angebotene Funktion zusätzlich begrenzen.',
+            'Unklare Aufträge können reservierte Kosten behalten. Keine automatische Wiederholung annehmen und keine Schlüssel in Supportanfragen eingeben.',
+        ],
+    ],
+    'shared_expense_receipts' => [
+        'title' => 'E-Mail-Inhalte, PDF und Bilder als Spesenbelege teilen',
+        'intro' => 'Ein passender App-Build bietet einen Teilen-Assistenten für ausdrücklich übergebene Inhalte; es wird kein Postfach gelesen.',
+        'steps' => [
+            [
+                'title' => 'Inhalt an ClubUnio teilen',
+                'body' => 'Teile PDF, Bild oder verfügbaren Mailtext an die App. Auf iOS merkt die Erweiterung den Eingang vor; öffne danach die Haupt-App selbst. Falls Apple Mail keinen Text teilt, nutze Textkopie oder Drucken → PDF-Vorschau → Teilen.',
+            ],
+            [
+                'title' => 'Verein und Beleg wählen',
+                'body' => 'Prüfe Konto und Verein, bevor du hochlädst. Wähle einen vorhandenen offenen oder einen neuen Spesenbeleg. Bei einem Kontextwechsel übernimm keine Quellen aus einem anderen Konto oder Verein.',
+            ],
+            [
+                'title' => 'Vorschläge und Dateien prüfen',
+                'body' => 'Kontrolliere Betrag, Datum, Spiel und jede Datei. Ordne jede Quelle ausdrücklich einer Position zu; Schiedsrichter- und Dresswäschepositionen benötigen Spielzuordnung oder begründete Ausnahme. Prüfe nach dem Speichern den bestehenden Beleg vor einer Wiederholung.',
+            ],
+        ],
+        'notes' => [
+            'Geteilte Absenderangaben und Analysewerte sind unbestätigte Vorschläge. Eine E-Mail ohne Anhang kann aus sichtbarem Text als PDF übernommen werden; geteilte URLs werden nicht abgerufen.',
+            'KI-Analyse benötigt gesonderte Freigabe und Budget. Teilen speichert beziehungsweise bereitet Belege vor, erteilt aber keine Freigabe oder Auszahlung. iOS-Signierung und Geräteabnahme sind separate Voraussetzungen.',
+        ],
+    ],
+    'invoice_payment_tests' => [
+        'title' => 'Zahlungshinweise und freigegebene Test-Checkouts verstehen',
+        'intro' => 'Eine angebotene Zahlungsaktion hängt von Rechnung, offenem Betrag, Vereinsfreigabe und konkreter Anbieterbindung ab.',
+        'steps' => [
+            [
+                'title' => 'Rechnung kontrollieren',
+                'body' => 'Öffne die richtige Rechnung und prüfe Empfänger und offenen Betrag. Fehlt eine Zahlungsaktion, nutze keine fremden Links oder Zahlungswege als Ersatz.',
+            ],
+            [
+                'title' => 'Testkennzeichnung lesen',
+                'body' => 'Lies vor einem freigegebenen Test die Kennzeichnung als Simulation oder Sandbox. Verwende ausschliesslich die ausdrücklich vorgesehenen Testdaten. Eine Simulation führt keine echte Zahlung oder Rechnungsbuchung aus.',
+            ],
+            [
+                'title' => 'Rückkehr und Status prüfen',
+                'body' => 'Kehre nach dem Test zur App zurück und lade den aktuellen Status. Ein Rücksprung aus dem Browser allein ist kein Zahlungsnachweis. Bei unklarem Ergebnis zuerst den vorhandenen Versuch prüfen, statt einen zweiten zu starten.',
+            ],
+        ],
+        'notes' => [
+            'Sandbox- und Simulationsabläufe sind keine Freigabe für echte Zahlungen. PROD-Onlinezahlungen werden durch die vorhandene Testimplementierung nicht automatisch aktiviert.',
+            'Ein laufender Versuch wechselt nicht still den Anbieter. App-Build, Modulrechte und Kontofreigabe sind zusätzliche Voraussetzungen.',
+        ],
+    ],
+    'federation_status' => [
+        'title' => 'SFV-Status und automatische Spielübernahme prüfen',
+        'intro' => 'Bekannte Verbandsspiele können bei freigegebener Mannschaftsautomatik bis zum Ende der aktiven Saison übernommen werden.',
+        'steps' => [
+            [
+                'title' => 'Mannschaft und SFV-Status öffnen',
+                'body' => 'Öffne Teamplanung und den angebotenen Reiter SFV-Status. Prüfe Mannschaft und Saison und starte bei Bedarf mit Alle.',
+            ],
+            [
+                'title' => 'Übernahmestand lesen',
+                'body' => 'Unterscheide übernommen, entfernten Termin, wartende Automatik, manuellen Ablauf und Prüfhinweis. Wartend ist noch kein erfolgreich angelegter Termin. Fehlende definitive Anspielzeiten müssen geklärt werden.',
+            ],
+            [
+                'title' => 'Manuelle Aktion gezielt verwenden',
+                'body' => 'Bei Teams ohne Automatik nutze nur den angebotenen manuellen Übernahmeschritt. Bei aktiver Automatik starte keine parallele Handanlage für wartende Zeilen. Kontrolliere den tatsächlich angelegten Kalendereintrag.',
+            ],
+        ],
+        'notes' => [
+            'Bekannte Spiele bis Saisonende bedeuten keine Garantie für noch nicht gelieferte Verbandsspiele. Trainingstermine behalten ihren gesonderten Planungshorizont.',
+            'Der neue Statusreiter benötigt einen passenden App-Build. Manuelle Änderungen und entfernte Termine bleiben geschützt; ein Prüfhinweis ist keine Platzreservation.',
         ],
     ],
 ];
