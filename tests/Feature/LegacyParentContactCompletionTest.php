@@ -82,6 +82,19 @@ SQL);
         self::assertSame(1,$this->db->table('clubora.canonical_contacts')->count());self::assertSame(0,$this->db->table('clubora.object_changes')->count());
     }
 
+    public function test_omitted_optional_field_remains_reviewable_until_the_canonical_contact_is_corrected(): void
+    {
+        $this->db->table('clubora.members')->where('id',1)->update(['mother_email'=>'old-invalid-email']);
+        $service=app(LegacyParentContactCompletion::class);$p=$service->preview($this->tenant);self::assertSame(1,$p['counts']['field_review']);
+        $result=$service->apply($this->actor,$this->tenant,$p['plan_hash']);self::assertSame(2,$result['created']);
+        $row=array_values(array_filter($result['rows'],fn($r)=>$r['member_id']===1))[0];
+        self::assertNull($this->db->table('clubora.canonical_contacts')->find($row['contact_id'])->email);
+        self::assertSame('old-invalid-email',$this->db->table('clubora.members')->find(1)->mother_email);
+        self::assertSame(0,$service->preview($this->tenant)['counts']['eligible']);self::assertSame(1,$service->preview($this->tenant)['counts']['field_review']);
+        $this->db->table('clubora.canonical_contacts')->where('id',$row['contact_id'])->update(['email'=>'corrected@example.test']);
+        self::assertSame(0,$service->preview($this->tenant)['counts']['field_review']);
+    }
+
     private function rejected(callable $call,int $status): void
     {
         try{$call();self::fail('Expected rejected parent completion');}catch(HttpExceptionInterface$e){self::assertSame($status,$e->getStatusCode());}

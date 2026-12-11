@@ -34,13 +34,11 @@ class LegacyParentContactCompletionTest extends TestCase
             $p=(new LegacyParentContactCompletion)->plan($s);self::assertSame(0,$p['counts']['eligible'],$state);self::assertSame(2,$p['counts']['existing_parent_sides_preserved']);}
     }
 
-    public function test_historical_members_invalid_channels_or_changed_anchor_are_not_overwritten(): void
+    public function test_historical_members_missing_names_or_changed_anchor_are_not_overwritten(): void
     {
-        foreach(['historical','email','phone','name','anchor_email','anchor_state','anchor_type','foreign_contact','provenance']as$case){
+        foreach(['historical','name','anchor_email','anchor_state','anchor_type','foreign_contact','provenance']as$case){
             $s=$this->fixture();
             if($case==='historical')$s['current_ids']=[];
-            if($case==='email')$s['members'][0]['mother_email']='not-an-email';
-            if($case==='phone')$s['members'][0]['mother_mobile']='-';
             if($case==='name')$s['members'][0]['mother_name']='';
             if($case==='anchor_email')$s['contacts'][0]['email']='changed@example.test';
             if($case==='anchor_state')$s['representatives'][0]['state']='revoked';
@@ -49,6 +47,14 @@ class LegacyParentContactCompletionTest extends TestCase
             if($case==='provenance')$s['ledgers']=[];
             self::assertSame(0,(new LegacyParentContactCompletion)->plan($s)['counts']['eligible'],$case);
         }
+    }
+
+    public function test_bad_optional_channels_do_not_hide_a_known_parent_and_original_values_are_retained(): void
+    {
+        foreach(['email'=>'not-an-email','mobile'=>'-']as$field=>$value){$s=$this->fixture();$s['members'][0]['mother_'.$field]=$value;$before=$s;
+            $p=(new LegacyParentContactCompletion)->plan($s);self::assertSame(1,$p['counts']['eligible']);self::assertSame(1,$p['counts']['field_review']);
+            self::assertNull($p['candidates'][0]['contact'][$field]);self::assertSame([$field],$p['candidates'][0]['omitted_fields']);
+            self::assertSame($before,$s);self::assertSame([$field],$p['fieldReviews'][0]['fields']);}
     }
 
     public function test_removed_or_retyped_relationships_are_not_resurrected_from_legacy_fields(): void

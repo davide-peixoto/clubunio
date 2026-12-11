@@ -35,17 +35,24 @@ final class LegacyParentContactCompletion
         foreach ($s['representatives'] as $r) if ((int) $r['tenant_id'] === $tenant) $reps[$r['member_id']][] = $r;
         foreach ($s['ledgers'] as $r) if ((int) $r['tenant_id'] === $tenant) $ledgers[$r['member_id']][] = $r;
         foreach ($s['types'] as $r) if ((int) $r['tenant_id'] === $tenant && $r['active'] && in_array($r['code'], ['mother', 'father'], true)) $relationIds[$r['code']][] = (int) $r['id'];
-        $currentReps = array_column($s['representatives'], null, 'id'); $removed = []; $historicalRoles = [];
+        $currentReps = array_column($s['representatives'], null, 'id'); $removed = []; $historicalRoles = []; $fieldReviews = [];
         foreach ($s['history'] ?? [] as $event) foreach (['before_value', 'after_value'] as $field) {
             $v = json_decode($event[$field] ?? 'null', true);
             if (!is_array($v) || empty($v['member_id'])) continue;
             if (!isset($currentReps[$event['object_id']])) $removed[(int) $v['member_id']] = true;
             $role = $types[$v['relation_type_id'] ?? 0]['code'] ?? null;
             if (in_array($role, ['mother', 'father'], true)) $historicalRoles[(int) $v['member_id']][$role] = true;
+            if ($field === 'after_value' && ($v['operation'] ?? null) === self::OPERATION && isset($currentReps[$event['object_id']])) {
+                $r = $currentReps[$event['object_id']]; $c = $contacts[$r['contact_id']] ?? null;
+                if (!$c || (int) $c['revision'] !== 1 || (int) $r['revision'] !== 1) continue;
+                $fields = [];
+                foreach ($v['omitted_fields'] ?? [] as $omitted) if (in_array($omitted, ['email', 'mobile'], true) && !$this->validChannel($omitted, $c[$omitted] ?? null)) $fields[] = $omitted;
+                if ($fields !== []) $fieldReviews[$r['member_id'].':'.$v['side']] = ['member_id' => (int) $r['member_id'], 'side' => $v['side'], 'fields' => $fields];
+            }
         }
         $counts = ['members_scanned' => count($s['members']), 'current_members' => count($current),
             'source_parent_sides' => 0, 'existing_parent_sides_preserved' => 0, 'historical_sides_unchanged' => 0,
-            'eligible' => 0, 'review' => 0]; $candidates = []; $review = [];
+            'eligible' => 0, 'review' => 0, 'field_review' => 0]; $candidates = []; $review = [];
         foreach ($s['members'] as $m) {
             if ((int) $m['tenant_id'] !== $tenant) throw new \LogicException('Foreign member in parent completion snapshot');
             foreach (['mother', 'father'] as $side) {
@@ -87,24 +94,30 @@ final class LegacyParentContactCompletion
                 if ($reason === null && count($relationIds[$side] ?? []) !== 1) $reason = 'missing_or_ambiguous_relation_type';
                 if ($reason === null) foreach ($own as $r) {
                     $c = $contacts[$r['contact_id']] ?? null;
-                    if ($c && $this->same($source, $c)) { $reason = 'contact_already_recorded_under_another_relation'; break; }
+                    if ($c && $this->name($source['name']) === $this->name($c['name'])) { $reason = 'contact_already_recorded_under_another_relation'; break; }
                 }
                 if ($reason !== null) {
                     $counts['review']++; $review[] = ['member_id' => (int) $m['id'], 'side' => $side, 'reason' => $reason]; continue;
                 }
+                $contact = $source; $omitted = [];
+                foreach (['email', 'mobile'] as $field) if ($source[$field] !== null && !$this->validChannel($field, $source[$field])) { $contact[$field] = null; $omitted[] = $field; }
+                if ($omitted !== []) $fieldReviews[$m['id'].':'.$side] = ['member_id' => (int) $m['id'], 'side' => $side, 'fields' => $omitted];
                 $candidates[] = ['member_id' => (int) $m['id'], 'side' => $side, 'relation_type_id' => $relationIds[$side][0],
-                    'contact' => $source, 'is_legal' => $minor === true, 'anchor_id' => $anchor ? (int) $anchor['id'] : null, 'ledger_id' => (int) $ledger['id']];
+                    'contact' => $contact, 'omitted_fields' => $omitted, 'legacy_source_sha256' => hash('sha256', json_encode($source, JSON_THROW_ON_ERROR)),
+                    'is_legal' => $minor === true, 'anchor_id' => $anchor ? (int) $anchor['id'] : null, 'ledger_id' => (int) $ledger['id']];
                 $counts['eligible']++;
             }
         }
 
-        return compact('counts', 'candidates', 'review');
+        $fieldReviews = array_values($fieldReviews); $counts['field_review'] = count($fieldReviews);
+        return compact('counts', 'candidates', 'review', 'fieldReviews');
     }
 
     public function preview(Tenant $tenant, bool $lock = false): array
     {
         $s = $this->snapshot($tenant, $lock);
-        return $this->plan($s) + ['plan_hash' => hash_hmac('sha256', json_encode($s, JSON_THROW_ON_ERROR), (string) config('app.key'))];
+        $plan = $this->plan($s);
+        return $plan + ['plan_hash' => hash_hmac('sha256', json_encode([$s, $plan], JSON_THROW_ON_ERROR), (string) config('app.key'))];
     }
 
     public function apply(Account $actor, Tenant $tenant, string $expected): array
@@ -139,6 +152,7 @@ final class LegacyParentContactCompletion
                     'after_value' => json_encode(['operation' => self::OPERATION, 'member_id' => $p['member_id'],
                         'contact_id' => $contact, 'side' => $p['side'], 'is_legal' => $p['is_legal'], 'anchor_id' => $p['anchor_id'], 'ledger_id' => $p['ledger_id'],
                         'source_sha256' => hash('sha256', json_encode($p, JSON_THROW_ON_ERROR)),
+                        'legacy_source_sha256' => $p['legacy_source_sha256'], 'omitted_fields' => $p['omitted_fields'],
                         'login_enabled' => false, 'billing_selection_unchanged' => true], JSON_THROW_ON_ERROR)]);
                 $ids[] = ['representative_id' => $id, 'contact_id' => $contact, 'member_id' => $p['member_id'], 'side' => $p['side']];
             }
@@ -158,9 +172,14 @@ final class LegacyParentContactCompletion
     {
         if ($c['name'] === '' || mb_strlen($c['name']) > 255 || preg_match('/[\x00-\x1f\x7f]/', $c['name'])
             || in_array($this->name($c['name']), ['-', '--', '?', 'n/a', 'unbekannt', 'unknown', 'mutter', 'vater'], true)) return 'invalid_parent_name';
-        if ($c['email'] !== null && (strlen($c['email']) > 254 || !filter_var($c['email'], FILTER_VALIDATE_EMAIL))) return 'invalid_parent_email';
-        if ($c['mobile'] !== null && (mb_strlen($c['mobile']) > 50 || preg_match('/[\x00-\x1f\x7f]/', $c['mobile']) || strlen($this->phone($c['mobile'])) < 6)) return 'invalid_parent_mobile';
         return null;
+    }
+
+    private function validChannel(string $field, ?string $value): bool
+    {
+        if ($value === null || trim($value) === '') return false;
+        if ($field === 'email') return strlen($value) <= 254 && filter_var($value, FILTER_VALIDATE_EMAIL) !== false;
+        return mb_strlen($value) <= 50 && !preg_match('/[\x00-\x1f\x7f]/', $value) && strlen($this->phone($value)) >= 6;
     }
 
     private function minor(?string $birth, string $today): ?bool
