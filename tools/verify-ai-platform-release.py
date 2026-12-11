@@ -32,7 +32,20 @@ h=Path(HOME);m=json.loads((h/'payload.json').read_text());r=Path(ROOT).resolve()
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()if p.is_file()else None
 readable={n:subprocess.run(['runuser','-u',user,'--','test','-r',str(r/n)],capture_output=True).returncode==0 for n in m['files']}
 installed=json.loads((h/'installed.json').read_text())
-print(json.dumps({'target':m['target'],'source_commit':installed['source_commit'],'hashes':{n:sha(r/n)for n in m['files']},'readable':readable,'protected_configuration_unchanged':all(sha(r/n)==v for n,v in m['protected'].items()),'earlier_selected_source_repairs':sum(len(json.loads(p.read_text()))for p in h.glob('install-*/source-modes-before.json'))}))
+cost_scheduler={}
+if m.get('cost_units'):
+ assert all(sha(Path('/etc/systemd/system')/n)==m['cost_unit_hashes'][n]for n in m['cost_units'])
+ timer='clubunio-openai-costs-'+m['target']+'.timer';service=timer.removesuffix('.timer')+'.service'
+ assert subprocess.check_output(['systemctl','is-enabled',timer],text=True).strip()=='enabled'
+ assert subprocess.check_output(['systemctl','is-active',timer],text=True).strip()=='active'
+ state=dict(x.split('=',1)for x in subprocess.check_output(['systemctl','show',service,'-p','Result','-p','ExecMainStatus'],text=True).splitlines()if'='in x)
+ assert state.get('Result')=='success'and state.get('ExecMainStatus')=='0'
+ cost_scheduler={'kind':'dedicated-cost-only','enabled':True,'active':True,'last_exit':0,'first_run':installed['cost_scheduler']['first_run'],'calendar':'*-*-* 03:40:00 Europe/Zurich'}
+else:
+ active=any(subprocess.run(['systemctl','is-active','--quiet',n],capture_output=True).returncode==0 for n in ['clubora-scheduler.timer','clubunio-scheduler.timer'])
+ assert m['target']=='dev'and active
+ cost_scheduler={'kind':'existing-dev-application-scheduler','active':True,'dedicated_duplicate':False}
+print(json.dumps({'target':m['target'],'source_commit':installed['source_commit'],'hashes':{n:sha(r/n)for n in m['files']},'readable':readable,'cost_scheduler':cost_scheduler,'protected_configuration_unchanged':all(sha(r/n)==v for n,v in m['protected'].items()),'earlier_selected_source_repairs':sum(len(json.loads(p.read_text()))for p in h.glob('install-*/source-modes-before.json'))}))
 """.replace('HOME', repr(home)).replace('ROOT', repr('/var/www/svs-laravel/current' if env == 'dev' else '/home/runcloud/webapps/ClubUnio' + env.capitalize())).replace('USER', repr('www-data' if env == 'dev' else 'clubunio-' + env))
         result = COMMON['remote']('admin@svs-pi-server' if env == 'dev' else 'root@vps.clubunio.com', code, sudo=env == 'dev')
         assert result['source_commit'] == manifest['source_commit'] and result['hashes'] == manifest['hashes'] and all(result['readable'].values()) and result['protected_configuration_unchanged']

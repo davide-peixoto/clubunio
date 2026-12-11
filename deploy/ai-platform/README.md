@@ -28,8 +28,8 @@ on the VPS; the Pi keeps its existing database connection configuration.
 
 PROD additionally uses `prod make`, `inspect`, `seal`, optionally `check`, then
 `apply`. The plan seals both live and copy SQL, payload, owner and native QA;
-strict seal verifies the six new AI tables, the two nullable usage columns,
-the two migration records and preservation of all existing schema objects.
+strict seal verifies the eight new AI/cost tables, the two nullable usage columns,
+the three migration records and preservation of all existing schema objects.
 Only the mandatory release gate can authorise the PROD owner invocation.
 Never invoke `owner.py install prod` directly.
 
@@ -40,10 +40,23 @@ The real adoption performs a GET using the already verified project, validates
 the reviewed source key and completed file count, then creates a local binding.
 It never uploads, reindexes, detaches, deletes or rewrites provider files.
 
+The organisation-cost rehearsal uses only a synthetic administrative key and
+HTTP fakes: verified project identity, a complete 30-day closed-month response,
+exact decimal addition, repeated imports, managed-profile allocation and the
+200% markup (cost multiplied by three). Native encryption and sequence grants
+are exercised inside the rollback transaction. It does not use or assume a
+live organisation-admin credential and does not make real cost API calls.
+
 Normal PHPMaker import remains stopped. The owner records that its system timer
 and root cron are absent/inactive and checks the live import ledger is unchanged.
 The gate snapshot remains an export-only test input. This release starts no
-normal importer or scheduled task. Existing ENV/provider/privacy gates remain
+normal importer or general application scheduler. Stage/PROD receive only the
+sealed dedicated OpenAI-cost service/timer at03:40 Europe/Zurich; DEV retains
+its existing application scheduler without a duplicate dedicated timer. The
+native copy validates the units with `systemd-analyze verify` without installing
+or starting them. Deployment verifies the first cost-only command exits0 and
+the timer is enabled/active. Missing admin credentials produce an unconfigured
+no-HTTP outcome. Existing ENV/provider/privacy gates remain
 unchanged; unconfigured tariffs and disabled ERPNext draft sending do not create
 invoices or spend on generation.
 
@@ -52,6 +65,10 @@ preserving ACLs/ownership. Additive database history/tables are retained after
 a partial failure; do not drop them or restore a whole live backup over concurrent
 business activity. A reviewed data rollback must preserve AI audits and the
 remote legacy index. Failure is not reported as a successful deployment.
+Dedicated cost units are inventoried and protected. Identical active prior
+units can be reused; differing/paused prior definitions require review. A
+failure disables/removes only units newly created by this release, preserves
+pre-existing units and their state, then reloads systemd.
 
 After all three targets pass, run the verification tool without a target to
 check source hashes, application read access, HTTPS assets and protected routes,

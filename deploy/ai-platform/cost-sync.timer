@@ -1,0 +1,11 @@
+[Unit]
+Description=ClubUnio {{ENV}} daily OpenAI cost synchronization
+
+[Timer]
+OnCalendar=*-*-* 03:40:00 Europe/Zurich
+Persistent=true
+AccuracySec=1min
+Unit=clubunio-openai-costs-{{ENV}}.service
+
+[Install]
+WantedBy=timers.target

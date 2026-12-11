@@ -3,7 +3,7 @@
 namespace App\ClubUnio\Http;
 
 use App\ClubUnio\Models\Tenant;
-use App\ClubUnio\Services\PlatformAiBilling;
+use App\ClubUnio\Services\{PlatformAiBilling, PlatformOpenAiCosts};
 use Illuminate\Http\Request;
 
 final class PlatformAiBillingController
@@ -17,6 +17,7 @@ final class PlatformAiBillingController
             $input = $request->except('_token');
             try {
                 switch ($request->input('operation')) {
+                    case 'fetch_costs': app(PlatformOpenAiCosts::class)->fetch($actor, $tenant, $month); break;
                     case 'tariff':
                         $input['markup_bps'] = $this->decimal($input['markup_percent'] ?? '', 2);
                         $input['included_microusd'] = $this->decimal($input['included_usd'] ?? '', 6);
@@ -24,6 +25,13 @@ final class PlatformAiBillingController
                         $billing->saveTariff($actor, $tenant->id, $input);
                         break;
                     case 'reconcile':
+                        if (!empty($input['provider_statement_id'])) {
+                            $statement = collect(app(PlatformOpenAiCosts::class)->statements($actor, $tenant->id, $month))
+                                ->first(fn ($row) => (int) $row->id === (int) $input['provider_statement_id']);
+                            abort_unless($statement, 409);
+                            $input['provider_reference'] = 'OpenAI:'.$statement->id;
+                            $input['evidence_sha256'] = $statement->fingerprint;
+                        }
                         $input['usage_ids'] = preg_split('/[\s,]+/', trim((string) ($input['usage_ids_text'] ?? '')), -1, PREG_SPLIT_NO_EMPTY);
                         $input['usage_microusd'] = $this->decimal($input['usage_usd'] ?? '', 6);
                         $input['storage_microusd'] = $this->decimal($input['storage_usd'] ?? '', 6);
@@ -41,7 +49,9 @@ final class PlatformAiBillingController
             return redirect()->route('clubunio.platform.ai-billing', ['tenant'=>$tenant->id,'month'=>$month])->with('notice', trans('ai_platform.saved'));
         }
         $report = $billing->report($actor, $tenant->id, $month);
-        return response()->view('clubunio.platform.ai-billing', compact('actor','tenant','month','report'))->header('Cache-Control','private, no-store');
+        $providerStatements = app(PlatformOpenAiCosts::class)->statements($actor, $tenant->id, $month);
+        $providerCosts = app(PlatformOpenAiCosts::class)->summary($actor);
+        return response()->view('clubunio.platform.ai-billing', compact('actor','tenant','month','report','providerStatements','providerCosts'))->header('Cache-Control','private, no-store');
     }
 
     private function decimal(mixed $value, int $places): int

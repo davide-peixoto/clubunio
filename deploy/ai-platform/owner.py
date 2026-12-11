@@ -33,6 +33,10 @@ def main():
     assert all(n.startswith(ALLOWED_PREFIXES) and '..' not in Path(n).parts for n in manifest['files'])
     files = {n: base64.b64decode(b, validate=True) for n, b in manifest['files'].items()}
     assert all(hashlib.sha256(b).hexdigest() == manifest['hashes'][n] for n, b in files.items())
+    cost_units = manifest.get('cost_units', {})
+    expected_units = {'clubunio-openai-costs-'+env+'.'+kind for kind in ['service','timer']} if env != 'dev' else set()
+    assert set(cost_units) == set(manifest.get('cost_unit_hashes', {})) == set(manifest.get('cost_units_before', {})) == expected_units
+    assert all(hashlib.sha256(text.encode()).hexdigest() == manifest['cost_unit_hashes'][name] for name, text in cost_units.items())
     if env == 'prod' and mode == 'install':
         ticket = os.environ.get('CLUBUNIO_SVS_RELEASE_TICKET')
         assert ticket, 'PROD requires a fresh release gate ticket'
@@ -63,6 +67,37 @@ def main():
         return {'normal_timer_active': timer, 'normal_cron_present': scheduled,
                 'live_ledger_id': int(sql('clubunio_prod', 'select coalesce(max(id),0) from migration_control.svs_runs'))}
 
+    def cost_units_unchanged():
+        for name, old in manifest.get('cost_units_before', {}).items():
+            path = Path('/etc/systemd/system') / name
+            assert not path.is_symlink() and not old['is_symlink'], 'Dedicated cost unit is a symlink'
+            assert sha(path) == old['sha256'], 'Concurrent dedicated cost unit change'
+            if path.is_file():
+                info = path.stat()
+                assert info.st_uid == 0 and not (info.st_mode & 0o022), 'Unsafe dedicated cost unit ownership or permissions'
+        existing = [name for name in cost_units if manifest['cost_units_before'][name]['sha256'] is not None]
+        if existing:
+            assert len(existing) == 2 and all(manifest['cost_units_before'][n]['sha256'] == manifest['cost_unit_hashes'][n] for n in cost_units), 'Existing cost units require review'
+            timer = 'clubunio-openai-costs-'+env+'.timer'
+            before = manifest['cost_units_before'][timer]
+            assert before['enabled'] == 'enabled' and before.get('active') == 'active', 'Existing paused cost timer requires review'
+            assert run(['systemctl', 'is-enabled', timer]).decode().strip() == 'enabled'
+            assert run(['systemctl', 'is-active', timer]).decode().strip() == 'active'
+
+    def validate_cost_units(directory):
+        if not cost_units:
+            return {'required': False, 'validated': True, 'kind': 'existing-dev-application-scheduler'}
+        directory.mkdir(mode=0o700)
+        names = []
+        for name, text in cost_units.items():
+            path = directory / name
+            path.write_text(text)
+            path.chmod(0o644)
+            names.append(str(path))
+        run(['systemd-analyze', 'verify', *names])
+        run(['systemd-analyze', 'calendar', '*-*-* 03:40:00 Europe/Zurich'])
+        return {'required': True, 'validated': True, 'kind': 'dedicated-cost-only', 'timezone': 'Europe/Zurich', 'calendar': '*-*-* 03:40:00 Europe/Zurich'}
+
     def unchanged():
         assert all(sha(root / n) == h for n, h in manifest['before'].items()), 'Concurrent application source change'
         protected = manifest['protected']
@@ -70,12 +105,14 @@ def main():
             # DEV's private env files stay on the Pi; only its pinned cache is transported.
             protected = {n: h for n, h in protected.items() if n in ['bootstrap/cache/config.php', 'composer.lock']}
         assert all(sha(root / n) == h for n, h in protected.items()), 'Protected configuration changed'
+        cost_units_unchanged()
 
     unchanged()
     if mode == 'qa':
         database = 'clubunio_ai_platform_qa_' + uuid.uuid4().hex[:12]
         attempt = home / ('qa-' + uuid.uuid4().hex)
         attempt.mkdir(mode=0o700)
+        cost_preview = validate_cost_units(attempt / 'cost-units')
         dump = run(['runuser', '-u', 'postgres', '--', 'pg_dump', '-Fc', '--lock-wait-timeout=10s', 'clubunio_' + env])
         crypt = ['openssl', 'enc', '-aes-256-cbc', '-pbkdf2', '-iter', '200000', '-pass', 'file:/root/clubunio-backups/master.key']
         backup = attempt / 'database.dump.enc'
@@ -146,7 +183,7 @@ def main():
             result = json.loads(run([php, str(lab / 'qa.php'), str(lab), database, 'candidate'], actor=True, cwd=lab, variables=variables))
             assert result['checks'] >= 25 and result['provider_requests'] == 0 and before == fingerprint()
             proof = dict(result, target=env, payload_sha256=pin, owner_sha256=sha(Path(__file__)), qa_sha256=sha(home / 'qa.php'),
-                         tables_preserved=len(before), backup_verified=True, completed_epoch=time.time(), normal_importer=stopped_importer())
+                         tables_preserved=len(before), backup_verified=True, completed_epoch=time.time(), normal_importer=stopped_importer(), cost_unit_preview=cost_preview)
             (home / 'qa-proof.json').write_text(json.dumps(proof, indent=2))
             print(json.dumps(proof))
         finally:
@@ -192,6 +229,15 @@ def main():
     installed = []
     repaired_acls = {}
     repaired_modes = {}
+    new_cost_units = []
+    if cost_units:
+        unit_backup = backup / 'systemd-before'
+        unit_backup.mkdir(mode=0o700)
+        (unit_backup / 'state.json').write_text(json.dumps(manifest['cost_units_before'], indent=2))
+        for name in cost_units:
+            path = Path('/etc/systemd/system') / name
+            if path.is_file():
+                shutil.copy2(path, unit_backup / name)
     route_cache = root / 'bootstrap/cache/routes-v7.php'
     route_before = None
     if route_cache.is_file():
@@ -206,7 +252,12 @@ def main():
             saved.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(p, saved)
     try:
-        for n, content in files.items():
+        # Make every new class/catalog/route available before changing any
+        # existing caller. Stable ordering retains the reviewed order inside
+        # each group; the route cache is rebuilt only after all files and DDL.
+        install_names = sorted(files, key=lambda n: manifest['before'][n] is not None)
+        for n in install_names:
+            content = files[n]
             p = root / n
             assert sha(p) == manifest['before'][n], 'Concurrent source change'
             p.parent.mkdir(parents=True, exist_ok=True, mode=0o750)
@@ -253,7 +304,7 @@ def main():
             sql('clubunio_' + env, manifest['ddl'].replace('__CLUBUNIO_DATABASE__', 'clubunio_' + env))
         run([php, 'artisan', 'route:cache'], actor=True)
         run([php, 'artisan', 'view:clear'], actor=True)
-        probe = "require 'vendor/autoload.php';$a=require 'bootstrap/app.php';$a->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();$n=Illuminate\\Support\\Facades\\DB::connection('clubunio')->selectOne('select current_database() n')->n;if($n!==$argv[1])exit(3);if(!app(App\\ClubUnio\\Services\\TenantAiPolicy::class)->ready()||!app(App\\ClubUnio\\Services\\PlatformAiBilling::class)->ready())exit(4);foreach(['de','en']as$l){if(trans('ai_platform.title',[],$l)==='ai_platform.title')exit(5);}echo json_encode(['boot'=>true,'translations'=>true,'policy_ready'=>true,'billing_ready'=>true]);"
+        probe = "require 'vendor/autoload.php';$a=require 'bootstrap/app.php';$a->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();$n=Illuminate\\Support\\Facades\\DB::connection('clubunio')->selectOne('select current_database() n')->n;if($n!==$argv[1])exit(3);if(!app(App\\ClubUnio\\Services\\TenantAiPolicy::class)->ready()||!app(App\\ClubUnio\\Services\\PlatformAiBilling::class)->ready()||!app(App\\ClubUnio\\Services\\PlatformOpenAiCosts::class)->ready())exit(4);foreach(['de','en']as$l){if(trans('ai_platform.title',[],$l)==='ai_platform.title')exit(5);}echo json_encode(['boot'=>true,'translations'=>true,'policy_ready'=>true,'billing_ready'=>true,'provider_costs_ready'=>true]);"
         result = json.loads(run([php, '-r', probe, 'clubunio_' + env], actor=True))
         assert all(sha(root / n) == manifest['hashes'][n] for n in files)
         assert all(sha(root / n) == h for n, h in manifest['protected'].items())
@@ -261,6 +312,54 @@ def main():
             legacy_php = "require 'vendor/autoload.php';$a=require 'bootstrap/app.php';$a->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();$m=json_decode(stream_get_contents(STDIN),true,512,JSON_THROW_ON_ERROR);$d=Illuminate\\Support\\Facades\\DB::connection('clubunio');if($d->selectOne('select current_database() n')->n!=='clubunio_prod')exit(3);$t=App\\ClubUnio\\Models\\Tenant::findOrFail($m['tenant_id']);$u=App\\ClubUnio\\Models\\Account::where('active',true)->where('api_only',false)->whereHas('tenants',fn($q)=>$q->where('tenant_id',$t->id)->where('role','admin'))->firstOrFail();echo json_encode(app(App\\ClubUnio\\Services\\TenantAiLegacyStoreMigration::class)->adopt($u,$t,$m['legacy_vector']),JSON_THROW_ON_ERROR);"
             # Credentials and store assertions remain stdin-only and root-private.
             result['legacy_vector'] = json.loads(run([php, '-r', legacy_php], json.dumps(manifest).encode(), actor=True))
+        if cost_units:
+            assert proof.get('cost_unit_preview', {}).get('validated'), 'Dedicated cost unit was not previewed'
+            cost_units_unchanged()
+            unit_before = manifest['cost_units_before']
+            existing = [name for name in cost_units if unit_before[name]['sha256'] is not None]
+            if existing:
+                # Preserve any pre-existing operator-managed pause/definition.
+                # An identical active prior release is safe to reuse; differing
+                # or partly installed units require separate review.
+                assert len(existing) == 2 and all(unit_before[n]['sha256'] == manifest['cost_unit_hashes'][n] for n in cost_units), 'Existing cost units require review'
+                timer = 'clubunio-openai-costs-'+env+'.timer'
+                assert unit_before[timer]['enabled'] == 'enabled', 'Existing paused cost timer must not be silently enabled'
+            else:
+                for name, text in cost_units.items():
+                    path = Path('/etc/systemd/system') / name
+                    temporary = path.with_name('.'+name+'.ai-next')
+                    assert not temporary.exists() and not path.exists()
+                    temporary.write_text(text)
+                    temporary.chmod(0o644)
+                    os.chown(temporary, 0, 0)
+                    temporary.replace(path)
+                    new_cost_units.append(name)
+                (backup / 'created-cost-units.json').write_text(json.dumps(new_cost_units))
+            run(['systemctl', 'daemon-reload'])
+            run(['systemd-analyze', 'verify', *[str(Path('/etc/systemd/system')/n) for n in cost_units]])
+            service = 'clubunio-openai-costs-'+env+'.service'
+            timer = 'clubunio-openai-costs-'+env+'.timer'
+            began = int(time.time())
+            run(['systemctl', 'start', service])
+            state = dict(line.split('=', 1) for line in run(['systemctl', 'show', service, '-p', 'Result', '-p', 'ExecMainStatus']).decode().splitlines() if '=' in line)
+            assert state.get('Result') == 'success' and state.get('ExecMainStatus') == '0', 'Initial cost synchronization command failed'
+            journal = run(['journalctl', '-u', service, '--since=@'+str(began), '-o', 'cat', '--no-pager']).decode()
+            (backup / 'cost-first-run-private.log').write_text(journal)
+            outcomes = []
+            for line in journal.splitlines():
+                try:
+                    value = json.loads(line)
+                except (ValueError, TypeError):
+                    continue
+                if isinstance(value, dict) and set(value) == {'status','fetched','failed'}:
+                    outcomes.append(value)
+            assert outcomes and outcomes[-1]['failed'] == 0, 'Missing redacted first cost-sync outcome'
+            run(['systemctl', 'enable', '--now', timer])
+            assert run(['systemctl', 'is-enabled', timer]).decode().strip() == 'enabled'
+            assert run(['systemctl', 'is-active', timer]).decode().strip() == 'active'
+            assert all(sha(Path('/etc/systemd/system')/n) == manifest['cost_unit_hashes'][n] for n in cost_units)
+            result['cost_scheduler'] = {'kind':'dedicated-cost-only','timer':timer,'enabled':True,'active':True,
+                'calendar':'*-*-* 03:40:00 Europe/Zurich','first_run':outcomes[-1],'first_run_exit':0}
         proof = dict(result, target=env, source_commit=manifest['source_commit'], hashes=manifest['hashes'],
                      copy_checks=proof['checks'], tables_preserved=proof['tables_preserved'], business_writes=0,
                      protected_configuration_unchanged=True, selected_source_read_repairs=len(repaired_acls) + len(repaired_modes))
@@ -272,6 +371,18 @@ def main():
         (home / 'installed.json').write_text(json.dumps(proof, indent=2))
         print(json.dumps(proof))
     except BaseException:
+        if new_cost_units:
+            timer = 'clubunio-openai-costs-'+env+'.timer'
+            service = 'clubunio-openai-costs-'+env+'.service'
+            if timer in new_cost_units:
+                subprocess.run(['systemctl', 'disable', '--now', timer], capture_output=True)
+            if service in new_cost_units:
+                subprocess.run(['systemctl', 'stop', service], capture_output=True)
+            for name in reversed(new_cost_units):
+                path = Path('/etc/systemd/system') / name
+                assert sha(path) == manifest['cost_unit_hashes'][name], 'Concurrent unit edit blocks rollback'
+                path.unlink()
+            run(['systemctl', 'daemon-reload'])
         for n in reversed(installed):
             p = root / n
             assert sha(p) == manifest['hashes'][n], 'Concurrent edit blocks automatic rollback'

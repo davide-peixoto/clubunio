@@ -47,6 +47,35 @@ Aenderungen. Keine neuen externen Projekte oder bezahlten Aufrufe durch Migratio
 
 ## Kosten und Rechnungen
 
+Ergaenzende Benutzerfreigabe11.12.2026: tatsaechliche OpenAI-Kosten per API
+abrufen; Standard200%Zuschlag, pro Verein einstellbar.200%Zuschlag bedeutet
+Kosten x3. Kein angenommener USD/CHF-Kurs: Umrechnung bleibt explizit versioniert.
+
+`PlatformOpenAiCosts` verwendet ausschliesslich lesende Organisationsendpunkte
+und einen separaten verschluesselten Admin-Zugang. Projektzugehoerigkeit wird vor
+dem Kostenabruf geprueft. Keine Nutzung eines Vereinsschluessels als Ersatz.
+Belegte Schnittstellen: [Costs API](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/usage/methods/costs)
+und [Admin-Zugaenge](https://developers.openai.com/api/docs/guides/admin-apis).
+Aktueller Bestand enthaelt keinen solchen Admin-Zugang; die Plattform bietet
+die sichere Eingabe. Schluessel niemals im Chat oder Repository hinterlegen.
+
+Neue Migration230300 ergaenzt zwei Tabellen fuer Zugang und unveraenderliche
+Kostenstaende. Zusammen mit den beiden bisherigen Migrationen sind es acht neue
+Tabellen und zwei nullable Nutzungsattribute. Kostenwerte werden aus originalen
+JSON-Zahlen ohne Float-Zwischenschritt uebernommen; Gutschriften bleiben erhalten,
+die Gesamtsumme wird erst danach einmal auf Mikro-USD gerundet. Wiederholte
+identische Abfragen erzeugen keine doppelten Staende; nach zwischenzeitlich
+anderem Anbieterstand wird eine neue Beobachtung festgehalten.
+
+Laufende Monate sind vorlaeufig und nicht abrechenbar. Der bestehende
+Anwendungs-Scheduler liest um03:40Europe/Zurich aktuelle und vorherige Monatsstaende;
+fehlender/deaktivierter Zugang erzeugt keinen Anbieteraufruf. DEV nutzt seinen
+bestehenden Anwendungs-Scheduler; Stage/PROD erhalten ausschliesslich fuer diesen
+lesenden Befehl einen separaten Timer. Kein allgemeiner Scheduler und keine
+PHPMaker-Konfiguration werden aktiviert. API-Kosten sind projektbezogen; die Fachfunktions-
+Aufteilung aus Tokens bleibt ausdruecklich geschaetzt. Bei gemeinsamem Projekt
+erfolgt keine behauptete exakte Umgebungsaufteilung anhand von Token-Schaetzungen.
+
 Pro Verein ein dediziertes Anbieterprojekt; bestehender eigener Zugang oder
 ClubUnio-Bereitstellung bleibt erhalten. Plattform hinterlegt manuell angelegte
 Projekte/Schluessel. Kein globaler Zugang als stiller Ersatz.

@@ -1,0 +1,20 @@
+[Unit]
+Description=ClubUnio {{ENV}} read-only OpenAI cost synchronization
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User={{USER}}
+WorkingDirectory={{ROOT}}
+ExecStart={{PHP}} {{ROOT}}/artisan clubunio:openai-costs-sync
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths={{ROOT}}/storage {{ROOT}}/bootstrap/cache
+TimeoutStartSec=900
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=clubunio-openai-costs-{{ENV}}

@@ -1,12 +1,17 @@
 <?php
 return [
+ 'provider_microusd'=>'Verified provider costs (USD)', 'selling_microusd'=>'Selling price before conversion (USD)', 'margin_microusd'=>'Difference from provider price (USD)',
+ 'costs_command_description'=>'Retrieve verified OpenAI project costs without transferring invoices.',
+ 'provider_partial'=>'Current month: provisional cost snapshot, not yet billable.',
+ 'provider_costs'=>['title'=>'Actual OpenAI costs','hint'=>'Cost retrieval requires a separate OpenAI Admin key. It stays encrypted on the server and is never used for AI requests. Club project keys remain separate.','admin_key'=>'OpenAI Admin key','key_present'=>'Billing connection configured','enabled'=>'Enable automatic cost retrieval','fetch'=>'Retrieve costs from OpenAI','not_ready'=>'Configure cost retrieval centrally under AI & billing first.','statement_hint'=>'Cost snapshots are retrieved directly per provider project and stored immutably. Projects shared across environments require evidenced cost allocation before billing; token estimates cannot establish an actual split.','statement'=>'Imported OpenAI cost snapshot','manual'=>'Manual provider document','allocation_reason'=>'Reason for actual cost allocation','credits'=>'This snapshot contains credits. They remain included in the calculation.'],
+ 'markup_hint'=>'Default: a 200% surcharge on verified provider costs, meaning cost × 3. Each club has its own versioned tariff.',
  'invoice_not_configured'=>'ERPNext draft transfer has not been configured yet. Monthly previews remain available.',
  'budget_remaining'=>'Monthly budget available after estimated usage and reservations: USD :amount.', 'budget_warning'=>'At least 80% of the monthly budget is used or reserved. Review usage and pending calls.',
  'allocation_hint'=>'For shared provider projects, bill only costs allocated to this environment.',
  'external_usage'=>'Other providers', 'external_hint'=>'This historical usage has no verified provisioning mode and is shown separately. It is not billed automatically.',
  'legacy_index_hint'=>'Files previously indexed by the provider remain searchable in the adopted knowledge store. The document list shows originals managed through ClubUnio.',
  'show'=>'Show', 'summary'=>'Monthly overview', 'payable'=>'Invoice previews (CHF)',
- 'readiness'=>['tariff_required'=>'A tariff with an exchange rate is required.','provider_reconciliation_required'=>'Provider evidence and storage costs require reconciliation.','usage_changed'=>'Usage changed after reconciliation. Review again.','month_open'=>'The month has not closed yet.'],
+ 'readiness'=>['provider_statement_changed'=>'Provider costs changed. Reconcile again before billing.','tariff_required'=>'A tariff with an exchange rate is required.','provider_reconciliation_required'=>'Provider evidence and storage costs require reconciliation.','usage_changed'=>'Usage changed after reconciliation. Review again.','month_open'=>'The month has not closed yet.'],
  'delivery_states'=>['sending'=>'Transfer in progress','attention'=>'Transfer requires review','drafted'=>'Draft invoice created'],
  'title'=>'AI & billing', 'eyebrow'=>'Platform / AI', 'intro'=>'Manage projects, approvals and monthly costs centrally.',
  'projects'=>'Club projects', 'project_hint'=>'Each club uses its own provider project, dedicated keys and associated knowledge stores. Existing connections are preserved.',

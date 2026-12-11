@@ -135,6 +135,12 @@ final class PlatformAiBilling
         if (!$tariff) $readiness[] = 'tariff_required';
         if (!$reconciliation) $readiness[] = 'provider_reconciliation_required';
         elseif (!hash_equals($this->decode($reconciliation->snapshot)['usage_hash'], $this->hash($this->usageSnapshot($tenantId, $month)))) $readiness[] = 'usage_changed';
+        if ($reconciliation && ($boundStatement=$this->decode($reconciliation->snapshot)['provider_statement']??null)) {
+            $latest=$this->db()->getSchemaBuilder()->hasTable('clubora.platform_openai_cost_statements')
+                ? $this->db()->table('clubora.platform_openai_cost_statements')->where('tenant_id',$tenantId)->where('month',$month)
+                    ->where('project_id',$boundStatement['project_id'])->orderByDesc('id')->first() : null;
+            if (!$latest || !hash_equals($latest->fingerprint,$boundStatement['fingerprint'])) $readiness[]='provider_statement_changed';
+        }
         if (substr(now('UTC')->toDateString(), 0, 7) <= $month) $readiness[] = 'month_open';
         $storage = $this->db()->getSchemaBuilder()->hasTable('clubora.tenant_ai_stores')
             ? (int) $this->db()->table('clubora.tenant_ai_stores')->where('tenant_id', $tenantId)->where('state', '!=', 'archived')->sum('usage_bytes') : 0;
@@ -177,10 +183,11 @@ final class PlatformAiBilling
     public function reconcile(Account $actor, int $tenantId, array $input): int
     {
         $this->authorize($actor);
-        $data = Validator::make($input, ['month' => 'required|date_format:Y-m', 'provider_reference' => 'required|string|min:3|max:250',
-            'evidence_sha256' => ['required', 'regex:/\A[a-f0-9]{64}\z/D'], 'usage_ids' => 'present|array|max:100000',
+        $data = Validator::make($input, ['month' => 'required|date_format:Y-m', 'provider_reference' => 'required_without:provider_statement_id|nullable|string|min:3|max:250',
+            'evidence_sha256' => ['required_without:provider_statement_id', 'nullable', 'regex:/\A[a-f0-9]{64}\z/D'], 'usage_ids' => 'present|array|max:100000',
             'usage_ids.*' => 'required|string|max:100|distinct', 'usage_microusd' => 'required|integer|min:0|max:10000000000',
             'storage_microusd' => 'required|integer|min:0|max:10000000000', 'storage_reviewed' => 'required|accepted',
+            'provider_statement_id'=>'nullable|integer|min:1', 'allocation_reason'=>'required_with:provider_statement_id|string|min:10|max:500',
             'environment_allocation_reviewed' => 'required|accepted',
             'provider_invoice_reviewed' => 'required|accepted', 'reason' => 'required|string|min:10|max:500'])->validate();
         $this->month($data['month'], true);
@@ -189,6 +196,16 @@ final class PlatformAiBilling
             $usage = $this->usageSnapshot($tenantId, $data['month']);
             $ids = array_column($usage, 'id'); $submitted = $data['usage_ids']; sort($ids); sort($submitted);
             abort_unless($ids === $submitted, 409);
+            $statement=null;
+            if (!empty($data['provider_statement_id'])) {
+                $statement=app(PlatformOpenAiCosts::class)->allocation($actor,$tenantId,$data['month'],(int)$data['provider_statement_id'],
+                    (int)$data['usage_microusd'],(int)$data['storage_microusd'],$data['allocation_reason']);
+                foreach ($usage as $entry) abort_unless($entry['project_id']===$statement['project_id'],409);
+                $profile=$this->db()->table('clubora.tenant_ai_connections')->where('tenant_id',$tenantId)->first();
+                abort_unless($profile && $profile->mode==='clubunio' && $profile->project_id===$statement['project_id'],409);
+                $data['provider_reference']='openai-cost-statement:'.$statement['id'];
+                $data['evidence_sha256']=$statement['fingerprint'];
+            }
             // A storage-only month is valid. Never accept inference charges for an empty usage selection.
             abort_if(!$ids && (int) $data['usage_microusd'] !== 0, 422);
             if (!$ids && (int) $data['storage_microusd'] > 0) {
@@ -198,6 +215,7 @@ final class PlatformAiBilling
             $snapshot = ['usage' => $usage, 'usage_hash' => $this->hash($usage), 'storage_reviewed' => true,
                 'provider_invoice_reviewed' => true, 'environment_allocation_reviewed' => true,
                 'instance_origin' => rtrim((string) config('app.url'), '/'), 'excluded_own_and_uncertain' => true];
+            if ($statement) $snapshot['provider_statement']=$statement;
             $fingerprint = $this->hash([$snapshot, $data['provider_reference'], $data['evidence_sha256'], (int) $data['usage_microusd'], (int) $data['storage_microusd']]);
             $old = $this->table('reconciliations')->where('tenant_id', $tenantId)->where('month', $data['month'])->first();
             if ($old) { abort_unless(hash_equals($old->fingerprint, $fingerprint), 409); return (int) $old->id; }
@@ -293,6 +311,7 @@ final class PlatformAiBilling
             if (!$remote) {
                 abort_unless($mayCreate, 409);
                 app(PlatformAdministrationService::class)->authorize($actor);
+                abort_unless(!$this->report($actor,$tenantId,$preview->month)['readiness'],409);
                 $remote = $client->create(['doctype' => 'Sales Invoice', 'docstatus' => 0, 'customer' => $customer->customer_id,
                     'company' => $destination['company'], 'currency' => 'CHF', 'custom_clubunio_owner_reference' => $reference,
                     'posting_date' => now('Europe/Zurich')->toDateString(), 'items' => [['item_code' => $destination['item_code'],
@@ -301,6 +320,8 @@ final class PlatformAiBilling
             $this->verifyDraft($remote, $customer->customer_id, $destination, $reference, (int) $preview->total_minor);
             $this->db()->transaction(function () use ($actor, $tenantId, $previewId, $lease, $remote) {
                 $this->lock($actor, $tenantId);
+                $month=$this->table('billing_previews')->where('id',$previewId)->where('tenant_id',$tenantId)->value('month');
+                abort_unless(!$this->report($actor,$tenantId,$month)['readiness'],409);
                 $updated = $this->table('invoice_deliveries')->where('preview_id', $previewId)->where('lease_id', $lease)->where('status', 'sending')
                     ->update(['status' => 'drafted', 'invoice_id' => $remote['name'], 'lease_id' => null, 'updated_at' => now()]);
                 abort_unless($updated === 1, 409);

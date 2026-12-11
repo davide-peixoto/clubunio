@@ -3,6 +3,13 @@
 @section('content')
 <div class="cu-ai-workspace">
 <header class="platform-heading"><div><span class="platform-eyebrow">{{ trans('ai_platform.eyebrow') }}</span><h1>{{ trans('ai_platform.title') }}</h1><p>{{ trans('ai_platform.intro') }}</p></div></header>
+<section class="cu-ai-card"><h2>{{ trans('ai_platform.provider_costs.title') }}</h2><p>{{ trans('ai_platform.provider_costs.hint') }}</p>
+<p>{{ trans('ai_platform.provider_costs.key_present') }}: {{ trans('tenant_ai.'.($providerCosts['key_present'] ? 'yes' : 'no')) }}</p>
+<form method="post" action="{{ route('clubunio.platform.ai-provider') }}" class="cu-ai-form-grid">@csrf
+<input name="revision" type="hidden" value="{{ $providerCosts['revision'] }}">
+<label>{{ trans('ai_platform.provider_costs.admin_key') }}<input name="admin_key" type="password" maxlength="1024" autocomplete="new-password"></label>
+<label><span><input name="enabled" type="checkbox" value="1" @checked($providerCosts['enabled'])> {{ trans('ai_platform.provider_costs.enabled') }}</span></label>
+<button class="primary cu-ai-span">{{ trans('ai_platform.save') }}</button></form></section>
 <section class="cu-ai-card"><h2>{{ trans('ai_platform.summary') }}</h2><form method="get" class="platform-search"><label>{{ trans('ai_platform.billing.month') }}<input name="month" type="month" value="{{ $month }}" required></label><button>{{ trans('ai_platform.show') }}</button></form><dl class="cu-ai-metrics">
 @foreach($totals as $key=>$amount)<div><dt>{{ trans($key === 'payable' ? 'ai_platform.payable' : 'ai_platform.billing.'.$key) }}</dt><dd>{{ number_format($amount/($key === 'payable' ? 100 : 1000000),2,'.','') }}</dd></div>@endforeach
 </dl><p>{{ trans('ai_platform.billing.notice') }}</p></section>

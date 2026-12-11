@@ -47,7 +47,7 @@ jobs:
       - run: composer install --no-interaction --prefer-dist --no-scripts
       - run: cp .env.example .env && php artisan key:generate --force
       - run: php tools/check-translations.php
-      - run: php artisan test --compact --filter='TenantAi|PlatformAi|SupportCenterTest'
+      - run: php artisan test --compact --filter='TenantAi|PlatformAi|PlatformOpenAiCosts|SupportCenterTest'
       - run: python3 tools/ai-platform-visual.py
       - uses: actions/upload-artifact@v4
         if: always()

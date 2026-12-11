@@ -316,4 +316,40 @@ final class PlatformAiBillingTest extends TestCase
         $this->assertSame('expense_ocr',$groups[0]['feature']);
         $this->assertFalse($groups[0]['billable']);
     }
+
+    public function test_actual_provider_statement_binds_reconciliation_and_newer_costs_block_invoice_dispatch(): void
+    {
+        $db=DB::connection('clubunio');
+        $db->statement('CREATE TABLE clubora.tenant_ai_connections (tenant_id INTEGER PRIMARY KEY,project_id TEXT,mode TEXT,revision INTEGER)');
+        $db->statement('CREATE TABLE clubora.platform_openai_costs_connection (id INTEGER PRIMARY KEY,encrypted_key TEXT,key_hash TEXT,enabled INTEGER,revision INTEGER,actor_id INTEGER,updated_at TEXT)');
+        $db->statement('CREATE TABLE clubora.platform_openai_cost_statements (id INTEGER PRIMARY KEY AUTOINCREMENT,tenant_id INTEGER,month TEXT,project_id TEXT,currency TEXT,total_usd TEXT,total_microusd INTEGER,has_credits INTEGER,fingerprint TEXT,snapshot TEXT,actor_id INTEGER,created_at TEXT)');
+        $db->table('clubora.tenant_ai_connections')->insert(['tenant_id'=>10,'project_id'=>'proj_synthetic','mode'=>'clubunio','revision'=>1]);
+        $costs=app(\App\ClubUnio\Services\PlatformOpenAiCosts::class);
+        $costs->save($this->actor,['admin_key'=>'sk-admin-synthetic_accounting_key','enabled'=>true,'revision'=>0]);
+        $start=\Carbon\CarbonImmutable::parse('2026-11-01','UTC')->timestamp; $buckets=[];
+        for ($day=0;$day<30;$day++) $buckets[]=['object'=>'bucket','start_time'=>$start+$day*86400,'end_time'=>$start+($day+1)*86400,'results'=>[]];
+        $buckets[0]['results'][]=['object'=>'organization.costs.result','project_id'=>'proj_synthetic','line_item'=>'usage-and-storage','amount'=>['value'=>'5','currency'=>'usd']];
+        $page=['object'=>'page','data'=>$buckets,'has_more'=>false,'next_page'=>null];
+        Http::fake(['https://api.openai.com/v1/organization/projects/proj_synthetic'=>Http::response(['id'=>'proj_synthetic']),
+            'https://api.openai.com/v1/organization/costs*'=>Http::response($page)]);
+        $statement=$costs->fetch($this->actor,Tenant::findOrFail(10),'2026-11');
+        $this->usage('one');
+        $reconciliation=$this->reconciliation(['provider_statement_id'=>$statement->id,'provider_reference'=>null,'evidence_sha256'=>null,
+            'allocation_reason'=>'Reviewed actual provider charges and separate test allocation']);
+        $bound=$db->table('clubora.platform_ai_reconciliations')->where('id',$reconciliation)->first();
+        $this->assertSame($statement->fingerprint,$bound->evidence_sha256);
+        $this->assertSame($statement->id,json_decode($bound->snapshot,true)['provider_statement']['id']);
+        $tariff=$this->tariff();
+        $previewId=$this->service->preview($this->actor,10,['month'=>'2026-11','tariff_id'=>$tariff,'reconciliation_id'=>$reconciliation,'reason'=>'Reviewed actual monthly allocation']);
+        $preview=$db->table('clubora.platform_ai_billing_previews')->where('id',$previewId)->first();
+        $page['data'][0]['results'][0]['amount']['value']='4.5';
+        Http::swap((new \Illuminate\Http\Client\Factory)->preventStrayRequests());
+        Http::fake(['https://api.openai.com/v1/organization/projects/proj_synthetic'=>Http::response(['id'=>'proj_synthetic']),
+            'https://api.openai.com/v1/organization/costs*'=>Http::response($page)]);
+        $costs->fetch($this->actor,Tenant::findOrFail(10),'2026-11');
+        $this->assertContains('provider_statement_changed',$this->service->report($this->actor,10,'2026-11')['readiness']);
+        $this->assertStatus(409,fn ()=>$this->service->sendDraft($this->actor,10,$previewId,$this->draftInput($preview)));
+        $this->assertSame(0,$db->table('clubora.platform_ai_invoice_deliveries')->count());
+        Http::assertNotSent(fn ($request)=>str_contains($request->url(),'owner-erp.example.test'));
+    }
 }

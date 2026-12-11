@@ -47,7 +47,8 @@ final class TenantAiPolicy
         $result = [];
         foreach (TenantAiFeatures::ALL as $feature) {
             $row = $rows->get($feature);
-            $result[$feature] = ['enabled' => (bool) ($row->enabled ?? true), 'audience' => $row->audience ?? 'legacy',
+            $requiresApproval=$feature==='assistant' && !$this->legacyAssistantApproved();
+            $result[$feature] = ['enabled' => (bool) ($row->enabled ?? !$requiresApproval), 'audience' => $row->audience ?? 'legacy',
                 'roles' => $row ? json_decode($row->roles, true, flags: JSON_THROW_ON_ERROR) : [], 'revision' => (int) ($row->revision ?? 0)];
         }
         return $result;
@@ -93,6 +94,23 @@ final class TenantAiPolicy
     {
         if (config('clubunio-tenant-ai.emergency_stop',false)) return false;
         return $this->platformDecision($feature) ?? true;
+    }
+
+    private function legacyAssistantApproved(): bool
+    {
+        return config('clubunio-assistant.provider_enabled')===true && config('clubunio-assistant.privacy_reviewed')===true;
+    }
+
+    /** A new platform provider approval cannot silently activate clubs that never opted in. */
+    public function providerApproved(Tenant $tenant,string $feature): bool
+    {
+        if (!$this->platformAllows($feature)) return false;
+        $row=$this->ready()?$this->rows($tenant)->where('feature',$feature)->first():null;
+        if ($row && !$row->enabled) return false;
+        if ($feature!=='assistant') return true;
+        $legacy=$this->legacyAssistantApproved();
+        $platform=$this->platformDecision($feature)??$legacy;
+        return $platform && ($legacy || ($row && $row->enabled));
     }
 
     /** Null means inherited business gates; an explicit reviewed row is authoritative. */
@@ -179,6 +197,7 @@ final class TenantAiPolicy
         $context = request()->attributes->get(self::CONTEXT);
         if (is_array($context) && $context['tenant'] === (int) $tenant->id && TenantAiFeatures::task($context['feature']) === $task
             && ($expectedFeature === null || $expectedFeature === $context['feature'])) {
+            if ($context['feature']==='assistant') abort_unless($this->providerApproved($tenant,'assistant'),403);
             $actor = $context['actor'] ? Account::withoutGlobalScopes()->whereKey($context['actor'])->first() : null;
             $this->authorize($actor, $tenant, $context['feature']);
             return ['feature' => $context['feature'], 'actor_id' => $actor?->id];

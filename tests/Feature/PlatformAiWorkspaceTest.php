@@ -4,9 +4,9 @@ namespace Tests\Feature;
 
 use App\ClubUnio\Http\{PlatformAiBillingController, PlatformAiWorkspaceController};
 use App\ClubUnio\Models\{Account, Tenant};
-use App\ClubUnio\Services\{PlatformAiBilling, TenantAiPolicy};
+use App\ClubUnio\Services\{PlatformAiBilling, TenantAiPolicy, PlatformOpenAiCosts};
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\{DB, Http, Route};
+use Illuminate\Support\Facades\{Crypt, DB, Http, Route};
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -69,6 +69,32 @@ final class PlatformAiWorkspaceTest extends TestCase
     {
         return app(PlatformAiBillingController::class)($this->request($method, '/platform/tenants/10/ai-billing', $input + ['month' => '2026-11'], $accountId),
             Tenant::findOrFail(10), app(PlatformAiBilling::class));
+    }
+
+    private function providerFixture(): void
+    {
+        $db = DB::connection('clubunio');
+        foreach ([
+            'platform_openai_costs_connection (id integer primary key,encrypted_key text,key_hash text,enabled integer,revision integer,actor_id integer,updated_at text)',
+            'platform_openai_cost_statements (id integer primary key autoincrement,tenant_id integer,month text,project_id text,currency text,total_usd text,total_microusd integer,has_credits integer,fingerprint text,snapshot text,actor_id integer,created_at text)',
+        ] as $definition) $db->statement('CREATE TABLE clubora.'.$definition);
+    }
+
+    private function provider(array $input, int $accountId = 1)
+    {
+        return app(PlatformAiWorkspaceController::class)->provider(
+            $this->request('POST', '/platform/ai/provider', $input, $accountId), app(PlatformOpenAiCosts::class));
+    }
+
+    private function inputValue(string $html, string $name): string
+    {
+        $document = new \DOMDocument();
+        $previous = libxml_use_internal_errors(true);
+        try { $document->loadHTML($html); }
+        finally { libxml_clear_errors(); libxml_use_internal_errors($previous); }
+        $nodes = (new \DOMXPath($document))->query('//input[@name="'.$name.'"]');
+        $this->assertCount(1, $nodes);
+        return $nodes->item(0)->getAttribute('value');
     }
 
     /** Synthetic, self-contained HTML for offline Chrome visual CI; no live app access. */
@@ -155,6 +181,7 @@ final class PlatformAiWorkspaceTest extends TestCase
 
     public function test_tariff_decimal_form_and_closed_month_reconciliation_create_exact_preview(): void
     {
+        $this->assertSame('200', $this->inputValue($this->billing()->getContent(), 'markup_percent'));
         $response = $this->billing('POST', ['operation' => 'tariff', 'revision' => '0', 'effective_month' => '2026-11',
             'markup_percent' => '12.50', 'included_usd' => '0.100001', 'fx_chf_per_usd' => '0.900000',
             'fx_source' => 'Synthetic verified FX', 'reason' => 'Synthetic tariff request']);
@@ -164,6 +191,7 @@ final class PlatformAiWorkspaceTest extends TestCase
         $this->assertSame(1250, (int) $tariff->markup_bps);
         $this->assertSame(100001, (int) $tariff->included_microusd);
         $this->assertSame(900000, (int) $tariff->fx_chf_per_usd_ppm);
+        $this->assertSame('12.5', $this->inputValue($this->billing()->getContent(), 'markup_percent'));
         DB::connection('clubunio')->table('clubora.tenant_ai_usage')->insert(['id' => 'synthetic-usage', 'tenant_id' => 10, 'task' => 'assistant',
             'feature' => 'assistant', 'mode' => 'clubunio', 'project_id' => 'proj_synthetic', 'model' => 'synthetic', 'state' => 'completed',
             'reserved_microusd' => 1000000, 'actual_microusd' => 500000, 'search_calls' => 0, 'created_at' => '2026-11-10 12:00:00']);
@@ -180,9 +208,112 @@ final class PlatformAiWorkspaceTest extends TestCase
         $preview = DB::connection('clubunio')->table('clubora.platform_ai_billing_previews')->first();
         $this->assertNotNull($preview);
         $this->assertSame(101, (int) $preview->total_minor);
+        config(['clubunio-ai-billing.erpnext_drafts_enabled'=>true,
+            'clubunio-ai-billing.erpnext_company'=>'Synthetic Company', 'clubunio-ai-billing.erpnext_item_code'=>'AI-USAGE']);
         $html = $this->billing()->getContent();
         $this->assertStringContainsString('1.01', $html);
         $this->assertStringContainsString('name="expected_fingerprint"', $html);
+        config(['clubunio-ai-billing.erpnext_drafts_enabled'=>false]);
+        $blocked = $this->billing()->getContent();
+        $this->assertStringNotContainsString('name="expected_fingerprint"', $blocked);
+        $this->assertStringContainsString(trans('ai_platform.invoice_not_configured'), $blocked);
+        Http::assertNothingSent();
+    }
+
+    public function test_cost_provider_form_encrypts_key_and_renders_masked_status_in_both_languages(): void
+    {
+        $this->providerFixture();
+        $key = 'sk-admin-synthetic_workspace_cost_key';
+        $response = $this->provider(['admin_key' => $key, 'enabled' => '1', 'revision' => '0']);
+        $this->assertSame(302, $response->getStatusCode());
+        $row = DB::connection('clubunio')->table('clubora.platform_openai_costs_connection')->first();
+        $this->assertNotNull($row);
+        $this->assertNotSame($key, $row->encrypted_key);
+        $this->assertSame($key, Crypt::decryptString($row->encrypted_key));
+        $this->assertSame(hash('sha256', $key), $row->key_hash);
+        $this->assertSame(['ready' => true, 'enabled' => true, 'key_present' => true, 'revision' => 1],
+            app(PlatformOpenAiCosts::class)->summary(Account::findOrFail(1)));
+        foreach (['de', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $html = app(PlatformAiWorkspaceController::class)->index(
+                $this->request('GET', '/platform/ai', ['month' => '2026-11']), app(TenantAiPolicy::class))->getContent();
+            $this->assertStringContainsString(e(trans('ai_platform.provider_costs.key_present')).': '.e(trans('tenant_ai.yes')), $html);
+            $this->assertStringNotContainsString($key, $html);
+            $this->assertStringNotContainsString($row->encrypted_key, $html);
+            $this->assertStringNotContainsString($row->key_hash, $html);
+            $this->assertSame('', $this->inputValue($html, 'admin_key'));
+        }
+        $this->assertFalse(session()->has('_old_input'));
+        $this->assertStringNotContainsString($key, json_encode(session()->all()));
+        Http::assertNothingSent();
+    }
+
+    public function test_project_key_is_rejected_by_cost_provider_form_without_flashing_or_persisting_it(): void
+    {
+        $this->providerFixture();
+        $key = 'sk-proj-synthetic_not_an_organization_admin_key';
+        $response = $this->provider(['admin_key' => $key, 'enabled' => '1', 'revision' => '0']);
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertSame(0, DB::connection('clubunio')->table('clubora.platform_openai_costs_connection')->count());
+        $this->assertFalse(session()->has('_old_input'));
+        $this->assertStringNotContainsString($key, json_encode(session()->all()));
+        $this->assertSame(['ready' => true, 'enabled' => false, 'key_present' => false, 'revision' => 0],
+            app(PlatformOpenAiCosts::class)->summary(Account::findOrFail(1)));
+        Http::assertNothingSent();
+    }
+
+    public function test_disabling_cost_provider_with_blank_secret_keeps_encrypted_credential(): void
+    {
+        $this->providerFixture();
+        $key = 'sk-admin-synthetic_workspace_cost_key';
+        $this->provider(['admin_key' => $key, 'enabled' => '1', 'revision' => '0']);
+        $table = DB::connection('clubunio')->table('clubora.platform_openai_costs_connection');
+        $before = (clone $table)->first();
+        $response = $this->provider(['admin_key' => '', 'revision' => '1']);
+        $this->assertSame(302, $response->getStatusCode());
+        $after = (clone $table)->first();
+        $this->assertSame($before->encrypted_key, $after->encrypted_key);
+        $this->assertSame($before->key_hash, $after->key_hash);
+        $this->assertSame(2, (int) $after->revision);
+        $this->assertSame(0, (int) $after->enabled);
+        $this->assertSame($key, Crypt::decryptString($after->encrypted_key));
+        $this->assertFalse(session()->has('_old_input'));
+        Http::assertNothingSent();
+    }
+
+    public function test_non_platform_actor_cannot_save_global_cost_provider_credentials(): void
+    {
+        $this->providerFixture();
+        try {
+            $this->provider(['admin_key' => 'sk-admin-synthetic_workspace_cost_key', 'enabled' => '1', 'revision' => '0'], 2);
+            $this->fail('Club administrator accepted as cost-provider operator');
+        } catch (HttpException $error) {
+            $this->assertSame(403, $error->getStatusCode());
+        }
+        $this->assertSame(0, DB::connection('clubunio')->table('clubora.platform_openai_costs_connection')->count());
+        Http::assertNothingSent();
+    }
+
+    public function test_club_markup_override_is_versioned_and_does_not_replace_other_clubs_default(): void
+    {
+        $this->assertSame('200', $this->inputValue($this->billing()->getContent(), 'markup_percent'));
+        foreach ([['month' => '2026-11', 'revision' => 0, 'markup_percent' => '12.50'],
+            ['month' => '2026-12', 'revision' => 1, 'markup_percent' => '50.00']] as $version) {
+            $response = $this->billing('POST', ['operation' => 'tariff', 'effective_month' => $version['month'],
+                'included_usd' => '0', 'fx_chf_per_usd' => '0.900000', 'fx_source' => 'Synthetic verified FX',
+                'reason' => 'Synthetic club-specific tariff', ...$version]);
+            $this->assertSame(302, $response->getStatusCode());
+        }
+        $november = $this->billing()->getContent();
+        $this->assertSame('12.5', $this->inputValue($november, 'markup_percent'));
+        $this->assertSame('2', $this->inputValue($november, 'revision'));
+        $this->assertSame('50', $this->inputValue($this->billing('GET', ['month' => '2026-12'])->getContent(), 'markup_percent'));
+        $this->assertSame([1250, 5000], DB::connection('clubunio')->table('clubora.platform_ai_tariffs')->orderBy('revision')->pluck('markup_bps')->map(fn ($v) => (int) $v)->all());
+        DB::connection('clubunio')->table('clubora.tenants')->insert(['id' => 20, 'name' => 'Other Synthetic Club']);
+        $other = app(PlatformAiBillingController::class)(
+            $this->request('GET', '/platform/tenants/20/ai-billing', ['month' => '2026-12']), Tenant::findOrFail(20), app(PlatformAiBilling::class));
+        $this->assertSame('200', $this->inputValue($other->getContent(), 'markup_percent'));
+        $this->assertSame(20000, config('clubunio-ai-billing.default_markup_bps'));
         Http::assertNothingSent();
     }
 

@@ -17,8 +17,7 @@ class AssistantProvider
         if (config('clubunio-tenant-ai.enabled')) {
             if (!$tenant) return false;
             try {
-                $approved = app(\App\ClubUnio\Services\TenantAiPolicy::class)->platformDecision('assistant')
-                    ?? (config('clubunio-assistant.provider_enabled') === true && config('clubunio-assistant.privacy_reviewed') === true);
+                $approved = app(\App\ClubUnio\Services\TenantAiPolicy::class)->providerApproved($tenant,'assistant');
                 if (!$approved) return false;
                 app(TenantAiConfiguration::class)->credentials($tenant);
 

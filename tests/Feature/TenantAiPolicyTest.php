@@ -200,6 +200,12 @@ class TenantAiPolicyTest extends TestCase
         $this->assertTrue($provider->enabled($this->tenant));
         config(['clubunio-assistant.provider_enabled'=>false,'clubunio-assistant.privacy_reviewed'=>false]);
         $this->policy->savePlatform(Account::findOrFail(3),['feature'=>'assistant','enabled'=>true,'privacy_reviewed'=>true,'revision'=>0]);
+        $this->assertFalse($provider->enabled($this->tenant));
+        $this->assertFalse($this->policy->snapshot($this->tenant)['assistant']['enabled']);
+        $this->assertTrue($this->policy->allows($this->admin,$this->tenant,'assistant')); // Local queries remain available.
+        $this->policy->authorize($this->admin,$this->tenant,'assistant');
+        $this->denied(fn ()=>$this->policy->gateway($this->tenant,'assistant'));
+        $this->save('assistant',['enabled'=>true]);
         $this->assertTrue($provider->enabled($this->tenant));
         $db->table('clubora.platform_ai_policies')->where('feature','assistant')->update(['privacy_reviewed'=>0]);
         $this->assertFalse($provider->enabled($this->tenant));

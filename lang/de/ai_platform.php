@@ -1,12 +1,17 @@
 <?php
 return [
+ 'provider_microusd'=>'Bestätigte Anbieterkosten (USD)', 'selling_microusd'=>'Verkaufspreis vor Umrechnung (USD)', 'margin_microusd'=>'Differenz zum Anbieterpreis (USD)',
+ 'costs_command_description'=>'Bestätigte OpenAI-Projektkosten ohne Rechnungsübertragung abrufen.',
+ 'provider_partial'=>'Laufender Monat: vorläufiger Kostenstand, noch nicht verrechenbar.',
+ 'provider_costs'=>['title'=>'Tatsächliche OpenAI-Kosten','hint'=>'Für den Kostenabruf wird ein separater OpenAI-Admin-Schlüssel benötigt. Er bleibt verschlüsselt auf dem Server und wird nicht für KI-Anfragen verwendet. Normale Vereinsschlüssel bleiben getrennt.','admin_key'=>'OpenAI-Admin-Schlüssel','key_present'=>'Abrechnungszugang hinterlegt','enabled'=>'Automatischen Kostenabruf aktivieren','fetch'=>'Kosten von OpenAI abrufen','not_ready'=>'Kostenabruf zuerst zentral unter KI & Abrechnung einrichten.','statement_hint'=>'Kostenstände werden direkt je Anbieterprojekt übernommen und unveränderlich gespeichert. Gemeinsame Projekte mehrerer Umgebungen benötigen vor der Verrechnung eine belegte Kostenzuordnung; Token-Schätzungen sind dafür kein Nachweis.','statement'=>'Übernommener OpenAI-Kostenstand','manual'=>'Manueller Anbieterbeleg','allocation_reason'=>'Begründung der tatsächlichen Kostenzuordnung','credits'=>'Dieser Kostenstand enthält Gutschriften. Diese bleiben in der Berechnung erhalten.'],
+ 'markup_hint'=>'Standard: 200 % Zuschlag auf die bestätigten Anbieterkosten, also Kosten × 3. Der Tarif ist je Verein einstellbar und wird versioniert gespeichert.',
  'invoice_not_configured'=>'Die ERPNext-Entwurfsübertragung ist noch nicht eingerichtet. Monatsvorschauen bleiben verfügbar.',
  'budget_remaining'=>'Verfügbares Monatsbudget nach geschätzter Nutzung und Reservierungen: :amount USD.', 'budget_warning'=>'Mindestens 80 % des Monatsbudgets sind verbraucht oder reserviert. Prüfe Nutzung und offene Aufrufe.',
  'allocation_hint'=>'Bei gemeinsamem Anbieterprojekt nur die dieser Umgebung zugeordneten Kosten verrechnen.',
  'external_usage'=>'Weitere Anbieter', 'external_hint'=>'Diese Altnutzung hat keinen belegten Bereitstellungsmodus und wird separat ausgewiesen. Sie wird nicht automatisch weiterverrechnet.',
  'legacy_index_hint'=>'Bereits beim Anbieter indexierte Dateien bleiben im übernommenen Wissensspeicher suchbar. Die Dokumentliste zeigt die über ClubUnio verwalteten Originale.',
  'show'=>'Anzeigen', 'summary'=>'Monatsübersicht', 'payable'=>'Rechnungsvorschauen (CHF)',
- 'readiness'=>['tariff_required'=>'Tarif mit Umrechnungskurs fehlt.','provider_reconciliation_required'=>'Anbieterbeleg und Speicherkosten müssen abgeglichen werden.','usage_changed'=>'Nutzung hat sich nach dem Abgleich verändert. Erneute Prüfung erforderlich.','month_open'=>'Der Monat ist noch nicht abgeschlossen.'],
+ 'readiness'=>['provider_statement_changed'=>'Der Anbieter-Kostenstand hat sich geändert. Vor der Verrechnung erneut abgleichen.','tariff_required'=>'Tarif mit Umrechnungskurs fehlt.','provider_reconciliation_required'=>'Anbieterbeleg und Speicherkosten müssen abgeglichen werden.','usage_changed'=>'Nutzung hat sich nach dem Abgleich verändert. Erneute Prüfung erforderlich.','month_open'=>'Der Monat ist noch nicht abgeschlossen.'],
  'delivery_states'=>['sending'=>'Übertragung läuft','attention'=>'Übertragung muss geprüft werden','drafted'=>'Rechnungsentwurf erstellt'],
  'title'=>'KI & Abrechnung', 'eyebrow'=>'Plattform / KI', 'intro'=>'Projekte, Freigaben und monatliche Kosten zentral verwalten.',
  'projects'=>'Vereinsprojekte', 'project_hint'=>'Jeder Verein verwendet sein eigenes Anbieterprojekt mit eigenen Schlüsseln und zugehörigen Wissensspeichern. Bestehende Verbindungen bleiben erhalten.',

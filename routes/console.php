@@ -24,6 +24,7 @@ require __DIR__.'/clubunio-clubhouse-import-workers.php';
 require __DIR__.'/clubunio-clubhouse-notification-workers.php';
 
 Schedule::command('clubunio:registration-invitations --limit=20')->everyMinute()->withoutOverlapping(10);
+Schedule::command('clubunio:openai-costs-sync')->dailyAt('03:40')->timezone('Europe/Zurich')->withoutOverlapping(1440);
 
 Artisan::command('clubunio:keycloak-test-invite {tenant} {account} {--first-name=} {--last-name=}', function () {
     $db = DB::connection('clubunio');

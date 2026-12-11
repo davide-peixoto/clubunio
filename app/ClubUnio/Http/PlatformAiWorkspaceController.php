@@ -3,7 +3,7 @@
 namespace App\ClubUnio\Http;
 
 use App\ClubUnio\Models\Tenant;
-use App\ClubUnio\Services\{PlatformAdministrationService, TenantAiPolicy, PlatformAiBilling};
+use App\ClubUnio\Services\{PlatformAdministrationService, TenantAiPolicy, PlatformAiBilling, PlatformOpenAiCosts};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -29,7 +29,8 @@ final class PlatformAiWorkspaceController
                 $totals['payable'] += (int) ($club['report']['preview']->total_minor ?? 0);
             }
         }
-        return response()->view('clubunio.platform.ai-workspace', compact('actor', 'rows', 'month', 'totals') + ['policies' => $policy->snapshotPlatform()])
+        return response()->view('clubunio.platform.ai-workspace', compact('actor', 'rows', 'month', 'totals') + [
+            'policies' => $policy->snapshotPlatform(), 'providerCosts' => app(PlatformOpenAiCosts::class)->summary($actor)])
             ->header('Cache-Control', 'private, no-store');
     }
 
@@ -39,6 +40,19 @@ final class PlatformAiWorkspaceController
         $policy->savePlatform($actor, $request->only('feature', 'revision') + [
             'enabled' => $request->boolean('enabled'), 'privacy_reviewed' => $request->boolean('privacy_reviewed'),
         ]);
+        return redirect()->route('clubunio.platform.ai-workspace')->with('notice', trans('ai_platform.saved'));
+    }
+
+    public function provider(Request $request, PlatformOpenAiCosts $costs)
+    {
+        $actor = $request->user(PlatformOidcController::guard($request));
+        app(PlatformAdministrationService::class)->authorize($actor);
+        try {
+            $costs->save($actor, $request->only('admin_key','revision') + ['enabled'=>$request->boolean('enabled')]);
+        } catch (\Throwable $error) {
+            if ($error instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface && $error->getStatusCode() === 403) abort(403);
+            return redirect()->route('clubunio.platform.ai-workspace')->with('notice', trans('ai_platform.billing.failed'));
+        }
         return redirect()->route('clubunio.platform.ai-workspace')->with('notice', trans('ai_platform.saved'));
     }
 }

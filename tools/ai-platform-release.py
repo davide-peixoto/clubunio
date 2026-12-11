@@ -8,6 +8,8 @@ import subprocess
 import sys
 import tempfile
 import shlex
+import io
+import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / 'storage/app/private/ai-platform-20261210'
@@ -15,11 +17,40 @@ COMMON = runpy.run_path(str(ROOT / 'tools/main-runtime-promotion.py'))
 remote, upload, SSH = COMMON['remote'], COMMON['upload'], COMMON['SSH']
 NAMES = []
 BASE = 'ac75b979'
-MIGRATIONS = ['2026_12_10_230000_tenant_ai_policies', '2026_12_10_230200_platform_ai_billing']
+MIGRATIONS = ['2026_12_10_230000_tenant_ai_policies', '2026_12_10_230200_platform_ai_billing', '2026_12_10_230300_openai_costs']
 
 
 def sha(content):
     return hashlib.sha256(content).hexdigest()
+
+
+def committed_files(ref, names):
+    # Read all selected blobs in two Git processes rather than spawning Git for
+    # every file under a busy Windows pre-push run. Verify the actual Git blob
+    # identity as well: export-subst/filter attributes cannot change our bytes.
+    listing = subprocess.check_output(['git', 'ls-tree', '-r', '-z', ref, '--', *names], cwd=ROOT)
+    objects = {}
+    for entry in listing.split(b'\0'):
+        if not entry:
+            continue
+        metadata, name = entry.split(b'\t', 1)
+        mode, kind, identity = metadata.decode('ascii').split()
+        path = name.decode('utf-8')
+        assert path in names and mode in ['100644', '100755'] and kind == 'blob'
+        objects[path] = identity
+    if not objects:
+        return {}
+    archive = subprocess.check_output(['git', 'archive', '--format=tar', ref, '--', *objects], cwd=ROOT)
+    result = {}
+    with tarfile.open(fileobj=io.BytesIO(archive)) as package:
+        for name, identity in objects.items():
+            entry = package.getmember(name)
+            assert entry.isfile(), 'Selected Git path is not a regular file'
+            data = package.extractfile(entry).read()
+            digest = hashlib.sha1 if len(identity) == 40 else hashlib.sha256
+            assert digest(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest() == identity, 'Git export changed committed bytes'
+            result[name] = data.replace(b'\r\n', b'\n')
+    return result
 
 
 def upload(host, home, files, sudo=False):
@@ -42,12 +73,14 @@ def migration_sql(env):
         ddl = subprocess.check_output(['php', '-r', script], cwd=ROOT).decode('utf-8')
         sql.append("DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM clubunio.migrations WHERE migration='" + migration + "') THEN\n" + ddl
                    + "\nINSERT INTO clubunio.migrations(migration,batch) SELECT '" + migration + "',coalesce(max(batch),0)+1 FROM clubunio.migrations; END IF; END $$;")
-    tables = ['tenant_ai_policies', 'platform_ai_policies', 'platform_ai_tariffs', 'platform_ai_reconciliations', 'platform_ai_billing_previews', 'platform_ai_invoice_deliveries']
+    tables = ['tenant_ai_policies', 'platform_ai_policies', 'platform_ai_tariffs', 'platform_ai_reconciliations', 'platform_ai_billing_previews', 'platform_ai_invoice_deliveries', 'platform_openai_costs_connection', 'platform_openai_cost_statements']
     sql.append("DO $$ DECLARE r text := 'clubunio_'||'" + env + "_app'; BEGIN\n")
     for table in tables:
         sql.append("EXECUTE format('GRANT SELECT,INSERT,UPDATE ON clubunio." + table + " TO %I',r);")
     for table in tables[2:5]:
         sql.append("EXECUTE format('GRANT USAGE,SELECT ON SEQUENCE clubunio." + table + "_id_seq TO %I',r);")
+    for table in tables[6:]:
+        sql.append("IF to_regclass('clubunio." + table + "_id_seq') IS NOT NULL THEN EXECUTE format('GRANT USAGE,SELECT ON SEQUENCE clubunio." + table + "_id_seq TO %I',r); END IF;")
     sql.append('END $$; COMMIT;')
     return '\n'.join(sql)
 
@@ -67,8 +100,15 @@ def main():
 import base64,hashlib,json,subprocess
 r=Path(ROOT).resolve();names=NAMES
 protected={n:hashlib.sha256((r/n).read_bytes()).hexdigest()if(r/n).is_file()else None for n in ['.env','.env.postgresql.local','bootstrap/cache/config.php','composer.lock']}
-print(json.dumps({'root':str(r),'files':{n:base64.b64encode((r/n).read_bytes()).decode()if(r/n).is_file()else None for n in names},'protected':protected}))
-""".replace('ROOT', repr(root)).replace('NAMES', repr(NAMES))
+units={}
+if TARGET_ENV in ['stage','prod']:
+ for suffix in ['service','timer']:
+  name='clubunio-openai-costs-'+TARGET_ENV+'.'+suffix;p=Path('/etc/systemd/system')/name
+  state=subprocess.run(['systemctl','is-enabled',name],capture_output=True,text=True)
+  active=subprocess.run(['systemctl','is-active',name],capture_output=True,text=True)
+  units[name]={'sha256':hashlib.sha256(p.read_bytes()).hexdigest()if p.is_file()else None,'is_symlink':p.is_symlink(),'enabled':state.stdout.strip(),'active':active.stdout.strip()}
+print(json.dumps({'root':str(r),'files':{n:base64.b64encode((r/n).read_bytes()).decode()if(r/n).is_file()else None for n in names},'protected':protected,'cost_units_before':units}))
+""".replace('ROOT', repr(root)).replace('NAMES', repr(NAMES)).replace('TARGET_ENV',repr(env))
         data = remote(host, code, sudo=env == 'dev')
         (WORK / (env + '-inventory.json')).write_text(json.dumps(data))
         print(json.dumps({'target': env, 'inventoried': True, 'files': {n: sha(base64.b64decode(b)) if b else None for n, b in data['files'].items()}}))
@@ -77,20 +117,27 @@ print(json.dumps({'root':str(r),'files':{n:base64.b64encode((r/n).read_bytes()).
         inventory = json.loads((WORK / (env + '-inventory.json')).read_text())
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         base = subprocess.check_output(['git', 'rev-parse', BASE + '^{commit}'], cwd=ROOT, text=True).strip()
+        committed = committed_files(commit, NAMES)
+        baseline = committed_files(base, NAMES)
         files, before = {}, {}
         for name in NAMES:
             working = (ROOT / name).read_bytes().replace(b'\r\n', b'\n')
-            recorded = subprocess.run(['git', 'show', commit + ':' + name], cwd=ROOT, capture_output=True)
-            assert recorded.returncode == 0 and working == recorded.stdout.replace(b'\r\n', b'\n'), 'Commit selected runtime changes before preparing release: ' + name
+            assert name in committed and working == committed[name], 'Commit selected runtime changes before preparing release: ' + name
             # Use the proven committed bytes, then apply the reviewed native
             # schema adapter. A dirty working tree cannot claim this commit.
-            content = recorded.stdout.replace(b'\r\n', b'\n').replace(b'clubora.', b'clubunio.')
+            content = committed[name].replace(b'clubora.', b'clubunio.')
             native = base64.b64decode(inventory['files'][name]) if inventory['files'][name] else None
             before[name] = sha(native) if native is not None else None
             if native is not None and native.replace(b'\r\n', b'\n') != content:
-                old = subprocess.run(['git', 'show', base + ':' + name], cwd=ROOT, capture_output=True)
-                assert old.returncode == 0, 'Existing untracked native file requires explicit review: ' + name
-                previous = old.stdout.replace(b'\r\n', b'\n').replace(b'clubora.', b'clubunio.')
+                assert name in baseline, 'Existing untracked native file requires explicit review: ' + name
+                previous = baseline[name].replace(b'clubora.', b'clubunio.')
+                if name == 'app/ClubUnio/Mobile/MobileController.php' and b'app(MobilePushReady::class)->available($r, registration: true)' in native:
+                    # Stage/PROD registration-aware push readiness is a native
+                    # operational adapter; AI capabilities must preserve it.
+                    marker = b'app(MobilePushReady::class)->available($r)'
+                    native_marker = b'app(MobilePushReady::class)->available($r, registration: true)'
+                    previous = previous.replace(marker, native_marker)
+                    content = content.replace(marker, native_marker)
                 # Preserve two inspected native rollout differences; this AI
                 # package does not enable unrelated integration routes or
                 # change the existing tenant stylesheet cache contract.
@@ -104,6 +151,9 @@ print(json.dumps({'root':str(r),'files':{n:base64.b64encode((r/n).read_bytes()).
                     previous = native.replace(b'\r\n', b'\n')
                     assert previous.count(anchor) == 1 and addition not in previous
                     content = previous.replace(anchor, anchor + addition)
+                if native.replace(b'\r\n', b'\n') == previous:
+                    files[name] = content
+                    continue
                 with tempfile.TemporaryDirectory(dir=WORK) as folder:
                     paths = [Path(folder) / n for n in ['native', 'base', 'candidate']]
                     for path, data in zip(paths, [native.replace(b'\r\n', b'\n'), previous, content]):
@@ -118,6 +168,21 @@ print(json.dumps({'root':str(r),'files':{n:base64.b64encode((r/n).read_bytes()).
                     'files': {n: base64.b64encode(b).decode() for n, b in files.items()},
                     'hashes': {n: sha(b) for n, b in files.items()}, 'before': before, 'protected': inventory['protected'],
                     'ddl': migration_sql(env)}
+        manifest.update(cost_units={}, cost_unit_hashes={}, cost_units_before=inventory.get('cost_units_before', {}))
+        if env in ['stage', 'prod']:
+            template_names = ['deploy/ai-platform/cost-sync.service', 'deploy/ai-platform/cost-sync.timer']
+            templates = committed_files(commit, template_names)
+            assert set(templates) == set(template_names), 'Commit the dedicated cost unit templates first'
+            for template in template_names:
+                assert (ROOT/template).read_bytes().replace(b'\r\n', b'\n') == templates[template], 'Dirty cost unit template'
+                text = templates[template].decode('utf-8')
+                for token, value in {'ENV':env, 'USER':'clubunio-'+env, 'ROOT':root, 'PHP':'/RunCloud/Packages/php83rc/bin/php'}.items():
+                    text = text.replace('{{'+token+'}}', value)
+                assert '{{' not in text
+                unit = 'clubunio-openai-costs-'+env+'.'+template.rsplit('.',1)[1]
+                manifest['cost_units'][unit] = text
+                manifest['cost_unit_hashes'][unit] = sha(text.encode('utf-8'))
+            assert set(manifest['cost_units_before']) == set(manifest['cost_units'])
         if env == 'prod':
             source = json.loads(Path(r'C:\SVS-Private\clubunio-releases\ai-platform-20261210\legacy-vector-private.json').read_text())
             manifest['legacy_vector'] = {'remote_id': source['source_store_id'], 'source_key_sha256': source['source_key_sha256'],
@@ -126,6 +191,7 @@ print(json.dumps({'root':str(r),'files':{n:base64.b64encode((r/n).read_bytes()).
         (WORK / (env + '-payload.json')).write_bytes(payload)
         parts = {'payload.json': payload, 'owner.py': (ROOT / 'deploy/ai-platform/owner.py').read_bytes(),
                  'qa.php': (ROOT / 'deploy/ai-platform/qa.php').read_bytes()}
+        parts.update({name: text.encode('utf-8') for name, text in manifest['cost_units'].items()})
         upload(host, home, parts, sudo=env == 'dev')
         if env == 'dev':
             upload('root@vps.clubunio.com', home, parts)
@@ -176,7 +242,8 @@ runtime=json.loads((r/'runtime-files.json').read_text());assert all(s(a/n)==v fo
 snapshots=sorted((r/'runs').glob('*/source/manifest.json'),key=lambda p:p.stat().st_mtime,reverse=True)
 snapshot=next(p for p in snapshots if 0<=(datetime.datetime.now(datetime.timezone.utc)-datetime.datetime.fromisoformat(json.loads(p.read_text())['completed_utc'])).total_seconds()<10800)
 live=m['ddl'].replace('__CLUBUNIO_DATABASE__','clubunio_prod');(h/'migration-live.sql').write_text(live);(h/'migration-copy.sql').write_text(live.replace('clubunio_prod','__CLUBUNIO_REHEARSAL_DATABASE__'))
-artifacts=[h/n for n in ['payload.json','qa-proof.json','owner.py','qa.php','migration-live.sql','migration-copy.sql']]
+artifacts=[h/n for n in ['payload.json','qa-proof.json','owner.py','qa.php','migration-live.sql','migration-copy.sql']+list(m.get('cost_units',{}))]
+assert all(s(h/n)==m['cost_unit_hashes'][n]for n in m.get('cost_units',{}))
 plan={'version':1,'release_id':uuid.uuid4().hex,'source_commit':m['source_commit'],'gate_sha256':s(r/'release-gate/prod-release-svs-gate.py'),'target':'clubunio_prod','direction':'phpmaker_prod_to_clubunio_prod','snapshot_dir':str(snapshot.parent),'migration_sql':str(h/'migration-copy.sql'),'migration_live_sql':str(h/'migration-live.sql'),'expected_runtime':{n:m['hashes'].get(n,v)for n,v in runtime.items()},'artifacts':{str(p):s(p)for p in artifacts},'commands':[['/usr/bin/python3',str(h/'owner.py'),'install','prod',str(h/'payload.json'),s(h/'payload.json')]]}
 (h/'plan.json').write_text(json.dumps(plan,indent=2));print(json.dumps({'prepared':True,'release_id':plan['release_id'],'snapshot_utc':json.loads(snapshot.read_text())['completed_utc']}))
 """
@@ -187,10 +254,10 @@ h=Path(HOME);d=json.loads((h/'gate-inspect.json').read_text());p=Path(d['private
 before=json.loads((p/'schema-before.json').read_text());after=json.loads((p/'schema-candidate.json').read_text())
 old={(c['table_name'],c['column_name']):c for c in before['columns']};new={(c['table_name'],c['column_name']):c for c in after['columns']}
 assert all(new.get(k)==v for k,v in old.items()),'An existing column changed'
-tables={'tenant_ai_policies','platform_ai_policies','platform_ai_tariffs','platform_ai_reconciliations','platform_ai_billing_previews','platform_ai_invoice_deliveries'}
+tables={'tenant_ai_policies','platform_ai_policies','platform_ai_tariffs','platform_ai_reconciliations','platform_ai_billing_previews','platform_ai_invoice_deliveries','platform_openai_costs_connection','platform_openai_cost_statements'}
 added=set(new)-set(old);assert all(t in tables or(t=='tenant_ai_usage'and c in ['feature','actor_id'])for t,c in added),'Unrelated schema addition'
 assert tables.issubset({t for t,c in new}) and {('tenant_ai_usage','feature'),('tenant_ai_usage','actor_id')}.issubset(new),'Incomplete AI schema'
-expected_migrations={'2026_12_10_230000_tenant_ai_policies','2026_12_10_230200_platform_ai_billing'}
+expected_migrations={'2026_12_10_230000_tenant_ai_policies','2026_12_10_230200_platform_ai_billing','2026_12_10_230300_openai_costs'}
 assert set(after['migrations'])-set(before['migrations'])<=expected_migrations and expected_migrations.issubset(after['migrations'])
 assert before['functions']==after['functions'] and before['triggers']==after['triggers']
 for category in ['constraints','indexes']:
