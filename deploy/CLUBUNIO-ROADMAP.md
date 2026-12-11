@@ -1,5 +1,11 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## PROD: Chat-Testbetrieb für SV Sissach (11.12.2026)
+
+Chat ist wieder auf Admin und Geschäftsstelle beschränkt. Die Modulfreigabe
+wurde über das PROD-Release-Gate angewandt und für 80 aktive Konten live
+geprüft. [Ursache, Abnahme und Grenzen](CLUBUNIO-PROD-TESTSTART-20261210.md#chat-testbetrieb-wiederhergestellt-11122026).
+
 ## SV Sissach: 69 lokale Konten für die Einladungswahl aktiviert (11.12.2026)
 
 PROD-Aktivierung der lokalen Konten über den Release-Gate. Bestehende

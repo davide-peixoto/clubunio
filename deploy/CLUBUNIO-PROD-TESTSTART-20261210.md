@@ -52,6 +52,33 @@ Mandantentrennung und persoenliche Chat-/Kontaktsicht bleiben wirksam.
 Keine Queue gestartet, kein Nachrichtenrueckstand abgearbeitet und keine
 allgemeine SMTP-, Marketing-, Provider- oder Zahlungseinstellung freigegeben.
 
+## Chat-Testbetrieb wiederhergestellt (11.12.2026)
+
+Beim Teststart wurde der Chat-Modus auf `all` gestellt. Eine spätere
+Bearbeitung ergänzte die Rollen Admin und Geschäftsstelle, beliess den
+Modus aber auf `all`. Die Rollenliste wirkt im Modus `pilot`.
+
+Der ClubUnio-Verwaltungsdienst hat die PROD-Regel für SV Sissach auf
+`pilot` mit den Rollen `admin` und `office` zurückgestellt
+(Revision 4 → 5). Profil- und Einzelkontofreigaben sind leer. Der
+Kopietest prüfte 80 aktive Konten, die Module-API für vier Rollen und
+einen synthetischen Geschäftsstelle-Zugang. Nur die Modulfreigabe und
+ihr Audit-Eintrag änderten sich. Die anderen 368 Tabellen blieben
+identisch. Die regulären Portal- und Chatrechte gelten zusätzlich.
+
+Der erste Live-Versuch rollte beim Modul-API-Test eines Kontos ohne
+wirksamen Portalzugang zurück. Der unveränderte Schema-/Runtime-Stand und
+die unveränderte Chat-Regel wurden vor Wiederherstellung der vorherigen
+Importfreigabe geprüft. Der korrigierte Lauf
+`b1dbe1bc38fd4d18ab06142a63b55a6f` bestand das PROD-Release-Gate
+mit 293 Prüfungen und null Schreibvorgängen im Wiederholungslauf.
+
+Die anschliessende lesende Prüfung als App-Dienstbenutzer prüfte die
+Freigabe für alle 80 aktiven Konten und den Chat-Zugriff stichprobenweise
+für Admin, Trainer und technische Leitung. Die Geschäftsstelle wurde
+im Kopietest mit Portalzugang geprüft. PROD meldete HTTP 200. Es wurden
+keine Nachrichten oder Benachrichtigungen versendet.
+
 ## Fachlicher Iststand
 
 | Bereich | Nachweis / verbleibender Umfang |
