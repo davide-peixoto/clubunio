@@ -1,5 +1,18 @@
 # ClubUnio migration work packages
 
+## KI-Plattformmigration abgeschlossen (11.12.2026)
+
+Auf DEV, Stage und PROD drei additive Migrationen angewandt: acht Tabellen fuer
+Richtlinien, Tarife/Abstimmung/Rechnungsvorschau/Entwurfsuebergabe und echte
+OpenAI-Monatskosten; zwei nullable Nutzungsspalten. Bestandsfachdaten und
+Verbindungskeys/Projekte/Budgets erhalten. PROD bindet den bestaetigten alten
+Trainingsindex lokal mit293Dateien, inklusive beabsichtigter Revision/Audit.
+Kein Reindex oder Providerwrite. Kopien52/53/57, Gate293/Repeat0 und Live-
+Nachkontrollen bestanden. Normalimport bleibt beendet, Ledger61 unveraendert.
+Offen: Adminzugang fuer echte Kosten, expliziter CHF-Tarif/FX/ERPNext-Entwurf-
+freigabe, aufgefrischtes Stage-Profil3 und persoenliche Browser-/Providerabnahme.
+[Migration, exakte Belege und Rueckweg](CLUBUNIO-AI-PLATFORM-RELEASE-20261211.md).
+
 ## Gesetzliche U18-Vertretungen auf PROD (11.12.2026)
 
 Genehmigte gesetzliche Vertretungen mit verifiziertem persönlichem Zugang

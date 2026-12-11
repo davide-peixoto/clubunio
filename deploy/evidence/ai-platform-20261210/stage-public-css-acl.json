@@ -1,0 +1,12 @@
+{
+  "target": "stage",
+  "path": "public/css/clubunio-ai-workspace.css",
+  "sha256": "99ed5c382125d28e89b0b1fa5d5fcfe4dad6217d2c11059dfb673baaece75581",
+  "source_commit": "2d5b54cd88dca3afaaf722d604f8accf43f6b901",
+  "payload_sha256": "af58d77475497d87f36a241725594497ebdb6f817f39b27f880e20dbafb6d59a",
+  "nginx_readable": true,
+  "app_readable": true,
+  "other_acls_unchanged": true,
+  "source_bytes_unchanged": true,
+  "changed": true
+}

@@ -5,6 +5,19 @@ The transport reads only the explicitly listed paths from
 are merged with each native baseline; unrelated native adaptations are retained.
 There is no whole-repository replacement or secret/configuration-file promotion.
 
+The completed 11 December release is recorded in
+[`CLUBUNIO-AI-PLATFORM-RELEASE-20261211.md`](../CLUBUNIO-AI-PLATFORM-RELEASE-20261211.md).
+Native Nginx access must be checked in addition to PHP application-user access.
+The new AI stylesheet initially lacked its existing native `runcloud-www`
+reader. [`public-css-acl.py`](public-css-acl.py) contains the exact deterministic
+operational repair: snapshot the original ACL, grant only that named reader on
+the pinned stylesheet, preserve other entries/mode/content, verify both users,
+and restore the ACL on failure. PROD requires a real gate ticket authorising
+the full command. The helper was pinned as a separate artifact and command
+after the unchanged owner in the final reviewed plan; inspect/seal/check were
+repeated. Do not call it outside the PROD release gate or assume a previous
+release ticket authorises another target/source.
+
 Before preparing any bundle, commit every selected runtime path. The transport
 compares each file with its exact recorded commit bytes (normalising only line
 endings) and rejects dirty or untracked runtime files, including for copy tests.

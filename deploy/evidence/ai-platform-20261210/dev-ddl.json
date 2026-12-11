@@ -1,0 +1,11 @@
+{
+  "target": "dev",
+  "schema_applied": true,
+  "backup_verified": true,
+  "payload_sha256": "25c3e966824d4a607a01c64167695f229c2465149e929a375e8512777ed949ee",
+  "normal_importer": {
+    "normal_timer_active": false,
+    "normal_cron_present": false,
+    "live_ledger_id": 61
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-11",
+  "runtime_source_commit": "2d5b54cd88dca3afaaf722d604f8accf43f6b901",
+  "method": "authenticated Chrome UI, existing operator session after user MFA",
+  "platform_views": {
+    "dev": {"workspace": true, "feature_disclosure": true, "billing": true, "month_navigation": true, "closed_month_form": true, "markup_default_percent": 200},
+    "stage": {"workspace": true, "billing": true, "markup_default_percent": 200, "open_month_guard": true, "unconfigured_erp_guard": true},
+    "prod": {"workspace": true, "billing": true, "markup_default_percent": 200, "open_month_guard": true, "unconfigured_erp_guard": true, "existing_training_store_visible": true, "existing_training_store_state": "ready", "existing_training_store_bytes": 1998934}
+  },
+  "club_settings_view": {
+    "status": "awaiting_existing_club_admin_login",
+    "platform_only_account_club_access": false,
+    "club_oidc_callback_status": 403,
+    "diagnostic_derived_from_readonly_permissions": "platform operator has no club membership, role or identity link",
+    "membership_or_access_granted": false
+  },
+  "configuration_writes": 0,
+  "credentials_entered_by_agent": false,
+  "provider_cost_import_executed": false,
+  "paid_generation_executed": false,
+  "invoice_created": false,
+  "private_provider_ids_or_member_data_included": false
+}

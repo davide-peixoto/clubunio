@@ -1,5 +1,23 @@
 # Existing SV Sissach vector index: preservation and adoption
 
+## Actual PROD adoption completed (11 December 2026)
+
+The exact source commit `2d5b54cd88dca3afaaf722d604f8accf43f6b901` was deployed
+sequentially through DEV and Stage, then PROD gate release
+`5ae12285f72a4b7fb32780e23da2758c`. The sealed owner created one local training
+binding, store3 in state `ready`: 293 completed files and 1,998,934 usage bytes.
+A separate native application-user database read and a fresh provider GET200
+confirmed the actual binding, the same completed index and no foreign tenant
+binding. No files were uploaded, reindexed, deleted or changed remotely.
+
+The local connection revision was intentionally incremented and an adoption
+audit was recorded. Existing key, project, budget and settings were preserved.
+Native copy tests verified repeated adoption and training-store selection with
+complete transaction rollback. Production did not run an extra unsealed
+adoption command or restart the normal PHPMaker importer.
+
+[Complete release evidence and acceptance limits](CLUBUNIO-AI-PLATFORM-RELEASE-20261211.md).
+
 ## Read-only inventory (10 December 2026)
 
 The explicitly authorised legacy source is `db_acdf8d_mysvs.iniWhatsApp`.
@@ -9,7 +27,7 @@ Using that connection and its project header, a provider GET returned the exact
 source store with status `completed`: 293 completed files, zero failed,
 in-progress or cancelled files, and 1,998,934 usage bytes.
 
-PROD SV Sissach currently has no local store binding. No foreign tenant binding
+Before adoption, PROD SV Sissach had no local store binding. No foreign tenant binding
 or incompatible ClubUnio scope was found. The inventory made no database or
 provider writes and generated no content. Identifiers, credentials, key hashes
 and provider response bodies are retained only in the private operation record.
@@ -47,9 +65,9 @@ from the number of local document records.
 
 ## Release and rollback
 
-The service is prepared and tested locally; no live adoption has been performed.
-Test on isolated native DEV/Stage copies with HTTP fakes and complete transaction
-rollback. The explicitly authorised legacy binding is for PROD only: do not
+The service was rehearsed on isolated native copies with HTTP fakes and complete
+transaction rollback before the actual gated adoption above.
+The explicitly authorised legacy binding is for PROD only: do not
 attach the production index to DEV or Stage automatically.
 
 On a fresh PROD copy, run adoption, repeat it, verify training-store selection,

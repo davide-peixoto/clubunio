@@ -1,5 +1,22 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## KI-Plattform: sequenziell ausgeliefert (11.12.2026)
+
+- [x] 13 KI-Funktionsbereiche, zentrale Plattformfreigabe und Vereins-/Rollenrichtlinien.
+- [x] 62 gepruefte Laufzeitdateien, drei additive Migrationen, vorhandene Keys/Projekte/Budgets erhalten.
+- [x] Vollsuite3001Tests/157892Assertions und drei neue GitHub-Checks erfolgreich.
+- [x] DEV/Stage/PROD Kopiechecks52/53/57; DDL und reale App-Anwendung sequenziell nachgeprueft.
+- [x] PROD-Gate293, Wiederholung0, Live-Delta0, Aktivierung und Cleanup nachgewiesen.
+- [x] Bestehenden PROD-Trainingsindex mit293Dateien lokal gebunden, kein Upload/Reindex/Remote-Write.
+- [x] Kostendienst Stage/PROD03:40Zurich aktiv; DEV-Scheduler erhalten, normaler Import bleibt beendet.
+- [x] Nginx-Leseberechtigung nur fuer neues CSS korrigiert und als eigenes PROD-Artifact versiegelt.
+- [ ] Organisations-Adminschluessel in Plattform einrichten; echte Kosten-API-Abnahme.
+- [ ] Versionierten Vereins-/CHF-Tarif mit belegtem FX-Kurs und gegebenenfalls ERPNext-Entwurfversand konfigurieren.
+- [ ] Aufgefrischtes Stage-Profil3 separat konfigurieren; vorhandenes Profil1 erhalten.
+- [ ] Persoenliche authentifizierte Browserabnahme und reale bezahlte KI-Abnahme getrennt durchfuehren.
+
+[Tatsaechliche Anwendung, Erhaltung und Grenzen](CLUBUNIO-AI-PLATFORM-RELEASE-20261211.md).
+
 ## PROD: alle 3362 Bexio-Rechnungen zugeordnet und live geprueft (11.12.2026)
 
 Auch die letzten zwei Rechnungen mit geloeschtem Stammkontakt anhand der

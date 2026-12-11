@@ -1,0 +1,26 @@
+{
+  "target": "prod",
+  "database_guard": true,
+  "tenant_id": 12,
+  "source_key_equals_prod_key": true,
+  "project_present": true,
+  "provider_status": 200,
+  "exact_store_id": true,
+  "provider_state": "completed",
+  "file_counts": {
+    "in_progress": 0,
+    "completed": 293,
+    "failed": 0,
+    "cancelled": 0,
+    "total": 293
+  },
+  "usage_bytes": 1998934,
+  "scope_present": false,
+  "scope_matches": true,
+  "existing_store_count": 1,
+  "already_bound": true,
+  "other_tenant_binding": false,
+  "usage_rows": 0,
+  "remote_writes": 0,
+  "database_writes": 0
+}

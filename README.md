@@ -1,5 +1,16 @@
 # ClubUnio
 
+## KI-Plattform auf DEV, Stage und PROD (11.12.2026)
+
+13 KI-Funktionsbereiche mit zentraler Freigabe, Vereinsrollen, Projekt-/Speicher-
+verwaltung und Istkostenabrechnung ausgeliefert. Drei additive Migrationen;
+Bestandseinstellungen erhalten. Alter SV-Sissach-Trainingsindex auf PROD mit
+293 vorhandenen Dateien eingebunden, ohne neue Indexierung. Vollsuite3001Tests,
+drei GitHub-Checks, native Kopien52/53/57 und PROD-Gate293 bestanden.
+Kostentimer Stage/PROD aktiv; echte Kosten brauchen den zentralen OpenAI-Admin-
+Zugang, CHF-Tarif/FX und ERPNext-Freigabe bleiben explizit. Persoenliche
+Browserabnahme separat offen. [Release, Belege und Einrichtung](deploy/CLUBUNIO-AI-PLATFORM-RELEASE-20261211.md).
+
 ## PROD: alle 3362 Bexio-Rechnungen zugeordnet und live geprueft (11.12.2026)
 
 Auch die letzten zwei Rechnungen mit geloeschtem Stammkontakt anhand der

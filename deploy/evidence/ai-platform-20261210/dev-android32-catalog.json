@@ -1,0 +1,29 @@
+{
+  "target": "dev",
+  "before_entries": [
+    {
+      "package": "com.my.clubunio.core",
+      "platform": "android",
+      "version": "0.1.0",
+      "build": 29,
+      "url": "https://play.google.com/store/apps/details?id=com.my.clubunio.core"
+    }
+  ],
+  "entries": [
+    {
+      "package": "com.my.clubunio.core",
+      "platform": "android",
+      "version": "0.1.0",
+      "build": 32,
+      "url": "https://play.google.com/store/apps/details?id=com.my.clubunio.core"
+    }
+  ],
+  "app_user_bootstrap": true,
+  "https_bootstrap": 200,
+  "other_cached_values_preserved": true,
+  "other_env_values_preserved": true,
+  "owner_mode_acl_preserved": true,
+  "prod_unchanged": true,
+  "distribution": "internal-test-only",
+  "artifact_sha256": "9757d079ea1c4b0fb670b08a31e8c3baa3672cefc1c95544b2a37176b67070b6"
+}

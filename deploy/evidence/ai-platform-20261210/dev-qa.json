@@ -1,0 +1,33 @@
+{
+  "checks": 52,
+  "provider_requests": 0,
+  "rolled_back": true,
+  "languages": [
+    "de",
+    "en"
+  ],
+  "feature_count": 13,
+  "legacy_vector_rehearsed": false,
+  "actual_costs_simulated": true,
+  "simulated_provider_requests": 6,
+  "markup_200_percent_verified": true,
+  "cost_profile_fixture": "existing_own",
+  "profile_restored_after_rollback": true,
+  "target": "dev",
+  "payload_sha256": "25c3e966824d4a607a01c64167695f229c2465149e929a375e8512777ed949ee",
+  "owner_sha256": "61ddbe764d328a9be6f004a7101a65edc434f4ade942540c8623e845b6008057",
+  "qa_sha256": "0efa8ed237cfa12eefc822338384492e8c53384cb3924779963847e90b3ed162",
+  "tables_preserved": 366,
+  "backup_verified": true,
+  "completed_epoch": 1796973984.313035,
+  "normal_importer": {
+    "normal_timer_active": false,
+    "normal_cron_present": false,
+    "live_ledger_id": 61
+  },
+  "cost_unit_preview": {
+    "required": false,
+    "validated": true,
+    "kind": "existing-dev-application-scheduler"
+  }
+}

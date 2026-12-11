@@ -1,0 +1,22 @@
+{
+  "release_id": "5ae12285f72a4b7fb32780e23da2758c",
+  "source_commit": "2d5b54cd88dca3afaaf722d604f8accf43f6b901",
+  "commands": [
+    [
+      "/usr/bin/python3",
+      "/root/clubunio-releases/ai-platform-prod-20261210/owner.py",
+      "install",
+      "prod",
+      "/root/clubunio-releases/ai-platform-prod-20261210/payload.json",
+      "edc636c22fb78858943df1a2e7b2ec74fbace1effe0e5c14cb8daa1969a3fdb3"
+    ],
+    [
+      "/usr/bin/python3",
+      "/root/clubunio-releases/ai-platform-prod-20261210/public-css-acl.py",
+      "prod",
+      "edc636c22fb78858943df1a2e7b2ec74fbace1effe0e5c14cb8daa1969a3fdb3"
+    ]
+  ],
+  "supplemental_helper_sha256": "effeb9e98e7dc0eae5c9861bcb3a8590bb769414a8f407aa2fc8eb58677aeec0",
+  "source_payload_unchanged": true
+}

@@ -7,8 +7,12 @@ Abnahme DEV, Stage und PROD sequenziell aktualisieren. Bestehende Einstellungen
 erhalten; alten SV-Sissach-Index ausschliesslich PROD uebernehmen. Keine
 Wiederaufnahme des beendeten normalen PHPMaker-Abgleichs.
 
-Implementierung in Arbeit; dieser Abschnitt ist vor Abschluss durch die
-tatsaechlichen Releasebelege zu ergaenzen. Keine behauptete produktive Freigabe.
+Am11.12.2026 auf DEV, Stage und PROD sequenziell angewandt: Quellcommit2d5b54cd,
+Vollsuite3001Tests/157892Assertions, drei GitHub-Checks erfolgreich; native
+Kopien52/53/57 und PROD-Gate293. Bestehender PROD-Index mit293Dateien tatsaechlich
+gebunden, Kostentimer Stage/PROD aktiv. Echte Organisationskosten brauchen noch
+den Adminzugang; persoenliche Browserabnahme bleibt offen.
+[Exakter Releasebeleg, Erhaltung und Einrichtungsgrenzen](CLUBUNIO-AI-PLATFORM-RELEASE-20261211.md).
 
 ## Design und CI/CD
 

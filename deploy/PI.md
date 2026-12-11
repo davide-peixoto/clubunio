@@ -1,5 +1,16 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## KI-Plattform nach nativer Abnahme ausgerollt (11.12.2026)
+
+DEV: verschluesselte gepruefte Sicherung und drei additive Migrationen am VPS,
+anschliessend62 ausgewaehlte App-Dateien am Pi; nativer Boot, Richtlinien,
+Abrechnung, DE/EN und unabhaengige HTTPS-/Hashpruefung bestanden.52 Kopiechecks,
+358 Bestandstabellen erhalten, danach366Tabellen einschliesslich acht neuer.
+Vorhandener DEV-Scheduler bleibt aktiv, kein doppelter Kostentimer; keine
+PROD-Schluessel oder Vektorbindung nach DEV kopiert. Stage/PROD anschliessend
+ebenfalls angewandt, PROD ausschliesslich ueber Gate293. Normalimport bleibt
+beendet, Ledger61 unveraendert. [Release und verbleibende Einrichtung](CLUBUNIO-AI-PLATFORM-RELEASE-20261211.md).
+
 ## PROD: alle 3362 Bexio-Rechnungen zugeordnet und live geprueft (11.12.2026)
 
 Auch die letzten zwei Rechnungen mit geloeschtem Stammkontakt anhand der
