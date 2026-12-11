@@ -1,0 +1,63 @@
+{
+  "status": "applied_and_live_verified",
+  "release_id": "19ba57971f574b4cae28b85d732bf110",
+  "source_commit": "b9ca6afc32a427caae79da513ca164f22168854c",
+  "completed_utc": "2026-12-10T23:25:59.325853+00:00",
+  "live_verified_at": "2026-12-11T00:26:46+01:00",
+  "database": "clubunio_prod",
+  "app_user": "clubunio-prod",
+  "domain_copy_checks": 19454,
+  "native_gate_checks": 285,
+  "app_user_apply_checks": 19449,
+  "app_user_live_checks": 12,
+  "schema_sha256": "2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf",
+  "runtime_baseline_mismatches": [],
+  "repeat_writes": 0,
+  "copy_source_delta": {
+    "inserted": 0,
+    "updated": 0,
+    "missing_review": 0,
+    "conflicts": 0
+  },
+  "copy_tables": 362,
+  "other_tables_preserved": 356,
+  "existing_invoices_unchanged": 9744,
+  "existing_invoice_lines_unchanged": 9695,
+  "historical_invoice_bindings": 2,
+  "new_invoices": 2,
+  "original_pdfs_verified": 2,
+  "missing_master_contacts": 2,
+  "invented_contact_numbers": 0,
+  "invoice_categories_assigned": 1,
+  "invoice_seasons_assigned": 0,
+  "binding_source_snapshot_at": "2026-12-10T23:41:36+01:00",
+  "provider_financial_checked_at": "2026-12-11T00:27:16+01:00",
+  "provider_invoices_verified": 3362,
+  "payment_status_differences": 0,
+  "amount_differences": 0,
+  "remaining_invoice_import_attention": 0,
+  "bexio_states": {
+    "mirrored": 2945,
+    "preserved": 417
+  },
+  "gmail_visible_children": 2,
+  "alban_own_child_visible": true,
+  "test_accounts_active": {
+    "88": true,
+    "130": true,
+    "105": true,
+    "106": true
+  },
+  "igloo_boxes": 3,
+  "sfv_unknown_games_preserved": 16,
+  "sfv_placeholder_pitch_occupancies": 0,
+  "outdoor_training_occurrences": 1130,
+  "outdoor_training_overlap_pairs": 0,
+  "external_business_writes": 0,
+  "notifications": 0,
+  "normal_phpmaker_import_resumed": false,
+  "https_health": {
+    "https://app.clubunio.com/up": 200,
+    "https://my.svsissach.ch/up": 200
+  }
+}

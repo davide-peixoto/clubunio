@@ -1,5 +1,32 @@
 # ClubUnio
 
+## PROD: alle 3362 Bexio-Rechnungen zugeordnet und live geprueft (11.12.2026)
+
+Auch die letzten zwei Rechnungen mit geloeschtem Stammkontakt anhand der
+authentifizierten Originalempfaenger eindeutig zugeordnet. Auf frischer PROD-Kopie
+geprueft, ueber das Release-Gate tatsaechlich angewandt und beide PDFs live gelesen.
+Alle 3362 Belege: 0 Status-/Betraegdifferenzen und 0 offene Rechnungs-Importfaelle.
+Keine unbekannte Kontaktnummer erfunden, keine vorhandenen Rechnungen ueberschrieben.
+[PROD-Abnahme und verbleibende benoetigte Angaben](deploy/CLUBUNIO-PROD-BEXIO-ORPHAN-HISTORY-20261211.md).
+
+## Gesetzliche U18-Vertretungen auf PROD (11.12.2026)
+
+Genehmigte gesetzliche Vertretungen mit verifiziertem persönlichem Zugang
+erhalten die fünf Kinderdossierrechte automatisch bis zum 18. Geburtstag.
+Code-Release mit 285 Erhaltungsprüfungen, ohne Tabellenmigration.
+[Regel, Abnahme und Rückweg](deploy/CLUBUNIO-U18-REPRESENTATIVE-ACCESS-20261210.md).
+
+
+## PROD: Daten-Nacharbeit ausgefuehrt (10.12.2026)
+
+Zwölf weitere Elternbeziehungen korrigiert und einen Login mit vertippter E-Mail
+deaktiviert. Sechs Bexio-Identitaeten bestaetigt, sechs Rechnungen neu uebernommen,
+ein vorhandenes Original erhalten.3360 zugeordnete Rechnungen aktuell verglichen:
+keine ungeklaerten Status-/Betraegdifferenzen.16 SFV-Datumsplatzhalter belegen
+keinen Platz;1130 Aussentrainingsvorkommen ohne Ueberlappung. Nach Kopie19478/
+Gate285 auf echter PROD angewandt, separat30 App-Benutzerchecks bestanden.
+[Live-Nachweis und verbleibende benoetigte Angaben](deploy/CLUBUNIO-PROD-DATA-COMPLETION-20261210.md).
+
 ## PROD: Igloo und323 Elternbeziehungen produktiv uebernommen (10.12.2026)
 
 Nach Kopie358 und erneutem Release-Gate auf der echten `clubunio_prod`

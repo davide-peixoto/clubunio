@@ -42,7 +42,7 @@ final class MobileController
     public function context(Request $r)
     {
         $actor = $this->actor($r);
-        $tenants = $actor->tenants()->get()->filter(fn ($t) => app(MemberAccessService::class)->canEnter($actor, $t));
+        $tenants = $actor->tenants()->get()->filter(fn ($t) => app(MobileAccess::class)->canEnter($actor, $t));
         $bound = app(\App\ClubUnio\Services\TenantDomainService::class)->resolve($r);
         $language = app(MobileLanguages::class)->forAccount($actor);
         $aiOperations = array_fill_keys(['translate','correct','friendly','shorten','check'], true);

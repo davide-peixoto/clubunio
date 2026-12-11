@@ -25,6 +25,7 @@ final class MobileAccountController
             'keybox_tenants' => app(MobileKeyboxService::class)->profileTenants($actor,
                 app(\App\ClubUnio\Services\TenantDomainService::class)->resolve($request)),
             'privacy_controls_available' => \Illuminate\Support\Facades\Schema::connection('clubunio')->hasTable('clubora.chat_parental_consents'),
+            'parent_access_available' => app(\App\ClubUnio\Services\ParentAccessService::class)->enabled() && ! $actor->api_only,
             'keycloak_account_url' => KeycloakAccountConsole::url(),
             'password_change' => !config('clubunio-verein-oidc.only'), 'push' => app(MobilePushReady::class)->available($request), 'registration' => false,
             'password_reset' => false]]);

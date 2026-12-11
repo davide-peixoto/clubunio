@@ -9,6 +9,17 @@ use Illuminate\Support\Facades\DB;
 final class BexioContactBindings
 {
     public const OPERATION = 'bexio_contact_identity_binding';
+    public const HISTORICAL_OPERATION = 'bexio_historical_invoice_identity_binding';
+
+    public static function invoiceHash(array $invoice): string
+    {
+        $values = [];
+        foreach (['id', 'document_nr', 'contact_id', 'contact_address', 'currency_id', 'is_valid_from'] as $field) {
+            $values[$field] = (string) ($invoice[$field] ?? '');
+        }
+
+        return hash('sha256', json_encode($values, JSON_THROW_ON_ERROR));
+    }
 
     public static function memberHash(Member $member): string
     {
@@ -107,5 +118,56 @@ final class BexioContactBindings
         }
 
         return [$member, null];
+    }
+
+    /** A deleted master contact does not erase the authenticated original invoice address. */
+    public function historicalRecords(int $tenantId, string $hash, array $invoice, iterable $rows, array $members): ?array
+    {
+        $targets = [];
+        $keys = ['version', 'active', 'tenant_id', 'target_id', 'connection_hash', 'invoice_id', 'contact_id',
+            'currency_id', 'currency_code', 'member_sha256', 'invoice_sha256'];
+        foreach ($rows as $row) {
+            $data = json_decode($row->after_value, true);
+            $entry = $data['invoice_binding'] ?? null;
+            $b = $entry['binding'] ?? null;
+            if (($data['operation'] ?? null) !== self::HISTORICAL_OPERATION || ! is_array($b)
+                || count($b) !== count($keys) || array_diff(array_keys($b), $keys)
+                || ($b['version'] ?? null) !== 1 || ! is_bool($b['active'] ?? null)
+                || ($b['tenant_id'] ?? null) !== $tenantId || ($b['connection_hash'] ?? null) !== $hash
+                || ! is_int($b['target_id'] ?? null) || $b['target_id'] <= 0
+                || ($b['currency_code'] ?? null) !== 'CHF' || ! is_string($entry['signature'] ?? null)) continue;
+            $valid = true;
+            foreach (['invoice_id', 'contact_id', 'currency_id'] as $field) {
+                if (! is_string($b[$field] ?? null) || ! preg_match('/^[1-9][0-9]{0,19}$/D', $b[$field])) $valid = false;
+            }
+            foreach (['member_sha256', 'invoice_sha256', 'connection_hash'] as $field) {
+                if (! is_string($b[$field] ?? null) || ! preg_match('/^[a-f0-9]{64}$/D', $b[$field])) $valid = false;
+            }
+            if (! $valid || ! hash_equals(self::seal($b)['signature'], $entry['signature'])
+                || (int) $row->object_id !== $b['target_id'] || $b['invoice_id'] !== (string) ($invoice['id'] ?? '')
+                || $b['contact_id'] !== (string) ($invoice['contact_id'] ?? '')
+                || $b['currency_id'] !== (string) ($invoice['currency_id'] ?? '')
+                || ! hash_equals($b['invoice_sha256'], self::invoiceHash($invoice))) continue;
+            $member = $members[$b['target_id']] ?? null;
+            if (! $member || (int) $member->tenant_id !== $tenantId || ! hash_equals($b['member_sha256'], self::memberHash($member))) continue;
+            if (! $b['active']) unset($targets[$member->id]);
+            else $targets[$member->id] = ['member' => $member, 'currency' => ['id' => $b['currency_id'], 'name' => 'CHF']];
+        }
+
+        return count($targets) === 1 ? reset($targets) : null;
+    }
+
+    public function historical(Tenant $tenant, string $hash, array $invoice): ?array
+    {
+        $db = DB::connection('clubunio');
+        if (! $db->getSchemaBuilder()->hasTable('clubora.object_changes')) return null;
+        $rows = $db->table('clubora.object_changes')->where('tenant_id', $tenant->id)->where('object_type', 'members')
+            ->where('after_value->operation', self::HISTORICAL_OPERATION)
+            ->where('after_value->invoice_binding->binding->invoice_id', (string) ($invoice['id'] ?? ''))
+            ->orderBy('id')->get(['object_id', 'after_value']);
+        if ($rows->isEmpty()) return null;
+        $members = Member::withoutGlobalScopes()->where('tenant_id', $tenant->id)->whereIn('id', $rows->pluck('object_id'))->get()->keyBy('id')->all();
+
+        return $this->historicalRecords((int) $tenant->id, $hash, $invoice, $rows, $members);
     }
 }

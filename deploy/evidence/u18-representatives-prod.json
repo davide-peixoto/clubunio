@@ -1,0 +1,35 @@
+{
+  "status": "activated",
+  "private_proof": "/root/clubunio-svs-production/release-checks/8c81c9b17f6245fa9961d7e712f75def/apply-b0361e3b0fac4a8188efed38418e2e60/proof.json",
+  "schema_sha256": "2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf",
+  "gate": {
+    "status": "passed",
+    "schema_sha256": "2b17f9e420616e62670e71ccde40970255fed74ed25fdc6ed698c7810c0054cf",
+    "snapshot_sha256": "73adf80a15a931c1c90dadac2c81187510582346de112dadef40a46c9e571a02",
+    "backup_sha256": "5eb6a461767959a1bd6ac6b81438c7286189baaff984c92f7ef25faf04ce34ca",
+    "merge": {
+      "inserted": 0,
+      "updated": 0,
+      "missing_review": 0,
+      "conflicts": 0
+    },
+    "mapping_version": "e3a5c7251a07a870f7b5c138620b0920238be8469eeef291ff62c74bf9f8928b",
+    "repeat_writes": 0,
+    "native_checks": 285,
+    "live_writes": false,
+    "plan_sha256": "582f8a134486609dda61ce8e32ef22e414f8f8d89639985a9ccb69d306dc2405",
+    "release_id": "8c81c9b17f6245fa9961d7e712f75def",
+    "source_commit": "370d225585635f824f040046b2f8e4691cc06df4",
+    "completed_utc": "2026-12-10T23:14:36.296869+00:00",
+    "gate_sha256": "c16e8e3f7da4b3ca26a58ceec7f33a64ca05efa70e80446e9adcc5fbf826f154",
+    "runtime_baseline_mismatches": []
+  },
+  "native": {
+    "read_only": true,
+    "eligible_minor_links": 3,
+    "checks": 17,
+    "files": 5,
+    "https_health": 200,
+    "backup": "/root/clubunio-releases/u18-representatives-d828f8efd4a6460da7225ccc5c8aea03/before-ngn_1jv8"
+  }
+}

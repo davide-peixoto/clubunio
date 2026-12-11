@@ -71,7 +71,7 @@ final class ParentAccessPolicy
 
     private function assertRight(string $right): void
     {
-        if ($right !== 'legacy' && ! in_array($right, RepresentativeService::RIGHTS, true)) throw new \InvalidArgumentException('Unknown representative right');
+        if (! in_array($right, ['legacy', 'entry', ...RepresentativeService::RIGHTS], true)) throw new \InvalidArgumentException('Unknown representative right');
     }
 
     /** One source of truth for synchronization, SQL scopes and object decisions. */
@@ -111,13 +111,37 @@ final class ParentAccessPolicy
                     ->whereColumn('other_r.id', '!=', 'r.id')->where('other_r.state', 'approved')
                     ->whereColumn('other_c.login_email', 'c.login_email');
             });
-        foreach ($right === 'legacy' ? RepresentativeService::RIGHTS : [$right] as $capability) $query->where('r.right_'.$capability, true);
+        $this->scopeRepresentativeRights($query, $right, 'canonical_member.birth_date');
         if ($requireMembership) {
             $query->whereExists(fn ($q) => $q->selectRaw('1')->from('clubora.tenant_accounts as canonical_membership')
                 ->whereColumn('canonical_membership.tenant_id', 'r.tenant_id')->whereColumn('canonical_membership.account_id', 'p.account_id')
                 ->where('canonical_membership.portal_enabled', true)->where('canonical_membership.role', '!=', 'profile'));
         }
         return $query;
+    }
+
+    /** Legal representatives inherit all dossier rights only during the child's minority. */
+    public function scopeRepresentativeRights($query, string $right, string $birthColumn): void
+    {
+        $this->assertRight($right);
+        $today = now('Europe/Zurich')->toDateString();
+        $birth = $query->getGrammar()->wrap($birthColumn);
+        $query->where(function ($rights) use ($right, $birthColumn, $birth, $today) {
+            $rights->where(function ($minor) use ($birthColumn, $birth, $today) {
+                $minor->where('r.is_legal', true)->where($birthColumn, '<=', $today)
+                    ->whereRaw($this->birthdayComparison($birth, '>'), [$today]);
+            })->orWhere(function ($explicit) use ($right) {
+                if ($right === 'entry') {
+                    foreach (RepresentativeService::RIGHTS as $capability) {
+                        $explicit->orWhere('r.right_'.$capability, true);
+                    }
+                    return;
+                }
+                foreach ($right === 'legacy' ? RepresentativeService::RIGHTS : [$right] as $capability) {
+                    $explicit->where('r.right_'.$capability, true);
+                }
+            });
+        });
     }
 
     private function legacyScope($query, string $linkAlias, string $memberAlias): void

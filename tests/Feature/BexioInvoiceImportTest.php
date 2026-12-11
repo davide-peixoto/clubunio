@@ -185,6 +185,42 @@ SQL);
         return app(BexioInvoiceImportService::class)->run($this->actor, $this->tenant, $this->hash, $size, $pages);
     }
 
+    public function test_signed_original_invoice_identity_imports_a_deleted_contact_without_fabricating_its_number(): void
+    {
+        $this->remote(10, ['contact_id' => 6, 'contact_address' => 'Synthetic original customer address']);
+        $this->missingContacts = [6];
+        $member = Member::findOrFail(101);
+        $binding = ['version' => 1, 'active' => true, 'tenant_id' => 1, 'target_id' => 101,
+            'connection_hash' => $this->hash, 'invoice_id' => '10', 'contact_id' => '6', 'currency_id' => '1',
+            'currency_code' => 'CHF', 'member_sha256' => \App\ClubUnio\Services\BexioContactBindings::memberHash($member),
+            'invoice_sha256' => \App\ClubUnio\Services\BexioContactBindings::invoiceHash($this->invoices[10])];
+        $this->db->table('clubora.object_changes')->insert(['tenant_id' => 1, 'actor_id' => 1,
+            'object_type' => 'members', 'object_id' => 101, 'after_value' => json_encode([
+                'operation' => \App\ClubUnio\Services\BexioContactBindings::HISTORICAL_OPERATION,
+                'invoice_binding' => \App\ClubUnio\Services\BexioContactBindings::seal($binding),
+            ])]);
+        $result = $this->runImport();
+        $this->assertSame(1, $result['imported']);
+        $this->assertSame(0, $result['attention']);
+        $this->assertNull($result['error_code']);
+        $metadata = $this->db->table('clubora.bexio_invoice_imports')->sole();
+        $this->assertSame('mirrored', $metadata->state);
+        $this->assertNull($metadata->contact_number);
+        $this->assertSame('6', $metadata->contact_id);
+        $this->assertSame(101, (int) Invoice::sole()->member_id);
+        $this->assertSame(42, (int) $member->fresh()->member_number);
+        $this->assertSame('5', $member->fresh()->bexio_contact_id);
+        $this->assertStringStartsWith('%PDF-', app(BexioInvoiceImportService::class)->pdf($this->actor, $this->tenant, Invoice::sole()->id));
+        $this->runImport();
+        $this->assertSame(1, Invoice::count());
+        $this->invoices[10]['contact_address'] = 'Different original recipient';
+        $result = $this->runImport();
+        $this->assertSame(1, $result['attention']);
+        $this->assertSame(1, Invoice::count());
+        Mail::assertNothingSent();
+        Notification::assertNothingSent();
+    }
+
     public function test_missing_historical_contact_is_attention_and_other_invoices_continue(): void
     {
         $this->remote(10, ['contact_id' => 6]);

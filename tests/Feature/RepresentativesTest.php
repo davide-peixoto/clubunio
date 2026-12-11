@@ -540,7 +540,7 @@ SQL);
         $this->assertSame('approved', $link->state);
         $this->assertSame($row->id, $link->representative_id);
         $this->assertTrue(app(ParentAccessPolicy::class)->effective($link, $this->child, 'view'));
-        foreach (['schedule','documents','billing','update','legacy'] as $right) $this->assertFalse(app(ParentAccessPolicy::class)->effective($link, $this->child, $right));
+        foreach (['schedule','documents','billing','update','legacy'] as $right) $this->assertTrue(app(ParentAccessPolicy::class)->effective($link, $this->child, $right));
         $this->verify();
         $this->assertSame(1, DB::connection('clubunio')->table('clubora.account_member_links')->count());
     }
@@ -695,15 +695,92 @@ SQL);
         $this->assertSame('Mother', $service->relationOptions($this->tenant)[1]);
     }
 
+    public function test_approved_legal_minor_access_is_automatic_and_stops_at_adulthood_or_revocation(): void
+    {
+        $row = $this->save();
+        $db = DB::connection('clubunio');
+        $representatives = $db->table('clubora.member_representatives')->where('id', $row->id);
+        $representatives->update(['right_view' => false]);
+        $this->verify();
+        $link = $this->link();
+        $policy = app(ParentAccessPolicy::class);
+
+        $scoped = function (string $right) use ($db, $link, $policy): bool {
+            $query = $db->table('clubora.account_member_links as l')
+                ->join('clubora.members as m', 'm.id', '=', 'l.member_id')->where('l.id', $link->id);
+            $policy->scope($query, 'l', 'm', $right);
+            return $query->exists();
+        };
+        foreach ([...RepresentativeService::RIGHTS, 'legacy'] as $right) {
+            $this->assertTrue($policy->effective($link, $this->child, $right));
+            $this->assertTrue($scoped($right));
+        }
+
+        $representatives->update(['login_enabled' => false]);
+        $this->assertFalse($scoped('documents'));
+        $representatives->update(['login_enabled' => true, 'valid_until' => '2026-11-29']);
+        $this->assertFalse($scoped('documents'));
+        $representatives->update(['valid_until' => null]);
+        $db->table('clubora.members')->where('id', 1)->update(['birth_date' => '2008-11-30']);
+        $db->table('clubora.account_member_links')->where('id', $link->id)->update([
+            'adult_consent_at' => '2026-11-30', 'adult_consent_by' => 1, 'adult_consent_source' => 'member',
+        ]);
+        $this->assertFalse($policy->effective($link, $this->child, 'documents'));
+        $this->assertFalse($scoped('documents'));
+        $representatives->update(['right_documents' => true]);
+        $this->assertTrue($scoped('documents'));
+        $this->assertFalse($policy->effectiveDocumentSigning($link, $this->child));
+        $representatives->update(['state' => 'revoked']);
+        $this->assertFalse($scoped('documents'));
+    }
+
     public function test_each_right_is_live_and_never_implies_another_capability(): void
     {
-        $row = $this->save(); $this->verify(); $link = $this->link();
+        $this->save(['name' => 'Other legal guardian', 'email' => 'legal@example.invalid', 'login_email' => null, 'login_enabled' => false]);
+        $row = $this->save(['is_legal' => false]); $this->verify(); $link = $this->link();
         foreach (RepresentativeService::RIGHTS as $right) {
             $values = array_fill_keys(array_map(fn ($name) => 'right_'.$name, RepresentativeService::RIGHTS), false);
             $values['right_'.$right] = true;
             DB::connection('clubunio')->table('clubora.member_representatives')->where('id', $row->id)->update($values);
             foreach (RepresentativeService::RIGHTS as $tested) $this->assertSame($right === $tested, app(ParentAccessPolicy::class)->effective($link, $this->child, $tested));
         }
+    }
+
+    public function test_schedule_only_representative_can_enter_mobile_without_dossier_access(): void
+    {
+        $this->save(['name' => 'Legal guardian', 'email' => 'legal@example.invalid', 'login_email' => null, 'login_enabled' => false]);
+        $row = $this->save(['is_legal' => false, 'right_view' => false, 'right_schedule' => true]);
+        $this->verify();
+
+        $access = app(\App\ClubUnio\Services\MemberAccessService::class);
+        $mobile = app(\App\ClubUnio\Mobile\MobileAccess::class);
+        $this->assertFalse($access->canEnter($this->parent, $this->tenant));
+        $this->assertTrue($mobile->canEnter($this->parent, $this->tenant));
+        $this->assertTrue($access->represented($this->parent, $this->tenant, false, 'schedule')->whereKey(1)->exists());
+        $this->assertFalse($access->represented($this->parent, $this->tenant, false, 'view')->whereKey(1)->exists());
+
+        $profile = app(ParentAccessService::class)->profile($this->parent, $this->tenant);
+        $this->assertSame(['schedule'], $profile['Children'][0]['Rights']);
+        $this->assertSame('approved', $profile['Children'][0]['State']);
+        $this->assertFalse($profile['Children'][0]['CanReadInvoices']);
+
+        DB::connection('clubunio')->table('clubora.member_representatives')->where('id', $row->id)->update(['login_enabled' => false]);
+        $this->assertFalse($mobile->canEnter($this->parent, $this->tenant));
+    }
+
+    public function test_mobile_contact_projection_uses_current_contacts_without_exposing_grants(): void
+    {
+        $this->save();
+        $this->save(['name' => 'Past contact', 'email' => 'past@example.invalid', 'login_email' => null,
+            'login_enabled' => false, 'is_legal' => false, 'valid_until' => '2026-11-29']);
+        app()->setLocale('en');
+
+        $data = app(\App\ClubUnio\Mobile\MobileMemberData::class);
+        $this->assertSame([[
+            'name' => 'Guardian', 'contact_name' => null, 'email' => 'guardian@example.invalid',
+            'mobile' => null, 'is_legal' => true, 'relation_label' => 'Mother',
+        ]], $data->representativeContacts($this->tenant, 1));
+        $this->assertSame([], $data->representativeContacts($this->tenant, 2));
     }
 
     public function test_inactive_or_api_only_accounts_and_archived_members_cannot_keep_canonical_access(): void

@@ -99,4 +99,38 @@ final class BexioContactBindingsTest extends TestCase
         $index = $adapter->records(12, $binding['connection_hash'], [$this->row($binding), $this->row($revoked)], [5 => $member], []);
         self::assertNull($adapter->resolve($index, $contact));
     }
+
+    public function test_historical_invoice_signatures_require_exact_original_party_currency_and_member(): void
+    {
+        [$member, , $contactBinding] = $this->fixture(); $adapter = new BexioContactBindings;
+        $invoice = ['id' => 900, 'contact_id' => 71, 'currency_id' => 1, 'document_nr' => 'RE-900',
+            'contact_address' => 'Original recipient, Example 12', 'is_valid_from' => '2026-01-01'];
+        $binding = ['version' => 1, 'active' => true, 'tenant_id' => 12, 'target_id' => 5,
+            'connection_hash' => $contactBinding['connection_hash'], 'invoice_id' => '900', 'contact_id' => '71',
+            'currency_id' => '1', 'currency_code' => 'CHF', 'member_sha256' => BexioContactBindings::memberHash($member),
+            'invoice_sha256' => BexioContactBindings::invoiceHash($invoice)];
+        $row = fn ($b) => (object) ['object_id' => $b['target_id'], 'after_value' => json_encode([
+            'operation' => BexioContactBindings::HISTORICAL_OPERATION, 'invoice_binding' => BexioContactBindings::seal($b),
+        ])];
+        $resolve = fn ($rows, $remote = null, $models = null, $tenant = 12, $hash = null) => $adapter->historicalRecords(
+            $tenant, $hash ?? $binding['connection_hash'], $remote ?? $invoice, $rows, $models ?? [5 => $member]);
+        self::assertSame($member, $resolve([$row($binding)])['member']);
+        self::assertNull($resolve([], $invoice));
+        self::assertNull($resolve([$row($binding)], tenant: 13));
+        self::assertNull($resolve([$row($binding)], hash: str_repeat('b', 64)));
+        foreach (['id', 'contact_id', 'contact_address', 'document_nr', 'currency_id', 'is_valid_from'] as $key) {
+            self::assertNull($resolve([$row($binding)], array_replace($invoice, [$key => 'changed'])), $key);
+        }
+        self::assertNull($resolve([$row(array_replace($binding, ['currency_code' => 'EUR']))]));
+        self::assertNull($resolve([$row($binding), $row(array_replace($binding, ['active' => false]))]));
+        $changed = clone $member; $changed->email = 'another@example.invalid';
+        self::assertNull($resolve([$row($binding)], models: [5 => $changed]));
+        $forged = $row($binding); $data = json_decode($forged->after_value, true);
+        $data['invoice_binding']['signature'] = str_repeat('0', 64); $forged->after_value = json_encode($data);
+        self::assertNull($resolve([$forged]));
+        $other = clone $member; $other->id = 6;
+        $second = array_replace($binding, ['target_id' => 6, 'member_sha256' => BexioContactBindings::memberHash($other)]);
+        self::assertNull($resolve([$row($binding), $row($second)], models: [5 => $member, 6 => $other]));
+        self::assertSame($member, $resolve([$row($binding)], array_replace($invoice, ['kb_item_status_id' => 9]))['member']);
+    }
 }

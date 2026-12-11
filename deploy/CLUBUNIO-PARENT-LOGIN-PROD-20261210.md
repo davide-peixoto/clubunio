@@ -1,5 +1,11 @@
 # PROD: Kindersicht nach Vertreter-Migration (10.12.2026)
 
+Aktueller Folgeabgleich10.12.: weitere Eltern-/Bexio-Korrekturen auf PROD angewandt,
+3360 Bindungen ohne ungeklaerte Status-/Betraegdifferenz live bestaetigt;
+2 fehlende Bexio-Kontakte und konkrete Familienangaben bleiben offen.
+[Neuer aktueller PROD-Nachweis](CLUBUNIO-PROD-DATA-COMPLETION-20261210.md).
+Die folgenden bisherigen Zaehler beschreiben die jeweils fruehere Abnahme.
+
 Aktualisierung spaeter am10.12.:323 weitere Elternbeziehungen und drei Igloo-Boxen
 auf PROD angewandt und live nachgelesen;20 Elternbeziehungen und Hardwaretest
 bleiben offen. Die folgenden Zahlen sind der historische Stand vor diesem Paket.

@@ -1,5 +1,37 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## PROD: alle 3362 Bexio-Rechnungen zugeordnet und live geprueft (11.12.2026)
+
+Auch die letzten zwei Rechnungen mit geloeschtem Stammkontakt anhand der
+authentifizierten Originalempfaenger eindeutig zugeordnet. Auf frischer PROD-Kopie
+geprueft, ueber das Release-Gate tatsaechlich angewandt und beide PDFs live gelesen.
+Alle 3362 Belege: 0 Status-/Betraegdifferenzen und 0 offene Rechnungs-Importfaelle.
+Keine unbekannte Kontaktnummer erfunden, keine vorhandenen Rechnungen ueberschrieben.
+[PROD-Abnahme und verbleibende benoetigte Angaben](CLUBUNIO-PROD-BEXIO-ORPHAN-HISTORY-20261211.md).
+
+## Gesetzliche U18-Vertretungen auf PROD (11.12.2026)
+
+Genehmigte gesetzliche Vertretungen mit verifiziertem persönlichem Zugang
+erhalten die fünf Kinderdossierrechte automatisch bis zum 18. Geburtstag.
+Code-Release mit 285 Erhaltungsprüfungen, ohne Tabellenmigration.
+[Regel, Abnahme und Rückweg](CLUBUNIO-U18-REPRESENTATIVE-ACCESS-20261210.md).
+
+
+## PROD: weitere Daten-Nacharbeit angewandt (10.12.2026)
+
+- [x]12 weitere Elternbeziehungen freigegeben,1 falschen Tippfehler-Login deaktiviert.
+- [x] Zwei historische Kontakte bereits persoenlich abgedeckt; Alban/Gmail-Kindersicht bestaetigt.
+- [x]6 eindeutige Bexio-Identitaetsbindungen,6 neue Rechnungen,1 vorhandenes Original erhalten.
+- [x]7 Kategorien/2 Saisons ergaenzt,3360 Bindungen finanziell geprueft: Status0/Betrag0unklar.
+- [x]16 offiziell noch unterminierte SFV-Spiele ohne falsche Platzbelegung;1130 Aussentrainingsvorkommen/0 Ueberlappung.
+- [x] Kopie19478/354 andere Tabellen erhalten; Gate285/Repeat0 und30 echte PROD-App-Benutzerchecks.
+- [ ] Fuer3 Familien eindeutigen Eltern-Login festlegen;6 Beziehungsangaben auf4 Kinder verteilt.
+- [x]2 geloeschte Bexio-Kontakte ueber signierte Originalrechnungsidentitaet geloest; keine offenen Rechnungs-Importfaelle. Historisch fehlende Perioden/Mischleistungen erhalten.
+- [ ] Physischer Igloo-PIN-/Schlosstest durch Betreiber.
+
+Tatsaechlich auf clubunio_prod angewandt; keine Wiederaufnahme des PHPMaker-Abgleichs.
+[Details und Nachweise](CLUBUNIO-PROD-DATA-COMPLETION-20261210.md).
+
 ## PROD: Igloo und Eltern-Loginabgleich (10.12.2026)
 
 - [x] Drei Igloo-Geraete aus autorisiertem PHPMaker-Bestand verschluesselt uebernommen.
@@ -7,7 +39,7 @@
 - [x]323 initiale eindeutige gesetzliche Elternbeziehungen ueber bestehenden Dienst vorbereitet.
 - [x] Kopie358 Checks/356 unveraenderte Tabellen; Release-Gate vor echter PROD-Anwendung.
 - [x] Als tatsaechlicher PROD-App-Benutzer nachgelesen: drei Boxen,323 Beziehungen, zwei Gmail-Kinder.
-- [ ]20 unvollstaendige/mehrdeutige Elternbeziehungen einzeln klaeren.
+- [x]20 ehemalige Restzeilen einzeln abgeglichen;12 korrigiert,2 abgedeckt,6 benoetigen Angaben (siehe Folgeabgleich).
 - [ ] Physischer Igloo-PIN-/Schlosstest; bisher keine PIN erzeugt.
 
 Kein normaler PHPMaker-Delta-Lauf, keine automatische Kontoaktivierung.
@@ -32,7 +64,7 @@ Vor Push vollstaendiger isolierter Gesamtlauf, danach neue GitHub-Checks pruefen
 - [x] Zwei bestaetigte Vaterbeziehungen nach Kopie23/Gate285 korrigiert.
 - [x] Zwoelf PROD-App-Benutzerchecks: beide Kinder in Liste/Teamprojektion/Dossier.
 - [x] Rolle, Mitglieder-/Rechnungsempfaengerdaten und andere Rechte erhalten.
-- [ ]343 weitere gesetzliche Vertretungsbeziehungen: gesonderter Loginabgleich.
+- [x]343 initiale Vertretungszeilen gesondert abgeglichen; aktuelle Restangaben im Folgeabgleich benannt.
 - [ ] Bei kommenden Testpersonen Elternrechte zusaetzlich zur Keycloak-Einladung pruefen.
 
 Die fruehere Liste0offen betraf Rechnungsempfaenger, keinen vollstaendigen
@@ -48,9 +80,9 @@ Eltern-Loginabschluss. [Nachweis und Grenzen](CLUBUNIO-PARENT-LOGIN-PROD-2026121
 - [x] Rechnungsempfaenger-/Anmeldungsreview0 offen,34 Planlinks,0 Aussentrainingskonflikte.
 - [x] Keycloak-Service, SMTP-TLS/Auth, Bexio-JSON/PDF und beide PROD-Urspruenge geprueft.
 - [ ] Weitere Testpersonen nach Betreiberliste aktivieren; persoenliche Geraeteabnahme.
-- [ ] Igloo: persoenliche Boxen/Grants, Betriebsfreigaben und Hardwareabnahme.
-- [ ] Sieben Spielueberlappungspaare mit00:00-Platzhalterzeiten fachlich terminieren.
-- [ ] Acht Bexio-Bindungs-/404-Faelle,13 mehrdeutige Rechnungsklassifikationen.
+- [x] Igloo:3 persoenliche Boxen/Grants und Betriebsfreigaben angewandt; Hardwaretest separat offen.
+- [x] Sieben Scheinueberlappungspaare aus16 SFV-Datumsplatzhaltern behoben; offizielle Anspielzeiten bleiben unveroeffentlicht.
+- [x] Sechs von acht Bexio-Faellen eindeutig zugeordnet;2 fehlende Kontakte und13 historische Informationsluecken separat benannt.
 - [ ] Oeffentliche Selbst-/Vereinsregistrierung auf Kundendomain separat abnehmen.
 
 Hallentermine/Platzsperren erhalten; alte Elternkandidaten nicht pauschal freigegeben.
