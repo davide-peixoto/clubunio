@@ -46,7 +46,7 @@ final class KeycloakApplicantGatewayTest extends TestCase
         Http::assertSent(fn ($r) => $r->method() === 'GET' && $r->url() === self::USERS.'?email=applicant%40example.invalid&exact=true');
         Http::assertSent(fn ($r) => $r->method() === 'POST' && $r->url() === self::USERS && $r->data() === [
             'username' => self::EMAIL, 'email' => self::EMAIL, 'enabled' => true, 'emailVerified' => false,
-            'requiredActions' => ['VERIFY_EMAIL', 'UPDATE_PASSWORD', 'CONFIGURE_TOTP'],
+            'requiredActions' => ['VERIFY_EMAIL', 'UPDATE_PASSWORD'],
             'attributes' => ['locale' => [$locale]], 'firstName' => 'Ana', 'lastName' => 'Silva',
         ]);
         Http::assertSentCount(3);
@@ -100,7 +100,7 @@ final class KeycloakApplicantGatewayTest extends TestCase
             return $r->method() === 'PUT' && parse_url($r->url(), PHP_URL_PATH) === '/admin/realms/test/users/'.self::ID.'/execute-actions-email'
                 && $query === ['lifespan' => '604800', 'client_id' => 'synthetic-club',
                     'redirect_uri' => 'https://club.test/vereinslogin/oidc/start']
-                && $r->data() === ['VERIFY_EMAIL', 'UPDATE_PASSWORD', 'CONFIGURE_TOTP'];
+                && $r->data() === ['VERIFY_EMAIL', 'UPDATE_PASSWORD'];
         });
         Http::assertSentCount(3);
     }
@@ -111,7 +111,7 @@ final class KeycloakApplicantGatewayTest extends TestCase
             self::USERS.'/'.self::ID => Http::response(['id' => self::ID, 'email' => self::EMAIL, 'enabled' => true, 'emailVerified' => true]),
             self::USERS.'/'.self::ID.'/execute-actions-email?*' => Http::response(null, 204)]);
         app(KeycloakMigrationGateway::class)->inviteApplicant(self::ID, self::EMAIL, 'de');
-        Http::assertSent(fn ($r) => $r->method() === 'PUT' && $r->data() === ['UPDATE_PASSWORD', 'CONFIGURE_TOTP']);
+        Http::assertSent(fn ($r) => $r->method() === 'PUT' && $r->data() === ['UPDATE_PASSWORD']);
     }
 
     public static function unsafeRecipients(): array

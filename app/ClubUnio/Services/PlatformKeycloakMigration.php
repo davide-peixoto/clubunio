@@ -65,7 +65,7 @@ final class PlatformKeycloakMigration
             if ($row) {
                 return [$row->subject, $names];
             }
-            $subject = $gateway->create($item['email'], $names);
+            $subject = $gateway->create($item['email'], $names, $this->requireTotp($account));
             if ($subject !== null) {
                 $db->table('clubora.keycloak_migrations')->insert(['account_id' => $item['id'],
                     'issuer' => config('clubunio-verein-oidc.issuer'), 'subject' => $subject, 'email' => $item['email']]);
@@ -77,10 +77,17 @@ final class PlatformKeycloakMigration
             return 'conflict';
         }
         [$subject, $names] = $recipient;
-        $gateway->invite($subject, $item['email'], $names);
+        $account = Account::findOrFail($item['id']);
+        $gateway->invite($subject, $item['email'], $names, $this->requireTotp($account));
         $db->table('clubora.keycloak_migrations')->where('account_id', $item['id'])->where('subject', $subject)->update(['invited_at' => now()]);
 
         return 'invited';
+    }
+
+    private function requireTotp(Account $account): bool
+    {
+        $policy = app(RoleMfaPolicy::class);
+        return ! $policy->enabled() || $policy->mandatory($account);
     }
 
     public function activate(\stdClass $claims, bool $freshMfa = false): ?int

@@ -73,7 +73,7 @@ final class KeycloakMigrationGateway
             return null;
         }
         $response = $http->post($users, ['username' => $email, 'email' => $email, 'enabled' => true,
-            'emailVerified' => false, 'requiredActions' => ['VERIFY_EMAIL', 'UPDATE_PASSWORD', 'CONFIGURE_TOTP'],
+            'emailVerified' => false, 'requiredActions' => ['VERIFY_EMAIL', 'UPDATE_PASSWORD'],
             'attributes' => ['locale' => [$locale]]]
             + array_intersect_key($names, array_flip(['firstName', 'lastName'])));
         if ($response->status() === 409) {
@@ -98,7 +98,8 @@ final class KeycloakMigrationGateway
             throw new RuntimeException('Invalid Keycloak applicant subject.');
         }
         [$http, $url, $user] = $this->recipient($subject, $email);
-        $actions = ['UPDATE_PASSWORD', 'CONFIGURE_TOTP'];
+        $this->updateInvitationProfile($http, $url, $user, [], removeTotp: true);
+        $actions = ['UPDATE_PASSWORD'];
         if (($user['emailVerified'] ?? false) !== true) {
             array_unshift($actions, 'VERIFY_EMAIL');
         }
@@ -110,7 +111,7 @@ final class KeycloakMigrationGateway
         }
     }
 
-    public function create(string $email, array $names = []): ?string
+    public function create(string $email, array $names = [], bool $requireTotp = true): ?string
     {
         [$http, $users] = $this->users();
         $existing = $http->get($users, ['email' => $email, 'exact' => 'true'])->throw()->json();
@@ -118,7 +119,7 @@ final class KeycloakMigrationGateway
             return null;
         }
         $response = $http->post($users, ['username' => $email, 'email' => $email, 'enabled' => true,
-            'emailVerified' => false, 'requiredActions' => ['VERIFY_EMAIL', 'UPDATE_PASSWORD', 'CONFIGURE_TOTP']]
+            'emailVerified' => false, 'requiredActions' => ['VERIFY_EMAIL', ...$this->passwordSetupActions($requireTotp)]]
             + array_intersect_key($names, array_flip(['firstName', 'lastName'])));
         if ($response->status() === 409) {
             return null;
@@ -131,12 +132,12 @@ final class KeycloakMigrationGateway
         return $match[1];
     }
 
-    public function invite(string $subject, string $email, array $names = []): void
+    public function invite(string $subject, string $email, array $names = [], bool $requireTotp = true): void
     {
         app(MessageDeliveryGate::class)->assertAllowed();
         [$http, $url, $user] = $this->recipient($subject, $email);
-        $this->fillMissingNames($http, $url, $user, $names);
-        $actions = ['UPDATE_PASSWORD', 'CONFIGURE_TOTP'];
+        $this->updateInvitationProfile($http, $url, $user, $names, removeTotp: ! $requireTotp);
+        $actions = $this->passwordSetupActions($requireTotp);
         if (($user['emailVerified'] ?? false) !== true) {
             array_unshift($actions, 'VERIFY_EMAIL');
         }
@@ -150,7 +151,7 @@ final class KeycloakMigrationGateway
     public function refreshNames(string $subject, string $email, array $names): void
     {
         [$http, $url, $user] = $this->recipient($subject, $email);
-        $this->fillMissingNames($http, $url, $user, $names);
+        $this->updateInvitationProfile($http, $url, $user, $names);
     }
 
     private function recipient(string $subject, string $email): array
@@ -164,7 +165,12 @@ final class KeycloakMigrationGateway
         return [$http, $url, $user];
     }
 
-    private function fillMissingNames(PendingRequest $http, string $url, array $user, array $names): void
+    private function passwordSetupActions(bool $requireTotp): array
+    {
+        return $requireTotp ? ['UPDATE_PASSWORD', 'CONFIGURE_TOTP'] : ['UPDATE_PASSWORD'];
+    }
+
+    private function updateInvitationProfile(PendingRequest $http, string $url, array $user, array $names, bool $removeTotp = false): void
     {
         $profile = array_intersect_key($user, array_flip(['username', 'email', 'firstName', 'lastName', 'attributes']));
         $changed = false;
@@ -173,6 +179,11 @@ final class KeycloakMigrationGateway
                 $profile[$key] = $names[$key];
                 $changed = true;
             }
+        }
+        $requiredActions = $user['requiredActions'] ?? [];
+        if ($removeTotp && in_array('CONFIGURE_TOTP', $requiredActions, true)) {
+            $profile['requiredActions'] = array_values(array_diff($requiredActions, ['CONFIGURE_TOTP']));
+            $changed = true;
         }
         // Keycloak replaces profile attributes on PUT; preserve all existing attributes.
         if ($changed && ($http->put($url, $profile)->status() !== 204)) {

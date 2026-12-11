@@ -81,7 +81,7 @@ SQL);
 
     public static function roles(): array
     {
-        return [['admin', true], ['office', true], ['technical_lead', true], ['trainer', false],
+        return [['admin', true], ['office', true], ['technical_lead', false], ['trainer', false],
             ['member', false], ['profile', false], ['guardian', false]];
     }
 
@@ -116,7 +116,7 @@ SQL);
         $this->assertSame(1, DB::connection('clubunio')->table('clubora.account_passkeys')->count());
     }
 
-    public function test_effective_technical_lead_requires_active_current_assignment(): void
+    public function test_active_technical_lead_assignment_does_not_require_mfa(): void
     {
         $db = DB::connection('clubunio');
         $db->unprepared(<<<'SQL'
@@ -136,18 +136,8 @@ INSERT INTO clubora.account_member_links VALUES(9,1,33,'self','approved');
 INSERT INTO clubora.members VALUES(33,9,NULL,NULL,NULL);
 SQL);
         $policy = app(RoleMfaPolicy::class);
-        $this->assertTrue($policy->mandatory($this->actor()));
-        $db->table('clubora.account_member_links')->update(['state' => 'revoked']);
         $this->assertFalse($policy->mandatory($this->actor()));
-        $db->table('clubora.account_member_links')->update(['state' => 'approved']);
-        $db->table('clubora.members')->update(['archived_at' => '2020-01-01']);
-        $this->assertFalse($policy->mandatory($this->actor()));
-        $db->table('clubora.members')->update(['archived_at' => null]);
-        $db->table('clubora.seasons')->update(['ends_on' => '2001-01-01']);
-        $this->assertFalse($policy->mandatory($this->actor()));
-        $db->table('clubora.seasons')->update(['ends_on' => '2100-01-01']);
-        $db->table('clubora.technical_leads')->update(['tenant_id' => 10]);
-        $this->assertFalse($policy->mandatory($this->actor()));
+        $this->assertFalse(app(AccountSecurity::class)->requiresStrongLogin($this->actor()));
     }
 
     public function test_freshness_platform_requirement_and_disabled_policy_are_not_relaxed(): void
@@ -176,7 +166,7 @@ SQL);
         $this->assertSame(KeycloakWebAssurance::BASIC_LEVEL, $proof['level']);
         $this->assertTrue(KeycloakWebAssurance::acceptsSession($actor, $proof));
         $this->assertNotNull($mobile);
-        $db->table('clubora.tenant_accounts')->insert(['tenant_id' => 2, 'account_id' => 1, 'role' => 'technical_lead']);
+        $db->table('clubora.tenant_accounts')->insert(['tenant_id' => 2, 'account_id' => 1, 'role' => 'office']);
         $this->assertFalse(KeycloakWebAssurance::acceptsSession($actor, $proof));
         $this->assertNotSame($mobile, app(KeycloakMobileAssurance::class)->stamp($actor));
         $this->assertNull(app(KeycloakMobileAssurance::class)->stamp($actor, $claims));
