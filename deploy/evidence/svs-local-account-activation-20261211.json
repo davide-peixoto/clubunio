@@ -1,0 +1,54 @@
+{
+  "release_id": "be186c3dacc6420280888ce9af60de60",
+  "source_commit": "dc02fe8f3d507e3cbe035b98e57784b994ff733e",
+  "completed_utc": "2026-12-11T16:55:47.194046+00:00",
+  "schema_sha256": "22dcaac19e599a43d7a24f2be62662a8c2a411cfaf99766ee86cf8f77e3dcc8d",
+  "native_preservation_checks": 293,
+  "copy_merge": {
+    "inserted": 0,
+    "updated": 0,
+    "missing_review": 0,
+    "conflicts": 0
+  },
+  "repeat_writes": 0,
+  "snapshot": {
+    "completed_utc": "2026-12-11T16:44:39+00:00",
+    "tables": 100,
+    "rows": 56611,
+    "verified_files": 102
+  },
+  "activated_accounts": 69,
+  "before": {
+    "accounts": 80,
+    "inactive": 69,
+    "portal_enabled": 9,
+    "migration_statuses": {
+      "ineligible": 72,
+      "active": 2,
+      "invited": 6
+    },
+    "keycloak_links": 2,
+    "recorded_migrations": 6
+  },
+  "after": {
+    "accounts": 80,
+    "inactive": 0,
+    "portal_enabled": 9,
+    "migration_statuses": {
+      "ineligible": 3,
+      "pending": 67,
+      "active": 2,
+      "invited": 6,
+      "invalid_email": 2
+    },
+    "keycloak_links": 2,
+    "recorded_migrations": 6
+  },
+  "health": {
+    "PROD": 200,
+    "SV Sissach": 200
+  },
+  "live_import_performed": false,
+  "keycloak_accounts_created": 0,
+  "activation_emails_sent": 0
+}

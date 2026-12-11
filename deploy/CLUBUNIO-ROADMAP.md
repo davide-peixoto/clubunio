@@ -1,5 +1,12 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## SV Sissach: 69 lokale Konten für die Einladungswahl aktiviert (11.12.2026)
+
+PROD-Aktivierung der lokalen Konten über den Release-Gate. Bestehende
+Rollen und Portalrechte erhalten. Kein Live-Import, kein Keycloak-Konto
+angelegt und keine Aktivierungs-E-Mail versendet.
+[Freigabe und Abnahme](CLUBUNIO-SVS-LOCAL-ACCOUNT-ACTIVATION-20261211.md).
+
 ## PROD: fehlende zweite Elternkontakte ergänzt (11.12.2026)
 
 Alle 2454 SV-Sissach-Mitglieder geprüft und 348 eindeutige Elternbeziehungen
