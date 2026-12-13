@@ -114,6 +114,35 @@ def add_reference_fields(frappe):
         create_custom_fields(additions, update=False)
 
 
+def ensure_swiss_budget_dimension(frappe):
+    """Fill the ERPNext v16 Budget column omitted by the pinned ONFUSE fixture."""
+    from frappe.custom.doctype.custom_field.custom_field import create_custom_field
+    from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+    dimension = frappe.get_doc("Accounting Dimension", "Steuerziffer CH")
+    if dimension.fieldname != "steuerziffer_ch" or dimension.document_type != "Steuerziffer CH":
+        raise ValueError("Unexpected Swiss accounting dimension")
+    budget = frappe.get_meta("Budget", cached=False)
+    field = budget.get_field(dimension.fieldname)
+    if field and (field.fieldtype != "Link" or field.options != dimension.document_type):
+        raise ValueError("Existing Budget field differs from the Swiss accounting dimension")
+    if not field:
+        create_custom_field("Budget", {
+            "fieldname": dimension.fieldname,
+            "label": dimension.label,
+            "fieldtype": "Link",
+            "options": dimension.document_type,
+            "insert_after": "cost_center",
+            "depends_on": "eval:doc.budget_against == 'Steuerziffer CH'",
+        }, ignore_validate=True)
+    options = budget.get_field("budget_against").options.splitlines()
+    if dimension.document_type not in options:
+        make_property_setter("Budget", "budget_against", "options", "\n".join([*options, dimension.document_type]),
+                             "Text", validate_fields_for_doctype=False)
+    if not frappe.db.has_column("Budget", dimension.fieldname):
+        raise ValueError("Swiss accounting dimension column missing in Budget")
+
+
 def ensure_service_item(frappe, code, label, account_key, account, company, group):
     item = ensure_record(frappe, "Item", {"item_code": code}, {
         "item_code": code, "item_name": label, "item_group": group,
@@ -130,6 +159,7 @@ def apply_template(frappe, data):
     if not frappe.conf.get("mute_emails") or not frappe.conf.get("pause_scheduler"):
         raise ValueError("Template requires muted email and a paused scheduler")
     add_reference_fields(frappe)
+    ensure_swiss_budget_dimension(frappe)
     company = seed_company(frappe, data)
     chart = seed_chart(frappe, company, data["language"])
     group = frappe.db.get_value("Item Group", {"name": "Services"}, "name")

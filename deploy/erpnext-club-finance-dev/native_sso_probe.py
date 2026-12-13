@@ -62,7 +62,8 @@ def main():
         assert start.status_code == 303, start.status_code
         q = parse_qs(urlsplit(start.location).query)
         nonce = q["nonce"][0]
-        assert q["code_challenge_method"] == ["S256"] and q["acr_values"] == ["clubunio-mobile-mfa"]
+        assert q["code_challenge_method"] == ["S256"]
+        assert json.loads(q["claims"][0]) == {"id_token": {"acr": {"essential": True, "values": ["clubunio-mobile-mfa"]}}}
         state = q["state"][0]
         received = client.get(
             sso.CALLBACK, base_url=base, query_string={"state": state, "code": "synthetic-code"},

@@ -23,7 +23,8 @@ class ErpNextMemberSyncService
             abort_unless(ErpNextConfiguration::canManage($actor, $tenant), 403);
             AccountingProvider::require($tenant, AccountingProvider::ERPNEXT);
             $member = Member::where('tenant_id', $tenant->id)->whereNull('archived_at')->findOrFail($memberId);
-            abort_if(trim($member->first_name.' '.$member->last_name) === '', 422, trans('erpnext_members.missing_name'));
+            abort_if(trim((string) $member->company) === '' && trim($member->first_name.' '.$member->last_name) === '',
+                422, trans('erpnext_members.missing_name'));
             $config = $this->configuration->verifiedConnection($tenant);
 
             $this->syncParty($config, $tenant, $member, $type);
@@ -127,7 +128,7 @@ class ErpNextMemberSyncService
         ksort($links);
 
         $this->upsert($config, 'Contact', $this->configuration->reference($tenant, 'member-contact', (int) $member->id), [
-            'first_name' => $firstName !== '' ? $firstName : $lastName,
+            'first_name' => $firstName !== '' ? $firstName : ($lastName !== '' ? $lastName : trim((string) $member->company)),
             'last_name' => $firstName !== '' ? $lastName : '',
             'email_ids' => $email === '' ? [] : [['email_id' => $email, 'is_primary' => 1]],
             'phone_nos' => $phone === '' ? [] : [['phone' => $phone, 'is_primary_mobile_no' => 1]],

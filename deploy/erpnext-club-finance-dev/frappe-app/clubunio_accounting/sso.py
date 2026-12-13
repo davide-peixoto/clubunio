@@ -215,7 +215,7 @@ def start(destination=None):
             "redirect_uri": "https://" + site + CALLBACK,
             "scope": "openid", "state": state, "nonce": nonce,
             "code_challenge": challenge, "code_challenge_method": "S256",
-            "acr_values": MFA_ACR,
+            "claims": json.dumps({"id_token": {"acr": {"essential": True, "values": [MFA_ACR]}}}),
         }
         response = no_referrer_redirect(OIDC + "/auth?" + urlencode(params))
         response.set_cookie(COOKIE, state, max_age=STATE_LIFETIME, secure=True, httponly=True, samesite="Lax", path="/")

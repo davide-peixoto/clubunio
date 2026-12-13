@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import sys
 import tarfile
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
 import frappe
@@ -18,6 +19,7 @@ from frappe.migrate import SiteMigration
 
 from contract import POOL
 from swiss_reference import create_snapshot, transfer
+from template import ensure_swiss_budget_dimension
 
 
 WORK = Path("/work")
@@ -191,7 +193,6 @@ def camt_fixture(family, *, stock=False):
                            company=company.name, reference_doctype="Bank Transaction", import_type="Insert New Records",
                            template_options='{"column_to_field_map": {}}')
     original = save_file(f"{token}.xml", content, workspace.doctype, workspace.name, is_private=True)
-    outputs = [Path(original.get_full_path())]
     method = "swiss_accounting_software.camt_erpnext.bank_statement_import.convert_xml_to_csv"
     frappe.local.request = SimpleNamespace(method="POST")
     frappe.local.form_dict = frappe._dict(file=original.file_url, data_import=workspace.name)
@@ -212,7 +213,6 @@ def camt_fixture(family, *, stock=False):
         if not output.startswith("/private/files/"):
             raise ValueError("CAMT preview was not written privately")
         file_doc = frappe.get_doc("File", {"file_url": output, "attached_to_name": workspace.name})
-        outputs.append(Path(file_doc.get_full_path()))
         data = file_doc.get_content(encodings=())
         parsed = list(csv.DictReader(io.StringIO(data.decode() if isinstance(data, bytes) else data)))
         if not stock:
@@ -222,11 +222,7 @@ def camt_fixture(family, *, stock=False):
         if {kind: frappe.db.count(kind) for kind in financial} != financial:
             raise ValueError("CAMT preview created financial transactions")
     finally:
-        fixture_dir = Path(frappe.get_site_path("private", "files")).resolve()
-        for output in outputs:
-            if output.resolve().parent != fixture_dir:
-                raise ValueError("CAMT fixture attachment was written outside the isolated private site")
-            output.unlink()
+        frappe.db.rollback()
     if not parsed:
         return {"rows": 0, "reference_intact": False}
     if len(parsed) != 1 or parsed[0]["Deposit"] != "123.45" or parsed[0]["Date"] != "2026-12-13":
@@ -250,6 +246,8 @@ def after(site):
         install_app(CLUBUNIO)
         if set(frappe.get_installed_apps()) != set(BASE + [NEW, CLUBUNIO]):
             raise ValueError("Unexpected migrated app list")
+        budget_column_before = frappe.db.has_column("Budget", "steuerziffer_ch")
+        ensure_swiss_budget_dimension(frappe)
         first = transfer(frappe, WORK / "references.json", baseline["references"]["manifest_sha256"])
         repeat = transfer(frappe, WORK / "references.json", baseline["references"]["manifest_sha256"])
         if repeat["updated"]:
@@ -266,18 +264,32 @@ def after(site):
             "reference_transfer": {"invoice_count": first["invoice_count"], "updated": first["updated"]},
             "reference_replay": {"invoice_count": repeat["invoice_count"], "updated": repeat["updated"]},
             "versions": {package: importlib.metadata.version(package) for package in BASE + [NEW]},
+            "budget_steuerziffer_ch_before": budget_column_before,
+            "budget_steuerziffer_ch_after": frappe.db.has_column("Budget", "steuerziffer_ch"),
         }
         proof["qr_pdf_de_en"] = qr_fixture()
         frappe.db.rollback()
-        proof["stock_camt_053"] = camt_fixture("053", stock=True)
-        frappe.db.rollback()
-        for family in ("053", "054"):
-            proof[f"camt_{family}"] = camt_fixture(family)
-            frappe.db.rollback()
-            if not proof[f"camt_{family}"]["reference_intact"]:
-                raise ValueError("CAMT conversion failed to preserve the reference")
-        if business_proof() != baseline["documents"] or file_proof(site) != baseline["files"]:
-            raise ValueError("Synthetic QR/CAMT fixtures left changes behind")
+        attachments = Path(site).resolve() / "private" / "files"
+        with TemporaryDirectory(dir=attachments.parent) as isolated:
+            original = Path(isolated) / "restored"
+            attachments.rename(original)
+            try:
+                attachments.mkdir()
+                proof["stock_camt_053"] = camt_fixture("053", stock=True)
+                for family in ("053", "054"):
+                    proof[f"camt_{family}"] = camt_fixture(family)
+                    if not proof[f"camt_{family}"]["reference_intact"]:
+                        raise ValueError("CAMT conversion failed to preserve the reference")
+            finally:
+                if attachments.exists():
+                    attachments.rename(Path(isolated) / "fixtures")
+                original.rename(attachments)
+        changed = sorted(doctype for doctype, values in business_proof().items()
+                         if values != baseline["documents"][doctype])
+        if changed:
+            raise ValueError(f"Synthetic QR/CAMT fixtures changed these tables: {', '.join(changed)}")
+        if file_proof(site) != baseline["files"]:
+            raise ValueError("Synthetic QR/CAMT fixtures changed site attachments")
         (WORK / "evidence.json").write_text(json.dumps(proof))
     finally:
         frappe.db.rollback()

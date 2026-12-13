@@ -178,8 +178,10 @@ Für die Dateivorschau muss das Konto aktiv sein, der Gesellschaft gehören,
 eine IBAN und ein ERPNext-Buchhaltungskonto mit Währung haben. Gruppierte
 Positionen werden anhand der Einzelbeträge gegen die Buchungssumme geprüft.
 Unterstützt sind auf CHF oder EUR lautende Auszüge in UTF-8 mit höchstens 8 MiB
-und 10'000 Buchungszeilen. Bankdateien aus dem konkreten Vereinsbetrieb sind
-Teil der späteren Fachabnahme.
+und 10'000 Buchungszeilen. Die SIX-Variante für CAMT.054 ist berücksichtigt.
+Zu den offenen fachlichen Vergleichen zählen CAMT.052, die MWST-
+Spezialauswertungen und Zahlungsvorschläge aus ERPNextSwiss. Bankdateien und
+Abstimmung aus dem konkreten Vereinsbetrieb sind Teil der Fachabnahme.
 
 ## DEV-Prüfbeleg vom 13.12.2026
 
@@ -214,4 +216,11 @@ bestand. Die Sicherung enthielt zwei File-Metadatensätze und keine lokalen
 Anhangdateien. Bankkonten und Banktransaktionen waren in der Quellkopie leer.
 ERPNext übernahm vier QR-Referenzen und änderte beim zweiten Lauf keine.
 Die synthetische QR-Rechnung erzeugte native PDFs auf Deutsch und Englisch.
+Die Ablöseprobe bestätigte das fehlende Budget-Feld für die Steuerziffer CH
+nach Installation von ONFUSE und ergänzte es mit derselben Korrektur wie der
+DEV-Vereins-Installer. Natives ONFUSE erzeugte für CAMT.053 keine Zeile.
+Der ClubUnio-Hook erzeugte für beide CAMT-Formate jeweils eine native Vorschau
+mit unverändertem Betrag, Datum und QR-Referenz. Die CSV blieb privat und
+der Gastaufruf wurde abgewiesen. Die Testdaten änderten keine Banktransaktion,
+keinen Zahlungsbeleg und keinen Hauptbucheintrag.
 Die gemeinsame Pi-Site läuft weiter auf dem Quellimage.

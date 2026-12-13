@@ -80,3 +80,11 @@ class CamtPreviewTests(unittest.TestCase):
             with self.subTest():
                 with self.assertRaises(CamtError):
                     preview(invalid)
+
+    def test_swiss_six_camt_054_namespace_is_accepted(self):
+        payload = statement("054", entry("")).replace(
+            b"urn:iso:std:iso:20022:tech:xsd:camt.054.001.08",
+            b"http://www.six-interbank-clearing.com/de/camt.054.001.08.ch.02",
+        )
+        [row] = preview(payload)
+        self.assertEqual(row["Deposit"], "12.34")

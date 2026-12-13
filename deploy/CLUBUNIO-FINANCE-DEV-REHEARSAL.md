@@ -109,6 +109,11 @@ nachvollziehbar. Gültige Schweizer Referenzen werden zusätzlich im
 entsprechenden Feld der Ausgangsrechnung erfasst. Die native Buchung verlangt
 für jeden negativen Posten eine verifizierte Gutschrift (`credit_note`).
 Für nicht zugeordnete Zahlungen steht der separate Übernahmepfad aus.
+Eine Ausgangsrechnung mit einer Fälligkeit vor dem Eröffnungsstichtag wird
+von ERPNext abgewiesen. Die bereits erstellten Buchungen derselben
+Transaktion werden dabei zurückgesetzt. Das ursprüngliche Fälligkeitsdatum
+muss auch für diese Fälle in einer späteren Erweiterung erhalten bleiben.
+[ERPNext-Fälligkeitsprüfung im geprüften Release](https://github.com/frappe/erpnext/blob/v16.62.0/erpnext/controllers/accounts_controller.py#L1106-L1128)
 
 Vor Bestätigung der Transaktion gleicht der Importer die erzeugten
 Hauptbuchzeilen, Belegstatus, Beträge, Fälligkeiten, Quellenreferenzen und das
@@ -124,6 +129,21 @@ die Abnahme mit konkreten Vereinsdaten und die Freigabe zur Umschaltung
 eigene Schritte. Der hier abgeglichene Umfang sind Stichtagssalden und die
 offenen CHF-Posten.
 
+Die native Probe auf dem Pi verwendete separate Container und eine
+synthetische Site mit ERPNext 16.62.0. Bei der ersten Buchung zeigte sich
+eine Lücke in der ONFUSE-Installation. Die Schweizer Steuerdimension war
+vorhanden, das von ERPNext bei Buchungen benötigte Feld im Budget fehlte.
+Das Site-Template ergänzt dieses Feld und die dazugehörige Auswahl.
+Die Wiederholung der Einrichtung bestätigte das reparierte Schema.
+
+Der PHP-Plan für die synthetischen Auszüge ergab vier native Dokumente.
+Nach einem Abbruch mit früher Ausgangsfälligkeit liess sich der gültige
+Plan auf demselben Ziel vollständig buchen. Der Abgleich bestätigte das
+Eröffnungsjournal, die teilbeglichene Kundenrechnung mit QRR, die
+Kundengutschrift und die überfällige Lieferantenrechnung. Ein zweiter
+Aufruf desselben Plans bestätigte die Buchung ohne neue Dokumente. Ein
+falscher SHA-256-Wert wurde abgewiesen.
+
 ### Paritätsabnahme für den Anbieterwechsel
 
 Die in ClubUnio integrierten Funktionen bestimmen die Vergleichsfälle. Die
@@ -137,3 +157,12 @@ Ereignisse und berücksichtigt die Herkunft älterer Belege.
 | `BexioAttachmentService` und `BexioFinancialActionService` | Spesenbeleg und privater Anhang, Freigabe/Buchung, unverfälschter Zahlungsabgleich bei Teilzahlung, Vollzahlung, Überzahlung und Gutschrift |
 | `BexioReconciliationService`, `BexioInvoiceImportWorkService` und `BexioInvoiceImportService` | Status und Saldo je Beleg, Behandlung unbekannter Belege, Original-PDF und historischer Herkunftsnachweis, Erhalt vorhandener IDs |
 | `SponsorRunBexioClient`, mobile Rechnungssicht und Assistentenaktionen | Kampagnen-/Zweckbindung, Abgrenzung der Berechtigungen und Idempotenz auch ausserhalb der Administrationsoberfläche |
+
+| Vereinsablauf | ERPNext-Stand im DEV-Paket |
+| --- | --- |
+| Mitglieder, Firmen und Lieferanten | Verwaltete Sites gleichen aktive Mitglieder als Kunden ab. Das Dossier hält bestätigte ERPNext-Nummern fest. Lieferanten werden bei der Spesenübertragung oder auf Anstoss verknüpft. Die Abrechnung an Eltern und Vertretungen braucht eine eigene Empfänger- und Adresszuordnung. |
+| Ausgangsrechnung | Schweizer QR-Referenz, Entwurf, Buchung und Storno eines CHF-Belegs ohne Steuer sind geprüft. Storno setzt einen unbezahlten Beleg ohne Verrechnung voraus. Rechnungsversand, Mahnungen, Steuern und neue Gutschriften aus ClubUnio stehen aus. |
+| Spesen und Kreditoren | Die Übertragung legt einen ERPNext-Entwurf an. Native Freigabe aus ClubUnio, Beleganhänge und die vollständigen Zustandsübergänge sind separat abzunehmen. |
+| Bank und Zahlungszuordnung | Für CAMT.053 und .054 ist die native Dateivorschau geprüft. Für automatisches Zuordnen der Zahlungen und Gutschriften, Überzahlungen und Zahlungsaufträge fehlt die Abnahme. |
+| Dashboard | Die ClubUnio-Ansicht summiert bestätigte offene und überfällige CHF-Forderungen. Hauptbuchbasierte Kennzahlen für Liquidität, Ergebnis und Budgetvergleich stehen aus. |
+| Sponsoren, Mobile und Assistent | ERPNext-Fachabläufe über diese bereits mit Bexio genutzten Einstiegspunkte stehen aus. |

@@ -205,15 +205,8 @@ class ErpNextInvoiceTransferTest extends TestCase
 
     public function test_managed_site_uses_onfuse_reference_and_structured_address_across_retries(): void
     {
-        $siteId = '68475511-24fd-450e-8318-48892a5052de';
-        $origin = ErpNextSites::origin($siteId);
-        config(['app.url' => 'https://dev.clubunio.ch', 'clubunio-erpnext-sites.enabled' => true, 'clubunio-erpnext.qrr_enabled' => true]);
-        DB::connection('clubunio')->statement('CREATE TABLE clubora.erpnext_sites (id TEXT PRIMARY KEY, tenant_id INTEGER, origin TEXT, company TEXT, state TEXT)');
-        DB::connection('clubunio')->statement('CREATE TABLE clubora.erpnext_expense_transfers (tenant_id INTEGER)');
-        $this->insert('erpnext_sites', ['id' => $siteId, 'tenant_id' => 1, 'origin' => $origin, 'company' => 'Sandbox', 'state' => 'active']);
-        $config = app(ErpNextConfiguration::class);
-        $config->save($this->actor, $this->tenant, $config->connection($this->tenant));
-        Http::fake([$origin.'/*' => $this->handleRemote(...)]);
+        $this->useManagedSite();
+        config(['clubunio-erpnext.qrr_enabled' => true]);
         $service = app(ErpNextInvoiceTransferService::class);
         DB::connection('clubunio')->statement('ALTER TABLE clubora.members ADD COLUMN billing_recipient_mode TEXT');
         DB::connection('clubunio')->table('clubora.members')->where('id', 1)->update(['billing_recipient_mode' => 'representative']);
@@ -254,6 +247,47 @@ class ErpNextInvoiceTransferTest extends TestCase
         $this->assertSame('cancelled', $service->act($this->actor, $this->tenant, 1, 1, 'cancel')->state);
         $this->assertSame('cancelled', $service->act($this->actor, $this->tenant, 1, 1, 'cancel')->state);
         $this->assertSame(2, DB::connection('clubunio')->table('clubora.object_changes')->where('object_id', 1)->count());
+    }
+
+    public function test_scheduled_member_sync_records_one_active_company_and_skips_inactive_and_unmanaged_members(): void
+    {
+        $siteId = $this->useManagedSite();
+        $db = DB::connection('clubunio');
+        foreach (['status_id INTEGER', 'archived_at TEXT', 'exit_date TEXT'] as $column) {
+            $db->statement('ALTER TABLE clubora.members ADD COLUMN '.$column);
+        }
+        $db->statement('CREATE TABLE clubora.member_statuses (id INTEGER PRIMARY KEY, ends_membership BOOLEAN)');
+        $db->statement('CREATE TABLE clubora.erpnext_member_links (site_id TEXT, tenant_id INTEGER, member_id INTEGER, kind TEXT, remote_id TEXT, attempted_at TEXT, failed BOOLEAN, confirmed_at TEXT)');
+        $this->insert('member_statuses', ['id' => 1, 'ends_membership' => true]);
+        $db->table('clubora.members')->where('id', 1)->update(['status_id' => 1]);
+        $this->insert('members', ['id' => 2, 'tenant_id' => 1, 'company' => 'Synthetic company']);
+        $this->insert('members', ['id' => 3, 'tenant_id' => 1, 'first_name' => 'Archived', 'archived_at' => '2026-12-01']);
+        $this->insert('members', ['id' => 4, 'tenant_id' => 2, 'first_name' => 'Other club']);
+
+        $this->artisan('clubunio:erpnext-sync-members', ['--limit' => 1])->assertSuccessful();
+        $link = $db->table('clubora.erpnext_member_links')->sole();
+        $this->assertSame([$siteId, 1, 2, 'Customer', 'Customer-1'], [
+            $link->site_id, $link->tenant_id, $link->member_id, $link->kind, $link->remote_id,
+        ]);
+        $this->assertSame('Synthetic company', $this->remote['Contact']['Contact-1']['first_name']);
+        $requests = Http::recorded()->count();
+        $this->artisan('clubunio:erpnext-sync-members')->assertSuccessful();
+        Http::assertSentCount($requests);
+    }
+
+    private function useManagedSite(): string
+    {
+        $siteId = '68475511-24fd-450e-8318-48892a5052de';
+        $origin = ErpNextSites::origin($siteId);
+        config(['app.url' => 'https://dev.clubunio.ch', 'clubunio-erpnext-sites.enabled' => true]);
+        DB::connection('clubunio')->statement('CREATE TABLE clubora.erpnext_sites (id TEXT PRIMARY KEY, tenant_id INTEGER, origin TEXT, company TEXT, state TEXT)');
+        DB::connection('clubunio')->statement('CREATE TABLE clubora.erpnext_expense_transfers (tenant_id INTEGER)');
+        $this->insert('erpnext_sites', ['id' => $siteId, 'tenant_id' => 1, 'origin' => $origin, 'company' => 'Sandbox', 'state' => 'active']);
+        $config = app(ErpNextConfiguration::class);
+        $config->save($this->actor, $this->tenant, $config->connection($this->tenant));
+        Http::fake([$origin.'/*' => $this->handleRemote(...)]);
+
+        return $siteId;
     }
 
     private function handleRemote(Request $request)

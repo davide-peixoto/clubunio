@@ -20,7 +20,7 @@ from werkzeug.wrappers import Response
 from clubunio_accounting import sso
 from provision import SITES
 
-BASE = "http://finance-keycloak:8080"
+BASE = "http://finance-keycloak.test:8080"
 ISSUER = BASE + "/realms/clubunio-finance-dev"
 OIDC = ISSUER + "/protocol/openid-connect"
 ADMIN = BASE + "/admin/realms/clubunio-finance-dev"
@@ -28,6 +28,8 @@ SERVICE = "clubunio-finance-dev-automation"
 BROWSER = "finance-dev-qa@example.invalid"
 FRONTEND = "clubunio-finance-dev-integrated-app"
 FRONTEND_CALLBACK = "http://127.0.0.1:18792/callback"
+# The basic fixture realm reports the browser cookie as ACR 0 on the second client.
+FIXTURE_COOKIE_ACR = "0"
 
 
 class DevRedirect(HTTPRedirectHandler):
@@ -145,9 +147,8 @@ def main():
         "authorization_bearer": secrets.token_hex(32),
     }
     request_client(operator, token, FRONTEND, FRONTEND_CALLBACK)
-    browser = build_opener(DevRedirect(), HTTPCookieProcessor(CookieJar(
-        policy=DefaultCookiePolicy(secure_protocols=("http", "https")),
-    )))
+    jar = CookieJar(policy=DefaultCookiePolicy(secure_protocols=("http", "https")))
+    browser = build_opener(DevRedirect(), HTTPCookieProcessor(jar))
     subject = authorize_frontend(browser, password)
     client = Client(application, Response)
     authority = {"role": "office", "account_id": 1234}
@@ -162,7 +163,7 @@ def main():
             return authority.copy()
         raise RuntimeError("Unexpected identity destination")
 
-    with patch.multiple(sso, ISSUER=ISSUER, OIDC=OIDC, MFA_ACR="1",
+    with patch.multiple(sso, ISSUER=ISSUER, OIDC=OIDC, MFA_ACR=FIXTURE_COOKIE_ACR,
                         site_credentials=lambda *_: credentials, private_json=private_json):
         def enter(expected_status=303):
             start = client.get(sso.START, base_url=base, headers={"Accept": "application/json"})
@@ -170,11 +171,18 @@ def main():
                 kind = (start.json or {}).get("exc_type", "unexpected response") if start.is_json else "unexpected response"
                 raise RuntimeError(f"ERP kickoff returned {start.status_code}: {kind}")
             params = parse_qs(urlsplit(start.location).query)
-            if params["acr_values"] != ["1"]:
-                raise RuntimeError("Expected isolated Keycloak password-assurance context")
-            result, login_page = follow(browser, start.location + "&prompt=none", callback)
+            claim = json.loads(params.pop("claims")[0])["id_token"]["acr"]
+            if claim != {"essential": True, "values": [FIXTURE_COOKIE_ACR]}:
+                raise RuntimeError("Expected isolated Keycloak cookie-assurance context")
+            # The fixture realm has no ClubUnio step-up flow. Request its normal
+            # cookie exchange and still validate the ACR on the resulting token.
+            auth_request = Request(OIDC + "/auth?" + urlencode(params | {"prompt": ["none"]}, doseq=True))
+            jar.add_cookie_header(auth_request)
+            sent = [entry.split("=", 1)[0].strip() for entry in (auth_request.get_header("Cookie") or "").split(";")]
+            result, login_page = follow(browser, auth_request, callback)
             if login_page or not result or len(result.get("code", [])) != 1:
-                raise RuntimeError("ERP authorization should reuse the original Keycloak session")
+                errors = (result or {}).get("error", [])
+                raise RuntimeError(f"ERP authorization did not reuse Keycloak session: {errors}, sent cookies {sent}")
             response = client.get(sso.CALLBACK, base_url=base,
                                   query_string={key: result[key][0] for key in ("code", "state")},
                                   headers={"Accept": "application/json"})
@@ -198,7 +206,7 @@ def main():
     print(json.dumps({
         "real_keycloak_code_pkce_jwk": True, "browser_session_reused": True, "native_frappe_session": True,
         "jit_user_reused": True, "replay_denied": True, "revocation_denied": True,
-        "fixture_acr": "1", "clubunio_role_transport": "fixture",
+        "fixture_acr": FIXTURE_COOKIE_ACR, "clubunio_role_transport": "fixture",
     }))
 
 

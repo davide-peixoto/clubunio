@@ -12,6 +12,7 @@ MAX_BYTES = 8 * 1024 * 1024
 MAX_ROWS = 10000
 COLUMNS = ("Date", "Bank Account", "Company", "Deposit", "Withdrawal", "Reference Number", "Description")
 FORMATS = {"053": ("BkToCstmrStmt", "Stmt"), "054": ("BkToCstmrDbtCdtNtfctn", "Ntfctn")}
+SWISS_CAMT_054 = "http://www.six-interbank-clearing.com/de/camt.054.001.08.ch.02"
 
 
 class CamtError(ValueError):
@@ -43,14 +44,18 @@ def parse_document(payload):
     match = re.fullmatch(
         r"\{(urn:iso:std:iso:20022:tech:xsd:camt\.(053|054)\.[0-9]{3}\.[0-9]{2})\}Document", root.tag,
     )
-    if not match:
+    if match:
+        namespace, family = match.groups()
+    elif root.tag == f"{{{SWISS_CAMT_054}}}Document":
+        namespace, family = SWISS_CAMT_054, "054"
+    else:
         raise CamtError("Only CAMT.053 and CAMT.054 statements are supported")
-    prefix = "{" + match.group(1) + "}"
+    prefix = "{" + namespace + "}"
     for element in root.iter():
         if not element.tag.startswith(prefix):
             raise CamtError("Unexpected CAMT element namespace")
         element.tag = element.tag[len(prefix):]
-    return root, match.group(2)
+    return root, family
 
 
 def entry_date(entry):

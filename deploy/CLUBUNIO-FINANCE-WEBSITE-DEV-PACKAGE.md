@@ -85,6 +85,14 @@ und `prompt=none` ausgeführt. Der Dienstclient wurde im Master-Realm
 abgewiesen. Reproduzierbar mit `keycloak-browser-probe.mjs` und
 `keycloak-cookie-probe.py`.
 
+`native_keycloak_probe.py` hat auf dem Pi den echten Keycloak-Code mit PKCE,
+Signatur, Nonce und anschliessender nativer Frappe-Anmeldung geprüft. Mit
+demselben Cookie wurde dasselbe ERPNext-Benutzerkonto verwendet. Die
+Wiederverwendung des Callback-State und Aufrufe nach Rollenentzug wurden
+abgewiesen. Für die Cookie-Probe verwendet der isolierte Realm ACR `0`
+und eine synthetische Antwort des ClubUnio-Rollendienstes. Der reguläre
+ERPNext-Pfad verlangt den signierten MFA-ACR `clubunio-mobile-mfa`.
+
 Die SQL-Prüfung `php tools/erpnext-dev-schema-smoke.php` erzeugt eine
 Rollback-Probe für eine leere PostgreSQL-Datenbank. Auf einem isolierten
 PostgreSQL-16-Container auf dem Pi wurden die drei Migrationen angewandt.
@@ -98,6 +106,19 @@ sperren, vorherigen Runtime-Stand wiederherstellen und neue Datentabellen samt
 Belegverknüpfungen für die Aufarbeitung erhalten. Getrennte Sicherungen des
 ERP-Pools vor Site-Änderungen führen. Kein Rollout oder Anbieterwechsel auf
 Stage oder PROD ohne die Freigabe des Benutzers und das passende Releaseverfahren.
+
+Die Proben liefen auf isolierten Pi-Sites und mit einer zurückgerollten
+Website-Vorschau im DEV-PostgreSQL. Für den öffentlichen Pilot fehlen die
+verwalteten Site-Adressen mit TLS, die DEV-Clients im Login-Realm und die
+separat freigegebene Einbettungsroute mit passender Frame-Policy. Die
+Vereinsanlage in ClubUnio startet die ERPNext-Bereitstellung derzeit noch
+nicht selbst. Die Operatorbefehle bereiten die Site vor und aktivieren sie
+nach erfolgreicher Prüfung.
+
+`native_invoice_action_probe.py` hat auf der synthetischen Site eine
+CHF-Mitgliedsrechnung gebucht, die Hauptbuchzeilen geprüft und den Beleg
+storniert. Wiederholungen hinterliessen keine zusätzlichen Buchungen.
+Die Probe hat alle ihre Datenbankänderungen zurückgesetzt.
 
 Die Stichtagsprobe prüft Salden und offene CHF-Posten. Der native Import
 setzt bereits zugeordnete Debitoren und Kreditoren sowie geprüfte Quellauszüge
