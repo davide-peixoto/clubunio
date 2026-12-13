@@ -1,0 +1,14 @@
+{
+  "release_id": "819655245fca4ea5b371c969987c76d1",
+  "source_commit": "85bd2121168b534b12d47559f7cfe183f60bd536",
+  "schema_sha256": "22dcaac19e599a43d7a24f2be62662a8c2a411cfaf99766ee86cf8f77e3dcc8d",
+  "native_checks": 293,
+  "repeat_writes": 0,
+  "live_business_writes": 0,
+  "merge": {"inserted": 0, "updated": 0, "missing_review": 0, "conflicts": 0},
+  "completed_utc": "2026-12-13T12:28:32.071974+00:00",
+  "dns_switched_utc": "2026-12-13T12:30:18.023700+00:00",
+  "origin_restriction_not_before_utc": "2026-12-13T13:01:18.023700+00:00",
+  "phase2_release_id": "52a9c2bd49984b7ca32d62a1dc27f97d",
+  "phase2_is_separate_gate": true
+}

@@ -1,5 +1,17 @@
 # ClubUnio migration work packages
 
+## Cloudflare Pro und gestufter Origin-Schutz (13.12.2026)
+
+Pro fuer `.com` vom Betreiber aktiviert; `.ch` Free. DEV/Stage mit Proxy,
+Full strict, Managed WAF, Cache-Bypass, getrennten Origin-Kennungen und
+direktem403 geprueft. Zwei synthetische Store-Logins und Fremdvereinsabwehr
+bestanden; unnoetigen Mapping-Zeilenlock ohne Erweiterung der DEV-Rechte
+entfernt. PROD-Phase1 ueber Gate293, Schema erhalten, Delta/Wiederholung0Writes.
+DNS-Cutover12:30:18 UTC; eigener versiegelter Phase2-Plan erzwingt die alte
+TTL1800 plus60 Sekunden Reserve vor der Origin-Sperre. Kein normaler Import,
+keine Zahlung, keine gemeinsame Port-/Firewall-Sperre. Private Abschlussbelege
+und Rueckweg im [Releasevertrag](CLUBUNIO-CLOUDFLARE-SECURITY-20261213.md).
+
 ## MFA bei Keycloak-Einladungen (11.12.2026)
 
 Der Einladungsablauf verlangt die zweite Faktor-Einrichtung rollenabhängig.
