@@ -297,6 +297,9 @@ Route::get('/clubora-registration-documents/{tenant:slug}/{document}', function 
     return app(MemberDocumentService::class)->openRegistration($request->user('clubunio'), $tenant, $document, $request->boolean('download'));
 })->middleware('auth:clubunio')->whereNumber('document')->name('clubunio.registrations.document');
 
+Route::get('/clubunio-erpnext-site/{tenant}/open', [\App\ClubUnio\Http\ErpNextSiteController::class, 'open'])
+    ->middleware(['auth:clubunio', 'throttle:30,1'])->name('clubunio.erpnext-site.open');
+
 // Interaction-driven heartbeat; no anonymous or background polling keep-alive.
 Route::post('/auth/activity', function (Request $request) {
     abort_unless(config('clubunio-web-sso.enabled'), 404);

@@ -1,5 +1,13 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Finanz- und Website-Paket für DEV (13.12.2026)
+
+Separater Branch für Vereinsbuchhaltung und Website-Add-ons. Die Arbeiten
+umfassen den isolierten ONFUSE-Pool, Keycloak-Zugang, Mitgliederverknüpfungen,
+Forderungsübersicht, Bexio-Stichtagsprobe, Figma-Layouts und CMS-Pakete.
+Offene Abnahmen sowie Migration, Secret-Ablage und Rückweg sind im
+[DEV-Paket](CLUBUNIO-FINANCE-WEBSITE-DEV-PACKAGE.md) dokumentiert.
+
 ## Rollenbasierte MFA bei Anmeldung und Einladung (11.12.2026)
 
 Vereinsadmins und Geschäftsstelle müssen einen zweiten Faktor einrichten.

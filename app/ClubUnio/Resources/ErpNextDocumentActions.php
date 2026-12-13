@@ -64,15 +64,23 @@ class ErpNextDocumentActions
                 ->action(fn () => self::run(fn ($actor, $tenant) => app($service)->refresh($actor, $tenant, $document()->id))),
             Action::make('openErpNextInvoice')->label(trans('erpnext.open'))
                 ->icon('heroicon-o-arrow-top-right-on-square')
-                ->visible(fn () => self::url($row(), $route) !== null)
-                ->url(fn () => self::url($row(), $route), shouldOpenInNewTab: true),
+                ->extraAttributes(['rel' => 'noopener'])
+                ->visible(fn () => self::url($row(), $route, $kind, $document()->id) !== null)
+                ->url(fn () => self::url($row(), $route, $kind, $document()->id), shouldOpenInNewTab: true),
         ];
     }
 
-    private static function url(?object $row, string $route): ?string
+    private static function url(?object $row, string $route, string $kind, int $id): ?string
     {
         if (! $row?->remote_id || ! preg_match('/^https:\/\/[a-z0-9.-]+$/iD', (string) $row->origin)) {
             return null;
+        }
+        [$actor, $tenant] = self::context();
+        $sites = app(\App\ClubUnio\Integrations\Accounting\ErpNextSites::class);
+        if ($site = $sites->activeSite((int) $tenant->id)) {
+            return $site->origin === $row->origin && $sites->role($actor, $tenant) !== null
+                ? route('clubunio.erpnext-site.open', ['tenant' => $tenant->slug, 'kind' => $kind, 'document' => $id])
+                : null;
         }
 
         return $row->origin.'/desk/'.$route.'/'.rawurlencode($row->remote_id);

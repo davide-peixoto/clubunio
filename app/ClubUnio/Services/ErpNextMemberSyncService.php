@@ -2,6 +2,8 @@
 
 namespace App\ClubUnio\Services;
 
+use App\ClubUnio\Integrations\Accounting\ErpNextMemberLinks;
+use App\ClubUnio\Integrations\Accounting\ErpNextSites;
 use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Member;
 use App\ClubUnio\Models\Tenant;
@@ -22,19 +24,48 @@ class ErpNextMemberSyncService
             AccountingProvider::require($tenant, AccountingProvider::ERPNEXT);
             $member = Member::where('tenant_id', $tenant->id)->whereNull('archived_at')->findOrFail($memberId);
             abort_if(trim($member->first_name.' '.$member->last_name) === '', 422, trans('erpnext_members.missing_name'));
-            $config = $this->configuration->connection($tenant);
-            abort_unless($config && ($config['origin'] ?? null) === $this->configuration->origin(), 409, trans('erpnext.errors.destination'));
+            $config = $this->configuration->verifiedConnection($tenant);
 
-            $party = $this->party($config, $tenant, $member, $type, true);
-            $this->address($config, $tenant, $member, $type, $party, true);
-            $this->contact($config, $tenant, $member, $type, $party);
+            $this->syncParty($config, $tenant, $member, $type);
         });
+    }
+
+    public function syncActiveCustomer(Tenant $tenant, string $siteId, int $memberId): bool
+    {
+        return DB::connection('clubunio')->transaction(function () use ($tenant, $siteId, $memberId): bool {
+            $freshTenant = Tenant::whereKey($tenant->id)->where('active', true)->lockForUpdate()->first();
+            $site = app(ErpNextSites::class)->activeSite((int) $tenant->id);
+            if (!$freshTenant || !$site || $site->id !== $siteId
+                || $freshTenant->accounting_provider !== AccountingProvider::ERPNEXT) {
+                return false;
+            }
+            $member = app(MemberAccessService::class)->activeMembers($freshTenant)->lockForUpdate()->find($memberId);
+            if (!$member) {
+                return false;
+            }
+            $this->syncParty($this->configuration->verifiedConnection($freshTenant), $freshTenant, $member, 'Customer');
+
+            return true;
+        });
+    }
+
+    private function syncParty(array $config, Tenant $tenant, Member $member, string $type): void
+    {
+        $party = $this->party($config, $tenant, $member, $type, true);
+        $this->address($config, $tenant, $member, $type, $party, true);
+        $this->contact($config, $tenant, $member, $type, $party);
+        if ($site = app(ErpNextSites::class)->activeSite((int) $tenant->id)) {
+            app(ErpNextMemberLinks::class)->record($site, $member, $type, $party);
+        }
     }
 
     public function supplierForExpense(array $config, Tenant $tenant, Member $member): array
     {
         $supplier = $this->party($config, $tenant, $member, 'Supplier', false);
         $address = $this->address($config, $tenant, $member, 'Supplier', $supplier, false);
+        if ($site = app(ErpNextSites::class)->activeSite((int) $tenant->id)) {
+            app(ErpNextMemberLinks::class)->record($site, $member, 'Supplier', $supplier);
+        }
 
         return ['supplier' => $supplier, 'supplier_address' => $address];
     }
@@ -73,11 +104,11 @@ class ErpNextMemberSyncService
         return $this->upsert($config, 'Address', $this->configuration->reference($tenant, $key, (int) $member->id), [
             'address_title' => trim((string) ($member->company ?: $member->first_name.' '.$member->last_name)),
             'address_type' => 'Billing',
-            'address_line1' => trim($member->street.' '.$member->house_number),
+            'address_line1' => isset($config['site_id']) ? trim($member->street) : trim($member->street.' '.$member->house_number),
             'pincode' => (string) $member->postal_code,
             'city' => (string) $member->city,
             'country' => 'Switzerland',
-        ], $update, $links);
+        ] + (isset($config['site_id']) ? ['address_line2' => trim((string) $member->house_number)] : []), $update, $links);
     }
 
     private function contact(array $config, Tenant $tenant, Member $member, string $type, string $party): void

@@ -1,0 +1,29 @@
+name: ClubUnio website embed packages
+
+on:
+  push:
+    paths:
+      - 'integrations/website-embeds/**'
+      - '.github/workflows/website-embeds.yml'
+  pull_request:
+    paths:
+      - 'integrations/website-embeds/**'
+      - '.github/workflows/website-embeds.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - run: find integrations/website-embeds -name '*.php' -type f -print0 | xargs -0 -n1 php -l
+      - run: node --check integrations/website-embeds/wordpress/editor.js
+      - run: python3 integrations/website-embeds/verify.py

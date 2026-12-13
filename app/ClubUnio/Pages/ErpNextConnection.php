@@ -35,6 +35,18 @@ class ErpNextConnection extends Page
         $expenseFields = ['supplier_group', 'expense_item_code', 'expense_account'];
 
         return [
+            Action::make('openManagedErpNext')
+                ->label(trans('erpnext_members.open_site'))
+                ->icon('heroicon-o-arrow-top-right-on-square')
+                ->extraAttributes(['rel' => 'noopener'])
+                ->visible(function (): bool {
+                    $tenant = Filament::getTenant();
+                    $sites = app(\App\ClubUnio\Integrations\Accounting\ErpNextSites::class);
+
+                    return $tenant && $sites->role(Filament::auth()->user(), $tenant) !== null
+                        && $sites->activeSite((int) $tenant->id) !== null;
+                })
+                ->url(fn () => route('clubunio.erpnext-site.open', Filament::getTenant()->slug), shouldOpenInNewTab: true),
             Action::make('configure')
                 ->label($this->text('configure'))
                 ->schema([

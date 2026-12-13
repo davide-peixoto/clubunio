@@ -5,6 +5,7 @@ namespace App\ClubUnio\Services;
 use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Setting;
 use App\ClubUnio\Models\Tenant;
+use App\ClubUnio\Integrations\Accounting\ErpNextSites;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -36,14 +37,25 @@ class ErpNextConfiguration
         } catch (DecryptException|JsonException) {
             abort(409, trans('erpnext.errors.destination'));
         }
-        abort_unless($config && ($config['origin'] ?? null) === $this->origin(), 409, trans('erpnext.errors.destination'));
+        $site = app(ErpNextSites::class)->activeSite((int) $tenant->id);
+        abort_unless($config && ($config['origin'] ?? null) === $this->origin($tenant)
+            && ($site === null || ($config['company'] ?? null) === $site->company), 409, trans('erpnext.errors.destination'));
+
+        $config['tenant_id'] = (int) $tenant->id;
+        if ($site !== null) {
+            $config['site_id'] = $site->id;
+        }
 
         return $config;
     }
 
-    public function origin(): string
+    public function origin(?Tenant $tenant = null): string
     {
         $origin = rtrim((string) config('clubunio-erpnext.origin'), '/');
+        if ($tenant && ($site = app(ErpNextSites::class)->activeSite((int) $tenant->id))) {
+            abort_unless($site->origin === ErpNextSites::origin($site->id), 409, trans('erpnext.errors.destination'));
+            $origin = $site->origin;
+        }
         abort_unless(config('clubunio-erpnext.enabled')
             && preg_match('/^https:\/\/[a-z0-9.-]+$/iD', $origin), 409, trans('erpnext.errors.origin'));
 
@@ -79,7 +91,9 @@ class ErpNextConfiguration
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             abort_unless(self::canManage($actor, $tenant), 403);
             $old = $this->connection($tenant);
-            $origin = $this->origin();
+            $origin = $this->origin($tenant);
+            $site = app(ErpNextSites::class)->activeSite((int) $tenant->id);
+            abort_if($site && $data['company'] !== $site->company, 409, trans('erpnext.errors.destination'));
             abort_if($old && ($origin !== $old['origin'] || $data['company'] !== $old['company'])
                 && (ErpNextInvoiceTransferService::query($tenant)->exists() || ErpNextExpenseTransferService::query($tenant)->exists()),
                 409, trans('erpnext.errors.destination'));

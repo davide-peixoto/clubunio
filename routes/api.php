@@ -13,6 +13,10 @@ use Illuminate\Support\Facades\Route;
 require __DIR__.'/mobile.php';
 require __DIR__.'/clubunio-team-material.php';
 require __DIR__.'/clubunio-platform-monitoring-ingest.php';
+require __DIR__.'/clubunio-website-embeds.php';
+
+Route::post('clubunio/erpnext-site/{site}/authorize', [\App\ClubUnio\Http\ErpNextSiteController::class, 'authorizeIdentity'])
+    ->whereUuid('site')->middleware('throttle:erpnext-site-authorization')->name('clubunio.erpnext-site.authorize');
 
 Route::prefix('v1')->middleware([AuthenticateApiIntegration::class, BindApiTenantDomain::class])->group(function () {
     Route::get('context', [ApiController::class, 'context'])->name('clubunio.api.context');

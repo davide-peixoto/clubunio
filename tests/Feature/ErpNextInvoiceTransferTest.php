@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\ClubUnio\Integrations\Accounting\ErpNextSites;
 use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Tenant;
+use App\ClubUnio\Services\AccountingBalances;
 use App\ClubUnio\Services\ErpNextConfiguration;
 use App\ClubUnio\Services\ErpNextInvoiceTransferService;
 use App\ClubUnio\Services\ErpNextStatusReconciliation;
@@ -126,7 +128,8 @@ class ErpNextInvoiceTransferTest extends TestCase
     {
         $service = app(ErpNextInvoiceTransferService::class);
         $this->reject(fn () => $service->transfer($this->actor, $this->tenant, 1, 1), 503);
-        $this->insert('erpnext_invoice_transfers', ['tenant_id' => 1, 'invoice_id' => 2, 'reference' => 'missing', 'total_cents' => 8750]);
+        $this->insert('erpnext_invoice_transfers', ['tenant_id' => 1, 'invoice_id' => 2, 'reference' => 'missing',
+            'origin' => 'https://erp.example.test', 'total_cents' => 8750]);
         $priorRequests = Http::recorded()->count();
         $reconciliation = app(ErpNextStatusReconciliation::class);
         $this->assertSame(['confirmed' => 1, 'unconfirmed' => 1, 'failed' => 0, 'skipped' => 0], $reconciliation->run(20));
@@ -151,6 +154,84 @@ class ErpNextInvoiceTransferTest extends TestCase
         DB::connection('clubunio')->table('clubora.tenants')->where('id', 1)->update(['accounting_provider' => 'bexio']);
         $this->assertSame(['confirmed' => 0, 'unconfirmed' => 0, 'failed' => 0, 'skipped' => 0], $reconciliation->run(20));
         Http::assertSentCount($priorRequests);
+    }
+
+    public function test_confirmed_balance_preserves_partial_amounts_and_rejects_unverified_sources(): void
+    {
+        config(['clubunio-accounting-balances.enabled' => true]);
+        $db = DB::connection('clubunio');
+        foreach (['balance_observed_at TEXT', 'balance_state TEXT', 'balance_due_on TEXT', 'balance_remaining_cents INTEGER'] as $column) {
+            $db->statement('ALTER TABLE clubora.erpnext_invoice_transfers ADD COLUMN '.$column);
+        }
+        $db->statement('CREATE TABLE clubora.bexio_balances (
+            tenant_id INTEGER, object_type TEXT, object_id INTEGER, remote_id TEXT, remote_status TEXT,
+            total_cents INTEGER, remaining_cents INTEGER, paid_cents INTEGER, credit_cents INTEGER,
+            overpaid_cents INTEGER, observed_at TEXT
+        )');
+        $service = app(ErpNextInvoiceTransferService::class);
+        $balances = app(AccountingBalances::class);
+        $this->reject(fn () => $service->transfer($this->actor, $this->tenant, 1, 1), 503);
+        $this->assertNull($balances->forInvoice($this->tenant, 1));
+        $draft = $service->transfer($this->actor, $this->tenant, 1, 1);
+        $this->assertSame(0, $balances->forInvoice($this->tenant, 1)['remaining_cents']);
+
+        $this->remote['Sales Invoice'][$draft->remote_id]['docstatus'] = 1;
+        $this->remote['Sales Invoice'][$draft->remote_id]['outstanding_amount'] = '15.01';
+        $this->remote['Sales Invoice'][$draft->remote_id]['due_date'] = '2026-12-16';
+        $service->refresh($this->actor, $this->tenant, 1);
+        $open = $balances->forInvoice($this->tenant, 1);
+        $this->assertSame('part_paid', $open['status']);
+        $this->assertSame(1501, $open['remaining_cents']);
+        $this->assertSame('2026-12-16', $open['due_on']);
+        $this->assertNull($open['paid_cents']);
+        $this->assertNull($balances->forInvoice(Tenant::findOrFail(2), 1));
+        $this->remote['Sales Invoice'][$draft->remote_id]['outstanding_amount'] = '15.001';
+        $service->refresh($this->actor, $this->tenant, 1);
+        $this->assertNull($balances->forInvoice($this->tenant, 1)['remaining_cents']);
+
+        $db->table('clubora.invoices')->where('id', 2)->update(['bexio_invoice_id' => 999]);
+        $this->insert('bexio_balances', ['tenant_id' => 1, 'object_type' => 'invoice', 'object_id' => 2, 'remote_id' => '888',
+            'remote_status' => '9', 'total_cents' => 6000, 'remaining_cents' => 0, 'paid_cents' => 6000, 'credit_cents' => 0,
+            'overpaid_cents' => 0, 'observed_at' => '2026-11-16 12:00:00']);
+        $this->assertNull($balances->forInvoice($this->tenant, 2)['remaining_cents']);
+        $db->table('clubora.bexio_balances')->where('object_id', 2)->update(['remote_id' => '999']);
+        $historical = $balances->forInvoice($this->tenant, 2);
+        $this->assertSame('bexio', $historical['provider']);
+        $this->assertSame(6000, $historical['paid_cents']);
+    }
+
+    public function test_managed_site_uses_onfuse_reference_and_structured_address_across_retries(): void
+    {
+        $siteId = '68475511-24fd-450e-8318-48892a5052de';
+        $origin = ErpNextSites::origin($siteId);
+        config(['app.url' => 'https://dev.clubunio.ch', 'clubunio-erpnext-sites.enabled' => true, 'clubunio-erpnext.qrr_enabled' => true]);
+        DB::connection('clubunio')->statement('CREATE TABLE clubora.erpnext_sites (id TEXT PRIMARY KEY, tenant_id INTEGER, origin TEXT, company TEXT, state TEXT)');
+        DB::connection('clubunio')->statement('CREATE TABLE clubora.erpnext_expense_transfers (tenant_id INTEGER)');
+        $this->insert('erpnext_sites', ['id' => $siteId, 'tenant_id' => 1, 'origin' => $origin, 'company' => 'Sandbox', 'state' => 'active']);
+        $config = app(ErpNextConfiguration::class);
+        $config->save($this->actor, $this->tenant, $config->connection($this->tenant));
+        Http::fake([$origin.'/*' => $this->handleRemote(...)]);
+        $service = app(ErpNextInvoiceTransferService::class);
+        DB::connection('clubunio')->statement('ALTER TABLE clubora.members ADD COLUMN billing_recipient_mode TEXT');
+        DB::connection('clubunio')->table('clubora.members')->where('id', 1)->update(['billing_recipient_mode' => 'representative']);
+        $this->reject(fn () => $service->transfer($this->actor, $this->tenant, 1, 1), 422);
+        Http::assertNothingSent();
+        $this->assertFalse($service::query($this->tenant)->where('invoice_id', 1)->exists());
+        DB::connection('clubunio')->table('clubora.members')->where('id', 1)->update(['billing_recipient_mode' => 'self']);
+        $this->reject(fn () => $service->transfer($this->actor, $this->tenant, 1, 1), 503);
+        $address = $this->remote['Address']['Address-1'];
+        $this->assertSame('Teststrasse', $address['address_line1']);
+        $this->assertSame('1', $address['address_line2']);
+        $draft = $this->remote['Sales Invoice']['Sales Invoice-1'];
+        $expected = $draft['custom_clubunio_qrr'];
+        $this->assertMatchesRegularExpression('/^\d{27}$/D', $expected);
+        $this->assertSame($expected, $draft['esr_reference_code']);
+        $this->assertArrayNotHasKey('esr_reference', $draft);
+        $this->remote['Sales Invoice']['Sales Invoice-1']['esr_reference_code'] = 'unverified';
+        $this->reject(fn () => $service->transfer($this->actor, $this->tenant, 1, 1), 409);
+        $this->assertSame('pending', $service::query($this->tenant)->where('invoice_id', 1)->value('state'));
+        $this->remote['Sales Invoice']['Sales Invoice-1']['esr_reference_code'] = $expected;
+        $this->assertSame('draft', $service->transfer($this->actor, $this->tenant, 1, 1)->state);
     }
 
     private function handleRemote(Request $request)

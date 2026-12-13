@@ -53,6 +53,7 @@ return [
         'amount' => 'Der ERPNext-Betrag fehlt oder stimmt nicht mit der ClubUnio-Rechnung überein.',
         'pending' => 'Für diese Übertragung ist noch kein ERPNext-Beleg bestätigt.',
         'address' => 'Das Mitglied benötigt eine vollständige Schweizer Rechnungsadresse.',
+        'billing_recipient' => 'Der abweichende Rechnungsempfänger muss für ERPNext zugeordnet sein.',
         'refresh' => 'Der letzte Statusabgleich ist fehlgeschlagen. Klicken, um ihn erneut zu versuchen.',
     ],
 ];

@@ -1,0 +1,49 @@
+name: clubunio-club-finance-dev
+services:
+  db:
+    image: mariadb@sha256:d36f18d65a0459510b8b0f643b226a6d299e3206486e2b64ff20754a6d291707
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
+    environment:
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/database-password
+    volumes:
+      - database:/var/lib/mysql
+    secrets:
+      - database-password
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    mem_limit: 1200m
+  redis:
+    image: redis@sha256:91c71f9ea78fa3fe268ff832a985c48e592244f707993773f8b3e1b244ac1137
+    command: [redis-server, --save, "", --appendonly, "no"]
+    mem_limit: 300m
+  operator:
+    image: ${CLUBUNIO_ERP_DEV_IMAGE:?Set the reviewed isolated ERP image ID}
+    pull_policy: never
+    environment:
+      CLUBUNIO_ERP_POOL: clubunio-club-finance-dev
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONPATH: /opt/clubunio/frappe-app
+    entrypoint: [/home/frappe/frappe-bench/env/bin/python]
+    command: [/opt/clubunio/pool_init.py]
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - ./:/opt/clubunio:ro
+      - ${CLUBUNIO_ERP_DEV_SECRETS:?Set the isolated operator secret directory}:/run/clubunio-finance-secrets
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    mem_limit: 1900m
+volumes:
+  database:
+  sites:
+networks:
+  default:
+    internal: true
+secrets:
+  database-password:
+    file: ${CLUBUNIO_ERP_DEV_SECRETS:?Set the isolated operator secret directory}/database-password

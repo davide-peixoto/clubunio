@@ -94,11 +94,12 @@ class ErpNextExpenseTransferService
             $total = ErpNextClient::moneyCents(($remote['rounded_total'] ?? null) ?: ($remote['grand_total'] ?? null));
             abort_unless($total === (int) $row->total_cents, 409, trans('erpnext.errors.expense_amount'));
             abort_unless(ErpNextClient::moneyCents($remote['total_taxes_and_charges'] ?? 0) === 0, 409, trans('erpnext.errors.expense_tax'));
+            $status = ErpNextClient::documentState($remote, $total);
             (clone $query)->update([
                 'remote_id' => $remoteId,
-                'state' => ErpNextClient::documentState($remote, $total),
+                'state' => $status,
                 'updated_at' => now(),
-            ]);
+            ] + app(AccountingBalances::class)->verifiedErpObservation($remote, $status, $total));
 
             return $query->first();
         });

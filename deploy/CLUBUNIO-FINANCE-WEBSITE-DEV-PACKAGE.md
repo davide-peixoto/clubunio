@@ -1,0 +1,104 @@
+# ClubUnio Finanz- und Website-Paket für DEV
+
+Arbeitsbranch: `codex/clubunio-finance-web-dev`. Der separate Git-Arbeitsbaum
+enthält Anwendungscode, additive Migrationen, Frappe-Paket, CMS-Pakete,
+Übersetzungen und reproduzierbare Prüfungen. Der bestehende Hauptarbeitsbaum
+bleibt für Live-Bugfixes verfügbar.
+
+## Paketinhalt
+
+| Funktion | Einstieg |
+| --- | --- |
+| Isolierter ARM64-ERP-Pool, ONFUSE, CH-Vereinsvorlage, Connector-Konten und SSO | [ERP-Paket](erpnext-club-finance-dev/) |
+| ERP-Site-Registrierung und geprüfte Aktivierung für einen neuen DEV-Verein | `clubunio:erpnext-register-dev-site`, `clubunio:erpnext-activate-dev-site` |
+| Automatisierbarer Mitgliederabgleich und ERP-Nummern im Dossier | `clubunio:erpnext-sync-members` als dedizierter, begrenzter DEV-Auftrag |
+| Finanzübersicht mit bestätigten Forderungen und ERPNext-Absprung | Navigation **Finanzübersicht** auf DEV, nach Aktivierung beider Finanzschalter |
+| Bexio-Stichtagsprobe und Eröffnungsplan | [Finanzprobe](CLUBUNIO-FINANCE-DEV-REHEARSAL.md) |
+| WordPress, Joomla, TYPO3 und universelle Einbettungen | [CMS-Pakete](../integrations/website-embeds/README.md) |
+
+Bearbeitbare Figma-Entwürfe im ClubUnio Corporate Design:
+[Finanzübersicht, Einrichtung, Bexio-Wechsel und Bankabgleich](https://www.figma.com/design/0uFRj7qf4SmdSPB54cafto?node-id=88-2540),
+[Website-Layouts und Editorvorschauen](https://www.figma.com/design/0uFRj7qf4SmdSPB54cafto?node-id=88-2632).
+
+## Reihenfolge für die DEV-Abnahme
+
+1. Isolierten ERP-Pool bereitstellen und die zwei synthetischen Vereinssites
+   prüfen. Der auf dem Pi gemeinsam von DEV und Stage genutzte ERP-Betrieb
+   bleibt vorerst auf seinem bestehenden Stack. Eine direkte Umstellung dieses
+   gemeinsamen Stacks würde auch die Stage-Anbindung betreffen.
+2. Vor Anwendung der ClubUnio-Migrationen auf DEV auf einer getrennten
+   PostgreSQL-Kopie die Tabellen, Rechte und Bestandsdaten prüfen. Migrationen
+   unter `database/clubunio`: bestätigte Saldenfelder auf bestehenden
+   Transferlisten, Site-Registry, mandantengebundene Mitgliedsverknüpfungen.
+   Die neuen Funktionsschalter bleiben standardmässig aus.
+3. Für einen synthetischen Verein einen geprüften DEV-Host bereitstellen.
+   Provisionierungsmanifest lokal registrieren. Pro Site einen separaten
+   Prüf-Schlüssel mit 32 Zufallsbytes als 64 Hexzeichen setzen. Der
+   registrierende Prozess liest `CLUBUNIO_ERP_SITE_AUTHORIZATION_SECRET`;
+   ClubUnio speichert dessen Hash. Frappe erhält denselben Schlüssel aus
+   privater Site-Konfiguration. Der Pfad zum Keycloak-Callback ist sitegebunden.
+4. Nach überprüftem DNS/TLS und einsatzbereitem SSO die Aktivierung auf den
+   ausgewählten DEV-Verein begrenzen. Der Aktivierungsbefehl verwendet
+   `CLUBUNIO_ERP_SITE_API_KEY` und `CLUBUNIO_ERP_SITE_API_SECRET` aus der
+   Prozessumgebung: Er verifiziert Site, Firma, Referenzfeld und SSO über das
+   authentifizierte Gesundheitsziel und verweigert einen bestehenden Anbieter
+   bzw. frühere ERP-Übertragungen. Zugangsdaten werden in der kanonischen
+   verschlüsselten ClubUnio-Konfiguration gespeichert.
+5. In DEV den Mitgliedsabgleich zunächst für genau diesen Verein mehrfach
+   starten. Mitgliederstatus, eindeutige Nummern, Mandantentrennung und
+   Erhaltung der Belegreferenzen prüfen. Danach den Auftrag über einen
+   dedizierten Timer wiederholen. Der Befehl bearbeitet begrenzte Batches und
+   prüft fehlgeschlagene Abgleiche früh erneut. Der bestehende allgemeine
+   Scheduler ist dafür nicht erforderlich.
+6. Testen, dass Admin und Geschäftsstelle mit bestehendem Keycloak-Cookie
+   in einem neuen Tab direkt in ERPNext landen, ausgeschlossene Rollen
+   abgewiesen werden und der Rollenentzug die aktive ERP-Session beendet.
+   Das gleiche für Beleg-Deep-Links und eine zweite Vereinssite wiederholen.
+7. Website-Add-ons zunächst auf einer synthetischen Pilotwebsite testen.
+   Freischaltung und ausgewählte Veröffentlichungen erfolgen per DEV-Umgebung.
+   Installationspakete mit dem dokumentierten ZIP-Builder erzeugen.
+
+## Dienstidentitäten und Secrets
+
+Die isolierte Keycloak-Probe auf dem Pi nutzt einen eigenen Realm und einen
+Loopback-Port. `erpnext-club-finance-dev/keycloak-fixture.py` erzeugt einen
+vertraulichen Dienstclient sowie einen synthetischen Browser-Testbenutzer.
+Sie speichert Clientsecret und Testpasswort als Umgebungsvariablen in der
+privaten Datei `~/.clubunio-finance-dev/identity.env` mit Mode 0600. Im
+isolierten Realm sind die Rechte für Benutzer und Clients begrenzt. Der
+Browser-Testbenutzer erhält keine Realm-Verwaltung. Für ERPNext erzeugt
+der Site-Worker einen Connector mit Fachrollen pro Site. Browserzugang und
+Dienstzugang werden getrennt verwaltet.
+
+Die lokale Testidentität ist kein Zugang zum geteilten ClubUnio-Realm. Für
+das integrierte Browser-SSO auf `dev.clubunio.ch` sind ein eigener DEV-Client
+im tatsächlichen Login-Realm sowie die sichere Bindung an die DEV-Site nötig.
+CMS-Herausgeberkonten sind für das Installieren der ZIP-Pakete durch die
+Vereinswebmaster nicht Teil des Add-on-Vertrags.
+
+Der Dienstclient wurde auf dem isolierten Pi-Realm verifiziert. Zwei eigene
+OIDC-Clients im Testrealm haben mit einem Login denselben Subject-Wert erhalten.
+Die zweite Autorisierung lief mit der vorhandenen Keycloak-Sitzung und gab ohne
+erneute Passworteingabe einen Code zurück. Der Dienstclient wurde im
+Master-Realm abgewiesen. Reproduzierbar mit `keycloak-cookie-probe.py`.
+
+Die SQL-Prüfung `php tools/erpnext-dev-schema-smoke.php` erzeugt eine
+Rollback-Probe für eine leere PostgreSQL-Datenbank. Auf einem isolierten
+PostgreSQL-16-Container auf dem Pi wurden die drei Migrationen angewandt.
+Ein Mitgliederlink zur falschen Site und ein Saldo über dem Rechnungsbetrag
+wurden abgelehnt. Ein zulässiger Saldo blieb bis zum Rollback erhalten.
+
+## Freigaben und Rückweg
+
+Bei einem DEV-Rückweg neue Schalter und dedizierte Jobs deaktivieren, Site-Zugang
+sperren, vorherigen Runtime-Stand wiederherstellen und neue Datentabellen samt
+Belegverknüpfungen für die Aufarbeitung erhalten. Getrennte Sicherungen des
+ERP-Pools vor Site-Änderungen führen. Kein Rollout oder Anbieterwechsel auf
+Stage oder PROD ohne die Freigabe des Benutzers und das passende Releaseverfahren.
+
+Die Stichtagsprobe berechnet und prüft einen Eröffnungsplan. Ein automatisierter
+End-to-End-Auszug aus Bexio, die native Buchung des Eröffnungsplans und eine
+Bexio-Anbieterumschaltung gehören zu einer separaten noch offenen Abnahme.
+Die erste Finanzübersicht zeigt bestätigte offene und überfällige Forderungen.
+Hauptbuchbasierte KPIs und die vollständige Bexio-Funktionsparität bleiben
+weitere Umsetzungsschritte.

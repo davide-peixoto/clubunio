@@ -199,6 +199,25 @@ class MemberResource extends Resource
             unset($groups['Eltern & Rechnung']);
             $groups[trans('billing_recipients.title')] = ['billing_recipient_key'];
         }
+        $tenant = Filament::getTenant();
+        $erpSites = app(\App\ClubUnio\Integrations\Accounting\ErpNextSites::class);
+        if ($tenant && $erpSites->role(Filament::auth()->user(), $tenant) !== null
+            && $erpSites->activeSite((int) $tenant->id)) {
+            $fields = [];
+            foreach (['Customer' => 'customer_number', 'Supplier' => 'supplier_number'] as $kind => $key) {
+                $field = 'erpnext_'.$key;
+                $fields[] = $field;
+                $byField[$field] = TextEntry::make($field)->label(trans('erpnext_members.'.$key))
+                    ->state(fn (Member $member) => app(\App\ClubUnio\Integrations\Accounting\ErpNextMemberLinks::class)
+                        ->forMember($tenant, $member, $kind)?->remote_id)->placeholder('–');
+            }
+            $fields[] = 'erpnext_last_sync';
+            $byField['erpnext_last_sync'] = TextEntry::make('erpnext_last_sync')
+                ->label(trans('erpnext_members.last_sync'))->dateTime(timezone: 'Europe/Zurich')
+                ->state(fn (Member $member) => app(\App\ClubUnio\Integrations\Accounting\ErpNextMemberLinks::class)
+                    ->forMember($tenant, $member, 'Customer')?->confirmed_at)->placeholder('–');
+            $groups['ERPNext'] = $fields;
+        }
         $tabs = [];
         foreach ($groups as $label => $fields) {
             $tabs[] = Tab::make($label)->columns(['default' => 1, 'md' => 2])

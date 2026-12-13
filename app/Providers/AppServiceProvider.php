@@ -42,9 +42,12 @@ use App\ClubUnio\Services\TestMailGuard;
 use App\Livewire\ClubUnio\SignageFeeds;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Tables\Columns\TextColumn;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Livewire\Mechanisms\HandleComponents\HandleComponents;
@@ -68,6 +71,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        RateLimiter::for('erpnext-site-authorization', fn (Request $request) => [
+            Limit::perMinute(600)->by('site:'.$request->route('site').':'.$request->ip()),
+            Limit::perMinute(2400)->by('ip:'.$request->ip()),
+        ]);
         \Illuminate\Support\Facades\Auth::provider('clubunio-account', fn ($app, array $config) =>
             new \App\ClubUnio\Services\ClubUnioUserProvider($app['hash'], $config['model']));
         \Laravel\Sanctum\Sanctum::usePersonalAccessTokenModel(\App\ClubUnio\Models\ApiAccessToken::class);

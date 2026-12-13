@@ -5,6 +5,8 @@ namespace App\ClubUnio\Services;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 use Brick\Math\RoundingMode;
+use App\ClubUnio\Models\Tenant;
+use App\ClubUnio\Integrations\Accounting\ErpNextSites;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
@@ -67,8 +69,11 @@ class ErpNextClient
 
     private function request(array $config, string $method, string $type, array $data = [], ?string $id = null): array
     {
-        $origin = app(ErpNextConfiguration::class)->origin();
+        $tenant = isset($config['tenant_id']) ? Tenant::findOrFail($config['tenant_id']) : null;
+        $origin = app(ErpNextConfiguration::class)->origin($tenant);
         abort_unless(($config['origin'] ?? null) === $origin, 409, trans('erpnext.errors.destination'));
+        $site = $tenant ? app(ErpNextSites::class)->activeSite((int) $tenant->id) : null;
+        abort_unless(($config['site_id'] ?? null) === $site?->id, 409, trans('erpnext.errors.destination'));
         $path = '/api/resource/'.rawurlencode($type).($id === null ? '' : '/'.rawurlencode($id));
 
         try {

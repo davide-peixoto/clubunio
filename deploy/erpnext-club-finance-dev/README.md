@@ -1,0 +1,170 @@
+# ERPNext-Vereinssites für ClubUnio DEV
+
+Das Paket baut und prüft eine eigene ERPNext-Umgebung auf ARM64. Es nutzt
+ERPNext 16.62.0, Frappe 16.62.1 und die ONFUSE-Quellen samt ClubUnio-Policy
+aus dem dokumentierten Betreiber-Release. Der isolierte Compose-Stack
+veröffentlicht keine Ports. Seine MariaDB, Redis, Netzwerk und Site-Volumes
+sind von der gemeinsamen Pi-Site für DEV und Stage getrennt.
+
+## Image und lokaler Test
+
+Das Buildskript prüft das Archiv und verwendet zusätzlich die vorhandenen
+Einzeldatei-Hashes aus der ClubUnio-Policy. Die Architektur, Basisimage-Digest
+und Python-Abhängigkeiten sind festgelegt.
+
+```bash
+bash build-arm64.sh
+python3 -B -m unittest discover -v
+```
+
+Den resultierenden Image-Digest für die Probe protokollieren. Der Operator
+akzeptiert nur den Pool `clubunio-club-finance-dev`, die erwartete Bench-App-Liste
+und das ONFUSE-Policy-Manifest mit ausgeschalteter Zahlungsautomatisierung.
+
+## Native Probe
+
+Die Schritte erzeugen zwei synthetische Vereinssites. Für eine neue Probe ein
+privates Secret-Verzeichnis mit UID des Frappe-Nutzers anlegen. Die Datenbank
+liest ihr Passwort über eine Compose-Secret-Datei. Beim Anlegen einer Site
+liest der Operator dieselbe Datei und benutzt die native Frappe-Installations-API.
+Das Administratorpasswort erscheint nicht in Prozessargumenten oder im Ergebnis.
+
+```bash
+umask 077
+export CLUBUNIO_ERP_DEV_SECRETS="$(mktemp -d)"
+export CLUBUNIO_ERP_DEV_IMAGE="$(docker image inspect clubunio/erpnext-finance-dev:arm64-16.62.0-48b8a086 --format '{{.Id}}')"
+openssl rand -hex 32 > "$CLUBUNIO_ERP_DEV_SECRETS/database-password"
+head -c 32 /dev/urandom > "$CLUBUNIO_ERP_DEV_SECRETS/request-key"
+
+docker compose run --rm -T operator
+for club in a b a; do
+    python3 -B probe_requests.py "$CLUBUNIO_ERP_DEV_SECRETS/request-key" "$club" |
+        docker compose run --rm -T operator /opt/clubunio/provision.py
+done
+docker compose run --rm -T operator /opt/clubunio/native_probe.py
+docker compose run --rm -T operator /opt/clubunio/native_sso_probe.py
+```
+
+Der Versuch `a b a` prüft zwei Site- und Datenbankbindungen sowie einen
+idempotenten Wiederanlauf. Bei einem Fehler nach Site-Anlage, aber vor
+Fertigstellung bleibt die Site gesperrt und wird im privaten Laufprotokoll
+geprüft. Die bestehende Site wird nicht mit `--force` ersetzt.
+
+## Provisionierungsvertrag
+
+Der private Operator liest das JSON-Objekt `{payload, signature}` von stdin.
+`payload` enthält die Base64-kodierten UTF-8-JSON-Bytes. `signature` ist der
+kleingeschriebene Hex-HMAC-SHA-256 über genau dieselben Bytes. Der Signaturschlüssel
+liegt getrennt vom Repository und gehört nur in die Worker-Umgebung.
+
+Nutzdaten sind `environment=dev`, `site_uuid` aus dem Laravel-ERP-Site-Register,
+`template_version=ch-club-v1`, `legal_name`, `company_abbr`, `language` (`de`
+oder `en`), `fiscal_year_start`, `fiscal_year_end` (ISO-Datum), `address` mit
+`street`, `house_number`, `postal_code`, `city` sowie `tax_profile=non_vat`.
+Der Host wird aus der Site-ID unter `clubs.erp-dev.clubunio.com` gebildet.
+
+Die Antwort besteht aus Site-ID, Host, Origin, Gesellschaft, Template-Version
+und den nicht geheimen Zuordnungen für ClubUnio. `awaiting_review` bedeutet
+native Vorbereitung. Vor der Aktivierung stehen Browser-Abnahme und Routing.
+Der Worker hält pro Site den Anlageschlüssel und die Connector-API-Anmeldedaten
+in der mode-0600-Datei unter `$CLUBUNIO_ERP_DEV_SECRETS/sites/<site>.json`.
+Die Secret-Infrastruktur bindet API-Key und Secret für den freigegebenen
+Laravel-Dienst ein. Verwendete Serviceidentitäten sind mandantenspezifisch.
+
+Das DEV-Template verwendet den ERPNext-Standardkontenplan als Basis und
+ergänzt fachlich gruppierte Schweizer Vereinskonten. Es richtet eine Gesellschaft,
+Geschäftsjahr, strukturierte Rechnungsadresse, Serviceartikel, Rollen sowie
+eindeutige ClubUnio- und Schweizer Referenzfelder ein. QR-IBAN und MWST-Profil
+brauchen eine separate fachliche Abnahme. Die Mailzustellung, geplante Jobs und
+die Erzeugung automatischer Zahlungen bleiben ausgeschaltet.
+
+## Keycloak und Finanzzugang
+
+Der Frappe-Einstieg `/api/method/clubunio_accounting.sso.start` öffnet den
+normalen Keycloak-Code-Flow mit PKCE und dem ClubUnio-MFA-ACR. Die
+Rücksprungadresse lautet `/api/method/clubunio_accounting.sso.callback`.
+Der Client ist vertraulich und trägt den Namen
+`clubunio-erp-dev-<site_uuid>`; einzig die HTTPS-Adresse der erzeugten Site
+ist als Callback zulässig.
+
+Der Browser-Dienst benötigt je gerouteter Site die private Datei
+`/run/clubunio-finance-sso/<site>.json` mit `client_id`, `client_secret`
+und dem site-spezifischen `authorization_bearer` für die DEV-App. Die Datei
+wird nur lesend eingebunden, ihre Werte gehören in die geschützte
+Dienstumgebung. Ausgabe und Logformat des Reverse-Proxys müssen den
+OIDC-Callback-Querystring auslassen.
+
+Der Flow verwendet den gleichen Issuer wie ClubUnio, sodass Keycloak seine
+Browser-Sitzung erkennen kann. ERPNext prüft Aussteller, Publikum, Signatur,
+den MFA-ACR und den Nonce. ClubUnio bestätigt die aktuelle Rolle und den Verein.
+Für Vereinsadmin und Geschäftsstelle wird beim ersten erlaubten Einstieg das
+persönliche ERP-Konto mit begrenzten Rollen angelegt. Der authentifizierte
+Zugriff wird bei Folgeaufrufen erneut geprüft. Bei Rollenentzug werden
+ERP-Sitzungen am nächsten Zugriff beendet und das ERP-Konto gesperrt.
+Die Integration verwendet getrennt davon einen Connector mit Entwurfsrechten.
+
+Der Connector kann nach Einrichtung und Routing
+`GET /api/method/clubunio_accounting.sso.health` authentifiziert aufrufen.
+Für die Aktivierung zählen eine erfolgreiche Prüfung der exakten Site,
+Gesellschaft und Referenzfelder sowie eine persönliche DEV-Browserabnahme.
+Die native Python-Probe verwendet einen simulierten Identity-Transport und
+echte RSA-Tokenprüfung. Ein echter Browserlauf prüft zusätzlich Cookie,
+MFA-Weiterleitung, Firmenwechsel und Rollenentzug.
+
+## ERPNextSwiss-Ablöseprobe
+
+Die heutige Pi-Site bedient auch den Stage-Owner-Connector. Das Paket berührt
+ihren laufenden Stack nicht. Für eine DEV-Ablöseprobe Daten und Dateien aus der
+freigegebenen Quelle auf eine separate Rehearsal-Site
+`migration-<32 hex>.localhost` restaurieren. Der Restore muss die isolierte
+`db`-Adresse, die Pool-Markierung sowie Mail- und Scheduler-Sperre übernehmen.
+Veränderte Referenzwerte werden über den Vertrag in `swiss_reference.py`
+überführt. Das Skript akzeptiert ausschliesslich diesen isolierten Site-Typ.
+
+1. Vor der Ablösung die installierten Apps, Felder, Firmen und Einträge
+   inventarisieren. Original-PDFs, Anhänge, QR-Referenzen, Bankeinstellungen und
+   Vorlagen mit dem Backup erhalten. Fehlende QR-Felder bei bereits versandten
+   Belegen anhand des Originals prüfen.
+2. In der restaurierten Kopie zuerst `swiss_reference.py snapshot` ausführen.
+   Das Ergebnis enthält technische Beleg-IDs und gehört in den privaten
+   Bereich. Abweichende, ungültige und mehrfach vergebene Referenzen klären.
+3. Die Legacy-Erweiterung auf der Kopie anhand ihres nachgewiesenen Schemas
+   ablösen und ONFUSE installieren. Erst danach `swiss_reference.py transfer`
+   mit dem geprüften Wert `--manifest-sha256` ausführen. Der Transfer prüft
+   Belegidentität, zentrale finanzielle Belegfelder und Eindeutigkeit,
+   setzt ausschliesslich das ONFUSE-Referenzfeld und ist wiederholbar.
+4. Dokumentzahlen, Buchungen, Originalanhänge, QR-PDFs und CAMT-Zuordnung
+   getrennt prüfen. Eine gleiche Referenz allein belegt noch keine
+   vollständige Datenübernahme. Durchführung und Rücksicherung protokollieren.
+
+Der Rückweg besteht aus dem geprüften alten Image und der dazugehörigen
+Site-Sicherung. Eine tatsächliche Umstellung der gemeinsam genutzten Pi-Site
+setzt die ausstehende Freigabe für den Stage-Anteil voraus.
+
+## DEV-Prüfbeleg vom 13.12.2026
+
+Der gepinnte ARM64-Build auf dem Pi ergab Image
+`sha256:b1d6ea530584648368aa4bfeda933225e40ee44403f50002c464e753db5da454`.
+Er meldete ERPNext 16.62.0 und Frappe 16.62.1. Das interne Probe-Netz hatte
+eigene Site- und Datenbankressourcen und veröffentlichte keine Ports.
+
+- Sieben Offlineprüfungen für signierte Einrichtung und Schweizer QR-Referenzen.
+- Zwei synthetische Sites in separaten MariaDB-Datenbanken mit deutschem und
+  englischem Template angelegt. Der Wiederaufruf lieferte dieselbe Site und
+  dieselben Zuordnungen. Die DB-Konten wurden in der Probe auf die im Installer
+  korrigierte Host-Freigabe gebracht. Je Konto blieben 20 Rechte auf der eigenen
+  Datenbank und null globale Rechte. Lesen der anderen Vereinsdatenbank scheiterte.
+- Beide Connector-Konten durften Rechnungsentwürfe anlegen. Buchung, Zahlung
+  und Benutzerverwaltung blieben gesperrt. Onboarding erstellte keine Rechnungen
+  oder Zahlungen.
+- Native Referenzprobe mit einem zurückgerollten synthetischen Entwurf. Das
+  alte Referenzfeld blieb unverändert. Der erneute Transfer schrieb nichts.
+- Native Frappe-HTTP-Probe bestand mit simuliertem Identity-Transport und echten
+  RS256-Signaturen. Abgedeckt waren Erstanlage, Wiederverwendung des persönlichen
+  Kontos, Einmaligkeit des OAuth-State, Rollenänderung, Anmeldung trotz alter
+  Cookie-Löschmarkierung und Sperre beim nächsten Zugriff nach Rollenentzug.
+
+Die Probe betrifft frische Testsites. Die Migration der bestehenden Pi-Site,
+ein vollständiger Restore ihrer Daten und Dateien, die Fachabnahme von QR-PDF
+und CAMT sowie ein nicht simulierter Keycloak-Browserlauf auf einer gerouteten
+DEV-Site stehen aus. Die gemeinsam genutzte Pi-Site wurde nicht aktualisiert.

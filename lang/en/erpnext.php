@@ -53,6 +53,7 @@ return [
         'amount' => 'The ERPNext amount is missing or differs from the ClubUnio invoice.',
         'pending' => 'An ERPNext invoice has yet to be confirmed for this transfer.',
         'address' => 'The member needs a complete Swiss billing address.',
+        'billing_recipient' => 'Map the separate billing recipient before transferring the invoice to ERPNext.',
         'refresh' => 'The last status check failed. Click to retry.',
     ],
 ];

@@ -40,7 +40,7 @@ class ErpNextInvoiceTransferService
             abort_unless($invoice->tax_mode === 'exempt', 422, trans('erpnext.errors.tax'));
             $summary = app(InvoiceTaxService::class)->summary($invoice);
             abort_unless($summary['total_cents'] > 0, 422, trans('erpnext.errors.amount'));
-            $this->billingAddress($tenant, $invoice);
+            $this->billingAddress($tenant, $invoice, isset($config['site_id']));
             self::query($tenant)->insert([
                 'tenant_id' => $tenant->id,
                 'invoice_id' => $id,
@@ -107,6 +107,7 @@ class ErpNextInvoiceTransferService
     private function syncLocked(Tenant $tenant, object $row, ?Invoice $invoice = null): ?object
     {
         $config = $this->configuration->verifiedConnection($tenant);
+        abort_unless($config['origin'] === $row->origin, 409, trans('erpnext.errors.destination'));
         $remote = $row->remote_id
             ? $this->client->get($config, 'Sales Invoice', $row->remote_id)
             : $this->client->find($config, 'Sales Invoice', $row->reference);
@@ -118,8 +119,9 @@ class ErpNextInvoiceTransferService
                 && ($remote['customer_address'] ?? null) === $payload['customer_address']
                 && ($remote['company_address'] ?? null) === $payload['company_address'], 409, trans('erpnext.errors.identity'));
             if (isset($payload['custom_clubunio_qrr'])) {
+                $referenceField = $this->qrReferenceField($config);
                 abort_unless(($remote['custom_clubunio_qrr'] ?? null) === $payload['custom_clubunio_qrr']
-                    && ($remote['esr_reference'] ?? null) === $payload['custom_clubunio_qrr'], 409, trans('erpnext.errors.identity'));
+                    && ($remote[$referenceField] ?? null) === $payload['custom_clubunio_qrr'], 409, trans('erpnext.errors.identity'));
             }
         }
         if ($remote === null) {
@@ -131,17 +133,23 @@ class ErpNextInvoiceTransferService
             && ($remote['company'] ?? null) === $config['company']
             && ($remote['custom_clubunio_reference'] ?? null) === $row->reference
             && ($remote['currency'] ?? null) === 'CHF', 409, trans('erpnext.errors.identity'));
+        if (isset($config['site_id']) && (config('clubunio-erpnext.qrr_enabled') || ! empty($remote['custom_clubunio_qrr']))) {
+            $expected = ErpNextQrReference::fromInvoiceReference($row->reference);
+            abort_unless(($remote['custom_clubunio_qrr'] ?? null) === $expected
+                && ($remote[$this->qrReferenceField($config)] ?? null) === $expected, 409, trans('erpnext.errors.identity'));
+        }
         $total = ErpNextClient::moneyCents(($remote['rounded_total'] ?? null) ?: ($remote['grand_total'] ?? null));
         abort_unless(ErpNextClient::moneyCents($remote['total_taxes_and_charges'] ?? 0) === 0, 409, trans('erpnext.errors.tax'));
         abort_unless($total === (int) $row->total_cents, 409, trans('erpnext.errors.amount'));
+        $status = ErpNextClient::documentState($remote, $total);
         $query = self::query($tenant)->where('invoice_id', $row->invoice_id);
         $query->update([
             'remote_id' => $remoteId,
-            'state' => ErpNextClient::documentState($remote, $total),
+            'state' => $status,
             'last_status_attempt_at' => now(),
             'status_sync_failed' => false,
             'updated_at' => now(),
-        ]);
+        ] + app(AccountingBalances::class)->verifiedErpObservation($remote, $status, $total));
 
         return $query->first();
     }
@@ -149,7 +157,8 @@ class ErpNextInvoiceTransferService
     private function payload(array $config, Tenant $tenant, Invoice $invoice, object $row): array
     {
         $member = $invoice->member;
-        $addressFields = $this->billingAddress($tenant, $invoice);
+        $managedSite = isset($config['site_id']);
+        $addressFields = $this->billingAddress($tenant, $invoice, $managedSite);
         $name = trim((string) ($member->company ?: trim($member->first_name.' '.$member->last_name)));
         abort_if($name === '', 422, trans('erpnext.errors.identity'));
         $memberRef = $this->configuration->reference($tenant, 'member', (int) $member->id);
@@ -174,6 +183,11 @@ class ErpNextInvoiceTransferService
             && ! empty($address['name'])
             && collect($address['links'] ?? [])->contains(fn ($link) => ($link['link_doctype'] ?? null) === 'Customer'
                 && ($link['link_name'] ?? null) === $customer['name']), 409, trans('erpnext.errors.identity'));
+        if ($managedSite) {
+            foreach ($addressFields as $field => $value) {
+                abort_unless((string) ($address[$field] ?? '') === $value, 409, trans('erpnext.errors.address'));
+            }
+        }
 
         $money = app(InvoiceWorkflowService::class);
         $summary = app(InvoiceTaxService::class)->summary($invoice);
@@ -211,19 +225,34 @@ class ErpNextInvoiceTransferService
             'taxes_and_charges' => '',
             'taxes' => [],
             'items' => $items,
-        ] + ($qrReference === null ? [] : ['esr_reference' => $qrReference, 'custom_clubunio_qrr' => $qrReference]);
+        ] + ($qrReference === null ? [] : [$this->qrReferenceField($config) => $qrReference, 'custom_clubunio_qrr' => $qrReference]);
     }
 
-    private function billingAddress(Tenant $tenant, Invoice $invoice): array
+    private function qrReferenceField(array $config): string
+    {
+        return isset($config['site_id']) ? 'esr_reference_code' : 'esr_reference';
+    }
+
+    private function billingAddress(Tenant $tenant, Invoice $invoice, bool $managedSite): array
     {
         $member = $invoice->member;
         abort_unless((int) $member?->tenant_id === (int) $tenant->id, 409, trans('erpnext.errors.identity'));
+        abort_if($managedSite && ($member->billing_recipient_mode === 'representative'
+            || $member->billing_representative_id !== null
+            || ($member->billing_recipient_mode !== 'self' && $member->billing_recipient_id !== null)),
+            422, trans('erpnext.errors.billing_recipient'));
         abort_unless(trim((string) $member->street) !== '' && trim((string) $member->postal_code) !== ''
             && trim((string) $member->city) !== '' && $member->country?->code === 'CH'
             && (int) $member->country?->tenant_id === (int) $tenant->id, 422, trans('erpnext.errors.address'));
 
-        return [
+        $address = $managedSite ? [
+            'address_line1' => trim((string) $member->street),
+            'address_line2' => trim((string) $member->house_number),
+        ] : [
             'address_line1' => trim($member->street.' '.$member->house_number),
+        ];
+
+        return $address + [
             'pincode' => (string) $member->postal_code,
             'city' => (string) $member->city,
             'country' => 'Switzerland',
