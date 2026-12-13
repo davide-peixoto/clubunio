@@ -111,7 +111,7 @@ final class AccountingMigrationRehearsal
             if ($targetItem['party'] !== $party || $targetItem['account'] !== $accounts[$sourceItem['account']]) {
                 $this->difference($report, 'open_item_mapping_changed', $sourceItem['row']);
             }
-            foreach (['outstanding_cents', 'total_cents', 'document_number', 'document_date', 'due_date', 'payment_reference'] as $field) {
+            foreach (['outstanding_cents', 'total_cents', 'document_number', 'document_type', 'document_date', 'due_date', 'payment_reference'] as $field) {
                 if ($sourceItem[$field] !== $targetItem[$field]) {
                     $this->difference($report, 'open_item_'.$field.'_changed', $sourceItem['row']);
                 }
@@ -172,6 +172,7 @@ final class AccountingMigrationRehearsal
                 'source_party' => $item['party'],
                 'target_party' => $party,
                 'document_number' => $item['document_number'],
+                'document_type' => $item['document_type'],
                 'document_date' => $item['document_date'],
                 'due_date' => $item['due_date'],
                 'payment_reference' => $item['payment_reference'],
@@ -320,6 +321,11 @@ final class AccountingMigrationRehearsal
             if ($amount === 0 || $total === 0 || ($amount > 0) !== ($total > 0) || abs($amount) > abs($total)) {
                 throw new InvalidArgumentException($side.'_open_item_amount_invalid:'.($index + 1));
             }
+            $documentType = $row['document_type'] ?? ($amount > 0 ? 'invoice' : null);
+            if (($amount > 0 && $documentType !== 'invoice')
+                || ($amount < 0 && ! in_array($documentType, [null, 'credit_note', 'unapplied_cash'], true))) {
+                throw new InvalidArgumentException($side.'_open_item_document_type_invalid:'.($index + 1));
+            }
             $documentDate = $this->date($row['document_date'] ?? null, 'open_item_document_date', $index);
             if ($documentDate > $cutoff) {
                 throw new InvalidArgumentException($side.'_open_item_after_cutoff:'.($index + 1));
@@ -330,6 +336,7 @@ final class AccountingMigrationRehearsal
                 'account' => $account,
                 'party' => $this->identifier($row['party'] ?? null, 'open_item_party', $index),
                 'document_number' => $this->identifier($row['document_number'] ?? null, 'open_item_document_number', $index),
+                'document_type' => $documentType,
                 'document_date' => $documentDate,
                 'due_date' => $this->date($row['due_date'] ?? null, 'open_item_due_date', $index),
                 'payment_reference' => isset($row['payment_reference'])

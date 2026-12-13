@@ -45,7 +45,7 @@ final class ActivateErpNextDevSite extends Command
             return self::FAILURE;
         }
         $actor = Account::findOrFail((int) $actorId);
-        $tenant = Tenant::where('active', true)->findOrFail((int) $tenantId);
+        $tenant = Tenant::findOrFail((int) $tenantId);
         abort_unless(ErpNextConfiguration::canManage($actor, $tenant), 403);
         $db = DB::connection('clubunio');
         $sites = $db->table('clubora.erpnext_sites')->where('tenant_id', $tenant->id);
@@ -69,7 +69,7 @@ final class ActivateErpNextDevSite extends Command
 
         $db->transaction(function () use ($tenant, $actor, $site, $sites, $manifest, $key, $secret): void {
             $lockedTenant = Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
-            abort_unless($lockedTenant->active && $lockedTenant->accounting_provider === AccountingProvider::NONE
+            abort_unless($lockedTenant->accounting_provider === AccountingProvider::NONE
                 && ErpNextConfiguration::canManage($actor, $lockedTenant)
                 && !ErpNextInvoiceTransferService::query($tenant)->exists()
                 && !ErpNextExpenseTransferService::query($tenant)->exists(), 409, trans('erpnext.errors.destination'));

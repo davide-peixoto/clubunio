@@ -29,20 +29,28 @@ final class WebsiteEmbedController
         }
 
         $teamId = $publication['team_id'] ?? null;
+        $feed = $publication['feed'];
         abort_unless($teamId === null || (is_int($teamId) && $teamId > 0
-            && in_array($publication['feed'], ['teams', 'training-times'], true)), 404);
+            && in_array($feed, ['teams', 'training-times', 'team-detail', 'trainers'], true)), 404);
+        abort_unless($feed !== 'team-detail' || $teamId !== null, 404);
         $accent = $publication['accent'] ?? '#164b8a';
         abort_unless(is_string($accent) && preg_match('/^#[0-9a-fA-F]{6}$/D', $accent), 404);
 
-        $tenant = Tenant::where('active', true)->findOrFail($publication['tenant_id']);
+        $tenant = Tenant::findOrFail($publication['tenant_id']);
         $nonce = base64_encode(random_bytes(18));
-        $feed = $publication['feed'];
-        $eventIds = $publication['event_ids'] ?? [];
-        abort_unless(is_array($eventIds) && array_is_list($eventIds) && count($eventIds) <= 50, 404);
-        foreach ($eventIds as $id) {
-            abort_unless(is_int($id) && $id > 0, 404);
-        }
-        $sponsors = $this->sponsors($publication['sponsors'] ?? []);
+        $options = [
+            'event_ids' => $this->ids($publication['event_ids'] ?? []),
+            'fixture_ids' => $this->ids($publication['fixture_ids'] ?? []),
+            'result_ids' => $this->ids($publication['result_ids'] ?? []),
+            'staff_assignment_ids' => $this->ids($publication['staff_assignment_ids'] ?? []),
+            'player_assignment_ids' => $this->ids($publication['player_assignment_ids'] ?? []),
+            'function_assignment_ids' => $this->ids($publication['function_assignment_ids'] ?? []),
+            'sponsors' => $this->sponsors($publication['sponsors'] ?? []),
+            'team_photo' => $this->image($publication['team_photo'] ?? null),
+            'team_links' => $feed === 'teams' ? $this->teamLinks(
+                $publication['team_links'] ?? [], $publications, $publication['tenant_id'], $locale
+            ) : [],
+        ];
         $registration = null;
         if ($feed === 'membership') {
             app(PublicWebService::class)->authorize($tenant, 'registration');
@@ -55,7 +63,7 @@ final class WebsiteEmbedController
             'locale' => $locale,
             'nonce' => $nonce,
             'registration' => $registration,
-            'rows' => $data->rows($tenant, $feed, $teamId, $eventIds, $sponsors),
+            'sections' => $data->sections($tenant, $feed, $teamId, $options),
         ])->withHeaders([
             'Cache-Control' => 'private, no-store',
             'Content-Security-Policy' => "default-src 'none'; img-src 'self'; style-src 'nonce-{$nonce}'; base-uri 'none'; form-action 'none'; frame-ancestors ".implode(' ', $origins),
@@ -63,6 +71,41 @@ final class WebsiteEmbedController
             'X-Content-Type-Options' => 'nosniff',
             'X-Robots-Tag' => 'noindex, nofollow',
         ]);
+    }
+
+    private function ids(mixed $ids): array
+    {
+        abort_unless(is_array($ids) && array_is_list($ids) && count($ids) <= 50, 404);
+        foreach ($ids as $id) {
+            abort_unless(is_int($id) && $id > 0, 404);
+        }
+
+        return $ids;
+    }
+
+    private function teamLinks(mixed $links, array $publications, int $tenantId, string $locale): array
+    {
+        abort_unless(is_array($links) && count($links) <= 50, 404);
+        $paths = [];
+        foreach ($links as $teamId => $key) {
+            abort_unless(is_int($teamId) && $teamId > 0 && is_string($key) && preg_match('/^[a-f0-9]{32}$/D', $key), 404);
+            $target = $publications[$key] ?? null;
+            if (is_array($target) && ($target['tenant_id'] ?? null) === $tenantId
+                && ($target['feed'] ?? null) === 'team-detail' && ($target['team_id'] ?? null) === $teamId) {
+                $paths[$teamId] = route('clubunio.website.embed', ['embed' => $key, 'locale' => $locale], absolute: false);
+            }
+        }
+
+        return $paths;
+    }
+
+    private function image(mixed $image): ?string
+    {
+        abort_unless($image === null || (is_string($image) && strlen($image) <= 512
+            && preg_match('~^/(?:images|brand)/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_.-]+\.(?:png|jpe?g|webp)$~D', $image)
+            && ! str_contains($image, '..')), 404);
+
+        return $image;
     }
 
     private function sponsors(mixed $sponsors): array
@@ -75,12 +118,7 @@ final class WebsiteEmbedController
             $name = $item['name'] ?? null;
             abort_unless(is_string($name) && trim($name) !== '' && mb_strlen($name) <= 150, 404);
 
-            $logo = $item['logo'] ?? null;
-            abort_unless($logo === null || (is_string($logo) && strlen($logo) <= 512
-                && preg_match('~^/(?:images|brand)/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_.-]+\.(?:png|jpe?g|webp)$~D', $logo)
-                && !str_contains($logo, '..')), 404);
-
-            return ['title' => $name, 'logo' => $logo];
+            return ['title' => $name, 'logo' => $this->image($item['logo'] ?? null)];
         }, $sponsors);
     }
 }

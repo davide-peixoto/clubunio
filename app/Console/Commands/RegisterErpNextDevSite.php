@@ -59,7 +59,7 @@ final class RegisterErpNextDevSite extends Command
 
         $db = DB::connection('clubunio');
         $matched = $db->transaction(function () use ($db, $tenantId, $data, $secret): bool {
-            $tenant = Tenant::whereKey((int) $tenantId)->where('active', true)->lockForUpdate()->first();
+            $tenant = Tenant::whereKey((int) $tenantId)->lockForUpdate()->first();
             if (!$tenant) {
                 return false;
             }

@@ -94,6 +94,7 @@ final class AccountingMigrationRehearsalTest extends TestCase
         self::assertSame(-2500, $recipes['44']['journal_lines'][0]['signed_cents']);
         self::assertSame(6000, $recipes['22']['journal_lines'][0]['signed_cents']);
         self::assertSame(-1000, $recipes['33']['journal_lines'][0]['signed_cents']);
+        self::assertSame('credit_note', $recipes['33']['document_type']);
         self::assertSame('0000000042', $recipes['22']['payment_reference']);
 
         $source['accounts'] = array_reverse($source['accounts']);
@@ -156,7 +157,7 @@ final class AccountingMigrationRehearsalTest extends TestCase
                     'payment_reference' => '0000000042', 'outstanding_cents' => 6000, 'total_cents' => 10000],
                 ['kind' => 'receivable', 'source_id' => '33', 'account' => '1100', 'party' => '300',
                     'document_number' => 'GU-2026-43', 'document_date' => '2026-12-17', 'due_date' => '2026-12-31',
-                    'payment_reference' => null, 'outstanding_cents' => -1000, 'total_cents' => -1000],
+                    'payment_reference' => null, 'document_type' => 'credit_note', 'outstanding_cents' => -1000, 'total_cents' => -1000],
                 ['kind' => 'payable', 'source_id' => '44', 'account' => '2000', 'party' => '400',
                     'document_number' => 'BILL-12', 'document_date' => '2026-12-20', 'due_date' => '2027-01-15',
                     'payment_reference' => null, 'outstanding_cents' => 2500, 'total_cents' => 2500],

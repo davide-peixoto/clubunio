@@ -1,2 +1,8 @@
 You do not have permission to access this club's ERPNext site.,Du hast keinen Zugriff auf die ERPNext-Site dieses Vereins.
 ClubUnio sign-in is temporarily unavailable.,Die ClubUnio-Anmeldung ist vorübergehend nicht verfügbar.
+CAMT conversion is unavailable for this site.,Für diese Site ist die CAMT-Konvertierung nicht verfügbar.
+The CAMT attachment exceeds the configured size limit.,Der CAMT-Anhang überschreitet die zulässige Dateigrösse.
+Select an active bank account for this company.,Wähle ein aktives Bankkonto dieser Organisation aus.
+The selected CAMT statement could not be reconciled with this bank account.,Die ausgewählte CAMT-Datei konnte diesem Bankkonto nicht zugeordnet werden.
+The invoice amount could not be verified.,Der Rechnungsbetrag konnte nicht überprüft werden.
+This invoice cannot be changed in its current accounting state.,Der aktuelle Buchungsstand lässt diese Änderung nicht zu.

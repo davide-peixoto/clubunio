@@ -33,9 +33,10 @@ final class SocialStudioData
         return json_decode($value, true, flags: JSON_THROW_ON_ERROR);
     }
 
-    public function fixtures(Tenant $tenant, string $date): array
+    public function fixtures(Tenant $tenant, string $date, ?array $publicIds = null): array
     {
         $rows = Competition::query()->where('tenant_id', $tenant->id)->where('active', true)
+            ->when($publicIds !== null, fn ($query) => $query->where('show_on_signage', true)->whereIn('id', $publicIds))
             ->where('plays_on', $date)->with(['field' => fn ($query) => $query->where('tenant_id', $tenant->id)])
             ->orderBy('starts_at')->orderBy('id')->limit(100)->get();
         $results = $this->table($tenant->id, 'results')->whereIn('competition_id', $rows->modelKeys())->get()->keyBy('competition_id');

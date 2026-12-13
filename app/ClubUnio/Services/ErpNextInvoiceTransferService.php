@@ -58,6 +58,59 @@ class ErpNextInvoiceTransferService
         return $this->sync($actor, $tenant, $id, false);
     }
 
+    public function act(Account $actor, Tenant $tenant, int $id, int $revision, string $operation): object
+    {
+        $permission = match ($operation) {
+            'issue' => 'send',
+            'cancel' => 'cancel',
+            default => abort(422),
+        };
+        $db = DB::connection('clubunio');
+
+        return $db->transaction(function () use ($db, $actor, $tenant, $id, $revision, $operation, $permission): object {
+            $this->lockAndAuthorize($actor, $tenant, $permission);
+            $invoice = $this->invoice($tenant, $id);
+            app(BexioInvoiceImportService::class)->assertWritable($tenant, $id);
+            app(AdmissionContributionService::class)->assertInvoice($tenant, $invoice);
+            $config = $this->configuration->verifiedConnection($tenant);
+            abort_unless(isset($config['site_id']) && $invoice->active && !$invoice->legacy_id
+                && !$invoice->bexio_invoice_id && $invoice->tax_mode === 'exempt'
+                && $invoice->workflowStatus?->code === 'released'
+                && (int) $invoice->revision === $revision, 409, trans('erpnext.errors.release'));
+            $row = self::query($tenant)->where('invoice_id', $id)->lockForUpdate()->first();
+            $total = app(InvoiceTaxService::class)->summary($invoice)['total_cents'];
+            abort_unless($row?->remote_id && $row->origin === $config['origin'] && (int) $row->total_cents === $total,
+                409, trans('erpnext.errors.destination'));
+            $states = $operation === 'issue' ? ['draft', 'open'] : ['open', 'cancelled'];
+            abort_unless(in_array($row->state, $states, true), 409, trans('erpnext.errors.action_state'));
+            $current = $this->syncLocked($tenant, $row);
+            abort_unless($current && in_array($current->state, $states, true), 409, trans('erpnext.errors.action_state'));
+            $target = $operation === 'issue' ? 1 : 2;
+            $result = $this->client->invoiceAction($config, [
+                'operation' => $operation,
+                'document' => $row->remote_id,
+                'reference' => $row->reference,
+                'company' => $config['company'],
+                'total_cents' => $total,
+            ]);
+            abort_unless(($result['document'] ?? null) === $row->remote_id
+                && ($result['reference'] ?? null) === $row->reference && ($result['docstatus'] ?? null) === $target,
+                409, trans('erpnext.errors.identity'));
+            $confirmed = $this->syncLocked($tenant, $row);
+            abort_unless($confirmed && $confirmed->state === ($operation === 'issue' ? 'open' : 'cancelled'),
+                409, trans('erpnext.errors.action_state'));
+            if ($row->state !== $confirmed->state) {
+                $db->table('clubora.object_changes')->insert([
+                    'tenant_id' => $tenant->id, 'actor_id' => $actor->id, 'object_type' => 'invoices', 'object_id' => $id,
+                    'before_value' => json_encode(['erpnext_state' => $row->state], JSON_THROW_ON_ERROR),
+                    'after_value' => json_encode(['erpnext_state' => $confirmed->state, 'reference' => $row->reference], JSON_THROW_ON_ERROR),
+                ]);
+            }
+
+            return $confirmed;
+        });
+    }
+
     private function sync(Account $actor, Tenant $tenant, int $id, bool $create): object
     {
         return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $create) {
@@ -264,7 +317,7 @@ class ErpNextInvoiceTransferService
         Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
         app(ModulePermissionService::class)->authorize($actor, $tenant, 'invoices', $ability);
         AccountingProvider::require($tenant, 'erpnext');
-        if ($ability === 'send' && app(\App\ClubUnio\Integrations\Accounting\AccountingFrameworkGate::class)->enabled()) {
+        if (in_array($ability, ['send', 'cancel'], true) && app(\App\ClubUnio\Integrations\Accounting\AccountingFrameworkGate::class)->enabled()) {
             app(\App\ClubUnio\Integrations\Accounting\AccountingConnections::class)->assertBound($tenant, 'erpnext');
         }
     }

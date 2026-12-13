@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'invoice_issue' => 'Post ERPNext invoice',
+    'invoice_cancel' => 'Cancel ERPNext invoice',
+    'invoice_issue_confirm' => 'The confirmed draft is posted in ERPNext. Posting does not send an email.',
+    'invoice_cancel_confirm' => 'ERPNext cancels the posted invoice if no payment or credit is allocated.',
     'title' => 'ERPNext connection',
     'configure' => 'Configure ERPNext',
     'description' => 'Club mapping and credentials for CHF drafts from membership invoices and approved expense claims.',
@@ -37,6 +41,7 @@ return [
         'api_secret' => 'API secret',
     ],
     'errors' => [
+        'action_state' => 'This action is unavailable for the current ERPNext accounting state.',
         'expense_approved' => 'Approve the expense for payment or reload it.',
         'expense_already_linked' => 'An external mapping already exists for this expense claim.',
         'expense_mapping' => 'Map the supplier group, expense item and expense account in the ERPNext settings.',

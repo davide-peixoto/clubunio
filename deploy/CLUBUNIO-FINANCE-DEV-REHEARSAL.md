@@ -48,7 +48,7 @@ bei führenden Nullen Zeichenfolgen. Geldwerte sind ganze Rappen.
 | Abschnitt | Pflichtfelder je Zeile |
 | --- | --- |
 | Konten in Quelle und Ziel | `id`, `type` (`receivable`, `payable` oder `other`), `balance_cents` (Soll positiv, Haben negativ) |
-| Offene Belege in Quelle und Ziel | `kind` (`receivable` oder `payable`), `source_id`, `account`, `party`, `document_number`, `document_date`, `due_date`, `outstanding_cents`, `total_cents`. Ursprüngliche `payment_reference` gegebenenfalls als String. Gutschriften tragen ein negatives Vorzeichen. |
+| Offene Belege in Quelle und Ziel | `kind` (`receivable` oder `payable`), `source_id`, `account`, `party`, `document_number`, `document_date`, `due_date`, `outstanding_cents`, `total_cents`. Ursprüngliche `payment_reference` gegebenenfalls als String. Für negative Beträge unterscheidet `document_type` zwischen `credit_note` und `unapplied_cash`. |
 | Offene Belege nur im Ziel | Zusätzlich `target_id` als ERPNext-Dokument-ID. Mehrfachverwendung derselben ID innerhalb derselben Belegart wird abgewiesen. |
 
 Das Ergebnis ist JSON mit den Differenzcodes, Zeilennummern und SHA-256-Hashes
@@ -80,13 +80,60 @@ steht nach allen Zeilen auf null. Das Verfahren erhält stabile Referenzen
 für eine spätere Wiederholung. Bei Abweichungen werden keine Buchungszeilen
 ausgegeben.
 
-Der Plan gibt IDs und Geschäftsdaten auf der Standardausgabe aus. Für reale
-Auszüge die Ausgabe in einem geschützten Arbeitsbereich halten. Eine spätere
-native Importfunktion muss den aktuellen Zielstand und verbindliche
-Zielbelegtypen nochmals prüfen.
+Der Plan enthält IDs und Geschäftsdaten. Der Operator legt die unveränderte
+Datei im privaten Secret-Verzeichnis des isolierten DEV-Pools ab, prüft sie
+und übernimmt ihren SHA-256-Wert aus diesem Prüfprozess. Die `--site` des
+Plans ist die Site-UUID aus dem ClubUnio-Dossier. Der ERPNext-Hostname wird
+vom Importer aus dieser UUID abgeleitet.
 
-Für eine abgeschlossene Migration fehlen hier noch die automatisierten
-Quell- und Zielauszüge, Originaldateien sowie die tatsächliche Buchung und
-der Anbieterwechsel. Der Operator erstellt die Auszüge für diesen Test
-unabhängig voneinander. Ein passender JSON-Abgleich allein stellt keine
-Vollständigkeit von Bexio oder ERPNext fest.
+### Native ERPNext-Buchung auf DEV
+
+Der Operator im isolierten DEV-Pool verwendet denselben Mandanten, dieselbe
+Site-UUID und den bestätigten SHA-256 des Plans. Beim ersten Aufruf zeigt der
+Importer die Anzahl vorgesehener Dokumente. Zur Buchung denselben Aufruf mit
+`--apply` wiederholen.
+
+```bash
+docker compose run --rm -T operator /opt/clubunio/bexio_opening_import.py \
+  --tenant "$tenant_id" --site-id "$site_uuid" \
+  --plan /run/clubunio-finance-secrets/opening.json --sha256 "$reviewed_sha256"
+```
+
+Der Import verlangt den Status `awaiting_review`, eine einzelne CHF-Firma,
+pausierte Hintergrundjobs, deaktivierten Mailversand, gültige ERPNext-Konten
+und bereits zugeordnete Debitoren und Kreditoren. Die Buchung verwendet das
+native Eröffnungsjournal und ERPNext-Eröffnungsrechnungen. Das Sammelkonto
+wird je offenem Posten bebucht. Die ursprüngliche Nummer, Fälligkeit,
+Zahlungsreferenz und der ursprüngliche Gesamtbetrag sind am ERPNext-Beleg
+nachvollziehbar. Gültige Schweizer Referenzen werden zusätzlich im
+entsprechenden Feld der Ausgangsrechnung erfasst. Die native Buchung verlangt
+für jeden negativen Posten eine verifizierte Gutschrift (`credit_note`).
+Für nicht zugeordnete Zahlungen steht der separate Übernahmepfad aus.
+
+Vor Bestätigung der Transaktion gleicht der Importer die erzeugten
+Hauptbuchzeilen, Belegstatus, Beträge, Fälligkeiten, Quellenreferenzen und das
+Verrechnungskonto mit dem Plan ab. Derselbe Plan prüft unmittelbar danach
+die Buchung erneut und fügt keine Belege hinzu. Ein teilweise belegtes Ziel,
+ein abweichender Plan oder ein Fehler bei der Kontrolle führen zum Abbruch.
+ERPNext-Fehlerdetails stehen im privaten `bexio-native.log`.
+
+Für diesen DEV-Ablauf stellt der Operator die drei normalisierten Dateien
+anhand unabhängiger Auszüge zusammen. Für einen Anbieterwechsel sind die
+Archivierung der Originaldateien, die Übernahme nachträglicher Änderungen,
+die Abnahme mit konkreten Vereinsdaten und die Freigabe zur Umschaltung
+eigene Schritte. Der hier abgeglichene Umfang sind Stichtagssalden und die
+offenen CHF-Posten.
+
+### Paritätsabnahme für den Anbieterwechsel
+
+Die in ClubUnio integrierten Funktionen bestimmen die Vergleichsfälle. Die
+Abnahme unterscheidet Buchung, Versand und Banksignal als getrennte
+Ereignisse und berücksichtigt die Herkunft älterer Belege.
+
+| Bestehender Pfad | Zu vergleichende Ergebnisse |
+| --- | --- |
+| `BexioInvoiceTransferService`, `BexioInvoiceActionService` und `BexioApiActions` | Entwurf, Freigabe, Storno, Status lesen und übernehmen, Wiederfinden nach Timeout, Konflikt nach Änderung der Revision, korrekte Empfänger- und Belegbindung |
+| `BexioCatalogService`, `BexioContactSyncService` und `BexioBillingRecipientService` | Artikel- und Steuerzuordnung je Position, vollständige Kontaktzuordnung für Familien, Vertreter und Firmen, Abweichungen nach Wiederholung |
+| `BexioAttachmentService` und `BexioFinancialActionService` | Spesenbeleg und privater Anhang, Freigabe/Buchung, unverfälschter Zahlungsabgleich bei Teilzahlung, Vollzahlung, Überzahlung und Gutschrift |
+| `BexioReconciliationService`, `BexioInvoiceImportWorkService` und `BexioInvoiceImportService` | Status und Saldo je Beleg, Behandlung unbekannter Belege, Original-PDF und historischer Herkunftsnachweis, Erhalt vorhandener IDs |
+| `SponsorRunBexioClient`, mobile Rechnungssicht und Assistentenaktionen | Kampagnen-/Zweckbindung, Abgrenzung der Berechtigungen und Idempotenz auch ausserhalb der Administrationsoberfläche |

@@ -33,7 +33,7 @@ class ErpNextMemberSyncService
     public function syncActiveCustomer(Tenant $tenant, string $siteId, int $memberId): bool
     {
         return DB::connection('clubunio')->transaction(function () use ($tenant, $siteId, $memberId): bool {
-            $freshTenant = Tenant::whereKey($tenant->id)->where('active', true)->lockForUpdate()->first();
+            $freshTenant = Tenant::whereKey($tenant->id)->lockForUpdate()->first();
             $site = app(ErpNextSites::class)->activeSite((int) $tenant->id);
             if (!$freshTenant || !$site || $site->id !== $siteId
                 || $freshTenant->accounting_provider !== AccountingProvider::ERPNEXT) {

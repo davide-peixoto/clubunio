@@ -137,9 +137,49 @@ Veränderte Referenzwerte werden über den Vertrag in `swiss_reference.py`
    getrennt prüfen. Eine gleiche Referenz allein belegt noch keine
    vollständige Datenübernahme. Durchführung und Rücksicherung protokollieren.
 
+Auf dem Pi als Betreiber aus dem bereitgestellten Paket ausführen.
+
+```bash
+snapshot_path="$(python3 -B pi_snapshot.py | python3 -c 'import json,sys; print(json.load(sys.stdin)["private_directory"])')"
+python3 -B pi_rehearsal.py "$snapshot_path"
+```
+
+`pi_snapshot.py` liest einen konsistenten MariaDB-Dump sowie öffentliche und
+private Anhänge. Vor einer späteren Umschaltung müssen Schreibzugriffe während
+des gemeinsamen Datenbank- und Datei-Backups pausieren. Die Sicherung enthält
+Vereinsdaten und den Site-Verschlüsselungsschlüssel. Sie bleibt mit Manifest
+und Laufprotokoll im privaten Betreiberverzeichnis. Die Skripte prüfen die
+festgelegten Image-IDs, den Site-Namen und die Integrität der Sicherung.
+
+`pi_rehearsal.py` erstellt zwei Datenbanken auf einer internen, kurzlebigen
+Docker-Umgebung. Die zweite Kopie prüft den Rückweg mit dem alten Image. Auf
+der ersten Kopie wird ERPNextSwiss aus der Liste aktiver Apps entfernt, wodurch
+seine Datenbanktabellen erhalten bleiben. Anschliessend werden ERPNext und
+Frappe migriert, ONFUSE installiert und die QR-Referenzen übernommen. Das
+Skript prüft ausgewählte Beleg- und Buchungsfelder, die wiederhergestellten
+Dateien, die Tabellenzahlen und die erneute Übernahme der QR-Referenzen.
+Die Probe gibt nur aggregierte Ergebnisse aus.
+
 Der Rückweg besteht aus dem geprüften alten Image und der dazugehörigen
 Site-Sicherung. Eine tatsächliche Umstellung der gemeinsam genutzten Pi-Site
 setzt die ausstehende Freigabe für den Stage-Anteil voraus.
+
+### CAMT-Vorschau auf DEV
+
+Die gepinnte ONFUSE-Version verarbeitet eigenständig CAMT.054. Der ClubUnio-
+Hook ergänzt CAMT.053 und prüft bei beiden Formaten Schreibrechte auf dem
+Importauftrag, Leserechte am XML-Anhang und Bankkonto sowie Gesellschaft,
+IBAN und Währung. Das Ergebnis ist eine private CSV-Datei zur Kontrolle im
+nativen Bankauszugimport. Den Import der Banktransaktionen startet die
+Geschäftsstelle separat. Die Konvertierung erstellt keine Zahlungen oder
+FiBu-Buchungen.
+
+Für die Dateivorschau muss das Konto aktiv sein, der Gesellschaft gehören,
+eine IBAN und ein ERPNext-Buchhaltungskonto mit Währung haben. Gruppierte
+Positionen werden anhand der Einzelbeträge gegen die Buchungssumme geprüft.
+Unterstützt sind auf CHF oder EUR lautende Auszüge in UTF-8 mit höchstens 8 MiB
+und 10'000 Buchungszeilen. Bankdateien aus dem konkreten Vereinsbetrieb sind
+Teil der späteren Fachabnahme.
 
 ## DEV-Prüfbeleg vom 13.12.2026
 
@@ -164,7 +204,14 @@ eigene Site- und Datenbankressourcen und veröffentlichte keine Ports.
   Kontos, Einmaligkeit des OAuth-State, Rollenänderung, Anmeldung trotz alter
   Cookie-Löschmarkierung und Sperre beim nächsten Zugriff nach Rollenentzug.
 
-Die Probe betrifft frische Testsites. Die Migration der bestehenden Pi-Site,
-ein vollständiger Restore ihrer Daten und Dateien, die Fachabnahme von QR-PDF
-und CAMT sowie ein nicht simulierter Keycloak-Browserlauf auf einer gerouteten
-DEV-Site stehen aus. Die gemeinsam genutzte Pi-Site wurde nicht aktualisiert.
+Die zusätzliche Ablöseprobe restaurierte die echte Pi-DEV-Sicherung zweimal.
+Der Vorwärtslauf wechselte von ERPNext 16.55.0, Frappe 16.56.0 und
+ERPNextSwiss 1.34.1 auf den isolierten ARM64-Kandidaten mit ONFUSE 0.0.6.
+Die Prüfung erhielt zwölf Ausgangsrechnungen, zwei Eingangsrechnungen, fünf
+Zahlungsbelege, 18 Hauptbuchzeilen und neun Zahlungsjournalzeilen sowie
+78 Legacy-Tabellen. Ein Abgleich aller einbezogenen Felder und Dateihashes
+bestand. Die Sicherung enthielt zwei File-Metadatensätze und keine lokalen
+Anhangdateien. Bankkonten und Banktransaktionen waren in der Quellkopie leer.
+ERPNext übernahm vier QR-Referenzen und änderte beim zweiten Lauf keine.
+Die synthetische QR-Rechnung erzeugte native PDFs auf Deutsch und Englisch.
+Die gemeinsame Pi-Site läuft weiter auf dem Quellimage.

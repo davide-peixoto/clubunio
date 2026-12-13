@@ -9,11 +9,12 @@ use App\ClubUnio\Services\AccountingProvider;
 use App\ClubUnio\Services\ErpNextMemberSyncService;
 use App\ClubUnio\Services\MemberAccessService;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 final class SyncErpNextMembers extends Command
 {
-    protected $signature = 'clubunio:erpnext-sync-members {tenant} {--limit=20}';
+    protected $signature = 'clubunio:erpnext-sync-members {tenant?} {--limit=20}';
 
     protected $description = 'Synchronize a bounded batch of active club members on a managed DEV ERPNext site';
 
@@ -22,13 +23,28 @@ final class SyncErpNextMembers extends Command
         if (!ErpNextSites::enabled() || !config('clubunio-erpnext.enabled')) {
             return self::FAILURE;
         }
-        $tenant = Tenant::whereKey($this->argument('tenant'))->where('active', true)
-            ->where('accounting_provider', AccountingProvider::ERPNEXT)->first();
-        $site = $tenant ? $sites->activeSite((int) $tenant->id) : null;
-        if (!$site) {
-            return self::FAILURE;
+        $tenantId = $this->argument('tenant');
+        $tenants = Tenant::where('accounting_provider', AccountingProvider::ERPNEXT)
+            ->whereIn('id', DB::connection('clubunio')->table('clubora.erpnext_sites')->where('state', 'active')->select('tenant_id'));
+        if ($tenantId !== null) {
+            $tenants->whereKey($tenantId);
+        }
+        $managed = 0;
+        $failedSites = 0;
+        foreach ($tenants->lazyById() as $tenant) {
+            $site = $sites->activeSite((int) $tenant->id);
+            if (!$site) {
+                continue;
+            }
+            $managed++;
+            $failedSites += $this->syncTenant($tenant, $site, $links, $access, $sync);
         }
 
+        return $failedSites || ($tenantId !== null && !$managed) ? self::FAILURE : self::SUCCESS;
+    }
+
+    private function syncTenant(Tenant $tenant, object $site, ErpNextMemberLinks $links, MemberAccessService $access, ErpNextMemberSyncService $sync): int
+    {
         $attempts = $links->query()->where(['site_id' => $site->id, 'tenant_id' => $tenant->id, 'kind' => 'Customer'])
             ->select(['member_id', 'attempted_at', 'failed']);
         $members = $access->activeMembers($tenant)
@@ -52,8 +68,8 @@ final class SyncErpNextMembers extends Command
                 $failed++;
             }
         }
-        $this->line("Confirmed: {$confirmed}; failed: {$failed}");
+        $this->line("Tenant {$tenant->id}: confirmed {$confirmed}; failed {$failed}");
 
-        return $failed ? self::FAILURE : self::SUCCESS;
+        return $failed > 0 ? 1 : 0;
     }
 }

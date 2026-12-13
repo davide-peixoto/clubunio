@@ -1,5 +1,6 @@
 <?php
 
+use App\ClubUnio\Integrations\Accounting\ErpNextSites;
 use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\MessageTemplate;
 use App\ClubUnio\Models\Tenant;
@@ -73,6 +74,9 @@ Artisan::command('clubunio:erpnext-reconcile-status {--limit=20}', function () {
 
     return $summary['failed'] > 0 ? 1 : 0;
 })->purpose('Read linked ERPNext invoice statuses into ClubUnio');
+
+Schedule::command('clubunio:erpnext-sync-members')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground()
+    ->when(fn () => ErpNextSites::enabled() && config('clubunio-erpnext.enabled'));
 
 Artisan::command('clubunio:social-jobs', function () {
     $this->info((string) app(\App\ClubUnio\Services\SocialJobService::class)->tick());

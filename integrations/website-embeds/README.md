@@ -10,6 +10,13 @@ und [Editor-Layouts](https://www.figma.com/design/0uFRj7qf4SmdSPB54cafto?node-id
 Das [Sponsor-Layout](https://www.figma.com/design/0uFRj7qf4SmdSPB54cafto?node-id=91-2542)
 zeigt Name und optionales Logo.
 
+Die erweiterten Layouts sind als editierbare Figma-Frames für
+[Mannschaft Deutsch](https://www.figma.com/design/0uFRj7qf4SmdSPB54cafto?node-id=99-2542),
+[Mannschaft Englisch mobil](https://www.figma.com/design/0uFRj7qf4SmdSPB54cafto?node-id=99-2589),
+[Vorstand](https://www.figma.com/design/0uFRj7qf4SmdSPB54cafto?node-id=99-2624),
+[Vereinsfunktionen mobil](https://www.figma.com/design/0uFRj7qf4SmdSPB54cafto?node-id=99-2653)
+und [Matchcenter](https://www.figma.com/design/0uFRj7qf4SmdSPB54cafto?node-id=99-2672) vorhanden.
+
 ## Publikation einrichten
 
 In der DEV-Konfiguration `CLUBUNIO_WEBSITE_EMBEDS_ENABLED=true` und
@@ -35,11 +42,33 @@ Einbettungsdomains konfigurieren. Beispiel ohne produktive Daten:
 | --- | --- |
 | `fixtures` | Aktive für die Anzeigetafel freigegebene Spiele der nächsten drei Monate und der Platz. Die Aktivierung dieses Feeds veröffentlicht diese Daten auch für die Website. |
 | `training-times` | Sichtbare Trainingszeiten der aktiven Saison im geltenden Trainingsplan. Optional mit `team_id`. |
-| `teams` | Aktive Teams der aktiven Saison ohne Personenlisten. Optional mit `team_id`. |
+| `teams` | Aktive Teams der aktiven Saison. Optional mit `team_id` und `team_links` für Verweise auf freigegebene Teamdetails. |
+| `team-detail` | Name und Saison des Teams aus `team_id`, sichtbare Trainingszeiten und optionale Inhalte. Konfiguration über `team_photo`, `staff_assignment_ids`, `player_assignment_ids`, `fixture_ids`, `result_ids` und `sponsors`. |
+| `trainers` | Name und Rolle der freigegebenen aktiven Teamstaff-Zuordnungen aus `staff_assignment_ids`, mit Teamname und optionalem `team_id`-Filter. |
+| `board` | Name und Funktion aktiver Vereinsmitglieder mit Vorstandszuordnung aus `function_assignment_ids`. |
+| `officials` | Name und Funktion aktiver Vereinsmitglieder mit weiteren Vereinsfunktionen aus `function_assignment_ids`. |
+| `results` | Resultate von freigegebenen Spielen aus `result_ids`. Verwendet in Social Studio erfasste Resultate, deren Spielangaben unverändert sind. |
+| `match-centre` | Spielplan aus `fixture_ids` und Resultate aus `result_ids`, jeweils für aktive Spiele mit Anzeigetafelfreigabe. |
 | `facility-status` | Status aktiver Anlagen. |
 | `membership` | Link zum bestehenden ClubUnio-Anmeldeformular, sofern die Anmeldung des Vereins freigegeben ist. |
 | `agenda` | Titel und Termine aktiver bevorstehender Vereinsereignisse aus der expliziten Liste `event_ids`. |
 | `sponsors` | Freigegebene Einträge aus `sponsors`. Ein Name kann als Text oder zusammen mit einem öffentlich freigegebenen Logo als Objekt `{"name":"Muster AG","logo":"/images/sponsors/muster.png"}` eingetragen werden. Logos müssen als PNG, JPEG oder WebP auf derselben ClubUnio-Adresse unter `/images/` oder `/brand/` bereitliegen. |
+
+Für `team_links` verbindet ein JSON-Objekt Team-IDs mit den IDs ihrer
+`team-detail`-Publikationen, etwa `{"456":"73b689af4f6862f5be822d8f693e6b2b"}`.
+Ziel und Liste müssen zum selben Verein gehören. Die Detailseite öffnet sich
+in einem neuen Tab und übernimmt die Sprache der Teamliste.
+
+Bei Personenlisten werden IDs der Zuordnungen aus `team_staff`,
+`team_players` oder `member_functions` konfiguriert. Bei einer leeren Liste
+bleibt der jeweilige Abschnitt leer. Kader zeigen Vorname und Initial des
+Nachnamens. Teamstaff und Vereinsfunktionen zeigen Name und öffentliche Rolle.
+Kontaktdaten, Geburtsdaten und interne IDs der Zuordnungen fehlen in der
+HTML-Ausgabe. Bei einem Saisonwechsel müssen die neuen Teamzuordnungen für
+die Website freigegeben werden. Fotos folgen denselben Anforderungen wie
+Sponsorenlogos. Die Redaktion gibt Bilder und Personenlisten je Publikation
+frei und wählt für teambezogene Matchmodule die zugehörigen Spiel-IDs aus
+`competitions` aus.
 
 Öffentliche URL `https://dev.clubunio.ch/api/v1/website-embeds/<ID>/de`
 oder `/en`. Eine direkte Navigation funktioniert ebenfalls. Die
@@ -95,5 +124,23 @@ Lokal auf frisch eingerichteten Wegwerf-Installationen geprüft:
   eingerichtet und Erweiterungsfelder im Schema bestätigt. Gültige und
   ungültige URLs über den nativen TYPO3-Renderer geprüft.
 
-Reale Browserabnahme und Einbettung auf freigegebenen CMS-DEV-Domains folgen
-beim Pilot.
+Die erweiterte Ausgabe wurde auf dem Pi gegen ClubUnio DEV mit
+synthetischen PostgreSQL-Daten geprüft. Der
+[`check-website-embeds-dev.php`-Prüfer](../../deploy/check-website-embeds-dev.php)
+prüft Mannschaft, Funktionsrollen, Spielplan, Sprachwechsel,
+Einbettungsursprung und Datenbegrenzung in einer zurückgerollten
+Transaktion. Das erzeugte Test-HTML wurde in Chrome bei 390 und 680 Pixel
+Breite ohne horizontalen Überlauf gerendert. Die Einbettung auf den
+Ziel-CMS-Domains folgt beim Pilot.
+
+## Abgleich mit der Vereinswebsite
+
+Die Themen und Inhaltsstruktur orientieren sich an den öffentlichen
+[Teamprofilen](https://www.svsissach.ch/teams/aktiven-herren/1te-mannschaft),
+dem [Matchcenter](https://www.svsissach.ch/matchcenter), dem
+[Vorstand](https://www.svsissach.ch/organisation/vorstand), der
+[Trainerübersicht](https://www.svsissach.ch/organisation/trainer) und den
+[Vereinsfunktionen](https://www.svsissach.ch/organisation/funktionen) des
+SV Sissach. Automatische SFV-Ranglisten und Endresultate, Teamkategorien,
+öffentliche Funktionskontakte und Probetraining bleiben beim DEV-Pilot als
+separate Bausteine offen.

@@ -69,13 +69,25 @@ class ErpNextClient
 
     private function request(array $config, string $method, string $type, array $data = [], ?string $id = null): array
     {
+        $path = '/api/resource/'.rawurlencode($type).($id === null ? '' : '/'.rawurlencode($id));
+
+        return $this->send($config, $method, $path, $data, 'data');
+    }
+
+    public function invoiceAction(array $config, array $data): array
+    {
+        abort_unless(isset($config['site_id']), 409, trans('erpnext.errors.destination'));
+
+        return $this->send($config, 'POST', '/api/method/clubunio_accounting.finance.invoice_action', $data, 'message');
+    }
+
+    private function send(array $config, string $method, string $path, array $data, string $responseKey): array
+    {
         $tenant = isset($config['tenant_id']) ? Tenant::findOrFail($config['tenant_id']) : null;
         $origin = app(ErpNextConfiguration::class)->origin($tenant);
         abort_unless(($config['origin'] ?? null) === $origin, 409, trans('erpnext.errors.destination'));
         $site = $tenant ? app(ErpNextSites::class)->activeSite((int) $tenant->id) : null;
         abort_unless(($config['site_id'] ?? null) === $site?->id, 409, trans('erpnext.errors.destination'));
-        $path = '/api/resource/'.rawurlencode($type).($id === null ? '' : '/'.rawurlencode($id));
-
         try {
             $response = Http::baseUrl($origin)
                 ->acceptJson()
@@ -88,7 +100,10 @@ class ErpNextClient
             abort(503, trans('erpnext.errors.unavailable'));
         }
 
-        $result = $response->json('data');
+        if ($responseKey === 'message' && $response->status() === 417) {
+            abort(409, trans('erpnext.errors.action_state'));
+        }
+        $result = $response->json($responseKey);
         abort_unless($response->successful() && is_array($result), 503, trans('erpnext.errors.unavailable'));
 
         return $result;

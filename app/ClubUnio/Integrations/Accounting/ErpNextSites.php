@@ -37,7 +37,7 @@ final class ErpNextSites
     public function role(?Account $actor, Tenant $tenant): ?string
     {
         $account = $actor?->fresh();
-        if (!$tenant->active || !$account?->active || $account->api_only) {
+        if (!$account?->active || $account->api_only) {
             return null;
         }
         $role = DB::connection('clubunio')->table('clubora.tenant_accounts')

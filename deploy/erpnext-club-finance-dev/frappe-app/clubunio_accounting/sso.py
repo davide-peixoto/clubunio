@@ -26,6 +26,7 @@ COOKIE = "__Host-clubunio-erp-oidc-state"
 ROLES = {"admin": "ClubUnio Finance Admin", "office": "ClubUnio Finance Office"}
 STATE_LIFETIME = 300
 SESSION_LIFETIME = 8 * 60 * 60
+MFA_ACR = "clubunio-mobile-mfa"
 
 
 class AccessDenied(Exception):
@@ -134,7 +135,7 @@ def exchange_claims(site, credentials, transaction, code):
             or not hmac.compare_digest(transaction["nonce"], claims["nonce"])
             or claims.get("azp", credentials["client_id"]) != credentials["client_id"]
             or (isinstance(aud, list) and len(aud) > 1 and claims.get("azp") != credentials["client_id"])
-            or claims.get("acr") != "clubunio-mobile-mfa"
+            or claims.get("acr") != MFA_ACR
         ):
             raise AccessDenied
         return claims
@@ -214,7 +215,7 @@ def start(destination=None):
             "redirect_uri": "https://" + site + CALLBACK,
             "scope": "openid", "state": state, "nonce": nonce,
             "code_challenge": challenge, "code_challenge_method": "S256",
-            "acr_values": "clubunio-mobile-mfa",
+            "acr_values": MFA_ACR,
         }
         response = no_referrer_redirect(OIDC + "/auth?" + urlencode(params))
         response.set_cookie(COOKIE, state, max_age=STATE_LIFETIME, secure=True, httponly=True, samesite="Lax", path="/")

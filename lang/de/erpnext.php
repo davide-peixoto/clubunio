@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'invoice_issue' => 'ERPNext-Rechnung buchen',
+    'invoice_cancel' => 'ERPNext-Rechnung stornieren',
+    'invoice_issue_confirm' => 'Der bestätigte Entwurf wird in ERPNext gebucht. Die Buchung löst keinen E-Mail-Versand aus.',
+    'invoice_cancel_confirm' => 'ERPNext storniert die gebuchte Rechnung, wenn keine Zahlung oder Gutschrift zugeordnet ist.',
     'title' => 'ERPNext-Anbindung',
     'configure' => 'ERPNext konfigurieren',
     'description' => 'Vereinszuordnung und Zugangsdaten für CHF-Entwürfe aus Beitragsrechnungen und freigegebenen Spesen.',
@@ -37,6 +41,7 @@ return [
         'api_secret' => 'API-Geheimnis',
     ],
     'errors' => [
+        'action_state' => 'Der aktuelle ERPNext-Buchungsstand erlaubt diese Aktion nicht.',
         'expense_approved' => 'Spesen zuerst zur Zahlung freigeben oder neu laden.',
         'expense_already_linked' => 'Für diesen Spesenbeleg existiert bereits eine externe Zuordnung.',
         'expense_mapping' => 'Bitte Lieferantengruppe, Spesenartikel und Aufwandskonto in den ERPNext-Einstellungen zuordnen.',

@@ -28,6 +28,8 @@ class ErpNextInvoiceTransferTest extends TestCase
 
     private bool $remoteUnavailable = false;
 
+    private bool $loseIssueResponse = false;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -54,6 +56,7 @@ class ErpNextInvoiceTransferTest extends TestCase
             'invoice_lines' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, invoice_id INTEGER, description TEXT, net_amount NUMERIC, active BOOLEAN',
             'erpnext_invoice_transfers' => 'tenant_id INTEGER, invoice_id INTEGER PRIMARY KEY, reference TEXT UNIQUE, origin TEXT, total_cents INTEGER, remote_id TEXT, state TEXT DEFAULT \'pending\', created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT, last_status_attempt_at TEXT, status_sync_failed BOOLEAN DEFAULT FALSE',
             'bexio_sandbox_dispatches' => 'tenant_id INTEGER, invoice_id INTEGER, kind TEXT',
+            'object_changes' => 'tenant_id INTEGER, actor_id INTEGER, object_type TEXT, object_id INTEGER, before_value TEXT, after_value TEXT',
         ] as $table => $columns) {
             $db->statement('CREATE TABLE clubora.'.$table.' ('.$columns.')');
         }
@@ -232,6 +235,25 @@ class ErpNextInvoiceTransferTest extends TestCase
         $this->assertSame('pending', $service::query($this->tenant)->where('invoice_id', 1)->value('state'));
         $this->remote['Sales Invoice']['Sales Invoice-1']['esr_reference_code'] = $expected;
         $this->assertSame('draft', $service->transfer($this->actor, $this->tenant, 1, 1)->state);
+
+        $this->reject(fn () => $service->act($this->actor, $this->tenant, 1, 2, 'issue'), 409);
+        $this->reject(fn () => $service->act($this->actor, Tenant::findOrFail(2), 1, 1, 'issue'), 404);
+        $this->remote['Sales Invoice']['Sales Invoice-1']['esr_reference_code'] = 'unverified';
+        $this->reject(fn () => $service->act($this->actor, $this->tenant, 1, 1, 'issue'), 409);
+        $this->assertSame(0, $this->remote['Sales Invoice']['Sales Invoice-1']['docstatus']);
+        $this->remote['Sales Invoice']['Sales Invoice-1']['esr_reference_code'] = $expected;
+        $this->loseIssueResponse = true;
+        $this->reject(fn () => $service->act($this->actor, $this->tenant, 1, 1, 'issue'), 503);
+        $this->assertSame('draft', $service::query($this->tenant)->where('invoice_id', 1)->value('state'));
+        $this->assertSame('open', $service->act($this->actor, $this->tenant, 1, 1, 'issue')->state);
+        $this->assertSame('open', $service->act($this->actor, $this->tenant, 1, 1, 'issue')->state);
+        $this->remote['Sales Invoice']['Sales Invoice-1']['outstanding_amount'] = 37.50;
+        $this->reject(fn () => $service->act($this->actor, $this->tenant, 1, 1, 'cancel'), 409);
+        $this->assertSame(1, $this->remote['Sales Invoice']['Sales Invoice-1']['docstatus']);
+        $this->remote['Sales Invoice']['Sales Invoice-1']['outstanding_amount'] = 87.50;
+        $this->assertSame('cancelled', $service->act($this->actor, $this->tenant, 1, 1, 'cancel')->state);
+        $this->assertSame('cancelled', $service->act($this->actor, $this->tenant, 1, 1, 'cancel')->state);
+        $this->assertSame(2, DB::connection('clubunio')->table('clubora.object_changes')->where('object_id', 1)->count());
     }
 
     private function handleRemote(Request $request)
@@ -241,6 +263,22 @@ class ErpNextInvoiceTransferTest extends TestCase
             return Http::response([], 503);
         }
         $segments = explode('/', trim(parse_url($request->url(), PHP_URL_PATH), '/'));
+        if ($segments === ['api', 'method', 'clubunio_accounting.finance.invoice_action']) {
+            $data = $request->data();
+            $doc = &$this->remote['Sales Invoice'][$data['document']];
+            $this->assertSame($doc['custom_clubunio_reference'], $data['reference']);
+            $this->assertSame($doc['company'], $data['company']);
+            $this->assertSame(8750, $data['total_cents']);
+            $doc['docstatus'] = $data['operation'] === 'issue' ? 1 : 2;
+            $doc['outstanding_amount'] = $doc['docstatus'] === 1 ? 87.50 : 0;
+            if ($this->loseIssueResponse) {
+                $this->loseIssueResponse = false;
+
+                return Http::response([], 504);
+            }
+
+            return Http::response(['message' => ['document' => $doc['name'], 'reference' => $data['reference'], 'docstatus' => $doc['docstatus']]]);
+        }
         $type = rawurldecode($segments[2]);
         if (isset($segments[3])) {
             return Http::response(['data' => $this->remote[$type][rawurldecode($segments[3])]]);

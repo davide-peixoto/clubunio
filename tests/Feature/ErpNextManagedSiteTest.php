@@ -28,12 +28,12 @@ final class ErpNextManagedSiteTest extends TestCase
         DB::purge('clubunio');
         DB::connection('clubunio')->unprepared("
             ATTACH DATABASE ':memory:' AS clubora;
-            CREATE TABLE clubora.tenants (id INTEGER PRIMARY KEY, slug TEXT, active BOOLEAN, accounting_provider TEXT);
+            CREATE TABLE clubora.tenants (id INTEGER PRIMARY KEY, slug TEXT, accounting_provider TEXT);
             CREATE TABLE clubora.accounts (id INTEGER PRIMARY KEY, active BOOLEAN, api_only BOOLEAN);
             CREATE TABLE clubora.tenant_accounts (account_id INTEGER, tenant_id INTEGER, role TEXT);
             CREATE TABLE clubora.keycloak_account_links (issuer TEXT, subject TEXT, account_id INTEGER);
             CREATE TABLE clubora.erpnext_sites (id TEXT PRIMARY KEY, tenant_id INTEGER, origin TEXT, state TEXT, authorization_hash TEXT);
-            INSERT INTO clubora.tenants VALUES (1,'club-a',1,'erpnext'),(2,'club-b',1,'erpnext');
+            INSERT INTO clubora.tenants VALUES (1,'club-a','erpnext'),(2,'club-b','erpnext');
             INSERT INTO clubora.accounts VALUES (1,1,0),(2,1,0),(3,1,1);
             INSERT INTO clubora.tenant_accounts VALUES (1,1,'office'),(2,2,'admin'),(3,1,'admin');
         ");

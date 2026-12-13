@@ -11,14 +11,16 @@ bleibt für Live-Bugfixes verfügbar.
 | --- | --- |
 | Isolierter ARM64-ERP-Pool, ONFUSE, CH-Vereinsvorlage, Connector-Konten und SSO | [ERP-Paket](erpnext-club-finance-dev/) |
 | ERP-Site-Registrierung und geprüfte Aktivierung für einen neuen DEV-Verein | `clubunio:erpnext-register-dev-site`, `clubunio:erpnext-activate-dev-site` |
-| Automatisierbarer Mitgliederabgleich und ERP-Nummern im Dossier | `clubunio:erpnext-sync-members` als dedizierter, begrenzter DEV-Auftrag |
+| Automatischer Mitgliederabgleich und ERP-Nummern im Dossier | `clubunio:erpnext-sync-members` alle fünf Minuten nach Aktivierung einer verwalteten DEV-Site. Optional mit Vereins-ID für einen gezielten Lauf. |
 | Finanzübersicht mit bestätigten Forderungen und ERPNext-Absprung | Navigation **Finanzübersicht** auf DEV, nach Aktivierung beider Finanzschalter |
-| Bexio-Stichtagsprobe und Eröffnungsplan | [Finanzprobe](CLUBUNIO-FINANCE-DEV-REHEARSAL.md) |
+| Bexio-Stichtagsprobe, Eröffnungsplan und Importer | [Finanzprobe](CLUBUNIO-FINANCE-DEV-REHEARSAL.md) |
+| Buchen und Stornieren von ClubUnio-Rechnungen | Rechnungsansicht auf verwalteten DEV-Sites, für freigegebene CHF-Belege ohne Steuer und ohne Zahlungszuordnung |
 | WordPress, Joomla, TYPO3 und universelle Einbettungen | [CMS-Pakete](../integrations/website-embeds/README.md) |
 
 Bearbeitbare Figma-Entwürfe im ClubUnio Corporate Design:
 [Finanzübersicht, Einrichtung, Bexio-Wechsel und Bankabgleich](https://www.figma.com/design/0uFRj7qf4SmdSPB54cafto?node-id=88-2540),
-[Website-Layouts und Editorvorschauen](https://www.figma.com/design/0uFRj7qf4SmdSPB54cafto?node-id=88-2632).
+[Website-Layouts und Editorvorschauen](https://www.figma.com/design/0uFRj7qf4SmdSPB54cafto?node-id=88-2632),
+[Mannschaft, Vorstand, Funktionen und Matchcenter](https://www.figma.com/design/0uFRj7qf4SmdSPB54cafto?node-id=99-2542).
 
 ## Reihenfolge für die DEV-Abnahme
 
@@ -46,10 +48,10 @@ Bearbeitbare Figma-Entwürfe im ClubUnio Corporate Design:
    verschlüsselten ClubUnio-Konfiguration gespeichert.
 5. In DEV den Mitgliedsabgleich zunächst für genau diesen Verein mehrfach
    starten. Mitgliederstatus, eindeutige Nummern, Mandantentrennung und
-   Erhaltung der Belegreferenzen prüfen. Danach den Auftrag über einen
-   dedizierten Timer wiederholen. Der Befehl bearbeitet begrenzte Batches und
-   prüft fehlgeschlagene Abgleiche früh erneut. Der bestehende allgemeine
-   Scheduler ist dafür nicht erforderlich.
+   Erhaltung der Belegreferenzen prüfen. Der bestehende Laravel-Scheduler
+   startet den Auftrag bei aktivierten ERPNext- und Site-Schaltern alle fünf
+   Minuten. Der Befehl bearbeitet begrenzte Batches pro Verein und prüft
+   fehlgeschlagene Abgleiche früh erneut.
 6. Testen, dass Admin und Geschäftsstelle mit bestehendem Keycloak-Cookie
    in einem neuen Tab direkt in ERPNext landen, ausgeschlossene Rollen
    abgewiesen werden und der Rollenentzug die aktive ERP-Session beendet.
@@ -78,9 +80,10 @@ Vereinswebmaster nicht Teil des Add-on-Vertrags.
 
 Der Dienstclient wurde auf dem isolierten Pi-Realm verifiziert. Zwei eigene
 OIDC-Clients im Testrealm haben mit einem Login denselben Subject-Wert erhalten.
-Die zweite Autorisierung lief mit der vorhandenen Keycloak-Sitzung und gab ohne
-erneute Passworteingabe einen Code zurück. Der Dienstclient wurde im
-Master-Realm abgewiesen. Reproduzierbar mit `keycloak-cookie-probe.py`.
+Chromium hat die zweite Autorisierung mit der vorhandenen Keycloak-Sitzung
+und `prompt=none` ausgeführt. Der Dienstclient wurde im Master-Realm
+abgewiesen. Reproduzierbar mit `keycloak-browser-probe.mjs` und
+`keycloak-cookie-probe.py`.
 
 Die SQL-Prüfung `php tools/erpnext-dev-schema-smoke.php` erzeugt eine
 Rollback-Probe für eine leere PostgreSQL-Datenbank. Auf einem isolierten
@@ -96,9 +99,11 @@ Belegverknüpfungen für die Aufarbeitung erhalten. Getrennte Sicherungen des
 ERP-Pools vor Site-Änderungen führen. Kein Rollout oder Anbieterwechsel auf
 Stage oder PROD ohne die Freigabe des Benutzers und das passende Releaseverfahren.
 
-Die Stichtagsprobe berechnet und prüft einen Eröffnungsplan. Ein automatisierter
-End-to-End-Auszug aus Bexio, die native Buchung des Eröffnungsplans und eine
-Bexio-Anbieterumschaltung gehören zu einer separaten noch offenen Abnahme.
-Die erste Finanzübersicht zeigt bestätigte offene und überfällige Forderungen.
-Hauptbuchbasierte KPIs und die vollständige Bexio-Funktionsparität bleiben
-weitere Umsetzungsschritte.
+Die Stichtagsprobe prüft Salden und offene CHF-Posten. Der native Import
+setzt bereits zugeordnete Debitoren und Kreditoren sowie geprüfte Quellauszüge
+voraus. Automatischer Bexio-Quellauszug, vollständige Historie samt Originalen
+und Anbieterumschaltung benötigen eine separate Abnahme. Die Finanzübersicht
+zeigt bestätigte offene und überfällige Forderungen. Hauptbuchbasierte KPIs,
+Rechnungsversand und Mahnwesen, Steuer- und Gutschriftenabläufe,
+Vertreterabrechnung und vollständige Spesen- und Sponsoringabläufe bleiben
+offen. Die vollständige Bexio-Funktionsparität ist damit noch ausstehend.
