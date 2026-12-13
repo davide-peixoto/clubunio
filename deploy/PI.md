@@ -1,5 +1,16 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Getrennter ERPNext- und CMS-Pilot (13.12.2026)
+
+Der isolierte ERPNext-Pool besitzt einen öffentlichen DNS-Namensraum,
+ein eigenes Let's-Encrypt-Wildcard-Zertifikat und einen auf den Pilot
+begrenzten Rückwärtstunnel. Der ERPNextSwiss-Betrieb auf dem gemeinsamen
+Stack verwendet seine bisherigen Ressourcen. Der CMS-Pilot veröffentlicht
+sechs synthetische Feeds auf DEV. WordPress, Joomla und TYPO3 wurden
+gegen diesen HTTPS-Endpunkt in Chrome getestet.
+[Infrastruktur und Rückweg](CLUBUNIO-ERP-PILOT-DEV-20261213.md) ·
+[CMS-Pilot](website-embed-dev-pilot/README.md)
+
 ## PROD: fehlende zweite Elternkontakte ergänzt (11.12.2026)
 
 Alle 2454 SV-Sissach-Mitglieder geprüft und 348 eindeutige Elternbeziehungen

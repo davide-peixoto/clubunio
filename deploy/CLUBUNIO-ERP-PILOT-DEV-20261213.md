@@ -20,6 +20,11 @@
   ERPNext/ONFUSE-Build, MariaDB, Redis und der Webserver haben eigene
   Ressourcen. Die bestehenden ERPNext-Dienste nutzen ihre bisherigen
   Hosts und Datenbanken.
+- Das ClubUnio-DEV-Release `20261213-clubunio-erpnext-pilot` ist aktiv.
+  Auf dem DEV-PostgreSQL wurden vier additive Migrationen nach verifizierter
+  Sicherung angewandt. Die Auslieferungsprobe verglich 767 bestehende
+  Routen und bestätigte die drei zusätzlichen ERPNext-Routen. Die
+  bestehende TLS-Bindung des PostgreSQL-Tunnels wurde erhalten.
 
 ## Bereitstellung und Login
 
@@ -33,6 +38,20 @@ Der DEV-Operator verarbeitet den im Vereinserstellungsablauf erfassten
 Vereinsnamen, die Schweizer Adresse, die Sprache und das Geschäftsjahr.
 Der identische Auftrag verwendet dieselbe Site-ID. Der Worker aktiviert den
 Anbieter erst nach Site-Bindung und authentifizierter Gesundheitsprüfung.
+Der installierte Timer verarbeitet die DEV-Warteschlange. Die native
+PostgreSQL-Probe prüfte Erstanlage des Auftrags, Fehler bei der
+Keycloak-Bindung, Wiederholung und Aktivierung mit synthetischem
+Keycloak-/Connector-Transport. Vereins- und Benutzerzeilen der Probe
+wurden zurückgerollt.
+
+Im separaten ERP-Pool wurde `ClubUnio DEV Pilot` mit dem Schweizer
+Template eingerichtet. Der Aufruf über öffentliches TLS liefert
+`pong`, ein unbekannter Site-Name liefert 404. Die Wiederholung des
+identischen Auftrags erhielt denselben Provisionierungsstand und
+dieselbe Connector-Bindung. Der Login bleibt bis zur Client-Bindung
+gesperrt. ClubUnio hat die Site keinem bestehenden Verein zugeordnet.
+Die temporäre MariaDB-Einstellung für die Installation der synthetischen
+Site wurde vor Abschluss auf den dauerhaften Wert zurückgestellt.
 
 `pilot-keycloak-bind.py` wird auf dem Pi als
 `/usr/local/libexec/clubunio-erpnext-dev-bind` installiert. Der Prozess liest

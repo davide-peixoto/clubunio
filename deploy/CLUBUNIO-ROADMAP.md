@@ -1,5 +1,22 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Öffentlicher ERPNext- und Website-Pilot auf DEV (13.12.2026)
+
+- [x] Eigener DNS-Namensraum, öffentlich vertrauenswürdiges Wildcard-TLS
+  und vom bisherigen ERPNext-Stack getrennter HTTPS-Zugang.
+- [x] Synthetische Website-Feeds auf DEV bereitgestellt und mit
+  WordPress, Joomla und TYPO3 im Browser überprüft.
+- [x] Bexio-Eröffnungsimport um überfällige Ausgangsrechnungen erweitert.
+  Buchung/Storno für CHF-Spesen und deutsche/englische ERPNext-Rechnungs-PDFs
+  nativ geprüft.
+- [ ] Public-DEV-Keycloak-Client und vollständiger Browserlauf mit MFA,
+  Rollenwechsel und Sitzungsentzug. Der bestehende DEV-Dienstclient hat
+  keine Client-Verwaltungsberechtigung.
+- [ ] Automatische Zertifikatsverlängerung, vollständige Bexio-Funktionsparität
+  und Fachabnahme mit geprüften Bexio-Quelldaten.
+[Pilot und Rückweg](CLUBUNIO-ERP-PILOT-DEV-20261213.md) ·
+[Bexio-Abdeckung](CLUBUNIO-FINANCE-DEV-REHEARSAL.md)
+
 ## Finanz- und Website-Paket für DEV (13.12.2026)
 
 Separater Branch für Vereinsbuchhaltung und Website-Add-ons. Die Arbeiten
