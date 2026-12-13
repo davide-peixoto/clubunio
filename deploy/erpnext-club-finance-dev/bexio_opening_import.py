@@ -244,6 +244,15 @@ def native_reconcile(frappe, plan, sha):
                 require(result.get("esr_reference_code") == qr, "swiss_invoice_reference_changed")
                 if qr.isdigit():
                     require(result.get("custom_clubunio_qrr") == qr, "swiss_invoice_reference_changed")
+            if item["due_date"] < cutoff:
+                receivable = frappe.get_all("Payment Ledger Entry", filters={
+                    "company": company, "voucher_type": doctype, "voucher_no": result.name,
+                    "account": item["journal_lines"][0]["account"], "party": item["target_party"], "delinked": 0,
+                }, fields=["posting_date", "due_date", "amount_in_account_currency"])
+                require(len(receivable) == 1 and str(receivable[0].posting_date) == cutoff
+                        and str(receivable[0].due_date) == item["due_date"]
+                        and native_cents(receivable[0].amount_in_account_currency) == item["outstanding_cents"],
+                        "opening_receivable_maturity_changed")
     require(sum(value for (_doctype, _name, account, _party), value in actual.items()
                 if account == plan["clearing_account"]) == 0, "erp_clearing_not_zero")
 
@@ -292,6 +301,25 @@ def invoice_payload(frappe, plan, item, sha, cost_center):
     return payload
 
 
+def keep_overdue_receivable_maturity(entry, plan, item):
+    if item["kind"] != "receivable" or item["due_date"] >= plan["cutoff"]:
+        return
+
+    from erpnext.accounts.party import validate_due_date
+
+    def validate_opening_due_date():
+        require(entry.doctype == "Sales Invoice" and entry.is_opening == "Yes"
+                and entry.custom_clubunio_reference == item["reference"]
+                and str(entry.posting_date) == plan["cutoff"]
+                and str(entry.due_date) == item["due_date"], "unexpected_overdue_opening_invoice")
+        # Validate against the original invoice date and keep the confirmed
+        # opening posting date for the new general ledger and payment ledger.
+        validate_due_date(posting_date=item["document_date"], due_date=entry.due_date,
+                          template_name=entry.payment_terms_template, doctype=entry.doctype)
+
+    entry.validate_due_date = validate_opening_due_date
+
+
 def execute(frappe, plan, sha, apply):
     company = validate_frappe_target(frappe, plan)
     # Lock and then check the current state in the same transaction as the postings.
@@ -316,6 +344,7 @@ def execute(frappe, plan, sha, apply):
         entry = frappe.get_doc(invoice_payload(frappe, plan, item, sha, company.cost_center))
         entry.flags.ignore_mandatory = True  # Same as the native Opening Invoice Creation Tool.
         entry.flags.dont_auto_add_taxes = True
+        keep_overdue_receivable_maturity(entry, plan, item)
         entry.insert(set_name=item["reference"])
         entry.submit()
     native_reconcile(frappe, plan, sha)

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from bexio_opening_import import ensure_site
 from contract import SITE_SUFFIX
-from template import ensure_record
+from template import ensure_record, ensure_swiss_budget_dimension
 
 
 SITE_ID = "91bae131-e7a5-40e6-b252-8f29a84fa414"
@@ -35,6 +35,7 @@ def seed():
     frappe.connect()
     try:
         frappe.set_user("Administrator")
+        ensure_swiss_budget_dimension(frappe)
         company = frappe.get_doc("Company", COMPANY)
         customer = ensure_record(frappe, "Customer", {"customer_name": "Bexio Probe Customer"}, {
             "customer_name": "Bexio Probe Customer", "customer_type": "Individual",
@@ -76,7 +77,7 @@ def manifests(seed_path, directory):
     ]
     items = [
         {"kind": "receivable", "source_id": "22", "account": "1100", "party": "300",
-         "document_number": "RE-2026-42", "document_date": "2026-06-10", "due_date": "2026-07-14",
+         "document_number": "RE-2026-42", "document_date": "2026-06-10", "due_date": "2026-06-24",
          "payment_reference": "210000000003139471430009017", "outstanding_cents": 3000, "total_cents": 10000},
         {"kind": "receivable", "source_id": "33", "account": "1100", "party": "300", "document_type": "credit_note",
          "document_number": "GU-2026-43", "document_date": "2026-06-15", "due_date": "2026-07-01",

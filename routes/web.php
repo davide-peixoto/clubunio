@@ -262,18 +262,26 @@ Route::middleware('auth:clubunio')->prefix('/clubora-bexio/{tenant:slug}')->name
 Route::get('/clubora-invoice-preview/{tenant:slug}/{invoice}/{source}', function (Request $request, Tenant $tenant, int $invoice, string $source) {
     abort_unless($request->user('clubunio')->canAccessTenant($tenant), 403);
     app(InvoiceAccessService::class)->visible($request->user('clubunio'), $tenant)->findOrFail($invoice);
+    if ($source === 'erpnext') {
+        abort_unless(\App\ClubUnio\Integrations\Accounting\ErpNextSites::enabled(), 404);
+        app(\App\ClubUnio\Services\ModulePermissionService::class)->authorize($request->user('clubunio'), $tenant, 'invoices', 'download');
+    }
 
     return response()->view('clubunio.invoices.viewer', [
         'url' => route('clubunio.invoices.pdf', compact('tenant', 'invoice', 'source')),
     ])->header('Cache-Control', 'private, no-store')->header('X-Frame-Options', 'SAMEORIGIN')
         ->header('X-Content-Type-Options', 'nosniff');
-})->middleware('auth:clubunio')->whereNumber('invoice')->whereIn('source', ['bexio', 'local'])->name('clubunio.invoices.preview');
+})->middleware('auth:clubunio')->whereNumber('invoice')->whereIn('source', ['bexio', 'local', 'erpnext'])->name('clubunio.invoices.preview');
 
 Route::get('/clubora-invoice-pdf/{tenant:slug}/{invoice}/{source}', function (Request $request, Tenant $tenant, int $invoice, string $source) {
     abort_unless($request->user('clubunio')->canAccessTenant($tenant), 403);
 
-    return app(InvoicePdfService::class)->open($request->user('clubunio'), $tenant, $invoice, $source === 'bexio', $request->boolean('download'));
-})->middleware('auth:clubunio')->whereNumber('invoice')->whereIn('source', ['bexio', 'local'])->name('clubunio.invoices.pdf');
+    $service = app(InvoicePdfService::class);
+
+    return $source === 'erpnext'
+        ? $service->openErpNext($request->user('clubunio'), $tenant, $invoice, $request->boolean('download'))
+        : $service->open($request->user('clubunio'), $tenant, $invoice, $source === 'bexio', $request->boolean('download'));
+})->middleware('auth:clubunio')->whereNumber('invoice')->whereIn('source', ['bexio', 'local', 'erpnext'])->name('clubunio.invoices.pdf');
 
 Route::get('/clubora-expense-documents/{tenant:slug}/{line}', function (Request $request, Tenant $tenant, int $line) {
     $data = $request->validate(['index' => 'nullable|integer|min:0|max:100']);

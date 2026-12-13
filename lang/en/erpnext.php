@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'expense_issue' => 'Post ERPNext expense',
+    'expense_cancel' => 'Cancel ERPNext expense',
+    'expense_issue_confirm' => 'ERPNext posts the approved expense as an open payable. Posting does not initiate a payment.',
+    'expense_cancel_confirm' => 'ERPNext cancels the posted expense if it has no linked payment or credit.',
     'invoice_issue' => 'Post ERPNext invoice',
     'invoice_cancel' => 'Cancel ERPNext invoice',
     'invoice_issue_confirm' => 'The confirmed draft is posted in ERPNext. Posting does not send an email.',
@@ -41,6 +45,7 @@ return [
         'api_secret' => 'API secret',
     ],
     'errors' => [
+        'pdf_unavailable' => 'The ERPNext invoice PDF is currently unavailable. Check the Swiss QR bill settings.',
         'action_state' => 'This action is unavailable for the current ERPNext accounting state.',
         'expense_approved' => 'Approve the expense for payment or reload it.',
         'expense_already_linked' => 'An external mapping already exists for this expense claim.',

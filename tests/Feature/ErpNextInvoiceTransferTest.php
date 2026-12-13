@@ -4,11 +4,14 @@ namespace Tests\Feature;
 
 use App\ClubUnio\Integrations\Accounting\ErpNextSites;
 use App\ClubUnio\Models\Account;
+use App\ClubUnio\Models\Invoice;
 use App\ClubUnio\Models\Tenant;
 use App\ClubUnio\Services\AccountingBalances;
 use App\ClubUnio\Services\ErpNextConfiguration;
 use App\ClubUnio\Services\ErpNextInvoiceTransferService;
+use App\ClubUnio\Services\ErpNextQrReference;
 use App\ClubUnio\Services\ErpNextStatusReconciliation;
+use App\ClubUnio\Services\InvoicePdfService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +32,8 @@ class ErpNextInvoiceTransferTest extends TestCase
     private bool $remoteUnavailable = false;
 
     private bool $loseIssueResponse = false;
+
+    private ?string $badPdf = null;
 
     protected function setUp(): void
     {
@@ -275,6 +280,48 @@ class ErpNextInvoiceTransferTest extends TestCase
         Http::assertSentCount($requests);
     }
 
+    public function test_managed_invoice_pdf_requires_authorized_verified_posted_invoice_and_returns_private_document(): void
+    {
+        $siteId = $this->useManagedSite();
+        config(['clubunio-erpnext.qrr_enabled' => true]);
+        app()->setLocale('en');
+        $invoice = Invoice::findOrFail(1);
+        $pdf = app(InvoicePdfService::class);
+        $route = app('router')->getRoutes()->match(\Illuminate\Http\Request::create('/documents/invoices/1/erpnext/pdf'));
+        $this->assertSame('clubunio.workspace.invoices.pdf', $route->getName());
+        $this->assertSame('local', $pdf->preferredSource($this->tenant, $invoice));
+        $reference = app(ErpNextConfiguration::class)->reference($this->tenant, 'invoice', 1);
+        $remoteId = 'ACC-SINV-2026-00001';
+        $this->remote['Sales Invoice'][$remoteId] = ['name' => $remoteId, 'company' => 'Sandbox', 'custom_clubunio_reference' => $reference];
+        $this->insert('erpnext_invoice_transfers', ['tenant_id' => 1, 'invoice_id' => 1, 'reference' => $reference,
+            'origin' => ErpNextSites::origin($siteId), 'total_cents' => 8750, 'remote_id' => $remoteId, 'state' => 'draft']);
+        $requests = Http::recorded()->count();
+        $this->reject(fn () => $pdf->openErpNext($this->actor, $this->tenant, 1), 404);
+        $this->reject(fn () => $pdf->openErpNext($this->actor, Tenant::findOrFail(2), 1), 404);
+        Http::assertSentCount($requests);
+        ErpNextInvoiceTransferService::query($this->tenant)->where('invoice_id', 1)->update(['state' => 'open']);
+        $this->assertSame('erpnext', $pdf->preferredSource($this->tenant, $invoice));
+
+        $preview = $pdf->openErpNext($this->actor, $this->tenant, 1);
+        $this->assertSame('application/pdf', $preview->headers->get('Content-Type'));
+        $this->assertStringStartsWith('inline;', $preview->headers->get('Content-Disposition'));
+        $this->assertSame('%PDF-1.7 fixture', $preview->getContent());
+        $download = $pdf->openErpNext($this->actor, $this->tenant, 1, true);
+        $this->assertStringStartsWith('attachment;', $download->headers->get('Content-Disposition'));
+        $this->assertStringContainsString('no-store', $download->headers->get('Cache-Control'));
+        $this->assertSame('nosniff', $download->headers->get('X-Content-Type-Options'));
+
+        $this->badPdf = 'reference';
+        $this->reject(fn () => $pdf->openErpNext($this->actor, $this->tenant, 1), 409);
+        $this->badPdf = 'content';
+        $this->reject(fn () => $pdf->openErpNext($this->actor, $this->tenant, 1), 502);
+        $requests = Http::recorded()->count();
+        DB::connection('clubunio')->table('clubora.invoices')->where('id', $invoice->id)->update(['bexio_invoice_id' => 577]);
+        $this->assertSame('bexio', $pdf->preferredSource($this->tenant, $invoice->refresh()));
+        $this->reject(fn () => $pdf->openErpNext($this->actor, $this->tenant, 1), 404);
+        Http::assertSentCount($requests);
+    }
+
     private function useManagedSite(): string
     {
         $siteId = '68475511-24fd-450e-8318-48892a5052de';
@@ -297,6 +344,22 @@ class ErpNextInvoiceTransferTest extends TestCase
             return Http::response([], 503);
         }
         $segments = explode('/', trim(parse_url($request->url(), PHP_URL_PATH), '/'));
+        if ($segments === ['api', 'method', 'clubunio_accounting.invoice_print.invoice_pdf']) {
+            $this->assertSame('POST', $request->method());
+            $data = $request->data();
+            $doc = $this->remote['Sales Invoice'][$data['document']];
+            $this->assertSame($doc['custom_clubunio_reference'], $data['reference']);
+            $this->assertSame($doc['company'], $data['company']);
+            $this->assertSame(8750, $data['total_cents']);
+            $this->assertSame('en', $data['language']);
+            $this->assertSame(ErpNextQrReference::fromInvoiceReference($data['reference']), $data['qr_reference']);
+
+            return Http::response(['message' => [
+                'document' => $doc['name'],
+                'reference' => $this->badPdf === 'reference' ? 'unrelated' : $data['reference'],
+                'content' => base64_encode($this->badPdf === 'content' ? '<html>failure</html>' : '%PDF-1.7 fixture'),
+            ]]);
+        }
         if ($segments === ['api', 'method', 'clubunio_accounting.finance.invoice_action']) {
             $data = $request->data();
             $doc = &$this->remote['Sales Invoice'][$data['document']];

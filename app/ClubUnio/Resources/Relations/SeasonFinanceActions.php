@@ -126,7 +126,8 @@ trait SeasonFinanceActions
                 Action::make('pdf')->label('PDF-Vorschau')->icon('heroicon-o-document')->iconButton()->tooltip(__('PDF-Vorschau'))->slideOver()->modalWidth('5xl')
                     ->visible(fn ($record) => $record->active && ($record->bexio_invoice_id || $record->workflow_status_id))
                     ->modalSubmitAction(false)->modalCancelActionLabel(__('Schliessen'))->modalContent(fn ($record) => view('clubunio.invoices.preview', [
-                        'url' => route('clubunio.invoices.pdf', ['tenant' => Filament::getTenant()->slug, 'invoice' => $record->id, 'source' => $record->bexio_invoice_id ? 'bexio' : 'local']),
+                        'url' => route('clubunio.invoices.pdf', ['tenant' => Filament::getTenant()->slug, 'invoice' => $record->id,
+                            'source' => app(\App\ClubUnio\Services\InvoicePdfService::class)->preferredSource(Filament::getTenant(), $record)]),
                     ])),
             ] : [ExpenseFields::transition()->iconButton()->tooltip(__('Status ändern'))
                 ->action(fn ($record, array $data) => FormMutation::run($this, fn () => $this->saveSeasonFinance($record->id, $data, 'transition')))]),

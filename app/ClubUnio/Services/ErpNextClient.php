@@ -81,7 +81,23 @@ class ErpNextClient
         return $this->send($config, 'POST', '/api/method/clubunio_accounting.finance.invoice_action', $data, 'message');
     }
 
-    private function send(array $config, string $method, string $path, array $data, string $responseKey): array
+    public function expenseAction(array $config, array $data): array
+    {
+        abort_unless(isset($config['site_id']), 409, trans('erpnext.errors.destination'));
+
+        return $this->send($config, 'POST', '/api/method/clubunio_accounting.finance.expense_action', $data, 'message');
+    }
+
+    public function invoicePdf(array $config, array $data): array
+    {
+        abort_unless(isset($config['site_id']), 409, trans('erpnext.errors.destination'));
+
+        return $this->send($config, 'POST', '/api/method/clubunio_accounting.invoice_print.invoice_pdf', $data, 'message',
+            timeout: 25, validationError: 'erpnext.errors.pdf_unavailable');
+    }
+
+    private function send(array $config, string $method, string $path, array $data, string $responseKey, int $timeout = 10,
+        string $validationError = 'erpnext.errors.action_state'): array
     {
         $tenant = isset($config['tenant_id']) ? Tenant::findOrFail($config['tenant_id']) : null;
         $origin = app(ErpNextConfiguration::class)->origin($tenant);
@@ -94,14 +110,14 @@ class ErpNextClient
                 ->withHeaders(['Authorization' => 'token '.$config['api_key'].':'.$config['api_secret']])
                 ->withoutRedirecting()
                 ->connectTimeout(3)
-                ->timeout(10)
+                ->timeout($timeout)
                 ->send($method, $path, $method === 'GET' ? ['query' => $data] : ['json' => $data]);
         } catch (ConnectionException) {
             abort(503, trans('erpnext.errors.unavailable'));
         }
 
         if ($responseKey === 'message' && $response->status() === 417) {
-            abort(409, trans('erpnext.errors.action_state'));
+            abort(409, trans($validationError));
         }
         $result = $response->json($responseKey);
         abort_unless($response->successful() && is_array($result), 503, trans('erpnext.errors.unavailable'));

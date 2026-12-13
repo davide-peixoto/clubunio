@@ -153,7 +153,7 @@ class ViewInvoice extends DossierViewRecord
                 ->visible(fn () => $this->getRecord()->active && (bool) ($this->getRecord()->bexio_invoice_id || $this->getRecord()->workflow_status_id))
                 ->modalSubmitAction(false)->modalCancelActionLabel(__('Schliessen'))->modalContent(fn () => view('clubunio.invoices.preview', [
                     'url' => route('clubunio.invoices.pdf', ['tenant' => $tenant()->slug, 'invoice' => $this->getRecord()->id,
-                        'source' => $this->getRecord()->bexio_invoice_id ? 'bexio' : 'local'])])),
+                        'source' => app(\App\ClubUnio\Services\InvoicePdfService::class)->preferredSource($tenant(), $this->getRecord())])])),
             Action::make('editHeader')->label('Bearbeiten')->icon('heroicon-o-pencil-square')->visible($editable)
                 ->fillForm(fn () => $this->getRecord()->only(['revision', 'notes', 'tax_mode', 'invoice_category_id']))
                 ->schema([$revision(), Select::make('invoice_category_id')->label('Kategorie')

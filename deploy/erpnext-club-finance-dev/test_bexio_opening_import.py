@@ -99,6 +99,16 @@ class TestOpeningImport(unittest.TestCase):
         with self.assertRaisesRegex(InvalidPlan, "unsupported_open_item_document_type"):
             read(value)
 
+    def test_overdue_invoice_retains_maturity_and_rejects_due_date_before_its_issue(self):
+        value = plan()
+        value["open_item_recipes"][0]["due_date"] = "2026-06-17"
+        parsed = read(value)
+        self.assertEqual(CUTOFF, parsed["opening_journal"]["posting_date"])
+        self.assertEqual("2026-06-17", parsed["open_item_recipes"][0]["due_date"])
+        value["open_item_recipes"][0]["due_date"] = "2026-05-31"
+        with self.assertRaisesRegex(InvalidPlan, "invalid_open_item_dates"):
+            read(value)
+
 
 if __name__ == "__main__":
     unittest.main()

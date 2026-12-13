@@ -20,35 +20,47 @@ class ErpNextDocumentActions
 {
     public static function invoice(callable $invoice): array
     {
-        $actions = self::make($invoice, 'invoice', ErpNextInvoiceTransferService::class, 'send',
-            fn (Invoice $record) => $record->active && ! $record->legacy_id && ! $record->bexio_invoice_id
-                && $record->workflowStatus?->code === 'released');
-        foreach (['issue' => ['send', 'draft'], 'cancel' => ['cancel', 'open']] as $operation => [$permission, $state]) {
-            $actions[] = Action::make('erpNextInvoice'.ucfirst($operation))
-                ->label(trans('erpnext.invoice_'.$operation))
-                ->visible(function () use ($invoice, $permission, $state): bool {
-                    [$actor, $tenant] = self::context();
-                    $site = app(\App\ClubUnio\Integrations\Accounting\ErpNextSites::class)->activeSite((int) $tenant->id);
-                    if (!$site || AccountingProvider::current($tenant) !== AccountingProvider::ERPNEXT
-                        || !app(ModulePermissionService::class)->allows($actor, $tenant, 'invoices', $permission)) {
-                        return false;
-                    }
-                    return ErpNextInvoiceTransferService::query($tenant)->where('invoice_id', $invoice()->id)
-                        ->where('origin', $site->origin)->where('state', $state)->whereNotNull('remote_id')->exists();
-                })
-                ->requiresConfirmation()
-                ->modalDescription(trans('erpnext.invoice_'.$operation.'_confirm'))
-                ->action(fn () => self::run(fn ($actor, $tenant) => app(ErpNextInvoiceTransferService::class)
-                    ->act($actor, $tenant, $invoice()->id, $invoice()->revision, $operation)));
-        }
-
-        return $actions;
+        return array_merge(
+            self::make($invoice, 'invoice', ErpNextInvoiceTransferService::class, 'send',
+                fn (Invoice $record) => $record->active && ! $record->legacy_id && ! $record->bexio_invoice_id
+                    && $record->workflowStatus?->code === 'released'),
+            self::postingActions($invoice, 'invoice', ErpNextInvoiceTransferService::class, 'send'),
+        );
     }
 
     public static function expense(callable $expense): array
     {
-        return self::make($expense, 'expense', ErpNextExpenseTransferService::class, 'approve',
-            fn (Expense $record) => ! $record->bexio_bill_id && ErpNextExpenseTransferService::approved($record));
+        return array_merge(
+            self::make($expense, 'expense', ErpNextExpenseTransferService::class, 'approve',
+                fn (Expense $record) => ! $record->bexio_bill_id && ErpNextExpenseTransferService::approved($record)),
+            self::postingActions($expense, 'expense', ErpNextExpenseTransferService::class, 'approve'),
+        );
+    }
+
+    private static function postingActions(callable $document, string $kind, string $service, string $postPermission): array
+    {
+        $actions = [];
+        foreach (['issue' => [$postPermission, 'draft'], 'cancel' => ['cancel', 'open']] as $operation => [$permission, $state]) {
+            $actions[] = Action::make('erpNext'.ucfirst($kind).ucfirst($operation))
+                ->label(trans('erpnext.'.$kind.'_'.$operation))
+                ->visible(function () use ($document, $kind, $service, $permission, $state): bool {
+                    [$actor, $tenant] = self::context();
+                    $site = app(\App\ClubUnio\Integrations\Accounting\ErpNextSites::class)->activeSite((int) $tenant->id);
+                    if (!$site || AccountingProvider::current($tenant) !== AccountingProvider::ERPNEXT
+                        || !app(ModulePermissionService::class)->allows($actor, $tenant, $kind.'s', $permission)) {
+                        return false;
+                    }
+
+                    return $service::query($tenant)->where($kind.'_id', $document()->id)
+                        ->where('origin', $site->origin)->where('state', $state)->whereNotNull('remote_id')->exists();
+                })
+                ->requiresConfirmation()
+                ->modalDescription(trans('erpnext.'.$kind.'_'.$operation.'_confirm'))
+                ->action(fn () => self::run(fn ($actor, $tenant) => app($service)
+                    ->act($actor, $tenant, $document()->id, $document()->revision, $operation)));
+        }
+
+        return $actions;
     }
 
     private static function make(callable $document, string $kind, string $service, string $permission, callable $ready): array

@@ -109,10 +109,12 @@ nachvollziehbar. Gültige Schweizer Referenzen werden zusätzlich im
 entsprechenden Feld der Ausgangsrechnung erfasst. Die native Buchung verlangt
 für jeden negativen Posten eine verifizierte Gutschrift (`credit_note`).
 Für nicht zugeordnete Zahlungen steht der separate Übernahmepfad aus.
-Eine Ausgangsrechnung mit einer Fälligkeit vor dem Eröffnungsstichtag wird
-von ERPNext abgewiesen. Die bereits erstellten Buchungen derselben
-Transaktion werden dabei zurückgesetzt. Das ursprüngliche Fälligkeitsdatum
-muss auch für diese Fälle in einer späteren Erweiterung erhalten bleiben.
+Bei einer bereits überfälligen Ausgangsrechnung prüft der DEV-Importer die
+ursprüngliche Fälligkeit gegen das ursprüngliche Belegdatum. Der Beleg und
+das ERPNext-Zahlungsjournal behalten die ursprüngliche Fälligkeit. Das
+Buchungsdatum im Haupt- und Zahlungsjournal bleibt der Eröffnungsstichtag.
+Die abweichende Datumsprüfung gilt nur für den einzelnen Eröffnungsbeleg
+des bestätigten Importplans. Alle übrigen ERPNext-Prüfungen bleiben aktiv.
 [ERPNext-Fälligkeitsprüfung im geprüften Release](https://github.com/frappe/erpnext/blob/v16.62.0/erpnext/controllers/accounts_controller.py#L1106-L1128)
 
 Vor Bestätigung der Transaktion gleicht der Importer die erzeugten
@@ -137,12 +139,12 @@ Das Site-Template ergänzt dieses Feld und die dazugehörige Auswahl.
 Die Wiederholung der Einrichtung bestätigte das reparierte Schema.
 
 Der PHP-Plan für die synthetischen Auszüge ergab vier native Dokumente.
-Nach einem Abbruch mit früher Ausgangsfälligkeit liess sich der gültige
-Plan auf demselben Ziel vollständig buchen. Der Abgleich bestätigte das
-Eröffnungsjournal, die teilbeglichene Kundenrechnung mit QRR, die
-Kundengutschrift und die überfällige Lieferantenrechnung. Ein zweiter
-Aufruf desselben Plans bestätigte die Buchung ohne neue Dokumente. Ein
-falscher SHA-256-Wert wurde abgewiesen.
+Der Abgleich bestätigte das Eröffnungsjournal, die teilbeglichene und
+überfällige Kundenrechnung mit QRR, die Kundengutschrift und die überfällige
+Lieferantenrechnung. Beim Kundenbeleg lag die Fälligkeit im Zahlungsjournal
+am 24. Juni 2026, der Eröffnungsstichtag am 1. Juli 2026. Ein zweiter Aufruf
+desselben Plans bestätigte die Buchung ohne neue Dokumente. Ein falscher
+SHA-256-Wert wurde abgewiesen.
 
 ### Paritätsabnahme für den Anbieterwechsel
 
@@ -161,8 +163,20 @@ Ereignisse und berücksichtigt die Herkunft älterer Belege.
 | Vereinsablauf | ERPNext-Stand im DEV-Paket |
 | --- | --- |
 | Mitglieder, Firmen und Lieferanten | Verwaltete Sites gleichen aktive Mitglieder als Kunden ab. Das Dossier hält bestätigte ERPNext-Nummern fest. Lieferanten werden bei der Spesenübertragung oder auf Anstoss verknüpft. Die Abrechnung an Eltern und Vertretungen braucht eine eigene Empfänger- und Adresszuordnung. |
-| Ausgangsrechnung | Schweizer QR-Referenz, Entwurf, Buchung und Storno eines CHF-Belegs ohne Steuer sind geprüft. Storno setzt einen unbezahlten Beleg ohne Verrechnung voraus. Rechnungsversand, Mahnungen, Steuern und neue Gutschriften aus ClubUnio stehen aus. |
-| Spesen und Kreditoren | Die Übertragung legt einen ERPNext-Entwurf an. Native Freigabe aus ClubUnio, Beleganhänge und die vollständigen Zustandsübergänge sind separat abzunehmen. |
+| Ausgangsrechnung | Schweizer QR-Referenz, Entwurf, Buchung und Storno eines CHF-Belegs ohne Steuer sind geprüft. Gebuchte Rechnungen aus verwalteten DEV-Sites können in ClubUnio als ERPNext-PDF angesehen und heruntergeladen werden. Rechnungsversand, Mahnungen, Steuern und neue Gutschriften aus ClubUnio stehen aus. |
+| Spesen und Kreditoren | Freigegebene CHF-Spesen lassen sich auf einer verwalteten DEV-Site als Kreditorenentwurf übertragen, als offene Verbindlichkeit buchen und ohne Zahlungs- oder Gutschriftzuordnung stornieren. Ein nach einem Timeout schon gebuchter Beleg wird abgeglichen. Beleganhänge und weitergehende Zahlungs- und Gutschriftabläufe stehen aus. |
 | Bank und Zahlungszuordnung | Für CAMT.053 und .054 ist die native Dateivorschau geprüft. Für automatisches Zuordnen der Zahlungen und Gutschriften, Überzahlungen und Zahlungsaufträge fehlt die Abnahme. |
 | Dashboard | Die ClubUnio-Ansicht summiert bestätigte offene und überfällige CHF-Forderungen. Hauptbuchbasierte Kennzahlen für Liquidität, Ergebnis und Budgetvergleich stehen aus. |
 | Sponsoren, Mobile und Assistent | ERPNext-Fachabläufe über diese bereits mit Bexio genutzten Einstiegspunkte stehen aus. |
+
+### ERPNext-Rechnungs-PDF in ClubUnio
+
+Die vorhandene Web-Vorschau wählt bei einer gebuchten ERPNext-Rechnung auf
+einer verwalteten DEV-Site die ERPNext-Quelle. Rechnungszugriff und
+Downloadberechtigung werden vor dem Abruf erneut geprüft. Der Connector
+gleicht Site, Firma, Beleg-ID, ClubUnio-Referenz, CHF-Betrag und QRR ab.
+Das PDF enthält den Standarddruck und bei einem Restbetrag den Schweizer
+Zahlteil. Für den Zahlteil braucht die Gesellschaft Swiss-QR-Einstellungen
+mit dem zugeordneten Bankkonto und passender QR-IBAN. Bezahlte Belege werden
+ohne Zahlteil ausgegeben. PDF und Zahlteil entstehen ohne Dateianlage oder
+Versand. Bestehende Bexio-Originale behalten ihre bisherige Downloadquelle.

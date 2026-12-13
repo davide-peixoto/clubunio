@@ -6,3 +6,5 @@ Select an active bank account for this company.,Wähle ein aktives Bankkonto die
 The selected CAMT statement could not be reconciled with this bank account.,Die ausgewählte CAMT-Datei konnte diesem Bankkonto nicht zugeordnet werden.
 The invoice amount could not be verified.,Der Rechnungsbetrag konnte nicht überprüft werden.
 This invoice cannot be changed in its current accounting state.,Der aktuelle Buchungsstand lässt diese Änderung nicht zu.
+Configure the Swiss QR bill for this company before printing.,Richte vor dem Druck die Schweizer QR-Rechnung dieser Organisation ein.
+The invoice PDF could not be verified.,Das Rechnungs-PDF konnte nicht überprüft werden.

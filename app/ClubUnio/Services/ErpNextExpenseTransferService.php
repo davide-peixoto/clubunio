@@ -65,44 +65,104 @@ class ErpNextExpenseTransferService
         return $this->sync($actor, $tenant, $id, false);
     }
 
+    public function act(Account $actor, Tenant $tenant, int $id, int $revision, string $operation): object
+    {
+        [$permission, $from, $to, $docstatus] = match ($operation) {
+            'issue' => ['approve', 'draft', 'open', 1],
+            'cancel' => ['cancel', 'open', 'cancelled', 2],
+            default => abort(422),
+        };
+        $db = DB::connection('clubunio');
+
+        return $db->transaction(function () use ($db, $actor, $tenant, $id, $revision, $operation, $permission, $from, $to, $docstatus) {
+            $expense = $this->lockExpense($actor, $tenant, $id, $permission);
+            $this->ensureApproved($expense, $revision);
+            $bexio = $db->table('clubora.bexio_sandbox_dispatches')
+                ->where('tenant_id', $tenant->id)->where('kind', 'expense')->where('expense_id', $id)->exists();
+            abort_if($bexio || $expense->bexio_bill_id, 409, trans('erpnext.errors.expense_already_linked'));
+            $config = $this->configuration->verifiedConnection($tenant);
+            abort_unless(isset($config['site_id']), 409, trans('erpnext.errors.destination'));
+            $this->ensureMapping($config);
+            $query = self::query($tenant)->where('expense_id', $id);
+            $row = (clone $query)->lockForUpdate()->first() ?? abort(404);
+            abort_unless($row->remote_id && (int) $row->source_revision === $revision, 409, trans('erpnext.errors.expense_approved'));
+            abort_unless(in_array($row->state, [$from, $to], true), 409, trans('erpnext.errors.action_state'));
+            [, $total] = $this->items($expense, $config);
+            abort_unless($total === (int) $row->total_cents, 409, trans('erpnext.errors.expense_amount'));
+
+            $confirmed = $this->syncLocked($config, $tenant, $expense, $row);
+            abort_unless(in_array($confirmed->state, [$from, $to], true), 409, trans('erpnext.errors.action_state'));
+            if ($confirmed->state === $from) {
+                $supplier = $this->payee($tenant, $expense);
+                $result = $this->client->expenseAction($config, [
+                    'operation' => $operation,
+                    'document' => $row->remote_id,
+                    'reference' => $row->reference,
+                    'company' => $config['company'],
+                    'total_cents' => $total,
+                    'supplier_reference' => $this->configuration->reference($tenant, 'supplier', (int) $supplier->id),
+                    'expense_account' => $config['expense_account'],
+                ]);
+                abort_unless(($result['document'] ?? null) === $row->remote_id && ($result['reference'] ?? null) === $row->reference
+                    && ($result['docstatus'] ?? null) === $docstatus, 409, trans('erpnext.errors.identity'));
+                $confirmed = $this->syncLocked($config, $tenant, $expense, $row);
+            }
+            abort_unless($confirmed->state === $to, 409, trans('erpnext.errors.action_state'));
+            if ($row->state !== $to) {
+                $db->table('clubora.object_changes')->insert([
+                    'tenant_id' => $tenant->id, 'actor_id' => $actor->id, 'object_type' => 'expenses', 'object_id' => $id,
+                    'before_value' => json_encode(['erpnext_state' => $row->state], JSON_THROW_ON_ERROR),
+                    'after_value' => json_encode(['erpnext_state' => $to, 'reference' => $row->reference], JSON_THROW_ON_ERROR),
+                ]);
+            }
+
+            return $confirmed;
+        });
+    }
+
     private function sync(Account $actor, Tenant $tenant, int $id, bool $create): object
     {
         return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $create) {
             $expense = $this->lockExpense($actor, $tenant, $id, $create ? 'approve' : 'view');
-            $query = self::query($tenant)->where('expense_id', $id);
-            $row = (clone $query)->first() ?? abort(404);
-            $config = $this->configuration->verifiedConnection($tenant);
-            abort_unless($config['origin'] === $row->origin, 409, trans('erpnext.errors.destination'));
-            $remote = $row->remote_id
-                ? $this->client->get($config, 'Purchase Invoice', $row->remote_id)
-                : $this->client->find($config, 'Purchase Invoice', $row->reference);
-            if ($remote === null && $create) {
-                $this->ensureApproved($expense, (int) $row->source_revision);
-                $this->ensureMapping($config);
-                $remote = $this->client->create($config, 'Purchase Invoice', $this->payload($config, $tenant, $expense, $row));
-                abort_unless((string) ($remote['docstatus'] ?? '') === '0' && (int) ($remote['is_paid'] ?? 0) === 0
-                    && (int) ($remote['update_stock'] ?? 0) === 0, 409, trans('erpnext.errors.identity'));
-            }
-            abort_unless($remote !== null, 409, trans('erpnext.errors.pending'));
-            $remoteId = $remote['name'] ?? '';
-            abort_unless(is_string($remoteId) && $remoteId !== '' && strlen($remoteId) <= 140
-                && ($row->remote_id === null || $row->remote_id === $remoteId)
-                && ($remote['company'] ?? null) === $config['company']
-                && ($remote['custom_clubunio_reference'] ?? null) === $row->reference
-                && ($remote['currency'] ?? null) === 'CHF'
-                && (int) ($remote['is_return'] ?? 0) === 0, 409, trans('erpnext.errors.identity'));
-            $total = ErpNextClient::moneyCents(($remote['rounded_total'] ?? null) ?: ($remote['grand_total'] ?? null));
-            abort_unless($total === (int) $row->total_cents, 409, trans('erpnext.errors.expense_amount'));
-            abort_unless(ErpNextClient::moneyCents($remote['total_taxes_and_charges'] ?? 0) === 0, 409, trans('erpnext.errors.expense_tax'));
-            $status = ErpNextClient::documentState($remote, $total);
-            (clone $query)->update([
-                'remote_id' => $remoteId,
-                'state' => $status,
-                'updated_at' => now(),
-            ] + app(AccountingBalances::class)->verifiedErpObservation($remote, $status, $total));
+            $row = self::query($tenant)->where('expense_id', $id)->first() ?? abort(404);
 
-            return $query->first();
+            return $this->syncLocked($this->configuration->verifiedConnection($tenant), $tenant, $expense, $row, $create);
         });
+    }
+
+    private function syncLocked(array $config, Tenant $tenant, Expense $expense, object $row, bool $create = false): object
+    {
+        $query = self::query($tenant)->where('expense_id', $expense->id);
+        abort_unless($config['origin'] === $row->origin, 409, trans('erpnext.errors.destination'));
+        $remote = $row->remote_id
+            ? $this->client->get($config, 'Purchase Invoice', $row->remote_id)
+            : $this->client->find($config, 'Purchase Invoice', $row->reference);
+        if ($remote === null && $create) {
+            $this->ensureApproved($expense, (int) $row->source_revision);
+            $this->ensureMapping($config);
+            $remote = $this->client->create($config, 'Purchase Invoice', $this->payload($config, $tenant, $expense, $row));
+            abort_unless((string) ($remote['docstatus'] ?? '') === '0' && (int) ($remote['is_paid'] ?? 0) === 0
+                && (int) ($remote['update_stock'] ?? 0) === 0, 409, trans('erpnext.errors.identity'));
+        }
+        abort_unless($remote !== null, 409, trans('erpnext.errors.pending'));
+        $remoteId = $remote['name'] ?? '';
+        abort_unless(is_string($remoteId) && $remoteId !== '' && strlen($remoteId) <= 140
+            && ($row->remote_id === null || $row->remote_id === $remoteId)
+            && ($remote['company'] ?? null) === $config['company']
+            && ($remote['custom_clubunio_reference'] ?? null) === $row->reference
+            && ($remote['currency'] ?? null) === 'CHF'
+            && (int) ($remote['is_return'] ?? 0) === 0, 409, trans('erpnext.errors.identity'));
+        $total = ErpNextClient::moneyCents(($remote['rounded_total'] ?? null) ?: ($remote['grand_total'] ?? null));
+        abort_unless($total === (int) $row->total_cents, 409, trans('erpnext.errors.expense_amount'));
+        abort_unless(ErpNextClient::moneyCents($remote['total_taxes_and_charges'] ?? 0) === 0, 409, trans('erpnext.errors.expense_tax'));
+        $status = ErpNextClient::documentState($remote, $total);
+        (clone $query)->update([
+            'remote_id' => $remoteId,
+            'state' => $status,
+            'updated_at' => now(),
+        ] + app(AccountingBalances::class)->verifiedErpObservation($remote, $status, $total));
+
+        return $query->first();
     }
 
     private function lockExpense(Account $actor, Tenant $tenant, int $id, string $ability): Expense

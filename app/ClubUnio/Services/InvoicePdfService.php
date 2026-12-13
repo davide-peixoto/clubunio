@@ -2,6 +2,7 @@
 
 namespace App\ClubUnio\Services;
 
+use App\ClubUnio\Integrations\Accounting\ErpNextSites;
 use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Invoice;
 use App\ClubUnio\Models\Tenant;
@@ -56,6 +57,64 @@ class InvoicePdfService
             $bytes = $pdf->output();
         }
 
+        return $this->pdfResponse($bytes, $id, $download);
+    }
+
+    public function preferredSource(Tenant $tenant, Invoice $invoice): string
+    {
+        if ($invoice->bexio_invoice_id) {
+            return 'bexio';
+        }
+
+        return $this->erpNextTransfer($tenant, $invoice) ? 'erpnext' : 'local';
+    }
+
+    public function openErpNext(Account $actor, Tenant $tenant, int $id, bool $download = false)
+    {
+        abort_unless(ErpNextSites::enabled(), 404);
+        $invoice = app(InvoiceAccessService::class)->visible($actor, $tenant)->findOrFail($id);
+        app(ModulePermissionService::class)->authorize($actor, $tenant, 'invoices', 'download');
+        $row = $this->erpNextTransfer($tenant, $invoice) ?? abort(404);
+        $configuration = app(ErpNextConfiguration::class);
+        $config = $configuration->verifiedConnection($tenant);
+        abort_unless(isset($config['site_id']) && $config['origin'] === $row->origin
+            && $row->reference === $configuration->reference($tenant, 'invoice', $id), 409, trans('erpnext.errors.identity'));
+        $result = app(ErpNextClient::class)->invoicePdf($config, [
+            'document' => $row->remote_id,
+            'reference' => $row->reference,
+            'company' => $config['company'],
+            'total_cents' => (int) $row->total_cents,
+            'qr_reference' => ErpNextQrReference::fromInvoiceReference($row->reference),
+            'language' => str_starts_with(app()->getLocale(), 'en') ? 'en' : 'de',
+        ]);
+        abort_unless(($result['document'] ?? null) === $row->remote_id && ($result['reference'] ?? null) === $row->reference,
+            409, trans('erpnext.errors.identity'));
+        $content = $result['content'] ?? null;
+        $bytes = is_string($content) && strlen($content) <= 28_000_000 ? base64_decode($content, true) : false;
+        abort_unless($bytes !== false && str_starts_with($bytes, '%PDF-') && strlen($bytes) <= 20_000_000,
+            502, trans('erpnext.errors.pdf_unavailable'));
+
+        return $this->pdfResponse($bytes, $id, $download);
+    }
+
+    private function erpNextTransfer(Tenant $tenant, Invoice $invoice): ?object
+    {
+        if ((int) $invoice->tenant_id !== (int) $tenant->id || $invoice->bexio_invoice_id || $invoice->legacy_id
+            || ! ErpNextSites::enabled() || ! config('clubunio-erpnext.qrr_enabled')
+            || AccountingProvider::current($tenant) !== AccountingProvider::ERPNEXT
+            || ! ($site = app(ErpNextSites::class)->activeSite((int) $tenant->id))) {
+            return null;
+        }
+
+        $row = ErpNextInvoiceTransferService::query($tenant)->where('invoice_id', $invoice->id)
+            ->where('origin', $site->origin)->whereIn('state', ['open', 'part_paid', 'paid'])->whereNotNull('remote_id')->first();
+
+        return $row && is_string($row->remote_id) && preg_match('/\A[A-Za-z0-9_.-]{1,140}\z/D', $row->remote_id)
+            && ! in_array($row->remote_id, ['.', '..'], true) ? $row : null;
+    }
+
+    private function pdfResponse(string $bytes, int $id, bool $download)
+    {
         return response($bytes, 200, ['Content-Type' => 'application/pdf', 'Content-Length' => strlen($bytes),
             'Content-Disposition' => ($download ? 'attachment' : 'inline').'; filename="Rechnung-'.$id.'.pdf"',
             'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff', 'X-Frame-Options' => 'SAMEORIGIN']);

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\ClubUnio\Integrations\Accounting\ErpNextSites;
 use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Tenant;
 use App\ClubUnio\Services\AccountingProvider;
@@ -24,6 +25,8 @@ class ErpNextExpenseTransferTest extends TestCase
     private array $remote = [];
 
     private bool $dropResponse = true;
+
+    private bool $dropIssueResponse = false;
 
     protected function setUp(): void
     {
@@ -55,6 +58,7 @@ class ErpNextExpenseTransferTest extends TestCase
             'erpnext_expense_transfers' => "tenant_id INTEGER, expense_id INTEGER PRIMARY KEY, source_revision INTEGER, reference TEXT UNIQUE, origin TEXT, total_cents INTEGER, remote_id TEXT, state TEXT DEFAULT 'pending', created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT",
             'erpnext_invoice_transfers' => 'tenant_id INTEGER, state TEXT',
             'bexio_sandbox_dispatches' => 'tenant_id INTEGER, expense_id INTEGER, kind TEXT',
+            'object_changes' => 'tenant_id INTEGER, actor_id INTEGER, object_type TEXT, object_id INTEGER, before_value TEXT, after_value TEXT',
         ] as $table => $columns) {
             $db->statement('CREATE TABLE clubora.'.$table.' ('.$columns.')');
         }
@@ -129,9 +133,64 @@ class ErpNextExpenseTransferTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_managed_expense_posting_recovers_lost_response_and_guards_cancellation(): void
+    {
+        $site = '68475511-24fd-450e-8318-48892a5052de';
+        $origin = ErpNextSites::origin($site);
+        config(['app.url' => 'https://dev.clubunio.ch', 'clubunio-erpnext-sites.enabled' => true]);
+        $db = DB::connection('clubunio');
+        $db->statement('CREATE TABLE clubora.erpnext_sites (id TEXT PRIMARY KEY, tenant_id INTEGER, origin TEXT, company TEXT, state TEXT)');
+        $db->statement('CREATE TABLE clubora.erpnext_member_links (site_id TEXT, tenant_id INTEGER, member_id INTEGER, kind TEXT, remote_id TEXT, attempted_at TEXT, failed BOOLEAN, confirmed_at TEXT)');
+        $this->table('erpnext_sites')->insert(['id' => $site, 'tenant_id' => 1, 'origin' => $origin, 'company' => 'Sandbox', 'state' => 'active']);
+        $config = app(ErpNextConfiguration::class);
+        $config->save($this->actor, $this->tenant, $config->connection($this->tenant));
+        Http::fake([$origin.'/*' => $this->handleRemote(...)]);
+
+        $service = app(ErpNextExpenseTransferService::class);
+        $this->dropResponse = false;
+        $draft = $service->transfer($this->actor, $this->tenant, 1, 3);
+        $this->assertSame('draft', $draft->state);
+        $this->reject(fn () => $service->act($this->actor, $this->tenant, 1, 2, 'issue'), 409);
+        $this->reject(fn () => $service->act($this->actor, Tenant::findOrFail(2), 1, 3, 'issue'), 404);
+
+        $this->dropIssueResponse = true;
+        $this->reject(fn () => $service->act($this->actor, $this->tenant, 1, 3, 'issue'), 503);
+        $this->assertSame('draft', $service::query($this->tenant)->value('state'));
+        $this->assertSame('open', $service->act($this->actor, $this->tenant, 1, 3, 'issue')->state);
+        $this->assertSame('open', $service->act($this->actor, $this->tenant, 1, 3, 'issue')->state);
+
+        $this->remote['Purchase Invoice'][$draft->remote_id]['outstanding_amount'] = '19.23';
+        $this->reject(fn () => $service->act($this->actor, $this->tenant, 1, 3, 'cancel'), 409);
+        $this->remote['Purchase Invoice'][$draft->remote_id]['outstanding_amount'] = '20.23';
+        $this->assertSame('cancelled', $service->act($this->actor, $this->tenant, 1, 3, 'cancel')->state);
+        $this->assertSame('cancelled', $service->act($this->actor, $this->tenant, 1, 3, 'cancel')->state);
+        $this->assertCount(2, Http::recorded(fn (Request $request) => str_ends_with($request->url(), 'finance.expense_action')));
+        $this->assertSame(2, $this->table('object_changes')->where('object_type', 'expenses')->count());
+        $this->assertNull($this->table('expenses')->where('id', 1)->value('paid_on'));
+    }
+
     private function handleRemote(Request $request)
     {
         $parts = explode('/', trim(parse_url($request->url(), PHP_URL_PATH), '/'));
+        if ($parts === ['api', 'method', 'clubunio_accounting.finance.expense_action']) {
+            $this->assertSame('POST', $request->method());
+            $data = $request->data();
+            $document = &$this->remote['Purchase Invoice'][$data['document']];
+            $this->assertSame($document['company'], $data['company']);
+            $this->assertSame($document['custom_clubunio_reference'], $data['reference']);
+            $this->assertSame(2023, $data['total_cents']);
+            $this->assertSame('Reimbursements', $data['expense_account']);
+            $this->assertSame($this->remote['Supplier']['Supplier-1']['custom_clubunio_reference'], $data['supplier_reference']);
+            $document['docstatus'] = $data['operation'] === 'issue' ? 1 : 2;
+            $document['outstanding_amount'] = $document['docstatus'] === 1 ? '20.23' : '0.00';
+            if ($this->dropIssueResponse) {
+                $this->dropIssueResponse = false;
+
+                return Http::response([], 504);
+            }
+
+            return Http::response(['message' => ['document' => $document['name'], 'reference' => $data['reference'], 'docstatus' => $document['docstatus']]]);
+        }
         $type = rawurldecode($parts[2]);
         $this->assertContains($type, ['Supplier', 'Purchase Invoice']);
         if (isset($parts[3])) {
