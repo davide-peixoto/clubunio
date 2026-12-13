@@ -14,7 +14,7 @@ final class ErpNextSiteController
     public function open(Request $request, string $tenant, ErpNextSites $sites): RedirectResponse
     {
         abort_unless(ErpNextSites::enabled(), 404);
-        $club = Tenant::where('slug', $tenant)->where('active', true)->firstOrFail();
+        $club = Tenant::where('slug', $tenant)->firstOrFail();
         abort_unless($sites->role($request->user('clubunio'), $club) !== null, 403);
         AccountingProvider::require($club, AccountingProvider::ERPNEXT);
         $site = $sites->activeSite((int) $club->id);
