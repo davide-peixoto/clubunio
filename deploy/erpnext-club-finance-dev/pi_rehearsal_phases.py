@@ -18,6 +18,7 @@ from frappe.installer import install_app, remove_from_installed_apps
 from frappe.migrate import SiteMigration
 
 from contract import POOL
+from permissions import OFFICE_ROLE, ensure_roles
 from swiss_reference import create_snapshot, transfer
 from template import ensure_swiss_budget_dimension
 
@@ -168,6 +169,52 @@ def qr_fixture():
     return sizes
 
 
+def office_camt_preview(workspace, bank, statement):
+    from frappe.handler import execute_cmd
+    from frappe.permissions import add_user_permission
+
+    email = f"{frappe.generate_hash(length=12)}@preview.localhost"
+    frappe.get_doc({
+        "doctype": "User", "email": email, "first_name": "CAMT Probe",
+        "enabled": 1, "user_type": "System User", "send_welcome_email": 0,
+        "roles": [{"role": OFFICE_ROLE}],
+    }).insert(ignore_permissions=True)
+    add_user_permission("Company", bank.company, email, is_default=1, hide_descendants=1)
+    outside_company = frappe.db.get_value("Company", {"name": ["!=", bank.company]}, "name")
+    outside_bank = create_row("Bank Account", bank.name + "-other", company=outside_company,
+                              is_company_account=1, account=bank.account, iban=bank.iban)
+    method = "clubunio_accounting.camt_endpoint.preview_statement"
+    start = "erpnext.accounts.doctype.bank_statement_import.bank_statement_import.form_start_import"
+    tables = ("File", "Bank Statement Import", "Bank Transaction", "Payment Entry", "GL Entry")
+    baseline = {kind: frappe.db.count(kind) for kind in tables}
+    session_form = frappe.local.form_dict
+    frappe.set_user(email)
+    try:
+        frappe.local.form_dict = frappe._dict(bank_account=bank.name, statement=statement)
+        preview = execute_cmd(method)
+        deny_requests = (
+            (method, {"bank_account": outside_bank.name, "statement": statement}),
+            (start, {"data_import": workspace.name}),
+        )
+        for blocked, arguments in deny_requests:
+            frappe.local.form_dict = frappe._dict(arguments)
+            try:
+                execute_cmd(blocked)
+            except frappe.PermissionError:
+                pass
+            else:
+                raise ValueError("Finance Office accessed another company or started a native bank import")
+        for doctype in ("Bank Account", "Bank Statement Import", "Bank Transaction", "Payment Entry"):
+            if any(frappe.has_permission(doctype, action) for action in ("create", "write", "submit", "cancel")):
+                raise ValueError("Finance Office has unexpected banking mutation permissions")
+    finally:
+        frappe.set_user("Administrator")
+        frappe.local.form_dict = session_form
+    if {kind: frappe.db.count(kind) for kind in tables} != baseline:
+        raise ValueError("Office CAMT preview wrote a File or financial transaction")
+    return next(csv.DictReader(io.StringIO(preview)))["Reference Number"] == QRR
+
+
 def camt_fixture(family, *, stock=False):
     from frappe.handler import execute_cmd
     from frappe.utils.file_manager import save_file
@@ -215,10 +262,15 @@ def camt_fixture(family, *, stock=False):
         file_doc = frappe.get_doc("File", {"file_url": output, "attached_to_name": workspace.name})
         data = file_doc.get_content(encodings=())
         parsed = list(csv.DictReader(io.StringIO(data.decode() if isinstance(data, bytes) else data)))
+        office_preview = False
         if not stock:
             columns = workspace.get_preview_from_template(output, None)["columns"]
             if "Bank Account" not in json.dumps(columns):
                 raise ValueError("Native Bank Statement Import did not recognise the CAMT review CSV")
+            if family == "054":
+                office_preview = office_camt_preview(workspace, bank, content.decode())
+                if not office_preview:
+                    raise ValueError("Finance Office CAMT preview changed the payment reference")
         if {kind: frappe.db.count(kind) for kind in financial} != financial:
             raise ValueError("CAMT preview created financial transactions")
     finally:
@@ -228,7 +280,7 @@ def camt_fixture(family, *, stock=False):
     if len(parsed) != 1 or parsed[0]["Deposit"] != "123.45" or parsed[0]["Date"] != "2026-12-13":
         raise ValueError("Native CAMT fixture changed amount, date, or transaction count")
     return {"rows": 1, "reference_intact": parsed[0]["Reference Number"] == QRR,
-            "native_preview": not stock, "guest_denied": not stock}
+            "native_preview": not stock, "guest_denied": not stock, "office_preview": office_preview}
 
 
 def after(site):
@@ -248,6 +300,7 @@ def after(site):
             raise ValueError("Unexpected migrated app list")
         budget_column_before = frappe.db.has_column("Budget", "steuerziffer_ch")
         ensure_swiss_budget_dimension(frappe)
+        ensure_roles(frappe)
         first = transfer(frappe, WORK / "references.json", baseline["references"]["manifest_sha256"])
         repeat = transfer(frappe, WORK / "references.json", baseline["references"]["manifest_sha256"])
         if repeat["updated"]:

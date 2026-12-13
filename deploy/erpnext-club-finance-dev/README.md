@@ -183,6 +183,21 @@ Zu den offenen fachlichen Vergleichen zählen CAMT.052, die MWST-
 Spezialauswertungen und Zahlungsvorschläge aus ERPNextSwiss. Bankdateien und
 Abstimmung aus dem konkreten Vereinsbetrieb sind Teil der Fachabnahme.
 
+Vereinsadmins und Geschäftsstelle können die DEV-Vorschau über
+`POST /api/method/clubunio_accounting.camt_endpoint.preview_statement`
+nutzen. Die Anfrage enthält `bank_account` mit dem ERPNext-Kontonamen und
+`statement` mit dem UTF-8-XML-Text. Die Antwort gibt die CSV als
+`message` zurück. Der Endpunkt prüft die Finanzrolle und den Zugriff auf
+Bankkonto und Gesellschaft. Er speichert weder das XML noch die CSV.
+Bei bestehenden DEV-Sites den ursprünglich signierten
+Provisionierungsauftrag mit dem aktuellen Paket erneut ausführen, um die
+Leseberechtigung für Bankkonten zu ergänzen.
+
+Das ERPNext-Formular für Bankauszugimporte bleibt für diese Rollen gesperrt.
+Sein Schreibrecht würde auch den nativen Import freigeben. Für den
+Vorschau-Endpunkt ist noch keine Upload-Maske im Desk oder in ClubUnio
+hinterlegt.
+
 ## DEV-Prüfbeleg vom 13.12.2026
 
 Der gepinnte ARM64-Build auf dem Pi ergab Image
@@ -223,4 +238,8 @@ Der ClubUnio-Hook erzeugte für beide CAMT-Formate jeweils eine native Vorschau
 mit unverändertem Betrag, Datum und QR-Referenz. Die CSV blieb privat und
 der Gastaufruf wurde abgewiesen. Die Testdaten änderten keine Banktransaktion,
 keinen Zahlungsbeleg und keinen Hauptbucheintrag.
+Ein synthetisches Geschäftsstelle-Konto prüfte CAMT.054 über den separaten
+Vorschau-Endpunkt. Der Zugriff auf ein fremdes Gesellschaftskonto und der
+Start des nativen Bankauszugimports wurden abgewiesen. Der Endpunkt legte
+keinen Dateidatensatz an.
 Die gemeinsame Pi-Site läuft weiter auf dem Quellimage.

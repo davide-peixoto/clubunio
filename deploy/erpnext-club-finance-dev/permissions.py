@@ -23,10 +23,15 @@ def ensure_roles(frappe):
     lookups = {doctype: {"read", "select"} for doctype in LOOKUP_DOCTYPES}
     matrix = {
         SERVICE_ROLE: {**drafts, **lookups},
-        OFFICE_ROLE: {**lookups, **drafts, **{doctype: {"read", "select", "create", "write", "print"} for doctype in INVOICE_DOCTYPES}},
+        OFFICE_ROLE: {
+            **lookups, **drafts,
+            **{doctype: {"read", "select", "create", "write", "print"} for doctype in INVOICE_DOCTYPES},
+            "Bank Account": {"read", "select"},
+        },
         ADMIN_ROLE: {
             **lookups, **drafts,
             **{doctype: {"read", "select", "create", "write", "print", "submit", "cancel"} for doctype in INVOICE_DOCTYPES},
+            "Bank Account": {"read", "select"},
             "GL Entry": {"read", "report"}, "Journal Entry": {"read", "report"},
         },
     }
