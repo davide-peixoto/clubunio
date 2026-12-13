@@ -87,7 +87,10 @@ final class AutomaticClubIdentity
             $account = Account::whereKey($actor->id)->lockForUpdate()->firstOrFail();
             if ($this->normal($account->username) !== $this->normal($claims->email) || !KeycloakLogoutState::accepts($account,$claims)
                 || !$db->table('clubora.keycloak_account_links')->where('issuer',$claims->iss)->where('subject',$claims->sub)
-                    ->where('account_id',$account->id)->lockForUpdate()->first()) return;
+                    // Identity links are append-only for the runtime role. The account
+                    // and tenant above are already locked; a row lock here requires
+                    // UPDATE privileges that this immutable mapping must not have.
+                    ->where('account_id',$account->id)->first()) return;
             $membership = $db->table('clubora.tenant_accounts')->where('tenant_id',$tenant->id)->where('account_id',$account->id)->lockForUpdate()->first();
             if ($membership === null) {
                 // A verified existing identity may join another explicitly enabled club,
