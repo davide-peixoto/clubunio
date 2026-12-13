@@ -1,0 +1,75 @@
+services:
+  web:
+    image: ${CLUBUNIO_ERP_DEV_IMAGE:?Set the reviewed pilot image}
+    pull_policy: never
+    restart: unless-stopped
+    init: true
+    command:
+      - /home/frappe/frappe-bench/env/bin/gunicorn
+      - --bind=0.0.0.0:8000
+      - --workers=2
+      - --threads=4
+      - --timeout=90
+      - --forwarded-allow-ips=*
+      - frappe.app:application
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONPATH: /opt/clubunio/frappe-app
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - ./frappe-app:/opt/clubunio/frappe-app:ro
+      - ${CLUBUNIO_ERP_DEV_SSO:?Set the isolated pilot site credential directory}:/run/clubunio-finance-sso:ro
+    networks:
+      - default
+      - pilot-egress
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    mem_limit: 1300m
+
+  realtime:
+    image: ${CLUBUNIO_ERP_DEV_IMAGE:?Set the reviewed pilot image}
+    pull_policy: never
+    restart: unless-stopped
+    entrypoint: [node]
+    command: [/home/frappe/frappe-bench/apps/frappe/socketio.js]
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites:ro
+    networks:
+      - default
+      - pilot-egress
+    depends_on:
+      - redis
+      - web
+    mem_limit: 250m
+
+  frontdoor:
+    image: ${CLUBUNIO_ERP_DEV_IMAGE:?Set the reviewed pilot image}
+    pull_policy: never
+    restart: unless-stopped
+    entrypoint: [/usr/local/bin/nginx-entrypoint.sh]
+    logging:
+      driver: none
+    environment:
+      BACKEND: web:8000
+      SOCKETIO: realtime:9000
+      FRAPPE_SITE_NAME_HEADER: "$$host"
+      TRUST_UPSTREAM_FORWARDED_PROTO: "on"
+      PROXY_READ_TIMEOUT: "90"
+      CLIENT_MAX_BODY_SIZE: "8m"
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites:ro
+    networks:
+      - pilot-egress
+    ports:
+      - "127.0.0.1:19086:8080"
+    depends_on:
+      - web
+      - realtime
+    mem_limit: 250m
+
+networks:
+  pilot-egress:
+    driver: bridge

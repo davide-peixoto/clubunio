@@ -130,8 +130,34 @@ synthetischen PostgreSQL-Daten geprüft. Der
 prüft Mannschaft, Funktionsrollen, Spielplan, Sprachwechsel,
 Einbettungsursprung und Datenbegrenzung in einer zurückgerollten
 Transaktion. Das erzeugte Test-HTML wurde in Chrome bei 390 und 680 Pixel
-Breite ohne horizontalen Überlauf gerendert. Die Einbettung auf den
-Ziel-CMS-Domains folgt beim Pilot.
+Breite ohne horizontalen Überlauf gerendert.
+
+## Öffentlicher DEV-Pilot mit synthetischen Daten
+
+Der Pi bedient das vorgesehene Pfadpräfix auf `dev.clubunio.ch` über HTTPS.
+Eine eigene Laravel-Instanz liest ausschliesslich die separate PostgreSQL-
+Datenbank des Pilots. Das Datenbankkonto hat nur Leserechte. Die bestehende
+ClubUnio-Auslieferung und die Vereinsdaten sind vom Pilot getrennt. Eine
+Beispiel-URL zeigt die [synthetische Mannschaft](https://dev.clubunio.ch/api/v1/website-embeds/431ece0f0691463a91485691cd2e2735/de).
+Auch Teams, Trainer, Vorstand, weitere Vereinsfunktionen und das
+Matchcenter sind unter den IDs in
+[`publications.php`](../../deploy/website-embed-dev-pilot/publications.php) abrufbar.
+
+Die Frame-Policy erlaubt den Testursprung `https://cms-pilot.test`. Der
+[`browser-probe.mjs`-Prüfer](../../deploy/website-embed-dev-pilot/browser-probe.mjs)
+lädt dort von den drei CMS gerenderte Dateien `wordpress.html`, `joomla.html`
+und `typo3.html`. Per Chrome DevTools werden nur die lokalen Testseiten unter
+den `.test`-Adressen bereitgestellt. Die iFrames laden das tatsächliche
+DEV-HTTPS-Ziel. Der Prüfer kontrolliert den sichtbaren Inhalt, den
+horizontalen Überlauf und eine blockierte Einbettung vom unfreigegebenen
+Ursprung. WordPress 7.2 mit Gutenberg, Joomla 5.4.12 und TYPO3 13.4.41
+bestanden in Chrome bei 390 oder 680 Pixel Breite. Elf zusätzliche HTTPS-
+Prüfungen bestätigten die sechs Publikationen, abgewiesene Varianten und
+den bisherigen Frame-Schutz von `/up`. Öffentlich erreichbare Vereins-
+CMS-Domains brauchen weiterhin eine ausdrückliche Freigabe je Publikation.
+
+Der Installations- und Rückweg steht im
+[DEV-Betriebsleitfaden](../../deploy/website-embed-dev-pilot/README.md).
 
 ## Abgleich mit der Vereinswebsite
 

@@ -1,0 +1,17 @@
+[Unit]
+Description=ClubUnio ERPNext DEV pilot reverse ingress
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=admin
+ExecStart=/usr/bin/ssh -NT -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/opt/clubunio-erp-pilot-dev/vps.known_hosts -o ExitOnForwardFailure=yes -o ServerAliveInterval=20 -o ServerAliveCountMax=3 -i /opt/clubunio-erp-pilot-dev/vps-tunnel -R 127.0.0.1:19086:127.0.0.1:19086 clubunio-erp-pilot@vps.clubunio.com
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
