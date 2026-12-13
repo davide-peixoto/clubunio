@@ -78,6 +78,51 @@ eindeutige ClubUnio- und Schweizer Referenzfelder ein. QR-IBAN und MWST-Profil
 brauchen eine separate fachliche Abnahme. Die Mailzustellung, geplante Jobs und
 die Erzeugung automatischer Zahlungen bleiben ausgeschaltet.
 
+## Automatische Anlage im DEV-Pilot
+
+In der Plattformverwaltung kann die anlegende Person beim Erstellen eines
+Vereins eine ERPNext-Site auswählen und die Schweizer Buchhaltungsdaten
+erfassen. ClubUnio schreibt den Auftrag in derselben Transaktion wie die
+Vereinsanlage. Der Auftrag enthält die Site-UUID, das Vereinsprofil und die
+antragstellende Plattformidentität. Das zugewiesene ClubUnio-Administratorkonto
+bleibt die Fachidentität für die Anschlusskonfiguration.
+
+Der dedizierte Pi-Timer ruft `php artisan clubunio:erpnext-provision-dev` auf.
+Der Befehl erfasst maximal einen fälligen Auftrag je Lauf. Ein unterbrochener
+Vorgang kann nach Ablauf der Reservierung mit derselben UUID weiterlaufen.
+Fehler erhalten einen späteren Wiederholungszeitpunkt. Der Operator prüft die
+aktuelle Plattformberechtigung und die Vereinsrolle erneut. ClubUnio schaltet
+den Buchhaltungsanbieter erst um, sobald die Site, der Connector, die
+Keycloak-Bindung und der HTTPS-Gesundheitsendpunkt bestätigt sind. Solange
+eine dieser Voraussetzungen fehlt, bleibt die Vereinsbuchhaltung inaktiv.
+
+Der Pi-Dienst verwendet `/opt/clubunio-erp-pilot-dev/operator.env` und den
+gepinnten ARM64-Image-Digest. `prepare_queued_site.py` läuft im separaten
+Projekt `clubunio-erp-pilot-dev` und übergibt die registrierten Zusatzdaten an
+`/usr/local/libexec/clubunio-erpnext-dev-bind`. Credential-Ausgaben bleiben
+in den lokalen Prozess-Pipes und in den privaten Secret-Verzeichnissen.
+Der Laravel-Webprozess startet weder Docker noch den Keycloak-Binder.
+
+Die Runtime braucht die vier Migrationen aus dem DEV-Paket und die Schalter
+`CLUBUNIO_ERPNEXT_SITES_ENABLED` und `CLUBUNIO_ERPNEXT_SITE_PROVISIONING_ENABLED`.
+Die Rollback-Probe in `check-dev-provisioning.php` prüft die native DEV-Datenbank
+mit synthetischen Rollen und simuliertem Connector- und Binder-Transport.
+Die echte Site- und Keycloak-Abnahme erfolgt separat.
+
+DEV-Release `20261213-clubunio-erpnext-pilot` läuft auf dem Pi. Die vier
+Migrationen wurden auf dem VPS nur in `clubunio_dev` nach einer verschlüsselten,
+vollständig nachgelesenen Sicherung und einem SQL-Rollback-Probelauf angewandt.
+Der neue Code wurde als Delta zum laufenden Release vorbereitet. Die
+bestehende TLS-Einstellung für den PostgreSQL-Tunnel und 767 bestehende
+Routen wurden geprüft. Hinzu kamen Absprung, Autorisierung und Finanzseite.
+Die native Probe hat Vereinsanlage, zunächst fehlende Bindung, Wiederholung
+und die Aktivierung mit absichtlich simulierten Gegenstellen zurückgerollt.
+Der DEV-Timer ist aktiv. Die öffentlichen Gesundheits- und Zugangspfade
+antworteten mit HTTP 200, 302 beziehungsweise 422. Bei einem Rückweg zuerst
+den DEV-Timer stoppen und dann den vorherigen Laravel-Release aktivieren.
+Die additiven Tabellen und gegebenenfalls vorgemerkten Aufträge bleiben
+prüfbar erhalten.
+
 ## Keycloak und Finanzzugang
 
 Der Frappe-Einstieg `/api/method/clubunio_accounting.sso.start` öffnet den

@@ -14,10 +14,12 @@ echo <<<'SQL'
 BEGIN;
 CREATE SCHEMA clubora;
 CREATE TABLE clubora.tenants (id bigint PRIMARY KEY);
+CREATE TABLE clubora.accounts (id bigint PRIMARY KEY);
 CREATE TABLE clubora.members (tenant_id bigint NOT NULL, id bigint NOT NULL, PRIMARY KEY (tenant_id, id));
 CREATE TABLE clubora.erpnext_invoice_transfers (total_cents bigint NOT NULL);
 CREATE TABLE clubora.erpnext_expense_transfers (total_cents bigint NOT NULL);
 INSERT INTO clubora.tenants VALUES (1), (2);
+INSERT INTO clubora.accounts VALUES (1);
 INSERT INTO clubora.members VALUES (1, 100), (2, 200);
 INSERT INTO clubora.erpnext_invoice_transfers VALUES (1250);
 SQL;
@@ -26,6 +28,7 @@ $paths = [
     '2026_12_13_010000_erpnext_confirmed_balances',
     '2026_12_13_100000_create_erpnext_sites',
     '2026_12_13_100001_create_erpnext_member_links',
+    '2026_12_13_110000_create_erpnext_site_requests',
 ];
 foreach ($paths as $path) {
     $migration = require dirname(__DIR__)."/database/clubunio/$path.php";
@@ -41,10 +44,18 @@ INSERT INTO clubora.erpnext_sites (id, tenant_id, company, origin, template_vers
 VALUES ('88d50d42-d9c1-4c62-9905-314e0c3f4675', 1, 'DEV club', 'https://example.invalid', 'ch-club-v1', repeat('0', 64));
 INSERT INTO clubora.erpnext_member_links (site_id, tenant_id, member_id, kind, remote_id, attempted_at)
 VALUES ('88d50d42-d9c1-4c62-9905-314e0c3f4675', 1, 100, 'Customer', 'CUST-0001', now());
+INSERT INTO clubora.erpnext_site_requests (id, tenant_id, admin_id, payload, state, available_at)
+VALUES ('88d50d42-d9c1-4c62-9905-314e0c3f4675', 1, 1, '{}', 'queued', now());
 UPDATE clubora.erpnext_invoice_transfers
 SET balance_observed_at = now(), balance_state = 'part_paid', balance_remaining_cents = 350;
 DO $fixture$
 BEGIN
+    BEGIN
+        INSERT INTO clubora.erpnext_site_requests (id, tenant_id, admin_id, payload, state, available_at)
+        VALUES ('b1b21d2c-48e0-4dda-ac71-cac6bbbaaef1', 1, 1, '{}', 'queued', now());
+        RAISE EXCEPTION 'Unexpected second queue entry for the same club';
+    EXCEPTION WHEN unique_violation THEN NULL;
+    END;
     BEGIN
         INSERT INTO clubora.erpnext_member_links (site_id, tenant_id, member_id, kind, remote_id, attempted_at)
         VALUES ('88d50d42-d9c1-4c62-9905-314e0c3f4675', 2, 200, 'Customer', 'CUST-0002', now());

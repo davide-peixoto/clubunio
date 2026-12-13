@@ -1,0 +1,17 @@
+[Unit]
+Description=Provision one isolated ClubUnio DEV ERPNext site
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=admin
+UMask=0077
+NoNewPrivileges=yes
+WorkingDirectory=/var/www/svs-laravel/current
+Environment=CLUBUNIO_ERP_DEV_POOL_DIRECTORY=/opt/clubunio-erp-pilot-dev/package
+Environment=CLUBUNIO_ERP_DEV_SECRETS=/opt/clubunio-erp-pilot-dev/operator-secrets
+EnvironmentFile=/opt/clubunio-erp-pilot-dev/operator.env
+ExecStart=/usr/bin/php artisan clubunio:erpnext-provision-dev
+TimeoutStartSec=32min

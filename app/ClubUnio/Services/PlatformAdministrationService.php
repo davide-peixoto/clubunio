@@ -151,12 +151,15 @@ final class PlatformAdministrationService
     public function create(Account $actor, array $input): Tenant
     {
         $this->authorize($actor);
-        abort_if(array_diff(array_keys($input), ['name', 'slug', 'username', 'reason']), 422);
+        abort_if(array_diff(array_keys($input), ['name', 'slug', 'username', 'reason', 'erpnext']), 422);
         $data = Validator::make($input, ['name' => 'required|string|max:200',
             'slug' => ['required', 'string', 'max:100', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', Rule::unique('clubunio.clubora.tenants', 'slug')],
             'username' => 'required|string|max:255', 'reason' => 'required|string|min:10|max:500'])->validate();
 
-        return DB::connection('clubunio')->transaction(function () use ($actor, $data) {
+        $requests = app(\App\ClubUnio\Integrations\Accounting\ErpNextSiteRequests::class);
+        $erpnext = $requests->validateInput($input['erpnext'] ?? null, trim($data['name']));
+
+        return DB::connection('clubunio')->transaction(function () use ($actor, $data, $requests, $erpnext) {
             $this->authorize($actor, true);
             $admin = $this->human($data['username']);
             $tenant = Tenant::create(['name' => trim($data['name']), 'slug' => $data['slug']]);
@@ -167,6 +170,9 @@ final class PlatformAdministrationService
                 'account_id' => $admin->id, 'role' => 'admin', 'portal_enabled' => false]);
             $this->audit($actor, $tenant, 'tenant.create', ['name' => $tenant->name, 'slug' => $tenant->slug,
                 'admin_account_id' => $admin->id, 'reason' => $data['reason']]);
+            if ($erpnext !== null) {
+                $requests->enqueue($tenant, $admin, $actor, $erpnext);
+            }
 
             return $tenant;
         });

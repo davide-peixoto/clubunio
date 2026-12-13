@@ -1,0 +1,10 @@
+[Unit]
+Description=Process the isolated ClubUnio DEV ERPNext provisioning queue
+
+[Timer]
+OnBootSec=60s
+OnUnitInactiveSec=60s
+Unit=clubunio-erpnext-dev-provision.service
+
+[Install]
+WantedBy=timers.target

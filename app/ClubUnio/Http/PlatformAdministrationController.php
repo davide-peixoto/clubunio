@@ -67,7 +67,9 @@ final class PlatformAdministrationController
     {
         $tenant = $service->create($request->user(PlatformOidcController::guard($request)), $request->except('_token'));
 
-        return redirect()->route('clubunio.platform.onboarding', $tenant->id)->with('notice', __('Verein erstellt.'));
+        $notice = $request->boolean('erpnext.enabled') ? trans('erpnext_provisioning.queued') : __('Verein erstellt.');
+
+        return redirect()->route('clubunio.platform.onboarding', $tenant->id)->with('notice', $notice);
     }
 
     public function createAccount(Request $request, PlatformAdministrationService $service)

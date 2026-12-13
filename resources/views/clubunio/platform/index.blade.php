@@ -17,6 +17,23 @@
 <label>{{ __('Kennung') }}<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="100" value="{{ old('slug') }}"></label>
 <label>{{ __('Bestehendes Administratorkonto') }}<input name="username" required maxlength="255" autocomplete="off" value="{{ old('username') }}"></label>
 <label>{{ __('Begründung') }}<input name="reason" required minlength="10" maxlength="500" value="{{ old('reason') }}"></label>
+@if(\App\ClubUnio\Integrations\Accounting\ErpNextSiteRequests::enabled())
+    <fieldset>
+        <legend>{{ trans('erpnext_provisioning.title') }}</legend>
+        <label><input type="checkbox" name="erpnext[enabled]" value="1" @checked(old('erpnext.enabled'))>{{ trans('erpnext_provisioning.enable') }}</label>
+        <p class="cu-platform-muted">{{ trans('erpnext_provisioning.instruction') }}</p>
+        <label>{{ trans('erpnext_provisioning.company_abbr') }}<input name="erpnext[company_abbr]" pattern="[A-Z]{2,5}" maxlength="5" value="{{ old('erpnext.company_abbr') }}"></label>
+        <label>{{ trans('erpnext_provisioning.language') }}
+            <select name="erpnext[language]"><option value="de" @selected(old('erpnext.language', app()->getLocale()) === 'de')>{{ trans('erpnext_provisioning.german') }}</option><option value="en" @selected(old('erpnext.language', app()->getLocale()) === 'en')>{{ trans('erpnext_provisioning.english') }}</option></select>
+        </label>
+        @foreach(['fiscal_year_start', 'fiscal_year_end'] as $field)
+            <label>{{ trans('erpnext_provisioning.'.$field) }}<input type="date" name="erpnext[{{ $field }}]" value="{{ old('erpnext.'.$field) }}"></label>
+        @endforeach
+        @foreach(['street' => 70, 'house_number' => 16, 'postal_code' => 4, 'city' => 35] as $field => $length)
+            <label>{{ trans('erpnext_provisioning.'.$field) }}<input name="erpnext[{{ $field }}]" maxlength="{{ $length }}" value="{{ old('erpnext.'.$field) }}"></label>
+        @endforeach
+    </fieldset>
+@endif
 <div class="platform-actions"><button class="primary">@svg('heroicon-o-plus') {{ __('Verein erstellen') }}</button></div></form></div></dialog>
 <p class="cu-platform-muted">{{ trans('platform_redesign.create_account_hint') }} <a href="#new-personal-account" data-platform-dialog-open="new-personal-account">{{ __('Neues persönliches Konto') }} @svg('heroicon-o-arrow-right')</a></p>
 <dialog id="new-personal-account" class="platform-dialog" aria-labelledby="new-personal-account-title" @if($errors->any() && session()->hasOldInput('display_name')) data-platform-dialog-auto-open @endif>
