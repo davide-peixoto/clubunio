@@ -48,8 +48,8 @@ Im separaten ERP-Pool wurde `ClubUnio DEV Pilot` mit dem Schweizer
 Template eingerichtet. Der Aufruf über öffentliches TLS liefert
 `pong`, ein unbekannter Site-Name liefert 404. Die Wiederholung des
 identischen Auftrags erhielt denselben Provisionierungsstand und
-dieselbe Connector-Bindung. Der Login bleibt bis zur Client-Bindung
-gesperrt. ClubUnio hat die Site keinem bestehenden Verein zugeordnet.
+dieselbe Connector-Bindung. Die Site hat seit dem 14.12.2026 eine eigene
+Keycloak-Client-Bindung. ClubUnio hat sie keinem bestehenden Verein zugeordnet.
 Die temporäre MariaDB-Einstellung für die Installation der synthetischen
 Site wurde vor Abschluss auf den dauerhaften Wert zurückgestellt.
 
@@ -61,18 +61,24 @@ privaten Dienstumgebung. Im bestehenden Realm erstellt er ausschliesslich
 Browserflow des DEV-Vereinsclients und verpflichtendem MFA-ACR
 `clubunio-mobile-mfa`. Falls ein Client schon existiert, vergleicht er die
 Einstellungen vor der Verwendung. Der bestehende Client
-`clubunio-migration-dev` wird bei Admin-Anfragen für Clients mit HTTP 403
-abgewiesen. Die Freigabe des Clients und die angemeldete Ende-zu-Ende-Probe
-hängen vom unterstützten Keycloak-Administrationszugang ab.
+`clubunio-migration-dev` verwaltet Benutzer. Der Pilot-Client wurde nach
+Freigabe einmalig über die Admin-Konsole importiert. Seine Bindung liegt
+mit Modus 0600 im privaten Pi-Verzeichnis `sso`. Für weitere automatische
+Client-Anlagen benötigt der Worker einen delegierten Dienstzugang für
+Client-Verwaltung.
 
 ## Abnahme und Rückweg
 
-Für die technische Abnahme werden eine synthetische Vereins-Site, ein
-DEV-Testkonto und normale Browsernavigation verwendet. Der erste Absprung
-muss ein Konto erstellen. Der zweite muss den bestehenden Keycloak-Cookie
-mit MFA übernehmen. Nach Entzug der Vereinsrolle wird derselbe offene
-ERPNext-Tab geprüft. Reale Vereinsdaten, Rechnungsversand und Zahlungen
-gehören nicht zum Pilot.
+Die HTTPS-Abnahme vom 14.12.2026 verwendete ein synthetisches Konto, die
+öffentlichen DEV-Endpunkte und eine gemeinsame Cookie-Sitzung. Nach
+Passwort und TOTP auf ClubUnio DEV erreichte der Absprung ERPNext ohne
+zweite Anmeldung. ERPNext prüfte den signierten MFA-ACR und legte das
+persönliche Site-Konto an. Nach Wechsel von Admin zu Mitglied erhielt
+die vorhandene ERPNext-Sitzung beim nächsten Zugriff HTTP 403 und
+anschliessend HTTP 401. Die Autorisierung blieb bei HTTP 403 und der
+erneute ClubUnio-Absprung führte zur Anmeldung. Die Testidentitäten und
+Site-Zuordnungen wurden entfernt oder deaktiviert. Der Pilot-Client und
+die technischen Auditdaten bleiben erhalten.
 
 Der Rückweg beschränkt sich auf die vier dedizierten Komponenten: den
 DEV-Auftrag anhalten, den neuen VPS-VHost entfernen, den SSH-Tunnel

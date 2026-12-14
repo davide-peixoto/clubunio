@@ -9,9 +9,10 @@
 - [x] Bexio-Eröffnungsimport um überfällige Ausgangsrechnungen erweitert.
   Buchung/Storno für CHF-Spesen und deutsche/englische ERPNext-Rechnungs-PDFs
   nativ geprüft.
-- [ ] Public-DEV-Keycloak-Client und vollständiger Browserlauf mit MFA,
-  Rollenwechsel und Sitzungsentzug. Der bestehende DEV-Dienstclient hat
-  keine Client-Verwaltungsberechtigung.
+- [x] Öffentlicher DEV-Keycloak-Pilotclient und HTTPS-Abnahme mit gemeinsamem
+  Cookie, Passwort/TOTP, Rollenentzug und Sperre der ERPNext-Sitzung.
+- [ ] Delegierter Dienstzugang für die automatische Anlage weiterer
+  Keycloak-Clients.
 - [ ] Automatische Zertifikatsverlängerung, vollständige Bexio-Funktionsparität
   und Fachabnahme mit geprüften Bexio-Quelldaten.
 [Pilot und Rückweg](CLUBUNIO-ERP-PILOT-DEV-20261213.md) ·
