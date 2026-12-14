@@ -114,9 +114,9 @@ bebuchen das Debitorenkonto im Haben, Lieferantenvorauszahlungen das
 Kreditorenkonto im Soll. Beide verwenden das Verrechnungskonto als Gegenkonto.
 Das Bankkonto wird über den Stichtagssaldo übernommen. Der Import erstellt
 keinen Zahlungsauftrag. Für Lieferantenvorauszahlungen sind Plan, Soll-/Haben-
-Zuordnung und Kontrolle des Zahlungsledgers offline geprüft. Die Mischprobe
-`--fixture c` ist für die native Zuordnungsprüfung auf einer frischen isolierten
-Site vorgesehen. [ERPNext-Dokumentation zur Eröffnung von Lieferantenvorauszahlungen](https://docs.frappe.io/erpnext/reconcile-advance-payment-made-to-the-supplier)
+Zuordnung und Kontrolle des Zahlungsledgers geprüft. Die native Mischprobe
+`--fixture c` prüfte auf einer frischen isolierten Site auch den
+Zuordnungsvorschlag zur Lieferantenrechnung. [ERPNext-Dokumentation zur Eröffnung von Lieferantenvorauszahlungen](https://docs.frappe.io/erpnext/reconcile-advance-payment-made-to-the-supplier)
 Bei einer bereits überfälligen Ausgangsrechnung prüft der DEV-Importer die
 ursprüngliche Fälligkeit gegen das ursprüngliche Belegdatum. Der Beleg und
 das ERPNext-Zahlungsjournal behalten die ursprüngliche Fälligkeit. Das
@@ -161,6 +161,14 @@ Dokumente stimmten mit dem Plan überein. Beim Wiederholen kamen null Belege
 hinzu. In der nativen Zahlungszuordnung schlug ERPNext genau CHF 2.50 auf
 die offene Rechnung vor. Die Probe beließ die Zuordnung als Vorschau und
 erzeugte keinen Zahlungsbeleg.
+
+Eine dritte isolierte Site prüfte Kundenguthaben und Lieferantenvorauszahlung
+im selben Import. Ein ausgelöster Fehler nach dem nativen Abgleich und vor
+dem Commit hinterliess weder Belege noch Haupt- oder Zahlungsjournalzeilen.
+Der folgende Import buchte und glich sechs Dokumente ab. Die Wiederholung
+erzeugte keine weiteren Belege. ERPNext schlug die Zuordnung von CHF 2.50
+zur Kundenrechnung und CHF 1.75 zur Lieferantenrechnung vor. Beide
+Zuordnungen blieben Vorschauen. Es entstanden keine Zahlungsbelege.
 
 ### Paritätsabnahme für den Anbieterwechsel
 

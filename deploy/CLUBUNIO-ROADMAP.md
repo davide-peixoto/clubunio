@@ -13,6 +13,8 @@
   Cookie, Passwort/TOTP, Rollenentzug und Sperre der ERPNext-Sitzung.
 - [x] Begrenztes Registrierungstoken auf dem Pi, automatische DEV-Client-Anlage
   am bestehenden Keycloak und Wiederholung ohne weitere Registrierung geprüft.
+- [x] Zweite synthetische DEV-Site erstellt, über öffentliches HTTPS mit
+  Keycloak geprüft und vom nativen Vereins-Worker aktiviert.
 - [x] Private Spesenbelege am öffentlichen ERPNext-DEV-Pilot aktiviert.
   Bexio-Eröffnungsimport für noch nicht zugeordnete Zahlungen erweitert.
 - [ ] Automatische Zertifikatsverlängerung, vollständige Bexio-Funktionsparität

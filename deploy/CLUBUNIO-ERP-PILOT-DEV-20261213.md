@@ -80,6 +80,20 @@ den unterstützten Nachfolgepfad und die DEV-Registrierung erneut prüfen.
 
 ## Abnahme und Rückweg
 
+Die zweite native Probe vom 14.12.2026 verwendete den synthetischen Verein
+`ClubUnio DEV Auto Site QA` und die Site-ID
+`93af16e9-3059-4456-84da-e3ee02324794`. Der begrenzte Token registrierte
+den Client beim bestehenden Keycloak. Ein zweiter Binder-Aufruf verwendete
+dieselbe Bindung ohne Token. Die Vereinsanlage schrieb einen Auftrag in
+die native DEV-Datenbank. Während der Ersteinrichtung auf dem Pi blieb
+die Buchhaltung des Vereins inaktiv. Nach dem HTTPS- und Connector-Check
+schloss der systemd-Worker den Auftrag ab und aktivierte ERPNext. Der
+erneute Aufruf liess den Auftrag unverändert abgeschlossen. Keycloak
+akzeptierte den OIDC-Aufruf der neuen Site mit exaktem Callback, PKCE
+und MFA-ACR. Die beiden synthetischen Benutzerkonten wurden deaktiviert
+und ihre Plattform- und Vereinsrollen entfernt. Site und technischer
+Nachweis bleiben für DEV erhalten.
+
 Das Finanz-Delta vom 14.12.2026 ergänzte das aktive ClubUnio-DEV-Release
 `20261214-clubunio-erpnext-dev-finance` ohne neue Datenbankmigration.
 Die bestehende PostgreSQL-TLS-Verbindung und der Routensatz wurden vor
