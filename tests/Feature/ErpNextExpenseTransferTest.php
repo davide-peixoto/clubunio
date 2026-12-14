@@ -8,6 +8,7 @@ use App\ClubUnio\Models\Tenant;
 use App\ClubUnio\Services\AccountingProvider;
 use App\ClubUnio\Services\ErpNextConfiguration;
 use App\ClubUnio\Services\ErpNextExpenseTransferService;
+use App\ClubUnio\Services\TenantDocumentStorage;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +28,10 @@ class ErpNextExpenseTransferTest extends TestCase
     private bool $dropResponse = true;
 
     private bool $dropIssueResponse = false;
+
+    private array $receipts = [];
+
+    private bool $loseSecondReceiptResponse = false;
 
     protected function setUp(): void
     {
@@ -52,9 +57,10 @@ class ErpNextExpenseTransferTest extends TestCase
             'setting_changes' => 'tenant_id INTEGER, setting_id INTEGER, actor_id INTEGER',
             'members' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, first_name TEXT, last_name TEXT, company TEXT, street TEXT, email TEXT',
             'expense_statuses' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, code TEXT, active BOOLEAN',
-            'expense_types' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, name TEXT',
+            'expense_types' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, name TEXT, active BOOLEAN DEFAULT TRUE, receipt_required BOOLEAN DEFAULT FALSE',
             'expenses' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, member_id INTEGER, status_id INTEGER, revision INTEGER, active BOOLEAN, payment_released_on TEXT, paid_on TEXT, legacy_id INTEGER, bexio_bill_id TEXT',
-            'expense_lines' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, expense_id INTEGER, expense_type_id INTEGER, amount NUMERIC, active BOOLEAN, storage_reference TEXT',
+            'expense_lines' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, expense_id INTEGER, expense_type_id INTEGER, amount NUMERIC, active BOOLEAN, storage_reference TEXT, filename TEXT',
+            'document_uploads' => 'tenant_id INTEGER, kind TEXT, object_id INTEGER, state TEXT',
             'erpnext_expense_transfers' => "tenant_id INTEGER, expense_id INTEGER PRIMARY KEY, source_revision INTEGER, reference TEXT UNIQUE, origin TEXT, total_cents INTEGER, remote_id TEXT, state TEXT DEFAULT 'pending', created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT",
             'erpnext_invoice_transfers' => 'tenant_id INTEGER, state TEXT',
             'bexio_sandbox_dispatches' => 'tenant_id INTEGER, expense_id INTEGER, kind TEXT',
@@ -135,16 +141,7 @@ class ErpNextExpenseTransferTest extends TestCase
 
     public function test_managed_expense_posting_recovers_lost_response_and_guards_cancellation(): void
     {
-        $site = '68475511-24fd-450e-8318-48892a5052de';
-        $origin = ErpNextSites::origin($site);
-        config(['app.url' => 'https://dev.clubunio.ch', 'clubunio-erpnext-sites.enabled' => true]);
-        $db = DB::connection('clubunio');
-        $db->statement('CREATE TABLE clubora.erpnext_sites (id TEXT PRIMARY KEY, tenant_id INTEGER, origin TEXT, company TEXT, state TEXT)');
-        $db->statement('CREATE TABLE clubora.erpnext_member_links (site_id TEXT, tenant_id INTEGER, member_id INTEGER, kind TEXT, remote_id TEXT, attempted_at TEXT, failed BOOLEAN, confirmed_at TEXT)');
-        $this->table('erpnext_sites')->insert(['id' => $site, 'tenant_id' => 1, 'origin' => $origin, 'company' => 'Sandbox', 'state' => 'active']);
-        $config = app(ErpNextConfiguration::class);
-        $config->save($this->actor, $this->tenant, $config->connection($this->tenant));
-        Http::fake([$origin.'/*' => $this->handleRemote(...)]);
+        $this->useManagedSite();
 
         $service = app(ErpNextExpenseTransferService::class);
         $this->dropResponse = false;
@@ -169,9 +166,81 @@ class ErpNextExpenseTransferTest extends TestCase
         $this->assertNull($this->table('expenses')->where('id', 1)->value('paid_on'));
     }
 
+    public function test_private_receipt_upload_validates_ownership_and_resumes_after_timeout(): void
+    {
+        $this->useManagedSite();
+        $service = app(ErpNextExpenseTransferService::class);
+        $this->dropResponse = false;
+        $service->transfer($this->actor, $this->tenant, 1, 3);
+        $profile = '68475511-24fd-450e-8318-48892a5052de';
+        $refs = [1 => "clubunio/storage/$profile/expenses/1/1/$profile.pdf", 2 => "clubunio/storage/$profile/expenses/1/2/$profile.pdf"];
+        $this->table('expense_lines')->where('id', 1)->update(['storage_reference' => str_replace('expenses/1/', 'expenses/2/', $refs[1])]);
+        $this->reject(fn () => $service->attachReceipts($this->actor, $this->tenant, 1, 3), 422);
+        foreach ($refs as $id => $reference) {
+            $this->table('expense_lines')->where('id', $id)->update(['storage_reference' => $reference]);
+        }
+        $this->table('document_uploads')->insert(['tenant_id' => 1, 'kind' => 'expense', 'object_id' => 1, 'state' => 'pending']);
+        $this->reject(fn () => $service->attachReceipts($this->actor, $this->tenant, 1, 3), 422);
+        $this->table('document_uploads')->where('object_id', 1)->update(['state' => 'committed']);
+        $this->reject(fn () => $service->attachReceipts($this->actor, $this->tenant, 1, 2), 409);
+        $this->assertSame([], $this->receipts);
+
+        $this->partialMock(TenantDocumentStorage::class, function ($mock) use ($refs): void {
+            foreach ($refs as $id => $reference) {
+                $mock->shouldReceive('readExpense')->withArgs(fn ($tenant, $name) => $tenant->id === 1 && $name === $reference)
+                    ->twice()->andReturn("%PDF-1.4\nReceipt $id");
+            }
+        });
+        $this->loseSecondReceiptResponse = true;
+        $this->reject(fn () => $service->attachReceipts($this->actor, $this->tenant, 1, 3), 503);
+        $this->assertCount(2, $this->receipts);
+        $this->assertSame(0, $this->table('object_changes')->count());
+        $before = $this->receipts;
+        $this->assertSame(2, $service->attachReceipts($this->actor, $this->tenant, 1, 3));
+        $this->assertSame($before, $this->receipts);
+        $this->assertSame(1, $this->table('object_changes')->where('object_type', 'expenses')->count());
+        $this->assertSame('draft', $service::query($this->tenant)->value('state'));
+        foreach ($refs as $id => $reference) {
+            $this->assertSame($reference, $this->table('expense_lines')->where('id', $id)->value('storage_reference'));
+        }
+    }
+
+    private function useManagedSite(): void
+    {
+        $site = '68475511-24fd-450e-8318-48892a5052de';
+        $origin = ErpNextSites::origin($site);
+        config(['app.url' => 'https://dev.clubunio.ch', 'clubunio-erpnext-sites.enabled' => true]);
+        $db = DB::connection('clubunio');
+        $db->statement('CREATE TABLE clubora.erpnext_sites (id TEXT PRIMARY KEY, tenant_id INTEGER, origin TEXT, company TEXT, state TEXT)');
+        $db->statement('CREATE TABLE clubora.erpnext_member_links (site_id TEXT, tenant_id INTEGER, member_id INTEGER, kind TEXT, remote_id TEXT, attempted_at TEXT, failed BOOLEAN, confirmed_at TEXT)');
+        $this->table('erpnext_sites')->insert(['id' => $site, 'tenant_id' => 1, 'origin' => $origin, 'company' => 'Sandbox', 'state' => 'active']);
+        $config = app(ErpNextConfiguration::class);
+        $config->save($this->actor, $this->tenant, $config->connection($this->tenant));
+        Http::fake([$origin.'/*' => $this->handleRemote(...)]);
+    }
+
     private function handleRemote(Request $request)
     {
         $parts = explode('/', trim(parse_url($request->url(), PHP_URL_PATH), '/'));
+        if ($parts === ['api', 'method', 'clubunio_accounting.expense_attachments.attach']) {
+            $this->assertSame('POST', $request->method());
+            $this->assertTrue($request->hasHeader('Authorization', 'token fixture-key:fixture-secret'));
+            $data = array_column($request->data(), 'contents', 'name');
+            $digest = hash('sha256', $data['receipt']);
+            $this->assertSame($digest, $data['digest']);
+            $this->assertSame('Purchase Invoice-1', $data['document']);
+            $this->assertSame('clubunio:test:1:expense:1', $data['reference']);
+            $this->assertTrue($request->hasFile('receipt', $data['receipt']));
+            $this->assertStringNotContainsString('clubunio/storage/', $request->body());
+            $this->receipts[$digest] ??= $data['receipt'];
+            if ($this->loseSecondReceiptResponse && count($this->receipts) === 2) {
+                $this->loseSecondReceiptResponse = false;
+
+                return Http::response([], 504);
+            }
+
+            return Http::response(['message' => ['document' => $data['document'], 'reference' => $data['reference'], 'sha256' => $digest, 'private' => true]]);
+        }
         if ($parts === ['api', 'method', 'clubunio_accounting.finance.expense_action']) {
             $this->assertSame('POST', $request->method());
             $data = $request->data();

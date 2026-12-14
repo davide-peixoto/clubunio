@@ -7,6 +7,7 @@ use App\ClubUnio\Models\Expense;
 use App\ClubUnio\Models\Invoice;
 use App\ClubUnio\Models\Tenant;
 use App\ClubUnio\Integrations\Accounting\AccountingAdapterRegistry;
+use App\ClubUnio\Integrations\Accounting\ErpNextSites;
 use App\ClubUnio\Services\AccountingProvider;
 use App\ClubUnio\Services\ErpNextExpenseTransferService;
 use App\ClubUnio\Services\ErpNextInvoiceTransferService;
@@ -34,7 +35,40 @@ class ErpNextDocumentActions
             self::make($expense, 'expense', ErpNextExpenseTransferService::class, 'approve',
                 fn (Expense $record) => ! $record->bexio_bill_id && ErpNextExpenseTransferService::approved($record)),
             self::postingActions($expense, 'expense', ErpNextExpenseTransferService::class, 'approve'),
+            [self::attachReceipts($expense)],
         );
+    }
+
+    private static function attachReceipts(callable $expense): Action
+    {
+        return Action::make('erpNextExpenseReceipts')->label(trans('erpnext.expense_attachments'))->icon('heroicon-o-paper-clip')
+            ->visible(function () use ($expense): bool {
+                [$actor, $tenant] = self::context();
+                $record = $expense();
+                $permissions = app(ModulePermissionService::class);
+                $site = app(ErpNextSites::class)->activeSite((int) $tenant->id);
+                return $site && ErpNextExpenseTransferService::approved($record) && ! $record->bexio_bill_id
+                    && AccountingProvider::current($tenant) === AccountingProvider::ERPNEXT
+                    && $permissions->allows($actor, $tenant, 'expenses', 'approve')
+                    && $permissions->allows($actor, $tenant, 'expenses', 'download')
+                    && ErpNextExpenseTransferService::query($tenant)->where('expense_id', $record->id)
+                        ->where('origin', $site->origin)->whereIn('state', ['draft', 'open'])->whereNotNull('remote_id')->exists()
+                    && $record->activeLines()->where('tenant_id', $tenant->id)->whereNotNull('storage_reference')->where('storage_reference', '<>', '')->exists();
+            })
+            ->requiresConfirmation()->modalDescription(trans('erpnext.expense_attachments_confirm'))
+            ->action(function () use ($expense): void {
+                [$actor, $tenant] = self::context();
+                $record = $expense();
+                try {
+                    $count = app(ErpNextExpenseTransferService::class)->attachReceipts($actor, $tenant, $record->id, $record->revision);
+                } catch (HttpExceptionInterface $e) {
+                    abort_if($e->getStatusCode() === 403 || $e->getStatusCode() === 404, $e->getStatusCode());
+                    Notification::make()->title($e->getMessage())->warning()->send();
+
+                    return;
+                }
+                Notification::make()->title(trans('erpnext.expense_attachments_done', ['count' => $count]))->success()->send();
+            });
     }
 
     private static function postingActions(callable $document, string $kind, string $service, string $postPermission): array

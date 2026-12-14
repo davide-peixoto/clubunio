@@ -5,6 +5,9 @@ return [
     'expense_cancel' => 'Cancel ERPNext expense',
     'expense_issue_confirm' => 'ERPNext posts the approved expense as an open payable. Posting does not initiate a payment.',
     'expense_cancel_confirm' => 'ERPNext cancels the posted expense if it has no linked payment or credit.',
+    'expense_attachments' => 'Transfer receipts to ERPNext',
+    'expense_attachments_confirm' => 'ClubUnio copies the receipts as private attachments to the linked expense in ERPNext. The original files remain in the club’s storage.',
+    'expense_attachments_done' => 'Private receipts confirmed in ERPNext: :count',
     'invoice_issue' => 'Post ERPNext invoice',
     'invoice_cancel' => 'Cancel ERPNext invoice',
     'invoice_issue_confirm' => 'The confirmed draft is posted in ERPNext. Posting does not send an email.',
@@ -45,6 +48,8 @@ return [
         'api_secret' => 'API secret',
     ],
     'errors' => [
+        'expense_attachments' => 'The expense receipts could not be confirmed. Check the storage, use PDF/JPEG/PNG and review the file sizes (10 MiB per file, 20 MiB in total).',
+        'expense_no_attachments' => 'This expense has no stored receipts.',
         'pdf_unavailable' => 'The ERPNext invoice PDF is currently unavailable. Check the Swiss QR bill settings.',
         'action_state' => 'This action is unavailable for the current ERPNext accounting state.',
         'expense_approved' => 'Approve the expense for payment or reload it.',

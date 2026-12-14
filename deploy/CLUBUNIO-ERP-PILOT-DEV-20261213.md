@@ -55,19 +55,41 @@ Site wurde vor Abschluss auf den dauerhaften Wert zurückgestellt.
 
 `pilot-keycloak-bind.py` wird auf dem Pi als
 `/usr/local/libexec/clubunio-erpnext-dev-bind` installiert. Der Prozess liest
-`CLUBUNIO_ERP_DEV_KC_CLIENT` und `CLUBUNIO_ERP_DEV_KC_SECRET` aus der
-privaten Dienstumgebung. Im bestehenden Realm erstellt er ausschliesslich
-`clubunio-erp-dev-<site_uuid>` mit exaktem HTTPS-Callback, PKCE S256, dem
-Browserflow des DEV-Vereinsclients und verpflichtendem MFA-ACR
-`clubunio-mobile-mfa`. Falls ein Client schon existiert, vergleicht er die
-Einstellungen vor der Verwendung. Der bestehende Client
-`clubunio-migration-dev` verwaltet Benutzer. Der Pilot-Client wurde nach
-Freigabe einmalig über die Admin-Konsole importiert. Seine Bindung liegt
-mit Modus 0600 im privaten Pi-Verzeichnis `sso`. Für weitere automatische
-Client-Anlagen benötigt der Worker einen delegierten Dienstzugang für
-Client-Verwaltung.
+`CLUBUNIO_ERP_DEV_KC_INITIAL_ACCESS_TOKEN` aus
+`/opt/clubunio-erp-pilot-dev/operator.env` (Modus 0600). Am 14.12.2026 wurde
+ein Initial Access Token für 30 Tage und zehn Client-Registrierungen
+ausgestellt. Der Aufruf der Admin-API mit diesem Token wurde abgewiesen.
+Für die Erneuerung stellt ein Realm-Admin ein neues Token aus und ersetzt
+es in der privaten Dienstumgebung. Die nächste Dienstinstanz liest es
+beim Start ein.
+
+Der Binder akzeptiert UUIDv4-Sites im reservierten DEV-Namensraum und
+registriert `clubunio-erp-dev-<site_uuid>` mit exaktem HTTPS-Callback,
+PKCE S256, dem Browserflow des DEV-Vereinsclients und verpflichtendem
+MFA-ACR `clubunio-mobile-mfa`. Er prüft die zurückgelieferte Konfiguration
+vor der Speicherung. Bestehende lokale Bindungen mit Modus 0600 können
+ohne Token wiederverwendet werden. Ein bereits belegter Clientname ohne
+lokale Bindung stoppt die Aktivierung. In diesem Fall prüft ein Realm-Admin
+den exakten Client anhand der Site-ID und gibt nach der gezielten
+Bereinigung einen erneuten Auftrag frei. Das lokal erzeugte Client-Secret
+bleibt im privaten Verzeichnis `sso`. Die Legacy-Registrierungs-API
+ist in Keycloak 26.8.2 als veraltet markiert. Vor einem Keycloak-Upgrade
+den unterstützten Nachfolgepfad und die DEV-Registrierung erneut prüfen.
+[Keycloak Client Registration](https://www.keycloak.org/securing-apps/client-registration) ·
+[Keycloak 26.8.2 Upgrade Guide](https://www.keycloak.org/docs/26.8.2/upgrading/)
 
 ## Abnahme und Rückweg
+
+Das Finanz-Delta vom 14.12.2026 ergänzte das aktive ClubUnio-DEV-Release
+`20261214-clubunio-erpnext-dev-finance` ohne neue Datenbankmigration.
+Die bestehende PostgreSQL-TLS-Verbindung und der Routensatz wurden vor
+dem Wechsel der Release-Verknüpfung geprüft. Der private Beleg-Upload
+benötigt die aktualisierten Frappe-Module und beide DEV-Proxys. Für
+einen Rückweg des Finanz-Deltas zuerst auf
+`20261213-clubunio-erpnext-pilot` zurückschalten und PHP-FPM neu laden.
+Danach die gesicherten Module und DEV-Proxy-Dateien wiederherstellen und
+die öffentlichen Gesundheitsendpunkte prüfen. Der Keycloak-Binder kann
+unabhängig davon aktualisiert werden.
 
 Die HTTPS-Abnahme vom 14.12.2026 verwendete ein synthetisches Konto, die
 öffentlichen DEV-Endpunkte und eine gemeinsame Cookie-Sitzung. Nach

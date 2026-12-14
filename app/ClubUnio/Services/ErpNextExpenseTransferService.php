@@ -10,6 +10,7 @@ use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ErpNextExpenseTransferService
 {
@@ -63,6 +64,61 @@ class ErpNextExpenseTransferService
     public function refresh(Account $actor, Tenant $tenant, int $id): object
     {
         return $this->sync($actor, $tenant, $id, false);
+    }
+
+    public function attachReceipts(Account $actor, Tenant $tenant, int $id, int $revision): int
+    {
+        $db = DB::connection('clubunio');
+
+        return $db->transaction(function () use ($db, $actor, $tenant, $id, $revision): int {
+            $expense = $this->lockExpense($actor, $tenant, $id, 'approve');
+            app(ModulePermissionService::class)->authorize($actor, $tenant, 'expenses', 'download');
+            $this->ensureApproved($expense, $revision);
+            $bexio = $db->table('clubora.bexio_sandbox_dispatches')
+                ->where('tenant_id', $tenant->id)->where('kind', 'expense')->where('expense_id', $id)->exists();
+            abort_if($bexio || $expense->bexio_bill_id, 409, trans('erpnext.errors.expense_already_linked'));
+            $config = $this->configuration->verifiedConnection($tenant);
+            abort_unless(isset($config['site_id']), 409, trans('erpnext.errors.destination'));
+            $this->ensureMapping($config);
+            $row = self::query($tenant)->where('expense_id', $id)->lockForUpdate()->first() ?? abort(404);
+            abort_unless($row->remote_id && (int) $row->source_revision === $revision, 409, trans('erpnext.errors.expense_approved'));
+            abort_unless($row->reference === $this->configuration->reference($tenant, 'expense', $id)
+                && in_array($row->state, ['draft', 'open'], true), 409, trans('erpnext.errors.action_state'));
+            [, $total] = $this->items($expense, $config);
+            abort_unless($total === (int) $row->total_cents, 409, trans('erpnext.errors.expense_amount'));
+            $current = $this->syncLocked($config, $tenant, $expense, $row);
+            abort_unless(in_array($current->state, ['draft', 'open'], true), 409, trans('erpnext.errors.action_state'));
+
+            $lines = $expense->activeLines()->where('tenant_id', $tenant->id)->with('expenseType')->orderBy('id')->get();
+            $source = app(BexioAttachmentService::class);
+            try {
+                $plan = $source->plan($tenant, $lines);
+                $files = iterator_to_array($source->verifiedFiles($tenant, $id, $plan), false);
+            } catch (ValidationException) {
+                abort(422, trans('erpnext.errors.expense_attachments'));
+            }
+            abort_if($files === [], 422, trans('erpnext.errors.expense_no_attachments'));
+            $supplier = $this->payee($tenant, $expense);
+            $files = array_column($files, null, 'sha256');
+            foreach ($files as $digest => $file) {
+                $result = $this->client->expenseAttachment($config, [
+                    'document' => $row->remote_id, 'reference' => $row->reference,
+                    'company' => $config['company'], 'total_cents' => (string) $total,
+                    'supplier_reference' => $this->configuration->reference($tenant, 'supplier', (int) $supplier->id),
+                    'expense_account' => $config['expense_account'], 'digest' => $digest,
+                ], $file);
+                abort_unless(($result['document'] ?? null) === $row->remote_id && ($result['reference'] ?? null) === $row->reference
+                    && ($result['sha256'] ?? null) === $digest && ($result['private'] ?? null) === true,
+                    409, trans('erpnext.errors.identity'));
+            }
+            $db->table('clubora.object_changes')->insert([
+                'tenant_id' => $tenant->id, 'actor_id' => $actor->id, 'object_type' => 'expenses', 'object_id' => $id,
+                'after_value' => json_encode(['action' => 'erpnext_receipts_confirmed', 'reference' => $row->reference,
+                    'sha256' => array_keys($files)], JSON_THROW_ON_ERROR),
+            ]);
+
+            return count($files);
+        });
     }
 
     public function act(Account $actor, Tenant $tenant, int $id, int $revision, string $operation): object

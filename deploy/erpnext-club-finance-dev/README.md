@@ -102,6 +102,11 @@ Projekt `clubunio-erp-pilot-dev` und übergibt die registrierten Zusatzdaten an
 `/usr/local/libexec/clubunio-erpnext-dev-bind`. Credential-Ausgaben bleiben
 in den lokalen Prozess-Pipes und in den privaten Secret-Verzeichnissen.
 Der Laravel-Webprozess startet weder Docker noch den Keycloak-Binder.
+Neue Site-Clients werden mit `CLUBUNIO_ERP_DEV_KC_INITIAL_ACCESS_TOKEN`
+registriert. Das Token wird vom Realm-Admin ausgestellt und gehört in die
+private Dienstumgebung auf dem Pi. Die Parameter und der Ablauf bei einer
+abgebrochenen Bindung stehen im
+[DEV-Betriebsprotokoll](../CLUBUNIO-ERP-PILOT-DEV-20261213.md).
 
 Die Runtime braucht die vier Migrationen aus dem DEV-Paket und die Schalter
 `CLUBUNIO_ERPNEXT_SITES_ENABLED` und `CLUBUNIO_ERPNEXT_SITE_PROVISIONING_ENABLED`.

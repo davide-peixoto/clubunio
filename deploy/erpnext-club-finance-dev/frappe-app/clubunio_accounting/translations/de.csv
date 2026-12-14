@@ -8,3 +8,4 @@ The invoice amount could not be verified.,Der Rechnungsbetrag konnte nicht über
 This invoice cannot be changed in its current accounting state.,Der aktuelle Buchungsstand lässt diese Änderung nicht zu.
 Configure the Swiss QR bill for this company before printing.,Richte vor dem Druck die Schweizer QR-Rechnung dieser Organisation ein.
 The invoice PDF could not be verified.,Das Rechnungs-PDF konnte nicht überprüft werden.
+The expense receipt could not be verified or exceeds the attachment limits.,Der Spesenbeleg konnte nicht überprüft werden oder überschreitet das Dateilimit.

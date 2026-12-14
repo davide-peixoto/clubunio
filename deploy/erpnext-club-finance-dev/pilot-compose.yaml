@@ -59,7 +59,8 @@ services:
       FRAPPE_SITE_NAME_HEADER: "$$host"
       TRUST_UPSTREAM_FORWARDED_PROTO: "on"
       PROXY_READ_TIMEOUT: "90"
-      CLIENT_MAX_BODY_SIZE: "8m"
+      # The public DEV vhost keeps 8m except on the private receipt API.
+      CLIENT_MAX_BODY_SIZE: "11m"
     volumes:
       - sites:/home/frappe/frappe-bench/sites:ro
     networks:

@@ -1,8 +1,13 @@
 import hashlib
 import json
 import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock
 
-from bexio_opening_import import InvalidPlan, expected_bookings, load_plan, metadata, native_cents
+from bexio_opening_import import (
+    InvalidPlan, expected_bookings, journal_payload, load_plan, metadata,
+    native_cents, reconcile_unapplied_cash, validate_frappe_target,
+)
 from native_bexio_opening_probe import COMPANY, CUTOFF, SITE_ID
 
 
@@ -38,6 +43,19 @@ def plan():
 def read(value, site=SITE_ID, company=COMPANY):
     raw = json.dumps(value).encode()
     return load_plan(raw, hashlib.sha256(raw).hexdigest(), site, company, 12)
+
+
+def supplier_advance_plan():
+    value = plan()
+    advance = value["open_item_recipes"][1]
+    advance.update(kind="payable", document_type="unapplied_cash", due_date=None, target_party="Supplier-1",
+                   journal_lines=[
+                       {"account": "Creditors", "party": "Supplier-1", "signed_cents": 200},
+                       {"account": "Clearing", "signed_cents": -200},
+                   ])
+    value["opening_journal"]["lines"][0]["signed_cents"] = -1700
+    value["opening_journal"]["lines"][1]["signed_cents"] = 1700
+    return value, advance
 
 
 class TestOpeningImport(unittest.TestCase):
@@ -95,9 +113,77 @@ class TestOpeningImport(unittest.TestCase):
 
     def test_unapplied_cash_never_becomes_a_credit_note(self):
         value = plan()
-        value["open_item_recipes"][1]["document_type"] = "unapplied_cash"
+        invoice, cash = value["open_item_recipes"]
+        invoice["payment_reference"] = cash["payment_reference"] = "210000000003139471430009017"
+        cash["document_type"] = "unapplied_cash"
+        cash["source_id"] = invoice["source_id"]
+        cash["due_date"] = None
+        parsed = read(value)
+        self.assertIn(("Journal Entry", cash["reference"]), expected_bookings(parsed))
+        self.assertNotIn(("Sales Invoice", cash["reference"]), expected_bookings(parsed))
+        posting = journal_payload(parsed, "pin", "Main", cash)
+        self.assertEqual("Yes", posting["is_opening"])
+        self.assertEqual(["Debtors", "Clearing"], [row["account"] for row in posting["accounts"]])
+        self.assertEqual("2.00", posting["accounts"][0]["credit_in_account_currency"])
+        self.assertEqual("Yes", posting["accounts"][0]["is_advance"])
+        self.assertEqual(cash["payment_reference"], json.loads(posting["user_remark"])["payment_reference"])
+        self.assertIsNone(json.loads(posting["user_remark"])["due_date"])
+        self.assertEqual(-400, json.loads(posting["user_remark"])["original_total_cents"])
+
+    def test_only_negative_cash_is_supported_as_advance(self):
+        value = plan()
+        value["open_item_recipes"][0]["document_type"] = "unapplied_cash"
         with self.assertRaisesRegex(InvalidPlan, "unsupported_open_item_document_type"):
             read(value)
+    def test_supplier_advance_debits_payable_and_remains_an_opening_journal(self):
+        value, credit = supplier_advance_plan()
+        parsed = read(value)
+        self.assertIn(("Journal Entry", credit["reference"]), expected_bookings(parsed))
+        self.assertNotIn(("Purchase Invoice", credit["reference"]), expected_bookings(parsed))
+        posting = journal_payload(parsed, "pin", "Main", credit)
+        self.assertEqual("Supplier", posting["accounts"][0]["party_type"])
+        self.assertEqual("Supplier-1", posting["accounts"][0]["party"])
+        self.assertEqual("Yes", posting["accounts"][0]["is_advance"])
+        self.assertEqual("2.00", posting["accounts"][0]["debit_in_account_currency"])
+        self.assertEqual("2.00", posting["accounts"][1]["credit_in_account_currency"])
+
+    def test_supplier_advance_checks_party_account_and_payment_ledger(self):
+        value, advance = supplier_advance_plan()
+        validated = read(value)
+        frappe = Mock()
+        company = SimpleNamespace(name=COMPANY, default_currency="CHF", cost_center="Main")
+        account_types = {"Clearing": "Temporary", "Debtors": "Receivable", "Creditors": "Payable"}
+
+        def account(_doctype, name, _fields, as_dict):
+            return SimpleNamespace(company=COMPANY, is_group=False, disabled=False,
+                                   account_currency="CHF", report_type="Balance Sheet",
+                                   account_type=account_types.get(name, "Equity"))
+
+        frappe.get_all.return_value = [company]
+        frappe.get_cached_value.side_effect = account
+        frappe.db.exists.side_effect = lambda doctype, party: (doctype, party) in [
+            ("Customer", "Customer-1"), ("Supplier", "Supplier-1"),
+        ]
+        frappe.db.get_value.return_value = False
+        self.assertIs(company, validate_frappe_target(frappe, validated))
+        account_types["Creditors"] = "Receivable"
+        with self.assertRaisesRegex(InvalidPlan, "unexpected_erp_party"):
+            validate_frappe_target(frappe, validated)
+
+        row = SimpleNamespace(party_type="Supplier", party="Supplier-1", account="Creditors",
+                              account_currency="CHF", is_advance="Yes", reference_type=None, reference_name=None)
+        entry = SimpleNamespace(name=advance["reference"], docstatus=1, is_opening="Yes", voucher_type="Opening Entry",
+                                user_remark=metadata(validated, "pin", advance),
+                                accounts=[row, SimpleNamespace(party=None)])
+        ledger = SimpleNamespace(posting_date=CUTOFF, against_voucher_type="Journal Entry",
+                                 against_voucher_no=entry.name, amount_in_account_currency="-2.00")
+        frappe.get_doc.return_value = entry
+        frappe.get_all.return_value = [ledger]
+        reconcile_unapplied_cash(frappe, validated, "pin", advance)
+        self.assertEqual("Supplier", frappe.get_all.call_args.kwargs["filters"]["party_type"])
+        ledger.amount_in_account_currency = "2.00"
+        with self.assertRaisesRegex(InvalidPlan, "unapplied_cash_ledger_changed"):
+            reconcile_unapplied_cash(frappe, validated, "pin", advance)
 
     def test_overdue_invoice_retains_maturity_and_rejects_due_date_before_its_issue(self):
         value = plan()

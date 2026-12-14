@@ -128,20 +128,25 @@ def load_plan(raw, sha, site, company, tenant_id):
                 and all(identifier(item.get(key)) for key in ("source_id", "source_party", "target_party", "document_number"))
                 and (item.get("payment_reference") is None or identifier(item["payment_reference"])), "invalid_open_item_identity")
         require_ref(item.get("reference"))
-        source_key = item["kind"], item["source_id"]
+        original, outstanding = cents(item.get("original_total_cents")), cents(item.get("outstanding_cents"))
+        require((outstanding > 0) == (original > 0) and abs(outstanding) <= abs(original), "inconsistent_open_item")
+        document_type = item.get("document_type", "invoice")
+        supported_types = ["invoice"] if outstanding > 0 else ["credit_note"]
+        if outstanding < 0:
+            supported_types.append("unapplied_cash")
+        require(document_type in supported_types, "unsupported_open_item_document_type")
+        source_key = item["kind"], document_type == "unapplied_cash", item["source_id"]
         require(item["reference"] not in refs and source_key not in sources, "duplicate_open_item")
         refs.add(item["reference"])
         sources.add(source_key)
-        qr = qr_reference(item) if item["kind"] == "receivable" else None
+        qr = qr_reference(item) if item["kind"] == "receivable" and document_type != "unapplied_cash" else None
         if qr:
             require(qr not in qr_references, "duplicate_qr_reference")
             qr_references.add(qr)
-        original, outstanding = cents(item.get("original_total_cents")), cents(item.get("outstanding_cents"))
-        require((outstanding > 0) == (original > 0) and abs(outstanding) <= abs(original), "inconsistent_open_item")
-        require(item.get("document_type", "invoice") == ("invoice" if outstanding > 0 else "credit_note"),
-                "unsupported_open_item_document_type")
-        require(day(item.get("document_date")) <= cutoff and day(item.get("due_date")) >= day(item["document_date"]),
-                "invalid_open_item_dates")
+        document_date = day(item.get("document_date"))
+        require(document_date <= cutoff and "due_date" in item, "invalid_open_item_dates")
+        if item["due_date"] is not None or document_type != "unapplied_cash":
+            require(day(item["due_date"]) >= document_date, "invalid_open_item_dates")
         require(isinstance(item.get("journal_lines"), list) and len(item["journal_lines"]) == 2, "invalid_open_item_booking")
         control, offset = item["journal_lines"]
         signed_line(control, party=True)
@@ -162,7 +167,8 @@ def expected_bookings(plan):
     if journal["lines"]:
         result["Journal Entry", journal["reference"]] = journal["lines"]
     for item in plan["open_item_recipes"]:
-        result[KINDS[item["kind"]][0], item["reference"]] = item["journal_lines"]
+        doctype = "Journal Entry" if item.get("document_type") == "unapplied_cash" else KINDS[item["kind"]][0]
+        result[doctype, item["reference"]] = item["journal_lines"]
     return result
 
 
@@ -182,7 +188,11 @@ def validate_frappe_target(frappe, plan):
     require(len(company) == 1 and company[0].name == plan["target_company"] and company[0].default_currency == "CHF"
             and bool(company[0].cost_center), "unexpected_erp_company")
     company = company[0]
-    for (doctype, _name), lines in expected_bookings(plan).items():
+    advance_party = {
+        item["reference"]: KINDS[item["kind"]][1]
+        for item in plan["open_item_recipes"] if item.get("document_type") == "unapplied_cash"
+    }
+    for (doctype, name), lines in expected_bookings(plan).items():
         for line in lines:
             party = line.get("party")
             account = frappe.get_cached_value("Account", line["account"],
@@ -190,8 +200,8 @@ def validate_frappe_target(frappe, plan):
             require(account and account.company == company.name and not account.is_group and not account.disabled
                     and account.account_currency == "CHF" and account.report_type == "Balance Sheet", "unexpected_erp_account")
             if party:
-                expected_type = "Receivable" if doctype == "Sales Invoice" else "Payable"
-                party_type = "Customer" if expected_type == "Receivable" else "Supplier"
+                party_type = advance_party.get(name, "Supplier" if doctype == "Purchase Invoice" else "Customer")
+                expected_type = "Payable" if party_type == "Supplier" else "Receivable"
                 require(account.account_type == expected_type and frappe.db.exists(party_type, party)
                         and not frappe.db.get_value(party_type, party, "disabled"), "unexpected_erp_party")
             else:
@@ -225,6 +235,9 @@ def native_reconcile(frappe, plan, sha):
         result = frappe.get_doc("Journal Entry", journal["reference"])
         require(result.docstatus == 1 and result.is_opening == "Yes" and result.user_remark == metadata(plan, sha), "opening_journal_changed")
     for item in plan["open_item_recipes"]:
+        if item.get("document_type") == "unapplied_cash":
+            reconcile_unapplied_cash(frappe, plan, sha, item)
+            continue
         doctype, party_type, account_field, _sign = KINDS[item["kind"]]
         result = frappe.get_doc(doctype, item["reference"])
         require(result.docstatus == 1 and result.is_opening == "Yes" and result.currency == "CHF"
@@ -257,15 +270,40 @@ def native_reconcile(frappe, plan, sha):
                 if account == plan["clearing_account"]) == 0, "erp_clearing_not_zero")
 
 
-def journal_payload(plan, sha, cost_center):
+def reconcile_unapplied_cash(frappe, plan, sha, item):
+    result = frappe.get_doc("Journal Entry", item["reference"])
+    control = item["journal_lines"][0]
+    party_type = KINDS[item["kind"]][1]
+    party_rows = [row for row in result.accounts if row.party]
+    require(result.docstatus == 1 and result.is_opening == "Yes" and result.voucher_type == "Opening Entry"
+            and result.user_remark == metadata(plan, sha, item) and len(result.accounts) == 2
+            and len(party_rows) == 1, "unapplied_cash_changed")
+    row = party_rows[0]
+    require(row.party_type == party_type and row.party == item["target_party"] and row.account == control["account"]
+            and row.account_currency == "CHF" and row.is_advance == "Yes" and not row.reference_type
+            and not row.reference_name, "unapplied_cash_changed")
+    ledger = frappe.get_all("Payment Ledger Entry", filters={
+        "company": plan["target_company"], "voucher_type": "Journal Entry", "voucher_no": result.name,
+        "account": control["account"], "party_type": party_type, "party": item["target_party"], "delinked": 0,
+    }, fields=["posting_date", "amount_in_account_currency", "against_voucher_type", "against_voucher_no"])
+    require(len(ledger) == 1 and str(ledger[0].posting_date) == plan["cutoff"]
+            and ledger[0].against_voucher_type == "Journal Entry" and ledger[0].against_voucher_no == result.name
+            and native_cents(ledger[0].amount_in_account_currency) == item["outstanding_cents"],
+            "unapplied_cash_ledger_changed")
+
+
+def journal_payload(plan, sha, cost_center, item=None):
+    lines = item["journal_lines"] if item else plan["opening_journal"]["lines"]
+    party_type = KINDS[item["kind"]][1] if item else None
     return {
         "doctype": "Journal Entry", "voucher_type": "Opening Entry", "is_opening": "Yes",
-        "company": plan["target_company"], "posting_date": plan["cutoff"], "user_remark": metadata(plan, sha),
+        "company": plan["target_company"], "posting_date": plan["cutoff"], "user_remark": metadata(plan, sha, item),
         "accounts": [{
             "account": line["account"], "cost_center": cost_center, "account_currency": "CHF", "exchange_rate": 1,
             "debit_in_account_currency": amount(max(0, line["signed_cents"])),
             "credit_in_account_currency": amount(max(0, -line["signed_cents"])),
-        } for line in plan["opening_journal"]["lines"]],
+            **({"party_type": party_type, "party": line["party"], "is_advance": "Yes"} if "party" in line else {}),
+        } for line in lines],
     }
 
 
@@ -341,10 +379,13 @@ def execute(frappe, plan, sha, apply):
         entry.insert(set_name=journal["reference"])
         entry.submit()
     for item in plan["open_item_recipes"]:
-        entry = frappe.get_doc(invoice_payload(frappe, plan, item, sha, company.cost_center))
-        entry.flags.ignore_mandatory = True  # Same as the native Opening Invoice Creation Tool.
-        entry.flags.dont_auto_add_taxes = True
-        keep_overdue_receivable_maturity(entry, plan, item)
+        if item.get("document_type") == "unapplied_cash":
+            entry = frappe.get_doc(journal_payload(plan, sha, company.cost_center, item))
+        else:
+            entry = frappe.get_doc(invoice_payload(frappe, plan, item, sha, company.cost_center))
+            entry.flags.ignore_mandatory = True  # Same as the native Opening Invoice Creation Tool.
+            entry.flags.dont_auto_add_taxes = True
+            keep_overdue_receivable_maturity(entry, plan, item)
         entry.insert(set_name=item["reference"])
         entry.submit()
     native_reconcile(frappe, plan, sha)

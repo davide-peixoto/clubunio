@@ -122,12 +122,66 @@ final class AccountingMigrationRehearsalTest extends TestCase
         ], array_column($report['differences'], 'code'));
     }
 
+    public function test_unapplied_cash_keeps_the_original_payment_without_creating_a_maturity_date(): void
+    {
+        [$source, $mapping, $target] = $this->manifests();
+        $source['open_items'][1]['document_type'] = 'unapplied_cash';
+        $source['open_items'][1]['source_id'] = $source['open_items'][0]['source_id'];
+        unset($source['open_items'][1]['due_date']);
+        $source['open_items'][1]['payment_reference'] = '0000000042';
+        $report = (new AccountingMigrationRehearsal)->plan($source, $mapping, $this->openingTarget($target),
+            4, 'legacy-company', 'site-dev-4', 'Migration clearing');
+
+        self::assertTrue($report['matched']);
+        $receivables = array_filter($report['open_item_recipes'], static fn (array $item): bool => $item['kind'] === 'receivable');
+        $recipes = array_column($receivables, null, 'document_type');
+        $receipt = $recipes['unapplied_cash'];
+        self::assertSame('unapplied_cash', $receipt['document_type']);
+        self::assertNull($receipt['due_date']);
+        self::assertSame('0000000042', $receipt['payment_reference']);
+        self::assertSame(-1000, $receipt['outstanding_cents']);
+        self::assertSame($recipes['invoice']['source_id'], $receipt['source_id']);
+        self::assertNotSame($recipes['invoice']['reference'], $receipt['reference']);
+        self::assertSame(0, $report['clearing_final_cents']);
+    }
+
     public function test_opening_plan_rejects_reusing_a_mapped_account_as_clearing(): void
     {
         [$source, $mapping, $target] = $this->manifests();
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('clearing_account_must_be_separate');
         (new AccountingMigrationRehearsal)->plan($source, $mapping, $this->openingTarget($target), 4, 'legacy-company', 'site-dev-4', '2900 - CLUB');
+    }
+
+    public function test_supplier_advance_preserves_the_open_credit_and_a_distinct_source_reference(): void
+    {
+        [$source, $mapping, $target] = $this->manifests();
+        $source['open_items'][] = array_replace($source['open_items'][2], [
+            'document_type' => 'unapplied_cash',
+            'document_number' => 'VOR-003',
+            'payment_reference' => '0000001535',
+            'due_date' => null,
+            'total_cents' => -575,
+            'outstanding_cents' => -175,
+        ]);
+        $source['counts']['open_items']++;
+        $source['accounts'][1]['balance_cents'] += 175;
+        $source['accounts'][2]['balance_cents'] -= 175;
+        $result = (new AccountingMigrationRehearsal)->plan(
+            $source, $mapping, $this->openingTarget($target), 4, 'legacy-company', 'site-dev-4', 'Migration clearing',
+        );
+        self::assertTrue($result['matched']);
+        $payableItems = array_values(array_filter($result['open_item_recipes'], fn (array $row): bool => $row['kind'] === 'payable'));
+        self::assertCount(2, $payableItems);
+        [$bill, $advance] = $payableItems;
+        self::assertNotSame($bill['reference'], $advance['reference']);
+        self::assertSame($bill['source_id'], $advance['source_id']);
+        self::assertSame('unapplied_cash', $advance['document_type']);
+        self::assertSame('0000001535', $advance['payment_reference']);
+        self::assertNull($advance['due_date']);
+        self::assertSame(175, $advance['journal_lines'][0]['signed_cents']);
+        self::assertSame(-175, $advance['journal_lines'][1]['signed_cents']);
+        self::assertSame(0, $result['clearing_final_cents']);
     }
 
     private function openingTarget(array $target): array

@@ -11,8 +11,10 @@
   nativ geprüft.
 - [x] Öffentlicher DEV-Keycloak-Pilotclient und HTTPS-Abnahme mit gemeinsamem
   Cookie, Passwort/TOTP, Rollenentzug und Sperre der ERPNext-Sitzung.
-- [ ] Delegierter Dienstzugang für die automatische Anlage weiterer
-  Keycloak-Clients.
+- [x] Begrenztes Registrierungstoken auf dem Pi, automatische DEV-Client-Anlage
+  am bestehenden Keycloak und Wiederholung ohne weitere Registrierung geprüft.
+- [x] Private Spesenbelege am öffentlichen ERPNext-DEV-Pilot aktiviert.
+  Bexio-Eröffnungsimport für noch nicht zugeordnete Zahlungen erweitert.
 - [ ] Automatische Zertifikatsverlängerung, vollständige Bexio-Funktionsparität
   und Fachabnahme mit geprüften Bexio-Quelldaten.
 [Pilot und Rückweg](CLUBUNIO-ERP-PILOT-DEV-20261213.md) ·

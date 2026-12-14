@@ -63,8 +63,20 @@ class BexioAttachmentService
     {
         $manifest = [];
         $total = 0;
+        foreach ($this->verifiedFiles($tenant, $expenseId, $plan) as $file) {
+            $total += $file['size'];
+            unset($file['bytes']);
+            $manifest[] = $file;
+        }
+
+        return ['source_hash' => $plan['source_hash'], 'files' => $manifest, 'bytes' => $total];
+    }
+
+    public function verifiedFiles(Tenant $tenant, int $expenseId, array $plan): iterable
+    {
+        $total = 0;
         $deadline = microtime(true) + 20;
-        foreach ($plan['names'] as $name) {
+        foreach (array_values($plan['names']) as $index => $name) {
             if (microtime(true) > $deadline) {
                 $this->invalid(__('Zeitlimit der Belegprüfung erreicht. Bitte später erneut prüfen.'));
             }
@@ -92,11 +104,8 @@ class BexioAttachmentService
             if (! $extension) {
                 $this->invalid(__('Für Bexio-Belege werden PDF, JPEG oder PNG benötigt.'));
             }
-            $manifest[] = ['source' => $name, 'filename' => 'Spesen-'.$expenseId.'-'.(count($manifest) + 1).'.'.$extension,
-                'mime' => $mime, 'size' => $size, 'sha256' => hash('sha256', $bytes)];
-            unset($bytes);
+            yield ['source' => $name, 'filename' => 'Spesen-'.$expenseId.'-'.($index + 1).'.'.$extension,
+                'mime' => $mime, 'size' => $size, 'sha256' => hash('sha256', $bytes), 'bytes' => $bytes];
         }
-
-        return ['source_hash' => $plan['source_hash'], 'files' => $manifest, 'bytes' => $total];
     }
 }

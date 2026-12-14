@@ -48,7 +48,7 @@ bei führenden Nullen Zeichenfolgen. Geldwerte sind ganze Rappen.
 | Abschnitt | Pflichtfelder je Zeile |
 | --- | --- |
 | Konten in Quelle und Ziel | `id`, `type` (`receivable`, `payable` oder `other`), `balance_cents` (Soll positiv, Haben negativ) |
-| Offene Belege in Quelle und Ziel | `kind` (`receivable` oder `payable`), `source_id`, `account`, `party`, `document_number`, `document_date`, `due_date`, `outstanding_cents`, `total_cents`. Ursprüngliche `payment_reference` gegebenenfalls als String. Für negative Beträge unterscheidet `document_type` zwischen `credit_note` und `unapplied_cash`. |
+| Offene Belege in Quelle und Ziel | `kind` (`receivable` oder `payable`), `source_id`, `account`, `party`, `document_number`, `document_date`, `due_date`, `outstanding_cents`, `total_cents`. Ursprüngliche `payment_reference` gegebenenfalls als String. Für negative Beträge unterscheidet `document_type` zwischen `credit_note` und `unapplied_cash`. Eine nicht zugeordnete Zahlung kann ohne Fälligkeit importiert werden. |
 | Offene Belege nur im Ziel | Zusätzlich `target_id` als ERPNext-Dokument-ID. Mehrfachverwendung derselben ID innerhalb derselben Belegart wird abgewiesen. |
 
 Das Ergebnis ist JSON mit den Differenzcodes, Zeilennummern und SHA-256-Hashes
@@ -106,9 +106,17 @@ native Eröffnungsjournal und ERPNext-Eröffnungsrechnungen. Das Sammelkonto
 wird je offenem Posten bebucht. Die ursprüngliche Nummer, Fälligkeit,
 Zahlungsreferenz und der ursprüngliche Gesamtbetrag sind am ERPNext-Beleg
 nachvollziehbar. Gültige Schweizer Referenzen werden zusätzlich im
-entsprechenden Feld der Ausgangsrechnung erfasst. Die native Buchung verlangt
-für jeden negativen Posten eine verifizierte Gutschrift (`credit_note`).
-Für nicht zugeordnete Zahlungen steht der separate Übernahmepfad aus.
+entsprechenden Feld der Ausgangsrechnung erfasst. Negative offene Posten
+benötigen einen bestätigten Belegtyp. Eine Gutschrift (`credit_note`) wird
+als native Gutschrift erfasst. Bereits erfolgte, noch nicht zugeordnete Zahlungen
+(`unapplied_cash`) erhalten eine eigene Eröffnungsbuchung. Kundeneingänge
+bebuchen das Debitorenkonto im Haben, Lieferantenvorauszahlungen das
+Kreditorenkonto im Soll. Beide verwenden das Verrechnungskonto als Gegenkonto.
+Das Bankkonto wird über den Stichtagssaldo übernommen. Der Import erstellt
+keinen Zahlungsauftrag. Für Lieferantenvorauszahlungen sind Plan, Soll-/Haben-
+Zuordnung und Kontrolle des Zahlungsledgers offline geprüft. Die Mischprobe
+`--fixture c` ist für die native Zuordnungsprüfung auf einer frischen isolierten
+Site vorgesehen. [ERPNext-Dokumentation zur Eröffnung von Lieferantenvorauszahlungen](https://docs.frappe.io/erpnext/reconcile-advance-payment-made-to-the-supplier)
 Bei einer bereits überfälligen Ausgangsrechnung prüft der DEV-Importer die
 ursprüngliche Fälligkeit gegen das ursprüngliche Belegdatum. Der Beleg und
 das ERPNext-Zahlungsjournal behalten die ursprüngliche Fälligkeit. Das
@@ -146,6 +154,14 @@ am 24. Juni 2026, der Eröffnungsstichtag am 1. Juli 2026. Ein zweiter Aufruf
 desselben Plans bestätigte die Buchung ohne neue Dokumente. Ein falscher
 SHA-256-Wert wurde abgewiesen.
 
+Die erweiterte Probe auf einer zweiten isolierten Site buchte zusätzlich
+einen nicht zugeordneten Kunden-Zahlungseingang. Rechnung und Zahlung
+hatten dieselbe Quell-ID und QRR, blieben aber getrennte Vorgänge. Die fünf
+Dokumente stimmten mit dem Plan überein. Beim Wiederholen kamen null Belege
+hinzu. In der nativen Zahlungszuordnung schlug ERPNext genau CHF 2.50 auf
+die offene Rechnung vor. Die Probe beließ die Zuordnung als Vorschau und
+erzeugte keinen Zahlungsbeleg.
+
 ### Paritätsabnahme für den Anbieterwechsel
 
 Die in ClubUnio integrierten Funktionen bestimmen die Vergleichsfälle. Die
@@ -164,7 +180,7 @@ Ereignisse und berücksichtigt die Herkunft älterer Belege.
 | --- | --- |
 | Mitglieder, Firmen und Lieferanten | Verwaltete Sites gleichen aktive Mitglieder als Kunden ab. Das Dossier hält bestätigte ERPNext-Nummern fest. Lieferanten werden bei der Spesenübertragung oder auf Anstoss verknüpft. Die Abrechnung an Eltern und Vertretungen braucht eine eigene Empfänger- und Adresszuordnung. |
 | Ausgangsrechnung | Schweizer QR-Referenz, Entwurf, Buchung und Storno eines CHF-Belegs ohne Steuer sind geprüft. Gebuchte Rechnungen aus verwalteten DEV-Sites können in ClubUnio als ERPNext-PDF angesehen und heruntergeladen werden. Rechnungsversand, Mahnungen, Steuern und neue Gutschriften aus ClubUnio stehen aus. |
-| Spesen und Kreditoren | Freigegebene CHF-Spesen lassen sich auf einer verwalteten DEV-Site als Kreditorenentwurf übertragen, als offene Verbindlichkeit buchen und ohne Zahlungs- oder Gutschriftzuordnung stornieren. Ein nach einem Timeout schon gebuchter Beleg wird abgeglichen. Beleganhänge und weitergehende Zahlungs- und Gutschriftabläufe stehen aus. |
+| Spesen und Kreditoren | Freigegebene CHF-Spesen lassen sich auf einer verwalteten DEV-Site als Kreditorenentwurf übertragen, als offene Verbindlichkeit buchen und ohne Zahlungs- oder Gutschriftzuordnung stornieren. Private Belege können zur bestätigten ERPNext-Zuordnung kopiert werden. Nach einem Timeout wird ein bereits angelegter Beleg oder Anhang wiedererkannt. Weitergehende Zahlungs- und Gutschriftabläufe stehen aus. |
 | Bank und Zahlungszuordnung | Für CAMT.053 und .054 ist die native Dateivorschau geprüft. Für automatisches Zuordnen der Zahlungen und Gutschriften, Überzahlungen und Zahlungsaufträge fehlt die Abnahme. |
 | Dashboard | Die ClubUnio-Ansicht summiert bestätigte offene und überfällige CHF-Forderungen. Hauptbuchbasierte Kennzahlen für Liquidität, Ergebnis und Budgetvergleich stehen aus. |
 | Sponsoren, Mobile und Assistent | ERPNext-Fachabläufe über diese bereits mit Bexio genutzten Einstiegspunkte stehen aus. |
@@ -180,3 +196,29 @@ Zahlteil. Für den Zahlteil braucht die Gesellschaft Swiss-QR-Einstellungen
 mit dem zugeordneten Bankkonto und passender QR-IBAN. Bezahlte Belege werden
 ohne Zahlteil ausgegeben. PDF und Zahlteil entstehen ohne Dateianlage oder
 Versand. Bestehende Bexio-Originale behalten ihre bisherige Downloadquelle.
+
+### Private ERPNext-Spesenanhänge
+
+Die Aktion **Spesenbelege an ERPNext übertragen** erscheint für berechtigte
+Benutzer mit Freigabe- und Downloadrecht, sobald der freigegebene Spesenbeleg
+mit einem Entwurf oder einer offenen Verbindlichkeit der verwalteten DEV-Site
+verbunden ist. ClubUnio prüft Pflichtbelege, laufende Uploads und private
+Speicherzuordnungen mit demselben Verfahren wie beim Bexio-Export. Originale
+bleiben in der Vereinsablage und der ERPNext-Connector erhält nur Dateibytes
+und die geprüfte Belegzuordnung. Das Limit beträgt zehn PDF-, JPEG- oder
+PNG-Dateien mit 10 MiB pro Datei und 20 MiB gesamt.
+
+ERPNext prüft zusätzlich Site, Gesellschaft, Beleg, Lieferant, Betrag,
+Aufwandskonto und Dateiprüfsumme. Bereits vorhandene private Anhänge am
+selben Beleg werden anhand des Inhalts bestätigt. Ein abgebrochener Transfer
+kann mit derselben Aktion wiederholt werden. Sind einzelne Dateien bereits
+angekommen, werden sie beim erneuten Abruf überprüft. Buchung und Zahlung
+folgen ihren eigenen Fachabläufen. Auf dem öffentlichen DEV-Pilot
+hat der private Upload-Endpunkt ein Nginx-Limit von 11 MiB. Die übrigen
+öffentlichen ERPNext-Routen behalten 8 MiB. Der vorgeschaltete Proxy auf
+dem Pi ist nur via Loopback erreichbar und verarbeitet bis zu 11 MiB.
+Die HTTPS-Probe mit 9 MiB ergab HTTP 413 auf der allgemeinen Route
+und HTTP 403 für einen Gast am Upload-Endpunkt. Ein nativer Frappe-Test
+nahm PDF, JPEG, PNG und ein 10-MiB-PDF an. Beim erneuten Aufruf lag jede
+Datei genau einmal privat am Beleg. Lieferanten- und Prüfwertabweichungen
+wurden abgewiesen. Die Probe erzeugte keine Buchungen oder Zahlungen.

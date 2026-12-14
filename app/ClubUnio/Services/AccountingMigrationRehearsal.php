@@ -164,9 +164,11 @@ final class AccountingMigrationRehearsal
             $signed = $kind === 'payable' ? -$item['outstanding_cents'] : $item['outstanding_cents'];
             $account = $accountMap[$item['account']];
             $party = $parties[$kind][$item['party']];
+            $referenceIdentity = $item['document_type'] === 'unapplied_cash'
+                ? [...$identity, $kind, 'unapplied_cash', $sourceId] : [...$identity, $kind, $sourceId];
             $clearingBalance -= $signed;
             $documents[] = [
-                'reference' => $this->planReference([...$identity, $kind, $sourceId]),
+                'reference' => $this->planReference($referenceIdentity),
                 'source_id' => $sourceId,
                 'kind' => $kind,
                 'source_party' => $item['party'],
@@ -303,17 +305,9 @@ final class AccountingMigrationRehearsal
             $row = $this->row($row, $index);
             $kind = $this->kind($row['kind'] ?? null, $index);
             $sourceId = $this->identifier($row['source_id'] ?? null, 'source_item_id', $index);
-            $key = $kind.':'.$sourceId;
             $account = $this->identifier($row['account'] ?? null, 'open_item_account', $index);
-            if (isset($items[$key]) || ($accounts[$account]['type'] ?? null) !== $kind) {
+            if (($accounts[$account]['type'] ?? null) !== $kind) {
                 throw new InvalidArgumentException($side.'_open_item_identity_invalid:'.($index + 1));
-            }
-            if ($side === 'target') {
-                $targetId = $kind.':'.$this->identifier($row['target_id'] ?? null, 'target_item_id', $index);
-                if (isset($targetIds[$targetId])) {
-                    throw new InvalidArgumentException('target_item_already_mapped:'.($index + 1));
-                }
-                $targetIds[$targetId] = true;
             }
             $amount = $this->amount($row['outstanding_cents'] ?? null, 'open_item_outstanding', $index);
             $total = $this->amount($row['total_cents'] ?? null, 'open_item_total', $index);
@@ -325,6 +319,18 @@ final class AccountingMigrationRehearsal
             if (($amount > 0 && $documentType !== 'invoice')
                 || ($amount < 0 && ! in_array($documentType, [null, 'credit_note', 'unapplied_cash'], true))) {
                 throw new InvalidArgumentException($side.'_open_item_document_type_invalid:'.($index + 1));
+            }
+            if ($side === 'target') {
+                $targetType = $documentType === 'unapplied_cash' ? 'journal' : $kind;
+                $targetId = $targetType.':'.$this->identifier($row['target_id'] ?? null, 'target_item_id', $index);
+                if (isset($targetIds[$targetId])) {
+                    throw new InvalidArgumentException('target_item_already_mapped:'.($index + 1));
+                }
+                $targetIds[$targetId] = true;
+            }
+            $key = ($documentType === 'unapplied_cash' ? 'unapplied_cash:' : '').$kind.':'.$sourceId;
+            if (isset($items[$key])) {
+                throw new InvalidArgumentException($side.'_open_item_identity_invalid:'.($index + 1));
             }
             $documentDate = $this->date($row['document_date'] ?? null, 'open_item_document_date', $index);
             if ($documentDate > $cutoff) {
@@ -338,7 +344,8 @@ final class AccountingMigrationRehearsal
                 'document_number' => $this->identifier($row['document_number'] ?? null, 'open_item_document_number', $index),
                 'document_type' => $documentType,
                 'document_date' => $documentDate,
-                'due_date' => $this->date($row['due_date'] ?? null, 'open_item_due_date', $index),
+                'due_date' => $documentType === 'unapplied_cash' && ! isset($row['due_date'])
+                    ? null : $this->date($row['due_date'] ?? null, 'open_item_due_date', $index),
                 'payment_reference' => isset($row['payment_reference'])
                     ? $this->identifier($row['payment_reference'], 'open_item_payment_reference', $index) : null,
                 'outstanding_cents' => $amount,

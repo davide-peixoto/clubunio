@@ -96,8 +96,16 @@ class ErpNextClient
             timeout: 25, validationError: 'erpnext.errors.pdf_unavailable');
     }
 
+    public function expenseAttachment(array $config, array $data, array $file): array
+    {
+        abort_unless(isset($config['site_id']), 409, trans('erpnext.errors.destination'));
+
+        return $this->send($config, 'POST', '/api/method/clubunio_accounting.expense_attachments.attach', $data, 'message',
+            timeout: 20, validationError: 'erpnext.errors.expense_attachments', attachment: $file);
+    }
+
     private function send(array $config, string $method, string $path, array $data, string $responseKey, int $timeout = 10,
-        string $validationError = 'erpnext.errors.action_state'): array
+        string $validationError = 'erpnext.errors.action_state', ?array $attachment = null): array
     {
         $tenant = isset($config['tenant_id']) ? Tenant::findOrFail($config['tenant_id']) : null;
         $origin = app(ErpNextConfiguration::class)->origin($tenant);
@@ -105,13 +113,17 @@ class ErpNextClient
         $site = $tenant ? app(ErpNextSites::class)->activeSite((int) $tenant->id) : null;
         abort_unless(($config['site_id'] ?? null) === $site?->id, 409, trans('erpnext.errors.destination'));
         try {
-            $response = Http::baseUrl($origin)
+            $request = Http::baseUrl($origin)
                 ->acceptJson()
                 ->withHeaders(['Authorization' => 'token '.$config['api_key'].':'.$config['api_secret']])
                 ->withoutRedirecting()
                 ->connectTimeout(3)
-                ->timeout($timeout)
-                ->send($method, $path, $method === 'GET' ? ['query' => $data] : ['json' => $data]);
+                ->timeout($timeout);
+            if ($attachment !== null) {
+                $request->attach('receipt', $attachment['bytes'], $attachment['filename'], ['Content-Type' => $attachment['mime']]);
+            }
+            $format = $attachment !== null ? 'multipart' : ($method === 'GET' ? 'query' : 'json');
+            $response = $request->send($method, $path, [$format => $data]);
         } catch (ConnectionException) {
             abort(503, trans('erpnext.errors.unavailable'));
         }
