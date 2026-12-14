@@ -1,5 +1,16 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Web-Social-Login auf PROD (14.12.2026)
+
+Microsoft, Google und Facebook gelten fuer Plattform und Vereinswebzugang
+(einschliesslich Custom-Domain) ohne zusaetzliche ClubUnio-MFA. Eigener
+Social-Sitzungsbeleg; Passwort- und native App-MFA bleiben erhalten.
+Bestehende Plattformidentitaet exakt dem bereits berechtigten Vereinskonto
+zugeordnet, keine neue Rolle. PROD-Gate mit frischer Kopie, 84 native
+Loginpruefungen und vollstaendige Offline-/CI-Pruefung bestanden.
+Echte Provideranmeldung nach Auslieferung durch den Benutzer noch offen.
+[Policy, Releasebelege und Rueckweg](CLUBUNIO-WEB-SOCIAL-POLICY-20261214.md).
+
 ## PROD: fehlende zweite Elternkontakte ergänzt (11.12.2026)
 
 Alle 2454 SV-Sissach-Mitglieder geprüft und 348 eindeutige Elternbeziehungen
