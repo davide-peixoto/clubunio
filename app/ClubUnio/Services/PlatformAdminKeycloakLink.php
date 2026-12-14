@@ -13,11 +13,13 @@ final class PlatformAdminKeycloakLink
             && config('clubunio-platform-oidc.origin') === config('clubunio-verein-oidc.origin');
     }
 
-    public function resolve(\stdClass $claims): ?Account
+    public function resolve(\stdClass $claims, bool $socialWeb = false): ?Account
     {
         $level = KeycloakMobileAssurance::level();
         if (!self::configured() || $level === null
-            || !self::matchesMfa($claims, config('clubunio-verein-oidc.issuer'), $level, time())) {
+            || (!self::matchesMfa($claims, config('clubunio-verein-oidc.issuer'), $level, time())
+                && !($socialWeb && KeycloakWebSocialLogin::accepts($claims)
+                    && ($claims->email_verified ?? false) === true && is_string($claims->email ?? null)))) {
             return null;
         }
         // This allowlist is separate from both the legacy platform mapping and

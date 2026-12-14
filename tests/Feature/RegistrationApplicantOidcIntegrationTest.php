@@ -303,6 +303,30 @@ SQL);
         $this->assertSame(0, DB::connection('clubunio')->table('clubora.tenant_accounts')->count());
     }
 
+    public function test_social_club_login_keeps_the_custom_domain_and_status_only_access_without_otp(): void
+    {
+        $this->link();
+        $this->domains->tenant = Tenant::findOrFail(3);
+        config(['clubunio-web-sso.social_login_enabled' => true, 'clubunio-web-sso.social_login_clients' => ['synthetic']]);
+        $this->exchange->claims->acr = '0';
+        $this->exchange->claims->aud = 'synthetic';
+        $this->exchange->claims->{\App\ClubUnio\Services\KeycloakWebSocialLogin::CLAIM} = 'google';
+        if (!$this->app['router']->getRoutes()->getByName('clubunio.applicant.status')) {
+            $this->app['router']->get('/synthetic-applicant-status', fn () => null)->name('clubunio.applicant.status');
+            $this->app['router']->getRoutes()->refreshNameLookups();
+        }
+        Auth::shouldReceive('guard')->once()->with('portal')->andReturn(new class {
+            public function login($actor) { if ((int) $actor->id !== 1) throw new \LogicException('Wrong actor'); }
+        });
+        [$response, $session] = $this->finishLogin();
+        $this->assertSame(route('clubunio.applicant.status'), $response->getTargetUrl());
+        $this->assertSame(\App\ClubUnio\Services\KeycloakWebSocialLogin::LEVEL, $session->get('portal.oidc.assurance.level'));
+        $this->assertFalse($session->has('platform.oidc.assurance'));
+        $this->assertFalse($session->has('clubunio.oidc.step_up'));
+        $this->assertSame(0, DB::connection('clubunio')->table('clubora.tenant_accounts')->count());
+        $this->denied(fn () => $this->finishLogin($this->nativePair(bin2hex(random_bytes(32)))));
+    }
+
     public function test_revoked_grant_does_not_become_ordinary_web_portal_access(): void
     {
         $this->link();

@@ -38,6 +38,7 @@ final class KeycloakWebAssurance
 
     public static function acceptsClaims(Account $actor, \stdClass $claims, bool $platform = false): bool
     {
+        if (KeycloakWebSocialLogin::accepts($claims)) return true;
         if (self::requiresMfa($actor, $platform)) {
             return ($level = self::level($platform)) !== null && self::acceptsAuthentication($claims, $level);
         }
@@ -70,7 +71,9 @@ final class KeycloakWebAssurance
             abort_unless($fresh->active && !$fresh->api_only && self::acceptsClaims($fresh, $claims, $platform)
                 && KeycloakLogoutState::accepts($fresh, $claims), 403);
 
-            return ['id' => (int) $fresh->id, 'level' => self::acceptsAuthentication($claims, $level) ? $level : self::BASIC_LEVEL, 'auth_time' => $claims->auth_time,
+            $social = KeycloakWebSocialLogin::accepts($claims);
+            return ['id' => (int) $fresh->id, 'level' => $social ? KeycloakWebSocialLogin::LEVEL : (self::acceptsAuthentication($claims, $level) ? $level : self::BASIC_LEVEL),
+                'social' => $social ? KeycloakWebSocialLogin::proof($claims) : null, 'auth_time' => $claims->auth_time,
                 'issued_at' => time(), 'stamp' => app(AccountSecurity::class)->stamp($fresh)];
         });
     }
@@ -80,7 +83,9 @@ final class KeycloakWebAssurance
         $level = self::level($platform);
         return $actor->active && !$actor->api_only && $level !== null && is_array($proof)
             && ($proof['id'] ?? null) === (int) $actor->id
-            && (($proof['level'] ?? null) === $level || (! self::requiresMfa($actor, $platform) && ($proof['level'] ?? null) === self::BASIC_LEVEL))
+            && (($proof['level'] ?? null) === $level
+                || (($proof['level'] ?? null) === KeycloakWebSocialLogin::LEVEL && KeycloakWebSocialLogin::acceptsProof($proof['social'] ?? null))
+                || (! self::requiresMfa($actor, $platform) && ($proof['level'] ?? null) === self::BASIC_LEVEL))
             && is_int($proof['issued_at'] ?? null) && $proof['issued_at'] <= time() + 10 && (config('clubunio-web-sso.enabled', false) || $proof['issued_at'] > time() - self::lifetime())
             && is_int($proof['auth_time'] ?? null) && $proof['auth_time'] >= $proof['issued_at'] - self::maxAge()
             && (! config('clubunio-web-sso.enabled', false) || (is_int($proof['last_seen'] ?? $proof['issued_at'])

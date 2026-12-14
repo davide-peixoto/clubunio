@@ -101,4 +101,27 @@ final class KeycloakCodeExchangeTest extends TestCase
             'callback' => 'https://club.test/callback', 'secret' => $secret,
         ], 'synthetic-code', 'synthetic-verifier', 'synthetic-nonce');
     }
+
+    public function test_refresh_cannot_add_change_or_remove_the_signed_social_provider(): void
+    {
+        $config = ['issuer' => self::ISSUER, 'client' => 'app-test', 'secret' => 'synthetic-secret'];
+        $tokens = ['issuer' => self::ISSUER, 'client' => 'app-test', 'subject' => 'synthetic-subject',
+            'nonce' => 'synthetic-nonce', 'acr' => '0', 'refresh' => 'synthetic-refresh', 'social_provider' => 'microsoft'];
+        $claim = \App\ClubUnio\Services\KeycloakWebSocialLogin::CLAIM;
+        $this->fakeProvider(['acr' => '0', $claim => 'microsoft']);
+        $this->assertSame('microsoft', app(KeycloakCodeExchange::class)->refreshWeb($config, $tokens)['social_provider']);
+        foreach (['google', null, ['microsoft']] as $wrong) {
+            $this->fakeProvider(['acr' => '0', $claim => $wrong]);
+            try {
+                app(KeycloakCodeExchange::class)->refreshWeb($config, $tokens);
+                $this->fail('Refreshed social provenance changed');
+            } catch (HttpException $error) { $this->assertSame(403, $error->getStatusCode()); }
+        }
+        $tokens['social_provider'] = null;
+        $this->fakeProvider(['acr' => '0', $claim => 'microsoft']);
+        try {
+            app(KeycloakCodeExchange::class)->refreshWeb($config, $tokens);
+            $this->fail('Refresh upgraded a password session to social login');
+        } catch (HttpException $error) { $this->assertSame(403, $error->getStatusCode()); }
+    }
 }

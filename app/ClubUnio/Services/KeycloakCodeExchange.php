@@ -46,6 +46,7 @@ final class KeycloakCodeExchange
         if (is_string($refresh) && $refresh !== '' && strlen($refresh) <= 16384) {
             $this->webTokens = ['refresh' => $refresh, 'nonce' => $nonce, 'subject' => $claims->sub,
                 'acr' => $claims->acr ?? null, 'client' => $config['client'], 'issuer' => $config['issuer'], 'last_refreshed' => time()];
+            $this->webTokens['social_provider'] = $claims->{KeycloakWebSocialLogin::CLAIM} ?? null;
         }
         return $claims;
     }
@@ -64,6 +65,7 @@ final class KeycloakCodeExchange
         $audience = (array) ($claims->aud ?? []);
         abort_unless(($claims->iss ?? null) === $config['issuer'] && ($claims->sub ?? null) === $tokens['subject']
             && ($claims->acr ?? null) === ($tokens['acr'] ?? null)
+            && ($claims->{KeycloakWebSocialLogin::CLAIM} ?? null) === ($tokens['social_provider'] ?? null)
             && in_array($config['client'], $audience, true) && (count($audience) === 1 || isset($claims->azp))
             && ($claims->azp ?? $config['client']) === $config['client']
             && (!isset($claims->nonce) || $claims->nonce === $tokens['nonce'])
