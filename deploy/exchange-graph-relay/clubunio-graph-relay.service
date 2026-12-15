@@ -1,0 +1,30 @@
+[Unit]
+Description=ClubUnio private SMTP submission to Exchange Online
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+LoadCredential=config.json:/etc/clubunio-graph-relay/config.json
+LoadCredential=entra.secret:/etc/clubunio-graph-relay/entra.secret
+LoadCredential=relay-chain.pem:/etc/clubunio-graph-relay/relay-chain.pem
+LoadCredential=relay-key.pem:/etc/clubunio-graph-relay/relay-key.pem
+Environment=CLUBUNIO_GRAPH_RELAY_CONFIG=%d/config.json
+ExecStart=/opt/clubunio-graph-relay/venv/bin/python /opt/clubunio-graph-relay/relay.py
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target
