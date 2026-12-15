@@ -25,8 +25,31 @@ Für steuerfreie CHF-Rechnungen verarbeitet ERPNext eine Teil- oder Vollgutschri
 Bei einer vollständig durch gebuchte Bargeld- oder Bankzahlungen gedeckten
 Rechnung steht die Gutschrift als zuordenbares Kundenguthaben bereit. Die Probe
 bestätigte CHF 19.00 Gutschrift und CHF 49.77 verbleibenden Restbetrag auf einer
-offenen Rechnung. Teilbezahlte Rechnungen mit gemischter Zuordnung, mehrere
-Gutschriften und Rückerstattungen benötigen einen eigenen Ablauf.
+offenen Rechnung. Mehrere Gutschriften je Rechnung und Rückerstattungen
+benötigen einen eigenen Ablauf.
+
+Eine nachgelagerte Probe in einem isolierten DEV-Checkout ergänzte den
+Ablauf für bereits teilbezahlte steuerfreie CHF-Rechnungen. Die additive
+Migration speichert die ursprüngliche Restforderung und die Prüfsumme der
+gebuchten Zahlungseingänge. ERPNext legt die Gutschrift separat an und
+ordnet der Rechnung höchstens ihre offene Forderung zu. Ein Überschuss bleibt
+als Kundenguthaben verfügbar. Die Testfälle für kleinere, gleich hohe und
+grössere Gutschriften sowie Wiederholung und eine zwischenzeitlich
+ausgetauschte Zahlung bestanden.
+
+Für eine unbezahlte, steuerfreie CHF-Eingangsrechnung kann die Geschäftsstelle
+eine volle Kreditorengutschrift buchen. Die native Probe verrechnete CHF 50.25
+mit dem Original und prüfte die Gegenbuchungen sowie das offene Konto. Ein
+Wiederholungsaufruf bestätigte denselben Beleg. Bestehende Verrechnungen oder
+Zahlungsverknüpfungen sperren die Aktion. Teilgutschriften und bereits
+bezahlte Spesen sind ein eigener Fachablauf.
+
+Die additive PostgreSQL-Auslieferung für beide Gutschriftsarten prüfte auf
+DEV die unveränderten bisherigen Rechnungs- und Spesenverknüpfungen. Der
+Stand ist auf dem Pi als `20261216-clubunio-erpnext-dev-credits` aktiv. Der Rückweg
+führt zur vorangehenden Release-Verknüpfung
+`20261216-clubunio-erpnext-dev-workflows` und zu den gesicherten
+Frappe-Modulen. Die neuen Bindungsspalten bleiben erhalten.
 
 Die Steuerprobe bestätigte CHF 310.70 brutto und CHF 10.70 gebuchte Steuer mit
 drei ausdrücklich zugeordneten Vorlagen. Der produktive fachliche Abgleich der
@@ -220,7 +243,7 @@ erzeugte keine weiteren Belege. ERPNext schlug die Zuordnung von CHF 2.50
 zur Kundenrechnung und CHF 1.75 zur Lieferantenrechnung vor. Beide
 Zuordnungen blieben Vorschauen. Es entstanden keine Zahlungsbelege.
 
-### Paritätsabnahme für den Anbieterwechsel
+### Abnahmestand vor dem DEV-Paket vom 16.12.2026
 
 Die in ClubUnio integrierten Funktionen bestimmen die Vergleichsfälle. Die
 Abnahme unterscheidet Buchung, Versand und Banksignal als getrennte

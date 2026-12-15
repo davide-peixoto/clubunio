@@ -297,6 +297,30 @@ Die gemeinsame Pi-Site läuft weiter auf dem Quellimage.
 
 ## Native Gutschrift- und Steuerproben
 
+### Kreditorengutschrift für Spesen
+
+Die Aktion **ERPNext-Spesen vollständig gutschreiben** ist für berechtigte
+Personen bei vollständig offenen, bereits gebuchten, steuerfreien
+CHF-Spesenrechnungen auf einer verwalteten DEV-Site verfügbar. ERPNext
+erzeugt eine separate Kreditorengutschrift mit Bezug zur ursprünglichen
+Eingangsrechnung. ClubUnio prüft Verein, Gesellschaft, Lieferant,
+Aufwandskonto, Betrag und Belegreferenz. Verknüpfte Zahlungen, weitere
+Retouren sowie Bestell-, Waren- und Lagerbezüge sperren den Vorgang.
+
+Die Migration `2026_12_17_100100_erpnext_expense_credits` ergänzt das
+Buchungsdatum des Auftrags, die ERPNext-Belegnummer der Gutschrift und
+den bestätigten Status **Gutgeschrieben**. Nach einem Verbindungsabbruch
+verwendet ClubUnio beim erneuten Ausführen dieselbe Referenz und
+dasselbe Buchungsdatum. ERPNext bestätigt die exakte Gegenbuchung im
+Hauptbuch und die Zuordnung zur offenen Verbindlichkeit. Die Aktion
+erzeugt keine Zahlung. Das ursprüngliche Spesendossier bleibt erhalten.
+
+Die isolierte native Probe buchte für eine Rechnung mit zwei Positionen
+eine Gutschrift von CHF 50.25. Der offene Betrag sank auf CHF 0.00. Ein
+Wiederholungsaufruf bestätigte denselben Beleg. Die Probe rollte sämtliche
+Testbuchungen zurück. Teilgutschriften für Spesen, steuerhaltige Spesen
+und Guthaben aus bereits bezahlten Spesen brauchen eine gesonderte Prüfung.
+
 ### Artikel und Schweizer Ausgangssteuer
 
 Ein Vereinsadmin hinterlegt auf der Seite **ERPNext-Verbindung** die
@@ -345,8 +369,16 @@ war derselbe Teilbetrag nach der Buchung als Kundenguthaben im nativen
 Zahlungsabgleich verfügbar. Der Beleg des ursprünglichen Zahlungseingangs
 blieb erhalten. Die Gutschrift erzeugte keinen Zahlungsbeleg und löste keine
 Rückerstattung aus. Ein erneuter Aufruf mit derselben Referenz prüfte den
-gebuchten Betrag. Teilbezahlte Rechnungen und ein zweiter Gutschriftbeleg
-pro Rechnung stehen aus.
+gebuchten Betrag.
+
+Die isolierte Probe für eine teilbezahlte Rechnung über CHF 68.77 mit
+gebuchten CHF 20.00 bestätigte drei Fälle. Eine Gutschrift über CHF 19.00
+liess CHF 29.77 offen. CHF 48.77 glichen die Forderung genau aus. Von
+CHF 60.00 blieben nach dem Ausgleich CHF 11.23 als Kundenguthaben verfügbar.
+Erneute Aufrufe lieferten denselben Beleg. Der Austausch des ursprünglichen
+Zahlungsbelegs durch einen anderen Beleg mit gleichem Betrag machte den
+Auftrag ungültig. Die Probe rollte alle Buchungen zurück. Der Ablauf
+unterstützt eine Gutschrift pro Rechnung.
 
 Eine separate ERPNext-Probe mit drei Artikeln prüfte inklusive 8.1 %, 2.6 %
 und 0 % auf einer Rechnung. Der Betrag von CHF 310.70 enthielt CHF 10.70, die

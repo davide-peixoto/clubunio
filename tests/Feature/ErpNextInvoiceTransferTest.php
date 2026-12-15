@@ -38,6 +38,8 @@ class ErpNextInvoiceTransferTest extends TestCase
 
     private bool $loseCreditResponse = false;
 
+    private bool $changeCreditReceipt = false;
+
     private bool $useNativeInvoiceId = false;
 
     private ?string $badPdf = null;
@@ -628,6 +630,40 @@ class ErpNextInvoiceTransferTest extends TestCase
         $this->assertNull(app(\App\ClubUnio\Services\AccountingBalances::class)->forInvoice($this->tenant, 1)['paid_cents']);
     }
 
+    public function test_managed_mixed_credit_replays_the_original_quote_and_confirms_the_excess(): void
+    {
+        $this->prepareManagedCreditColumns();
+        $service = app(ErpNextInvoiceTransferService::class);
+        $service->transfer($this->actor, $this->tenant, 1, 1);
+        $posted = $service->act($this->actor, $this->tenant, 1, 1, 'issue');
+        $this->remote['Sales Invoice'][$posted->remote_id]['outstanding_amount'] = 47.50;
+        $this->loseCreditResponse = true;
+        $this->reject(fn () => $service->credit($this->actor, $this->tenant, 1, 1, 6000), 503);
+        $this->assertSame('paid', $service->refresh($this->actor, $this->tenant, 1)->state);
+        $row = $service->credit($this->actor, $this->tenant, 1, 1, 6000);
+        $this->assertSame('mixed', $row->credit_settlement_mode);
+        $this->assertSame('credited', $row->state);
+        $this->assertSame(4750, (int) $row->credit_original_open_cents);
+        $this->assertSame(str_repeat('a', 64), $row->credit_receipt_sha256);
+        $this->assertSame('Credit-1', $row->credit_remote_id);
+        $this->assertSame(1, Http::recorded(fn (Request $request) => str_ends_with($request->url(), 'finance.credit_quote'))->count());
+    }
+
+    public function test_managed_mixed_credit_does_not_confirm_a_conflicting_receipt(): void
+    {
+        $this->prepareManagedCreditColumns();
+        $service = app(ErpNextInvoiceTransferService::class);
+        $service->transfer($this->actor, $this->tenant, 1, 1);
+        $posted = $service->act($this->actor, $this->tenant, 1, 1, 'issue');
+        $this->remote['Sales Invoice'][$posted->remote_id]['outstanding_amount'] = 47.50;
+        $this->changeCreditReceipt = true;
+        $this->reject(fn () => $service->credit($this->actor, $this->tenant, 1, 1, 1900), 409);
+        $row = ErpNextInvoiceTransferService::query($this->tenant)->where('invoice_id', 1)->first();
+        $this->assertNull($row->credit_remote_id);
+        $this->assertSame('part_paid', $row->state);
+        $this->assertCount(1, $this->remote['Sales Invoice']);
+    }
+
     private function prepareManagedCreditColumns(): void
     {
         $this->useManagedSite();
@@ -636,6 +672,7 @@ class ErpNextInvoiceTransferTest extends TestCase
         DB::connection('clubunio')->statement('CREATE TABLE clubora.bexio_balances (tenant_id INTEGER, object_type TEXT, object_id INTEGER)');
         foreach ([
             'credit_requested_on TEXT', 'credit_remote_id TEXT', 'credit_amount_cents INTEGER', 'credit_settlement_mode TEXT',
+            'credit_original_open_cents INTEGER', 'credit_receipt_sha256 TEXT',
             'balance_observed_at TEXT', 'balance_state TEXT', 'balance_due_on TEXT', 'balance_remaining_cents INTEGER',
         ] as $column) {
             DB::connection('clubunio')->statement('ALTER TABLE clubora.erpnext_invoice_transfers ADD COLUMN '.$column);
@@ -803,6 +840,15 @@ class ErpNextInvoiceTransferTest extends TestCase
 
             return Http::response(['message' => ['document' => $doc['name'], 'reference' => $data['reference'], 'docstatus' => $doc['docstatus']]]);
         }
+        if ($segments === ['api', 'method', 'clubunio_accounting.finance.credit_quote']) {
+            $data = $request->data();
+            $doc = $this->remote['Sales Invoice'][$data['document']];
+            $this->assertSame($doc['custom_clubunio_reference'], $data['reference']);
+            $this->assertSame($doc['company'], $data['company']);
+
+            return Http::response(['message' => ['document' => $doc['name'], 'reference' => $data['reference'],
+                'original_open_cents' => (int) round($doc['outstanding_amount'] * 100), 'receipt_sha256' => str_repeat('a', 64)]]);
+        }
         if ($segments === ['api', 'method', 'clubunio_accounting.finance.credit_note']) {
             $data = $request->data();
             $doc = &$this->remote['Sales Invoice'][$data['document']];
@@ -810,12 +856,18 @@ class ErpNextInvoiceTransferTest extends TestCase
             $this->assertSame($doc['company'], $data['company']);
             $amount = $data['credit_cents'] ?? $data['total_cents'];
             $mode = $data['settlement_mode'] ?? 'invoice';
-            $remaining = $mode === 'customer' ? 0 : $data['total_cents'] - $amount;
+            $open = $mode === 'mixed' ? $data['original_open_cents'] : ($mode === 'customer' ? 0 : $data['total_cents']);
+            if ($mode === 'mixed' && $this->changeCreditReceipt) {
+                return Http::response([], 417);
+            }
+            $applied = min($open, $amount);
+            $remaining = $open - $applied;
             $credit = $this->remote['Sales Invoice']['Credit-1'] ??= [
                 'name' => 'Credit-1', 'docstatus' => 1, 'is_return' => 1, 'return_against' => $doc['name'],
                 'custom_clubunio_reference' => $data['credit_reference'], 'posting_date' => $data['posting_date'],
                 'currency' => 'CHF', 'company' => $data['company'], 'grand_total' => -$amount / 100,
-                'update_outstanding_for_self' => $mode === 'customer' ? 1 : 0,
+                'update_outstanding_for_self' => $mode === 'invoice' ? 0 : 1,
+                'outstanding_amount' => -($amount - $applied) / 100,
             ];
             $this->assertSame($credit['posting_date'], $data['posting_date']);
             $doc['outstanding_amount'] = $remaining / 100;
@@ -828,7 +880,9 @@ class ErpNextInvoiceTransferTest extends TestCase
             return Http::response(['message' => ['document' => $credit['name'], 'reference' => $data['credit_reference'],
                 'original_document' => $doc['name'], 'docstatus' => 1, 'total_cents' => $amount, 'outstanding_cents' => $remaining]
                 + (isset($data['credit_cents'])
-                    ? ['settlement_mode' => $mode, 'customer_credit_cents' => $mode === 'customer' ? $amount : 0] : [])]);
+                    ? ['settlement_mode' => $mode, 'customer_credit_cents' => $amount - $applied] : [])
+                + ($mode === 'mixed' ? ['original_open_cents' => $open, 'applied_cents' => $applied,
+                    'receipt_sha256' => $data['receipt_sha256']] : [])]);
         }
         $type = rawurldecode($segments[2]);
         if (isset($segments[3])) {

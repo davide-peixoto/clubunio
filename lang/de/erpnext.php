@@ -23,7 +23,7 @@ return [
     'invoice_issue' => 'ERPNext-Rechnung buchen',
     'invoice_cancel' => 'ERPNext-Rechnung stornieren',
     'invoice_credit' => 'ERPNext-Gutschrift buchen',
-    'invoice_credit_confirm' => 'Bei offenen steuerbefreiten Rechnungen reduziert die Gutschrift die Forderung. Bei vollständig bezahlten Rechnungen entsteht ein Kundenguthaben. Lass den Betrag leer, wenn du den ganzen Rechnungsbetrag gutschreiben willst.',
+    'invoice_credit_confirm' => 'Die Gutschrift reduziert die offene Forderung. Übersteigt sie bei einer nachgewiesenen Zahlung den offenen Betrag, bleibt der Überschuss als Kundenguthaben verfügbar. Ein leeres Betragsfeld schreibt den gesamten Rechnungsbetrag gut.',
     'invoice_credit_amount' => 'Gutschriftbetrag in CHF',
     'delivery' => [
         'invoice' => 'Rechnungsversand auf DEV prüfen',
@@ -43,6 +43,9 @@ return [
     'invoice_cancel_confirm' => 'ERPNext storniert die gebuchte Rechnung, wenn keine Zahlung oder Gutschrift zugeordnet ist.',
     'expense_issue' => 'ERPNext-Spesen buchen',
     'expense_cancel' => 'ERPNext-Spesen stornieren',
+    'expense_credit' => 'ERPNext-Spesen vollständig gutschreiben',
+    'expense_credit_confirm' => 'ERPNext bucht eine Gutschrift zur offenen, steuerfreien Spesenrechnung. Eine bereits zugeordnete Zahlung oder Gutschrift sperrt den Vorgang.',
+    'expense_credit_done' => 'Die ERPNext-Kreditorengutschrift wurde bestätigt.',
     'expense_issue_confirm' => 'ERPNext bucht den freigegebenen Spesenbeleg als offene Verbindlichkeit. Die Buchung löst keine Zahlung aus.',
     'expense_cancel_confirm' => 'ERPNext storniert den gebuchten Spesenbeleg, wenn keine Zahlung oder Gutschrift zugeordnet ist.',
     'expense_attachments' => 'Spesenbelege an ERPNext übertragen',
@@ -100,6 +103,7 @@ return [
         'api_secret' => 'API-Geheimnis',
     ],
     'errors' => [
+        'expense_credit_state' => 'Die Kreditorengutschrift für diese ERPNext-Spesenrechnung konnte nicht bestätigt werden. Prüfe den Beleg und seine Zuordnungen.',
         'pdf_unavailable' => 'Das ERPNext-Rechnungs-PDF ist derzeit nicht verfügbar. Bitte die QR-Rechnungseinstellungen prüfen.',
         'action_state' => 'Der aktuelle ERPNext-Buchungsstand erlaubt diese Aktion nicht.',
         'credit_state' => 'Die ERPNext-Gutschrift konnte für diesen Beleg nicht bestätigt werden.',

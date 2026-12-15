@@ -165,21 +165,22 @@ def delta(before, after):
     for identity in sorted(prior.keys() | latest.keys()):
         previous_line, old = prior.get(identity, (None, None))
         current_line, new = latest.get(identity, (None, None))
-        reasons = []
+        reasons, document_changes = [], []
         if old is None:
-            reasons.append("added_before_cutoff" if new["document_date"] <= baseline["cutoff"] else "added_after_cutoff")
+            document_changes.append("added_before_cutoff" if new["document_date"] <= baseline["cutoff"] else "added_after_cutoff")
         elif new is None:
             reasons.append("missing_from_latest_export")
         else:
             if old["original"]["sha256"] != new["original"]["sha256"]:
                 reasons.append("original_bytes_changed")
             if any(old[key] != new[key] for key in ("number", "document_date", "total_cents")):
-                reasons.append("document_identity_or_terms_changed")
+                document_changes.append("document_identity_or_terms_changed")
             if any(old[key] != new[key] for key in ("status", "outstanding_cents")):
-                reasons.append("status_or_balance_changed")
-            if not reasons and old["modified_at"] != new["modified_at"]:
-                reasons.append("unexplained_provider_modification")
-        if new and reasons and new["modified_at"] <= baseline["observed_at"]:
+                document_changes.append("status_or_balance_changed")
+            if not document_changes and old["modified_at"] != new["modified_at"]:
+                document_changes.append("unexplained_provider_modification")
+        reasons.extend(document_changes)
+        if new and document_changes and new["modified_at"] <= baseline["observed_at"]:
             reasons.append("unconfirmed_change_time")
         if any(row and (row["status"] == "unknown" or row["outstanding_cents"] is None) for row in (old, new)):
             reasons.append("unknown_status_or_balance")

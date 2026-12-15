@@ -143,6 +143,7 @@ class ErpNextExpenseTransferService
             $row = (clone $query)->lockForUpdate()->first() ?? abort(404);
             abort_unless($row->remote_id && (int) $row->source_revision === $revision, 409, trans('erpnext.errors.expense_approved'));
             abort_unless(in_array($row->state, [$from, $to], true), 409, trans('erpnext.errors.action_state'));
+            abort_if(($row->credit_requested_on ?? null) !== null, 409, trans('erpnext.errors.expense_credit_state'));
             [, $total] = $this->items($expense, $config);
             abort_unless($total === (int) $row->total_cents, 409, trans('erpnext.errors.expense_amount'));
 
@@ -174,6 +175,73 @@ class ErpNextExpenseTransferService
 
             return $confirmed;
         });
+    }
+
+    public function credit(Account $actor, Tenant $tenant, int $id, int $revision): object
+    {
+        $db = DB::connection('clubunio');
+        $db->transaction(function () use ($actor, $tenant, $id, $revision): void {
+            [$config, $expense, $row] = $this->creditContext($actor, $tenant, $id, $revision);
+            if ($row->credit_requested_on !== null) {
+                return;
+            }
+            abort_unless($this->syncLocked($config, $tenant, $expense, $row)->state === 'open',
+                409, trans('erpnext.errors.expense_credit_state'));
+            self::query($tenant)->where('expense_id', $id)->update(['credit_requested_on' => now('Europe/Zurich')->toDateString()]);
+        });
+
+        return $db->transaction(function () use ($db, $actor, $tenant, $id, $revision): object {
+            [$config, $expense, $row] = $this->creditContext($actor, $tenant, $id, $revision);
+            $reference = $this->configuration->reference($tenant, 'expense-credit', $id);
+            $supplier = $this->payee($tenant, $expense);
+            $result = $this->client->expenseCredit($config, [
+                'document' => $row->remote_id, 'reference' => $row->reference, 'credit_reference' => $reference,
+                'company' => $config['company'], 'total_cents' => (int) $row->total_cents,
+                'posting_date' => $row->credit_requested_on, 'expense_account' => $config['expense_account'],
+                'supplier_reference' => $this->configuration->reference($tenant, 'supplier', (int) $supplier->id),
+            ]);
+            $noteId = $result['document'] ?? null;
+            abort_unless(($result['reference'] ?? null) === $reference && ($result['original_document'] ?? null) === $row->remote_id
+                && ($result['docstatus'] ?? null) === 1 && ($result['outstanding_cents'] ?? null) === 0
+                && ($result['total_cents'] ?? null) === (int) $row->total_cents
+                && is_string($noteId) && preg_match('/\A[A-Za-z0-9_.-]{1,140}\z/D', $noteId)
+                && ! in_array($noteId, ['.', '..', $row->remote_id], true)
+                && ($row->credit_remote_id === null || $row->credit_remote_id === $noteId),
+                409, trans('erpnext.errors.expense_credit_state'));
+            $row->credit_remote_id = $noteId;
+            $confirmed = $this->syncLocked($config, $tenant, $expense, $row);
+            if ($row->state !== 'credited') {
+                $db->table('clubora.object_changes')->insert([
+                    'tenant_id' => $tenant->id, 'actor_id' => $actor->id, 'object_type' => 'expenses', 'object_id' => $id,
+                    'before_value' => json_encode(['erpnext_state' => $row->state], JSON_THROW_ON_ERROR),
+                    'after_value' => json_encode(['erpnext_state' => 'credited', 'reference' => $reference,
+                        'document' => $noteId, 'total_cents' => (int) $row->total_cents], JSON_THROW_ON_ERROR),
+                ]);
+            }
+
+            return $confirmed;
+        });
+    }
+
+    private function creditContext(Account $actor, Tenant $tenant, int $id, int $revision): array
+    {
+        $expense = $this->lockExpense($actor, $tenant, $id, 'cancel');
+        $this->ensureApproved($expense, $revision);
+        $bexio = DB::connection('clubunio')->table('clubora.bexio_sandbox_dispatches')
+            ->where('tenant_id', $tenant->id)->where('kind', 'expense')->where('expense_id', $id)->exists();
+        abort_if($bexio || $expense->bexio_bill_id, 409, trans('erpnext.errors.expense_already_linked'));
+        $config = $this->configuration->verifiedConnection($tenant);
+        $this->ensureMapping($config);
+        $row = self::query($tenant)->where('expense_id', $id)->lockForUpdate()->first() ?? abort(404);
+        abort_unless(isset($config['site_id']) && $row->origin === $config['origin'] && $row->remote_id
+            && $row->reference === $this->configuration->reference($tenant, 'expense', $id)
+            && (int) $row->source_revision === $revision && in_array($row->state, ['open', 'credited'], true)
+            && (($row->credit_remote_id ?? null) === null || ($row->credit_requested_on ?? null) !== null),
+            409, trans('erpnext.errors.expense_credit_state'));
+        [, $total] = $this->items($expense, $config);
+        abort_unless($total === (int) $row->total_cents, 409, trans('erpnext.errors.expense_amount'));
+
+        return [$config, $expense, $row];
     }
 
     private function sync(Account $actor, Tenant $tenant, int $id, bool $create): object
@@ -212,11 +280,36 @@ class ErpNextExpenseTransferService
         abort_unless($total === (int) $row->total_cents, 409, trans('erpnext.errors.expense_amount'));
         abort_unless(ErpNextClient::moneyCents($remote['total_taxes_and_charges'] ?? 0) === 0, 409, trans('erpnext.errors.expense_tax'));
         $status = ErpNextClient::documentState($remote, $total);
+        $credit = [];
+        if (($creditId = $row->credit_remote_id ?? null) !== null) {
+            $note = $this->client->get($config, 'Purchase Invoice', $creditId);
+            $reference = $this->configuration->reference($tenant, 'expense-credit', $expense->id);
+            abort_unless($status === 'paid' && ErpNextClient::moneyCents($remote['outstanding_amount'] ?? null) === 0
+                && ($note['name'] ?? null) === $creditId && (int) ($note['docstatus'] ?? 0) === 1
+                && (int) ($note['is_return'] ?? 0) === 1 && ($note['return_against'] ?? null) === $remoteId
+                && ($note['supplier'] ?? null) && $note['supplier'] === ($remote['supplier'] ?? null)
+                && ($note['credit_to'] ?? null) && $note['credit_to'] === ($remote['credit_to'] ?? null)
+                && ($note['company'] ?? null) === $config['company'] && ($note['currency'] ?? null) === 'CHF'
+                && ($note['custom_clubunio_reference'] ?? null) === $reference && ($note['bill_no'] ?? null) === $reference
+                && ($note['posting_date'] ?? null) === $row->credit_requested_on
+                && (int) ($note['update_stock'] ?? 0) === 0 && (int) ($note['is_paid'] ?? 0) === 0
+                && (int) ($note['update_outstanding_for_self'] ?? 0) === 0
+                && ErpNextClient::moneyCents($note['grand_total'] ?? null) === -$total
+                && ErpNextClient::moneyCents($note['total_taxes_and_charges'] ?? null) === 0
+                && ErpNextClient::moneyCents($note['outstanding_amount'] ?? null) === 0,
+                409, trans('erpnext.errors.expense_credit_state'));
+            $status = 'credited';
+            $credit['credit_remote_id'] = $creditId;
+        } else {
+            abort_if(($remote['status'] ?? null) === 'Debit Note Issued'
+                || (($row->credit_requested_on ?? null) !== null && $status !== 'open'),
+                409, trans('erpnext.errors.expense_credit_state'));
+        }
         (clone $query)->update([
             'remote_id' => $remoteId,
             'state' => $status,
             'updated_at' => now(),
-        ] + app(AccountingBalances::class)->verifiedErpObservation($remote, $status, $total));
+        ] + $credit + app(AccountingBalances::class)->verifiedErpObservation($remote, $status, $total));
 
         return $query->first();
     }

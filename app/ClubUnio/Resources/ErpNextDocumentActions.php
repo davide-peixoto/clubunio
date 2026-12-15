@@ -42,7 +42,7 @@ class ErpNextDocumentActions
             self::make($expense, 'expense', ErpNextExpenseTransferService::class, 'approve',
                 fn (Expense $record) => ! $record->bexio_bill_id && ErpNextExpenseTransferService::approved($record)),
             self::postingActions($expense, 'expense', ErpNextExpenseTransferService::class, 'approve'),
-            [self::attachReceipts($expense)],
+            [self::attachReceipts($expense), ErpNextExpenseCreditAction::make($expense)],
         );
     }
 
@@ -120,7 +120,7 @@ class ErpNextDocumentActions
                 }
 
                 return ErpNextInvoiceTransferService::query($tenant)->where('invoice_id', $record->id)
-                    ->where('origin', $site->origin)->whereIn('state', ['open', 'paid'])
+                    ->where('origin', $site->origin)->whereIn('state', ['open', 'part_paid', 'paid'])
                     ->whereNotNull('remote_id')->whereNull('credit_remote_id')->exists();
             })
             ->modalDescription(trans('erpnext.invoice_credit_confirm'))

@@ -3,6 +3,8 @@
 from collections import defaultdict
 from datetime import date
 from decimal import Decimal, InvalidOperation
+import hashlib
+import json
 import re
 
 import frappe
@@ -44,11 +46,29 @@ def expense_action(operation, document, reference, company, total_cents, supplie
 
 
 @frappe.whitelist(methods=["POST"])
+def credit_quote(document, reference, company, total_cents):
+    try:
+        invoice = lock_invoice("Sales Invoice", "invoice", document, reference, company, total_cents)
+        outstanding = cents(invoice.outstanding_amount)
+        if invoice.docstatus != 1 or not 0 < outstanding < total_cents or frappe.db.exists("Sales Invoice", {
+            "return_against": invoice.name, "is_return": 1, "docstatus": ["in", [0, 1]],
+        }):
+            frappe.throw(frappe._("This invoice cannot be changed in its current accounting state."), frappe.ValidationError)
+        receipt_hash = cash_settlement_fingerprint(invoice, total_cents - outstanding)
+        if receipt_hash is None:
+            frappe.throw(frappe._("This invoice cannot be changed in its current accounting state."), frappe.ValidationError)
+        return {"document": document, "reference": reference, "original_open_cents": outstanding, "receipt_sha256": receipt_hash}
+    except AccessDenied:
+        deny()
+
+
+@frappe.whitelist(methods=["POST"])
 def credit_note(document, reference, credit_reference, company, total_cents, posting_date,
-                credit_cents=None, settlement_mode="invoice"):
+                credit_cents=None, settlement_mode="invoice", original_open_cents=None, receipt_sha256=None):
     """Post one bounded credit and bind retries to its amount and allocation."""
     from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return
     from frappe.utils import getdate
+    from clubunio_accounting import mixed_credit
 
     try:
         invoice = lock_invoice("Sales Invoice", "invoice", document, reference, company, total_cents)
@@ -69,9 +89,15 @@ def credit_note(document, reference, credit_reference, company, total_cents, pos
             raise AccessDenied
         legacy = credit_cents is None and settlement_mode == "invoice"
         credit_cents = total_cents if credit_cents is None else credit_cents
-        if type(credit_cents) is not int or not 0 < credit_cents <= total_cents or settlement_mode not in ("invoice", "customer"):
+        if type(credit_cents) is not int or not 0 < credit_cents <= total_cents or settlement_mode not in ("invoice", "customer", "mixed"):
             raise AccessDenied
-        customer_credit = settlement_mode == "customer"
+        mixed = settlement_mode == "mixed"
+        if not mixed and (original_open_cents is not None or receipt_sha256 is not None):
+            raise AccessDenied
+        if mixed and (type(original_open_cents) is not int or not 0 < original_open_cents < total_cents):
+            raise AccessDenied
+        customer_credit = settlement_mode in ("customer", "mixed")
+        applied = min(original_open_cents, credit_cents) if mixed else 0
         partial = credit_cents != total_cents
         allocation = allocate_credit(invoice, credit_cents, total_cents) if partial else {
             row.name: cents(row.amount) for row in invoice.items
@@ -81,8 +107,11 @@ def credit_note(document, reference, credit_reference, company, total_cents, pos
         if existing:
             note = frappe.get_doc("Sales Invoice", existing)
         else:
-            wrong_balance = cents(invoice.outstanding_amount) != (0 if customer_credit else total_cents)
-            if wrong_balance or (customer_credit and not verified_cash_settlement(invoice, total_cents)) \
+            expected_open = original_open_cents if mixed else (0 if customer_credit else total_cents)
+            wrong_balance = cents(invoice.outstanding_amount) != expected_open
+            if mixed:
+                mixed_credit.validate_quote(invoice, total_cents, original_open_cents, receipt_sha256)
+            if wrong_balance or (settlement_mode == "customer" and not verified_cash_settlement(invoice, total_cents)) \
                     or (not customer_credit and has_settlement(invoice)) or frappe.db.exists("Sales Invoice", {
                 "return_against": invoice.name, "is_return": 1, "docstatus": ["in", [0, 1]],
             }):
@@ -108,12 +137,25 @@ def credit_note(document, reference, credit_reference, company, total_cents, pos
             check_credit(note, invoice, credit_reference, credit_cents, posting_date, 0, customer_credit, allocation, partial)
             note.flags.ignore_permissions = True
             note.submit()
+            if mixed:
+                original_user = frappe.session.user
+                try:
+                    frappe.set_user("Administrator")
+                    mixed_credit.reconcile(invoice, note, applied)
+                finally:
+                    frappe.set_user(original_user)
 
         check_credit(note, invoice, credit_reference, credit_cents, posting_date, 1, customer_credit, allocation, partial)
         invoice.reload()
+        if mixed:
+            journal = mixed_credit.verify_allocation(invoice, note, applied)
+            mixed_credit.validate_quote(invoice, total_cents, original_open_cents, receipt_sha256, journal)
+            note.reload()
+            if cents(note.outstanding_amount) != -(credit_cents - applied):
+                raise AccessDenied
         original_postings = invoice_postings(invoice)
         note_postings = invoice_postings(note)
-        outstanding = 0 if customer_credit else total_cents - credit_cents
+        outstanding = original_open_cents - applied if mixed else (0 if customer_credit else total_cents - credit_cents)
         if (cents(invoice.outstanding_amount) != outstanding or not original_postings
                 or sum(note_postings.values()) != 0 or sum(
                     value for (account, _, _, party), value in note_postings.items()
@@ -135,23 +177,31 @@ def credit_note(document, reference, credit_reference, company, total_cents, pos
         }
         if not legacy:
             result["settlement_mode"] = settlement_mode
-            result["customer_credit_cents"] = credit_cents if customer_credit else 0
+            result["customer_credit_cents"] = credit_cents - applied if customer_credit else 0
+        if mixed:
+            result.update(original_open_cents=original_open_cents, applied_cents=applied, receipt_sha256=receipt_sha256)
         return result
     except AccessDenied:
         deny()
 
 
 def verified_cash_settlement(invoice, total_cents):
+    return cash_settlement_fingerprint(invoice, total_cents) is not None
+
+
+def cash_settlement_fingerprint(invoice, total_cents, excluded_journal=None):
     reductions = frappe.get_all("Payment Ledger Entry", filters={
         "company": invoice.company, "party_type": "Customer", "party": invoice.customer,
         "account": invoice.debit_to, "against_voucher_type": invoice.doctype, "against_voucher_no": invoice.name,
         "delinked": 0, "voucher_no": ["!=", invoice.name],
-    }, fields=["voucher_type", "voucher_no", "amount_in_account_currency"])
-    receipts = 0
+    }, fields=["name", "voucher_type", "voucher_no", "posting_date", "amount_in_account_currency"])
+    receipts = []
     for row in reductions:
+        if excluded_journal and row.voucher_type == "Journal Entry" and row.voucher_no == excluded_journal:
+            continue
         reduction = -cents(row.amount_in_account_currency)
         if reduction <= 0:
-            return False
+            return None
         if row.voucher_type == "Payment Entry":
             payment = frappe.get_doc("Payment Entry", row.voucher_no)
             if (payment.docstatus != 1 or payment.company != invoice.company or payment.payment_type != "Receive"
@@ -160,19 +210,23 @@ def verified_cash_settlement(invoice, total_cents):
                     or payment.paid_to_account_currency != "CHF" or payment.deductions
                     or cents(payment.received_amount) < reduction
                     or frappe.db.get_value("Account", payment.paid_to, "account_type") not in ("Bank", "Cash")):
-                return False
+                return None
+            cash_account = payment.paid_to
         elif row.voucher_type == "Journal Entry":
             journal = frappe.get_doc("Journal Entry", row.voucher_no)
             if journal.docstatus != 1 or journal.company != invoice.company or journal.is_opening == "Yes" or len(journal.accounts) != 2:
-                return False
+                return None
             bank = [entry for entry in journal.accounts if not entry.party and cents(entry.debit) == reduction
                     and not cents(entry.credit) and frappe.db.get_value("Account", entry.account, "account_type") in ("Bank", "Cash")]
             if len(bank) != 1:
-                return False
+                return None
+            cash_account = bank[0].account
         else:
-            return False
-        receipts += reduction
-    return receipts == total_cents
+            return None
+        receipts.append((reduction, row.name, row.voucher_type, row.voucher_no, str(row.posting_date), cash_account))
+    if not receipts or sum(receipt[0] for receipt in receipts) != total_cents:
+        return None
+    return hashlib.sha256(json.dumps(sorted(receipts), separators=(",", ":")).encode()).hexdigest()
 
 
 def allocate_credit(invoice, credit_cents, total_cents):

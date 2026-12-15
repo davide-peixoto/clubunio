@@ -96,12 +96,28 @@ class ErpNextClient
         return $this->send($config, 'POST', '/api/method/clubunio_accounting.finance.expense_action', $data, 'message');
     }
 
+    public function expenseCredit(array $config, array $data): array
+    {
+        abort_unless(isset($config['site_id']), 409, trans('erpnext.errors.destination'));
+
+        return $this->send($config, 'POST', '/api/method/clubunio_accounting.expense_credit.credit_expense', $data, 'message',
+            timeout: 25, validationError: 'erpnext.errors.expense_credit_state');
+    }
+
     public function invoiceCredit(array $config, array $data): array
     {
         abort_unless(isset($config['site_id']), 409, trans('erpnext.errors.destination'));
 
         return $this->send($config, 'POST', '/api/method/clubunio_accounting.finance.credit_note', $data, 'message',
             timeout: 25, validationError: 'erpnext.errors.credit_state');
+    }
+
+    public function invoiceCreditQuote(array $config, array $data): array
+    {
+        abort_unless(isset($config['site_id']), 409, trans('erpnext.errors.destination'));
+
+        return $this->send($config, 'POST', '/api/method/clubunio_accounting.finance.credit_quote', $data, 'message',
+            validationError: 'erpnext.errors.credit_state');
     }
 
     public function invoicePdf(array $config, array $data): array

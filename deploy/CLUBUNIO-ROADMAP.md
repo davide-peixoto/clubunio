@@ -3,7 +3,9 @@
 ## ERPNext-Abläufe auf DEV (16.12.2026)
 
 - [x] Teil- und Vollgutschrift für steuerfreie CHF-Rechnungen, einschliesslich
-  Kundenguthaben bei vollständig durch bestätigte Zahlungen beglichenen Belegen.
+  Guthaben oder Verrechnung mit der Restforderung bei bestätigten Zahlungen.
+- [x] Vollständige Kreditorengutschrift für unbezahlte, gebuchte und
+  steuerfreie CHF-Spesen, mit Abgleich von Original und Hauptbuch.
 - [x] Vereinsgebundene ERPNext-Artikel- und Steuerzuordnung, belastbare
   Steuerprüfung vor Buchung und steuerhaltiger QR-Druck.
 - [x] Abgleich eines bestätigten importierten Vorschusses anhand einer
@@ -18,7 +20,9 @@
   ausdrücklich benanntes internes Postfach.
 - [ ] Fachliche Freigabe konkreter Vereinskonten und Steuervorlagen,
   Fünfrappenrundung mit Steuer, steuerhaltige und mehrfache Gutschriften,
-  Gutschriften bei gemischter Teilzahlung sowie Rückerstattungen.
+  Teilgutschriften für Kreditoren sowie Rückerstattungen.
+- [ ] Automatische DEV-TLS-Erneuerung nach Freigabe einer isolierten
+  DNS-Challenge und eines Wegs zur Zertifikatsaktivierung.
 
 [Finanzabnahme und DEV-Rückweg](CLUBUNIO-FINANCE-DEV-REHEARSAL.md)
 

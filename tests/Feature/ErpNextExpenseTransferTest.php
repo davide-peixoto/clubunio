@@ -29,6 +29,8 @@ class ErpNextExpenseTransferTest extends TestCase
 
     private bool $dropIssueResponse = false;
 
+    private bool $dropCreditResponse = false;
+
     private array $receipts = [];
 
     private bool $loseSecondReceiptResponse = false;
@@ -205,6 +207,53 @@ class ErpNextExpenseTransferTest extends TestCase
         }
     }
 
+    public function test_full_supplier_credit_recovers_after_timeout_without_marking_expense_paid(): void
+    {
+        $this->useManagedSite();
+        config(['clubunio-accounting-balances.enabled' => true]);
+        $db = DB::connection('clubunio');
+        foreach (['credit_requested_on TEXT', 'credit_remote_id TEXT', 'balance_observed_at TEXT', 'balance_state TEXT',
+            'balance_due_on TEXT', 'balance_remaining_cents INTEGER'] as $column) {
+            $db->statement('ALTER TABLE clubora.erpnext_expense_transfers ADD COLUMN '.$column);
+        }
+        $this->dropResponse = false;
+        $service = app(ErpNextExpenseTransferService::class);
+        $draft = $service->transfer($this->actor, $this->tenant, 1, 3);
+        $this->reject(fn () => $service->credit($this->actor, $this->tenant, 1, 3), 409);
+        $service->act($this->actor, $this->tenant, 1, 3, 'issue');
+        $this->reject(fn () => $service->credit($this->actor, Tenant::findOrFail(2), 1, 3), 404);
+        $this->reject(fn () => $service->credit($this->actor, $this->tenant, 1, 2), 409);
+        $invoice = &$this->remote['Purchase Invoice'][$draft->remote_id];
+        $invoice['outstanding_amount'] = '10.23';
+        $this->reject(fn () => $service->credit($this->actor, $this->tenant, 1, 3), 409);
+        $this->assertNull($service::query($this->tenant)->value('credit_requested_on'));
+        $invoice['outstanding_amount'] = '20.23';
+        $this->dropCreditResponse = true;
+        $this->reject(fn () => $service->credit($this->actor, $this->tenant, 1, 3), 503);
+        $requestedOn = $service::query($this->tenant)->value('credit_requested_on');
+        $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/D', $requestedOn);
+        $this->assertSame('open', $service::query($this->tenant)->value('state'));
+        $this->assertCount(2, $this->remote['Purchase Invoice']);
+        $this->reject(fn () => $service->refresh($this->actor, $this->tenant, 1), 409);
+        $this->reject(fn () => $service->act($this->actor, $this->tenant, 1, 3, 'cancel'), 409);
+
+        $this->remote['Purchase Invoice']['Debit-Note-1']['supplier'] = 'Wrong supplier';
+        $this->reject(fn () => $service->credit($this->actor, $this->tenant, 1, 3), 409);
+        $this->assertNull($service::query($this->tenant)->value('credit_remote_id'));
+        $this->remote['Purchase Invoice']['Debit-Note-1']['supplier'] = 'Supplier-1';
+        $confirmed = $service->credit($this->actor, $this->tenant, 1, 3);
+        $this->assertSame('credited', $confirmed->state);
+        $this->assertSame('credited', $confirmed->balance_state);
+        $this->assertSame(0, $confirmed->balance_remaining_cents);
+        $this->assertSame('Debit-Note-1', $confirmed->credit_remote_id);
+        $this->assertSame($requestedOn, $confirmed->credit_requested_on);
+        $this->assertSame('credited', $service->credit($this->actor, $this->tenant, 1, 3)->state);
+        $this->assertSame('credited', $service->refresh($this->actor, $this->tenant, 1)->state);
+        $this->assertCount(2, $this->remote['Purchase Invoice']);
+        $this->assertSame(2, $this->table('object_changes')->where('object_type', 'expenses')->count());
+        $this->assertNull($this->table('expenses')->where('id', 1)->value('paid_on'));
+    }
+
     private function useManagedSite(): void
     {
         $site = '68475511-24fd-450e-8318-48892a5052de';
@@ -260,6 +309,36 @@ class ErpNextExpenseTransferTest extends TestCase
 
             return Http::response(['message' => ['document' => $document['name'], 'reference' => $data['reference'], 'docstatus' => $document['docstatus']]]);
         }
+        if ($parts === ['api', 'method', 'clubunio_accounting.expense_credit.credit_expense']) {
+            $data = $request->data();
+            $document = &$this->remote['Purchase Invoice'][$data['document']];
+            $this->assertSame('POST', $request->method());
+            $this->assertTrue($request->hasHeader('Authorization', 'token fixture-key:fixture-secret'));
+            $this->assertSame('clubunio:test:1:expense-credit:1', $data['credit_reference']);
+            $this->assertSame($document['company'], $data['company']);
+            $this->assertSame($document['custom_clubunio_reference'], $data['reference']);
+            $this->assertSame('clubunio:test:1:supplier:1', $data['supplier_reference']);
+            $this->assertSame('Reimbursements', $data['expense_account']);
+            $this->assertSame(2023, $data['total_cents']);
+            $document['outstanding_amount'] = '0.00';
+            $document['status'] = 'Debit Note Issued';
+            $note = $this->remote['Purchase Invoice']['Debit-Note-1'] ??= [
+                'name' => 'Debit-Note-1', 'custom_clubunio_reference' => $data['credit_reference'], 'bill_no' => $data['credit_reference'],
+                'company' => $data['company'], 'supplier' => $document['supplier'], 'currency' => 'CHF',
+                'return_against' => $document['name'], 'credit_to' => $document['credit_to'], 'is_return' => 1,
+                'posting_date' => $data['posting_date'], 'docstatus' => 1, 'grand_total' => -20.23,
+                'total_taxes_and_charges' => '0.00', 'outstanding_amount' => '0.00',
+            ];
+            $this->assertSame($note['posting_date'], $data['posting_date']);
+            if ($this->dropCreditResponse) {
+                $this->dropCreditResponse = false;
+
+                return Http::response([], 504);
+            }
+
+            return Http::response(['message' => ['document' => $note['name'], 'reference' => $data['credit_reference'],
+                'original_document' => $document['name'], 'docstatus' => 1, 'total_cents' => 2023, 'outstanding_cents' => 0]]);
+        }
         $type = rawurldecode($parts[2]);
         $this->assertContains($type, ['Supplier', 'Purchase Invoice']);
         if (isset($parts[3])) {
@@ -286,6 +365,7 @@ class ErpNextExpenseTransferTest extends TestCase
             $this->assertSame(['10.12', '10.11'], array_column($data['items'], 'rate'));
             $this->assertSame([], $data['taxes']);
             $data['grand_total'] = 20.23;
+            $data['credit_to'] = 'Payables';
         }
         $this->remote[$type][$name] = $data + ['name' => $name];
         if ($type === 'Purchase Invoice' && $this->dropResponse) {

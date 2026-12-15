@@ -22,6 +22,9 @@ return [
     ],
     'expense_issue' => 'Post ERPNext expense',
     'expense_cancel' => 'Cancel ERPNext expense',
+    'expense_credit' => 'Credit the full ERPNext expense',
+    'expense_credit_confirm' => 'ERPNext posts a supplier credit against the open, tax-exempt expense invoice. An existing payment or credit allocation blocks this action.',
+    'expense_credit_done' => 'The ERPNext supplier credit was confirmed.',
     'expense_issue_confirm' => 'ERPNext posts the approved expense as an open payable. Posting does not initiate a payment.',
     'expense_cancel_confirm' => 'ERPNext cancels the posted expense if it has no linked payment or credit.',
     'expense_attachments' => 'Transfer receipts to ERPNext',
@@ -30,7 +33,7 @@ return [
     'invoice_issue' => 'Post ERPNext invoice',
     'invoice_cancel' => 'Cancel ERPNext invoice',
     'invoice_credit' => 'Post ERPNext credit note',
-    'invoice_credit_confirm' => 'For an unpaid tax-exempt invoice, the credit reduces the amount due. For a fully paid invoice, it creates a customer credit. Leave the amount blank to credit the full invoice amount.',
+    'invoice_credit_confirm' => 'The credit reduces the amount due. If a verified payment exists and the credit exceeds the open balance, the excess stays available as a customer credit. Leave the amount blank to credit the full invoice amount.',
     'invoice_credit_amount' => 'Credit amount in CHF',
     'delivery' => [
         'invoice' => 'Test invoice delivery on DEV',
@@ -100,6 +103,7 @@ return [
         'api_secret' => 'API secret',
     ],
     'errors' => [
+        'expense_credit_state' => 'The supplier credit for this ERPNext expense could not be confirmed. Check the invoice and its allocations.',
         'expense_attachments' => 'The expense receipts could not be confirmed. Check the storage, use PDF/JPEG/PNG and review the file sizes (10 MiB per file, 20 MiB in total).',
         'expense_no_attachments' => 'This expense has no stored receipts.',
         'pdf_unavailable' => 'The ERPNext invoice PDF is currently unavailable. Check the Swiss QR bill settings.',

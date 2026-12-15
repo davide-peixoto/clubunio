@@ -108,6 +108,15 @@ class BexioArchiveVerificationTest(unittest.TestCase):
         with self.assertRaisesRegex(InvalidArchive, "duplicate_document_or_original"):
             self.load(changed)
 
+    def test_pdf_byte_changes_alone_do_not_infer_a_document_revision(self):
+        before = self.package("baseline", [(row(), PDF), (row("43"), PDF)])
+        after = self.package("later", [(row(), NEW_PDF),
+            (row("43", modified="2026-12-16T10:00:00Z"), NEW_PDF)], newer=True)
+        self.assertEqual([
+            {"baseline_row": 1, "current_row": 1, "reasons": ["original_bytes_changed"]},
+            {"baseline_row": 2, "current_row": 2, "reasons": ["original_bytes_changed", "unexplained_provider_modification"]},
+        ], delta(self.load(before), self.load(after)))
+
     def test_rejects_traversal_case_alias_and_symlink(self):
         archive = self.package("baseline", [(row(), PDF)])
         for name in ("../outside.pdf", r"\outside.pdf", "CON.pdf", "con.pdf", "Receipt-0.pdf"):

@@ -7,11 +7,9 @@
   öffentliche HTTPS-Verbindung wurden geprüft. Ein unbekannter Club-Host
   im reservierten Namensraum liefert 404.
 - Ein separates Let's-Encrypt-Zertifikat für genau diesen Wildcard-Namen
-  endet am 13.03.2027. Die Ausstellung verwendete DNS-01 mit einem einzelnen
-  temporären TXT-Eintrag. Der Eintrag wurde nach der Ausstellung entfernt.
-  Die Verlängerung verwendet ein eigenes Certbot-Verzeichnis. Für die
-  automatische Verlängerung fehlt eine auf die Challenge begrenzte
-  DNS-Berechtigung oder eine entsprechende DNS-Delegation.
+  endet am 13.03.2027 um 12:57:47 UTC. Die Ausstellung verwendete DNS-01 mit
+  einem einzelnen temporären TXT-Eintrag. Der Eintrag wurde nach der
+  Ausstellung entfernt.
 - Der VPS hat einen separaten HTTPS-VHost für die generierten Site-Namen.
   Der Pi erreicht den VHost über einen auf den Loopback-Port 19086 begrenzten
   Rückwärtstunnel. Der SSH-Key kann weder einen Shellbefehl starten noch
@@ -25,6 +23,45 @@
   Sicherung angewandt. Die Auslieferungsprobe verglich 767 bestehende
   Routen und bestätigte die drei zusätzlichen ERPNext-Routen. Die
   bestehende TLS-Bindung des PostgreSQL-Tunnels wurde erhalten.
+
+### Automatische Zertifikatserneuerung
+
+Die lesende Abnahme vom 16.12.2026 bestätigte das Wildcard-Zertifikat auf dem
+VPS und beim öffentlichen SNI-Aufruf mit TLS 1.3. Die registrierte DEV-Site
+antwortete mit `pong`, ein unbekannter Host mit HTTP 404.
+
+Der DEV-Zertifikatssatz `clubunio-erp-pilot-dev` liegt in
+`/etc/letsencrypt-clubunio-erp-pilot-dev`. Der konfigurierte manuelle
+DNS-01-Hook legt die Challenge lokal ab und wartet auf Bedienereingriff.
+Der Standardtimer ruft Certbot im Standardverzeichnis auf. Der DEV-Satz
+braucht einen eigenen Erneuerungslauf mit expliziten Verzeichnissen.
+[Certbot-Dokumentation](https://eff-certbot.readthedocs.io/en/stable/using.html#renewing-certificates)
+
+Cloudflare bestätigte am exakten Namen
+`_acme-challenge.clubs.erp-dev.clubunio.com` einen leeren Recordbestand.
+Die Betriebsfreigabe braucht einen autorisierten DEV-DNS-Dienst und die
+Delegation ausschliesslich dieses Namens. Der Erneuerungsdienst muss den
+TXT-Wert der jeweiligen Challenge veröffentlichen und nach der Validierung
+gezielt entfernen können. Zugangsdaten sollen auf diesen Challenge-Namen
+oder eine ausschliesslich dafür verwendete Zone begrenzt sein. Cloudflare
+`DNS Write` für `clubunio.com` würde die gesamte gemeinsam genutzte Zone
+freigeben. Eine separat verwaltete Cloudflare-Subzone benötigt Enterprise.
+[DNS-01-Delegation](https://letsencrypt.org/docs/challenge-types/#dns-01-challenge) ·
+[Cloudflare-Tokenrechte](https://developers.cloudflare.com/fundamentals/api/reference/template/) ·
+[Cloudflare-Subzonen](https://developers.cloudflare.com/dns/zone-setups/subdomain-setup/setup/)
+
+Der DEV-VHost `/etc/nginx-rc/conf.d/clubunio-erp-pilot-dev.conf` lädt die
+PEM-Dateien über feste Pfade. Auf dem VPS bedient der gemeinsame Dienst
+`nginx-rc.service` den öffentlichen Port 443 mit einem einzigen
+Masterprozess. Der vorhandene VHost hat keine separat neu ladbare
+systemd-Einheit. Eine automatische Aktivierung benötigt daher eine
+freigegebene TLS-Terminierung für DEV oder eine ausdrückliche Freigabe des
+gemeinsamen Reloads. [NGINX-Prozesssteuerung](https://nginx.org/en/docs/control.html)
+
+Sobald beide Betriebsfreigaben vorliegen, den Certbot-Staginglauf für
+genau diesen Zertifikatssatz prüfen. Zur Abnahme gehören die autoritative
+TXT-Auflösung und das anschliessende Entfernen des Challenge-Werts, die
+erneuerte Wildcard per öffentlichem SNI und der HTTPS-Ping der DEV-Site.
 
 ## Bereitstellung und Login
 

@@ -37,3 +37,13 @@ Speicherort.
 Der Abgleich deckt die gelieferten PDF-Originale und Dokumentwerte ab.
 Echte Firmenexporte, separate Zahlungs- und Buchungsjournaldateien sowie
 deren Vollständigkeitsabnahme sind eigene Schritte vor einer Umschaltung.
+
+Die DEV-Probe mit einem synthetischen Original aus «SVS Api Test» zeigte bei
+zwei API-Abrufen dieselben Rechnungsfelder und zwei pixelgleiche Seiten.
+Die PDF-Erstellzeit und die Dateiprüfsumme änderten sich. Eine Abweichung der
+Prüfsumme belegt daher nur andere Dateibytes. Der Bericht meldet sie getrennt
+von einer Belegänderung ohne bestätigten Zeitpunkt. Beide Originale
+aufbewahren und Dateiänderungen getrennt von Rechnungsdaten beurteilen. Der
+Antwortwert `updated_at` des Testbelegs enthielt keinen Zeitzonenoffset.
+Für die Manifestnormalisierung muss die Quellzeitzone aus dem Exportvertrag
+eindeutig belegt sein. [Bexio-Rechnungs-API](https://docs.bexio.com/#operation/v2ShowInvoice)

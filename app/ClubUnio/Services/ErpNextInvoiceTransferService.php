@@ -65,7 +65,7 @@ class ErpNextInvoiceTransferService
     {
         $db = DB::connection('clubunio');
         $db->transaction(function () use ($actor, $tenant, $id, $revision, $amountCents): void {
-            [$row] = $this->creditContext($actor, $tenant, $id, $revision);
+            [$row, $config] = $this->creditContext($actor, $tenant, $id, $revision);
             $requested = $amountCents ?? (int) $row->total_cents;
             abort_unless($requested > 0 && $requested <= (int) $row->total_cents, 422, trans('erpnext.errors.amount'));
             if ($row->credit_requested_on !== null) {
@@ -74,13 +74,31 @@ class ErpNextInvoiceTransferService
                 return;
             }
             $state = $this->syncLocked($tenant, $row)?->state;
-            abort_unless(in_array($state, ['open', 'paid'], true), 409, trans('erpnext.errors.credit_state'));
+            abort_unless(in_array($state, ['open', 'paid', 'part_paid'], true), 409, trans('erpnext.errors.credit_state'));
             $query = self::query($tenant)->where('invoice_id', $id)->whereNull('credit_requested_on');
-            $typed = $state === 'paid' || $requested !== (int) $row->total_cents;
+            $mode = match ($state) {
+                'paid' => 'customer',
+                'part_paid' => 'mixed',
+                default => 'invoice',
+            };
+            $settlement = [];
+            if ($mode === 'mixed') {
+                $quote = $this->client->invoiceCreditQuote($config, [
+                    'document' => $row->remote_id, 'reference' => $row->reference,
+                    'company' => $config['company'], 'total_cents' => (int) $row->total_cents,
+                ]);
+                abort_unless(($quote['document'] ?? null) === $row->remote_id && ($quote['reference'] ?? null) === $row->reference
+                    && is_int($quote['original_open_cents'] ?? null) && $quote['original_open_cents'] > 0
+                    && $quote['original_open_cents'] < (int) $row->total_cents
+                    && is_string($quote['receipt_sha256'] ?? null) && preg_match('/\A[0-9a-f]{64}\z/D', $quote['receipt_sha256']),
+                    409, trans('erpnext.errors.credit_state'));
+                $settlement = ['credit_original_open_cents' => $quote['original_open_cents'], 'credit_receipt_sha256' => $quote['receipt_sha256']];
+            }
+            $typed = $mode !== 'invoice' || $requested !== (int) $row->total_cents;
             $query->update(['credit_requested_on' => now('Europe/Zurich')->toDateString()] + ($typed ? [
                 'credit_amount_cents' => $requested,
-                'credit_settlement_mode' => $state === 'paid' ? 'customer' : 'invoice',
-            ] : []));
+                'credit_settlement_mode' => $mode,
+            ] : []) + $settlement);
         });
 
         return $db->transaction(function () use ($actor, $tenant, $id, $revision, $db): object {
@@ -91,8 +109,13 @@ class ErpNextInvoiceTransferService
             }
             $creditAmount = (int) ($row->credit_amount_cents ?? $row->total_cents);
             $mode = $row->credit_settlement_mode ?? 'invoice';
-            $remaining = $mode === 'customer' ? 0 : (int) $row->total_cents - $creditAmount;
+            $originalOpen = $mode === 'mixed' ? (int) $row->credit_original_open_cents : ($mode === 'customer' ? 0 : (int) $row->total_cents);
+            $applied = min($originalOpen, $creditAmount);
+            $remaining = $originalOpen - $applied;
             $additional = isset($row->credit_amount_cents) ? ['credit_cents' => $creditAmount, 'settlement_mode' => $mode] : [];
+            if ($mode === 'mixed') {
+                $additional += ['original_open_cents' => $originalOpen, 'receipt_sha256' => $row->credit_receipt_sha256];
+            }
             $result = $this->client->invoiceCredit($config, [
                 'document' => $row->remote_id, 'reference' => $row->reference, 'credit_reference' => $reference,
                 'company' => $config['company'], 'total_cents' => (int) $row->total_cents,
@@ -103,10 +126,13 @@ class ErpNextInvoiceTransferService
                 && ($result['total_cents'] ?? null) === $creditAmount
                 && ($result['outstanding_cents'] ?? null) === $remaining
                 && (!$additional || (($result['settlement_mode'] ?? null) === $mode
-                    && ($result['customer_credit_cents'] ?? null) === ($mode === 'customer' ? $creditAmount : 0)))
+                    && ($result['customer_credit_cents'] ?? null) === $creditAmount - $applied))
+                && ($mode !== 'mixed' || (($result['original_open_cents'] ?? null) === $originalOpen
+                    && ($result['applied_cents'] ?? null) === $applied
+                    && ($result['receipt_sha256'] ?? null) === $row->credit_receipt_sha256))
                 && is_string($result['document'] ?? null) && $result['document'] !== $row->remote_id,
                 409, trans('erpnext.errors.identity'));
-            $current = $this->syncLocked($tenant, $row);
+            $current = $this->syncLocked($tenant, $row, verifiedCreditId: $result['document']);
             abort_unless(in_array($current?->state, ['credited', 'part_credited'], true)
                 && $current->credit_remote_id === $result['document'],
                 409, trans('erpnext.errors.identity'));
@@ -114,7 +140,8 @@ class ErpNextInvoiceTransferService
                 $db->table('clubora.object_changes')->insert([
                     'tenant_id' => $tenant->id, 'actor_id' => $actor->id, 'object_type' => 'invoices', 'object_id' => $id,
                     'after_value' => json_encode(['erpnext_state' => $current->state, 'reference' => $reference,
-                        'document' => $current->credit_remote_id], JSON_THROW_ON_ERROR),
+                        'document' => $current->credit_remote_id, 'credit_cents' => $creditAmount,
+                        'applied_cents' => $applied, 'customer_credit_cents' => $creditAmount - $applied], JSON_THROW_ON_ERROR),
                 ]);
             }
 
@@ -133,7 +160,7 @@ class ErpNextInvoiceTransferService
         abort_unless($row?->remote_id && $row->origin === $config['origin'] && isset($config['site_id'])
             && $invoice->active && !$invoice->legacy_id && !$invoice->bexio_invoice_id && $invoice->tax_mode === 'exempt'
             && $invoice->workflowStatus?->code === 'released' && (int) $invoice->revision === $revision
-            && in_array($row->state, ['open', 'paid', 'credited', 'part_credited'], true)
+            && in_array($row->state, ['open', 'part_paid', 'paid', 'credited', 'part_credited'], true)
             && (int) $row->total_cents === app(InvoiceTaxService::class)->summary($invoice)['total_cents'],
             409, trans('erpnext.errors.credit_state'));
 
@@ -241,7 +268,7 @@ class ErpNextInvoiceTransferService
         });
     }
 
-    private function syncLocked(Tenant $tenant, object $row, ?Invoice $invoice = null): ?object
+    private function syncLocked(Tenant $tenant, object $row, ?Invoice $invoice = null, ?string $verifiedCreditId = null): ?object
     {
         $config = $this->configuration->verifiedConnection($tenant);
         abort_unless($config['origin'] === $row->origin, 409, trans('erpnext.errors.destination'));
@@ -297,25 +324,33 @@ class ErpNextInvoiceTransferService
         $status = ErpNextClient::documentState($remote, $total);
         $credit = [];
         if (($row->credit_requested_on ?? null) !== null
+            && (($row->credit_settlement_mode ?? null) !== 'mixed' || $verifiedCreditId !== null || ($row->credit_remote_id ?? null) !== null)
             && (in_array($status, ['paid', 'part_paid'], true) || ($row->credit_remote_id ?? null) !== null)) {
             $reference = $this->configuration->reference($tenant, 'credit-note', (int) $row->invoice_id);
             $return = $this->client->find($config, 'Sales Invoice', $reference);
             $mode = $row->credit_settlement_mode ?? 'invoice';
             $amount = (int) ($row->credit_amount_cents ?? $total);
-            $maximumRemaining = $mode === 'customer' ? 0 : $total - $amount;
-            if ($return !== null || $mode !== 'customer' || ($row->credit_remote_id ?? null) !== null) {
+            $maximumRemaining = match ($mode) {
+                'customer' => 0,
+                'mixed' => max(0, (int) $row->credit_original_open_cents - $amount),
+                default => $total - $amount,
+            };
+            if ($return !== null || $mode === 'invoice' || ($row->credit_remote_id ?? null) !== null) {
                 $remaining = ErpNextClient::moneyCents($remote['outstanding_amount'] ?? null);
                 abort_unless(in_array($status, ['part_paid', 'paid'], true) && $return !== null
                 && $remaining >= 0 && $remaining <= $maximumRemaining && (string) ($return['docstatus'] ?? '') === '1'
                 && (string) ($return['is_return'] ?? '') === '1' && ($return['return_against'] ?? null) === $remoteId
                 && ($return['custom_clubunio_reference'] ?? null) === $reference && ($return['posting_date'] ?? null) === $row->credit_requested_on
                 && ($return['currency'] ?? null) === 'CHF' && ($return['company'] ?? null) === $config['company']
-                && (int) ($return['update_outstanding_for_self'] ?? 0) === ($mode === 'customer' ? 1 : 0)
+                && (int) ($return['update_outstanding_for_self'] ?? 0) === ($mode === 'invoice' ? 0 : 1)
+                && ($mode !== 'mixed' || (ErpNextClient::moneyCents($return['outstanding_amount'] ?? null) <= 0
+                    && ErpNextClient::moneyCents($return['outstanding_amount'] ?? null) >= -max(0, $amount - (int) $row->credit_original_open_cents)))
                 && ErpNextClient::moneyCents($return['grand_total'] ?? null) === -$amount
                 && is_string($return['name'] ?? null) && preg_match('/\\A[A-Za-z0-9_.-]{1,140}\\z/D', $return['name'])
+                && ($verifiedCreditId === null || $verifiedCreditId === $return['name'])
                 && (($row->credit_remote_id ?? null) === null || $row->credit_remote_id === $return['name']),
                 409, trans('erpnext.errors.credit_state'));
-                $status = $mode === 'invoice' && $amount < $total ? 'part_credited' : 'credited';
+                $status = $maximumRemaining > 0 ? 'part_credited' : 'credited';
                 $credit['credit_remote_id'] = $return['name'];
             }
         }
