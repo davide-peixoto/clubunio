@@ -38,6 +38,7 @@ class AssistantActionTools
 
     private const OPERATIONS = [
         'prepare_bexio_transfer' => ['invoices', 'send'],
+        'prepare_erpnext_transfer' => ['invoices', 'send'],
         'prepare_contribution_draft' => ['contributions', 'create'],
         'prepare_member_contact' => ['members', 'update'],
         'prepare_registration_review' => ['registrations', 'approve'],
@@ -66,7 +67,7 @@ class AssistantActionTools
                 default => [],
             };
             $definitions[] = ['type' => 'function', 'name' => $name, 'strict' => true,
-                'description' => __(('assistant.action.'.$name)), 'parameters' => $this->objectSchema($properties)];
+                'description' => trans('assistant.action.'.$name), 'parameters' => $this->objectSchema($properties)];
         }
 
         return $definitions;
@@ -90,6 +91,19 @@ class AssistantActionTools
                             $this->change('contribution_cents', null, $prepared['total_cents']), $this->change('bexio_contact', null, $prepared['contact_id']),
                             $this->change('line_count', null, $prepared['line_count'])],
                         'effects' => [__('assistant.action.effect.bexio_transfer')]]];
+            }
+            if ($name === 'prepare_erpnext_transfer') {
+                $prepared = app(AssistantErpNextInvoiceTools::class)->prepare($actor, $tenant, $data['id']);
+                $fingerprint = $prepared['fingerprint'];
+                if (array_key_exists('_revision', $arguments)) {
+                    $this->checkRevision($arguments['_revision'], $fingerprint);
+                }
+
+                return ['operation' => $name, 'arguments' => $data + ['_revision' => $fingerprint],
+                    'revision' => $fingerprint, 'preview' => ['title' => trans('assistant.action.prepare_erpnext_transfer'),
+                        'changes' => [$this->change('id', $data['id'], $data['id']), $this->change('subject', null, $prepared['company']),
+                            $this->change('contribution_cents', null, $prepared['total_cents']), $this->change('line_count', null, $prepared['line_count'])],
+                        'effects' => [trans('assistant_billing.erpnext_effect')]]];
             }
             $state = $this->inspect($actor, $tenant, $name, $data, false);
             $revision = $this->fingerprint($actor, $tenant, $name, $data, $state['snapshot']);
@@ -120,6 +134,15 @@ class AssistantActionTools
                 }
 
                 return $result;
+            });
+        }
+
+        if ($operation === 'prepare_erpnext_transfer') {
+            return $this->freshContext(function () use ($actor, $tenant, $operation, $arguments) {
+                $actor = $this->authorize($actor, $tenant, $operation, $arguments);
+                $data = $this->normalize($operation, $arguments);
+
+                return app(AssistantErpNextInvoiceTools::class)->transfer($actor, $tenant, $data['id'], $arguments['_revision']);
             });
         }
 

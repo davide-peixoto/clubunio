@@ -12,9 +12,13 @@ use App\ClubUnio\Services\AccountingProvider;
 use App\ClubUnio\Services\ErpNextExpenseTransferService;
 use App\ClubUnio\Services\ErpNextInvoiceTransferService;
 use App\ClubUnio\Services\ErpNextInvoiceDeliveryTrial;
+use App\ClubUnio\Services\ErpNextInvoiceSmtpSink;
+use App\ClubUnio\Services\MessageDeliveryGate;
+use App\ClubUnio\Services\InvoiceWorkflowService;
 use App\ClubUnio\Services\ModulePermissionService;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
@@ -27,7 +31,8 @@ class ErpNextDocumentActions
                 fn (Invoice $record) => $record->active && ! $record->legacy_id && ! $record->bexio_invoice_id
                     && $record->workflowStatus?->code === 'released'),
             self::postingActions($invoice, 'invoice', ErpNextInvoiceTransferService::class, 'send'),
-            [self::creditInvoice($invoice), self::deliverInvoice($invoice, false), self::deliverInvoice($invoice, true)],
+            [self::creditInvoice($invoice), self::deliverInvoice($invoice, false), self::deliverInvoice($invoice, true),
+                self::deliverInvoice($invoice, false, smtp: true), self::deliverInvoice($invoice, true, smtp: true)],
         );
     }
 
@@ -115,45 +120,56 @@ class ErpNextDocumentActions
                 }
 
                 return ErpNextInvoiceTransferService::query($tenant)->where('invoice_id', $record->id)
-                    ->where('origin', $site->origin)->where('state', 'open')->whereNotNull('remote_id')->exists();
+                    ->where('origin', $site->origin)->whereIn('state', ['open', 'paid'])
+                    ->whereNotNull('remote_id')->whereNull('credit_remote_id')->exists();
             })
-            ->requiresConfirmation()->modalDescription(trans('erpnext.invoice_credit_confirm'))
-            ->action(fn () => self::run(fn ($actor, $tenant) => app(ErpNextInvoiceTransferService::class)
-                ->credit($actor, $tenant, $invoice()->id, $invoice()->revision)));
+            ->modalDescription(trans('erpnext.invoice_credit_confirm'))
+            ->schema([TextInput::make('amount')->label(trans('erpnext.invoice_credit_amount'))->rules(['nullable', 'regex:/^[0-9]{1,9}(?:[.,][0-9]{1,2})?$/'])])
+            ->action(fn (array $data) => self::run(fn ($actor, $tenant) => app(ErpNextInvoiceTransferService::class)
+                ->credit($actor, $tenant, $invoice()->id, $invoice()->revision,
+                    filled($data['amount'] ?? null) ? app(InvoiceWorkflowService::class)->cents(str_replace(',', '.', $data['amount'])) : null)));
     }
 
-    private static function deliverInvoice(callable $invoice, bool $reminder): Action
+    private static function deliverInvoice(callable $invoice, bool $reminder, bool $smtp = false): Action
     {
         $operation = $reminder ? 'reminder' : 'invoice';
 
-        return Action::make('erpNextTrial'.ucfirst($operation))->label(trans('erpnext.delivery.'.$operation))
-            ->visible(function () use ($invoice): bool {
+        $label = 'erpnext.delivery.'.($smtp ? 'smtp_' : '');
+
+        return Action::make(($smtp ? 'erpNextSmtp' : 'erpNextTrial').ucfirst($operation))->label(trans($label.$operation))
+            ->visible(function () use ($invoice, $smtp): bool {
                 [$actor, $tenant] = self::context();
                 $site = app(ErpNextSites::class)->activeSite((int) $tenant->id);
                 $permissions = app(ModulePermissionService::class);
                 if (!ErpNextInvoiceDeliveryTrial::enabled() || !$site || AccountingProvider::current($tenant) !== AccountingProvider::ERPNEXT
+                    || ($smtp && (!ErpNextInvoiceSmtpSink::configured() || !app(MessageDeliveryGate::class)->allowed()))
                     || !$permissions->allows($actor, $tenant, 'invoices', 'send')
                     || !$permissions->allows($actor, $tenant, 'invoices', 'download')) {
                     return false;
                 }
 
                 $row = ErpNextInvoiceTransferService::query($tenant)->where('invoice_id', $invoice()->id)
-                    ->where('origin', $site->origin)->whereIn('state', ['open', 'part_paid'])->first();
+                    ->where('origin', $site->origin)->whereIn('state', ['open', 'part_paid', 'part_credited'])->first();
 
-                return $row && ($row->credit_requested_on ?? null) === null;
+                return $row && ErpNextInvoiceDeliveryTrial::canDeliverState($row);
             })
-            ->requiresConfirmation()->modalDescription(trans('erpnext.delivery.confirm'))
-            ->action(function () use ($invoice, $reminder): void {
+            ->requiresConfirmation()->modalDescription(trans($label.'confirm'))
+            ->action(function () use ($invoice, $reminder, $smtp, $label): void {
                 [$actor, $tenant] = self::context();
                 try {
-                    app(ErpNextInvoiceDeliveryTrial::class)->deliver($actor, $tenant, $invoice()->id, $invoice()->revision, $reminder);
+                    $delivery = app(ErpNextInvoiceDeliveryTrial::class);
+                    if ($smtp) {
+                        $delivery->deliverSmtp($actor, $tenant, $invoice()->id, $invoice()->revision, $reminder);
+                    } else {
+                        $delivery->deliver($actor, $tenant, $invoice()->id, $invoice()->revision, $reminder);
+                    }
                 } catch (HttpExceptionInterface $e) {
                     abort_if(in_array($e->getStatusCode(), [403, 404], true), $e->getStatusCode());
                     Notification::make()->title($e->getMessage())->warning()->send();
 
                     return;
                 }
-                Notification::make()->title(trans('erpnext.delivery.confirmed'))->success()->send();
+                Notification::make()->title(trans($label.'confirmed'))->success()->send();
             });
     }
 

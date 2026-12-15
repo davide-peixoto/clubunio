@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 from bexio_opening_import import (
-    InvalidPlan, expected_bookings, journal_payload, load_plan, metadata,
+    InvalidPlan, expected_bookings, journal_payload, load_plan, matched_advance_invoice, metadata,
     native_cents, reconcile_unapplied_cash, validate_frappe_target,
 )
 from native_bexio_opening_probe import COMPANY, CUTOFF, SITE_ID
@@ -66,6 +66,33 @@ class TestOpeningImport(unittest.TestCase):
         self.assertEqual("0003", json.loads(metadata(parsed, "pin", original))["source_id"])
         self.assertEqual("000012", json.loads(metadata(parsed, "pin", original))["payment_reference"])
         self.assertEqual(-200, json.loads(metadata(parsed, "pin", credit))["outstanding_cents"])
+
+    def test_advance_match_requires_exact_valid_reference_party_and_control_account(self):
+        value = plan()
+        invoice, advance = value["open_item_recipes"]
+        invoice.update(document_type="invoice", payment_reference="21000 0000003139471430009017")
+        advance.update(document_type="unapplied_cash", payment_reference="210000000003139471430009017")
+        self.assertIs(matched_advance_invoice(value, advance), invoice)
+
+        for field, invalid in [("source_party", "0987"), ("target_party", "Customer-2"), ("outstanding_cents", -5000)]:
+            with self.subTest(field=field), self.assertRaisesRegex(InvalidPlan, "advance_invoice_incompatible"):
+                matched_advance_invoice(value, {**advance, field: invalid})
+        wrong_account = [{**advance["journal_lines"][0], "account": "Other Debtors"}, advance["journal_lines"][1]]
+        with self.assertRaisesRegex(InvalidPlan, "advance_invoice_incompatible"):
+            matched_advance_invoice(value, {**advance, "journal_lines": wrong_account})
+        with self.assertRaisesRegex(InvalidPlan, "advance_reference_unconfirmed"):
+            matched_advance_invoice(value, {**advance, "payment_reference": "1234"})
+        with self.assertRaisesRegex(InvalidPlan, "invalid_qr_reference"):
+            matched_advance_invoice(value, {**advance, "payment_reference": "210000000003139471430009018"})
+
+    def test_advance_match_never_picks_the_first_of_multiple_invoices(self):
+        value = plan()
+        invoice, advance = value["open_item_recipes"]
+        invoice.update(document_type="invoice", payment_reference="210000000003139471430009017")
+        advance.update(document_type="unapplied_cash", payment_reference="210000000003139471430009017")
+        value["open_item_recipes"].append({**invoice, "reference": reference("f"), "source_id": "0005"})
+        with self.assertRaisesRegex(InvalidPlan, "advance_invoice_ambiguous"):
+            matched_advance_invoice(value, advance)
 
     def test_tampering_and_cross_site_plan_are_rejected(self):
         raw = json.dumps(plan()).encode()

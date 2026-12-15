@@ -1,5 +1,27 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## ERPNext-Abläufe auf DEV (16.12.2026)
+
+- [x] Teil- und Vollgutschrift für steuerfreie CHF-Rechnungen, einschliesslich
+  Kundenguthaben bei vollständig durch bestätigte Zahlungen beglichenen Belegen.
+- [x] Vereinsgebundene ERPNext-Artikel- und Steuerzuordnung, belastbare
+  Steuerprüfung vor Buchung und steuerhaltiger QR-Druck.
+- [x] Abgleich eines bestätigten importierten Vorschusses anhand einer
+  eindeutigen Referenz und unveränderlicher Importnachweis nach der Zuordnung.
+- [x] Integrität von Bexio-Originaldateien und Änderungen seit Stichtag lokal
+  mit getrennt prüfbaren Archivmanifesten abgleichen.
+- [x] Sponsorenentwurf, Buchung, Storno und PDF auf ERPNext. Der Assistent kann
+  einen verwalteten Rechnungsentwurf zur Bestätigung vorlegen und Salden lesen.
+- [x] Rechnungs- und Mahnversand über den isolierten lokalen SMTP-Sink
+  mit Zustellnachweis und Sperre bei unklarem Versandergebnis geprüft.
+- [ ] Abnahme mit freigegebenem echtem Bexio-Export und Zustellung an ein
+  ausdrücklich benanntes internes Postfach.
+- [ ] Fachliche Freigabe konkreter Vereinskonten und Steuervorlagen,
+  Fünfrappenrundung mit Steuer, steuerhaltige und mehrfache Gutschriften,
+  Gutschriften bei gemischter Teilzahlung sowie Rückerstattungen.
+
+[Finanzabnahme und DEV-Rückweg](CLUBUNIO-FINANCE-DEV-REHEARSAL.md)
+
 ## Vereinsbuchhaltung und CMS-Abnahme auf DEV (15.12.2026)
 
 - [x] Finanzübersicht um Liquidität, gebuchtes Ergebnis und Kostenstellenbudget

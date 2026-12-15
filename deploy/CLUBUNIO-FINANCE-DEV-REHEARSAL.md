@@ -1,5 +1,55 @@
 # ClubUnio-Finanzpaket für DEV
 
+## DEV-Stand vom 16.12.2026
+
+Das Paket ergänzt vier additive PostgreSQL-Migrationen für ERPNext-Sponsorenbelege,
+Teil- und Kundengutschriften, eingefrorene Steuerzuordnungen und SMTP-Zustellversuche.
+Die SQL-Probe wurde auf der DEV-Datenbank zurückgerollt. Vor der Anwendung wurde
+die verschlüsselte DEV-Sicherung vollständig geprüft. Bestehende Rechnungszeilen,
+Rechnungszuordnungen und Sponsorenbelege bestanden den Vorher-/Nachher-Abgleich.
+Das ClubUnio-Release liegt auf dem Pi unter
+`20261216-clubunio-erpnext-dev-workflows`. Der getrennte DEV-Frappe-Pool führt
+die ergänzten Module `finance`, `fiscal`, `invoice_print` und `sponsor`.
+
+Für den Sponsorenlauf bestätigt die Geschäftsstelle pro ERPNext-Site einen
+Dienstleistungsartikel und ein passendes Ertragskonto. Der Ablauf übernimmt eine
+freigegebene Zusage samt Empfänger, Betrag und Anlass und führt genau eine
+ERPNext-Bindung pro Zusage. Entwurf, Buchung, Storno und QR-PDF verwenden eigene
+Sponsorenreferenzen. Die native Rückrollprobe bestätigte Buchung und Storno
+ohne zusätzliche Zahlung oder doppelte Hauptbuchung. Der Assistent legt
+einen freigegebenen ClubUnio-Beleg mit Firma, Betrag und Positionszahl zur
+Bestätigung vor. Eine Änderung der Rechnung oder ihrer Zuordnungen macht den
+Vorschlag ungültig. Der Statusabgleich liest den bestätigten ERPNext-Stand.
+
+Für steuerfreie CHF-Rechnungen verarbeitet ERPNext eine Teil- oder Vollgutschrift.
+Bei einer vollständig durch gebuchte Bargeld- oder Bankzahlungen gedeckten
+Rechnung steht die Gutschrift als zuordenbares Kundenguthaben bereit. Die Probe
+bestätigte CHF 19.00 Gutschrift und CHF 49.77 verbleibenden Restbetrag auf einer
+offenen Rechnung. Teilbezahlte Rechnungen mit gemischter Zuordnung, mehrere
+Gutschriften und Rückerstattungen benötigen einen eigenen Ablauf.
+
+Die Steuerprobe bestätigte CHF 310.70 brutto und CHF 10.70 gebuchte Steuer mit
+drei ausdrücklich zugeordneten Vorlagen. Der produktive fachliche Abgleich der
+Vereinskonten, Schweizer Kennziffern und Fünfrappenrundung bleibt ein eigener
+Schritt. Der SMTP-Sink prüft die synthetische Empfängeradresse, den PDF-Anhang
+und einen eindeutigen Zustellversuch, einschliesslich verlorenem SMTP-Abschlusssignal.
+Die DEV-Runtime hält den SMTP-Sink standardmässig ausgeschaltet. Reale
+Empfänger erfordern einen freigegebenen Versandweg.
+
+Der Auftrag für bereits gebuchte Vorschüsse erkennt eine eindeutige
+QRR-/SCOR-Zuordnung und prüft Debitor, Firma und Sammelkonto. Der Operator
+startet zunächst die Vorschau und bestätigt die Anwendung. Die Wiederholung
+erkennt die bestehende Zahlungsjournalbindung. Der historische Importnachweis
+bleibt prüfbar. Separate Quelljournale und freigegebene Vereinsexporte
+sind Voraussetzung für die echte Migrationsabnahme.
+[Bexio-Archive und Änderungen](erpnext-club-finance-dev/bexio-archive.md) ·
+[Vorschüsse zuordnen](erpnext-club-finance-dev/README.md)
+
+Für den Rückweg die bisherige ClubUnio-DEV-Release-Verknüpfung
+`20261215-clubunio-erpnext-dev-parity-mobile` und die gesicherten
+Frappe-Module verwenden und die HTTPS-Proben erneut durchführen.
+Nachweise und neue Verknüpfungen bleiben für den Abgleich erhalten.
+
 ## Bestätigte Salden
 
 Die additive Migration `2026_12_13_010000_erpnext_confirmed_balances.php`
@@ -187,7 +237,7 @@ Ereignisse und berücksichtigt die Herkunft älterer Belege.
 | Vereinsablauf | ERPNext-Stand im DEV-Paket |
 | --- | --- |
 | Mitglieder, Firmen und Lieferanten | Verwaltete Sites gleichen aktive Mitglieder als Kunden ab. Das Dossier hält bestätigte ERPNext-Nummern fest. Lieferanten werden bei der Spesenübertragung oder auf Anstoss verknüpft. Das Dossier unterstützt eine bestätigte Schweizer Postadresse für die aktuell nominierte Vertretung eines Mitglieds oder einer Firma. |
-| Ausgangsrechnung | Schweizer QR-Referenz, Entwurf, Buchung, Storno und volle Gutschrift für eine unbezahlte, steuerfreie CHF-Rechnung sind geprüft. Gebuchte Rechnungen können als ERPNext-PDF angesehen und heruntergeladen werden. Die DEV-Versandprobe verarbeitet Rechnung und Mahnung über einen lokalen Testtransport. Die Fachfreigabe für realen Versand, steuerpflichtige Belege, Teilgutschriften und bezahlte Rechnungen ist offen. |
+| Ausgangsrechnung | Schweizer QR-Referenz, Entwurf, Buchung, Storno und Gutschriften für steuerfreie CHF-Rechnungen sind geprüft. Eine Teilgutschrift mindert die Forderung. Bei nachgewiesener vollständiger Zahlung entsteht Kundenguthaben. Gebuchte Rechnungen können als ERPNext-PDF angesehen und heruntergeladen werden. Die DEV-Versandprobe verarbeitet Rechnung und Mahnung über einen lokalen Testtransport. Teilbezahlte Rechnungen, mehrere Gutschriften pro Rechnung und der reale Versand stehen aus. |
 | Spesen und Kreditoren | Freigegebene CHF-Spesen lassen sich auf einer verwalteten DEV-Site als Kreditorenentwurf übertragen, als offene Verbindlichkeit buchen und ohne Zahlungs- oder Gutschriftzuordnung stornieren. Private Belege können zur bestätigten ERPNext-Zuordnung kopiert werden. Nach einem Timeout wird ein bereits angelegter Beleg oder Anhang wiedererkannt. Weitergehende Zahlungs- und Gutschriftabläufe stehen aus. |
 | Bank und Zahlungszuordnung | Für CAMT.053 und .054 ist die native Dateivorschau geprüft. Die native Probe ordnete einen bereits gebuchten Vorschuss einer Rechnung zu und wurde zurückgerollt. Die automatische Zuordnung braucht eine Trennung des unveränderlichen Importnachweises von späteren Verrechnungen. Überzahlungen und Zahlungsaufträge bleiben offen. |
 | Dashboard | Die ClubUnio-Ansicht zeigt offene und überfällige CHF-Forderungen, Bank- und Kassenbestand, gebuchtes Geschäftsjahresergebnis und gebuchte Ausgaben im Vergleich zum Jahresbudget. Der Budgetvergleich unterstützt freigegebene, eindeutige Kostenstellenbudgets. |

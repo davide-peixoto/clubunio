@@ -396,6 +396,10 @@ class SponsorRunBillingService
 
     public function pdf(Account $actor, Tenant $tenant, int $id)
     {
+        if (SponsorRunErpNextBilling::enabled($tenant)
+            && $this->table($tenant)->where('id', $id)->whereNotNull('erp_site_id')->exists()) {
+            return app(SponsorRunErpNextBilling::class)->pdf($actor, $tenant, $id);
+        }
         $this->authorize($actor, $tenant, 'download');
         $row = $this->get($actor, $tenant, $id);
         abort_unless($row->remote_id && hash_equals($row->connection_hash, $this->binding($tenant)), 404);

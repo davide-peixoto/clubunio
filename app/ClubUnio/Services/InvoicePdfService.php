@@ -84,6 +84,7 @@ class InvoicePdfService
         $config = $configuration->verifiedConnection($tenant);
         abort_unless(isset($config['site_id']) && $config['origin'] === $row->origin
             && $row->reference === $configuration->reference($tenant, 'invoice', $id), 409, trans('erpnext.errors.identity'));
+        $fiscal = app(ErpNextInvoiceMapping::class)->stored($row);
         $result = app(ErpNextClient::class)->invoicePdf($config, [
             'document' => $row->remote_id,
             'reference' => $row->reference,
@@ -91,7 +92,7 @@ class InvoicePdfService
             'total_cents' => (int) $row->total_cents,
             'qr_reference' => ErpNextQrReference::fromInvoiceReference($row->reference),
             'language' => str_starts_with(app()->getLocale(), 'en') ? 'en' : 'de',
-        ]);
+        ] + ($fiscal === null ? [] : ['fiscal' => $fiscal]));
         abort_unless(($result['document'] ?? null) === $row->remote_id && ($result['reference'] ?? null) === $row->reference,
             409, trans('erpnext.errors.identity'));
         $content = $result['content'] ?? null;
@@ -119,7 +120,7 @@ class InvoicePdfService
         }
 
         return ErpNextInvoiceTransferService::query($tenant)->whereIn('invoice_id', $ids)
-            ->where('origin', $site->origin)->whereIn('state', ['open', 'part_paid', 'paid', 'credited'])
+            ->where('origin', $site->origin)->whereIn('state', ['open', 'part_paid', 'paid', 'credited', 'part_credited'])
             ->whereNotNull('remote_id')->get()
             ->filter(fn (object $row): bool => is_string($row->remote_id) && preg_match('/\A[A-Za-z0-9_.-]{1,140}\z/D', $row->remote_id)
                 && ! in_array($row->remote_id, ['.', '..'], true))

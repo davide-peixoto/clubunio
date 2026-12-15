@@ -10,6 +10,9 @@ class TestMailGuard
 
     public function handle(MessageSending $event): ?bool
     {
+        if (($event->data['mailer'] ?? null) === ErpNextInvoiceSmtpSink::MAILER) {
+            return app(ErpNextInvoiceSmtpSink::class)->allows($event->message) ? null : false;
+        }
         if (\App\ClubUnio\Mobile\MobileIdentityMailGuard::recognizes($event)) {
             return app(\App\ClubUnio\Mobile\MobileIdentityMailGuard::class)->handle($event);
         }

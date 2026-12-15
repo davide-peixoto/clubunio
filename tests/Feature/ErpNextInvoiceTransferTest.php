@@ -8,8 +8,10 @@ use App\ClubUnio\Models\Invoice;
 use App\ClubUnio\Models\Tenant;
 use App\ClubUnio\Services\AccountingBalances;
 use App\ClubUnio\Services\ErpNextConfiguration;
+use App\ClubUnio\Services\ErpNextInvoiceMapping;
 use App\ClubUnio\Services\ErpNextInvoiceTransferService;
 use App\ClubUnio\Services\ErpNextInvoiceDeliveryTrial;
+use App\ClubUnio\Services\ErpNextInvoiceSmtpSink;
 use App\ClubUnio\Services\ErpNextQrReference;
 use App\ClubUnio\Services\ErpNextStatusReconciliation;
 use App\ClubUnio\Services\InvoicePdfService;
@@ -285,6 +287,72 @@ class ErpNextInvoiceTransferTest extends TestCase
         Http::assertSentCount($requests);
     }
 
+    public function test_mapped_article_and_inclusive_swiss_tax_are_verified_before_posting(): void
+    {
+        $this->useManagedSite();
+        $this->loseFirstInvoiceResponse = false;
+        $db = DB::connection('clubunio');
+        $db->statement('ALTER TABLE clubora.erpnext_invoice_transfers ADD COLUMN fiscal_snapshot TEXT');
+        $db->statement('ALTER TABLE clubora.invoice_lines ADD COLUMN tax_snapshot TEXT');
+        $db->statement('ALTER TABLE clubora.invoice_lines ADD COLUMN bexio_product_id TEXT');
+        $db->statement('ALTER TABLE clubora.invoice_lines ADD COLUMN erpnext_article_code TEXT');
+        $db->table('clubora.invoices')->where('id', 1)->update(['tax_mode' => 'inclusive']);
+        $db->table('clubora.invoice_lines')->where('id', 1)->update([
+            'net_amount' => 108.10,
+            'bexio_product_id' => '63',
+            'tax_snapshot' => json_encode(['code' => 'T81', 'type' => 'sales_tax', 'rate_basis_points' => 810], JSON_THROW_ON_ERROR),
+        ]);
+        $service = app(ErpNextInvoiceTransferService::class);
+        $this->reject(fn () => $service->transfer($this->actor, $this->tenant, 1, 1), 422);
+        Http::assertNothingSent();
+        $configuration = app(ErpNextConfiguration::class);
+        $configuration->save($this->actor, $this->tenant, $configuration->connection($this->tenant) + [
+            'output_tax_account' => 'VAT Output',
+            'tax_mappings' => [[
+                'source_code' => 'T81', 'type' => 'sales_tax', 'rate_basis_points' => 810,
+                'template' => 'Swiss Standard', 'valid_from' => '2026-01-01', 'valid_until' => '2026-11-15',
+            ]],
+            'article_mappings' => [['source_id' => '63', 'item_code' => 'CLU-FIXTURE', 'income_account' => 'Sales']],
+        ]);
+        $this->reject(fn () => $service->transfer($this->actor, $this->tenant, 1, 1), 422);
+        Http::assertNothingSent();
+        $config = $configuration->connection($this->tenant);
+        $config['tax_mappings'][0]['valid_until'] = '2099-12-31';
+        $config['article_mappings'][] = ['item_code' => 'CLU-ERP-NATIVE', 'income_account' => 'Sales'];
+        $configuration->save($this->actor, $this->tenant, $config);
+        $db->table('clubora.invoice_lines')->where('id', 1)->update(['net_amount' => 108.11]);
+        $this->reject(fn () => $service->transfer($this->actor, $this->tenant, 1, 1), 422);
+        Http::assertNothingSent();
+        $db->table('clubora.invoice_lines')->where('id', 1)->update(['net_amount' => 108.10]);
+        $draft = $service->transfer($this->actor, $this->tenant, 1, 1);
+        $this->assertSame('draft', $draft->state);
+        $this->assertSame(810, json_decode($draft->fiscal_snapshot, true, flags: JSON_THROW_ON_ERROR)['tax_cents']);
+        $doc = &$this->remote['Sales Invoice'][$draft->remote_id];
+        $this->assertSame('CLU-FIXTURE', $doc['items'][0]['item_code']);
+        $this->assertSame('Swiss Standard', $doc['items'][0]['item_tax_template']);
+        $doc['items'][0]['item_tax_rate'] = '{"VAT Output":2.6}';
+        $this->reject(fn () => $service->act($this->actor, $this->tenant, 1, 1, 'issue'), 409);
+        $this->assertSame(0, $doc['docstatus']);
+        $doc['items'][0]['item_tax_rate'] = '{"VAT Output":8.1}';
+        $this->assertSame('open', $service->act($this->actor, $this->tenant, 1, 1, 'issue')->state);
+        $this->assertSame('cancelled', $service->act($this->actor, $this->tenant, 1, 1, 'cancel')->state);
+
+        $db->table('clubora.invoices')->where('id', 2)->update(['tax_mode' => 'inclusive']);
+        $invoice = Invoice::findOrFail(2);
+        $mapping = app(ErpNextInvoiceMapping::class);
+        $config = $mapping->editorConfig($this->tenant);
+        $taxKey = array_key_first($mapping->taxOptions($config, $invoice));
+        $taxSnapshot = $mapping->editorTaxSnapshot($config, $invoice, $taxKey);
+        $this->assertSame('erpnext', $taxSnapshot['provider']);
+        $db->table('clubora.invoice_lines')->where('id', 2)->update([
+            'net_amount' => 108.10, 'erpnext_article_code' => 'CLU-ERP-NATIVE',
+            'tax_snapshot' => json_encode($taxSnapshot, JSON_THROW_ON_ERROR),
+        ]);
+        $nativeDraft = $service->transfer($this->actor, $this->tenant, 2, 1);
+        $this->assertSame('draft', $nativeDraft->state);
+        $this->assertSame('CLU-ERP-NATIVE', $this->remote['Sales Invoice'][$nativeDraft->remote_id]['items'][0]['item_code']);
+    }
+
     public function test_company_invoice_uses_current_approved_representative_address_without_changing_debtor(): void
     {
         $this->useManagedSite();
@@ -437,6 +505,246 @@ class ErpNextInvoiceTransferTest extends TestCase
         Http::assertSentCount(Http::recorded(fn (Request $request) => !str_contains($request->url(), 'invoice_print.invoice_pdf'))->count() + 2);
     }
 
+    public function test_dev_smtp_sink_accepts_invoice_and_reminder_and_blocks_ambiguous_retry(): void
+    {
+        $this->prepareManagedCreditColumns();
+        $this->useNativeInvoiceId = true;
+        config([
+            'clubunio-erpnext.qrr_enabled' => true,
+            'clubunio-erpnext.smtp_sink_enabled' => true,
+            'clubunio-integrations.test_mail_enabled' => true,
+            'clubunio-message-delivery.enabled' => false,
+        ]);
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-15 12:00:00', 'Europe/Zurich'));
+        app()->setLocale('en');
+        $db = DB::connection('clubunio');
+        foreach (['username TEXT', 'preferred_locale TEXT'] as $column) {
+            $db->statement('ALTER TABLE clubora.accounts ADD COLUMN '.$column);
+        }
+        $db->statement('ALTER TABLE clubora.members ADD COLUMN email TEXT');
+        $db->table('clubora.members')->where('id', 1)->update(['email' => ErpNextInvoiceSmtpSink::RECIPIENT]);
+        $db->table('clubora.accounts')->where('id', 1)->update([
+            'username' => ErpNextInvoiceSmtpSink::RECIPIENT, 'preferred_locale' => 'en',
+        ]);
+        $db->statement('CREATE TABLE clubora.erpnext_invoice_smtp_attempts (
+            tenant_id INTEGER, invoice_id INTEGER, attempt INTEGER, message_id TEXT UNIQUE, recipient_hash TEXT,
+            pdf_sha256 TEXT, state TEXT, accepted_at TEXT, PRIMARY KEY (tenant_id, invoice_id, attempt)
+        )');
+        $service = app(ErpNextInvoiceTransferService::class);
+        $service->transfer($this->actor, $this->tenant, 1, 1);
+        $posted = $service->act($this->actor, $this->tenant, 1, 1, 'issue');
+        $this->remote['Sales Invoice'][$posted->remote_id]['due_date'] = '2026-12-14';
+        $trial = app(ErpNextInvoiceDeliveryTrial::class);
+        $send = fn (bool $reminder) => $trial->deliverSmtp($this->actor, $this->tenant, 1, 1, $reminder);
+        $attempts = $db->table('clubora.erpnext_invoice_smtp_attempts');
+        $this->reject(fn () => $send(false), 423);
+        $this->assertSame(0, $attempts->count());
+        config(['clubunio-message-delivery.enabled' => true]);
+        $wrongRecipient = (new \Symfony\Component\Mime\Email)->from(ErpNextInvoiceSmtpSink::SENDER)->to('other@example.invalid');
+        $event = new \Illuminate\Mail\Events\MessageSending($wrongRecipient, ['mailer' => ErpNextInvoiceSmtpSink::MAILER]);
+        $this->assertFalse(app(\App\ClubUnio\Services\MessageDeliveryGate::class)->handle($event));
+
+        $message = $this->smtpCapture(fn () => $send(false));
+        $first = (clone $attempts)->where('attempt', 0)->sole();
+        $this->assertSame('accepted', $first->state);
+        $this->assertNotNull($first->accepted_at);
+        $this->assertSame(hash('sha256', '%PDF-1.7 fixture'), $first->pdf_sha256);
+        $this->assertStringContainsString($first->message_id.'@erpnext-smtp.example.invalid', $message);
+        $this->assertStringContainsString('Content-Type: application/pdf', $message);
+        $send(false);
+        $send(true);
+        $this->assertSame(1, $attempts->count());
+
+        $credit = $service->credit($this->actor, $this->tenant, 1, 1, 1900);
+        $this->assertSame('part_credited', $credit->state);
+        $this->assertFalse($trial::canDeliverState((object) ['state' => 'open', 'credit_requested_on' => '2026-12-16']));
+        $this->travel(8)->days();
+        $reminder = $this->smtpCapture(fn () => $send(true));
+        $this->assertStringContainsString('Subject: Payment reminder', $reminder);
+        $this->assertSame(['accepted', 'accepted'], (clone $attempts)->orderBy('attempt')->pluck('state')->all());
+
+        $this->travel(8)->days();
+        $ambiguous = $this->smtpCapture(fn () => $this->reject(fn () => $send(true), 409), 'lose-final-reply');
+        $last = (clone $attempts)->where('attempt', 2)->sole();
+        $this->assertSame('uncertain', $last->state);
+        $this->assertNull($last->accepted_at);
+        $this->assertStringContainsString($last->message_id.'@erpnext-smtp.example.invalid', $ambiguous);
+        $this->reject(fn () => $send(true), 409);
+        (clone $attempts)->where('attempt', 2)->update(['state' => 'sending']);
+        $this->reject(fn () => $send(true), 409);
+        $this->assertSame(3, $attempts->count());
+    }
+
+    private function smtpCapture(callable $send, string $mode = 'accept'): string
+    {
+        $process = new \Symfony\Component\Process\Process([
+            PHP_BINARY, base_path('tests/Fixtures/erpnext-invoice-smtp-sink.php'), $mode,
+        ], timeout: 20);
+        $process->start();
+        try {
+            $this->assertTrue($process->waitUntil(fn ($type, $output): bool => $type === 'out' && str_contains($output, PHP_EOL)));
+            $started = json_decode(strtok($process->getOutput(), PHP_EOL), true, flags: JSON_THROW_ON_ERROR);
+            config(['clubunio-erpnext.smtp_sink_port' => $started['port']]);
+            $send();
+            $this->assertSame(0, $process->wait(), $process->getErrorOutput());
+            $messages = preg_split('/\R/', trim($process->getOutput()));
+            $this->assertCount(2, $messages);
+            $captured = json_decode($messages[1], true, flags: JSON_THROW_ON_ERROR);
+            $this->assertSame('RCPT TO:<'.ErpNextInvoiceSmtpSink::RECIPIENT.'>', $captured['recipient']);
+
+            return $captured['message'];
+        } finally {
+            $process->stop();
+        }
+    }
+
+    public function test_managed_partial_credit_keeps_the_open_receivable_and_durable_amount(): void
+    {
+        $this->prepareManagedCreditColumns();
+        $service = app(ErpNextInvoiceTransferService::class);
+        $service->transfer($this->actor, $this->tenant, 1, 1);
+        $service->act($this->actor, $this->tenant, 1, 1, 'issue');
+        $this->loseCreditResponse = true;
+        $this->reject(fn () => $service->credit($this->actor, $this->tenant, 1, 1, 1900), 503);
+        $this->reject(fn () => $service->credit($this->actor, $this->tenant, 1, 1, 1901), 409);
+        $row = $service->credit($this->actor, $this->tenant, 1, 1, 1900);
+        $this->assertSame('part_credited', $row->state);
+        $this->assertSame(1900, (int) $row->credit_amount_cents);
+        $this->assertSame(6850, (int) $row->balance_remaining_cents);
+        $this->assertSame(1900, app(\App\ClubUnio\Services\AccountingBalances::class)->forInvoice($this->tenant, 1)['credit_cents']);
+    }
+
+    public function test_managed_credit_after_full_settlement_is_recorded_as_customer_credit(): void
+    {
+        $this->prepareManagedCreditColumns();
+        $service = app(ErpNextInvoiceTransferService::class);
+        $service->transfer($this->actor, $this->tenant, 1, 1);
+        $posted = $service->act($this->actor, $this->tenant, 1, 1, 'issue');
+        $this->remote['Sales Invoice'][$posted->remote_id]['outstanding_amount'] = 0;
+        $row = $service->credit($this->actor, $this->tenant, 1, 1, 1900);
+        $this->assertSame('credited', $row->state);
+        $this->assertSame('customer', $row->credit_settlement_mode);
+        $this->assertSame(0, (int) $row->balance_remaining_cents);
+        $this->assertNull(app(\App\ClubUnio\Services\AccountingBalances::class)->forInvoice($this->tenant, 1)['paid_cents']);
+    }
+
+    private function prepareManagedCreditColumns(): void
+    {
+        $this->useManagedSite();
+        config(['clubunio-accounting-balances.enabled' => true]);
+        $this->loseFirstInvoiceResponse = false;
+        DB::connection('clubunio')->statement('CREATE TABLE clubora.bexio_balances (tenant_id INTEGER, object_type TEXT, object_id INTEGER)');
+        foreach ([
+            'credit_requested_on TEXT', 'credit_remote_id TEXT', 'credit_amount_cents INTEGER', 'credit_settlement_mode TEXT',
+            'balance_observed_at TEXT', 'balance_state TEXT', 'balance_due_on TEXT', 'balance_remaining_cents INTEGER',
+        ] as $column) {
+            DB::connection('clubunio')->statement('ALTER TABLE clubora.erpnext_invoice_transfers ADD COLUMN '.$column);
+        }
+    }
+
+    public function test_assistant_confirms_a_managed_draft_proposal_and_rejects_a_changed_recipient(): void
+    {
+        $this->useManagedSite();
+        $this->loseFirstInvoiceResponse = false;
+        $tools = app(\App\ClubUnio\Assistant\AssistantActionTools::class);
+        $proposal = $tools->prepare($this->actor, $this->tenant, 'prepare_erpnext_transfer', ['id' => 1]);
+        Http::assertNothingSent();
+
+        $member = DB::connection('clubunio')->table('clubora.members')->where('id', 1);
+        $member->update(['street' => 'New Test Lane']);
+        $this->reject(fn () => $tools->execute($this->actor, $this->tenant, 'prepare_erpnext_transfer', $proposal['arguments']), 409);
+        Http::assertNothingSent();
+
+        $proposal = $tools->prepare($this->actor, $this->tenant, 'prepare_erpnext_transfer', ['id' => 1]);
+        $result = $tools->execute($this->actor, $this->tenant, 'prepare_erpnext_transfer', $proposal['arguments']);
+        $this->assertSame('draft', $result['state']);
+        $address = array_values($this->remote['Address'])[0];
+        $this->assertSame('New Test Lane', $address['address_line1']);
+        $read = app(\App\ClubUnio\Assistant\AssistantReadTools::class)
+            ->execute($this->actor, $this->tenant, 'read_invoice_erpnext_check', ['invoice_id' => 1]);
+        $this->assertSame(8750, $read['rows'][0]['total_cents']);
+        $this->assertSame('draft', $read['rows'][0]['state']);
+        $this->assertCount(1, $this->remote['Sales Invoice']);
+    }
+
+    public function test_sponsor_run_uses_the_confirmed_site_and_explicit_catalog_without_duplicate_drafts(): void
+    {
+        $site = $this->useManagedSite();
+        config(['clubunio-erpnext.qrr_enabled' => true]);
+        $db = DB::connection('clubunio');
+        $db->statement("CREATE TABLE clubora.sponsor_run_invoices (
+            id INTEGER PRIMARY KEY, tenant_id INTEGER, pledge_id INTEGER, event_id INTEGER, reference TEXT,
+            connection_hash TEXT, configuration_hash TEXT, erp_site_id TEXT, snapshot_encrypted TEXT, total_cents INTEGER,
+            created_by INTEGER, erp_remote_id TEXT, erp_remaining_cents INTEGER, state TEXT DEFAULT 'prepared',
+            revision INTEGER DEFAULT 1, last_operation TEXT, updated_at TEXT, UNIQUE (tenant_id, pledge_id)
+        )");
+        $db->statement('CREATE TABLE clubora.sponsor_run_billing_audit (tenant_id INTEGER, invoice_id INTEGER, actor_id INTEGER, action TEXT, state TEXT)');
+        $source = ['event_id' => 9, 'event_title' => 'Synthetic run', 'total_cents' => 2500, 'final_laps' => 7,
+            'recipient' => ['type' => 'company', 'company' => 'Sponsor AG', 'first_name' => 'Synthetic', 'last_name' => 'Sponsor',
+                'street' => 'Testweg', 'house_number' => '2', 'postal_code' => '4000', 'city' => 'Basel', 'country' => 'CH']];
+        $this->mock(\App\ClubUnio\Services\SponsorRunService::class, function ($mock) use ($source) {
+            $mock->shouldReceive('billingSource')->withArgs(fn ($actor, $tenant, $pledge) =>
+                (int) $actor->id === 1 && (int) $tenant->id === 1 && $pledge === 11)->andReturn($source);
+        });
+        $erp = new class extends \App\ClubUnio\Services\ErpNextClient
+        {
+            public array $documents = [];
+            public bool $loseDraft = true;
+
+            public function get(array $config, string $type, string $id): array
+            {
+                return $this->documents[$type][$id];
+            }
+
+            public function sponsorMapping(array $config, array $data): array
+            {
+                return ['company' => 'Sandbox', 'item_code' => 'SPONSOR', 'income_account' => 'Sponsor income'];
+            }
+
+            public function find(array $config, string $type, string $reference): ?array
+            {
+                return collect($this->documents[$type] ?? [])->firstWhere('custom_clubunio_reference', $reference);
+            }
+
+            public function create(array $config, string $type, array $data): array
+            {
+                $document = $data + ['name' => match ($type) {
+                    'Sales Invoice' => 'SINV-SPONSOR-00001', 'Customer' => 'CUST-SPONSOR', default => 'ADR-SPONSOR',
+                }, 'grand_total' => 25, 'outstanding_amount' => 0];
+                $this->documents[$type][$document['name']] = $document;
+                if ($type === 'Sales Invoice' && $this->loseDraft) {
+                    $this->loseDraft = false;
+                    abort(503);
+                }
+
+                return $document;
+            }
+
+            public function sponsorInvoiceAction(array $config, array $data): array
+            {
+                $document = &$this->documents['Sales Invoice'][$data['document']];
+                $document['docstatus'] = $data['operation'] === 'issue' ? 1 : 2;
+                $document['outstanding_amount'] = $document['docstatus'] === 1 ? 25 : 0;
+
+                return ['document' => $document['name'], 'reference' => $document['custom_clubunio_reference'], 'docstatus' => $document['docstatus']];
+            }
+        };
+        $billing = new \App\ClubUnio\Services\SponsorRunErpNextBilling(app(ErpNextConfiguration::class), $erp);
+        $billing->saveMapping($this->actor, $this->tenant, ['item_code' => 'SPONSOR', 'income_account' => 'Sponsor income']);
+        $id = $billing->prepare($this->actor, $this->tenant, 11);
+        $this->assertSame($id, $billing->prepare($this->actor, $this->tenant, 11));
+        $this->reject(fn () => $billing->execute($this->actor, $this->tenant, $id, 1, 'create-draft'), 503);
+        $billing->execute($this->actor, $this->tenant, $id, 1, 'create-draft');
+        $this->reject(fn () => $billing->execute($this->actor, $this->tenant, $id, 1, 'issue'), 409);
+        $billing->execute($this->actor, $this->tenant, $id, 2, 'issue');
+        $invoice = $db->table('clubora.sponsor_run_invoices')->where('id', $id)->first();
+        $this->assertSame($site, $invoice->erp_site_id);
+        $this->assertSame(2500, (int) $invoice->erp_remaining_cents);
+        $this->assertSame('issued', $invoice->state);
+        $this->assertCount(1, $erp->documents['Sales Invoice']);
+        $this->assertSame('Sponsor income', $erp->documents['Sales Invoice'][$invoice->erp_remote_id]['items'][0]['income_account']);
+    }
+
     private function useManagedSite(): string
     {
         $siteId = '68475511-24fd-450e-8318-48892a5052de';
@@ -480,9 +788,13 @@ class ErpNextInvoiceTransferTest extends TestCase
             $doc = &$this->remote['Sales Invoice'][$data['document']];
             $this->assertSame($doc['custom_clubunio_reference'], $data['reference']);
             $this->assertSame($doc['company'], $data['company']);
-            $this->assertSame(8750, $data['total_cents']);
+            $this->assertSame((int) round($doc['grand_total'] * 100), $data['total_cents']);
+            if ($doc['taxes']) {
+                $this->assertSame(810, $data['fiscal']['tax_cents']);
+                $this->assertSame('VAT Output', $data['fiscal']['tax_account']);
+            }
             $doc['docstatus'] = $data['operation'] === 'issue' ? 1 : 2;
-            $doc['outstanding_amount'] = $doc['docstatus'] === 1 ? 87.50 : 0;
+            $doc['outstanding_amount'] = $doc['docstatus'] === 1 ? $doc['grand_total'] : 0;
             if ($this->loseIssueResponse) {
                 $this->loseIssueResponse = false;
 
@@ -496,13 +808,17 @@ class ErpNextInvoiceTransferTest extends TestCase
             $doc = &$this->remote['Sales Invoice'][$data['document']];
             $this->assertSame($doc['custom_clubunio_reference'], $data['reference']);
             $this->assertSame($doc['company'], $data['company']);
+            $amount = $data['credit_cents'] ?? $data['total_cents'];
+            $mode = $data['settlement_mode'] ?? 'invoice';
+            $remaining = $mode === 'customer' ? 0 : $data['total_cents'] - $amount;
             $credit = $this->remote['Sales Invoice']['Credit-1'] ??= [
                 'name' => 'Credit-1', 'docstatus' => 1, 'is_return' => 1, 'return_against' => $doc['name'],
                 'custom_clubunio_reference' => $data['credit_reference'], 'posting_date' => $data['posting_date'],
-                'currency' => 'CHF', 'company' => $data['company'], 'grand_total' => -87.50,
+                'currency' => 'CHF', 'company' => $data['company'], 'grand_total' => -$amount / 100,
+                'update_outstanding_for_self' => $mode === 'customer' ? 1 : 0,
             ];
             $this->assertSame($credit['posting_date'], $data['posting_date']);
-            $doc['outstanding_amount'] = 0;
+            $doc['outstanding_amount'] = $remaining / 100;
             if ($this->loseCreditResponse) {
                 $this->loseCreditResponse = false;
 
@@ -510,7 +826,9 @@ class ErpNextInvoiceTransferTest extends TestCase
             }
 
             return Http::response(['message' => ['document' => $credit['name'], 'reference' => $data['credit_reference'],
-                'original_document' => $doc['name'], 'docstatus' => 1, 'total_cents' => $data['total_cents'], 'outstanding_cents' => 0]]);
+                'original_document' => $doc['name'], 'docstatus' => 1, 'total_cents' => $amount, 'outstanding_cents' => $remaining]
+                + (isset($data['credit_cents'])
+                    ? ['settlement_mode' => $mode, 'customer_credit_cents' => $mode === 'customer' ? $amount : 0] : [])]);
         }
         $type = rawurldecode($segments[2]);
         if (isset($segments[3])) {
@@ -529,9 +847,17 @@ class ErpNextInvoiceTransferTest extends TestCase
         if ($type === 'Sales Invoice') {
             $this->assertSame(0, $doc['docstatus']);
             $this->assertSame('CHF', $doc['currency']);
-            $this->assertSame('87.50', $doc['items'][0]['rate']);
             $this->assertSame('Address-1', $doc['customer_address']);
-            $doc['grand_total'] = 87.50;
+            if ($doc['taxes']) {
+                $this->assertSame('108.10', $doc['items'][0]['rate']);
+                $this->assertSame('VAT Output', $doc['taxes'][0]['account_head']);
+                $doc['items'][0]['item_tax_rate'] = '{"VAT Output":8.1}';
+                $doc['grand_total'] = 108.10;
+                $doc['total_taxes_and_charges'] = 8.10;
+            } else {
+                $this->assertSame('87.50', $doc['items'][0]['rate']);
+                $doc['grand_total'] = 87.50;
+            }
         }
         $this->remote[$type][$name] = $doc;
         if ($type === 'Sales Invoice' && $this->loseFirstInvoiceResponse) {

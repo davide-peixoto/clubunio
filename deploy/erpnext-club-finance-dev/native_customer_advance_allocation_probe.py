@@ -5,7 +5,9 @@ import json
 import os
 
 import frappe
+from frappe.utils import getdate
 
+from bexio_customer_advance import allocate, verify_import
 from bexio_opening_import import InvalidPlan, ensure_site, load_plan, native_cents, native_reconcile
 from contract import SITE_SUFFIX
 from native_bexio_opening_probe import FIXTURES
@@ -22,8 +24,24 @@ def gl_snapshot(company):
         """
         SELECT name, account, debit, credit, is_cancelled, posting_date
         FROM `tabGL Entry` WHERE company = %s ORDER BY name
-        """, company,
+        """, (company,),
     )
+
+
+def unrelated_posting(company):
+    income, expense, center = frappe.db.get_value(
+        "Company", company, ["default_income_account", "default_expense_account", "cost_center"],
+    )
+    require(all((income, expense, center)), "Synthetic chart is incomplete")
+    entry = frappe.get_doc({
+        "doctype": "Journal Entry", "company": company, "voucher_type": "Journal Entry",
+        "posting_date": getdate(), "accounts": [
+            {"account": expense, "cost_center": center, "debit_in_account_currency": 1},
+            {"account": income, "cost_center": center, "credit_in_account_currency": 1},
+        ],
+    }).insert()
+    entry.submit()
+    return entry.name
 
 
 def main():
@@ -39,9 +57,6 @@ def main():
         items = [item for item in plan["open_item_recipes"] if item["kind"] == "receivable"]
         advance, = [item for item in items if item.get("document_type") == "unapplied_cash"]
         invoice, = [item for item in items if item["document_type"] == "invoice"]
-        party_account = advance["journal_lines"][0]["account"]
-        require(advance["target_party"] == invoice["target_party"] and party_account == invoice["journal_lines"][0]["account"],
-                "Synthetic advance and invoice are not compatible")
         amount = -advance["outstanding_cents"]
         invoice_id, advance_id = invoice["reference"], advance["reference"]
 
@@ -52,29 +67,17 @@ def main():
         journals = frappe.db.count("Journal Entry", {"company": company})
         general_ledger = gl_snapshot(company)
 
-        reconciliation = frappe.get_doc({
-            "doctype": "Payment Reconciliation", "company": company, "party_type": "Customer",
-            "party": advance["target_party"], "receivable_payable_account": party_account, "payment_name": advance_id,
-        })
-        reconciliation.get_unreconciled_entries()
-        credit, = [row for row in reconciliation.payments
-                   if row.reference_type == "Journal Entry" and row.reference_name == advance_id]
-        receivable, = [row for row in reconciliation.invoices
-                       if row.invoice_type == "Sales Invoice" and row.invoice_number == invoice_id]
-        initial_cents = native_cents(receivable.outstanding_amount)
-        require(native_cents(credit.amount) == amount and 0 < amount <= initial_cents,
-                "Synthetic amount does not fit the selected invoice")
-        reconciliation.allocate_entries({"payments": [credit.as_dict()], "invoices": [receivable.as_dict()]})
-        allocation, = reconciliation.allocation
-        require(allocation.reference_name == advance_id and allocation.reference_row == credit.reference_row
-                and allocation.invoice_number == invoice_id and native_cents(allocation.allocated_amount) == amount
-                and native_cents(allocation.difference_amount) == 0, "Allocation does not match the exact native pair")
-
-        reconciliation.reconcile()
+        initial_cents = native_cents(frappe.db.get_value("Sales Invoice", invoice_id, "outstanding_amount"))
+        result = {"allocated_cents": amount, "remaining_cents": initial_cents - amount}
+        require(allocate(frappe, plan, sha, advance_id) == {"mode": "preview", **result}
+                and verify_import(frappe, plan, sha)["settled_advances"] == 0,
+                "Advance preview wrote a settlement")
+        require(allocate(frappe, plan, sha, advance_id, apply=True) == {"mode": "allocated", **result},
+                "Confirmed advance was not settled")
         after_cents = native_cents(frappe.db.get_value("Sales Invoice", invoice_id, "outstanding_amount"))
-        require(after_cents == initial_cents - amount, "Invoice remaining amount was not updated")
-        require(not any(row.reference_name == advance_id for row in reconciliation.payments),
-                "Consumed advance remains available on retry")
+        require(after_cents == initial_cents - amount
+                and allocate(frappe, plan, sha, advance_id, apply=True) == {"mode": "already_allocated", **result}
+                and verify_import(frappe, plan, sha)["settled_advances"] == 1, "Verified settlement did not replay")
         require(frappe.db.count("Payment Entry", {"company": company}) == payments
                 and frappe.db.count("Journal Entry", {"company": company}) == journals
                 and gl_snapshot(company) == general_ledger, "Allocation created or modified a general ledger booking")
@@ -82,23 +85,31 @@ def main():
             "company": company, "voucher_type": "Journal Entry", "voucher_no": advance_id,
             "against_voucher_type": "Sales Invoice", "against_voucher_no": invoice_id, "delinked": 0,
         }), "Native payment ledger did not bind the advance to the selected invoice")
+        unrelated = unrelated_posting(company)
+        require(verify_import(frappe, plan, sha)["settled_advances"] == 1, "Unrelated posting invalidated opening proof")
+        require(allocate(frappe, plan, sha, advance_id, apply=True) == {"mode": "already_allocated", **result},
+                "Replay attempted to settle again alongside a later posting")
+        frappe.db.savepoint("advance_tamper_test")
+        frappe.db.set_value("Sales Invoice", invoice_id, "outstanding_amount", 0)
         try:
-            native_reconcile(frappe, plan, sha)
+            verify_import(frappe, plan, sha)
         except InvalidPlan as error:
-            replay_conflict = str(error)
-            require(replay_conflict in {"open_item_changed", "unapplied_cash_changed", "unapplied_cash_ledger_changed"},
-                    "Unexpected mismatch in migration replay")
+            require(str(error) == "open_item_changed", "Historical verification hid a changed balance")
         else:
-            raise ValueError("Migration replay did not recognize mutable settlement fields")
+            raise ValueError("Historical verification accepted an unexplained settlement")
+        frappe.db.rollback(save_point="advance_tamper_test")
+        require(verify_import(frappe, plan, sha)["settled_advances"] == 1, "Verified state did not survive tamper rollback")
 
         frappe.db.rollback()
         native_reconcile(frappe, plan, sha)
-        require(gl_snapshot(company) == general_ledger, "General ledger changed after rollback")
+        require(gl_snapshot(company) == general_ledger and not frappe.db.exists("Journal Entry", unrelated),
+                "General ledger changed after rollback")
         print(json.dumps({
             "native_allocation_confirmed": True, "allocated_cents": amount,
             "receivable_before_cents": initial_cents, "receivable_after_cents": after_cents,
             "general_ledger_unchanged": True, "payments_created": False,
-            "import_replay_conflict": replay_conflict, "rollback_verified": True,
+            "verified_replay": True, "historical_verification": True, "unexplained_balance_denied": True,
+            "unrelated_posting_ignored": True, "rollback_verified": True,
         }))
     finally:
         if frappe.db:

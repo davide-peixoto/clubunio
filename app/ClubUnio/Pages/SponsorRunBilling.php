@@ -6,6 +6,8 @@ use App\ClubUnio\Resources\FormMutation;
 use App\ClubUnio\Resources\ProfileUi;
 use App\ClubUnio\Services\BexioConnectionService;
 use App\ClubUnio\Services\SponsorRunBillingService;
+use App\ClubUnio\Services\SponsorRunErpNextBilling;
+use App\ClubUnio\Services\ErpNextConfiguration;
 use App\ClubUnio\Services\SponsorRunMoney;
 use App\ClubUnio\Services\SponsorRunService;
 use App\ClubUnio\Services\StatusAppearance;
@@ -46,7 +48,14 @@ class SponsorRunBilling extends Page implements HasTable
 
     public static function canAccess(): bool
     {
-        return ProfileUi::allows('sponsor_runs') && ProfileUi::allows('bexio');
+        return ProfileUi::allows('sponsor_runs') && (self::usesErpNext() || ProfileUi::allows('bexio'));
+    }
+
+    private static function usesErpNext(): bool
+    {
+        $tenant = Filament::getTenant();
+
+        return $tenant && SponsorRunErpNextBilling::enabled($tenant);
     }
 
     public function updatedEvent(): void
@@ -66,6 +75,18 @@ class SponsorRunBilling extends Page implements HasTable
 
     public function configureAction(): Action
     {
+        if (self::usesErpNext()) {
+            return Action::make('configure')->label(trans('erpnext.sponsor.mapping'))->icon('heroicon-o-cog-6-tooth')->slideOver()
+                ->visible(fn () => ErpNextConfiguration::canManage(Filament::auth()->user(), Filament::getTenant())
+                    && ProfileUi::allows('sponsor_runs', 'approve'))
+                ->fillForm(fn () => app(SponsorRunErpNextBilling::class)->mapping(Filament::getTenant()))
+                ->schema([
+                    TextInput::make('item_code')->label(trans('erpnext.fields.item_code'))->required()->maxLength(140),
+                    TextInput::make('income_account')->label(trans('erpnext.fields.income_account'))->required()->maxLength(140),
+                ])
+                ->action(fn (array $data) => FormMutation::run($this, fn () =>
+                    app(SponsorRunErpNextBilling::class)->saveMapping(Filament::auth()->user(), Filament::getTenant(), $data)));
+        }
         $mapping = ['user_id' => 'users', 'language_id' => 'languages', 'bank_account_id' => 'banks', 'currency_id' => 'currencies',
             'payment_type_id' => 'payment_types', 'unit_id' => 'units', 'tax_id' => 'taxes', 'account_id' => 'accounts'];
         $fields = [Toggle::make('enabled')->label('Abrechnung aktiv')->default(false)];
@@ -97,7 +118,9 @@ class SponsorRunBilling extends Page implements HasTable
 
                     return $event ? collect(app(SponsorRunService::class)->billablePledges(Filament::auth()->user(), Filament::getTenant(), (int) $event))->pluck('label', 'id')->all() : [];
                 })])
-            ->action(fn (array $data) => FormMutation::run($this, fn () => app(SponsorRunBillingService::class)->prepare(Filament::auth()->user(), Filament::getTenant(), (int) $data['pledge_id'])));
+            ->action(fn (array $data) => FormMutation::run($this, fn () =>
+                app(self::usesErpNext() ? SponsorRunErpNextBilling::class : SponsorRunBillingService::class)
+                    ->prepare(Filament::auth()->user(), Filament::getTenant(), (int) $data['pledge_id'])));
     }
 
     public function operationAction(?string $operation = null): Action
@@ -126,10 +149,28 @@ class SponsorRunBilling extends Page implements HasTable
 
     public function table(Table $table): Table
     {
-        $actions = [Action::make('pdf')->label('Bexio-PDF öffnen')->icon('heroicon-o-document-text')->iconButton()->tooltip(__('Bexio-PDF öffnen'))
-            ->visible(fn (array $record) => $record['remote_id'] && ProfileUi::allows('sponsor_runs', 'download'))
+        $erpnext = self::usesErpNext();
+        $pdfLabel = $erpnext ? trans('erpnext.sponsor.pdf') : __('Bexio-PDF öffnen');
+        $actions = [Action::make('pdf')->label($pdfLabel)->icon('heroicon-o-document-text')->iconButton()->tooltip($pdfLabel)
+            ->visible(fn (array $record) => ProfileUi::allows('sponsor_runs', 'download')
+                && ($erpnext ? $record['erp_remote_id'] && in_array($record['state'], ['issued', 'partial', 'paid'], true) : $record['remote_id']))
             ->url(fn (array $record) => route('clubunio.sponsor.billing.pdf', ['invoice' => $record['id']]))->openUrlInNewTab()];
-        foreach ([
+        if ($erpnext) {
+            foreach ([
+                'create-draft' => ['approve', 'document-plus', ['prepared']],
+                'issue' => ['send', 'check-circle', ['draft']],
+                'cancel' => ['cancel', 'x-circle', ['issued']],
+                'sync' => ['sync', 'arrow-path', ['prepared', 'draft', 'issued', 'partial', 'paid', 'cancelled']],
+            ] as $operation => [$permission, $icon, $states]) {
+                $actions[] = Action::make($operation)->label(trans('erpnext.sponsor.'.$operation))->icon('heroicon-o-'.$icon)
+                    ->visible(fn (array $record) => ProfileUi::allows('sponsor_runs', $permission) && in_array($record['state'], $states, true))
+                    ->requiresConfirmation()
+                    ->action(fn (array $record) => FormMutation::run($this, fn () =>
+                        app(SponsorRunErpNextBilling::class)->execute(Filament::auth()->user(), Filament::getTenant(),
+                            (int) $record['id'], (int) $record['revision'], $operation)));
+            }
+        }
+        foreach ($erpnext ? [] : [
             'link-contact' => ['Kontakt zuordnen', 'user-plus', ['prepared']],
             'create-contact' => ['Externen Kontakt erstellen', 'user-circle', ['prepared']],
             'create-draft' => ['Bexio-Entwurf erstellen', 'document-plus', ['contact_ready']],
@@ -144,15 +185,22 @@ class SponsorRunBilling extends Page implements HasTable
                 ->visible(fn (array $record) => $this->canOperate() && ($states === null || in_array($record['state'], $states, true)));
         }
 
-        return $table->records(function (?string $search, ?array $filters, int $page, int|string $recordsPerPage, ?string $sortColumn, ?string $sortDirection) {
+        return $table->records(function (?string $search, ?array $filters, int $page, int|string $recordsPerPage, ?string $sortColumn, ?string $sortDirection) use ($erpnext) {
             $recordsPerPage = in_array((string) $recordsPerPage, ['10', '20', '50'], true) ? (int) $recordsPerPage : 20;
             $page = max(1, $page);
             $service = app(SponsorRunBillingService::class);
             $tenant = Filament::getTenant();
-            $service->authorize(Filament::auth()->user(), $tenant);
+            if ($erpnext) {
+                app(SponsorRunErpNextBilling::class)->authorize(Filament::auth()->user(), $tenant, 'view');
+            } else {
+                $service->authorize(Filament::auth()->user(), $tenant);
+            }
             $query = $service->table($tenant)->when($this->state !== '', fn ($q) => $q->where('state', $this->state))
                 ->when($filters['event_id']['value'] ?? null, fn ($q, $id) => $q->where('event_id', $id))
                 ->when($filters['state']['value'] ?? null, fn ($q, $state) => $q->where('state', $state));
+            if ($erpnext) {
+                $query->whereNotNull('erp_site_id');
+            }
             if (filled($search)) {
                 $query->where(function ($q) use ($search, $tenant) {
                     $term = '%'.mb_substr(trim($search), 0, 100).'%';
@@ -162,7 +210,8 @@ class SponsorRunBilling extends Page implements HasTable
             }
             $column = in_array($sortColumn, ['id', 'total_cents', 'state', 'updated_at'], true) ? $sortColumn : 'id';
             $rows = $query->orderBy($column, $sortDirection === 'asc' ? 'asc' : 'desc')
-                ->paginate($recordsPerPage, ['id', 'event_id', 'pledge_id', 'state', 'revision', 'total_cents', 'remote_id', 'paid_cents', 'credit_cents', 'updated_at'], 'page', $page);
+                ->paginate($recordsPerPage, ['id', 'event_id', 'pledge_id', 'state', 'revision', 'total_cents', 'remote_id', 'paid_cents', 'credit_cents', 'updated_at',
+                    ...($erpnext ? ['erp_remote_id', 'erp_remaining_cents'] : [])], 'page', $page);
             $events = DB::connection('clubunio')->table('clubora.sponsor_run_events')->where('tenant_id', $tenant->id)->whereIn('id', $rows->pluck('event_id'))->pluck('title', 'id');
             $sponsors = DB::connection('clubunio')->table('clubora.sponsor_run_pledges')->where('tenant_id', $tenant->id)->whereIn('id', $rows->pluck('pledge_id'))->pluck('sponsor_name', 'id');
             $rows->setCollection($rows->getCollection()->map(fn ($row) => (array) $row + ['__key' => (string) $row->id,
@@ -174,15 +223,16 @@ class SponsorRunBilling extends Page implements HasTable
             TextColumn::make('total_cents')->label('Betrag')->formatStateUsing(fn ($state) => SponsorRunMoney::format($state))->sortable(),
             TextColumn::make('state')->label('Status')->badge()->formatStateUsing(fn ($state) => __(SponsorRunBillingService::STATES[$state] ?? $state))
                 ->color(fn ($state) => StatusAppearance::palette(SponsorRunBillingService::STATES[$state] ?? $state))->sortable(),
-            TextColumn::make('remote_id')->label('Bexio')->prefix('#')->placeholder('-'),
-            TextColumn::make('paid_cents')->label('Bezahlt')->formatStateUsing(fn ($state) => SponsorRunMoney::format($state))->placeholder('-'),
+            TextColumn::make($erpnext ? 'erp_remote_id' : 'remote_id')->label($erpnext ? 'ERPNext' : 'Bexio')->placeholder('-'),
+            TextColumn::make($erpnext ? 'erp_remaining_cents' : 'paid_cents')->label($erpnext ? trans('erpnext.sponsor.remaining') : __('Bezahlt'))
+                ->formatStateUsing(fn ($state) => SponsorRunMoney::format($state))->placeholder('-'),
         ])->filters([
             SelectFilter::make('event_id')->label('Anlass')->default(fn () => $this->event)->options(fn () => DB::connection('clubunio')->table('clubora.sponsor_run_events')->where('tenant_id', Filament::getTenant()->id)->orderByDesc('id')->pluck('title', 'id')->all()),
             SelectFilter::make('state')->label('Status')->options(array_map(fn ($name) => __($name), SponsorRunBillingService::STATES)),
         ])->deferFilters(false)->headerActions([
             $this->prepareAction(),
             Action::make('loadCatalogs')->label('Bexio-Kataloge laden')->icon('heroicon-o-arrow-path')
-                ->visible(fn () => BexioConnectionService::canManage(Filament::auth()->user(), Filament::getTenant()))->action(fn () => $this->loadCatalogs()),
+                ->visible(fn () => !$erpnext && BexioConnectionService::canManage(Filament::auth()->user(), Filament::getTenant()))->action(fn () => $this->loadCatalogs()),
             $this->configureAction(),
             Action::make('sponsorRuns')->label('Sponsorenlauf')->icon('heroicon-o-arrow-left')->url(url('/sponsor-runs'))->color('gray'),
         ])->recordActions($actions)->paginated([10, 20, 50])->defaultPaginationPageOption(20)->emptyStateHeading(__('Keine vorbereiteten Sponsorenrechnungen.'));

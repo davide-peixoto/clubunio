@@ -116,7 +116,10 @@ class InvoiceWorkflowService
                 $data = Validator::make($input, ['line_id' => 'nullable|integer|min:1', 'description' => 'required|string|max:1000',
                     'gross_amount' => 'required|numeric|min:0|max:999999999.99|decimal:0,4',
                     'discount' => 'required|numeric|min:0|max:999999999.99|decimal:0,4', 'notes' => 'nullable|string|max:4000',
-                    'bexio_catalog_article_id' => 'nullable|integer|min:1', 'bexio_catalog_tax_id' => 'nullable|integer|min:1'])->validate();
+                    'bexio_catalog_article_id' => 'nullable|integer|min:1|prohibits:erpnext_article_code',
+                    'bexio_catalog_tax_id' => 'nullable|integer|min:1|prohibits:erpnext_tax_key',
+                    'erpnext_article_code' => 'nullable|string|max:140',
+                    'erpnext_tax_key' => 'nullable|string|regex:/^[a-f0-9]{64}$/D'])->validate();
                 $line = ! empty($data['line_id']) ? $invoice->activeLines()->where('tenant_id', $tenant->id)->findOrFail($data['line_id']) : new InvoiceLine;
                 if (array_key_exists('bexio_catalog_tax_id', $data)) {
                     if ($invoice->tax_mode !== 'inclusive' && $data['bexio_catalog_tax_id']) {
@@ -134,6 +137,26 @@ class InvoiceWorkflowService
                     $line->bexio_catalog_article_id = $article?->id;
                     $line->bexio_product_id = $article?->remote_id;
                     $detail['article_after'] = $article?->id;
+                }
+                if (array_key_exists('erpnext_article_code', $data) || array_key_exists('erpnext_tax_key', $data)) {
+                    $mapping = app(ErpNextInvoiceMapping::class);
+                    $config = $mapping->editorConfig($tenant);
+                    abort_unless($config, 422, trans('erpnext.errors.fiscal_mapping'));
+                    if (array_key_exists('erpnext_article_code', $data)) {
+                        $code = $data['erpnext_article_code'];
+                        if ($code !== null && ! collect($config['article_mappings'] ?? [])->contains(fn ($row) => $row['item_code'] === $code)) {
+                            throw ValidationException::withMessages(['erpnext_article_code' => trans('erpnext.errors.fiscal_mapping')]);
+                        }
+                        $detail['erpnext_article_before'] = $line->erpnext_article_code;
+                        $line->erpnext_article_code = $code;
+                        $detail['erpnext_article_after'] = $code;
+                    }
+                    if (array_key_exists('erpnext_tax_key', $data)) {
+                        $detail['tax_before'] = $line->tax_snapshot;
+                        $line->tax_snapshot = $mapping->editorTaxSnapshot($config, $invoice, $data['erpnext_tax_key'] ?? '');
+                        $line->bexio_catalog_tax_id = null;
+                        $detail['tax_after'] = $line->tax_snapshot;
+                    }
                 }
                 $gross = $this->cents((string) $data['gross_amount']);
                 $discount = $this->cents((string) $data['discount']);

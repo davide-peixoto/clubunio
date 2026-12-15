@@ -88,10 +88,10 @@ final class MobileSeasonScope
             if ($site) {
                 $confirmed = ErpNextInvoiceTransferService::query($tenant)->where('origin', $site->origin)
                     ->whereNotNull('remote_id')->whereNotNull('balance_observed_at')->where('status_sync_failed', false)
-                    ->whereColumn('state', 'balance_state')->whereIn('balance_state', ['open', 'part_paid', 'paid', 'credited'])
+                    ->whereColumn('state', 'balance_state')->whereIn('balance_state', ['open', 'part_paid', 'paid', 'credited', 'part_credited'])
                     ->whereColumn('balance_remaining_cents', '<=', 'total_cents')
                     ->where('balance_remaining_cents', '>=', 0)->select('invoice_id');
-                $unpaid = (clone $confirmed)->whereIn('balance_state', ['open', 'part_paid'])->where('balance_remaining_cents', '>', 0);
+                $unpaid = (clone $confirmed)->whereIn('balance_state', ['open', 'part_paid', 'part_credited'])->where('balance_remaining_cents', '>', 0);
                 $q->orWhere(fn ($native) => $native->whereNull('bexio_invoice_id')->whereNull('legacy_id')
                     ->whereIn('clubora.invoices.id', $unpaid));
                 $q->orWhere(fn ($previous) => $previous->whereIn('clubora.invoices.id', $open)

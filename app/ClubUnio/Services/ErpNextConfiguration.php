@@ -83,10 +83,35 @@ class ErpNextConfiguration
             'supplier_group' => 'nullable|required_with:expense_item_code,expense_account|string|max:140',
             'expense_item_code' => 'nullable|required_with:expense_account|string|max:140',
             'expense_account' => 'nullable|required_with:expense_item_code|string|max:140',
+            'output_tax_account' => 'nullable|required_with:tax_mappings|string|max:140',
+            'tax_mappings' => 'nullable|array|max:40',
+            'tax_mappings.*' => 'required|array:source_code,type,rate_basis_points,template,valid_from,valid_until',
+            'tax_mappings.*.source_code' => 'required|string|max:64',
+            'tax_mappings.*.type' => 'required|in:sales_tax,not_taxable_turnover',
+            'tax_mappings.*.rate_basis_points' => 'required|integer|min:0|max:10000',
+            'tax_mappings.*.template' => 'required|string|max:140',
+            'tax_mappings.*.valid_from' => 'required|date_format:Y-m-d',
+            'tax_mappings.*.valid_until' => 'required|date_format:Y-m-d|after_or_equal:tax_mappings.*.valid_from',
+            'article_mappings' => 'nullable|array|max:100',
+            'article_mappings.*' => 'required|array:source_id,item_code,income_account',
+            'article_mappings.*.source_id' => 'nullable|string|regex:/^[1-9][0-9]{0,19}$/D|distinct',
+            'article_mappings.*.item_code' => 'required|string|max:140|distinct',
+            'article_mappings.*.income_account' => 'required|string|max:140',
             'due_days' => 'required|integer|min:0|max:365',
             'api_key' => ['required', 'regex:/^[A-Za-z0-9_-]{8,128}$/D'],
             'api_secret' => ['nullable', 'regex:/^[A-Za-z0-9_-]{8,128}$/D'],
         ], [], array_map(fn ($key) => __("erpnext.fields.$key"), array_combine(array_keys($data), array_keys($data))))->validate();
+        $periods = [];
+        foreach ($data['tax_mappings'] ?? [] as $mapping) {
+            $rate = (int) $mapping['rate_basis_points'];
+            abort_if($mapping['type'] === 'not_taxable_turnover' && $rate !== 0, 422, trans('erpnext.errors.fiscal_mapping'));
+            $key = json_encode([$mapping['source_code'], $mapping['type'], $rate], JSON_THROW_ON_ERROR);
+            foreach ($periods[$key] ?? [] as $period) {
+                abort_if($period['valid_from'] <= $mapping['valid_until'] && $period['valid_until'] >= $mapping['valid_from'],
+                    422, trans('erpnext.errors.fiscal_mapping'));
+            }
+            $periods[$key][] = $mapping;
+        }
         DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $data) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             abort_unless(self::canManage($actor, $tenant), 403);
@@ -94,6 +119,8 @@ class ErpNextConfiguration
             $origin = $this->origin($tenant);
             $site = app(ErpNextSites::class)->activeSite((int) $tenant->id);
             abort_if($site && $data['company'] !== $site->company, 409, trans('erpnext.errors.destination'));
+            abort_if($site === null && (! empty($data['tax_mappings']) || ! empty($data['article_mappings'])),
+                422, trans('erpnext.errors.fiscal_mapping'));
             abort_if($old && ($origin !== $old['origin'] || $data['company'] !== $old['company'])
                 && (ErpNextInvoiceTransferService::query($tenant)->exists() || ErpNextExpenseTransferService::query($tenant)->exists()),
                 409, trans('erpnext.errors.destination'));

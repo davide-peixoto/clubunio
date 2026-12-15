@@ -33,8 +33,8 @@ def has_settlement(invoice):
 
 
 @frappe.whitelist(methods=["POST"])
-def invoice_action(operation, document, reference, company, total_cents):
-    return change_invoice("Sales Invoice", "invoice", operation, document, reference, company, total_cents)
+def invoice_action(operation, document, reference, company, total_cents, fiscal=None):
+    return change_invoice("Sales Invoice", "invoice", operation, document, reference, company, total_cents, fiscal=fiscal)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -44,8 +44,9 @@ def expense_action(operation, document, reference, company, total_cents, supplie
 
 
 @frappe.whitelist(methods=["POST"])
-def credit_note(document, reference, credit_reference, company, total_cents, posting_date):
-    """Post the full credit of an unpaid managed CHF invoice and bind retries to it."""
+def credit_note(document, reference, credit_reference, company, total_cents, posting_date,
+                credit_cents=None, settlement_mode="invoice"):
+    """Post one bounded credit and bind retries to its amount and allocation."""
     from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return
     from frappe.utils import getdate
 
@@ -66,46 +67,130 @@ def credit_note(document, reference, credit_reference, company, total_cents, pos
             raise AccessDenied from None
         if not getdate(invoice.posting_date) <= credited_on <= getdate():
             raise AccessDenied
+        legacy = credit_cents is None and settlement_mode == "invoice"
+        credit_cents = total_cents if credit_cents is None else credit_cents
+        if type(credit_cents) is not int or not 0 < credit_cents <= total_cents or settlement_mode not in ("invoice", "customer"):
+            raise AccessDenied
+        customer_credit = settlement_mode == "customer"
+        partial = credit_cents != total_cents
+        allocation = allocate_credit(invoice, credit_cents, total_cents) if partial else {
+            row.name: cents(row.amount) for row in invoice.items
+        }
 
         existing = frappe.db.get_value("Sales Invoice", {"custom_clubunio_reference": credit_reference}, "name")
         if existing:
             note = frappe.get_doc("Sales Invoice", existing)
         else:
-            if has_settlement(invoice) or frappe.db.exists("Sales Invoice", {
-                "return_against": invoice.name, "is_return": 1, "docstatus": 0,
+            wrong_balance = cents(invoice.outstanding_amount) != (0 if customer_credit else total_cents)
+            if wrong_balance or (customer_credit and not verified_cash_settlement(invoice, total_cents)) \
+                    or (not customer_credit and has_settlement(invoice)) or frappe.db.exists("Sales Invoice", {
+                "return_against": invoice.name, "is_return": 1, "docstatus": ["in", [0, 1]],
             }):
                 frappe.throw(frappe._("This invoice cannot be changed in its current accounting state."), frappe.ValidationError)
             note = make_sales_return(invoice.name)
             note.update({
                 "company": invoice.company, "posting_date": posting_date, "due_date": posting_date,
-                "set_posting_time": 1, "update_stock": 0, "update_outstanding_for_self": 0, "disable_rounded_total": 1,
+                "set_posting_time": 1, "update_stock": 0, "update_outstanding_for_self": int(customer_credit),
+                "disable_rounded_total": 1, "ignore_pricing_rule": 1,
                 "update_billed_amount_in_sales_order": 0, "update_billed_amount_in_delivery_note": 0,
                 "custom_clubunio_reference": credit_reference, "custom_clubunio_qrr": None, "esr_reference_code": None,
             })
+            if partial:
+                for row in list(note.items):
+                    line_cents = allocation.get(row.sales_invoice_item)
+                    if line_cents is None:
+                        note.remove(row)
+                        continue
+                    row.rate = row.price_list_rate = float(Decimal(line_cents) / 100)
+                    row.discount_percentage = row.discount_amount = 0
             note.flags.dont_auto_add_taxes = True
             note.insert(ignore_permissions=True)
-            check_full_credit(note, invoice, credit_reference, total_cents, posting_date, 0)
+            check_credit(note, invoice, credit_reference, credit_cents, posting_date, 0, customer_credit, allocation, partial)
             note.flags.ignore_permissions = True
             note.submit()
 
-        check_full_credit(note, invoice, credit_reference, total_cents, posting_date, 1)
+        check_credit(note, invoice, credit_reference, credit_cents, posting_date, 1, customer_credit, allocation, partial)
         invoice.reload()
         original_postings = invoice_postings(invoice)
-        if (cents(invoice.outstanding_amount) != 0 or not original_postings
-                or invoice_postings(note) != {account: -value for account, value in original_postings.items()}):
+        note_postings = invoice_postings(note)
+        outstanding = 0 if customer_credit else total_cents - credit_cents
+        if (cents(invoice.outstanding_amount) != outstanding or not original_postings
+                or sum(note_postings.values()) != 0 or sum(
+                    value for (account, _, _, party), value in note_postings.items()
+                    if account == invoice.debit_to and party == invoice.customer
+                ) != -credit_cents
+                or (not partial and note_postings != {account: -value for account, value in original_postings.items()})):
             raise AccessDenied
-        return {
+        payment_rows = frappe.get_all("Payment Ledger Entry", filters={
+            "company": company, "voucher_type": "Sales Invoice", "voucher_no": note.name, "delinked": 0,
+            "party": invoice.customer, "account": invoice.debit_to,
+        }, fields=["against_voucher_no", "against_voucher_type", "amount_in_account_currency"])
+        if not payment_rows or any(row.against_voucher_type != "Sales Invoice"
+                or row.against_voucher_no != (note.name if customer_credit else invoice.name) for row in payment_rows
+                ) or sum(cents(row.amount_in_account_currency) for row in payment_rows) != -credit_cents:
+            raise AccessDenied
+        result = {
             "document": note.name, "reference": credit_reference, "original_document": invoice.name,
-            "docstatus": 1, "total_cents": total_cents, "outstanding_cents": 0,
+            "docstatus": 1, "total_cents": credit_cents, "outstanding_cents": outstanding,
         }
+        if not legacy:
+            result["settlement_mode"] = settlement_mode
+            result["customer_credit_cents"] = credit_cents if customer_credit else 0
+        return result
     except AccessDenied:
         deny()
 
 
-def check_full_credit(note, invoice, reference, total_cents, posting_date, docstatus):
+def verified_cash_settlement(invoice, total_cents):
+    reductions = frappe.get_all("Payment Ledger Entry", filters={
+        "company": invoice.company, "party_type": "Customer", "party": invoice.customer,
+        "account": invoice.debit_to, "against_voucher_type": invoice.doctype, "against_voucher_no": invoice.name,
+        "delinked": 0, "voucher_no": ["!=", invoice.name],
+    }, fields=["voucher_type", "voucher_no", "amount_in_account_currency"])
+    receipts = 0
+    for row in reductions:
+        reduction = -cents(row.amount_in_account_currency)
+        if reduction <= 0:
+            return False
+        if row.voucher_type == "Payment Entry":
+            payment = frappe.get_doc("Payment Entry", row.voucher_no)
+            if (payment.docstatus != 1 or payment.company != invoice.company or payment.payment_type != "Receive"
+                    or payment.party_type != "Customer" or payment.party != invoice.customer
+                    or payment.paid_from != invoice.debit_to or payment.paid_from_account_currency != "CHF"
+                    or payment.paid_to_account_currency != "CHF" or payment.deductions
+                    or cents(payment.received_amount) < reduction
+                    or frappe.db.get_value("Account", payment.paid_to, "account_type") not in ("Bank", "Cash")):
+                return False
+        elif row.voucher_type == "Journal Entry":
+            journal = frappe.get_doc("Journal Entry", row.voucher_no)
+            if journal.docstatus != 1 or journal.company != invoice.company or journal.is_opening == "Yes" or len(journal.accounts) != 2:
+                return False
+            bank = [entry for entry in journal.accounts if not entry.party and cents(entry.debit) == reduction
+                    and not cents(entry.credit) and frappe.db.get_value("Account", entry.account, "account_type") in ("Bank", "Cash")]
+            if len(bank) != 1:
+                return False
+        else:
+            return False
+        receipts += reduction
+    return receipts == total_cents
+
+
+def allocate_credit(invoice, credit_cents, total_cents):
+    if any(row.qty != 1 or cents(row.amount) < 0 for row in invoice.items):
+        raise AccessDenied
+    if sum(cents(row.amount) for row in invoice.items) != total_cents:
+        raise AccessDenied
+    shares = [(*divmod(cents(row.amount) * credit_cents, total_cents), row.name) for row in invoice.items]
+    remainder = credit_cents - sum(amount for amount, _, _ in shares)
+    ranked = sorted(shares, key=lambda row: -row[1])
+    return {name: amount + (index < remainder) for index, (amount, _, name) in enumerate(ranked)
+            if amount or index < remainder}
+
+
+def check_credit(note, invoice, reference, total_cents, posting_date, docstatus, customer_credit, allocation, partial):
     if (
         note.docstatus != docstatus or note.custom_clubunio_reference != reference
-        or not note.is_return or note.return_against != invoice.name or note.update_outstanding_for_self
+        or not note.is_return or note.return_against != invoice.name or bool(note.update_outstanding_for_self) != customer_credit
         or note.customer != invoice.customer or note.company != invoice.company or note.debit_to != invoice.debit_to
         or note.currency != "CHF" or str(note.posting_date) != posting_date
         or note.update_stock or note.get("is_pos") or note.taxes or note.advances
@@ -114,13 +199,14 @@ def check_full_credit(note, invoice, reference, total_cents, posting_date, docst
     ):
         raise AccessDenied
     original_rows = {row.name: row for row in invoice.items}
-    if len(note.items) != len(original_rows) or {row.sales_invoice_item for row in note.items} != original_rows.keys():
+    if len(note.items) != len(allocation) or {row.sales_invoice_item for row in note.items} != allocation.keys():
         raise AccessDenied
     for row in note.items:
         original = original_rows[row.sales_invoice_item]
         if (row.item_code != original.item_code or row.income_account != original.income_account
-                or row.qty != -original.qty or row.rate != original.rate
-                or cents(row.amount) != -cents(original.amount)):
+                or row.qty != -original.qty or row.cost_center != original.cost_center or row.project != original.project
+                or (not partial and row.rate != original.rate)
+                or cents(row.amount) != -allocation[row.sales_invoice_item]):
             raise AccessDenied
 
 
@@ -134,7 +220,10 @@ def invoice_postings(invoice):
     return {account: total for account, total in totals.items() if total}
 
 
-def lock_invoice(doctype, kind, document, reference, company, total_cents, supplier_reference=None, expense_account=None):
+def lock_invoice(doctype, kind, document, reference, company, total_cents, supplier_reference=None, expense_account=None,
+                 fiscal=None):
+    from clubunio_accounting.fiscal import validate_fiscal
+
     site, _ = site_context()
     if frappe.session.user != "clubunio-connector@" + site or not frappe.get_request_header("Authorization", "").startswith("token "):
         raise AccessDenied
@@ -152,10 +241,13 @@ def lock_invoice(doctype, kind, document, reference, company, total_cents, suppl
     if (
         invoice.company != company or invoice.custom_clubunio_reference != reference
         or invoice.currency != "CHF" or invoice.is_return or invoice.update_stock or not invoice.disable_rounded_total
-        or invoice.get("is_pos") or invoice.is_opening == "Yes" or invoice.advances or invoice.taxes
-        or cents(invoice.grand_total) != total_cents or cents(invoice.total_taxes_and_charges or 0) != 0
+        or invoice.get("is_pos") or invoice.is_opening == "Yes" or invoice.advances
+        or cents(invoice.grand_total) != total_cents
     ):
         raise AccessDenied
+    if kind == "expense" and fiscal is not None:
+        raise AccessDenied
+    validate_fiscal(invoice, fiscal)
     if kind == "expense":
         prefix = reference.rsplit(":", 2)[0]
         if (not isinstance(supplier_reference, str) or not re.fullmatch(
@@ -172,18 +264,23 @@ def lock_invoice(doctype, kind, document, reference, company, total_cents, suppl
 
 
 def change_invoice(doctype, kind, operation, document, reference, company, total_cents,
-                   supplier_reference=None, expense_account=None):
+                   supplier_reference=None, expense_account=None, fiscal=None):
     try:
         if operation not in ("issue", "cancel"):
             raise AccessDenied
-        invoice = lock_invoice(doctype, kind, document, reference, company, total_cents, supplier_reference, expense_account)
+        invoice = lock_invoice(doctype, kind, document, reference, company, total_cents, supplier_reference, expense_account,
+                               fiscal=fiscal)
         before = int(invoice.docstatus)
         target = 1 if operation == "issue" else 2
         if before == target:
             return {"document": document, "reference": reference, "docstatus": target}
         if operation == "issue" and before == 0:
+            from clubunio_accounting.fiscal import validate_fiscal
+
+            validate_fiscal(invoice, fiscal, check_master_data=True)
             invoice.flags.ignore_permissions = True
             invoice.submit()
+            validate_fiscal(invoice, fiscal, check_master_data=True)
         elif operation == "cancel" and before == 1 and not has_settlement(invoice):
             invoice.flags.ignore_permissions = True
             invoice.cancel()

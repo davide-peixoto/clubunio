@@ -39,6 +39,9 @@ class AssistantReadTools
             'read_invoice_bexio_check' => ['Read current Bexio invoice status and amount through the existing reconciliation service; records a local audit check but applies no changes. Does not verify every position/contact or imply a successful full transfer. No retries or creation for missing remote IDs.', [
                 'invoice_id' => ['type' => 'integer', 'minimum' => 1],
             ]],
+            'read_invoice_erpnext_check' => [trans('assistant_billing.erpnext_coverage'), [
+                'invoice_id' => ['type' => 'integer', 'minimum' => 1],
+            ]],
             'read_contribution_seasons' => ['List active seasons and their exact IDs before choosing a contribution season. Start after=0, follow next_after until null.', [
                 'after' => ['type' => 'integer', 'minimum' => 0],
             ]],
@@ -97,6 +100,7 @@ class AssistantReadTools
             $args = $this->arguments($name, $arguments);
             $modules = match ($name) {
                 'read_bexio_transfer', 'read_invoice_bexio_check' => ['invoices', 'bexio'],
+                'read_invoice_erpnext_check' => ['invoices'],
                 'read_contribution_seasons', 'read_contribution_audit' => ['contributions', 'invoices', 'members'],
                 'read_daily_briefing' => ['members', 'registrations', 'expenses', 'invoices', 'bus', 'competitions'],
                 'read_reservations' => match ($args['kind']) {
@@ -111,6 +115,7 @@ class AssistantReadTools
             return match ($name) {
                 'read_bexio_transfer' => app(AssistantBexioTransfer::class)->check($fresh, $tenant, $args['invoice_id']),
                 'read_invoice_bexio_check' => app(AssistantInvoiceBexioTools::class)->check($fresh, $tenant, $args['invoice_id']),
+                'read_invoice_erpnext_check' => app(AssistantErpNextInvoiceTools::class)->check($fresh, $tenant, $args['invoice_id']),
                 'read_contribution_seasons' => $this->contributionSeasons($tenant, $args['after']),
                 'read_contribution_audit' => app(AssistantContributionTools::class)->audit($fresh, $tenant, $args['season_id'], $args['after']),
                 'read_daily_briefing' => $this->briefing($fresh, $tenant, $args['date']),

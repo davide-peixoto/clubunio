@@ -11,6 +11,7 @@ import frappe
 from frappe.utils.pdf import get_pdf
 
 from clubunio_accounting.finance import cents
+from clubunio_accounting.fiscal import validate_fiscal
 from clubunio_accounting.sso import AccessDenied, deny, site_context
 
 
@@ -46,7 +47,7 @@ def render_invoice(invoice):
 
 
 @frappe.whitelist(methods=["POST"])
-def invoice_pdf(document, reference, company, total_cents, qr_reference, language):
+def invoice_pdf(document, reference, company, total_cents, qr_reference, language, fiscal=None):
     from swiss_accounting_software.attach_pdf import merge_pdf
     from swiss_accounting_software.qr_bill import generate_qr_slip_pdfs, get_payment_reference, get_qr_bill_entries
 
@@ -56,7 +57,7 @@ def invoice_pdf(document, reference, company, total_cents, qr_reference, languag
             or not frappe.get_request_header("Authorization", "").startswith("token ")
             or not isinstance(document, str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,140}", document)
             or not isinstance(reference, str) or not re.fullmatch(
-                r"clubunio:[A-Za-z0-9-]{1,32}:[1-9][0-9]*:invoice:[1-9][0-9]*", reference
+                r"clubunio:[A-Za-z0-9-]{1,32}:[1-9][0-9]*:(?:invoice|sponsor-invoice):[1-9][0-9]*", reference
             ) or not isinstance(qr_reference, str) or not re.fullmatch(r"[0-9]{27}", qr_reference)
             or type(total_cents) is not int or total_cents <= 0 or language not in ("de", "en")
         ):
@@ -65,11 +66,12 @@ def invoice_pdf(document, reference, company, total_cents, qr_reference, languag
         invoice.check_permission("read")
         if (invoice.company != company or invoice.custom_clubunio_reference != reference
             or int(invoice.docstatus) != 1 or invoice.currency != "CHF" or invoice.is_return
-            or invoice.is_opening == "Yes" or invoice.taxes or not invoice.disable_rounded_total
-            or cents(invoice.grand_total) != total_cents or cents(invoice.total_taxes_and_charges or 0) != 0
+            or invoice.is_opening == "Yes" or not invoice.disable_rounded_total
+            or cents(invoice.grand_total) != total_cents
             or invoice.custom_clubunio_qrr != qr_reference or invoice.esr_reference_code != qr_reference
         ):
             raise AccessDenied
+        validate_fiscal(invoice, fiscal)
         outstanding = cents(invoice.outstanding_amount)
         if not 0 <= outstanding <= total_cents:
             raise AccessDenied

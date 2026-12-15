@@ -297,6 +297,39 @@ Die gemeinsame Pi-Site läuft weiter auf dem Quellimage.
 
 ## Native Gutschrift- und Steuerproben
 
+### Artikel und Schweizer Ausgangssteuer
+
+Ein Vereinsadmin hinterlegt auf der Seite **ERPNext-Verbindung** die
+gewünschten ERPNext-Verkaufsartikel mit den zugehörigen Schweizer
+Ertragskonten. Eine optional erfasste Bexio-Artikel-ID ordnet schon
+vorhandene Rechnungspositionen dem ERPNext-Artikel zu. Im ERPNext-Modus
+stehen die hinterlegten Artikel direkt in der Positionsmaske zur Wahl.
+
+Für Bruttorechnungen setzt der Verein das CHF-Konto für die Umsatzsteuer und
+je Steuercode die Steuerbehandlung, den Satz in Basispunkten und die in der
+ERPNext-Gesellschaft eingerichtete Artikelsteuervorlage. Die ausdrücklich
+freigegebene Gültigkeit muss Rechnungs- und Buchungsdatum abdecken. Die
+Fachverantwortlichen prüfen die Zuordnungen und die Steuerdeklaration des
+Vereins vor der Freigabe. Ein früher gespeicherter Bexio-Steuersnapshot kann
+über Code, Behandlung und Satz zugeordnet werden. Neue Positionen können
+eine ERPNext-Steuerzuordnung auch ohne Bexio-Verbindung erhalten.
+
+Die Migration `2026_12_16_110000_erpnext_invoice_fiscal_snapshot` ergänzt
+zwei optionale Spalten. Der Entwurf speichert die bestätigten Artikel,
+Konten, Steuersätze und den erwarteten Steuerbetrag. ClubUnio und ERPNext
+prüfen die Positionen und die Beträge vor der Buchung. Der Schweizer
+QR-Zahlteil verwendet weiterhin den bestätigten CHF-Rechnungsbetrag und
+die gespeicherte QRR. Die isolierte native Probe testete drei
+Bruttopositionen, die Hauptbuchsteuer von CHF 10.70 bei CHF 310.70 brutto,
+PDF-Ausgabe, Storno und die Abweisung eines abweichenden Steuerbetrags.
+
+Bruttorechnungen mit einem Rundungsausgleich auf fünf Rappen bleiben
+gesperrt, bis der Verein eine geprüfte Rundungs- und MWST-Buchungsregel
+festgelegt hat. Die Probe deckt einen Umsatzsteuer-Sammelaccount, die
+vereinbarten Artikelsteuervorlagen und den Buchungsbetrag ab. Sie dient
+als technischer Nachweis für diesen Umfang. Steuerdeklaration und
+Gutschriften auf steuerhaltige Rechnungen benötigen separate Prüfungen.
+
 Die native Gutschriftprobe verwendet eine vollständig offene, steuerfreie
 CHF-Rechnung mit zwei Positionen und einer QR-Referenz. ERPNext belässt die
 Rechnung im Status «Gebucht», kehrt ihre Hauptbuchbeträge auf denselben Konten
@@ -305,9 +338,49 @@ Zahlungsreferenz. Der zweite Aufruf liefert denselben Beleg. Ein zweiter
 Gutschriftenschlüssel sowie falscher Betrag oder Mandant wurden abgewiesen.
 [ERPNext-Dokumentation zu Gutschriften](https://docs.frappe.io/erpnext/credit-note)
 
+Die Teilgutschriftprobe verteilte CHF 19.00 auf zwei Positionen einer
+steuerfreien Rechnung von CHF 68.77. Die offene Forderung betrug danach
+CHF 49.77. Für eine vollständig durch Bareingang ausgeglichene Testrechnung
+war derselbe Teilbetrag nach der Buchung als Kundenguthaben im nativen
+Zahlungsabgleich verfügbar. Der Beleg des ursprünglichen Zahlungseingangs
+blieb erhalten. Die Gutschrift erzeugte keinen Zahlungsbeleg und löste keine
+Rückerstattung aus. Ein erneuter Aufruf mit derselben Referenz prüfte den
+gebuchten Betrag. Teilbezahlte Rechnungen und ein zweiter Gutschriftbeleg
+pro Rechnung stehen aus.
+
 Eine separate ERPNext-Probe mit drei Artikeln prüfte inklusive 8.1 %, 2.6 %
 und 0 % auf einer Rechnung. Der Betrag von CHF 310.70 enthielt CHF 10.70, die
 ERPNext auf das Steuerkonto buchte. Für die Freigabe dieses Ablaufs in ClubUnio
 stehen die verbindliche Zuordnung zum ERPNext-Katalog, Schweizer
 Abrechnungskennziffern und der Abgleich der Fünfrappenrundung aus.
 [ERPNext-Dokumentation zu inklusiver Steuer](https://docs.frappe.io/erpnext/tax-inclusive-accounting)
+
+## Importierte Kundenvorschüsse zuordnen
+
+Im isolierten DEV-Pool kann der Operator einen bereits gebuchten
+Bexio-Kundenvorschuss anhand seines Eintrags im bestätigten Eröffnungsplan
+zuordnen. Die gültige QRR- oder SCOR-Referenz muss im Plan genau eine positive
+Rechnung desselben Kunden und Debitorenkontos identifizieren. ERPNext
+gleicht den vollständigen verfügbaren Vorschuss mit dem offenen Betrag
+dieser Rechnung ab.
+
+Der Aufruf im DEV-Operator-Container zeigt die geplante Zuordnung und den
+verbleibenden Rechnungsbetrag.
+
+```sh
+python /opt/clubunio/bexio_customer_advance.py \
+  --site-id "$ADVANCE_SITE_UUID" --tenant "$ADVANCE_TENANT_ID" \
+  --plan "$ADVANCE_OPENING_PLAN" --sha256 "$ADVANCE_PLAN_SHA256" \
+  --advance "$ADVANCE_OPENING_JOURNAL"
+```
+
+Mit `--apply` schreibt ERPNext die Zuordnung im bestehenden Beleg und im
+Zahlungsbuch. Eine Wiederholung liefert `already_allocated`, sobald beide
+das bestätigte Paar und den genauen Betrag belegen.
+
+Für die spätere Prüfung dieselben Site-, Mandanten- und Planparameter mit
+`--verify-import` verwenden. Die historische Prüfung bezieht sich auf die
+ursprünglichen Importbelege und akzeptiert eindeutig belegte Zuordnungen aus
+diesem Ablauf. Unbekannte Änderungen am offenen Betrag blockieren die Prüfung.
+Die Erstbuchung mit `bexio_opening_import.py` verlangt weiterhin einen leeren
+Zielbestand und gleicht alle Eröffnungsbuchungen ab.

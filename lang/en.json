@@ -3083,6 +3083,7 @@
     "assistant.action.label.contribution_cents": "Contribution in cents (CHF)",
     "assistant.action.effect.contribution_draft": "Creates a local invoice draft. No release, Bexio transfer, message or payment.",
     "assistant.action.prepare_bexio_transfer": "Transfer invoice to Bexio test company and fully verify",
+    "assistant.action.prepare_erpnext_transfer": "Prepare an ERPNext draft for a released invoice",
     "assistant.action.label.bexio_contact": "Bexio recipient ID",
     "assistant.action.label.line_count": "Number of positions",
     "assistant.action.effect.bexio_transfer": "Creates a Bexio draft in SVS Api Test and verifies recipient, positions and amount. No issue, email or payment. Uncertain attempts are never recreated.",

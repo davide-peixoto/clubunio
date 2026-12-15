@@ -112,6 +112,20 @@ class ErpNextClient
             timeout: 25, validationError: 'erpnext.errors.pdf_unavailable');
     }
 
+    public function sponsorInvoiceAction(array $config, array $data): array
+    {
+        abort_unless(isset($config['site_id']), 409, trans('erpnext.errors.destination'));
+
+        return $this->send($config, 'POST', '/api/method/clubunio_accounting.sponsor.invoice_action', $data, 'message');
+    }
+
+    public function sponsorMapping(array $config, array $data): array
+    {
+        abort_unless(isset($config['site_id']), 409, trans('erpnext.errors.destination'));
+
+        return $this->send($config, 'GET', '/api/method/clubunio_accounting.sponsor.mapping', $data, 'message');
+    }
+
     public function expenseAttachment(array $config, array $data, array $file): array
     {
         abort_unless(isset($config['site_id']), 409, trans('erpnext.errors.destination'));
