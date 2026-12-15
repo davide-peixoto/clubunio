@@ -1,5 +1,17 @@
 # ClubUnio migration work packages
 
+## Vereinsmail über Microsoft 365 (16.12.2026)
+
+Der Microsoft-365-Assistent und die Rotation wurden auf PROD ausgeliefert.
+Andere SMTP-Anbieter bleiben über TLS konfigurierbar. Der Code-Release
+`942394b8` lief über das PROD-Gate `8fe19eed7a70453bbb72dfad9859944b`
+mit 293 Erhaltungsprüfungen, unverändertem Schema und null Schreibvorgängen
+im wiederholten Kopiemerge. Der Export diente ausschliesslich der Releaseprobe.
+Die Health-Endpunkte der Haupt- und Vereinsdomain antworteten mit HTTP 200.
+
+Für SV Sissach folgt die Microsoft-Anmeldung für das Absenderpostfach
+und anschliessend der Zustelltest. [Einrichtung und Rotation](CLUBUNIO-PLATFORM-TENANT-SMTP.md).
+
 ## PROD-Mailversand über Exchange Online (15.12.2026)
 
 Website, ClubUnio, Plattform, ERPNext und beide Keycloak-Realms verwenden

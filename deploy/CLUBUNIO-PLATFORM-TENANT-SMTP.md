@@ -1,7 +1,9 @@
 # Vereinsbezogener E-Mail-Versand
 
-Stand 15.12.2026. Die Erweiterung für Microsoft 365 und die Vereinsverwaltung
-ist lokal implementiert.
+Stand 16.12.2026. Die Erweiterung für Microsoft 365, die Vereinsverwaltung
+und die Rotation sind auf PROD ausgeliefert. Der PROD-Release hat das
+vorhandene Datenbankschema und die zentralen Mail- und Providerkonfigurationen
+erhalten. Das SV-Sissach-Profil wird nach der Microsoft-Anmeldung eingerichtet.
 
 ## Einrichtung und Versand
 
