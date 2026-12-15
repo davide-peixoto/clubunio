@@ -7,6 +7,9 @@
         <x-filament::tabs class="workspace-navigation" :label="match($module) { 'bus' => __('Busverwaltung'), 'bexio' => __('Integrationen'), default => __('Teamplanung') }">
             @if($module === 'bexio')
                 <x-filament::tabs.item tag="a" :href="url('/settings')">{{ __('Einstellungen') }}</x-filament::tabs.item>
+                @if(app(\App\ClubUnio\Services\PlatformTenantSmtp::class)->canManageClub(auth('clubunio')->user(), $tenant))
+                    <x-filament::tabs.item tag="a" :href="route('clubunio.smtp.show')" :active="request()->routeIs('clubunio.smtp.*')">{{ trans('platform_smtp.title') }}</x-filament::tabs.item>
+                @endif
                 @if(\App\ClubUnio\Services\BexioConnectionService::canManage(auth('clubunio')->user(), $tenant))
                     <x-filament::tabs.item tag="a" :href="route('clubunio.accounting-provider.show')" :active="request()->routeIs('clubunio.accounting-provider.*')">{{ trans('accounting_provider.title') }}</x-filament::tabs.item>
                     <x-filament::tabs.item tag="a" :href="route('clubunio.bexio.show')" :active="request()->routeIs('clubunio.bexio.*')">{{ __('Bexio-Verbindung') }}</x-filament::tabs.item>

@@ -1,19 +1,81 @@
-# Vereinsbezogene SMTP-Konfiguration
+# Vereinsbezogener E-Mail-Versand
 
-Stand 01.12.2026, lokal implementiert. Keine Servermigration oder Testsendung
-ausgeführt.
+Stand 15.12.2026. Die Erweiterung für Microsoft 365 und die Vereinsverwaltung
+ist lokal implementiert.
 
 ## Einrichtung und Versand
 
-Plattformadministratoren richten je Verein unter
-`/platform/tenants/{id}/smtp` Hostname, Port 465/TLS oder 587/STARTTLS,
-Benutzername, Passwort und Absender ein. Die Seite ist ausschliesslich auf
-zentralen Plattformhosts verfügbar. Jede Änderung benötigt eine Begründung und
-die aktuelle Revision; Plattformfreigabe wird in der Transaktion frisch geprüft.
+Vereinsadministratoren verwalten den Versand unter **Einstellungen → E-Mail-Versand
+des Vereins**. Die Plattformverwaltung steht auf zentralen Plattformhosts unter
+`/platform/tenants/{id}/smtp` zur Verfügung. Speichern erfordert eine Begründung,
+die aktuelle Revision und eine erneute Berechtigungsprüfung in der Transaktion.
+
+- **Microsoft 365 über Graph.** Die als Entra-Benutzername (UPN) erreichbare
+  Absenderadresse, Entra-Mandanten-ID,
+  Anwendungs-ID und den Wert des Client-Secrets hinterlegen. Die Entra-App
+  erhält in Exchange Online die Rolle `Application Mail.Send` mit einem Scope
+  für das betreffende Absenderpostfach. Eine parallele organisationsweite
+  `Mail.Send`-Freigabe würde diese Einschränkung aushebeln. Der Dienst holt das
+  Token automatisch und sendet über Graph `/users/{sender}/sendMail`.
+- **Anderer SMTP-Anbieter.** Hostname, Port 465 mit TLS oder 587 mit
+  verpflichtendem STARTTLS, Benutzername, Passwort und Absender hinterlegen.
+  Bestehende Profile behalten dieses Format. Microsoft-SMTP-Hostnamen werden
+  bei Aktivierung und bei der Transportauswahl zurückgewiesen.
+
+Für SV Sissach das vereinseigene Microsoft-365-Absenderpostfach und dessen
+App-Freigabe verwenden. Vor der Aktivierung die Scope-Prüfung in Exchange
+ausführen und die Zustellung an einen freigegebenen Testempfänger verifizieren.
+Graph-Status 202 bestätigt die Annahme zur Verarbeitung.
+
+### Einrichtung und Rotation aus ClubUnio
+
+Unter **Einstellungen → E-Mail-Versand des Vereins** die Absenderadresse
+eingeben und das personalisierte Microsoft-365-Skript herunterladen. Das Skript
+lokal mit PowerShell 7.4 oder neuer starten. Die Microsoft-Anmeldung erfolgt auf
+dem Gerät des berechtigten Administrators. Das Skript übergibt das neue Secret
+über HTTPS mit einem 30 Minuten gültigen Zugang für den Verein, den
+Administrationsaccount, die Absenderadresse und die aktuelle Profilrevision.
+ClubUnio prüft den Zugang bei Entra und speichert das Secret verschlüsselt.
+Bei der Ersteinrichtung folgt die Aktivierung separat.
+
+**Skript für neues Client-Secret herunterladen** erzeugt ein weiteres Secret
+für dasselbe Postfach und die App aus der geführten Einrichtung. Das Profil
+wechselt nach der Entra-Prüfung auf das neue Secret. Das bisherige Secret kann
+nach dem Zustelltest in Entra entfernt werden. Die Standardlaufzeit beträgt
+24 Monate. Kürzere Laufzeiten lassen sich für strengere Mandantenrichtlinien
+direkt im Formular wählen.
+
+### Eigenständiges PowerShell-Skript auf Windows
+
+PowerShell 7.4 oder neuer in einer neuen Sitzung mit einem für Entra-App-Registrierung und
+Exchange Application RBAC berechtigten Konto starten. Das Skript fragt nach dem
+Absender. Der Mandant und das Adminkonto werden aus der Microsoft-Anmeldung
+ermittelt. Die Werte lassen sich als `-TenantId`, `-ExchangeAdmin` und
+`-Sender` vorgeben. `-Rotate` erstellt ein zusätzliches Secret für die vorhandene,
+mit diesem Skript eingerichtete App. `-SecretMonths` legt die Laufzeit fest.
+
+```powershell
+pwsh.exe -NoProfile -ExecutionPolicy Bypass -File C:\ClubUnio\tools\Set-ClubUnioMicrosoft365Mail.ps1 -InstallDependencies
+```
+
+Die Execution Policy gilt für diesen Prozess. Microsoft kann bei der Anmeldung
+für Graph und Exchange separat MFA und ein zugelassenes Gerät verlangen.
+Das Skript prüft den Mandanten in beiden Sitzungen und den Exchange-Scope,
+bevor es ein Client-Secret ausstellt.
+Es verwendet keine organisationsweite Graph-Anwendungsberechtigung und
+versendet keine Testmail.
+
+Die Übergabedatei unter `%LOCALAPPDATA%\ClubUnio\Graph` enthält Absender,
+Mandanten-ID, Client-ID und das Windows-DPAPI-verschlüsselte Secret. Für die
+Übertragung in das ClubUnio-Profil nur das gleiche Windows-Konto auf diesem
+Computer verwenden. Der ausgegebene Dateipfad reicht für die lokale Übergabe.
+Nach einer Unterbrechung kann derselbe Aufruf die markierte App und den
+geprüften Scope weiterverwenden. Eine bereits geschriebene Übergabedatei wird
+vor der Ausstellung eines weiteren Secrets erkannt.
 
 `PlatformTenantSmtp` verschlüsselt die gesamte Konfiguration mit Laravel Crypt.
-GET liefert nur Metadaten, niemals das Passwort. Leeres Passwort erhält den
-gespeicherten Wert. Vor Validierung entfernt der Controller das Passwort aus dem
+GET liefert nur Metadaten. Ein leeres Secret erhält den gespeicherten Wert bei
+unveränderten Anmeldedaten. Vor Validierung entfernt der Controller das Secret aus dem
 Request, damit es nicht als alte Eingabe in die Sitzung gelangt. Im Journal stehen
 nur Revision, Aktivierungsstatus und Begründung; keine Zugangsdaten oder Providerantworten.
 
@@ -48,6 +110,9 @@ verpflichtend. Kein Abruf frei wählbarer HTTP-URLs und kein Verbindungstest bei
 Speichern. Laravel-Mailfakes werden respektiert, ohne echten Transport zu erzeugen.
 
 ## Migration und Rückweg
+
+Die beiden Versandarten verwenden das bestehende verschlüsselte Profil. Auf
+Instanzen mit installierter Profiltabelle ist keine neue Migration erforderlich.
 
 Gezielte additive Migration
 `database/clubunio/2026_12_01_030040_platform_tenant_smtp.php`, Tabelle

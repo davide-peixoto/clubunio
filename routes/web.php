@@ -252,6 +252,18 @@ Route::middleware('auth:clubunio')->prefix('/integrations/bexio')->name('clubuni
     Route::get('/callback', [BexioConnectionController::class, 'centralCallback'])->middleware('throttle:10,1')->name('callback');
 });
 
+Route::middleware(['auth:clubunio', SetUpPanel::class.':clubunio', UseActiveTenant::class, UseClubWorkspace::class])
+    ->prefix('/mail-transport')->name('clubunio.smtp.')->group(function () {
+        Route::get('/', [\App\ClubUnio\Http\PlatformSmtpController::class, 'showClub'])->name('show');
+        Route::post('/', [\App\ClubUnio\Http\PlatformSmtpController::class, 'saveClub'])->middleware('throttle:10,1')->name('save');
+        Route::post('/microsoft-365/download', [\App\ClubUnio\Http\ClubMicrosoft365MailSetup::class, 'download'])
+            ->middleware('throttle:5,1')->name('graph-download');
+    });
+
+Route::post('/mail-transport/microsoft-365/handoff', [\App\ClubUnio\Http\ClubMicrosoft365MailSetup::class, 'handoff'])
+    ->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class)
+    ->middleware('throttle:10,1')->name('clubunio.smtp.graph-handoff');
+
 Route::middleware('auth:clubunio')->prefix('/clubora-bexio/{tenant:slug}')->name('clubunio.bexio.legacy.')->group(function () {
     $controller = BexioConnectionController::class;
     Route::get('/', [$controller, 'show'])->name('show');

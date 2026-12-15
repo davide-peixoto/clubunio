@@ -38,6 +38,9 @@ class ListSettings extends ListRecords
                     app(\App\ClubUnio\Services\TenantMailSettings::class)->save(Filament::auth()->user(), Filament::getTenant(), $data['reply_to'] ?? null);
                     \Filament\Notifications\Notification::make()->title(__('mail_delivery.saved'))->success()->send();
                 }),
+            Action::make('mailTransport')->label(trans('platform_smtp.title'))->icon('heroicon-o-server')
+                ->visible(fn () => app(\App\ClubUnio\Services\PlatformTenantSmtp::class)->canManageClub(Filament::auth()->user(), Filament::getTenant()))
+                ->url(fn () => route('clubunio.smtp.show')),
             Action::make('accountingProvider')->label(trans('accounting_provider.title'))->icon('heroicon-o-calculator')
             ->visible(fn () => BexioConnectionService::canManage(Filament::auth()->user(), Filament::getTenant()))
             ->url(fn () => route('clubunio.accounting-provider.show')),

@@ -26,7 +26,7 @@ class TestMailGuard
         }
         $message = $event->message;
         // Laravel derives the SMTP envelope AFTER this event, so no original CC/BCC survives.
-        $tenantId = ($event->data['mailer'] ?? null) === 'clubunio_test'
+        $tenantId = in_array($event->data['mailer'] ?? null, ['clubunio_test', PlatformTenantSmtp::MAILER_NAME], true)
             ? ($event->data['clubunio_reply_to_tenant_id'] ?? null) : null;
         $replyTo = is_int($tenantId) && $tenantId > 0
             ? app(TenantMailSettings::class)->replyTo($tenantId) : null;
