@@ -1,5 +1,28 @@
 # Exchange Online Versand über Microsoft Graph
 
+## PROD am 15.12.2026
+
+Website, ClubUnio, Plattform, ERPNext und die Keycloak-Realms `clubunio`
+und `master` verwenden das Relay. Der Dienst startet mit dem VPS und bindet
+an Loopback sowie an das private ERPNext-Bridge-Interface. Eine eigene
+nftables-Regel beschränkt den Bridge-Listener auf Loopback und dieses
+ERPNext-Interface. Certbot erneuert das eigene Zertifikat. Ein Deploy-Hook
+lädt danach die aktualisierten TLS-Dateien durch einen Relay-Neustart.
+
+Exchange bestätigte die auf `noreply@clubunio.com` begrenzte App-Rolle
+`Application Mail.Send`. Der Gegencheck für `info@clubunio.com` war negativ.
+Die Testmail mit Textanhang erreichte `info@clubunio.com`. Die Serverprüfung
+bestätigte die Relay-Anmeldung für alle fünf Systeme. Bei ERPNext wurde die
+Reihenfolge des Neustarts angepasst: Backend starten, dessen Gesundheit
+prüfen, dann den Frontend-Container neu starten, damit er die aktuelle
+Backend-Adresse verwendet. Der Web-Healthcheck war anschliessend grün.
+
+Die PHPMaker-Releaseprüfung wurde auf Betreiberanweisung für diese
+Mailumstellung ausgelassen. Die fachlichen Mailfreigaben von ClubUnio
+gelten weiterhin. Vorherbilder von PHP-Konfiguration, ERPNext-Compose-
+Konfiguration und Keycloak-SMTP liegen root-privat in
+`/etc/clubunio-graph-relay`. [PROD-Nachweis](../evidence/exchange-graph-prod-20261215.json).
+
 Das private SMTP-Relay nimmt Nachrichten der ClubUnio-Dienste über authentifiziertes
 SMTP mit TLS an. Es reicht die MIME-Nachricht an Graph `sendMail` weiter. Graph
 akzeptiert die Nachricht mit HTTP 202. Das Eintreffen im Zielpostfach ist separat
@@ -52,11 +75,11 @@ Compose-Netzes auf dessen Gateway auflösen. Vorgesehene Listener sind
 Auslieferung gegen Docker prüfen. Das öffentliche Netzwerk erhält keinen
 SMTP-Listener. Öffentliches DNS allein belegt keine interne Erreichbarkeit.
 
-Vor der Aktivierung die geschützten Ausgangswerte sichern. Mit einem
+Vor einer künftigen Aktivierung die geschützten Ausgangswerte sichern. Mit einem
 freigegebenen Testempfänger die Zustellung samt From, Reply-To, Text und
 Anhang prüfen. Danach die Systeme nacheinander umschalten und je System die
-Anwendungszustellung prüfen. ClubUnio-PROD verwendet den verbindlichen
-Release-Gate. Die Zugangswerte und Testnachrichten bleiben ausserhalb des
+Anwendungszustellung prüfen und die für den jeweiligen Release geltenden
+PROD-Vorgaben berücksichtigen. Die Zugangswerte und Testnachrichten bleiben ausserhalb des
 Repositorys. Bei unklarem Graph-Ergebnis gibt das Relay einen temporären
 SMTP-Fehler zurück. Ein erneuter Versuch kann in diesem Fall eine bereits
 akzeptierte Nachricht duplizieren.

@@ -1,5 +1,15 @@
 # ClubUnio migration work packages
 
+## PROD-Mailversand über Exchange Online (15.12.2026)
+
+Website, ClubUnio, Plattform, ERPNext und beide Keycloak-Realms verwenden
+das private SMTP-Relay mit Microsoft Graph. Die Exchange-App kann mit
+postfachbezogener Berechtigung als `noreply@clubunio.com` senden. Eine Mail
+an `info@clubunio.com` wurde laut Exchange zugestellt. Die fünf Systeme
+wurden am produktiven Relay geprüft. Die PHPMaker-Releaseprüfung wurde
+bei dieser Mailumstellung auf Betreiberanweisung ausgelassen.
+[Betriebs- und Release-Nachweis](exchange-graph-relay/README.md).
+
 ## Cloudflare Pro und gestufter Origin-Schutz (13.12.2026)
 
 Pro fuer `.com` vom Betreiber aktiviert; `.ch` Free. DEV/Stage mit Proxy,

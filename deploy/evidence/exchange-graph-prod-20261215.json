@@ -1,0 +1,32 @@
+{
+  "environment": "PROD",
+  "date": "2026-12-15",
+  "relay_source_commit": "360476a0",
+  "graph_authorization": {
+    "role": "Application Mail.Send",
+    "sender_in_scope": true,
+    "reply_mailbox_in_scope": false
+  },
+  "relay": {
+    "running": true,
+    "enabled": true,
+    "implicit_tls": true,
+    "starttls": true,
+    "public_smtp_listener": false,
+    "maximum_mime_bytes": 2097152
+  },
+  "test_message": {
+    "attachment": true,
+    "exchange_status": "Delivered",
+    "exchange_received_utc": "2026-12-15T19:52:14.271Z"
+  },
+  "system_readback": {
+    "website": {"smtp_auth": true, "http": 200},
+    "clubunio": {"smtp_auth": true, "http": 200},
+    "platform": {"smtp_auth": true},
+    "erpnext": {"smtp_auth": true, "http": 200},
+    "keycloak": {"smtp_auth": true, "oidc_http": 200, "realms": ["clubunio", "master"]}
+  },
+  "phpmaker_release_check": "omitted_at_operator_request",
+  "live_import": false
+}
