@@ -281,6 +281,7 @@ bestand. Die Sicherung enthielt zwei File-Metadatensätze und keine lokalen
 Anhangdateien. Bankkonten und Banktransaktionen waren in der Quellkopie leer.
 ERPNext übernahm vier QR-Referenzen und änderte beim zweiten Lauf keine.
 Die synthetische QR-Rechnung erzeugte native PDFs auf Deutsch und Englisch.
+
 Die Ablöseprobe bestätigte das fehlende Budget-Feld für die Steuerziffer CH
 nach Installation von ONFUSE und ergänzte es mit derselben Korrektur wie der
 DEV-Vereins-Installer. Natives ONFUSE erzeugte für CAMT.053 keine Zeile.
@@ -293,3 +294,20 @@ Vorschau-Endpunkt. Der Zugriff auf ein fremdes Gesellschaftskonto und der
 Start des nativen Bankauszugimports wurden abgewiesen. Der Endpunkt legte
 keinen Dateidatensatz an.
 Die gemeinsame Pi-Site läuft weiter auf dem Quellimage.
+
+## Native Gutschrift- und Steuerproben
+
+Die native Gutschriftprobe verwendet eine vollständig offene, steuerfreie
+CHF-Rechnung mit zwei Positionen und einer QR-Referenz. ERPNext belässt die
+Rechnung im Status «Gebucht», kehrt ihre Hauptbuchbeträge auf denselben Konten
+um und reduziert die Forderung auf null. Die Gutschrift übernimmt keine
+Zahlungsreferenz. Der zweite Aufruf liefert denselben Beleg. Ein zweiter
+Gutschriftenschlüssel sowie falscher Betrag oder Mandant wurden abgewiesen.
+[ERPNext-Dokumentation zu Gutschriften](https://docs.frappe.io/erpnext/credit-note)
+
+Eine separate ERPNext-Probe mit drei Artikeln prüfte inklusive 8.1 %, 2.6 %
+und 0 % auf einer Rechnung. Der Betrag von CHF 310.70 enthielt CHF 10.70, die
+ERPNext auf das Steuerkonto buchte. Für die Freigabe dieses Ablaufs in ClubUnio
+stehen die verbindliche Zuordnung zum ERPNext-Katalog, Schweizer
+Abrechnungskennziffern und der Abgleich der Fünfrappenrundung aus.
+[ERPNext-Dokumentation zu inklusiver Steuer](https://docs.frappe.io/erpnext/tax-inclusive-accounting)

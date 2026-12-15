@@ -148,7 +148,7 @@ class MobileMembersTest extends TestCase
             ->assertJsonPath('data.Invoices.0.AmountCents', 5000)->assertJsonPath('data.Invoices.0.HasPdf', true);
         $this->getJson($this->url().'/invoices?start=1&recperpage=1')->assertOk()->assertJsonCount(0, 'data.Invoices')->assertJsonPath('data.totalRecordCount', 1);
         // Only bytes/provider are stubbed. The real personal middleware/financial scope runs first.
-        $this->mock(\App\ClubUnio\Services\InvoicePdfService::class)->shouldReceive('open')->once()
+        $this->partialMock(\App\ClubUnio\Services\InvoicePdfService::class)->shouldReceive('open')->once()
             ->withArgs(fn ($actor, $tenant, $id, $bexio) => $actor->id === $this->parent->id && $tenant->id === $this->tenant->id && $id === $invoice && $bexio)
             ->andReturn(response('%PDF-1.7 synthetic', 200, ['Content-Type' => 'application/pdf']));
         $this->get('/api/mobile/v1/clubs/'.$this->tenant->id.'/invoices/'.$invoice.'/pdf')->assertOk()->assertHeader('Content-Type', 'application/pdf');

@@ -186,14 +186,67 @@ Ereignisse und berücksichtigt die Herkunft älterer Belege.
 
 | Vereinsablauf | ERPNext-Stand im DEV-Paket |
 | --- | --- |
-| Mitglieder, Firmen und Lieferanten | Verwaltete Sites gleichen aktive Mitglieder als Kunden ab. Das Dossier hält bestätigte ERPNext-Nummern fest. Lieferanten werden bei der Spesenübertragung oder auf Anstoss verknüpft. Die Abrechnung an Eltern und Vertretungen braucht eine eigene Empfänger- und Adresszuordnung. |
-| Ausgangsrechnung | Schweizer QR-Referenz, Entwurf, Buchung und Storno eines CHF-Belegs ohne Steuer sind geprüft. Gebuchte Rechnungen aus verwalteten DEV-Sites können in ClubUnio als ERPNext-PDF angesehen und heruntergeladen werden. Rechnungsversand, Mahnungen, Steuern und neue Gutschriften aus ClubUnio stehen aus. |
+| Mitglieder, Firmen und Lieferanten | Verwaltete Sites gleichen aktive Mitglieder als Kunden ab. Das Dossier hält bestätigte ERPNext-Nummern fest. Lieferanten werden bei der Spesenübertragung oder auf Anstoss verknüpft. Das Dossier unterstützt eine bestätigte Schweizer Postadresse für die aktuell nominierte Vertretung eines Mitglieds oder einer Firma. |
+| Ausgangsrechnung | Schweizer QR-Referenz, Entwurf, Buchung, Storno und volle Gutschrift für eine unbezahlte, steuerfreie CHF-Rechnung sind geprüft. Gebuchte Rechnungen können als ERPNext-PDF angesehen und heruntergeladen werden. Die DEV-Versandprobe verarbeitet Rechnung und Mahnung über einen lokalen Testtransport. Die Fachfreigabe für realen Versand, steuerpflichtige Belege, Teilgutschriften und bezahlte Rechnungen ist offen. |
 | Spesen und Kreditoren | Freigegebene CHF-Spesen lassen sich auf einer verwalteten DEV-Site als Kreditorenentwurf übertragen, als offene Verbindlichkeit buchen und ohne Zahlungs- oder Gutschriftzuordnung stornieren. Private Belege können zur bestätigten ERPNext-Zuordnung kopiert werden. Nach einem Timeout wird ein bereits angelegter Beleg oder Anhang wiedererkannt. Weitergehende Zahlungs- und Gutschriftabläufe stehen aus. |
-| Bank und Zahlungszuordnung | Für CAMT.053 und .054 ist die native Dateivorschau geprüft. Für automatisches Zuordnen der Zahlungen und Gutschriften, Überzahlungen und Zahlungsaufträge fehlt die Abnahme. |
-| Dashboard | Die ClubUnio-Ansicht summiert bestätigte offene und überfällige CHF-Forderungen. Hauptbuchbasierte Kennzahlen für Liquidität, Ergebnis und Budgetvergleich stehen aus. |
-| Sponsoren, Mobile und Assistent | ERPNext-Fachabläufe über diese bereits mit Bexio genutzten Einstiegspunkte stehen aus. |
+| Bank und Zahlungszuordnung | Für CAMT.053 und .054 ist die native Dateivorschau geprüft. Die native Probe ordnete einen bereits gebuchten Vorschuss einer Rechnung zu und wurde zurückgerollt. Die automatische Zuordnung braucht eine Trennung des unveränderlichen Importnachweises von späteren Verrechnungen. Überzahlungen und Zahlungsaufträge bleiben offen. |
+| Dashboard | Die ClubUnio-Ansicht zeigt offene und überfällige CHF-Forderungen, Bank- und Kassenbestand, gebuchtes Geschäftsjahresergebnis und gebuchte Ausgaben im Vergleich zum Jahresbudget. Der Budgetvergleich unterstützt freigegebene, eindeutige Kostenstellenbudgets. |
+| Sponsoren, Mobile und Assistent | Die bestehende mobile Schnittstelle zeigt ERPNext-Belegnummern und bestätigte Salden und öffnet die ERPNext-PDFs für berechtigte Vereinsmitglieder und Vertretungen. ERPNext-Fachabläufe für Sponsoren und den Assistenten stehen aus. |
+
+### DEV-Auslieferung vom 15.12.2026
+
+Die Pi-Releases `20261215-clubunio-erpnext-dev-parity` und
+`20261215-clubunio-erpnext-dev-parity-mobile` verwenden aktualisierte
+Frappe-Module für Gutschriften, Rechnungs-PDFs und das Hauptbuch-Dashboard.
+Drei additive Migrationen hinterlegen Vertretungsadressen, Gutschriftbindungen
+und Nachweise des DEV-Testtransports. Die Migrationen bestanden auf isoliertem
+PostgreSQL und in einer zurückgerollten Transaktion auf der aktiven DEV-Datenbank.
+Die anschliessende Anwendung erhielt die vorhandenen Rechnungsbindungen
+und bestätigte die Leserechte sowie die eingeschränkten Schreibrechte.
+Eine verschlüsselte, vollständig gelesene DEV-Sicherung liegt unter
+`/root/clubunio-dev-erp-20261215.LKcQdW` auf dem DEV-Datenbankserver.
+
+Die Dashboard-Probe las auf der aktiven DEV-Site die CHF-Kennzahlen über
+den echten ERPNext-Connector. Zugewiesene Testrechte wurden zurückgerollt.
+Eine isolierte native Probe verglich CHF 80.25 Bank- und Kassenbestand,
+CHF 80.25 gebuchtes Ergebnis sowie CHF 45.25 gebuchte Ausgaben mit einem
+Jahresbudget von CHF 1’000.00. Ohne geeignetes Budget erscheint «Nicht verfügbar».
+
+Die mobile Probe prüft die bestehende Schnittstelle mit einem berechtigten
+Mitglied, einem fremden Beleg, einer unberechtigten Rolle und einer inaktiven
+Rechnung. Der offene Saldo stammt vom bestätigten ERPNext-Abgleich. Bei
+veraltetem Abgleich bleibt er leer. Die PDF-Auswahl verwendet dieselbe
+Rechnungszuordnung wie die Webansicht und behält Bexio-Originale als Quelle.
+
+Beim Versandtest prüft ClubUnio die aktuelle Empfängerzuordnung und das
+ERPNext-PDF. Eine Rechnung wird einmal erfasst. Eine nachfolgende Mahnung
+setzt einen bestätigten offenen Saldo, ein vergangenes Fälligkeitsdatum
+und mindestens sieben Tage Abstand voraus. Bis zu drei Mahnungen können
+im Testtransport bestätigt werden. Der Nachweis speichert Prüfsummen,
+Zeitpunkt und Stufe. Der Transport hält die erzeugte Nachricht nur im
+Arbeitsspeicher der DEV-Anfrage.
+
+Für den Rückweg die vorherige DEV-Release-Verknüpfung und die gesicherten
+Frappe-Module wiederherstellen, PHP-FPM und den ERPNext-Webprozess neu laden
+und die HTTPS-Gesundheitsendpunkte erneut prüfen. Die neuen Tabellen und
+Gutschriftbindungen bleiben für den Abgleich erhalten.
 
 ### ERPNext-Rechnungs-PDF in ClubUnio
+
+Im Mitgliedsdossier kann die Geschäftsstelle die Schweizer Postadresse der
+aktuell nominierten, genehmigten Vertretung bestätigen. ERPNext führt das
+Mitglied oder die Firma als Schuldner und verwendet die bestätigte Adresse
+der Vertretung für die Rechnung. Die Adresse ist mandanten- und
+vertretungsgebunden. Eine neue Nomination oder geänderte Adresse macht einen
+bereits übertragenen Entwurf prüfpflichtig. Übernommene Familienkontakte
+benötigen die bestehende kanonische Nomination und eine eigene bestätigte
+Postadresse. Gebuchte Belege behalten ihre Adresse.
+
+Die native Probe bestätigte den Namen der Vertretung über der Strasse und
+Hausnummer im Adressblock der deutschen und englischen Rechnung. Der
+Kundenname und der Schweizer Zahlteil führen den Schuldner weiter. Der
+Druck verwendet den Namen nur bei passender Vereinsreferenz und
+Kundenzuordnung und speichert keine Änderung an der gebuchten Rechnung.
 
 Die vorhandene Web-Vorschau wählt bei einer gebuchten ERPNext-Rechnung auf
 einer verwalteten DEV-Site die ERPNext-Quelle. Rechnungszugriff und

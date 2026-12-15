@@ -174,12 +174,24 @@ final class MobileMemberData
         $d = $r->validate(['start' => 'nullable|integer|min:0|max:100000', 'recperpage' => 'nullable|integer|min:1|max:100']);
         $query = app(InvoiceAccessService::class)->visible($actor, $tenant)->where('member_id', $id);
         $total = (clone $query)->count();
-        return ['Invoices' => $query->with(['status', 'season'])->orderByDesc('season_id')->orderByDesc('id')->offset($d['start'] ?? 0)->limit($d['recperpage'] ?? 20)->get()
-            ->map(fn ($invoice) => ['RechnungsID' => (int) $invoice->id, 'MitgliederID' => (int) $invoice->member_id,
-                'SaisonID' => $invoice->season_id, 'SeasonLabel' => $invoice->season?->name, 'StatusLabel' => $invoice->status?->name,
-                'AmountCents' => app(InvoiceTaxService::class)->summary($invoice)['total_cents'], 'Currency' => 'CHF',
-                'payment' => app(\App\ClubUnio\Integrations\InvoicePaymentService::class)->metadata($invoice),
-                'HasPdf' => (bool) preg_match('/^[1-9][0-9]{0,14}$/', (string) $invoice->bexio_invoice_id)])->all(), 'totalRecordCount' => $total];
+        $rows = $query->with(['status', 'season'])->orderByDesc('season_id')->orderByDesc('id')->offset($d['start'] ?? 0)->limit($d['recperpage'] ?? 20)->get();
+        $erpNext = app(MobileErpNextInvoices::class)->forInvoices($tenant, $rows);
+
+        return ['Invoices' => $rows
+            ->map(function ($invoice) use ($erpNext) {
+                $source = $erpNext->get($invoice->id);
+                $result = ['RechnungsID' => (int) $invoice->id, 'MitgliederID' => (int) $invoice->member_id,
+                    'SaisonID' => $invoice->season_id, 'SeasonLabel' => $invoice->season?->name, 'StatusLabel' => $invoice->status?->name,
+                    'AmountCents' => app(InvoiceTaxService::class)->summary($invoice)['total_cents'], 'Currency' => 'CHF',
+                    'payment' => app(\App\ClubUnio\Integrations\InvoicePaymentService::class)->metadata($invoice),
+                    'HasPdf' => $source['has_pdf'] ?? (bool) preg_match('/^[1-9][0-9]{0,14}$/', (string) $invoice->bexio_invoice_id),
+                ];
+                if ($source !== null) {
+                    $result += ['DocumentNr' => $source['document_nr'], 'RemainingCents' => $source['remaining_cents'], 'DueOn' => $source['due_on']];
+                }
+
+                return $result;
+            })->all(), 'totalRecordCount' => $total];
     }
 
     public function changes(Request $r, Account $actor, Tenant $tenant, int $id): array

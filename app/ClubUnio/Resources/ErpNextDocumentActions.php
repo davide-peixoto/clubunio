@@ -11,6 +11,7 @@ use App\ClubUnio\Integrations\Accounting\ErpNextSites;
 use App\ClubUnio\Services\AccountingProvider;
 use App\ClubUnio\Services\ErpNextExpenseTransferService;
 use App\ClubUnio\Services\ErpNextInvoiceTransferService;
+use App\ClubUnio\Services\ErpNextInvoiceDeliveryTrial;
 use App\ClubUnio\Services\ModulePermissionService;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -26,6 +27,7 @@ class ErpNextDocumentActions
                 fn (Invoice $record) => $record->active && ! $record->legacy_id && ! $record->bexio_invoice_id
                     && $record->workflowStatus?->code === 'released'),
             self::postingActions($invoice, 'invoice', ErpNextInvoiceTransferService::class, 'send'),
+            [self::creditInvoice($invoice), self::deliverInvoice($invoice, false), self::deliverInvoice($invoice, true)],
         );
     }
 
@@ -85,8 +87,10 @@ class ErpNextDocumentActions
                         return false;
                     }
 
-                    return $service::query($tenant)->where($kind.'_id', $document()->id)
-                        ->where('origin', $site->origin)->where('state', $state)->whereNotNull('remote_id')->exists();
+                    $row = $service::query($tenant)->where($kind.'_id', $document()->id)
+                        ->where('origin', $site->origin)->where('state', $state)->whereNotNull('remote_id')->first();
+
+                    return $row && ($row->credit_requested_on ?? null) === null;
                 })
                 ->requiresConfirmation()
                 ->modalDescription(trans('erpnext.'.$kind.'_'.$operation.'_confirm'))
@@ -95,6 +99,62 @@ class ErpNextDocumentActions
         }
 
         return $actions;
+    }
+
+    private static function creditInvoice(callable $invoice): Action
+    {
+        return Action::make('erpNextInvoiceCredit')->label(trans('erpnext.invoice_credit'))
+            ->visible(function () use ($invoice): bool {
+                [$actor, $tenant] = self::context();
+                $site = app(ErpNextSites::class)->activeSite((int) $tenant->id);
+                $record = $invoice();
+                if (!$site || AccountingProvider::current($tenant) !== AccountingProvider::ERPNEXT
+                    || !$record->active || $record->tax_mode !== 'exempt' || $record->legacy_id || $record->bexio_invoice_id
+                    || !app(ModulePermissionService::class)->allows($actor, $tenant, 'invoices', 'cancel')) {
+                    return false;
+                }
+
+                return ErpNextInvoiceTransferService::query($tenant)->where('invoice_id', $record->id)
+                    ->where('origin', $site->origin)->where('state', 'open')->whereNotNull('remote_id')->exists();
+            })
+            ->requiresConfirmation()->modalDescription(trans('erpnext.invoice_credit_confirm'))
+            ->action(fn () => self::run(fn ($actor, $tenant) => app(ErpNextInvoiceTransferService::class)
+                ->credit($actor, $tenant, $invoice()->id, $invoice()->revision)));
+    }
+
+    private static function deliverInvoice(callable $invoice, bool $reminder): Action
+    {
+        $operation = $reminder ? 'reminder' : 'invoice';
+
+        return Action::make('erpNextTrial'.ucfirst($operation))->label(trans('erpnext.delivery.'.$operation))
+            ->visible(function () use ($invoice): bool {
+                [$actor, $tenant] = self::context();
+                $site = app(ErpNextSites::class)->activeSite((int) $tenant->id);
+                $permissions = app(ModulePermissionService::class);
+                if (!ErpNextInvoiceDeliveryTrial::enabled() || !$site || AccountingProvider::current($tenant) !== AccountingProvider::ERPNEXT
+                    || !$permissions->allows($actor, $tenant, 'invoices', 'send')
+                    || !$permissions->allows($actor, $tenant, 'invoices', 'download')) {
+                    return false;
+                }
+
+                $row = ErpNextInvoiceTransferService::query($tenant)->where('invoice_id', $invoice()->id)
+                    ->where('origin', $site->origin)->whereIn('state', ['open', 'part_paid'])->first();
+
+                return $row && ($row->credit_requested_on ?? null) === null;
+            })
+            ->requiresConfirmation()->modalDescription(trans('erpnext.delivery.confirm'))
+            ->action(function () use ($invoice, $reminder): void {
+                [$actor, $tenant] = self::context();
+                try {
+                    app(ErpNextInvoiceDeliveryTrial::class)->deliver($actor, $tenant, $invoice()->id, $invoice()->revision, $reminder);
+                } catch (HttpExceptionInterface $e) {
+                    abort_if(in_array($e->getStatusCode(), [403, 404], true), $e->getStatusCode());
+                    Notification::make()->title($e->getMessage())->warning()->send();
+
+                    return;
+                }
+                Notification::make()->title(trans('erpnext.delivery.confirmed'))->success()->send();
+            });
     }
 
     private static function make(callable $document, string $kind, string $service, string $permission, callable $ready): array

@@ -1,5 +1,23 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Vereinsbuchhaltung und CMS-Abnahme auf DEV (15.12.2026)
+
+- [x] Finanzübersicht um Liquidität, gebuchtes Ergebnis und Kostenstellenbudget
+  ergänzt und mit einer eigenen ERPNext-Site über HTTPS geprüft.
+- [x] Bestätigte Schweizer Vertretungsadresse, Vollgutschrift für unbezahlte
+  steuerfreie Rechnungen und Versand-/Mahnprobe mit DEV-Testtransport aktiviert.
+- [x] ERPNext-Statusdaten und Rechnungs-PDFs über die bestehende mobile
+  Leseschnittstelle bereitgestellt und gegen Rollen und Vereine geprüft.
+- [x] Öffentliche SV-Sissach-Daten für Teams, Funktionen, Spielplan und Resultate
+  in WordPress, Joomla und TYPO3 geprüft.
+- [ ] Echte Bexio-Migrationsabnahme mit Historie und Änderungen nach Stichtag,
+  freigegebene Steuer-/Katalogzuordnungen, Teilgutschriften, tatsächlicher
+  Rechnungsversand und automatische Zahlungszuordnung.
+- [ ] ERPNext-Fachabläufe für Sponsorenlauf und Assistent abnehmen.
+
+[Finanzabnahme und Rückweg](CLUBUNIO-FINANCE-DEV-REHEARSAL.md) ·
+[CMS-Abnahme](../integrations/website-embeds/README.md)
+
 ## Öffentlicher ERPNext- und Website-Pilot auf DEV (13.12.2026)
 
 - [x] Eigener DNS-Namensraum, öffentlich vertrauenswürdiges Wildcard-TLS

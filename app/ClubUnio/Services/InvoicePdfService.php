@@ -8,6 +8,7 @@ use App\ClubUnio\Models\Invoice;
 use App\ClubUnio\Models\Tenant;
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -66,15 +67,19 @@ class InvoicePdfService
             return 'bexio';
         }
 
-        return $this->erpNextTransfer($tenant, $invoice) ? 'erpnext' : 'local';
+        return $this->hasErpNextPdf($this->erpNextTransfers($tenant, collect([$invoice]))->get($invoice->id)) ? 'erpnext' : 'local';
     }
 
-    public function openErpNext(Account $actor, Tenant $tenant, int $id, bool $download = false)
+    public function openErpNext(Account $actor, Tenant $tenant, int $id, bool $download = false, bool $portal = false)
     {
         abort_unless(ErpNextSites::enabled(), 404);
         $invoice = app(InvoiceAccessService::class)->visible($actor, $tenant)->findOrFail($id);
-        app(ModulePermissionService::class)->authorize($actor, $tenant, 'invoices', 'download');
-        $row = $this->erpNextTransfer($tenant, $invoice) ?? abort(404);
+        $permissions = app(ModulePermissionService::class);
+        if (! $portal || $permissions->isProfile($actor, $tenant)) {
+            $permissions->authorize($actor, $tenant, 'invoices', 'download');
+        }
+        $row = $this->erpNextTransfers($tenant, collect([$invoice]))->get($id);
+        abort_unless($this->hasErpNextPdf($row), 404);
         $configuration = app(ErpNextConfiguration::class);
         $config = $configuration->verifiedConnection($tenant);
         abort_unless(isset($config['site_id']) && $config['origin'] === $row->origin
@@ -97,20 +102,28 @@ class InvoicePdfService
         return $this->pdfResponse($bytes, $id, $download);
     }
 
-    private function erpNextTransfer(Tenant $tenant, Invoice $invoice): ?object
+    public function hasErpNextPdf(?object $transfer): bool
     {
-        if ((int) $invoice->tenant_id !== (int) $tenant->id || $invoice->bexio_invoice_id || $invoice->legacy_id
-            || ! ErpNextSites::enabled() || ! config('clubunio-erpnext.qrr_enabled')
+        return $transfer !== null && config('clubunio-erpnext.qrr_enabled');
+    }
+
+    /** @param Collection<int, Invoice> $invoices Invoices already scoped to the actor's access. */
+    public function erpNextTransfers(Tenant $tenant, Collection $invoices): Collection
+    {
+        $ids = $invoices->filter(fn (Invoice $invoice): bool => (int) $invoice->tenant_id === (int) $tenant->id
+            && ! $invoice->bexio_invoice_id && ! $invoice->legacy_id)->pluck('id');
+        if ($ids->isEmpty() || ! ErpNextSites::enabled()
             || AccountingProvider::current($tenant) !== AccountingProvider::ERPNEXT
             || ! ($site = app(ErpNextSites::class)->activeSite((int) $tenant->id))) {
-            return null;
+            return collect();
         }
 
-        $row = ErpNextInvoiceTransferService::query($tenant)->where('invoice_id', $invoice->id)
-            ->where('origin', $site->origin)->whereIn('state', ['open', 'part_paid', 'paid'])->whereNotNull('remote_id')->first();
-
-        return $row && is_string($row->remote_id) && preg_match('/\A[A-Za-z0-9_.-]{1,140}\z/D', $row->remote_id)
-            && ! in_array($row->remote_id, ['.', '..'], true) ? $row : null;
+        return ErpNextInvoiceTransferService::query($tenant)->whereIn('invoice_id', $ids)
+            ->where('origin', $site->origin)->whereIn('state', ['open', 'part_paid', 'paid', 'credited'])
+            ->whereNotNull('remote_id')->get()
+            ->filter(fn (object $row): bool => is_string($row->remote_id) && preg_match('/\A[A-Za-z0-9_.-]{1,140}\z/D', $row->remote_id)
+                && ! in_array($row->remote_id, ['.', '..'], true))
+            ->keyBy('invoice_id');
     }
 
     private function pdfResponse(string $bytes, int $id, bool $download)

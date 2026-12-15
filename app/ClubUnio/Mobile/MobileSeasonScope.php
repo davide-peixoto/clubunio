@@ -2,9 +2,13 @@
 
 namespace App\ClubUnio\Mobile;
 
+use App\ClubUnio\Integrations\Accounting\ErpNextSites;
 use App\ClubUnio\Models\Invoice;
 use App\ClubUnio\Models\Tenant;
+use App\ClubUnio\Services\AccountingBalances;
+use App\ClubUnio\Services\AccountingProvider;
 use App\ClubUnio\Services\DashboardService;
+use App\ClubUnio\Services\ErpNextInvoiceTransferService;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -72,10 +76,29 @@ final class MobileSeasonScope
         $open = app(DashboardService::class)->scopeOpenInvoices(
             Invoice::withoutGlobalScopes()->where('active', true), $tenant,
         )->select('clubora.invoices.id');
+        $site = AccountingBalances::enabled() && ErpNextSites::enabled()
+            && AccountingProvider::current($tenant) === AccountingProvider::ERPNEXT
+            ? app(ErpNextSites::class)->activeSite((int) $tenant->id)
+            : null;
 
-        return $query->where(function ($q) use ($season, $open) {
+        return $query->where(function ($q) use ($season, $open, $site, $tenant) {
             if ($season) {
                 $q->where('season_id', $season->id);
+            }
+            if ($site) {
+                $confirmed = ErpNextInvoiceTransferService::query($tenant)->where('origin', $site->origin)
+                    ->whereNotNull('remote_id')->whereNotNull('balance_observed_at')->where('status_sync_failed', false)
+                    ->whereColumn('state', 'balance_state')->whereIn('balance_state', ['open', 'part_paid', 'paid', 'credited'])
+                    ->whereColumn('balance_remaining_cents', '<=', 'total_cents')
+                    ->where('balance_remaining_cents', '>=', 0)->select('invoice_id');
+                $unpaid = (clone $confirmed)->whereIn('balance_state', ['open', 'part_paid'])->where('balance_remaining_cents', '>', 0);
+                $q->orWhere(fn ($native) => $native->whereNull('bexio_invoice_id')->whereNull('legacy_id')
+                    ->whereIn('clubora.invoices.id', $unpaid));
+                $q->orWhere(fn ($previous) => $previous->whereIn('clubora.invoices.id', $open)
+                    ->where(fn ($available) => $available->whereNotNull('bexio_invoice_id')->orWhereNotNull('legacy_id')
+                        ->orWhereNotIn('clubora.invoices.id', $confirmed)));
+
+                return;
             }
             $q->orWhereIn('clubora.invoices.id', $open);
         });

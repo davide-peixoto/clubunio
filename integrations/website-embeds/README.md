@@ -170,3 +170,21 @@ dem [Matchcenter](https://www.svsissach.ch/matchcenter), dem
 SV Sissach. Automatische SFV-Ranglisten und Endresultate, Teamkategorien,
 öffentliche Funktionskontakte und Probetraining bleiben beim DEV-Pilot als
 separate Bausteine offen.
+
+Die Abnahme mit dem öffentlichen SV-Sissach-Auszug prüfte zwei Teams
+(4. Liga und 1. Liga Frauen), Präsidium und Materialleitung, das Spiel
+gegen SC Fulenbach am 13. Februar 2027 um 16 Uhr und das 6:1 gegen den
+FC Birsfelden vom 31. Oktober 2026. Die fünf Publikationen umfassten
+Teamübersicht, Teamprofil, Vorstand, Vereinsfunktionen und Matchcenter.
+[Teamübersicht](https://www.svsissach.ch/teams) · [Teamprofil und Spielresultat](https://www.svsissach.ch/teams/aktiven-herren/1te-mannschaft) · [Veröffentlichte Vereinsrollen](https://www.svsissach.ch/organisation/vorstand) · [Spielplan](https://www.svsissach.ch/matchcenter)
+
+WordPress 7.2 erzeugte den Gutenberg-Block und den Shortcode. Eine frische
+Joomla-Installation mit Version 5.4.12 lieferte das veröffentlichte Modul
+über ihr Frontend. TYPO3 13.4.41 renderte das Inhaltselement. Chrome lud alle
+15 Kombinationen am freigegebenen Testursprung über das tatsächliche
+DEV-HTTPS-Ziel bei 390 oder 680 Pixel Breite. Auf einem anderen
+Testursprung blockierte die Frame-Policy für jedes CMS die Einbettung.
+Alle fünf Publikationen waren auf Deutsch und Englisch erreichbar. Der
+Auszug enthielt keine Kontaktfelder. Nach der Abnahme lieferten die
+temporären Publikationen HTTP 404. Der bestehende synthetische Pilot
+antwortete weiterhin mit HTTP 200.

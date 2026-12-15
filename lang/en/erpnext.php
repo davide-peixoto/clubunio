@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'recipient_address' => [
+        'title' => 'Representative billing address',
+        'help' => 'Confirm the Swiss postal address of the representative currently nominated to receive invoices.',
+        'street' => 'Street', 'house_number' => 'House number', 'postal_code' => 'Postal code', 'city' => 'Town',
+        'saved' => 'Billing address confirmed',
+        'missing' => 'First confirm the nominated representative’s billing address in the member record.',
+        'changed' => 'The billing address or representative has changed. Review the ERPNext draft before posting.',
+    ],
     'expense_issue' => 'Post ERPNext expense',
     'expense_cancel' => 'Cancel ERPNext expense',
     'expense_issue_confirm' => 'ERPNext posts the approved expense as an open payable. Posting does not initiate a payment.',
@@ -10,6 +18,18 @@ return [
     'expense_attachments_done' => 'Private receipts confirmed in ERPNext: :count',
     'invoice_issue' => 'Post ERPNext invoice',
     'invoice_cancel' => 'Cancel ERPNext invoice',
+    'invoice_credit' => 'Post full ERPNext credit note',
+    'invoice_credit_confirm' => 'ERPNext credits the full invoice amount. The invoice must be unpaid, tax-exempt and free of other allocations.',
+    'delivery' => [
+        'invoice' => 'Test invoice delivery on DEV',
+        'reminder' => 'Test payment reminder on DEV',
+        'confirm' => 'ClubUnio checks the billing recipient and delivers the message with the ERPNext PDF through the local DEV test transport.',
+        'confirmed' => 'ERPNext message confirmed in the DEV test transport.',
+        'invoice_subject' => 'Invoice :reference',
+        'invoice_body' => 'Hello :name. Please find invoice :reference attached.',
+        'reminder_subject' => 'Payment reminder :number for invoice :reference',
+        'reminder_body' => 'Hello :name. A balance is due on invoice :reference. The invoice and payment slip are attached.',
+    ],
     'invoice_issue_confirm' => 'The confirmed draft is posted in ERPNext. Posting does not send an email.',
     'invoice_cancel_confirm' => 'ERPNext cancels the posted invoice if no payment or credit is allocated.',
     'title' => 'ERPNext connection',
@@ -31,6 +51,7 @@ return [
         'open' => 'Open',
         'part_paid' => 'Partially paid',
         'paid' => 'Paid',
+        'credited' => 'Credited',
         'cancelled' => 'Cancelled',
     ],
     'fields' => [
@@ -52,6 +73,9 @@ return [
         'expense_no_attachments' => 'This expense has no stored receipts.',
         'pdf_unavailable' => 'The ERPNext invoice PDF is currently unavailable. Check the Swiss QR bill settings.',
         'action_state' => 'This action is unavailable for the current ERPNext accounting state.',
+        'credit_state' => 'The full ERPNext credit for this invoice could not be verified.',
+        'delivery_state' => 'The confirmed invoice status does not allow this delivery trial.',
+        'delivery_recipient' => 'The current billing recipient for this ERPNext invoice could not be verified.',
         'expense_approved' => 'Approve the expense for payment or reload it.',
         'expense_already_linked' => 'An external mapping already exists for this expense claim.',
         'expense_mapping' => 'Map the supplier group, expense item and expense account in the ERPNext settings.',

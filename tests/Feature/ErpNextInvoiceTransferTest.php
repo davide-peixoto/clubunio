@@ -9,6 +9,7 @@ use App\ClubUnio\Models\Tenant;
 use App\ClubUnio\Services\AccountingBalances;
 use App\ClubUnio\Services\ErpNextConfiguration;
 use App\ClubUnio\Services\ErpNextInvoiceTransferService;
+use App\ClubUnio\Services\ErpNextInvoiceDeliveryTrial;
 use App\ClubUnio\Services\ErpNextQrReference;
 use App\ClubUnio\Services\ErpNextStatusReconciliation;
 use App\ClubUnio\Services\InvoicePdfService;
@@ -32,6 +33,10 @@ class ErpNextInvoiceTransferTest extends TestCase
     private bool $remoteUnavailable = false;
 
     private bool $loseIssueResponse = false;
+
+    private bool $loseCreditResponse = false;
+
+    private bool $useNativeInvoiceId = false;
 
     private ?string $badPdf = null;
 
@@ -280,6 +285,45 @@ class ErpNextInvoiceTransferTest extends TestCase
         Http::assertSentCount($requests);
     }
 
+    public function test_company_invoice_uses_current_approved_representative_address_without_changing_debtor(): void
+    {
+        $this->useManagedSite();
+        config(['clubunio-representatives.enabled' => true, 'clubunio-representatives.tenant_ids' => [1]]);
+        $db = DB::connection('clubunio');
+        foreach (['billing_recipient_mode TEXT', 'billing_representative_id INTEGER', 'archived_at TEXT'] as $column) {
+            $db->statement('ALTER TABLE clubora.members ADD COLUMN '.$column);
+        }
+        $db->statement('ALTER TABLE clubora.erpnext_invoice_transfers ADD COLUMN recipient_hash TEXT');
+        $db->statement('CREATE TABLE clubora.canonical_contacts (id INTEGER PRIMARY KEY, tenant_id INTEGER, name TEXT, email TEXT)');
+        $db->statement('CREATE TABLE clubora.representative_relation_types (id INTEGER PRIMARY KEY, tenant_id INTEGER, active BOOLEAN)');
+        $db->statement('CREATE TABLE clubora.member_representatives (id INTEGER PRIMARY KEY, tenant_id INTEGER, member_id INTEGER, contact_id INTEGER, relation_type_id INTEGER, state TEXT, is_legal BOOLEAN, approved_by INTEGER, approved_at TEXT, valid_from TEXT, valid_until TEXT)');
+        $db->statement('CREATE TABLE clubora.erpnext_representative_addresses (tenant_id INTEGER, member_id INTEGER, representative_id INTEGER, identity_hash TEXT, street TEXT, house_number TEXT, postal_code TEXT, city TEXT, updated_at TEXT, created_at TEXT)');
+        $db->table('clubora.members')->where('id', 1)->update(['company' => 'ClubUnio Company',
+            'billing_recipient_mode' => 'representative', 'billing_representative_id' => 8]);
+        $this->insert('canonical_contacts', ['id' => 6, 'tenant_id' => 1, 'name' => 'Approved Representative', 'email' => 'rep@example.test']);
+        $this->insert('representative_relation_types', ['id' => 2, 'tenant_id' => 1, 'active' => true]);
+        $this->insert('member_representatives', ['id' => 8, 'tenant_id' => 1, 'member_id' => 1, 'contact_id' => 6,
+            'relation_type_id' => 2, 'state' => 'approved', 'is_legal' => true, 'approved_by' => 1, 'approved_at' => '2026-11-01 12:00:00']);
+        $service = app(ErpNextInvoiceTransferService::class);
+        $this->reject(fn () => $service->transfer($this->actor, $this->tenant, 1, 1), 422);
+        Http::assertNothingSent();
+        $member = \App\ClubUnio\Models\Member::findOrFail(1);
+        $identity = app(\App\ClubUnio\Services\MemberBillingRecipientService::class)->identity($member);
+        $addresses = app(\App\ClubUnio\Services\ErpNextRepresentativeAddress::class);
+        $data = ['street' => 'Postalweg', 'house_number' => '8', 'postal_code' => '8000', 'city' => 'Zürich'];
+        $addresses->save($this->actor, $this->tenant, 1, $data + ['version' => $addresses->formVersion($member, $identity, null)]);
+        $this->reject(fn () => $service->transfer($this->actor, $this->tenant, 1, 1), 503);
+        $confirmed = $service->transfer($this->actor, $this->tenant, 1, 1);
+        $this->assertSame('ClubUnio Company', $this->remote['Customer']['Customer-1']['customer_name']);
+        $this->assertSame('Company', $this->remote['Customer']['Customer-1']['customer_type']);
+        $this->assertSame('Approved Representative', $this->remote['Address']['Address-1']['address_title']);
+        $this->assertSame('Postalweg', $this->remote['Address']['Address-1']['address_line1']);
+        $this->assertMatchesRegularExpression('/^[a-f0-9]{64}$/', $confirmed->recipient_hash);
+        $db->table('clubora.member_representatives')->where('id', 8)->update(['state' => 'revoked']);
+        $this->reject(fn () => $service->act($this->actor, $this->tenant, 1, 1, 'issue'), 422);
+        $this->assertSame(0, $this->remote['Sales Invoice']['Sales Invoice-1']['docstatus']);
+    }
+
     public function test_managed_invoice_pdf_requires_authorized_verified_posted_invoice_and_returns_private_document(): void
     {
         $siteId = $this->useManagedSite();
@@ -311,6 +355,10 @@ class ErpNextInvoiceTransferTest extends TestCase
         $this->assertStringContainsString('no-store', $download->headers->get('Cache-Control'));
         $this->assertSame('nosniff', $download->headers->get('X-Content-Type-Options'));
 
+        ErpNextInvoiceTransferService::query($this->tenant)->where('invoice_id', 1)->update(['state' => 'credited']);
+        $this->assertSame('erpnext', $pdf->preferredSource($this->tenant, $invoice));
+        $this->assertSame('%PDF-1.7 fixture', $pdf->openErpNext($this->actor, $this->tenant, 1)->getContent());
+
         $this->badPdf = 'reference';
         $this->reject(fn () => $pdf->openErpNext($this->actor, $this->tenant, 1), 409);
         $this->badPdf = 'content';
@@ -320,6 +368,73 @@ class ErpNextInvoiceTransferTest extends TestCase
         $this->assertSame('bexio', $pdf->preferredSource($this->tenant, $invoice->refresh()));
         $this->reject(fn () => $pdf->openErpNext($this->actor, $this->tenant, 1), 404);
         Http::assertSentCount($requests);
+    }
+
+    public function test_managed_credit_survives_lost_post_response_and_remains_distinct_from_payment(): void
+    {
+        $this->useManagedSite();
+        $db = DB::connection('clubunio');
+        $db->statement('ALTER TABLE clubora.erpnext_invoice_transfers ADD COLUMN credit_requested_on TEXT');
+        $db->statement('ALTER TABLE clubora.erpnext_invoice_transfers ADD COLUMN credit_remote_id TEXT');
+        $this->loseFirstInvoiceResponse = false;
+        $service = app(ErpNextInvoiceTransferService::class);
+        $service->transfer($this->actor, $this->tenant, 1, 1);
+        $service->act($this->actor, $this->tenant, 1, 1, 'issue');
+        $this->reject(fn () => $service->credit($this->actor, $this->tenant, 1, 2), 409);
+
+        $this->loseCreditResponse = true;
+        $this->reject(fn () => $service->credit($this->actor, $this->tenant, 1, 1), 503);
+        $query = $service::query($this->tenant)->where('invoice_id', 1);
+        $this->assertSame('open', (clone $query)->value('state'));
+        $this->assertNotNull((clone $query)->value('credit_requested_on'));
+        $this->reject(fn () => $service->act($this->actor, $this->tenant, 1, 1, 'cancel'), 409);
+
+        $this->travel(1)->days();
+        $this->assertSame('credited', $service->credit($this->actor, $this->tenant, 1, 1)->state);
+        $this->assertSame('Credit-1', $service->refresh($this->actor, $this->tenant, 1)->credit_remote_id);
+        $this->assertSame('credited', $service->credit($this->actor, $this->tenant, 1, 1)->state);
+        $this->assertCount(2, $this->remote['Sales Invoice']);
+    }
+
+    public function test_dev_invoice_delivery_and_overdue_reminder_capture_the_pdf_only_once_each(): void
+    {
+        $this->useManagedSite();
+        $this->useNativeInvoiceId = true;
+        config(['clubunio-accounting-balances.enabled' => true, 'clubunio-erpnext.qrr_enabled' => true]);
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-15 12:00:00', 'Europe/Zurich'));
+        app()->setLocale('en');
+        $db = DB::connection('clubunio');
+        foreach (['balance_observed_at TEXT', 'balance_state TEXT', 'balance_due_on TEXT', 'balance_remaining_cents INTEGER'] as $column) {
+            $db->statement('ALTER TABLE clubora.erpnext_invoice_transfers ADD COLUMN '.$column);
+        }
+        foreach (['username TEXT', 'preferred_locale TEXT'] as $column) {
+            $db->statement('ALTER TABLE clubora.accounts ADD COLUMN '.$column);
+        }
+        $db->statement('ALTER TABLE clubora.members ADD COLUMN email TEXT');
+        $db->table('clubora.members')->where('id', 1)->update(['email' => 'synthetic@example.invalid']);
+        $db->statement('CREATE TABLE clubora.erpnext_invoice_delivery_trials (
+            tenant_id INTEGER, invoice_id INTEGER, attempt INTEGER, recipient_hash TEXT, pdf_sha256 TEXT, accepted_at TEXT,
+            PRIMARY KEY (tenant_id, invoice_id, attempt)
+        )');
+        $this->loseFirstInvoiceResponse = false;
+        $service = app(ErpNextInvoiceTransferService::class);
+        $service->transfer($this->actor, $this->tenant, 1, 1);
+        $posted = $service->act($this->actor, $this->tenant, 1, 1, 'issue');
+        $this->remote['Sales Invoice'][$posted->remote_id]['due_date'] = '2026-12-14';
+        $trial = app(ErpNextInvoiceDeliveryTrial::class);
+        $this->reject(fn () => $trial->deliver($this->actor, $this->tenant, 1, 1, true), 409);
+        $trial->deliver($this->actor, $this->tenant, 1, 1, false);
+        $trial->deliver($this->actor, $this->tenant, 1, 1, false);
+        $trial->deliver($this->actor, $this->tenant, 1, 1, true);
+        $rows = $db->table('clubora.erpnext_invoice_delivery_trials');
+        $this->assertSame([0], $rows->orderBy('attempt')->pluck('attempt')->all());
+
+        $this->travel(8)->days();
+        $trial->deliver($this->actor, $this->tenant, 1, 1, true);
+        $trial->deliver($this->actor, $this->tenant, 1, 1, true);
+        $this->assertSame([0, 1], $rows->orderBy('attempt')->pluck('attempt')->all());
+        $this->assertSame(hash('sha256', '%PDF-1.7 fixture'), $rows->where('attempt', 1)->value('pdf_sha256'));
+        Http::assertSentCount(Http::recorded(fn (Request $request) => !str_contains($request->url(), 'invoice_print.invoice_pdf'))->count() + 2);
     }
 
     private function useManagedSite(): string
@@ -376,6 +491,27 @@ class ErpNextInvoiceTransferTest extends TestCase
 
             return Http::response(['message' => ['document' => $doc['name'], 'reference' => $data['reference'], 'docstatus' => $doc['docstatus']]]);
         }
+        if ($segments === ['api', 'method', 'clubunio_accounting.finance.credit_note']) {
+            $data = $request->data();
+            $doc = &$this->remote['Sales Invoice'][$data['document']];
+            $this->assertSame($doc['custom_clubunio_reference'], $data['reference']);
+            $this->assertSame($doc['company'], $data['company']);
+            $credit = $this->remote['Sales Invoice']['Credit-1'] ??= [
+                'name' => 'Credit-1', 'docstatus' => 1, 'is_return' => 1, 'return_against' => $doc['name'],
+                'custom_clubunio_reference' => $data['credit_reference'], 'posting_date' => $data['posting_date'],
+                'currency' => 'CHF', 'company' => $data['company'], 'grand_total' => -87.50,
+            ];
+            $this->assertSame($credit['posting_date'], $data['posting_date']);
+            $doc['outstanding_amount'] = 0;
+            if ($this->loseCreditResponse) {
+                $this->loseCreditResponse = false;
+
+                return Http::response([], 504);
+            }
+
+            return Http::response(['message' => ['document' => $credit['name'], 'reference' => $data['credit_reference'],
+                'original_document' => $doc['name'], 'docstatus' => 1, 'total_cents' => $data['total_cents'], 'outstanding_cents' => 0]]);
+        }
         $type = rawurldecode($segments[2]);
         if (isset($segments[3])) {
             return Http::response(['data' => $this->remote[$type][rawurldecode($segments[3])]]);
@@ -387,7 +523,8 @@ class ErpNextInvoiceTransferTest extends TestCase
 
             return Http::response(['data' => array_values($matches)]);
         }
-        $name = $type.'-'.(count($this->remote[$type] ?? []) + 1);
+        $prefix = $type === 'Sales Invoice' && $this->useNativeInvoiceId ? 'ACC-SINV' : $type;
+        $name = $prefix.'-'.(count($this->remote[$type] ?? []) + 1);
         $doc = $request->data() + ['name' => $name, 'total_taxes_and_charges' => 0];
         if ($type === 'Sales Invoice') {
             $this->assertSame(0, $doc['docstatus']);

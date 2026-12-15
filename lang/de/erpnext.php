@@ -1,8 +1,28 @@
 <?php
 
 return [
+    'recipient_address' => [
+        'title' => 'Rechnungsadresse der Vertretung',
+        'help' => 'Bestätige die Schweizer Postadresse der aktuell als Rechnungsempfänger gewählten Vertretung.',
+        'street' => 'Strasse', 'house_number' => 'Hausnummer', 'postal_code' => 'Postleitzahl', 'city' => 'Ort',
+        'saved' => 'Rechnungsadresse bestätigt',
+        'missing' => 'Bestätige zuerst die Rechnungsadresse der gewählten Vertretung im Mitgliedsdossier.',
+        'changed' => 'Die Rechnungsadresse oder die Vertretung hat sich geändert. Prüfe den ERPNext-Entwurf vor der Buchung.',
+    ],
     'invoice_issue' => 'ERPNext-Rechnung buchen',
     'invoice_cancel' => 'ERPNext-Rechnung stornieren',
+    'invoice_credit' => 'ERPNext-Vollgutschrift buchen',
+    'invoice_credit_confirm' => 'ERPNext bucht den vollen Rechnungsbetrag als Gutschrift. Voraussetzung ist eine unbezahlte, steuerbefreite Rechnung ohne weitere Zuordnung.',
+    'delivery' => [
+        'invoice' => 'Rechnungsversand auf DEV prüfen',
+        'reminder' => 'Mahnung auf DEV prüfen',
+        'confirm' => 'ClubUnio prüft die Empfängerzuordnung und stellt die Nachricht mit ERPNext-PDF im lokalen DEV-Testtransport zu.',
+        'confirmed' => 'ERPNext-Nachricht im DEV-Testtransport bestätigt.',
+        'invoice_subject' => 'Rechnung :reference',
+        'invoice_body' => 'Guten Tag :name. Im Anhang erhalten Sie die Rechnung :reference.',
+        'reminder_subject' => 'Zahlungserinnerung :number für Rechnung :reference',
+        'reminder_body' => 'Guten Tag :name. Zur Rechnung :reference ist noch ein Betrag offen. Die Rechnung mit Zahlteil finden Sie im Anhang.',
+    ],
     'invoice_issue_confirm' => 'Der bestätigte Entwurf wird in ERPNext gebucht. Die Buchung löst keinen E-Mail-Versand aus.',
     'invoice_cancel_confirm' => 'ERPNext storniert die gebuchte Rechnung, wenn keine Zahlung oder Gutschrift zugeordnet ist.',
     'expense_issue' => 'ERPNext-Spesen buchen',
@@ -31,6 +51,7 @@ return [
         'open' => 'Offen',
         'part_paid' => 'Teilbezahlt',
         'paid' => 'Bezahlt',
+        'credited' => 'Gutgeschrieben',
         'cancelled' => 'Storniert',
     ],
     'fields' => [
@@ -50,6 +71,9 @@ return [
     'errors' => [
         'pdf_unavailable' => 'Das ERPNext-Rechnungs-PDF ist derzeit nicht verfügbar. Bitte die QR-Rechnungseinstellungen prüfen.',
         'action_state' => 'Der aktuelle ERPNext-Buchungsstand erlaubt diese Aktion nicht.',
+        'credit_state' => 'Die ERPNext-Vollgutschrift konnte für diesen Beleg nicht bestätigt werden.',
+        'delivery_state' => 'Der bestätigte Rechnungsstatus erlaubt diese Versandprobe derzeit nicht.',
+        'delivery_recipient' => 'Die aktuelle Empfängerzuordnung kann für diese ERPNext-Rechnung nicht bestätigt werden.',
         'expense_approved' => 'Spesen zuerst zur Zahlung freigeben oder neu laden.',
         'expense_already_linked' => 'Für diesen Spesenbeleg existiert bereits eine externe Zuordnung.',
         'expense_mapping' => 'Bitte Lieferantengruppe, Spesenartikel und Aufwandskonto in den ERPNext-Einstellungen zuordnen.',

@@ -221,16 +221,24 @@ final class MobileController
     {
         $a = $this->actor($r); $t = $this->tenant($r);
         $invoice = app(MobileAccess::class)->invoice($a, $t, (int) $r->route('invoice'));
-        return $this->data(['id' => (int) $invoice->id, 'member_id' => (int) $invoice->member_id,
+        $erpNext = app(MobileErpNextInvoices::class)->forInvoices($t, collect([$invoice]));
+
+        return $this->data(array_replace(['id' => (int) $invoice->id, 'member_id' => (int) $invoice->member_id,
             'status' => $invoice->status?->name, 'total_cents' => app(\App\ClubUnio\Services\InvoiceTaxService::class)->summary($invoice)['total_cents'],
             'currency' => 'CHF', 'has_pdf' => (bool) $invoice->bexio_invoice_id,
-            'payment' => app(\App\ClubUnio\Integrations\InvoicePaymentService::class)->metadata($invoice)]);
+            'payment' => app(\App\ClubUnio\Integrations\InvoicePaymentService::class)->metadata($invoice)], $erpNext->get($invoice->id, [])));
     }
 
     public function invoicePdf(Request $r)
     {
-        app(MobileAccess::class)->invoice($this->actor($r), $this->tenant($r), (int) $r->route('invoice'));
-        return app(\App\ClubUnio\Services\InvoicePdfService::class)->open($this->actor($r), $this->tenant($r), (int) $r->route('invoice'), true);
+        $actor = $this->actor($r);
+        $tenant = $this->tenant($r);
+        $invoice = app(MobileAccess::class)->invoice($actor, $tenant, (int) $r->route('invoice'));
+        $pdf = app(\App\ClubUnio\Services\InvoicePdfService::class);
+
+        return $pdf->preferredSource($tenant, $invoice) === 'erpnext'
+            ? $pdf->openErpNext($actor, $tenant, (int) $invoice->id, portal: true)
+            : $pdf->open($actor, $tenant, (int) $invoice->id, true);
     }
 
     public function inbox(Request $r)

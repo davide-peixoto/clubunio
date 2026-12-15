@@ -17,10 +17,13 @@ class MemberInvoiceContactUiTest extends TestCase
         $this->assertSame(['view', 'edit'], array_keys($table->getFlatRecordActions()));
     }
 
-    public function test_member_dossier_does_not_offer_separate_parent_billing_contact_assignment(): void
+    public function test_member_dossier_has_an_erpnext_address_action_without_a_separate_contact_assignment(): void
     {
         $actions = (new \ReflectionMethod(ViewMember::class, 'getHeaderActions'))->invoke(new ViewMember);
 
-        $this->assertSame(['sfvMember', 'timeline', 'bexioMemberContact', 'erpnextMemberSync', 'edit'], array_map(fn ($action) => $action->getName(), $actions));
+        $this->assertSame(
+            ['sfvMember', 'timeline', 'bexioMemberContact', 'erpnextMemberSync', 'erpnextRepresentativeAddress', 'edit'],
+            array_map(fn ($action) => $action->getName(), $actions),
+        );
     }
 }

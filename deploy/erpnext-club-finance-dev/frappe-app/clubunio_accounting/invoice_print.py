@@ -1,6 +1,7 @@
 """Render a verified ClubUnio invoice and its Swiss payment slip without storing files."""
 
 import base64
+from html import escape
 from io import BytesIO
 from pathlib import Path
 import re
@@ -14,7 +15,22 @@ from clubunio_accounting.sso import AccessDenied, deny, site_context
 
 
 def render_invoice(invoice):
-    html = frappe.get_print("Sales Invoice", invoice.name, print_format="Standard", doc=invoice, no_letterhead=1)
+    address_display = invoice.address_display
+    if invoice.customer_address and invoice.customer:
+        address = frappe.db.get_value("Address", invoice.customer_address,
+                                      ["address_title", "custom_clubunio_reference"], as_dict=True)
+        scope = invoice.custom_clubunio_reference.rsplit(":invoice:", 1)[0]
+        if (address and address.address_title and re.fullmatch(
+            re.escape(scope) + r":recipient-[a-f0-9]{40}:[1-9][0-9]*", address.custom_clubunio_reference or ""
+        ) and frappe.db.exists("Dynamic Link", {
+            "parenttype": "Address", "parentfield": "links", "parent": invoice.customer_address,
+            "link_doctype": "Customer", "link_name": invoice.customer,
+        })):
+            invoice.address_display = escape(address.address_title) + "<br>" + (address_display or "")
+    try:
+        html = frappe.get_print("Sales Invoice", invoice.name, print_format="Standard", doc=invoice, no_letterhead=1)
+    finally:
+        invoice.address_display = address_display
     document = BeautifulSoup(html, "html.parser")
     for resource in document.find_all(["link", "script", "img", "iframe", "object", "embed"]):
         resource.decompose()

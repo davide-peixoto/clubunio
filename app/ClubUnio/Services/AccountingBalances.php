@@ -154,7 +154,7 @@ final class AccountingBalances
             'remaining_cents' => $row->balance_remaining_cents === null ? null : (int) $row->balance_remaining_cents,
             // Outstanding amount alone does not distinguish cash from credits.
             'paid_cents' => null,
-            'credit_cents' => null,
+            'credit_cents' => $row->balance_state === 'credited' ? (int) $row->total_cents : null,
             'overpaid_cents' => null,
             'due_on' => $row->balance_due_on,
             'observed_at' => $row->balance_observed_at,

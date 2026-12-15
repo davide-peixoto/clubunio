@@ -6,6 +6,7 @@ use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Tenant;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 final class ClubFinanceOverview
 {
@@ -53,6 +54,37 @@ final class ClubFinanceOverview
                 }
             });
 
-        return $result;
+        $ledgerEnabled = AccountingProvider::current($tenant) === AccountingProvider::ERPNEXT;
+
+        return $result + ['ledger_enabled' => $ledgerEnabled, 'ledger' => $ledgerEnabled ? $this->ledger($tenant, $today) : null];
+    }
+
+    private function ledger(Tenant $tenant, string $today): ?array
+    {
+        try {
+            $config = app(ErpNextConfiguration::class)->verifiedConnection($tenant);
+            $values = app(ErpNextClient::class)->financeDashboard($config);
+        } catch (HttpExceptionInterface) {
+            return null;
+        }
+
+        if (($values['site_uuid'] ?? null) !== $config['site_id']
+            || ($values['company'] ?? null) !== $config['company']
+            || ($values['currency'] ?? null) !== 'CHF' || ($values['as_of'] ?? null) !== $today
+            || ! array_key_exists('cash_cents', $values)
+            || ! array_key_exists('result_cents', $values)
+            || ! array_key_exists('budget', $values)
+            || ($values['cash_cents'] !== null && ! is_int($values['cash_cents']))
+            || ($values['result_cents'] !== null && ! is_int($values['result_cents']))) {
+            return null;
+        }
+
+        $budget = $values['budget'];
+        if (is_array($budget) && is_int($budget['amount_cents'] ?? null) && $budget['amount_cents'] > 0
+            && is_int($budget['booked_cents'] ?? null)) {
+            return $values;
+        }
+
+        return array_replace($values, ['budget' => null]);
     }
 }

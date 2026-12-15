@@ -21,6 +21,7 @@ use App\ClubUnio\Mobile\MobilePushRegistry;
 use App\ClubUnio\Mobile\MobilePushSquad;
 use App\ClubUnio\Mobile\MobileReadContext;
 use App\ClubUnio\Mobile\MobileSeasonScope;
+use App\ClubUnio\Integrations\Accounting\ErpNextSites;
 use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Tenant;
 use App\ClubUnio\Services\BexioInvoiceImportService;
@@ -536,6 +537,86 @@ ALTER TABLE clubora.tenant_accounts ADD COLUMN mobile_profile_id integer;');
             ->assertOk()->assertJsonPath('data.rows.0.document_nr', 'RE-SYNTHETIC')
             ->assertJsonPath('data.rows.0.issued_on', '2026-11-01')->assertJsonPath('data.rows.0.due_on', '2026-11-30')
             ->assertJsonPath('data.rows.0.remaining_cents', null);
+    }
+
+    public function test_mobile_erpnext_invoice_reads_use_current_binding_and_financial_scope(): void
+    {
+        [$child, $season, $old] = $this->invoiceHistoryFixture();
+        $site = 'c6c3f6d4-4f94-4920-b064-4fa0a568d924';
+        $origin = ErpNextSites::origin($site);
+        config([
+            'app.url' => 'https://dev.clubunio.ch',
+            'clubunio-erpnext.enabled' => true,
+            'clubunio-erpnext.namespace' => 'mobile-test',
+            'clubunio-erpnext.qrr_enabled' => true,
+            'clubunio-erpnext-sites.enabled' => true,
+            'clubunio-accounting-balances.enabled' => true,
+        ]);
+        $this->db->unprepared("
+            ALTER TABLE clubora.tenants ADD COLUMN accounting_provider text;
+            CREATE TABLE clubora.erpnext_sites (id text primary key, tenant_id integer, origin text, company text, state text);
+            CREATE TABLE clubora.erpnext_invoice_transfers (tenant_id integer, invoice_id integer, origin text, reference text,
+                remote_id text, state text, total_cents integer, status_sync_failed boolean, balance_state text,
+                balance_due_on text, balance_remaining_cents integer, balance_observed_at text);
+        ");
+        $tenantId = $this->tenant->id;
+        $this->db->table('clubora.tenants')->where('id', $tenantId)->update(['accounting_provider' => 'erpnext']);
+        $this->db->table('clubora.erpnext_sites')->insert([
+            'id' => $site, 'tenant_id' => $tenantId, 'origin' => $origin, 'company' => 'Fixture Club', 'state' => 'active',
+        ]);
+        $this->db->table('clubora.tenant_settings')->insert([
+            'tenant_id' => $tenantId, 'area' => 'erpnext', 'key' => 'ERPNEXT_CONNECTION', 'enabled' => true,
+            'encrypted_value' => Crypt::encryptString(json_encode([
+                'origin' => $origin, 'company' => 'Fixture Club', 'api_key' => 'synthetic', 'api_secret' => 'fixture',
+            ], JSON_THROW_ON_ERROR)),
+        ]);
+        $open = $this->historyInvoice($child, $old, 2, ['bexio_invoice_id' => null]);
+        $paid = $this->historyInvoice($child, $old, 1, ['bexio_invoice_id' => null]);
+        $inactive = $this->historyInvoice($child, $old, 2, ['bexio_invoice_id' => null, 'active' => false]);
+        $other = $this->historyInvoice($this->member('Unrelated ERP customer', '1980-01-01'), $season, 1, ['bexio_invoice_id' => null]);
+        foreach ([[$open, 'part_paid', 350], [$paid, 'paid', 0], [$inactive, 'open', 1250], [$other, 'open', 1250]] as [$id, $state, $remaining]) {
+            $this->db->table('clubora.erpnext_invoice_transfers')->insert([
+                'tenant_id' => $tenantId, 'invoice_id' => $id, 'origin' => $origin,
+                'reference' => 'clubunio:mobile-test:'.$tenantId.':invoice:'.$id, 'remote_id' => 'SINV-MOBILE-'.$id,
+                'state' => $state, 'total_cents' => 1250, 'status_sync_failed' => false,
+                'balance_state' => $state, 'balance_due_on' => '2026-12-20', 'balance_remaining_cents' => $remaining,
+                'balance_observed_at' => '2026-12-15 09:10:00',
+            ]);
+        }
+        $remote = 'SINV-MOBILE-'.$open;
+        $reference = 'clubunio:mobile-test:'.$tenantId.':invoice:'.$open;
+        Http::preventStrayRequests();
+        Http::fake([$origin.'/api/method/clubunio_accounting.invoice_print.invoice_pdf' => Http::response(['message' => [
+            'content' => base64_encode('%PDF-1.7 synthetic'), 'document' => $remote, 'reference' => $reference,
+        ]])]);
+
+        $this->withToken($this->token($this->parent))->getJson($this->url('invoices'))
+            ->assertOk()->assertJsonPath('data.total', 1)->assertJsonPath('data.rows.0.id', $open)
+            ->assertJsonPath('data.rows.0.document_nr', $remote)->assertJsonPath('data.rows.0.remaining_cents', 350)
+            ->assertJsonPath('data.rows.0.due_on', '2026-12-20')->assertJsonPath('data.rows.0.has_pdf', true);
+        $this->getJson($this->url('invoices?history=1&limit=1'))->assertOk()
+            ->assertJsonPath('data.total', 2)->assertJsonPath('data.rows.0.remaining_cents', 0);
+        $this->getJson($this->url('invoices/'.$open))->assertOk()
+            ->assertJsonPath('data.document_nr', $remote)->assertJsonPath('data.remaining_cents', 350);
+        $this->getJson($this->url('members/'.$child.'/invoices?start=1&recperpage=1'))->assertOk()
+            ->assertJsonPath('data.Invoices.0.DocumentNr', $remote)->assertJsonPath('data.Invoices.0.RemainingCents', 350)
+            ->assertJsonPath('data.Invoices.0.HasPdf', true);
+        Http::assertNothingSent();
+
+        $this->get($this->url('invoices/'.$open.'/pdf'))->assertOk()->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('Cache-Control', 'no-store, private')->assertSee('%PDF-1.7 synthetic', false);
+        Http::assertSent(fn (\Illuminate\Http\Client\Request $request): bool => $request->method() === 'POST'
+            && $request['document'] === $remote && $request['reference'] === $reference);
+        $this->getJson($this->url('invoices/'.$other.'/pdf'))->assertNotFound();
+        $this->getJson($this->url('invoices/'.$inactive.'/pdf'))->assertNotFound();
+        $this->withToken($this->token($this->trainer))->getJson($this->url('invoices/'.$open.'/pdf'))->assertNotFound();
+        $this->withToken($this->token($this->parent));
+        $this->db->table('clubora.erpnext_invoice_transfers')->where('invoice_id', $open)->update(['status_sync_failed' => true]);
+        $this->getJson($this->url('invoices/'.$open))->assertOk()->assertJsonPath('data.remaining_cents', null);
+        $this->db->table('clubora.erpnext_invoice_transfers')->where('invoice_id', $open)->update(['origin' => 'https://stale.example.test']);
+        $this->getJson($this->url('invoices/'.$open))->assertOk()->assertJsonPath('data.has_pdf', false)->assertJsonMissingPath('data.document_nr');
+        $this->getJson($this->url('invoices/'.$open.'/pdf'))->assertNotFound();
+        Http::assertSentCount(1);
     }
 
     public function test_invoice_archive_is_explicit_paginated_filterable_and_keeps_existing_pdf_ids(): void

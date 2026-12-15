@@ -8,6 +8,7 @@ import os
 from unittest.mock import patch
 
 import frappe
+from bs4 import BeautifulSoup
 from PyPDF4 import PdfFileReader
 from swiss_accounting_software.qr_bill import mod10_recursive
 
@@ -45,9 +46,11 @@ def main():
         company_address = frappe.db.get_value("Address", {
             "custom_clubunio_reference": "clubunio-site-company-" + SITE_ID,
         }, "name")
+        representative_name = "Synthetic Family & Representative"
         customer_address = frappe.get_doc({
-            "doctype": "Address", "address_title": "Synthetic PDF customer", "address_type": "Billing",
+            "doctype": "Address", "address_title": representative_name, "address_type": "Billing",
             "address_line1": "Musterweg", "address_line2": "2", "pincode": "4450", "city": "Sissach",
+            "custom_clubunio_reference": "clubunio:dev:4242:recipient-" + "a" * 40 + ":1",
             "country": "Switzerland", "links": [{"link_doctype": "Customer", "link_name": customer}],
         }).insert().name
         bank = seeded_row("Bank Account", {"name": "ClubUnio synthetic PDF account", "account_name": "PDF test",
@@ -80,7 +83,18 @@ def main():
                 pass
             else:
                 raise RuntimeError("Wrong QRR was accepted")
-            open_pages = {language: render(invoice.name, reference, qrr, language) for language in ("de", "en")}
+            pdf_renderer = invoice_print.get_pdf
+
+            def inspect_standard_pdf(html, options):
+                document = BeautifulSoup(html, "html.parser")
+                text = document.get_text(" ", strip=True)
+                assert representative_name in text and "Bexio Probe Customer" in text
+                assert "Musterweg" in text and "4450" in text
+                return pdf_renderer(html, options=options)
+
+            with patch.object(invoice_print, "get_pdf", side_effect=inspect_standard_pdf):
+                open_pages = {language: render(invoice.name, reference, qrr, language) for language in ("de", "en")}
+            assert representative_name not in frappe.db.get_value("Sales Invoice", invoice.name, "address_display")
             frappe.db.set_value("Sales Invoice", invoice.name, "outstanding_amount", 0)
             paid_pages = {language: render(invoice.name, reference, qrr, language) for language in ("de", "en")}
             assert all(paid_pages[lang] >= 1 and open_pages[lang] == paid_pages[lang] + 1 for lang in open_pages), (
