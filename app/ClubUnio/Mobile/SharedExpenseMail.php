@@ -53,7 +53,8 @@ final class SharedExpenseMail
         $result = [];
         // An identifier is only a hint. ExpenseMatchIntegrity independently resolves eligible games.
         preg_match_all('/(?:\b(?:SFV[- ]?(?:Match|Spiel)[- ]?(?:ID|Nr\.?|Nummer)|Match[- ]?ID|Spiel[- ]?(?:ID|Nr\.?|Nummer))\s*[:#]?\s*)([1-9][0-9]{3,11})\b/iu', $text, $ids);
-        if (preg_match('/^Spiel\s*:[^\r\n]*\(([1-9][0-9]{3,11})\)\s*$/imu', $text, $match)) $ids[1][] = $match[1];
+        preg_match_all('/^\h*Spiel\h*:[^\r\n]*?(?:\R\h*){0,2}\(([1-9][0-9]{3,11})\)\h*$/imu', $text, $games);
+        $ids[1] = array_merge($ids[1], $games[1]);
         $unique = array_values(array_unique($ids[1]));
         if (count($unique) === 1) $result['sfv_match_id'] = (int) $unique[0];
         preg_match_all('/^Betrag\s*:\s*CHF\s*([0-9]{1,6}(?:[.,][0-9]{2})?)\s*$/imu', $text, $amounts);
@@ -63,7 +64,15 @@ final class SharedExpenseMail
         foreach (['Schiedsrichter' => 'referee', 'Bezahlt durch' => 'payer', 'Team' => 'team_label', 'Spiel' => 'description'] as $label => $field) {
             if (preg_match('/^'.preg_quote($label, '/').'\s*:\s*([^\r\n]+)$/imu', $text, $line)) $result[$field] = mb_substr(trim($line[1]), 0, 300);
         }
+        if (isset($result['sfv_match_id']) && (isset($result['referee']) || $this->isRefereeReceiptTitle($text))) {
+            $result['match_category'] = 'referee';
+        }
         return $result;
+    }
+
+    public function isRefereeReceiptTitle(string $text): bool
+    {
+        return preg_match('/^\h*Schiedsrichter\h*[-–]?\h*Spesen\h*[-–]?\h*Quittung\b/imu', $text) === 1;
     }
 
     private function plain(string $value): string

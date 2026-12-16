@@ -104,7 +104,8 @@ final class AzureExpenseOcrProvider
             ? app(SharedExpenseMail::class)->suggest($content) : [];
         return ['suggestion' => ['Betrag' => $amount, 'BemerkungenPos' => $description ? implode(' · ', $description) : null,
                 'Gegner' => null, 'Spieltyp' => null, 'SpesenTypID' => null,
-                'SFVMatchID' => $matchHints['sfv_match_id'] ?? null, 'SpielDatum' => $matchHints['date'] ?? null],
+                'SFVMatchID' => $matchHints['sfv_match_id'] ?? null, 'SpielDatum' => $matchHints['date'] ?? null,
+                'match_category' => $matchHints['match_category'] ?? null],
             'confidence' => $confidence ? min($confidence) : 0, 'warnings' => $warnings,
             'meta' => ['provider' => 'azure_document_intelligence', 'model' => self::MODEL, 'pages' => 1]];
     }

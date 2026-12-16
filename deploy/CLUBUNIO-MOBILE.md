@@ -1,5 +1,14 @@
 # ClubUnio: Flutter-App-Uebernahme
 
+## SFV-Spesen aus E-Mail und Beleganalyse
+
+Der Textimport uebernimmt auch umgebrochene Clubcorner-Spielnummern.
+Textimport und Beleganalyse senden eine erkannte Schiedsrichterkategorie
+als Hinweis. Die Spielsuche liefert Gegner und Spieltyp aus dem SFV-Plan fuer
+die Mannschaft und Saison des Spesenbelegs. Die App uebernimmt diese Felder
+nach Spielbestaetigung. Die vereinsweite Doppelpruefung gilt beim Speichern.
+Die koordinierte Auslieferung von API und App steht noch aus.
+
 ## Gemeinsame Materialverwaltung: DEV und Stage (01.12.2026)
 
 Web und App verwenden das gemeinsame Materialmodul mit persoenlichem und

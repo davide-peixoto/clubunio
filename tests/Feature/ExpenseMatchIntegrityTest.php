@@ -29,12 +29,12 @@ CREATE TABLE clubora.expense_types(id integer PRIMARY KEY, tenant_id integer, ac
 CREATE TABLE clubora.expense_statuses(id integer PRIMARY KEY, tenant_id integer, active boolean, code text);
 CREATE TABLE clubora.expenses(id integer PRIMARY KEY,tenant_id integer,member_id integer,season_id integer,team_season_id integer,status_id integer,active boolean,revision integer,updated_at text);
 CREATE TABLE clubora.expense_lines(id integer PRIMARY KEY AUTOINCREMENT,tenant_id integer,expense_id integer,expense_type_id integer,game_type_id integer,opponent text,amount numeric,notes text,active boolean,revision integer,suggested_amount numeric,suggestion_accepted boolean,sfv_match_id integer,match_category text,match_exception_kind text,match_exception_label text,match_exception_reason text,created_at text,updated_at text);
-CREATE TABLE clubora.game_types(id integer PRIMARY KEY,tenant_id integer,active boolean);
+CREATE TABLE clubora.game_types(id integer PRIMARY KEY,tenant_id integer,active boolean,code text);
 CREATE TABLE clubora.expense_match_claims(tenant_id integer,sfv_match_id integer,category text,expense_line_id integer,PRIMARY KEY(tenant_id,sfv_match_id,category),UNIQUE(tenant_id,expense_line_id));
 CREATE TABLE clubora.seasons(id integer PRIMARY KEY,tenant_id integer,active boolean,starts_on text,ends_on text);
 CREATE TABLE clubora.team_seasons(id integer PRIMARY KEY,tenant_id integer,season_id integer,team_id integer,active boolean);
 CREATE TABLE clubora.teams(id integer PRIMARY KEY,tenant_id integer,active boolean,sfv_team_id integer);
-CREATE TABLE clubora.sfv_schedule(id integer PRIMARY KEY,tenant_id integer,match_id integer,title text,starts_at text,team_a_id integer,team_b_id integer);
+CREATE TABLE clubora.sfv_schedule(id integer PRIMARY KEY,tenant_id integer,match_id integer,title text,starts_at text,team_a_id integer,team_b_id integer,host_name text,guest_name text,match_type text);
 CREATE TABLE clubora.object_changes(tenant_id integer,actor_id integer,object_type text,object_id integer,before_value text,after_value text);
 SQL);
         $this->db->table('clubora.tenants')->insert(['id' => 1, 'active' => true]);
@@ -149,6 +149,24 @@ SQL);
         $this->assertSame(['referee' => true, 'laundry' => false], $matches[0]['occupied']);
         $this->assertArrayNotHasKey('member_id', $matches[0]);
         $this->assertCount(0, app(ExpenseMatchIntegrity::class)->games($this->actor, $this->tenant, 1, '333333')['matches']);
+    }
+
+    public function test_confirmable_match_uses_the_other_team_and_an_active_game_catalog_code(): void
+    {
+        $this->db->table('clubora.game_types')->insert([
+            ['id' => 1, 'tenant_id' => 1, 'active' => true, 'code' => 'M'],
+            ['id' => 2, 'tenant_id' => 2, 'active' => true, 'code' => 'C'],
+        ]);
+        $schedule = $this->db->table('clubora.sfv_schedule')->where('id', 1);
+        $schedule->update(['host_name' => 'SC Binningen b', 'guest_name' => 'SV Sissach a', 'team_a_id' => 99, 'team_b_id' => 40, 'match_type' => 'Meisterschaft']);
+        $integrity = app(ExpenseMatchIntegrity::class);
+        $match = $integrity->games($this->actor, $this->tenant, 1, '123456')['matches'][0];
+        $this->assertSame('SC Binningen b', $match['opponent']);
+        $this->assertSame('M', $match['game_type_code']);
+        $schedule->update(['team_a_id' => 40, 'team_b_id' => 99, 'match_type' => 'Cup']);
+        $match = $integrity->games($this->actor, $this->tenant, 1, '123456')['matches'][0];
+        $this->assertSame('SV Sissach a', $match['opponent']);
+        $this->assertNull($match['game_type_code']);
     }
 
     public function test_old_clients_keep_unrelated_types_and_existing_match_guard_survives_catalogue_edit(): void

@@ -58,7 +58,8 @@ class ExpenseMatchIntegrity
             if (! empty($valid['match_exception_kind']) || ! empty($valid['match_exception_label']) || ! empty($valid['match_exception_reason'])) {
                 throw ExpenseMatchValidationException::forCode('expense_match_required', trans('expense_match.exclusive'));
             }
-            if (! $this->scopedMatches($tenant, $expense)->where('m.match_id', $valid['sfv_match_id'])->exists()) {
+            [$matches] = $this->scopedMatches($tenant, $expense);
+            if (! $matches->where('m.match_id', $valid['sfv_match_id'])->exists()) {
                 throw ExpenseMatchValidationException::forCode('expense_match_required', trans('expense_match.invalid_match'));
             }
             $duplicate = $this->claims($tenant)->where('sfv_match_id', $valid['sfv_match_id'])->where('category', $category);
@@ -123,19 +124,43 @@ class ExpenseMatchIntegrity
         abort_unless($service->editable($actor, $tenant, $expense) || $service->editable($actor, $tenant, $expense, 'create'), 403);
         if (! $this->available()) return ['matches' => []];
         $q = mb_substr(trim((string) $q), 0, 120);
-        $matches = $this->scopedMatches($tenant, $expense)
+        [$schedule, $sfvTeamId] = $this->scopedMatches($tenant, $expense);
+        $matches = $schedule
             ->when($q !== '', fn ($query) => $query->where(function ($query) use ($q) {
                 $query->whereRaw('LOWER(m.title) LIKE ?', ['%'.mb_strtolower(str_replace(['%', '_'], ['\\%', '\\_'], $q)).'%']);
                 if (ctype_digit($q)) $query->orWhere('m.match_id', $q);
-            }))->orderByDesc('m.starts_at')->limit(max(1, min(100, $limit)))->get(['m.match_id', 'm.title', 'm.starts_at']);
+            }))->orderByDesc('m.starts_at')->limit(max(1, min(100, $limit)))
+            ->get(['m.match_id', 'm.title', 'm.starts_at', 'm.team_a_id', 'm.team_b_id', 'm.host_name', 'm.guest_name', 'm.match_type']);
+        if ($matches->isEmpty()) return ['matches' => []];
+        $gameTypes = DB::connection('clubunio')->table('clubora.game_types')
+            ->where('tenant_id', $tenant->id)->where('active', true)->pluck('code')->all();
         $claims = $this->claims($tenant)->whereIn('sfv_match_id', $matches->pluck('match_id'))->get()->groupBy('sfv_match_id');
         return ['matches' => $matches->map(fn ($m) => [
             'sfv_match_id' => (int) $m->match_id,
             'label' => trim(($m->starts_at ? CarbonImmutable::parse($m->starts_at)->tz('Europe/Zurich')->format('d.m.Y H:i').' · ' : '').$m->title).' · #'.$m->match_id,
             'date' => $m->starts_at ? CarbonImmutable::parse($m->starts_at)->toIso8601String() : null,
             'team_season_id' => (int) $expense->team_season_id,
+            'opponent' => match (true) {
+                (int) $m->team_a_id === $sfvTeamId && (int) $m->team_b_id !== $sfvTeamId => trim((string) $m->guest_name) ?: null,
+                (int) $m->team_b_id === $sfvTeamId && (int) $m->team_a_id !== $sfvTeamId => trim((string) $m->host_name) ?: null,
+                default => null,
+            },
+            'game_type_code' => $this->gameTypeCode($m->match_type, $gameTypes),
             'occupied' => ['referee' => ($claims[$m->match_id] ?? collect())->contains('category', 'referee'), 'laundry' => ($claims[$m->match_id] ?? collect())->contains('category', 'laundry')],
         ])->all()];
+    }
+
+    private function gameTypeCode(?string $type, array $available): ?string
+    {
+        $code = match (mb_strtolower(trim((string) $type))) {
+            'meisterschaft', 'meisterschaftsspiel', 'championnat', 'campionato' => 'M',
+            'cup', 'cup-spiel', 'cupspiel', 'coupe', 'coppa' => 'C',
+            'freundschaftsspiel', 'freundschaft', 'match amical', 'amichevole' => 'F',
+            'turnier', 'tournoi', 'torneo' => 'T',
+            default => null,
+        };
+
+        return in_array($code, $available, true) ? $code : null;
     }
 
     private function scopedMatches(Tenant $tenant, Expense $expense)
@@ -146,10 +171,11 @@ class ExpenseMatchIntegrity
             ->where('ts.tenant_id', $tenant->id)->where('ts.id', $expense->team_season_id)->where('ts.season_id', $expense->season_id)
             ->where('ts.active', true)->where('t.active', true)->where('s.active', true)->first(['t.sfv_team_id', 's.starts_on', 's.ends_on']);
         $query = $db->table('clubora.sfv_schedule as m')->where('m.tenant_id', $tenant->id);
-        if (! $team?->sfv_team_id || ! $team->starts_on || ! $team->ends_on) return $query->whereRaw('1=0');
-        return $query->where(fn ($q) => $q->where('m.team_a_id', $team->sfv_team_id)->orWhere('m.team_b_id', $team->sfv_team_id))
+        if (! $team?->sfv_team_id || ! $team->starts_on || ! $team->ends_on) return [$query->whereRaw('1=0'), null];
+        $query->where(fn ($q) => $q->where('m.team_a_id', $team->sfv_team_id)->orWhere('m.team_b_id', $team->sfv_team_id))
             ->where('m.starts_at', '>=', CarbonImmutable::parse($team->starts_on, 'Europe/Zurich')->toIso8601String())
             ->where('m.starts_at', '<', CarbonImmutable::parse($team->ends_on, 'Europe/Zurich')->addDay()->toIso8601String());
+        return [$query, (int) $team->sfv_team_id];
     }
 
     private function claims(Tenant $tenant)
