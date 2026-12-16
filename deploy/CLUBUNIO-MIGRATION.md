@@ -1,5 +1,24 @@
 # ClubUnio migration work packages
 
+## Probetraining und Einverständnis bei der Mitgliederaufnahme (16.12.2026)
+
+Trainer mit aktiver Zuordnung zur Mannschaft der laufenden Saison können
+im App-Aufnahmeprozess direkt das erste Probetraining und die Teilnahme
+erfassen. Die Trainerempfehlung ist nach bestätigter Teilnahme verfügbar.
+Die App lädt das angepasste Formular vom Server und benötigt dafür kein Update.
+
+Administration und Geschäftsstelle können ein telefonisch, persönlich oder
+per E-Mail erhaltenes Einverständnis im Aufnahmeprozess dokumentieren.
+Der Nachweis enthält Datum und Kontaktweg. Bei Minderjährigen wird die
+bestätigende gesetzliche Vertretung zugeordnet.
+
+Code-Release `3c8b6726` über PROD-Gate
+`c67d2ab93dac40898cfaf8ff4bbfff53` mit unverändertem Schema, 293
+Erhaltungsprüfungen und null Schreibvorgängen bei der Mergewiederholung.
+Die erste Erfassung ist durch den App-API-Test abgedeckt. Auf PROD wurden
+die Berechtigung des Trainers und das Einverständnisformular für die
+Administration lesend am Fall der Ba-Junioren geprüft.
+
 ## Mannschaftszuweisung bei Mitgliederanmeldungen (16.12.2026)
 
 Neue Zuweisungen verwenden aktive Mannschaften der laufenden Saison und die
