@@ -1,11 +1,20 @@
 @extends('clubunio.public.layout')
 @section('title', __('Mitgliederanmeldung'))
+@php($production = app()->environment('production'))
+@if($production)
+@section('footer', __('ClubUnio'))
+@endif
 @section('content')
 <h1>{{ __('Mitgliederanmeldung') }}</h1>
-<p class="notice">{{ trans('public-registration.test_notice') }}</p>
+@if(!$production)
+    <p class="notice">{{ trans('public-registration.test_notice') }}</p>
+@elseif(!session('submitted'))
+    <p>{{ trans('public-registration.intake_notice') }}</p>
+@endif
 @if(session('submitted'))
     <section role="status"><h2>{{ trans('public-registration.received_title') }}</h2><p>{{ trans('public-registration.received_body') }}</p>
-        @if(app(\App\ClubUnio\Services\RegistrationApplicantService::class)->enabled($tenant))
+        @if(app(\App\ClubUnio\Services\RegistrationApplicantService::class)->enabled($tenant)
+            && (!$production || (config('clubunio-registration-onboarding.send_enabled') && !config('clubunio-registration-onboarding.test_only', true))))
             <p>{{ trans('registration_onboarding.received_help') }}</p>
         @endif
         @if(session('uploads_pending'))<p>{{ __('Die Anhänge sind geschützt gespeichert. Ihre Übertragung wird intern geprüft; bitte nicht erneut anmelden.') }}</p>@endif

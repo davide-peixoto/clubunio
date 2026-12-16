@@ -12,7 +12,7 @@
 <body>
     <header class="public-header">@include('clubunio.brand.logo')<strong>{{ $tenant->name }}</strong></header>
     <main>@yield('content')</main>
-    <footer>{{ __('ClubUnio · Testumgebung') }}</footer>
+    <footer>@yield('footer', __('ClubUnio · Testumgebung'))</footer>
     @yield('scripts')
 </body>
 </html>
