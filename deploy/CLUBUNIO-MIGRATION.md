@@ -1,5 +1,15 @@
 # ClubUnio migration work packages
 
+## Öffentliche Mitgliederanmeldung auf PROD (16.12.2026)
+
+Das Formular für den SV Sissach zeigt auf PROD den Hinweis zur Prüfung des
+Mitgliedsantrags. In Testumgebungen erscheint der Testhinweis. Der
+Code-Release `975baffd` passierte das PROD-Gate
+`a3f389f75fab42f6b78ddf15de748d3c` mit 293 Erhaltungsprüfungen und
+unverändertem Schema. Die produktive Formularseite wurde mit HTTP 200
+geprüft. Dabei wurde kein Antrag eingereicht. Bestehende automatische
+Zugangseinladungen für Antragsteller sind weiterhin auf Testempfänger begrenzt.
+
 ## Vereinsmail über Microsoft 365 (16.12.2026)
 
 Der Microsoft-365-Assistent und die Rotation wurden auf PROD ausgeliefert.
