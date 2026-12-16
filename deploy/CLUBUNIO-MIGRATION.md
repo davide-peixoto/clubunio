@@ -1,5 +1,18 @@
 # ClubUnio migration work packages
 
+## Mannschaftszuweisung bei Mitgliederanmeldungen (16.12.2026)
+
+Neue Zuweisungen verwenden aktive Mannschaften der laufenden Saison und die
+beim gewählten Team hinterlegte technische Leitung. Die serverseitige
+Validierung prüft die Saison und Teamzuordnung erneut. Die Zuweisung
+erteilt der technischen Leitung keinen Portalzugang.
+
+Code-Release `0343cdd3` über das PROD-Gate
+`cd4ade3175d4464e823ae2cee823125c` mit unverändertem Schema. Die lesende
+PROD-Nachprüfung für den SV Sissach ergab 28 wählbare Mannschaften.
+Die Ba-Junioren 2026/27 und ihre hinterlegte technische Leitung sind enthalten.
+Die Zuweisung für die Ba-Junioren 2025/26 ist ausgeblendet.
+
 ## Öffentliche Mitgliederanmeldung auf PROD (16.12.2026)
 
 Das Formular für den SV Sissach zeigt auf PROD den Hinweis zur Prüfung des
