@@ -129,7 +129,7 @@ SQL);
             $consent = $this->fields('consent');
             $this->assertSame(['confirmed' => trans('registration_process.consent.confirmed'), 'declined' => 'Declined'], $consent['applicant_consent']->getOptions());
             $this->assertSame(['synthetic' => 'Synthetic representative'], $consent['consent_representative_key']->getOptions());
-            $this->assertSame(trans('registration_process.reason'), $consent['reason']->getLabel());
+            $this->assertSame(trans('registration_process.consent_evidence'), $consent['reason']->getLabel());
             $this->assertSame([1, 2], array_keys($this->fields('trial')['trial_id']->getOptions()));
             $this->assertSame([1], array_keys($this->fields('feedback')['trial_id']->getOptions()));
             $this->assertSame(['not_started' => trans('registration_process.license.not_started')], $this->fields('license')['license_state']->getOptions());
