@@ -238,8 +238,10 @@ class RegistrationProcessService
             $before = $p->stage;
             switch ($action) {
                 case 'assign':
-                    $team = TeamSeason::where('tenant_id', $tenant->id)->where('active', true)->whereHas('team', fn ($q) => $q->where('active', true))->findOrFail($data['team_season_id'] ?? 0);
-                    if (! app(RegistrationReviewService::class)->leaders($tenant)->whereKey($data['technical_lead_member_id'] ?? 0)->exists()) $this->fail('invalid_lead');
+                    $review = app(RegistrationReviewService::class);
+                    $team = $review->assignableTeams($actor, $tenant)->find($data['team_season_id'] ?? 0);
+                    if (! $team) $this->fail('select_current_team');
+                    if (! $review->teamLeaders($tenant, $team->id)->whereKey($data['technical_lead_member_id'] ?? 0)->exists()) $this->fail('invalid_lead');
                     $r->team_season_id = $team->id;
                     $r->technical_lead_member_id = $data['technical_lead_member_id'];
                     $p->stage = 'sport_review'; $p->recommended_by = null; $p->recommended_at = null;

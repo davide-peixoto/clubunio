@@ -43,14 +43,32 @@ class RegistrationReviewService
 
     public function assignableTeams(Account $actor, Tenant $tenant): Builder
     {
-        $q = TeamSeason::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)->whereHas('team', fn ($q) => $q->where('active', true));
+        $q = $this->currentTeams($tenant);
         if (! app(ModulePermissionService::class)->allows($actor, $tenant, 'registrations', 'view')) {
-            $today = now('Europe/Zurich')->toDateString();
-            $q->whereIn('id', app(MemberAccessService::class)->responsibleTeams($actor, $tenant))
-                ->whereHas('season', fn ($q) => $q->where('active', true)->where('starts_on', '<=', $today)->where('ends_on', '>=', $today));
+            $q->whereIn('id', app(MemberAccessService::class)->responsibleTeams($actor, $tenant));
         }
 
         return $q;
+    }
+
+    private function currentTeams(Tenant $tenant): Builder
+    {
+        $today = now('Europe/Zurich')->toDateString();
+
+        return TeamSeason::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)
+            ->whereHas('team', fn ($q) => $q->where('tenant_id', $tenant->id)->where('active', true))
+            ->whereHas('season', fn ($q) => $q->where('tenant_id', $tenant->id)->where('active', true)
+                ->where('starts_on', '<=', $today)->where('ends_on', '>=', $today));
+    }
+
+    public function teamLeaders(Tenant $tenant, ?int $teamSeasonId = null): Builder
+    {
+        $teams = $this->currentTeams($tenant)->when($teamSeasonId !== null, fn ($q) => $q->whereKey($teamSeasonId));
+        $assigned = DB::connection('clubunio')->table('clubora.technical_leads')
+            ->where('tenant_id', $tenant->id)->where('active', true)
+            ->whereIn('team_season_id', $teams->select('id'))->select('member_id');
+
+        return app(MemberAccessService::class)->activeMembers($tenant)->whereIn('id', $assigned);
     }
 
     public function leaders(Tenant $tenant): Builder
@@ -102,10 +120,11 @@ class RegistrationReviewService
             $teamChanged = (string) $values['team_season_id'] !== (string) $r->team_season_id;
             $statusChanged = (string) $values['status_id'] !== (string) $r->status_id;
             if ($values['team_season_id'] && ($teamChanged || ($statusChanged && in_array($status->workflow_key, ['trial', 'accepted'], true)))) {
-                $team = TeamSeason::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)
-                    ->whereHas('team', fn ($q) => $q->where('active', true))->find($values['team_season_id']);
+                $team = ($teamChanged ? $this->currentTeams($tenant) : TeamSeason::withoutGlobalScopes()
+                    ->where('tenant_id', $tenant->id)->where('active', true)->whereHas('team', fn ($q) => $q->where('active', true)))
+                    ->find($values['team_season_id']);
                 if (! $team) {
-                    throw ValidationException::withMessages(['team_season_id' => __('Bitte eine aktive Mannschaft dieses Vereins auswählen.')]);
+                    throw ValidationException::withMessages(['team_season_id' => trans('registration_process.errors.select_current_team')]);
                 }
                 if (! $office && ! $this->assignableTeams($actor, $tenant)->whereKey($team->id)->exists()) {
                     abort(403);
@@ -116,9 +135,16 @@ class RegistrationReviewService
             }
             $leaderChanged = (string) $values['technical_lead_member_id'] !== (string) $r->technical_lead_member_id;
             abort_if(! $office && $leaderChanged, 403);
-            if ($leaderChanged && ($status->workflow_key !== 'review'
-                || ($values['technical_lead_member_id'] && ! $this->leaders($tenant)->whereKey($values['technical_lead_member_id'])->exists()))) {
+            if ($leaderChanged && $status->workflow_key !== 'review') {
                 throw ValidationException::withMessages(['technical_lead_member_id' => __('TL-Zuweisungen sind nur in Prüfung an einen aktiven TL möglich.')]);
+            }
+            if (($leaderChanged || $teamChanged) && $values['technical_lead_member_id']) {
+                $leaders = $values['team_season_id']
+                    ? $this->teamLeaders($tenant, (int) $values['team_season_id'])
+                    : $this->leaders($tenant);
+                if (! $leaders->whereKey($values['technical_lead_member_id'])->exists()) {
+                    throw ValidationException::withMessages(['technical_lead_member_id' => trans('registration_process.errors.invalid_lead')]);
+                }
             }
             $r->forceFill($values);
             if (! $r->isDirty(self::FIELDS)) {

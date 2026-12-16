@@ -2,6 +2,8 @@
 
 namespace App\ClubUnio\Resources;
 
+use Filament\Schemas\Components\Utilities\{Get, Set};
+
 use App\ClubUnio\Models\Registration;
 use App\ClubUnio\Models\RegistrationStatus;
 use App\ClubUnio\Models\TeamSeason;
@@ -194,10 +196,18 @@ class RegistrationResource extends CatalogResource
                 ->schema([
                     Select::make('status_id')->label('Status')->required()->live()->options(fn () => RegistrationStatus::where('tenant_id', Filament::getTenant()->id)
                         ->where('active', true)->whereIn('workflow_key', ['review', 'trial', 'accepted', 'rejected', 'pool'])->orderBy('sort_order')->localizedPluck('name', 'id')),
-                    Select::make('team_season_id')->label('Mannschaft / Saison')->searchable()->options(fn () => TeamSeason::where('tenant_id', Filament::getTenant()->id)
-                        ->where('active', true)->whereHas('team', fn ($q) => $q->where('active', true))->orderBy('label')->pluck('label', 'id')),
-                    Select::make('technical_lead_member_id')->label('Technischer Leiter')->searchable()->options(fn () => app(RegistrationReviewService::class)
-                        ->leaders(Filament::getTenant())->orderBy('last_name')->get()->pluck('display_name', 'id')),
+                    Select::make('team_season_id')->label(trans('registration_process.team'))->searchable()->live()
+                        ->options(fn () => app(RegistrationReviewService::class)->assignableTeams(Filament::auth()->user(), Filament::getTenant())->orderBy('label')->pluck('label', 'id'))
+                        ->afterStateUpdated(fn (Set $set) => $set('technical_lead_member_id', null)),
+                    Select::make('technical_lead_member_id')->label(trans('registration_process.lead'))->searchable()
+                        ->options(function (Get $get) {
+                            $service = app(RegistrationReviewService::class);
+                            $tenant = Filament::getTenant();
+                            $team = $get('team_season_id');
+
+                            return ($team ? $service->teamLeaders($tenant, (int) $team) : $service->leaders($tenant))
+                                ->orderBy('last_name')->orderBy('first_name')->get()->pluck('display_name', 'id');
+                        }),
                     Textarea::make('reason')->label('Prüfvermerk')->required()->minLength(10)->maxLength(500),
                     Hidden::make('revision'),
                     ...RegistrationFields::acceptance(),

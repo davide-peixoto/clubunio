@@ -111,8 +111,13 @@ class RegistrationProcessActions
         $facts = in_array($key, ['consent', 'license', 'trial', 'feedback'], true) ? self::facts($r) : [];
         $options = $facts['options'] ?? [];
         if ($key === 'assign') $fields = [...$fields,
-            Select::make('team_season_id')->label(trans('registration_process.team'))->required()->searchable()->options(fn () => app(RegistrationReviewService::class)->assignableTeams(Filament::auth()->user(), Filament::getTenant())->orderBy('label')->pluck('label', 'id')),
-            Select::make('technical_lead_member_id')->label(trans('registration_process.lead'))->required()->searchable()->options(fn () => app(RegistrationReviewService::class)->leaders(Filament::getTenant())->get()->pluck('display_name', 'id'))];
+            Select::make('team_season_id')->label(trans('registration_process.team'))->required()->searchable()->live()
+                ->options(fn () => app(RegistrationReviewService::class)->assignableTeams(Filament::auth()->user(), Filament::getTenant())->orderBy('label')->pluck('label', 'id'))
+                ->afterStateUpdated(fn (Set $set) => $set('technical_lead_member_id', null)),
+            Select::make('technical_lead_member_id')->label(trans('registration_process.lead'))->required()->searchable()
+                ->disabled(fn (Get $get) => ! $get('team_season_id'))
+                ->options(fn (Get $get) => $get('team_season_id') ? app(RegistrationReviewService::class)
+                    ->teamLeaders(Filament::getTenant(), (int) $get('team_season_id'))->orderBy('last_name')->orderBy('first_name')->get()->pluck('display_name', 'id') : [])];
         if ($key === 'waitlist') $fields[] = DatePicker::make('follow_up_on')->label(trans('registration_process.follow_up'));
         if ($key === 'entry') $fields[] = DatePicker::make('agreed_entry_on')->label(trans('registration_process.entry_on'))->required();
         if ($key === 'consent') $fields = [...$fields,

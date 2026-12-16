@@ -2,7 +2,7 @@
 namespace Tests\Feature;
 
 use App\ClubUnio\Models\{Account, Member, Registration, RegistrationProcess, RegistrationTrial, Tenant};
-use App\ClubUnio\Services\{AdmissionContributionService, MemberAccessService, RegistrationMessageService, RegistrationProcessService};
+use App\ClubUnio\Services\{AdmissionContributionService, MemberAccessService, RegistrationMessageService, RegistrationProcessService, RegistrationReviewService};
 use Illuminate\Support\Facades\{Crypt, Date, DB, Http, Mail};
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
@@ -38,6 +38,7 @@ CREATE TABLE clubora.seasons(id integer primary key,tenant_id integer,active boo
 CREATE TABLE clubora.team_seasons(id integer primary key,tenant_id integer,team_id integer,season_id integer,active boolean,label text);
 CREATE TABLE clubora.staff_functions(id integer primary key,tenant_id integer,active boolean,name text,code text);
 CREATE TABLE clubora.team_staff(id integer primary key,tenant_id integer,team_season_id integer,member_id integer,staff_function_id integer,active boolean);
+CREATE TABLE clubora.technical_leads(id integer primary key,tenant_id integer,team_season_id integer,member_id integer,active boolean);
 CREATE TABLE clubora.account_member_links(tenant_id integer,account_id integer,member_id integer,kind text,state text);
 CREATE TABLE clubora.team_events(id integer primary key,tenant_id integer,team_season_id integer,starts_at text,ends_at text,status text);
 CREATE TABLE clubora.object_changes(id integer primary key,tenant_id integer,actor_id integer,object_type text,object_id integer,before_value text,after_value text);
@@ -150,6 +151,41 @@ SQL);
             $this->assertSame(1,Registration::findOrFail(100)->revision);
             $this->assertSame(1,RegistrationProcess::firstOrFail()->revision);
         }
+    }
+
+    public function test_assignment_uses_current_teams_and_their_technical_leads_without_requiring_portal_access(): void
+    {
+        $this->db->table('clubora.seasons')->insert(['id' => 2, 'tenant_id' => 71, 'active' => true, 'starts_on' => '2025-07-01', 'ends_on' => '2026-06-30']);
+        $this->db->table('clubora.teams')->insert(['id' => 2, 'tenant_id' => 71, 'active' => true]);
+        $this->db->table('clubora.team_seasons')->insert([
+            ['id' => 11, 'tenant_id' => 71, 'team_id' => 1, 'season_id' => 2, 'active' => true, 'label' => 'Previous'],
+            ['id' => 12, 'tenant_id' => 71, 'team_id' => 2, 'season_id' => 1, 'active' => true, 'label' => 'Other current'],
+        ]);
+        $this->db->table('clubora.members')->insert([
+            ['id' => 33, 'tenant_id' => 71, 'first_name' => 'Synthetic', 'last_name' => 'Lead'],
+            ['id' => 34, 'tenant_id' => 71, 'first_name' => 'Other', 'last_name' => 'Lead'],
+        ]);
+        $this->db->table('clubora.technical_leads')->insert([
+            ['tenant_id' => 71, 'team_season_id' => 10, 'member_id' => 33, 'active' => true],
+            ['tenant_id' => 71, 'team_season_id' => 11, 'member_id' => 33, 'active' => true],
+            ['tenant_id' => 71, 'team_season_id' => 12, 'member_id' => 34, 'active' => true],
+        ]);
+        $this->db->table('clubora.tenant_accounts')->where('account_id', 3)->update(['portal_enabled' => false]);
+        app(MemberAccessService::class)->shouldReceive('activeMembers')->andReturnUsing(fn () => Member::where('tenant_id', 71));
+
+        $review = app(RegistrationReviewService::class);
+        $this->assertSame([10, 12], $review->assignableTeams($this->office, $this->tenant)->orderBy('id')->pluck('id')->all());
+        $this->assertSame([33], $review->teamLeaders($this->tenant, 10)->pluck('id')->all());
+        foreach ([[11, 33, 'select_current_team'], [10, 34, 'invalid_lead']] as [$team, $lead, $errorKey]) {
+            try {
+                $this->command('assign', ['team_season_id' => $team, 'technical_lead_member_id' => $lead]);
+                $this->fail('Invalid assignment accepted');
+            } catch (ValidationException $e) {
+                $this->assertSame([trans('registration_process.errors.'.$errorKey)], $e->errors()['process']);
+            }
+        }
+        $this->command('assign', ['team_season_id' => 12, 'technical_lead_member_id' => 34]);
+        $this->assertSame(34, Registration::findOrFail(100)->technical_lead_member_id);
     }
 
     public function test_stale_revision_rolls_back_and_feedback_is_encrypted(): void

@@ -21,7 +21,7 @@ class RegistrationProcessForms
         if ($action === 'assign') {
             $review = app(RegistrationReviewService::class);
             $select('team_season_id', trans('registration_process.team'), $review->assignableTeams($actor, $tenant)->orderBy('label')->pluck('label','id')->all());
-            $select('technical_lead_member_id', trans('registration_process.lead'), $review->leaders($tenant)->get()->pluck('display_name','id')->all());
+            $select('technical_lead_member_id', trans('registration_process.lead'), $review->teamLeaders($tenant)->orderBy('last_name')->orderBy('first_name')->get()->pluck('display_name','id')->all());
             $values += $r->only(['team_season_id', 'technical_lead_member_id']);
         }
         if ($action === 'waitlist') $field('follow_up_on','date',trans('registration_process.follow_up'));
