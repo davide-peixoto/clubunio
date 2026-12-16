@@ -486,14 +486,34 @@ SQL);
         $this->assertSame('2026-12-02T17:00:00+00:00', RegistrationTrial::firstOrFail()->starts_at->toIso8601String());
     }
 
-    public function test_portal_trainer_cannot_edit_attendance_even_for_own_team(): void
+    public function test_trainer_can_create_first_trial_and_confirm_attendance_for_own_team(): void
     {
-        $facts = $this->trial(); $trial = RegistrationTrial::firstOrFail()->getAttributes();
+        $forms = app(\App\ClubUnio\Services\RegistrationProcessForms::class);
+        $form = $forms->get($this->coach, $this->tenant, 100, 'trial');
+        $this->assertNotContains('trial_id', array_column($form['fields'], 'key'));
+        $payload = $form['values'] + [
+            'starts_at' => '2026-12-02T18:00', 'ends_at' => '2026-12-02T19:00',
+            'reason' => 'Synthetic completed trial',
+        ];
+        $payload['state'] = 'attended';
+        $facts = $this->service->saveTrial($this->coach, $this->tenant, 100, $payload);
+        $trial = RegistrationTrial::sole();
+        $this->assertSame('attended', $trial->state);
+        $this->assertSame($this->coach->id, $trial->created_by);
+        $this->assertContains('feedback', $facts['allowed_actions']);
+        $this->assertContains('trial_id', array_column($forms->get($this->coach, $this->tenant, 100, 'trial')['fields'], 'key'));
+
+        $this->db->table('clubora.team_staff')->where('team_season_id', 10)->update(['active' => false]);
         $payload = $this->portalTrialPayload($facts, $facts['trials'][0]);
-        $payload['state'] = 'absent'; $payload['reason'] = 'Synthetic forbidden attendance';
-        try { $this->submitPortalTrial($payload, $this->coach); $this->fail('Trainer edited attendance'); }
-        catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) { $this->assertSame(403, $e->getStatusCode()); }
-        $this->assertSame($trial, RegistrationTrial::firstOrFail()->getAttributes());
+        $payload['state'] = 'absent';
+        $payload['reason'] = 'Synthetic withdrawn coaching assignment';
+        try {
+            $this->submitPortalTrial($payload, $this->coach);
+            $this->fail('Trainer without an active assignment edited attendance');
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            $this->assertSame(Registration::class, $e->getModel());
+        }
+        $this->assertSame('attended', $trial->fresh()->state);
     }
 
     public function test_technical_lead_cannot_call_final_acceptance_hook(): void

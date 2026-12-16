@@ -40,16 +40,23 @@ class RegistrationProcessForms
         if (in_array($action,['trial','feedback'],true)) {
             $trials=collect($facts['trials'])->where('team_season_id',$r->team_season_id);
             if ($action==='feedback') $trials=$trials->where('state','attended');
-            $fields[]=['key'=>'trial_id','type'=>'select','label'=>trans('registration_process.trial_title'),'required'=>$action==='feedback',
-                'options'=>$trials->map(function ($trial) use ($actor,$action) {
-                    $preset=['trial_revision'=>$trial['revision']];
-                    if ($action==='feedback') { $own=collect($trial['feedback'])->firstWhere('account_id',$actor->id); $preset+=['feedback_revision'=>$own['revision']??0,'outcome'=>$own['outcome']??null,'note'=>$own['note']??'']; }
-                    else {
-                        $preset+=array_intersect_key($trial,array_flip(['state','notes','team_event_id']));
-                        foreach (['starts_at','ends_at'] as $key) $preset[$key]=CarbonImmutable::parse($trial[$key])->tz('Europe/Zurich')->format('Y-m-d\TH:i');
-                    }
-                    return ['value'=>$trial['id'],'label'=>CarbonImmutable::parse($trial['starts_at'])->tz('Europe/Zurich')->format('d.m.Y H:i'),'values'=>$preset];
-                })->values()->all()];
+            if ($action === 'feedback' || $trials->isNotEmpty()) {
+                $fields[] = ['key'=>'trial_id','type'=>'select','label'=>trans('registration_process.trial_title'),'required'=>$action==='feedback',
+                    'options'=>$trials->map(function ($trial) use ($actor, $action) {
+                        $preset = ['trial_revision' => $trial['revision']];
+                        if ($action === 'feedback') {
+                            $own = collect($trial['feedback'])->firstWhere('account_id', $actor->id);
+                            $preset += ['feedback_revision'=>$own['revision'] ?? 0, 'outcome'=>$own['outcome'] ?? null, 'note'=>$own['note'] ?? ''];
+                        } else {
+                            $preset += array_intersect_key($trial, array_flip(['state','notes','team_event_id']));
+                            foreach (['starts_at','ends_at'] as $key) {
+                                $preset[$key] = CarbonImmutable::parse($trial[$key])->tz('Europe/Zurich')->format('Y-m-d\TH:i');
+                            }
+                        }
+
+                        return ['value'=>$trial['id'],'label'=>CarbonImmutable::parse($trial['starts_at'])->tz('Europe/Zurich')->format('d.m.Y H:i'),'values'=>$preset];
+                    })->values()->all()];
+            }
             if ($action==='trial') {
                 $field('starts_at','datetime',trans('registration_process.starts_at'),true); $field('ends_at','datetime',trans('registration_process.ends_at'),true);
                 $select('state',trans('registration_process.trial_state'),$options['trial']); $field('notes','textarea',trans('registration_process.notes')); $values['state']='scheduled';
@@ -76,7 +83,9 @@ class RegistrationProcessForms
                 $fields[array_key_last($fields)]['when']=['mode'=>match($key){'percentage'=>'percentage','fixed_amount'=>'fixed',default=>'cooperation'}];
             }
         }
-        if ($action!=='feedback') $field('reason','textarea',trans('registration_process.reason'),true);
+        if ($action !== 'feedback') {
+            $field('reason', 'textarea', trans($action === 'consent' ? 'registration_process.consent_evidence' : 'registration_process.reason'), true);
+        }
         return ['action'=>$action,'label'=>$action==='contribution'?trans('admission_contributions.approve'):trans('registration_process.actions.'.$action),'operation'=>match($action){'trial'=>'trials','feedback'=>'feedback','contribution'=>'contribution',default=>'transition'},
             'fields'=>$fields,'values'=>$values,'timezone'=>'Europe/Zurich'];
     }

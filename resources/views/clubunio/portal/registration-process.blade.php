@@ -20,11 +20,12 @@
 @csrf<input type="hidden" name="revision" value="{{ $p['revision'] }}"><input type="hidden" name="registration_revision" value="{{ $facts['registration_revision'] }}">
 @if($action !== 'trial')<input type="hidden" name="action" value="{{ $action }}">@endif
 @if($action === 'consent')
+<p class="full-width">{{ trans('registration_process.consent_offline_help') }}</p>
 <label>{{ trans('registration_process.consent_label') }}<select name="applicant_consent" required>@foreach(['confirmed','declined'] as $code)<option value="{{ $code }}">{{ $facts['options']['consent'][$code] ?? trans('registration_process.consent.'.$code) }}</option>@endforeach</select></label>
 <label>{{ trans('registration_process.consent_source') }}<select name="consent_source" required><option value="applicant">{{ trans('registration_process.applicant') }}</option><option value="representative">{{ trans('representatives.title') }}</option></select></label>
 <label>{{ trans('representatives.title') }}<select name="consent_representative_key"><option value="">{{ trans('Bitte wählen') }}</option>@foreach($facts['consent_representatives'] ?? [] as $key=>$label)<option value="{{ $key }}">{{ $label }}</option>@endforeach</select></label>
 @endif
-<label class="full-width">{{ trans('registration_process.reason') }}<textarea name="reason" required minlength="10" maxlength="1000"></textarea></label><button type="submit">{{ trans('Speichern') }}</button>
+<label class="full-width">{{ trans($action === 'consent' ? 'registration_process.consent_evidence' : 'registration_process.reason') }}<textarea name="reason" required minlength="10" maxlength="1000"></textarea></label><button type="submit">{{ trans('Speichern') }}</button>
 </form>
 @endif
 </details>

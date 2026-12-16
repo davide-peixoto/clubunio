@@ -122,7 +122,8 @@ class RegistrationProcessActions
         if ($key === 'entry') $fields[] = DatePicker::make('agreed_entry_on')->label(trans('registration_process.entry_on'))->required();
         if ($key === 'consent') $fields = [...$fields,
             Select::make('applicant_consent')->label(trans('registration_process.consent_label'))->options(array_intersect_key($options['consent'] ?? [], array_flip(['confirmed', 'declined'])))->required(),
-            Select::make('consent_source')->label(trans('registration_process.consent_source'))->options(['applicant' => trans('registration_process.applicant'), 'representative' => trans('representatives.title')])->live()->required(),
+            Select::make('consent_source')->label(trans('registration_process.consent_source'))->helperText(trans('registration_process.consent_offline_help'))
+                ->options(['applicant' => trans('registration_process.applicant'), 'representative' => trans('representatives.title')])->live()->required(),
             Select::make('consent_representative_key')->label(trans('representatives.title'))->options($facts['consent_representatives'])
                 ->visible(fn (Get $get) => $get('consent_source') === 'representative')->required(fn (Get $get) => $get('consent_source') === 'representative')];
         if ($key === 'license') $fields = [...$fields, Select::make('license_state')->label(trans('registration_process.license_label'))->options($options['license'] ?? [])->required(),
@@ -147,7 +148,8 @@ class RegistrationProcessActions
                 Textarea::make('note')->label(trans('registration_process.feedback_note'))->required()->minLength(10)->maxLength(2000)];
         }
         if ($key === 'accept') $fields = [...$fields, Hidden::make('status_id'), ...RegistrationFields::acceptance()];
-        if ($key !== 'feedback') $fields[] = Textarea::make('reason')->label(trans('registration_process.reason'))->required()->minLength(10)->maxLength(1000);
+        if ($key !== 'feedback') $fields[] = Textarea::make('reason')
+            ->label(trans($key === 'consent' ? 'registration_process.consent_evidence' : 'registration_process.reason'))->required()->minLength(10)->maxLength(1000);
         return $fields;
     }
 }

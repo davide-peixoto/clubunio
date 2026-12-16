@@ -6,6 +6,8 @@ return [
     'license_required' => 'Verbandslizenz erforderlich', 'saved' => 'Aufnahmeprozess gespeichert.', 'reason' => 'Begründung / Nachweis',
     'registration' => 'Anmeldung', 'team' => 'Mannschaft / Saison', 'lead' => 'Technische Leitung', 'follow_up' => 'Wiedervorlage',
     'entry_on' => 'Vereinbarter Eintritt', 'consent_label' => 'Einverständnis zur Aufnahme', 'license_label' => 'Lizenzbearbeitung',
+    'consent_evidence' => 'Nachweis zum Einverständnis (Datum und Kontaktweg)',
+    'consent_offline_help' => 'Halte ein ausserhalb der App erhaltenes Einverständnis fest, zum Beispiel per Telefon, persönlich oder per E-Mail.',
     'license_reference' => 'Lizenzreferenz / Nachweis', 'license_note' => 'Lizenzvermerk', 'trial_title' => 'Probetrainings',
     'starts_at' => 'Beginn', 'ends_at' => 'Ende', 'trial_state' => 'Teilnahme', 'notes' => 'Notizen', 'outcome' => 'Trainerempfehlung',
     'feedback_note' => 'Trainerfeedback', 'history' => 'Verlauf', 'blockers' => 'Für die Aufnahme noch erforderlich',

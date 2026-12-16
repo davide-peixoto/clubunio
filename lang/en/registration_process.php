@@ -6,6 +6,8 @@ return [
     'license_required' => 'Association licence required', 'saved' => 'Admission process saved.', 'reason' => 'Reason / evidence',
     'registration' => 'Application', 'team' => 'Team / season', 'lead' => 'Technical lead', 'follow_up' => 'Follow-up date',
     'entry_on' => 'Agreed entry date', 'consent_label' => 'Agreement to admission', 'license_label' => 'Licence processing',
+    'consent_evidence' => 'Evidence of agreement (date and contact method)',
+    'consent_offline_help' => 'Record agreement received outside the app, for example by phone, in person or by email.',
     'license_reference' => 'Licence reference / evidence', 'license_note' => 'Licence note', 'trial_title' => 'Trial training',
     'starts_at' => 'Start', 'ends_at' => 'End', 'trial_state' => 'Attendance', 'notes' => 'Notes', 'outcome' => 'Coach recommendation',
     'feedback_note' => 'Coach feedback', 'history' => 'History', 'blockers' => 'Still required for admission',

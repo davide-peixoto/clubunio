@@ -139,7 +139,10 @@ class RegistrationProcessService
         if ($permissions->isProfile($actor, $tenant) || request()->attributes->get('clubunio_impersonation')) return false;
         $access = app(MemberAccessService::class);
         if (! $access->canEnter($actor, $tenant)) return false;
-        if ($action === 'feedback') return $r->team_season_id && $this->trainerTeams($actor, $tenant)->where('assignment.team_season_id', $r->team_season_id)->exists();
+        if ($action === 'trial' && $r->team_season_id
+            && $this->trainerTeams($actor, $tenant)->where('assignment.team_season_id', $r->team_season_id)->exists()) {
+            return true;
+        }
         return in_array($action, ['recommend', 'trial', 'repeat_trial', 'consent'], true)
             && $access->membership($actor, $tenant)?->role === 'technical_lead'
             && app(RegistrationReviewService::class)->visible($actor, $tenant)->whereKey($r->id)->exists();
@@ -216,7 +219,9 @@ class RegistrationProcessService
         if ($p->stage === 'accepted') return $action === 'license';
         if (in_array($p->stage, ['rejected', 'withdrawn'], true)) return $action === 'reopen';
         return match ($action) { 'license' => false, 'accept' => $p->stage === 'recommended', 'trial', 'recommend' => in_array($p->stage, ['trial', 'sport_review'], true),
-            'feedback' => $p->stage === 'trial', 'reopen' => $p->stage === 'pool', default => true };
+            'feedback' => $p->stage === 'trial' && RegistrationTrial::where('tenant_id', $tenant->id)
+                ->where('process_id', $p->id)->where('team_season_id', $r->team_season_id)->where('state', 'attended')->exists(),
+            'reopen' => $p->stage === 'pool', default => true };
     }
 
     public function transition(Account $actor, Tenant $tenant, int $id, array $input): array
