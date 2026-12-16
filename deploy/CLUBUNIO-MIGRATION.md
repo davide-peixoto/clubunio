@@ -9,8 +9,10 @@ mit 293 Erhaltungsprüfungen, unverändertem Schema und null Schreibvorgängen
 im wiederholten Kopiemerge. Der Export diente ausschliesslich der Releaseprobe.
 Die Health-Endpunkte der Haupt- und Vereinsdomain antworteten mit HTTP 200.
 
-Für SV Sissach folgt die Microsoft-Anmeldung für das Absenderpostfach
-und anschliessend der Zustelltest. [Einrichtung und Rotation](CLUBUNIO-PLATFORM-TENANT-SMTP.md).
+Das SV-Sissach-Profil ist in Revision 2 für `noreply@svsissach.ch` über
+Microsoft Graph aktiv. Graph hat die einzelne Testnachricht
+`CU-SVS-M365-20261216-073903` an das Vereins-Adminpostfach zur Verarbeitung
+angenommen. [Einrichtung und Rotation](CLUBUNIO-PLATFORM-TENANT-SMTP.md).
 
 ## PROD-Mailversand über Exchange Online (15.12.2026)
 

@@ -3,7 +3,10 @@
 Stand 16.12.2026. Die Erweiterung für Microsoft 365, die Vereinsverwaltung
 und die Rotation sind auf PROD ausgeliefert. Der PROD-Release hat das
 vorhandene Datenbankschema und die zentralen Mail- und Providerkonfigurationen
-erhalten. Das SV-Sissach-Profil wird nach der Microsoft-Anmeldung eingerichtet.
+erhalten. Das SV-Sissach-Profil verwendet Microsoft Graph mit dem Absender
+`noreply@svsissach.ch` und einem bis 16.12.2028 gültigen Client-Secret.
+Graph hat die einzelne Testnachricht `CU-SVS-M365-20261216-073903` an das
+Vereins-Adminpostfach angenommen.
 
 ## Einrichtung und Versand
 
