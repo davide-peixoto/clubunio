@@ -1,5 +1,22 @@
 # ClubUnio migration work packages
 
+## SFV-Spesenbelege aus E-Mail und OCR (17.12.2026)
+
+Stage und PROD verwenden die vier Runtime-Dateien aus `908ac9a0`.
+Der Mailimport erkennt die SFV-Spielnummer und Schiedsrichterquittungen.
+Sobald ein zulässiges Spiel eindeutig aufgelöst ist, liefert das Backend
+den Gegner und den Spieltyp aus dem SFV-Spielstamm. Die bestehende
+teamübergreifende Doppelprüfung bleibt wirksam.
+
+Das PROD-Gate `d367071c67d5423ca00384e6edd0d852` hat das unveränderte
+Schema, 293 Erhaltungsprüfungen und null Schreibvorgänge beim ersten
+und beim wiederholten Datenabgleich auf der Kopie bestätigt. Der Export
+diente dem Kopietest. Auf Stage und PROD stimmen die installierten
+Dateihashes überein. Der synthetische Mailbeleg wurde als App-Benutzer
+erkannt, die Health-Endpunkte lieferten HTTP 200 und der Belegimport
+verlangte weiterhin eine gültige Sitzung. Es wurde kein echter Beleg
+hochgeladen und keine Provideranalyse gestartet.
+
 ## Probetraining und Einverständnis bei der Mitgliederaufnahme (16.12.2026)
 
 Trainer mit aktiver Zuordnung zur Mannschaft der laufenden Saison können
