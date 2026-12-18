@@ -10,6 +10,11 @@ Korrekturen erfolgen nach Einzelprüfung in ClubUnio.
 
 ## Gedruckte SFV-Spielnummer (18.12.2026)
 
+Der alte Parameter OPENAI_EXPENSE_PROMPT ist kein aktiver Providerparameter.
+ClubUnio verwendet den strukturierten Prompt in OpenAiExpenseOcrProvider.
+Er liest die Paarung, den Spieltyp und den Gegner als Vorschläge. Ein
+fixture_hint erteilt keine Berechtigung und kann kein Spiel reservieren.
+
 Vor dem Codewechsel Migration 2026_12_18_180000_sfv_printed_match_number
 anwenden. Pro Verein den SFV-Spielplan auch für die bereits gespielten
 Zeiträume über die bestehende Synchronisation nachziehen. Fehlende Nummern

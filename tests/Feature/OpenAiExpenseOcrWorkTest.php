@@ -103,6 +103,8 @@ SQL);
         $provider = app(OpenAiExpenseOcrProvider::class);
         $this->assertSame('referee', $provider->suggestion($this->body(['description' => 'Schiedsrichter Spesen Quittung']))['suggestion']['match_category']);
         $this->assertNull($provider->suggestion($this->body(['description' => 'Schiedsrichter Spesen Quittung', 'sfv_match_id' => null]))['suggestion']['match_category']);
+        $fixture = $provider->suggestion($this->body(['description' => 'Schiedsrichter Spesen Quittung · Club B - Club A', 'game_type' => 'M']));
+        $this->assertSame(['opponent' => 'Club B', 'game_type' => 'M'], $fixture['suggestion']['fixture_hint']);
         $this->assertNull($result['suggestion']['Spieltyp']);
         $this->assertNull($result['suggestion']['SpesenTypID']);
         $this->assertSame(['provider' => 'openai', 'model' => OpenAiExpenseOcrProvider::MODEL, 'pages' => 1, 'schema' => OpenAiExpenseOcrProvider::SCHEMA, 'mode' => 'own'], $result['meta']);
@@ -115,6 +117,8 @@ SQL);
         Http::assertSent(fn ($r) => $r->url() === 'https://api.openai.com/v1/responses' && $r->hasHeader('X-Client-Request-Id', $work->id)
             && $r->hasHeader('OpenAI-Project', 'proj_synthetic_fixture') && $r['store'] === false && $r['input'][0]['content'][1]['file_id'] === 'file_fixture'
             && str_contains($r['input'][0]['content'][0]['text'], 'YYYY-MM-DD')
+            && str_contains($r['input'][0]['content'][0]['text'], 'printed match number')
+            && in_array('game_type', $r['text']['format']['schema']['required'], true)
             && $r['text']['format']['schema']['properties']['date']['pattern'] === '^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
         $claim = app(MobileExpenseOcrProvenance::class)->claim($this->actor, $this->tenant, ['receipt_token' => $this->receipt, 'receipt_revision' => 1,
             'ocr_source_revision' => 1, 'ocr_work_id' => $work->id, 'ai_suggested_amount' => '50.00']);
