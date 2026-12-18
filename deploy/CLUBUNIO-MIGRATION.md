@@ -1,5 +1,13 @@
 # ClubUnio migration work packages
 
+## Abschluss der laufenden PHPMaker-Migration
+
+ClubUnio PROD ist der führende Datenbestand und die Quelle für Releaseproben.
+PHPMaker bleibt als Reserve für fehlende Altdaten verfügbar. Allfällige
+Korrekturen erfolgen nach Einzelprüfung in ClubUnio.
+[Aktueller PROD-Releaseablauf](CLUBUNIO-PROD-RELEASE-GATE.md).
+
+
 ## SFV-Spesenbelege aus E-Mail und OCR (17.12.2026)
 
 Stage und PROD verwenden die vier Runtime-Dateien aus `908ac9a0`.

@@ -95,15 +95,10 @@ for n in NAMES:
 out={'version':1,'target':env,'root':str(r),'captured_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'files':files,'protected':{n:sha(r/n) for n in PROTECTED}}
 if env=='prod':
  home=pathlib.Path('/root/clubunio-svs-production')
- runtime=json.loads((home/'runtime-files.json').read_text())
+ runtime=json.loads((home/'native-release-state.json').read_text())['runtime']
  out['expected_runtime']=runtime
  out['runtime_mismatches']=[n for n,h in runtime.items() if sha(r/n)!=h]
  out['gate_sha256']=sha(home/'release-gate/prod-release-svs-gate.py')
- snapshots=[]
- for p in (home/'runs').glob('*/source/manifest.json'):
-  m=json.loads(p.read_text())
-  if m.get('status')=='complete': snapshots.append({'directory':str(p.parent),'source':m.get('source'),'status':m.get('status'),'completed_utc':m.get('completed_utc'),'manifest_sha256':sha(p)})
- out['snapshots']=sorted(snapshots,key=lambda m:m['completed_utc'],reverse=True)[:5]
 print(json.dumps(out))
 '''.replace('ENV', repr(args.env)).replace('NAMES', repr(names())).replace('PROTECTED', repr(PROTECTED))
     r = subprocess.run(['ssh', '-o', 'BatchMode=yes', 'root@vps.clubunio.com',
@@ -244,18 +239,13 @@ def plan(args):
     runtime = baseline['expected_runtime']
     require(len(runtime) == 16 and all(re.fullmatch('[a-f0-9]{64}', h) for h in runtime.values()), 'Complete 16-entry runtime manifest required')
     require(baseline['gate_sha256'] == digest((REPO / 'tools/prod-release-svs-gate.py').read_bytes()), 'Installed gate differs from local reviewed tool')
-    snapshot = next((s for s in baseline['snapshots'] if s['directory'] == args.snapshot_dir), None)
-    require(snapshot is not None and snapshot['source'] == 'db_acdf8d_mysvs' and snapshot['status'] == 'complete', 'Captured complete source snapshot required')
-    require(re.fullmatch(r'/root/clubunio-svs-production/runs/[a-f0-9]{32}/source', args.snapshot_dir), 'Runner-owned snapshot path required')
-    age = (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(snapshot['completed_utc'])).total_seconds()
-    require(0 <= age <= 10800, 'Snapshot expired; export separately and refresh read-only snapshot metadata')
     remote = bundle['remote_dir']
     manifest = json.loads((folder / 'payload.json').read_text())
     require(manifest['protected'] == baseline['protected'] and manifest['before'] == {
         n: digest(base64.b64decode(v, validate=True)) if v is not None else None for n, v in baseline['files'].items()
     }, 'Target baseline changed since bundle creation')
     changed = set(manifest['files']) & set(runtime)
-    require(not changed, 'Admissions inventory overlaps importer runtime; separate explicit runtime review required')
+    require(not changed, 'Admissions inventory overlaps protected runtime; separate explicit runtime review required')
     artifacts = {}
     for name, pin in bundle['files'].items():
         require(digest((folder / name).read_bytes()) == pin, 'Bundle artifact changed')
@@ -286,9 +276,9 @@ def plan(args):
                     and all(isinstance(x, str) and '\0' not in x for x in command)
                     and command[1] in artifacts, 'Parent command must be an exact argument array with a sealed private entry point')
             sealed_commands.append(command)
-    result = {'version': 1, 'release_id': args.release_id or uuid.uuid4().hex,
+    result = {'version': 2, 'release_id': args.release_id or uuid.uuid4().hex,
               'source_commit': manifest['source_commit'], 'gate_sha256': baseline['gate_sha256'],
-              'target': 'clubunio_prod', 'direction': 'phpmaker_prod_to_clubunio_prod', 'snapshot_dir': args.snapshot_dir,
+              'target': 'clubunio_prod',
               'migration_sql': remote + '/migration-rehearsal.sql', 'migration_live_sql': remote + '/migration-live.sql',
               'artifacts': artifacts, 'expected_runtime': runtime, 'commands': sealed_commands}
     require(re.fullmatch('[a-f0-9]{32}', result['release_id']), '32 hex release ID required')
@@ -315,7 +305,7 @@ def main():
     p.add_argument('--resolutions', help='JSON map: path, native/base/feature_sha256, resolved_sha256 per conflicted file')
     p.add_argument('--php', default='php')
     p = sub.add_parser('plan', help='Local-only private PROD plan; never inspect/check/apply')
-    for name in ['bundle', 'baseline', 'snapshot-dir', 'output']:
+    for name in ['bundle', 'baseline', 'output']:
         p.add_argument('--' + name, required=True)
     p.add_argument('--release-id')
     p.add_argument('--schema-sha256')

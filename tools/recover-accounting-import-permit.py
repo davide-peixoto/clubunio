@@ -29,7 +29,7 @@ def main():
   for name,info in baseline.items():
    path=APP/name;assert not path.is_symlink()
    assert (sha(path) if path.is_file() else None)==(info['sha256'] if info else None),'Rollback source changed: '+name
-  spec=importlib.util.spec_from_file_location('installed_reviewed_gate',ROOT/'release-gate/prod-release-svs-gate.py')
+  spec=importlib.util.spec_from_file_location('installed_reviewed_gate',ROOT/'release-gate/legacy-import-gate.py')
   gate=importlib.util.module_from_spec(spec);spec.loader.exec_module(gate)
   home=HOME/('permit-recovery-'+uuid.uuid4().hex);home.mkdir(mode=0o700)
   before=json.loads((failed/'schema-before.json').read_text())

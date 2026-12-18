@@ -31,15 +31,11 @@ for env in ['dev','stage','prod']:
  print(json.dumps({'target':env,'command':command,'prepared':True}))
  if env=='prod':
   code='''import pathlib,json,hashlib
-r=pathlib.Path('/root/clubunio-svs-production');runtime=json.loads((r/'runtime-files.json').read_text());app=pathlib.Path('/home/runcloud/webapps/ClubUnioProd')
+r=pathlib.Path('/root/clubunio-svs-production');runtime=json.loads((r/'native-release-state.json').read_text())['runtime'];app=pathlib.Path('/home/runcloud/webapps/ClubUnioProd')
 assert all(hashlib.sha256((app/n).read_bytes()).hexdigest()==h for n,h in runtime.items())
-snaps=[]
-for p in (r/'runs').glob('*/source/manifest.json'):
- m=json.loads(p.read_text())
- if m.get('status')=='complete':snaps.append((m['completed_utc'],str(p.parent)))
-print(json.dumps({'runtime':runtime,'snapshot':sorted(snaps)[-1][1],'gate':hashlib.sha256((r/'release-gate/prod-release-svs-gate.py').read_bytes()).hexdigest()}))'''
+print(json.dumps({'runtime':runtime,'gate':hashlib.sha256((r/'release-gate/prod-release-svs-gate.py').read_bytes()).hexdigest()}))'''
   baseline=json.loads(remote(env,code));assert baseline['gate']==sha((ROOT/'tools/prod-release-svs-gate.py').read_bytes())
-  plan={'version':1,'release_id':uuid.uuid4().hex,'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT).decode().strip(),'gate_sha256':baseline['gate'],'target':'clubunio_prod','direction':'phpmaker_prod_to_clubunio_prod','snapshot_dir':baseline['snapshot'],'migration_sql':None,'migration_live_sql':None,'expected_runtime':baseline['runtime'],'artifacts':{home+'/owner.py':sha(OWNER),home+'/activate.php':sha(PHP),home+'/manifest.json':pin},'commands':[command]}
+  plan={'version':2,'release_id':uuid.uuid4().hex,'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT).decode().strip(),'gate_sha256':baseline['gate'],'target':'clubunio_prod','migration_sql':None,'migration_live_sql':None,'expected_runtime':baseline['runtime'],'artifacts':{home+'/owner.py':sha(OWNER),home+'/activate.php':sha(PHP),home+'/manifest.json':pin},'commands':[command]}
   raw=json.dumps(plan,indent=2).encode();(OUT/'plan.json').write_bytes(raw)
   remote(env,'import pathlib,sys;pathlib.Path('+repr(home+'/plan.json')+').write_bytes(sys.stdin.buffer.read())',raw)
 del credentials

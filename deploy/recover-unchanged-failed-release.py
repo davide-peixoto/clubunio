@@ -11,7 +11,7 @@ assert failed.resolve().is_relative_to(root/'release-checks') and not failed.is_
 assert not(root/'live-enabled.json').exists()
 lock=(root/'cycle.lock').open('a');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-p=json.loads(planpath.read_text());assert sha(root/'release-gate/prod-release-svs-gate.py')==p['gate_sha256']
+p=json.loads(planpath.read_text());assert sha(root/'release-gate/legacy-import-gate.py')==p['gate_sha256']
 assert json.loads((failed/'failed.json').read_text())=={'status':'release_failed_import_disabled'}
 proof=json.loads((failed/'proof.json').read_text());assert proof['status']=='passed' and proof['repeat_writes']==0 and not proof['runtime_baseline_mismatches']
 assert proof['release_id']==failed.parent.name and not(failed/'activated.json').exists()
@@ -25,7 +25,7 @@ for name,value in json.loads((root/'release-files.json').read_text()).items():as
 for name,value in json.loads((root/'runtime-files.json').read_text()).items():assert sha(app/name)==value
 payload=json.loads(pathlib.Path(p['commands'][0][3]).read_text())
 for name,value in payload['before'].items():assert(sha(app/name)if(app/name).exists()else None)==value,'Owner source changed'
-gate=runpy.run_path(str(root/'release-gate/prod-release-svs-gate.py'))
+gate=runpy.run_path(str(root/'release-gate/legacy-import-gate.py'))
 shape=gate['schema']('clubunio_prod',failed)
 assert shape==json.loads((failed/'schema-before.json').read_text()),'Live DDL changed'
 assert gate['digest'](shape)==json.loads(approved.read_text())['schema_sha256'],'Schema is not the previous activated contract'

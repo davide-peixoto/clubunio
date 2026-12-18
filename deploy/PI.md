@@ -1,5 +1,13 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## PROD-Releaseprüfung mit ClubUnio-Daten
+
+Für die PROD-Freigabe wird ein aktuelles ClubUnio-Backup isoliert wiederhergestellt.
+Schema, Bestandsdaten und geschützte Runtime werden gegen den versiegelten
+Releaseplan geprüft. PHPMaker ist ausschliesslich eine Reserve für Altbestände.
+[Verbindlicher Releaseablauf](CLUBUNIO-PROD-RELEASE-GATE.md).
+
+
 ## Web-Social-Login auf PROD (14.12.2026)
 
 Microsoft, Google und Facebook gelten fuer Plattform und Vereinswebzugang

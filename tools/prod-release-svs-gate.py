@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Root-only release gate. Never relax the scheduled importer's schema guard.
-
-inspect: restore PROD and apply proposed DDL only on that copy; emit schema for review.
-check: require the reviewed schema hash, rehearse delta/repeat and local preservation.
-apply: check, execute sealed release commands, verify deployed schema/runtime, pin contract.
-"""
+"""Validate and deploy sealed ClubUnio releases using an isolated PROD copy."""
 import argparse
 import datetime as dt
 import hashlib
@@ -12,7 +7,6 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import stat
 import subprocess
 import sys
@@ -24,7 +18,7 @@ APP = Path('/home/runcloud/webapps/ClubUnioProd')
 PHP = '/RunCloud/Packages/php83rc/bin/php'
 CONTRACT = 'deploy/svs-target-schema-v2.json'
 TOKEN = '__CLUBUNIO_REHEARSAL_DATABASE__'
-IMPORTER_REVIEW_PATHS = {'app/ClubUnio/Services/SvsDeltaImporter.php', 'tools/test-svs-schema-extension.php'}
+STATE = 'native-release-state.json'
 COLUMN_SQL = """select table_name,ordinal_position::integer as ordinal_position,column_name,data_type,is_nullable,column_default,is_identity,numeric_precision::integer as numeric_precision,numeric_scale::integer as numeric_scale,character_maximum_length::integer as character_maximum_length,datetime_precision::integer as datetime_precision,collation_name from information_schema.columns where table_schema='clubunio' order by table_name,ordinal_position"""
 
 
@@ -57,7 +51,7 @@ def write(path, value):
 
 def private(path):
     path = Path(path)
-    require(path.is_absolute() and not path.is_symlink(), 'Absolute private regular file required')
+    require(path.is_absolute() and path.is_file() and not path.is_symlink(), 'Absolute private regular file required')
     require(path.resolve().is_relative_to(Path('/root/clubunio-releases')) or path.resolve().is_relative_to(ROOT), 'Private release path required')
     # Ancestors must also be root-owned and inaccessible to other users.
     for p in [path, *path.parents]:
@@ -69,7 +63,7 @@ def private(path):
 
 
 def database(name, live=False):
-    require((live and name in ['clubunio_prod', 'postgres']) or re.fullmatch(r'clubunio_(?:svs_rehearsal|stage_svs_candidate)_[a-f0-9]{8}', name), 'Database outside release gate scope')
+    require((live and name in ['clubunio_prod', 'postgres']) or re.fullmatch(r'clubunio_svs_rehearsal_[a-f0-9]{8}', name), 'Database outside release gate scope')
     return name
 
 
@@ -119,40 +113,32 @@ def schema(db, home):
 
 
 def contract(shape):
+    """Read the former schema pin during the one-time transition."""
     return {'columns_sha256': digest(shape['columns']), 'migrations': shape['migrations']}
 
 
 def compatible(before, after):
     old = {(c['table_name'], c['column_name']): c for c in before['columns']}
     new = {(c['table_name'], c['column_name']): c for c in after['columns']}
-    require(all(new.get(k) == v for k, v in old.items()), 'Existing column change requires a separate importer review')
+    require(all(new.get(k) == v for k, v in old.items()), 'Existing column change requires separate migration review')
     require(set(before['migrations']) <= set(after['migrations']), 'Migration history was removed')
 
 
-def freshness(snapshot):
-    manifest = json.loads((snapshot / 'manifest.json').read_text())
-    age = time.time() - dt.datetime.fromisoformat(manifest['completed_utc']).timestamp()
-    require(manifest['source'] == 'db_acdf8d_mysvs' and manifest['status'] == 'complete' and 0 <= age <= 10800, 'Fresh exact source snapshot required')
-    return sha(snapshot / 'manifest.json')
+def baseline():
+    return json.loads(private(ROOT / STATE).read_text())
 
 
 def load_plan(path, inspect=False):
     path = private(path)
     p = json.loads(path.read_text())
-    require(p['version'] == 1 and re.fullmatch('[a-f0-9]{32}', p['release_id']) and re.fullmatch('[a-f0-9]{40}', p['source_commit']), 'Invalid release identity')
+    require(p['version'] == 2 and re.fullmatch('[a-f0-9]{32}', p['release_id']) and re.fullmatch('[a-f0-9]{40}', p['source_commit']), 'Invalid release identity')
     require(p['gate_sha256'] == sha(Path(__file__)), 'Release gate differs from reviewed tool')
-    require(p['target'] == 'clubunio_prod' and p['direction'] == 'phpmaker_prod_to_clubunio_prod', 'One-way PROD plan required')
-    snapshot = private(p['snapshot_dir'] + '/manifest.json').parent
-    require(re.fullmatch(r'/root/clubunio-svs-production/runs/[a-f0-9]{32}/source', snapshot.as_posix()), 'Runner-owned snapshot required')
-    freshness(snapshot)
+    require(p['target'] == 'clubunio_prod', 'ClubUnio PROD plan required')
+    require(not {'snapshot_dir', 'direction', 'importer_overrides'} & p.keys(),
+            'Rebuild the legacy release plan for ClubUnio PROD')
     for file, expected in p['artifacts'].items():
         require(re.fullmatch('[a-f0-9]{64}', expected) and sha(private(file)) == expected, 'Release artifact changed')
-    overrides = p.get('importer_overrides', {})
-    require(isinstance(overrides, dict) and set(overrides) <= IMPORTER_REVIEW_PATHS, 'Importer override requires separate allowed-path review')
-    release = json.loads((ROOT / 'release-files.json').read_text()) if overrides else {}
-    for relative, candidate in overrides.items():
-        require(relative in release and candidate in p['artifacts'], 'Importer override must replace a sealed existing release file')
-        require(sha(ROOT / 'code' / relative) == release[relative], 'Importer starting file differs from approved release')
+    require(bool(p['migration_sql']) == bool(p['migration_live_sql']), 'Both copy and live DDL are required')
     if p['migration_sql']:
         require(p['migration_sql'] in p['artifacts'], 'DDL must be a sealed artifact')
         text = private(p['migration_sql']).read_text()
@@ -160,177 +146,98 @@ def load_plan(path, inspect=False):
         require(p.get('migration_live_sql') in p['artifacts'], 'Exact live DDL must also be sealed')
         live_ddl = private(p['migration_live_sql']).read_text()
         require(live_ddl.replace('clubunio_prod', TOKEN) == text, 'Copy DDL differs from the planned live DDL')
-    runtime = json.loads((ROOT / 'runtime-files.json').read_text())
-    require(set(p['expected_runtime']) == set(runtime) and all(re.fullmatch('[a-f0-9]{64}', x) for x in p['expected_runtime'].values()), 'Exact full importer runtime manifest required')
+    runtime = baseline()['runtime']
+    require(set(p['expected_runtime']) == set(runtime) and all(re.fullmatch('[a-f0-9]{64}', x) for x in p['expected_runtime'].values()), 'Exact protected runtime manifest required')
+    expected_changes = p.get('expected_data_changes', [])
+    require(isinstance(expected_changes, list) and all(isinstance(t, str) and re.fullmatch('[a-z_][a-z_0-9]*', t) for t in expected_changes)
+            and len(set(expected_changes)) == len(expected_changes), 'Expected data changes must list unique table names')
+    require(p['migration_sql'] or not expected_changes, 'Expected data changes require sealed migration SQL')
     if not inspect:
         require(re.fullmatch('[a-f0-9]{64}', p.get('expected_schema_sha256', '')), 'Reviewed prospective schema hash required; inspect and review first')
     for command in p['commands']:
         require(len(command) >= 2 and command[0] in ['/usr/bin/python3', PHP, '/bin/bash'] and all(isinstance(x, str) and '\x00' not in x for x in command), 'Argument-array release command required')
         require(command[1] in p['artifacts'], 'Each release command must be a sealed private artifact')
-    return p, snapshot
+    return p
 
 
-def native_snapshot(db, mapping, home):
-    """Hash existing native rows/extra fields, excluding source-owned mapped columns."""
-    columns = rows(db, COLUMN_SQL, home)
-    tables = sorted({c['table_name'] for c in columns})
-    result = {}
-    for table in tables:
-        if table == 'migrations':
-            continue
-        require(re.fullmatch('[a-z_]+', table), 'Unsupported native table name')
-        if table == 'tenant_audit_actors':
-            result[table] = {compact([x['tenant_id'], x['account_id']]): digest(x) for x in rows(db, 'select * from clubunio.tenant_audit_actors order by tenant_id,account_id', home)}
-        elif table not in mapping:
-            result[table] = sql(db, 'select md5(coalesce(string_agg(to_jsonb(t)::text,\'\' order by to_jsonb(t)::text),\'\')) from clubunio."' + table + '" t', home)
-        else:
-            extra = sorted({c['column_name'] for c in columns if c['table_name'] == table} - {c['name'] for c in mapping[table]['columns']})
-            if extra or table == 'accounts':
-                keys = mapping[table]['pk']
-                fields = ','.join('"' + x + '"' for x in sorted(set(extra + keys)))
-                data = rows(db, 'select ' + fields + ' from clubunio."' + table + '"', home)
-                result[table] = {compact([x[k] for k in keys]): digest(x) for x in data}
-    return result
+def quote_ident(name):
+    return '"' + name.replace('"', '""') + '"'
 
 
-def preserved(before, after, allowed_audit_appends=None):
-    for table, old in before.items():
-        new = after.get(table)
-        if table == 'tenant_audit_actors':
-            require(set(new or {}) - set(old) == set(allowed_audit_appends or []), 'Unexpected native audit attribution')
-        if isinstance(old, dict):
-            require(isinstance(new, dict) and all(new.get(k) == v for k, v in old.items()), 'Local fields changed: ' + table)
-        else:
-            require(new == old, 'Native data changed: ' + table)
+def native_snapshot(db, shape, home):
+    """Fingerprint every pre-existing row projected onto the original columns."""
+    database(db)
+    available = {row["tablename"] for row in rows(db, "select tablename from pg_tables where schemaname='clubunio'", home)}
+    tables = {}
+    for column in shape['columns']:
+        if column['table_name'] in available and column['table_name'] != 'migrations':
+            tables.setdefault(column['table_name'], []).append(quote_ident(column['column_name']))
+    if not tables:
+        return {}
+    report = " UNION ALL ".join(
+        "select " + "'" + table.replace("'", "''") + "'" + " as name, count(*) as count, "
+        "encode(sha256(convert_to(coalesce(string_agg(row_hash,'' order by row_hash),''),'UTF8')),'hex') as hash "
+        "from (select encode(sha256(convert_to(to_jsonb(t)::text,'UTF8')),'hex') row_hash from (select "
+        + ','.join(columns) + ' from clubunio.' + quote_ident(table) + ') t) hashed'
+        for table, columns in tables.items()
+    )
+    return {row['name']: [row['count'], row['hash']] for row in rows(db, report, home)}
 
 
-def baseline(home, verify_runtime=False):
-    release = json.loads((ROOT / 'release-files.json').read_text())
-    require(all(sha(ROOT / 'code' / k) == v for k, v in release.items()), 'Frozen importer changed')
-    enabled = json.loads((ROOT / 'live-enabled.json').read_text())
-    require(enabled['release_sha256'] == sha(ROOT / 'release-files.json'), 'Importer release not active')
-    if verify_runtime:
-        runtime = json.loads((ROOT / 'runtime-files.json').read_text())
-        require(all(sha(APP / k) == h for k, h in runtime.items()), 'Runtime already differs from approved importer release; separate review required')
-    return {'release': sha(ROOT / 'release-files.json'), 'enabled': sha(ROOT / 'live-enabled.json'), 'runtime': sha(ROOT / 'runtime-files.json'), 'ledger': sql('clubunio_prod', 'select coalesce(max(id),0) from migration_control.svs_runs', home)}
-
-
-def rehearse(p, snapshot, home, inspect=False):
+def rehearse(p, home, inspect=False):
     before = schema('clubunio_prod', home)
-    require(contract(before) == json.loads((ROOT / 'code' / CONTRACT).read_text()), 'Live schema is already outside its approved contract; separate review required')
+    require(digest(before) == baseline()['schema_sha256'], 'Live schema differs from its approved baseline')
     write(home / 'schema-before.json', before)
     target = 'clubunio_svs_rehearsal_' + uuid.uuid4().hex[:8]
-    source = 'clubunio_stage_svs_candidate_' + uuid.uuid4().hex[:8]
-    created = []
+    created = False
     try:
-        # Exclusive new files, root-private, no shell and no source/provider actions.
         with (home / 'prod-before.dump').open('xb') as f:
             dump = subprocess.run(['runuser', '-u', 'postgres', '--', 'pg_dump', '-Fc', '--no-owner', '--lock-wait-timeout=10s', 'clubunio_prod'], stdout=f, stderr=subprocess.PIPE)
             require(dump.returncode == 0, 'PROD backup failed')
-        for db in [target, source]:
-            database(db)
-            run(['runuser', '-u', 'postgres', '--', 'createdb', '-O', 'userunio', db], home)
-            created.append(db)
-            sql(db, 'REVOKE ALL ON DATABASE ' + db + ' FROM PUBLIC', home)
+        database(target)
+        run(['runuser', '-u', 'postgres', '--', 'createdb', '-O', 'userunio', target], home)
+        created = True
+        sql(target, 'REVOKE ALL ON DATABASE ' + target + ' FROM PUBLIC', home)
         with (home / 'prod-before.dump').open('rb') as f:
             restore = subprocess.run(['runuser', '-u', 'postgres', '--', 'pg_restore', '--exit-on-error', '--role=userunio', '--no-owner', '--no-privileges', '-d', target], stdin=f, capture_output=True)
             require(restore.returncode == 0, 'PROD copy restore failed')
         restored = schema(target, home)
         write(home / 'schema-restored.json', restored)
         require(restored == before, 'Restored schema differs from captured PROD')
+        native = native_snapshot(target, restored, home)
         if p['migration_sql']:
             text = private(p['migration_sql']).read_text().replace(TOKEN, target)
             run(['runuser', '-u', 'postgres', '--', 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-d', target], home, text.encode())
         after = schema(target, home)
         write(home / 'schema-candidate.json', after)
         compatible(before, after)
-        if inspect:
-            return {'status': 'inspection_only', 'schema_sha256': digest(after), 'migrations': len(after['migrations'])}
-        require(digest(after) == p['expected_schema_sha256'], 'Unreviewed prospective schema change')
-        lab = home / 'code'
-        shutil.copytree(ROOT / 'code', lab, symlinks=True)
-        for relative, candidate in p.get('importer_overrides', {}).items():
-            shutil.copy2(private(candidate), lab / relative)
-        write(lab / CONTRACT, contract(after))
-        env = os.environ.copy()
-        env.pop('CLUBUNIO_SVS_PRODUCTION_PERMIT', None)
-        env['CLUBUNIO_SVS_SNAPSHOT_DIR'] = str(snapshot)
-        snapshot_sha = freshness(snapshot)
-        def php(name, args, label):
-            result = run([PHP, str(lab / 'tools' / name), *args], home, env=env)
-            (home / (label + '.json')).write_bytes(result)
-            return json.loads(result)
-        php('build-svs-import-candidate.php', [source, str(snapshot), snapshot_sha], 'build')
-        mapping = json.loads((lab / 'deploy/svs-import-mapping-v2.json').read_text())
-        native = native_snapshot(target, mapping, home)
-        write(home / 'native-before.json', native)
-        first = php('run-svs-delta-import.php', ['--apply', source, target, snapshot_sha], 'merge')
-        repeat = php('run-svs-delta-import.php', ['--apply', source, target, snapshot_sha], 'repeat')
-        require(first['conflicts'] == 0 and repeat['conflicts'] == repeat['inserted'] == repeat['updated'] == 0, 'Delta copy did not converge')
-        after_native = native_snapshot(target, mapping, home)
-        added = set(after_native.get('tenant_audit_actors', {})) - set(native.get('tenant_audit_actors', {}))
-        safe = set()
-        if added:
-            for row in rows(target, """select a.tenant_id,a.account_id from clubunio.tenant_audit_actors a
-                join clubunio.accounts u on u.id=a.account_id
-                join clubunio.tenant_accounts m on m.tenant_id=a.tenant_id and m.account_id=a.account_id
-                where a.origin='membership' and a.first_support_session is null
-                and not u.active and not u.api_only and u.password='' and not m.portal_enabled
-                and exists(select 1 from migration_control.svs_state s where s.entity='accounts' and s.target_pk=jsonb_build_object('id',u.id))
-                and exists(select 1 from migration_control.svs_state s where s.entity='tenant_accounts' and s.target_pk=jsonb_build_object('tenant_id',m.tenant_id,'account_id',m.account_id))""", home):
-                key = compact([row['tenant_id'], row['account_id']])
-                if key in added and compact([row['account_id']]) not in native.get('accounts', {}):
-                    safe.add(key)
-        require(len(safe) == first.get('audit_actor_insertions', 0), 'Unverified imported audit actor count')
-        preserved(native, after_native, safe)
-        php('test-svs-schema-extension.php', [source, target], 'integration')
-        denied = subprocess.run([PHP, str(lab / 'tools/run-svs-delta-import.php'), '--apply', source, 'clubunio_prod', snapshot_sha], env=env, capture_output=True)
-        require(denied.returncode != 0 and b'live PROD is forbidden' in denied.stderr, 'Unpermitted live import was not rejected')
-        require(schema(target, home) == after, 'Rehearsal changed target schema')
-        write(home / 'target-contract.json', contract(after))
-        return {'status': 'passed', 'schema_sha256': digest(after), 'snapshot_sha256': snapshot_sha, 'backup_sha256': sha(home / 'prod-before.dump'), 'merge': {k: first[k] for k in ['inserted', 'updated', 'missing_review', 'conflicts']}, 'mapping_version': first['mapping_version'], 'repeat_writes': 0, 'native_checks': len(native), 'live_writes': False}
+        after_native = native_snapshot(target, restored, home)
+        changed = sorted(table for table, fingerprint in native.items() if after_native.get(table) != fingerprint)
+        if not inspect:
+            require(digest(after) == p['expected_schema_sha256'], 'Unreviewed prospective schema change')
+            require(changed == sorted(p.get('expected_data_changes', [])),
+                    'Data changes differ from reviewed tables: ' + ', '.join(changed))
+        return {'status': 'inspection_only' if inspect else 'passed', 'schema_sha256': digest(after),
+                'backup_sha256': sha(home / 'prod-before.dump'), 'native_checks': len(native),
+                'changed_tables': changed, 'live_writes': False, 'source': 'clubunio_prod'}
     finally:
-        # Only exact database names that this invocation successfully created.
         pending = []
-        for db in reversed(created):
-            result = subprocess.run(['runuser', '-u', 'postgres', '--', 'dropdb', db], capture_output=True)
+        if created:
+            result = subprocess.run(['runuser', '-u', 'postgres', '--', 'dropdb', target], capture_output=True)
             if result.returncode:
-                pending.append(db)
+                pending.append(target)
         write(home / 'cleanup.json', {'pending': pending})
+        require(not pending, 'Release rehearsal database cleanup failed')
 
 
 def activate(p, home, original):
-    require(baseline(home) == original, 'Importer or ledger changed during release')
+    require(baseline() == original, 'Approved ClubUnio baseline changed during release')
     require(digest(schema('clubunio_prod', home)) == p['expected_schema_sha256'], 'Deployed schema differs from tested release')
     require(all(sha(APP / k) == h for k, h in p['expected_runtime'].items()), 'Deployed runtime differs from reviewed release')
-    # Recheck every sealed artifact before enabling the new contract.
     require(all(sha(private(k)) == h for k, h in p['artifacts'].items()), 'Release artifacts changed during deployment')
-    for name in ['release-files.json', 'runtime-files.json', 'live-enabled.json']:
-        shutil.copy2(ROOT / name, home / (name + '.before'))
-    shutil.copy2(ROOT / 'code' / CONTRACT, home / 'target-contract.before.json')
-    (ROOT / 'live-enabled.json').unlink()
-    for relative, candidate in p.get('importer_overrides', {}).items():
-        destination = ROOT / 'code' / relative
-        backup = home / 'importer-before' / relative
-        backup.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(destination, backup)
-        temporary = destination.with_name(destination.name + '.release-next')
-        require(not temporary.exists() and not destination.is_symlink(), 'Unsafe importer destination')
-        shutil.copy2(destination, temporary)
-        temporary.write_bytes(private(candidate).read_bytes())
-        require(sha(temporary) == p['artifacts'][candidate], 'Importer candidate differs from copy-tested artifact')
-        temporary.replace(destination)
-    write(ROOT / 'code' / CONTRACT, json.loads((home / 'target-contract.json').read_text()))
-    release = json.loads((ROOT / 'release-files.json').read_text())
-    for relative, candidate in p.get('importer_overrides', {}).items():
-        require(sha(ROOT / 'code' / relative) == p['artifacts'][candidate], 'Installed importer differs from copy-tested artifact')
-        release[relative] = p['artifacts'][candidate]
-    release[CONTRACT] = sha(ROOT / 'code' / CONTRACT)
-    write(ROOT / 'release-files.json', release)
-    write(ROOT / 'runtime-files.json', p['expected_runtime'])
-    enabled = json.loads((home / 'live-enabled.json.before').read_text())
-    enabled.update(release_sha256=sha(ROOT / 'release-files.json'), review_commit=p['source_commit'], release_proof=str(home / 'proof.json'))
-    write(ROOT / 'live-enabled.json', enabled)
+    write(home / 'native-release-state.before.json', original)
+    write(ROOT / STATE, {'schema_sha256': p['expected_schema_sha256'], 'runtime': p['expected_runtime'],
+                         'source_commit': p['source_commit'], 'release_proof': str(home / 'proof.json')})
 
 
 def authorize(ticket, command):
@@ -359,27 +266,25 @@ def main():
     import fcntl
     lock = (ROOT / 'cycle.lock').open('a')
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    p, snapshot = load_plan(args.plan, inspect=args.mode == 'inspect')
+    p = load_plan(args.plan, inspect=args.mode == 'inspect')
     home = ROOT / 'release-checks' / p['release_id'] / (args.mode + '-' + uuid.uuid4().hex)
     home.mkdir(mode=0o700, parents=True)
     plan_sha = sha(Path(args.plan))
-    # Copy-only diagnostics remain usable when an older deployment is already
-    # outside its pins. Such diagnostics never enable a contract. Applying a new
-    # release still requires an approved, exact starting runtime.
-    original = baseline(home, verify_runtime=args.mode == 'apply')
-    current_runtime = {k: sha(APP / k) for k in json.loads((ROOT / 'runtime-files.json').read_text())}
-    proof = rehearse(p, snapshot, home, inspect=args.mode == 'inspect')
+    original = baseline()
+    current_runtime = {k: sha(APP / k) for k in original['runtime']}
+    if args.mode == 'apply':
+        require(current_runtime == original['runtime'], 'Runtime differs from the approved baseline')
+    proof = rehearse(p, home, inspect=args.mode == 'inspect')
     require(sha(Path(args.plan)) == plan_sha and sha(Path(__file__)) == p['gate_sha256'], 'Release plan or gate changed during copy checks')
     require(current_runtime == {k: sha(APP / k) for k in current_runtime}, 'Concurrent runtime change during copy checks')
     require(schema('clubunio_prod', home) == json.loads((home / 'schema-before.json').read_text()), 'Concurrent live schema change during copy checks')
     proof.update(plan_sha256=plan_sha, release_id=p['release_id'], source_commit=p['source_commit'], completed_utc=dt.datetime.now(dt.timezone.utc).isoformat())
     proof['gate_sha256'] = sha(Path(__file__))
-    proof['runtime_baseline_mismatches'] = [k for k, h in json.loads((ROOT / 'runtime-files.json').read_text()).items() if current_runtime[k] != h]
-    require(baseline(home) == original, 'Concurrent importer state change')
+    proof['runtime_baseline_mismatches'] = [k for k, h in original['runtime'].items() if current_runtime[k] != h]
+    require(baseline() == original, 'Concurrent ClubUnio baseline change')
     write(home / 'proof.json', proof)
     if args.mode == 'apply':
         require(p['commands'], 'A release must declare its deployment commands')
-        freshness(snapshot)
         ticket = home / 'ticket.json'
         write(ticket, {'phase': 'deploy', 'wrapper_pid': os.getpid(), 'expires_at': time.time() + 3600, 'commands': p['commands'], 'artifacts': p['artifacts'], 'proof_sha256': sha(home / 'proof.json')})
         try:
@@ -391,13 +296,9 @@ def main():
                 run(command, home, env=env)
             require(sha(Path(args.plan)) == plan_sha, 'Release plan changed during deployment')
             activate(p, home, original)
-            write(home / 'activated.json', {'status': 'activated', 'proof_sha256': sha(home / 'proof.json'), 'contract_sha256': sha(ROOT / 'code' / CONTRACT)})
+            write(home / 'activated.json', {'status': 'activated', 'proof_sha256': sha(home / 'proof.json'), 'baseline_sha256': sha(ROOT / STATE)})
         except BaseException:
-            # A failed/partial deployment must never leave the old importer enabled.
-            if (ROOT / 'live-enabled.json').exists():
-                shutil.copy2(ROOT / 'live-enabled.json', home / 'live-enabled.failed.json')
-                (ROOT / 'live-enabled.json').unlink()
-            write(home / 'failed.json', {'status': 'release_failed_import_disabled'})
+            write(home / 'failed.json', {'status': 'release_failed'})
             raise
         finally:
             ticket.unlink(missing_ok=True)

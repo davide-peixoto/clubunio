@@ -22,9 +22,9 @@ Einladungen selbst. Dieser Lauf versendet keine Einladung oder Benachrichtigung.
 
 Der PHPMaker-Abgleich bleibt beendet. Die Automation wurde entfernt; letzter
 erfolgreicher Live-Import war am10.12.2026 um13:49:45 Europe/Zurich, Ledger61,
-0 Inserts/92 Updates/0 Konflikte. Fuer das weiterhin verbindliche Release-Gate
-wurde ausschliesslich ein neuer lesender Snapshot exportiert. Delta-Merge und
-Wiederholung laufen nur auf isolierten PROD-Kopien, kein erneuter Live-Import.
+0 Inserts/92 Updates/0 Konflikte. Der damalige Releaseprüflauf verwendete noch
+einen lesenden Export. Heute wird die Releaseprobe ausschliesslich mit einer
+ClubUnio-PROD-Kopie durchgeführt. [Aktueller Ablauf](CLUBUNIO-PROD-RELEASE-GATE.md).
 
 ## Zugaenge und Freigabe
 

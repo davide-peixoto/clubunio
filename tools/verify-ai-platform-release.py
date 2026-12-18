@@ -85,10 +85,10 @@ cron=b'clubunio-svs-production'in subprocess.run(['crontab','-l'],capture_output
 ledger=int(subprocess.check_output(['runuser','-u','postgres','--','psql','-X','-qAt','-d','clubunio_prod','-c','select coalesce(max(id),0)from migration_control.svs_runs']).strip())
 assert not timer and not cron and ledger==owner['normal_importer']['live_ledger_id'],'Normal source importer state changed'
 owner['normal_importer_readback']={'normal_timer_active':timer,'normal_cron_present':cron,'live_ledger_id':ledger}
-print(json.dumps({'release_id':p['release_id'],'source_commit':p['source_commit'],'gate_status':proof['status'],'deployment_status':activation['status'],'schema_sha256':proof['schema_sha256'],'native_checks':proof['native_checks'],'repeat_writes':proof['repeat_writes'],'live_delta_writes':proof['live_writes'],'merge_on_copy':proof['merge'],'owner':owner,'cleanup_pending':cleanup['pending'],'remaining_ai_copy_databases':copies}))
+print(json.dumps({'release_id':p['release_id'],'source_commit':p['source_commit'],'gate_status':proof['status'],'deployment_status':activation['status'],'schema_sha256':proof['schema_sha256'],'native_checks':proof['native_checks'],'changed_tables':proof.get('changed_tables'),'repeat_writes':proof.get('repeat_writes'),'live_delta_writes':proof['live_writes'],'merge_on_copy':proof.get('merge'),'owner':owner,'cleanup_pending':cleanup['pending'],'remaining_ai_copy_databases':copies}))
 """
     proof = COMMON['remote']('root@vps.clubunio.com', code)
-    assert proof['gate_status'] == 'passed' and proof['repeat_writes'] == 0 and not proof['live_delta_writes']
+    assert proof['gate_status'] == 'passed' and (proof['changed_tables'] == [] if proof['changed_tables'] is not None else proof['repeat_writes'] == 0) and not proof['live_delta_writes']
     (OUT / 'prod-release-proof.json').write_text(json.dumps(proof, indent=2) + '\n')
     print(json.dumps(proof, indent=2))
 

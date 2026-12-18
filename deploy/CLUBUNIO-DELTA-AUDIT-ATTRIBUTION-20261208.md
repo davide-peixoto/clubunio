@@ -1,5 +1,9 @@
 # Enger Delta-Auditfall und Release-Bootstrap (08.12.2026)
 
+Dieser Bericht dokumentiert den damaligen Release. Der aktuelle Ablauf nutzt
+ClubUnio-PROD-Daten. [Aktueller Releaseablauf](CLUBUNIO-PROD-RELEASE-GATE.md).
+
+
 ## Befund
 
 Der frische Quellsnapshot enthaelt ein neues PHPMaker-Konto. Der bestehende

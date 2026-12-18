@@ -41,9 +41,9 @@ def main():
         return json.loads(result)
     spec=importlib.util.spec_from_file_location('gate',GATE);gate=importlib.util.module_from_spec(spec);spec.loader.exec_module(gate)
     assert hashlib.sha256(GATE.read_bytes()).hexdigest()==package['gate_sha256']
-    expected=json.loads((ROOT/'runtime-files.json').read_text());assert expected==package['expected_runtime']
+    expected=json.loads((ROOT/'native-release-state.json').read_text())['runtime'];assert expected==package['expected_runtime']
     assert all(hashlib.sha256((APP/k).read_bytes()).hexdigest()==v for k,v in expected.items())
-    target='clubunio_svs_rehearsal_'+uuid.uuid4().hex[:8];source='clubunio_stage_svs_candidate_'+uuid.uuid4().hex[:8];created=[]
+    target='clubunio_svs_rehearsal_'+uuid.uuid4().hex[:8];created=[]
     live_schema=gate.schema('clubunio_prod',runhome)
     dump=run(['runuser','-u','postgres','--','pg_dump','-Fc','--no-owner','--lock-wait-timeout=10s','clubunio_prod'])
     encrypt(runhome/'prod-before.dump.enc',dump)
@@ -56,7 +56,7 @@ def main():
             result[t]=sql(db,'select md5(coalesce(string_agg(to_jsonb(t)::text,\'\' order by to_jsonb(t)::text),\'\'))from clubunio."'+t+'" t')
         return result
     try:
-        for db in [target,source]:
+        for db in [target]:
             assert sql('postgres',"select count(*)from pg_database where datname='"+db+"'")=='0'
             run(['runuser','-u','postgres','--','createdb','-O','userunio',db]);created.append(db);sql(db,'REVOKE ALL ON DATABASE '+db+' FROM PUBLIC')
         run(['runuser','-u','postgres','--','pg_restore','--exit-on-error','--role=userunio','--no-owner','--no-privileges','-d',target],dump)
@@ -68,20 +68,8 @@ def main():
         repeat=apply(target,verify=True);assert repeat['changed_members']==0 and repeat['already_applied']==len(ids)
         assert first['filled_fields']==package['expected_fill']and first['replaced_fields']==package['expected_replace']
         assert fingerprints(target,exclude=['members','object_changes'])==before and sql(target,nonselected)==unaffected
-        lab=runhome/'code';shutil.copytree(ROOT/'code',lab,symlinks=True)
-        env=os.environ.copy();env['CLUBUNIO_SVS_SNAPSHOT_DIR']=package['snapshot_dir'];env.pop('CLUBUNIO_SVS_PRODUCTION_PERMIT',None)
-        snapshot_sha=gate.freshness(pathlib.Path(package['snapshot_dir']))
-        def delta(name,args,label):
-            rawresult=run([PHP,str(lab/'tools'/name),*args],env=env);(runhome/(label+'.json')).write_bytes(rawresult);return json.loads(rawresult)
-        delta('build-svs-import-candidate.php',[source,package['snapshot_dir'],snapshot_sha],'build')
-        mapping=json.loads((lab/'deploy/svs-import-mapping-v2.json').read_text());after_data=gate.native_snapshot(target,mapping,runhome)
-        merged=delta('run-svs-delta-import.php',['--apply',source,target,snapshot_sha],'merge-after-data')
-        repeated=delta('run-svs-delta-import.php',['--apply',source,target,snapshot_sha],'repeat-after-data')
-        assert merged['conflicts']==0 and repeated['conflicts']==repeated['inserted']==repeated['updated']==0
-        gate.preserved(after_data,gate.native_snapshot(target,mapping,runhome))
-        desired=apply(target,verify=True);assert desired['changed_members']==0 and desired['already_applied']==len(ids)
         assert gate.schema(target,runhome)==live_schema
-        proof={'copy_changed_members':first['changed_members'],'filled_fields':first['filled_fields'],'replaced_fields':first['replaced_fields'],'repeat_data_writes':0,'delta_after_data':{k:merged[k]for k in ['inserted','updated','conflicts']},'repeat_delta_writes':0,'other_tables_preserved':len(before),'unselected_members_preserved':True,'schema_unchanged':True}
+        proof={'copy_changed_members':first['changed_members'],'filled_fields':first['filled_fields'],'replaced_fields':first['replaced_fields'],'repeat_data_writes':0,'other_tables_preserved':len(before),'unselected_members_preserved':True,'schema_unchanged':True}
     finally:
         for db in reversed(created):run(['runuser','-u','postgres','--','dropdb',db])
     (runhome/'rehearsed.json').write_text(json.dumps(proof,indent=2))

@@ -59,7 +59,7 @@ def main():
     plan=json.loads(crypt(None,h/'merge-plan.enc',True));assert plan['pairs']=={str(k):v for k,v in PAIRS.items()} and plan['refs']==refs and plan['predicates']==predicates
     spec=importlib.util.spec_from_file_location('gate',R/'release-gate/prod-release-svs-gate.py');gate=importlib.util.module_from_spec(spec);spec.loader.exec_module(gate)
     assert sha(R/'release-gate/prod-release-svs-gate.py')==package['gate_sha256']
-    assert json.loads((R/'runtime-files.json').read_text())==package['expected_runtime']
+    assert json.loads((R/'native-release-state.json').read_text())['runtime']==package['expected_runtime']
     assert all(sha(A/n)==v for n,v in package['expected_runtime'].items())
     # Native source package is additive and exact; a different concurrent deploy stops.
     source=json.loads((h/'source.json').read_text())
@@ -210,22 +210,14 @@ def main():
             pred='NOT (tenant_id=12 AND ('+predicates[n]+'))'if n in predicates else'true'
             queries.append("select '"+n+"' as tab,md5(coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t))::text,'[]'))as hash from clubunio."+n+' t where '+pred)
         return {r['tab']:r['hash'] for r in rows(db,' UNION ALL '.join(queries))}
-    target='clubunio_svs_rehearsal_'+uuid.uuid4().hex[:8];candidate='clubunio_stage_svs_candidate_'+uuid.uuid4().hex[:8];created=[]
+    target='clubunio_svs_rehearsal_'+uuid.uuid4().hex[:8];created=[]
     dump=run(['runuser','-u','postgres','--','pg_dump','-Fc','--no-owner','--lock-wait-timeout=10s','clubunio_prod']);crypt(dump,runhome/'before.dump.enc')
     try:
-        for db in [target,candidate]:run(['runuser','-u','postgres','--','createdb','-O','userunio',db]);created.append(db);sql(db,'REVOKE ALL ON DATABASE '+db+' FROM PUBLIC')
+        for db in [target]:run(['runuser','-u','postgres','--','createdb','-O','userunio',db]);created.append(db);sql(db,'REVOKE ALL ON DATABASE '+db+' FROM PUBLIC')
         run(['runuser','-u','postgres','--','pg_restore','--exit-on-error','--role=userunio','--no-owner','--no-privileges','-d',target],dump)
         schema=gate.schema(target,runhome);before=untouched(target);result=merge(target);verify(target);result['copy_native_qa']=native_qa(target);after_untouched=untouched(target);diff=[t for t in before if before[t]!=after_untouched.get(t)];(runhome/'unrelated-diff.json').write_text(json.dumps(diff));assert not diff
-        lab=runhome/'code';shutil.copytree(R/'code',lab,symlinks=True)
-        env=os.environ.copy();env.pop('CLUBUNIO_SVS_PRODUCTION_PERMIT',None);env['CLUBUNIO_SVS_SNAPSHOT_DIR']=package['snapshot_dir'];snapshot_sha=gate.freshness(pathlib.Path(package['snapshot_dir']))
-        def delta(name,args,label):
-            out=run([PHP,str(lab/'tools'/name),*args],env=env);(runhome/(label+'.json')).write_bytes(out);return json.loads(out)
-        delta('build-svs-import-candidate.php',[candidate,package['snapshot_dir'],snapshot_sha],'build')
-        mapping=json.loads((lab/'deploy/svs-import-mapping-v2.json').read_text());native=gate.native_snapshot(target,mapping,runhome)
-        d=delta('run-svs-delta-import.php',['--apply',candidate,target,snapshot_sha],'delta');repeat=delta('run-svs-delta-import.php',['--apply',candidate,target,snapshot_sha],'repeat')
-        assert d['conflicts']==0 and repeat['conflicts']==repeat['inserted']==repeat['updated']==0
-        gate.preserved(native,gate.native_snapshot(target,mapping,runhome));verify(target);assert gate.schema(target,runhome)==schema
-        result.update(copy_verified=True,copy_delta_conflicts=0,copy_repeat_writes=0,unrelated_rows_preserved=True)
+        assert gate.schema(target,runhome)==schema
+        result.update(copy_verified=True,unrelated_rows_preserved=True)
     finally:
         for db in reversed(created):run(['runuser','-u','postgres','--','dropdb',db])
     (runhome/'copy-proof.json').write_text(json.dumps(result,indent=2))

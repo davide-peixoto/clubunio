@@ -1,5 +1,9 @@
 # Saisonweite automatische SFV-Uebernahme (07.12.2026)
 
+Dieser Bericht dokumentiert den damaligen Release. Der aktuelle Ablauf nutzt
+ClubUnio-PROD-Daten. [Aktueller Releaseablauf](CLUBUNIO-PROD-RELEASE-GATE.md).
+
+
 Die bestehende Teamautomatik trennt die Horizonte: Trainings bleiben bei
 `automatic_planning.horizon_days` (Standard56, maximal90 Tage). Bereits bekannte
 SFV-Spiele werden zusaetzlich bis zum Ende der zugeordneten aktiven Saison

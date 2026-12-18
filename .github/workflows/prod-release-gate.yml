@@ -1,4 +1,4 @@
-name: PROD release import compatibility
+name: ClubUnio PROD release checks
 on:
   push:
     paths:

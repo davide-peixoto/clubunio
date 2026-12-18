@@ -115,12 +115,10 @@ d=json.loads(r.stdout);print(json.dumps(d))
 import hashlib,json,datetime,uuid
 h=Path(HOME);r=Path('/root/clubunio-svs-production');a=Path('/home/runcloud/webapps/ClubUnioProd');s=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 m=json.loads((h/'payload.json').read_text());q=json.loads((h/'qa-proof.json').read_text());assert q['payload_sha256']==s(h/'payload.json')and q['visibility_preserved']and q['checks']>=30
-runtime=json.loads((r/'runtime-files.json').read_text());assert all(s(a/n)==v for n,v in runtime.items()),'Unreviewed import-runtime drift'
-snapshots=sorted((r/'runs').glob('*/source/manifest.json'),key=lambda p:p.stat().st_mtime,reverse=True)
-snapshot=next(p for p in snapshots if 0<=(datetime.datetime.now(datetime.timezone.utc)-datetime.datetime.fromisoformat(json.loads(p.read_text())['completed_utc'])).total_seconds()<10800)
+runtime=json.loads((r/'native-release-state.json').read_text())['runtime'];assert all(s(a/n)==v for n,v in runtime.items()),'Unreviewed protected runtime drift'
 artifacts=[h/n for n in ['payload.json','qa-proof.json','owner.py','qa.php']]
-plan={'version':1,'release_id':uuid.uuid4().hex,'source_commit':m['source_commit'],'gate_sha256':s(r/'release-gate/prod-release-svs-gate.py'),'target':'clubunio_prod','direction':'phpmaker_prod_to_clubunio_prod','snapshot_dir':str(snapshot.parent),'migration_sql':None,'migration_live_sql':None,'expected_runtime':{n:m['hashes'].get(n,v)for n,v in runtime.items()},'artifacts':{str(p):s(p)for p in artifacts},'commands':[['/usr/bin/python3',str(h/'owner.py'),'install','prod',str(h/'payload.json'),s(h/'payload.json')]]}
-(h/'plan.json').write_text(json.dumps(plan,indent=2));print(json.dumps({'prepared':True,'release_id':plan['release_id'],'snapshot_utc':json.loads(snapshot.read_text())['completed_utc']}))
+plan={'version':2,'release_id':uuid.uuid4().hex,'source_commit':m['source_commit'],'gate_sha256':s(r/'release-gate/prod-release-svs-gate.py'),'target':'clubunio_prod','migration_sql':None,'migration_live_sql':None,'expected_runtime':{n:m['hashes'].get(n,v)for n,v in runtime.items()},'artifacts':{str(p):s(p)for p in artifacts},'commands':[['/usr/bin/python3',str(h/'owner.py'),'install','prod',str(h/'payload.json'),s(h/'payload.json')]]}
+(h/'plan.json').write_text(json.dumps(plan,indent=2));print(json.dumps({'prepared':True,'release_id':plan['release_id']}))
 """
         elif mode == 'seal':
             code = """from pathlib import Path
@@ -137,7 +135,7 @@ assert r.returncode==0,'PROD gate stopped; private diagnostic retained'
 d=json.loads(r.stdout);(h/('gate-'+MODE+'.json')).write_text(json.dumps(d,indent=2));print(json.dumps(d))
 """.replace('MODE', repr(mode))
         result = remote('root@vps.clubunio.com', code.replace('HOME', repr(home)), timeout=1800)
-    public = {k: v for k, v in result.items() if k not in ['private_proof', 'snapshot_dir', 'command', 'ticket', 'permit']}
+    public = {k: v for k, v in result.items() if k not in ['private_proof', 'command', 'ticket', 'permit']}
     out = ROOT / 'deploy/evidence/registration-list-ui-20261210'
     out.mkdir(parents=True, exist_ok=True)
     (out / (env + '-' + mode + '.json')).write_text(json.dumps(public, indent=2) + '\n')

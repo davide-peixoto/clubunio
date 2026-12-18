@@ -8,7 +8,7 @@ remote=runpy.run_path(str(ROOT/'tools/onboarding-runtime-inspect.py'))['remote']
 
 def public_evidence(result):
  value=json.loads(json.dumps(result))
- for key in ['private_proof','snapshot_dir','command','ticket','permit']:
+ for key in ['private_proof','command','ticket','permit']:
   value.pop(key,None)
  if 'preserved_tables' in value:
   value['preserved_tables']={name:{'before_count':row['before']['count'],
@@ -59,7 +59,6 @@ command=['/usr/bin/python3',str(h/'install.py'),'stage',str(p),hashlib.sha256(p.
    (WORK/'command-stage.json').write_text(json.dumps(prepared['command']))
  elif mode=='make':
   assert environment=='prod'
-  snapshot=json.loads((WORK/'snapshot.json').read_text())['snapshot_dir']
   result=remote(host, '''
 from pathlib import Path
 import json,hashlib,base64,time,uuid,datetime,os
@@ -68,9 +67,8 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 p=h/'payload-prod.json';m=json.loads(p.read_text());proof=h/'copy-proof-prod.json';q=json.loads(proof.read_text())
 assert q['target']=='prod' and q['source_commit']==m['source_commit'] and q['copy_removed'] and not q['qa']['failed']
 assert q['ddl_sha256']==m['ddl_sha256'] and q['files']=={n:hashlib.sha256(base64.b64decode(v)).hexdigest()for n,v in m['files'].items()} and 0<=time.time()-q['completed_epoch']<=10800
-runtime=json.loads((r/'runtime-files.json').read_text());assert all(sha(app/n)==v for n,v in runtime.items()),'Unreviewed importer runtime drift'
+runtime=json.loads((r/'native-release-state.json').read_text())['runtime'];assert all(sha(app/n)==v for n,v in runtime.items()),'Unreviewed protected runtime drift'
 assert all((sha(app/n)if(app/n).is_file()else None)==v for n,v in m['before'].items()),'Native source drift'
-snapshot=Path(SNAPSHOT);s=json.loads((snapshot/'manifest.json').read_text());assert 0<=(datetime.datetime.now(datetime.timezone.utc)-datetime.datetime.fromisoformat(s['completed_utc'])).total_seconds()<=10800
 m['copy_proof']={'path':str(proof),'sha256':sha(proof)};p.write_bytes(json.dumps(m).encode());p.chmod(0o600)
 live=h/'migration-live.sql';live.write_bytes(m['ddl'].encode());assert sha(live)==m['ddl_sha256']
 marker="current_database()<>'clubunio_prod'";assert m['ddl'].count(marker)==1
@@ -78,9 +76,9 @@ copy=h/'migration-copy.sql';copy.write_bytes(m['ddl'].replace(marker,"current_da
 artifacts=[p,proof,live,copy,h/'install.py',h/'copy.py',h/'expense_share_contract.py']
 expected={n:hashlib.sha256(base64.b64decode(m['files'][n])).hexdigest()if n in m['files']else v for n,v in runtime.items()}
 gate=r/'release-gate/prod-release-svs-gate.py';command=['/usr/bin/python3',str(h/'install.py'),'prod',str(p),sha(p)]
-plan={'version':1,'release_id':uuid.uuid4().hex,'source_commit':m['source_commit'],'gate_sha256':sha(gate),'target':'clubunio_prod','direction':'phpmaker_prod_to_clubunio_prod','snapshot_dir':str(snapshot),'migration_sql':str(copy),'migration_live_sql':str(live),'artifacts':{str(a):sha(a)for a in artifacts},'expected_runtime':expected,'commands':[command]}
+plan={'version':2,'release_id':uuid.uuid4().hex,'source_commit':m['source_commit'],'gate_sha256':sha(gate),'target':'clubunio_prod','migration_sql':str(copy),'migration_live_sql':str(live),'artifacts':{str(a):sha(a)for a in artifacts},'expected_runtime':expected,'commands':[command]}
 (h/'plan.json').write_text(json.dumps(plan,indent=2));print(json.dumps({'prepared':True,'release_id':plan['release_id'],'source_commit':m['source_commit'],'command':command,'runtime_files':len(runtime)}))
-'''.replace('HOME',repr(home)).replace('SNAPSHOT',repr(snapshot)))
+'''.replace('HOME',repr(home)))
   (WORK/'command-prod.json').write_text(json.dumps(result['command']))
  elif mode=='seal':
   assert environment=='prod'

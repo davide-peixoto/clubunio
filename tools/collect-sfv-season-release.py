@@ -45,11 +45,11 @@ h=Path('/root/clubunio-releases/sfv-season-release-20261207');gate=json.loads((h
 receipts=sorted(Path('/root/clubunio-releases').glob('sfv-season-20261207-prod-*/complete.json'),key=lambda p:p.stat().st_mtime)
 receipt=json.loads(receipts[-1].read_text());m=json.loads((h/'payload-prod.json').read_text());assert receipt['source_commit']==m['source_commit']
 app=Path('/home/runcloud/webapps/ClubUnioProd');assert all(hashlib.sha256((app/n).read_bytes()).hexdigest()==v for n,v in receipt['hashes'].items())
-runtime=json.loads(Path('/root/clubunio-svs-production/runtime-files.json').read_text());assert all(hashlib.sha256((app/n).read_bytes()).hexdigest()==v for n,v in runtime.items())
+runtime=json.loads(Path('/root/clubunio-svs-production/native-release-state.json').read_text())['runtime'];assert all(hashlib.sha256((app/n).read_bytes()).hexdigest()==v for n,v in runtime.items())
 q="""BEGIN READ ONLY; SELECT json_build_object('samples',(SELECT json_agg(x) FROM (SELECT s.match_id,ts.id AS team_season_id,(SELECT count(*) FROM clubunio.team_events e WHERE e.tenant_id=12 AND e.team_season_id=ts.id AND e.sfv_match_id=s.match_id AND e.deleted_at IS NULL) AS events FROM clubunio.sfv_schedule s JOIN clubunio.teams t ON t.tenant_id=12 AND(t.sfv_team_id=s.team_a_id OR t.sfv_team_id=s.team_b_id) JOIN clubunio.team_seasons ts ON ts.tenant_id=12 AND ts.team_id=t.id WHERE s.tenant_id=12 AND ((s.match_id=4410294 AND ts.id=821)OR(s.match_id=4415857 AND ts.id=835)))x),'copy_databases',(SELECT count(*) FROM pg_database WHERE datname LIKE 'clubunio_sfv_qa_%'));ROLLBACK;"""
 r=subprocess.run(['runuser','-u','postgres','--','psql','-X','-qAt','-v','ON_ERROR_STOP=1','-d','clubunio_prod'],input=q,capture_output=True,text=True,check=True)
 native=json.loads(r.stdout);assert native['copy_databases']==0
-summary={k:proof[k]for k in ['status','source_commit','schema_sha256','merge','repeat_writes','native_checks','live_writes','runtime_baseline_mismatches']}
+summary={k:proof[k]for k in ['status','source_commit','schema_sha256','merge','repeat_writes','native_checks','live_writes','runtime_baseline_mismatches','changed_tables'] if k in proof}
 print(json.dumps({'prod_receipt':receipt,'gate':gate,'copy_summary':summary,'samples':native['samples'],'temporary_copies_remaining':native['copy_databases']}))
 ''')
     for env, origin in [('dev', 'https://dev.clubunio.ch'), ('stage', 'https://stage.clubunio.com'), ('prod', 'https://app.clubunio.com')]:

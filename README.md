@@ -1,5 +1,12 @@
 # ClubUnio
 
+## PROD-Releases und Altbestand
+
+PROD-Releases werden mit einer frischen Kopie von ClubUnio PROD geprüft.
+PHPMaker bleibt als Nachschlagequelle für einzelne fehlende Altdaten verfügbar.
+[Verbindlicher Releaseablauf](deploy/CLUBUNIO-PROD-RELEASE-GATE.md).
+
+
 ## Web-Social-Login auf PROD (14.12.2026)
 
 Microsoft, Google und Facebook gelten fuer Plattform und Vereinswebzugang

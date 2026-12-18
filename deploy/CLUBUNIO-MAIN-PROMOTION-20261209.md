@@ -1,5 +1,9 @@
 # DEV, Stage und PROD: main-Nachzug am 09.12.2026
 
+Dieser Bericht dokumentiert den damaligen Release. Der aktuelle Ablauf nutzt
+ClubUnio-PROD-Daten. [Aktueller Releaseablauf](CLUBUNIO-PROD-RELEASE-GATE.md).
+
+
 ## Freigegebener Anwendungsstand
 
 Backend-main `0ae9a22f113973015412715356a77010cc1715a2`, geprueft durch die

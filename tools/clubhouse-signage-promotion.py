@@ -25,14 +25,9 @@ r=pathlib.Path(ROOT)
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
 out={'files':{n:base64.b64encode((r/n).read_bytes()).decode() if (r/n).is_file() else None for n in NAMES},'protected':{n:sha(r/n) for n in ['.env','.env.postgresql.local','bootstrap/cache/config.php','composer.lock']}}
 home=pathlib.Path('/root/clubunio-svs-production')
-out['runtime']=json.loads((home/'runtime-files.json').read_text())
+out['runtime']=json.loads((home/'native-release-state.json').read_text())['runtime']
 out['mismatches']=[n for n,h in out['runtime'].items() if sha(pathlib.Path('/home/runcloud/webapps/ClubUnioProd')/n)!=h]
 out['gate_sha256']=sha(home/'release-gate/prod-release-svs-gate.py')
-snaps=[]
-for p in (home/'runs').glob('*/source/manifest.json'):
- m=json.loads(p.read_text())
- if m.get('status')=='complete':snaps.append({'dir':str(p.parent),'completed':m.get('completed_utc'),'source':m.get('source')})
-out['snapshots']=sorted(snaps,key=lambda s:s['completed'],reverse=True)[:3]
 print(json.dumps(out))
 '''.replace('ROOT',repr('/home/runcloud/webapps/ClubUnio'+env.capitalize())).replace('NAMES',repr(names))
     native=json.loads(remote(code));files={};before={}
@@ -64,13 +59,13 @@ print(json.dumps(out))
     if env=='prod':
         assert not native['mismatches'],'Unapproved baseline runtime'
         assert native['gate_sha256']==sha((ROOT/'tools/prod-release-svs-gate.py').read_bytes())
-        assert not set(files)&set(native['runtime']),'Importer runtime delta needs separate review'
-        plan={'version':1,'release_id':uuid.uuid4().hex,'source_commit':revision,'gate_sha256':native['gate_sha256'],
-            'target':'clubunio_prod','direction':'phpmaker_prod_to_clubunio_prod','snapshot_dir':native['snapshots'][0]['dir'],
+        assert not set(files)&set(native['runtime']),'Protected runtime delta needs separate review'
+        plan={'version':2,'release_id':uuid.uuid4().hex,'source_commit':revision,'gate_sha256':native['gate_sha256'],
+            'target':'clubunio_prod',
             'migration_sql':None,'migration_live_sql':None,'expected_runtime':native['runtime'],
             'artifacts':{home+'/owner.py':sha(owner.read_bytes()),home+'/payload-prod.json':sha(target.read_bytes())},'commands':[command]}
         (OUT/'plan.json').write_text(json.dumps(plan,indent=2),encoding='utf-8')
         subprocess.run(['scp','-q',str(OUT/'plan.json'),'root@vps.clubunio.com:'+home+'/plan.json'],check=True)
     (OUT/('baseline-'+env+'.json')).write_text(json.dumps(native),encoding='utf-8')
-    print(json.dumps({'target':env,'files':len(files),'command':command,'snapshots':native['snapshots'],'runtime_mismatches':native['mismatches']}))
+    print(json.dumps({'target':env,'files':len(files),'command':command,'runtime_mismatches':native['mismatches']}))
 if __name__=='__main__':main()

@@ -118,35 +118,10 @@ $c['clubunio']['connection']=$c['database']['connections']['clubunio'];$c['app']
         assert before == after, 'Copy QA failed to preserve original database'
         proof = {'passed': True, 'target': env, 'payload_sha256': pin, 'backup_sha256': sha(cipher), 'qa': qa,
                  'preserved_tables': len(before.splitlines()), 'owner_sha256': sha(Path(__file__))}
-        # Prove that these exact changes survive the next one-way merge; never run a live delta here.
+        # Exercise the committed workflow on the isolated ClubUnio copy.
         committed = json.loads(run([php, '-d', 'memory_limit=1024M', str(lab / 'tools/svs-invoice-followup-native.php'), str(lab), name, 'qa-commit'], json.dumps({'cipher': (home / 'dataset.enc').read_text(), 'calendar_policy': data['calendar_policy']}).encode(), cwd=lab))
         assert committed['passed'] and not committed['rollback']
-        protected_query = "select jsonb_build_object('invoices',(select jsonb_agg(jsonb_build_array(id,member_id,season_id,invoice_category_id,status_id,workflow_status_id) order by id) from clubunio.invoices where tenant_id=12),'lines',(select jsonb_agg(jsonb_build_array(id,contribution,status_id,gross_amount,discount,net_amount) order by id) from clubunio.invoice_lines where tenant_id=12))"
-        classified = sql(name, protected_query)
-        candidate = 'clubunio_stage_svs_candidate_' + suffix
-        run(['runuser', '-u', 'postgres', '--', 'createdb', '-O', 'userunio', candidate])
-        try:
-            sql(name, 'GRANT CONNECT ON DATABASE '+name+' TO userunio; GRANT USAGE ON SCHEMA clubunio,migration_control TO userunio; GRANT ALL ON ALL TABLES IN SCHEMA clubunio,migration_control TO userunio; GRANT ALL ON ALL SEQUENCES IN SCHEMA clubunio,migration_control TO userunio;')
-            snapshot = Path(data['snapshot_dir'])
-            source_hash = sha(snapshot / 'manifest.json')
-            frozen = home / ('delta-code-' + suffix)
-            shutil.copytree('/root/clubunio-svs-production/code', frozen, symlinks=True)
-            candidate_importer=Path(data['importer_candidate'])
-            assert sha(candidate_importer)==data['importer_candidate_sha256']
-            shutil.copy2(candidate_importer,frozen/'app/ClubUnio/Services/SvsDeltaImporter.php')
-            os.environ['CLUBUNIO_SVS_SNAPSHOT_DIR'] = str(snapshot)
-            run([php, str(frozen / 'tools/build-svs-import-candidate.php'), candidate, str(snapshot), source_hash], cwd=frozen)
-            for label in ['after-classification-merge','after-classification-repeat']:
-                result=json.loads(run([php, str(frozen / 'tools/run-svs-delta-import.php'), '--apply', candidate, name, source_hash], cwd=frozen))
-                assert result['conflicts']==0
-                if label.endswith('repeat'): assert result['inserted']==result['updated']==0
-                (home / (label+'-'+suffix+'.json')).write_text(json.dumps(result,indent=2))
-            assert classified == sql(name, protected_query), 'Delta overwrote classified invoice data'
-            proof['classified_delta_preserved']=True
-            proof['classified_delta_repeat_writes']=0
-        finally:
-            run(['runuser', '-u', 'postgres', '--', 'dropdb', candidate])
-            if 'frozen' in locals() and frozen.is_dir() and frozen.parent==home: shutil.rmtree(frozen)
+        proof['copy_commit_verified'] = True
         (home / ('copy-' + suffix + '.json')).write_text(json.dumps(proof, indent=2))
     finally:
         run(['runuser', '-u', 'postgres', '--', 'dropdb', name])

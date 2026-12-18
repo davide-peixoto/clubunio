@@ -29,9 +29,9 @@ def main():
     stage = json.loads((HOME / 'complete-stage.json').read_text())
     if not stage['enabled'] or stage['qa']['checks'] < 29 or stage['health'] != 200:
         raise RuntimeError('Stage not accepted')
-    expected = json.loads((IMPORT / 'runtime-files.json').read_text())
+    expected = json.loads((IMPORT / 'native-release-state.json').read_text())['runtime']
     if any(sha(APP / n) != h for n, h in expected.items()):
-        raise RuntimeError('Importer runtime already diverges; separate review required')
+        raise RuntimeError('Protected runtime already diverges; separate review required')
     for name, digest in m['before'].items():
         if (sha(APP / name) if (APP / name).is_file() else None) != digest:
             raise RuntimeError('Concurrent source change')
@@ -45,9 +45,9 @@ def main():
                  HOME / 'complete-stage.json', HOME / 'check-role-mfa-release-provider.py',
                  HOME / 'provider-clubunio-verein-prod.json', HOME / 'provider-clubunio-platform-prod.json']
     gate = IMPORT / 'release-gate/prod-release-svs-gate.py'
-    plan = dict(version=1, release_id=uuid.uuid4().hex, source_commit=sys.argv[1], gate_sha256=sha(gate),
-                target='clubunio_prod', direction='phpmaker_prod_to_clubunio_prod',
-                snapshot_dir=prior['snapshot_dir'], migration_sql=None, migration_live_sql=None,
+    plan = dict(version=2, release_id=uuid.uuid4().hex, source_commit=sys.argv[1], gate_sha256=sha(gate),
+                target='clubunio_prod',
+                migration_sql=None, migration_live_sql=None,
                 artifacts={str(p): sha(p) for p in artifacts}, expected_runtime=prospective,
                 commands=[['/usr/bin/python3', str(owner), 'prod', str(payload), sha(payload)]])
     path = HOME / 'plan.json'

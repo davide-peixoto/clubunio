@@ -85,13 +85,12 @@ def execute(env, mode):
 import json,hashlib,base64,uuid,datetime
 h=Path(HOME);r=Path('/root/clubunio-svs-production');app=Path('/home/runcloud/webapps/ClubUnioProd')
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
-payload=h/'prod-payload.json';m=json.loads(payload.read_text());runtime=json.loads((r/'runtime-files.json').read_text())
+payload=h/'prod-payload.json';m=json.loads(payload.read_text());runtime=json.loads((r/'native-release-state.json').read_text())['runtime']
 assert all(sha(app/n)==v for n,v in runtime.items()),'Unreviewed runtime drift'
 assert all((sha(app/n)if(app/n).is_file()else None)==v for n,v in m['before'].items()),'Concurrent source update'
-snapshot=next(p for p in sorted((r/'runs').glob('*/source/manifest.json'),key=lambda p:p.stat().st_mtime,reverse=True)if 0<=(datetime.datetime.now(datetime.timezone.utc)-datetime.datetime.fromisoformat(json.loads(p.read_text())['completed_utc'])).total_seconds()<10800)
 owner=h/'owner.py';expected={n:hashlib.sha256(base64.b64decode(m['files'][n])).hexdigest()if n in m['files']else v for n,v in runtime.items()}
 proof=h/'prod/rehearse.json'
-plan={'version':1,'release_id':uuid.uuid4().hex,'source_commit':m['source_commit'],'gate_sha256':sha(r/'release-gate/prod-release-svs-gate.py'),'target':'clubunio_prod','direction':'phpmaker_prod_to_clubunio_prod','snapshot_dir':str(snapshot.parent),'migration_sql':None,'migration_live_sql':None,'artifacts':{str(p):sha(p)for p in [payload,owner,proof]},'expected_runtime':expected,'commands':[['/usr/bin/python3',str(owner),'prod','apply',str(payload),sha(payload)]]}
+plan={'version':2,'release_id':uuid.uuid4().hex,'source_commit':m['source_commit'],'gate_sha256':sha(r/'release-gate/prod-release-svs-gate.py'),'target':'clubunio_prod','migration_sql':None,'migration_live_sql':None,'artifacts':{str(p):sha(p)for p in [payload,owner,proof]},'expected_runtime':expected,'commands':[['/usr/bin/python3',str(owner),'prod','apply',str(payload),sha(payload)]]}
 (h/'plan.json').write_text(json.dumps(plan,indent=2));print(json.dumps({'prepared':True,'release_id':plan['release_id']}))
 '''
     elif mode == 'seal':

@@ -1,5 +1,12 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## PROD-Releaseprüfung mit ClubUnio-Daten
+
+Die Releaseprüfung und die Planerstellung verwenden ClubUnio PROD als
+Datenquelle. PHPMaker dient bei Bedarf zum gezielten Nachschlagen im Altbestand.
+[Verbindlicher Releaseablauf](CLUBUNIO-PROD-RELEASE-GATE.md).
+
+
 ## Web-Social-Login auf PROD (14.12.2026)
 
 Microsoft, Google und Facebook gelten fuer Plattform und Vereinswebzugang

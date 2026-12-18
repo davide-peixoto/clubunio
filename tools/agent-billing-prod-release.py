@@ -55,10 +55,9 @@ import pathlib,json,hashlib,uuid,datetime,base64
 h=pathlib.Path(HOME);r=pathlib.Path('/root/clubunio-svs-production');app=pathlib.Path('/home/runcloud/webapps/ClubUnioProd')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 p=h/'payload.json';m=json.loads(p.read_text());ddl=h/'migration.sql';assert sha(ddl)==m['ddl_sha256'];copy=h/'copy-migration.sql';copy.write_text(ddl.read_text().replace('clubunio_prod','__CLUBUNIO_REHEARSAL_DATABASE__'))
-runtime=json.loads((r/'runtime-files.json').read_text());assert all(sha(app/n)==v for n,v in runtime.items()),'Unreviewed runtime drift';assert all((sha(app/n)if(app/n).exists()else None)==v for n,v in m['before'].items()),'Concurrent source change'
-snapshots=sorted((r/'runs').glob('*/source/manifest.json'),key=lambda p:p.stat().st_mtime,reverse=True);snapshot=next(p for p in snapshots if(datetime.datetime.now(datetime.timezone.utc)-datetime.datetime.fromisoformat(json.loads(p.read_text())['completed_utc'])).total_seconds()<10800)
+runtime=json.loads((r/'native-release-state.json').read_text())['runtime'];assert all(sha(app/n)==v for n,v in runtime.items()),'Unreviewed runtime drift';assert all((sha(app/n)if(app/n).exists()else None)==v for n,v in m['before'].items()),'Concurrent source change'
 owner=h/'owner.py';gate=r/'release-gate/prod-release-svs-gate.py';expected={n:hashlib.sha256(base64.b64decode(m['files'][n])).hexdigest()if n in m['files']else v for n,v in runtime.items()}
-plan={'version':1,'release_id':uuid.uuid4().hex,'source_commit':m['source_commit'],'gate_sha256':sha(gate),'target':'clubunio_prod','direction':'phpmaker_prod_to_clubunio_prod','snapshot_dir':str(snapshot.parent),'migration_sql':str(copy),'migration_live_sql':str(ddl),'artifacts':{str(f):sha(f)for f in [owner,p,ddl,copy]},'expected_runtime':expected,'commands':[['/usr/bin/python3',str(owner),'prod',str(p),sha(p)]]};(h/'plan.json').write_text(json.dumps(plan,indent=2));print(json.dumps({'prepared':True,'release_id':plan['release_id']}))
+plan={'version':2,'release_id':uuid.uuid4().hex,'source_commit':m['source_commit'],'gate_sha256':sha(gate),'target':'clubunio_prod','migration_sql':str(copy),'migration_live_sql':str(ddl),'artifacts':{str(f):sha(f)for f in [owner,p,ddl,copy]},'expected_runtime':expected,'commands':[['/usr/bin/python3',str(owner),'prod',str(p),sha(p)]]};(h/'plan.json').write_text(json.dumps(plan,indent=2));print(json.dumps({'prepared':True,'release_id':plan['release_id']}))
 '''
 else:
  code=r'''

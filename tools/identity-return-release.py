@@ -84,14 +84,12 @@ os.umask(0o077);h=Path(HOME);r=Path('/root/clubunio-svs-production');app=Path('/
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 p=h/'payload.json';m=json.loads(p.read_text());q=json.loads((h/'qa-proof.json').read_text());assert q['payload_sha256']==sha(p)and q['native_checks']>=45 and q['rolled_back']and q['provider_requests']==0
 assert q['qa_sha256']==sha(h/'qa.php')and q['runner_sha256']==sha(h/'release.py')and time.time()-q['completed_epoch']<10800
-runtime=json.loads((r/'runtime-files.json').read_text());assert all(sha(app/n)==v for n,v in runtime.items()),'Unreviewed importer runtime drift'
+runtime=json.loads((r/'native-release-state.json').read_text())['runtime'];assert all(sha(app/n)==v for n,v in runtime.items()),'Unreviewed protected runtime drift'
 assert all((sha(app/n)if(app/n).is_file()else None)==v for n,v in m['before'].items()),'Native source drift'
-snapshots=sorted((r/'runs').glob('*/source/manifest.json'),key=lambda p:p.stat().st_mtime,reverse=True)
-snapshot=next(p for p in snapshots if 0<=(datetime.datetime.now(datetime.timezone.utc)-datetime.datetime.fromisoformat(json.loads(p.read_text())['completed_utc'])).total_seconds()<10800)
 expected={n:hashlib.sha256(base64.b64decode(m['files'][n])).hexdigest()if n in m['files']else v for n,v in runtime.items()}
 gate=r/'release-gate/prod-release-svs-gate.py';artifacts=[p,h/'qa-proof.json',h/'release.py',h/'qa.php']
-plan={'version':1,'release_id':uuid.uuid4().hex,'source_commit':m['source_commit'],'gate_sha256':sha(gate),'target':'clubunio_prod','direction':'phpmaker_prod_to_clubunio_prod','snapshot_dir':str(snapshot.parent),'migration_sql':None,'migration_live_sql':None,'artifacts':{str(a):sha(a)for a in artifacts},'expected_runtime':expected,'commands':[['/usr/bin/python3',str(h/'release.py'),'deploy','prod',str(p),sha(p)]]}
-(h/'plan.json').write_text(json.dumps(plan,indent=2));print(json.dumps({'prepared':True,'release_id':plan['release_id'],'source_commit':m['source_commit'],'snapshot_utc':json.loads(snapshot.read_text())['completed_utc']}))'''
+plan={'version':2,'release_id':uuid.uuid4().hex,'source_commit':m['source_commit'],'gate_sha256':sha(gate),'target':'clubunio_prod','migration_sql':None,'migration_live_sql':None,'artifacts':{str(a):sha(a)for a in artifacts},'expected_runtime':expected,'commands':[['/usr/bin/python3',str(h/'release.py'),'deploy','prod',str(p),sha(p)]]}
+(h/'plan.json').write_text(json.dumps(plan,indent=2));print(json.dumps({'prepared':True,'release_id':plan['release_id'],'source_commit':m['source_commit']}))'''
  elif mode=='seal':
   code=r'''from pathlib import Path
 import json
@@ -102,6 +100,6 @@ p=h/'plan.json';m=json.loads(p.read_text());m['expected_schema_sha256']=result['
 import subprocess,json
 h=Path(HOME);mode=MODE;r=subprocess.run(['/usr/bin/python3','/root/clubunio-svs-production/release-gate/prod-release-svs-gate.py',mode,'--plan',str(h/'plan.json')],capture_output=True);(h/('gate-'+mode+'-private.log')).write_bytes(r.stdout+r.stderr);assert r.returncode==0,'PROD gate stopped; private diagnostic retained';d=json.loads(r.stdout);(h/('gate-'+mode+'.json')).write_text(json.dumps(d,indent=2));print(json.dumps(d))'''.replace('MODE',repr(mode))
  result=remote('root@vps.clubunio.com',code.replace('HOME',repr(home)),timeout=1800)
- public={k:v for k,v in result.items()if k not in ['private_proof','snapshot_dir','command','ticket','permit']}
+ public={k:v for k,v in result.items()if k not in ['private_proof','command','ticket','permit']}
  out=ROOT/'deploy/evidence/identity-return-20261209';out.mkdir(parents=True,exist_ok=True);(out/('prod-'+mode+'.json')).write_text(json.dumps(public,indent=2)+'\n');print(json.dumps(public))
 if __name__=='__main__':main()

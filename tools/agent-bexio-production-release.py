@@ -126,17 +126,15 @@ import json,hashlib,base64,datetime,uuid
 from pathlib import Path
 h=Path(HOME);r=Path('/root/clubunio-svs-production');app=Path('/home/runcloud/webapps/ClubUnioProd')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-p=h/'payload.json';m=json.loads(p.read_text());runtime=json.loads((r/'runtime-files.json').read_text());assert all(sha(app/n)==v for n,v in runtime.items()),'Unreviewed history runtime drift'
+p=h/'payload.json';m=json.loads(p.read_text());runtime=json.loads((r/'native-release-state.json').read_text())['runtime'];assert all(sha(app/n)==v for n,v in runtime.items()),'Unreviewed protected runtime drift'
 assert all((sha(app/n)if(app/n).exists()else None)==v for n,v in m['before'].items())
-snapshots=sorted((r/'runs').glob('*/source/manifest.json'),key=lambda p:p.stat().st_mtime,reverse=True)
-snapshot=next(p for p in snapshots if(datetime.datetime.now(datetime.timezone.utc)-datetime.datetime.fromisoformat(json.loads(p.read_text())['completed_utc'])).total_seconds()<10800)
 expected={n:hashlib.sha256(base64.b64decode(m['files'][n])).hexdigest()if n in m['files']else v for n,v in runtime.items()}
 owner=h/'owner.py';gate=r/'release-gate/prod-release-svs-gate.py';artifacts=[owner,p]+[Path(v['candidate'])for v in m['configuration'].values()]
 dml=m.get('parameter_changes');copy=None;live=None
 if dml:
  live=Path(dml['apply']['candidate']);copy=h/'copy-parameters.sql';assert sha(live)==dml['apply']['sha256'];copy.write_text(live.read_text().replace('clubunio_prod','__CLUBUNIO_REHEARSAL_DATABASE__'));artifacts += [live,copy,Path(dml['restore']['candidate'])]
-plan={'version':1,'release_id':uuid.uuid4().hex,'source_commit':m['source_commit'],'gate_sha256':sha(gate),'target':'clubunio_prod','direction':'phpmaker_prod_to_clubunio_prod','snapshot_dir':str(snapshot.parent),'migration_sql':str(copy)if copy else None,'migration_live_sql':str(live)if live else None,'artifacts':{str(a):sha(a)for a in artifacts},'expected_runtime':expected,'commands':[['/usr/bin/python3',str(owner),'prod',str(p),sha(p)]]}
-(h/'plan.json').write_text(json.dumps(plan,indent=2));print(json.dumps({'prepared':True,'release_id':plan['release_id'],'snapshot_utc':json.loads(snapshot.read_text())['completed_utc']}))
+plan={'version':2,'release_id':uuid.uuid4().hex,'source_commit':m['source_commit'],'gate_sha256':sha(gate),'target':'clubunio_prod','migration_sql':str(copy)if copy else None,'migration_live_sql':str(live)if live else None,'artifacts':{str(a):sha(a)for a in artifacts},'expected_runtime':expected,'commands':[['/usr/bin/python3',str(owner),'prod',str(p),sha(p)]]}
+(h/'plan.json').write_text(json.dumps(plan,indent=2));print(json.dumps({'prepared':True,'release_id':plan['release_id']}))
 '''.replace('HOME', repr(home)))
     else:
         assert env == 'prod'

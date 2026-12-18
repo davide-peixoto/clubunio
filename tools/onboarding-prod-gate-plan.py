@@ -11,13 +11,11 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 payload=home/'prod-payload.json';data=json.loads(payload.read_text());ddl=home/'prod-migration.sql'
 assert sha(ddl)==data['ddl_sha256']
 copy=home/'prod-copy-migration.sql';copy.write_text(ddl.read_text().replace('clubunio_prod','__CLUBUNIO_REHEARSAL_DATABASE__'))
-runtime=json.loads((root/'runtime-files.json').read_text());assert all(sha(app/n)==h for n,h in runtime.items()),'Unreviewed live runtime drift'
-sources=sorted((root/'runs').glob('*/source/manifest.json'),key=lambda p:p.stat().st_mtime,reverse=True)
-snapshot=next(p for p in sources if (datetime.datetime.now(datetime.timezone.utc)-datetime.datetime.fromisoformat(json.loads(p.read_text())['completed_utc'])).total_seconds()<10800)
+runtime=json.loads((root/'native-release-state.json').read_text())['runtime'];assert all(sha(app/n)==h for n,h in runtime.items()),'Unreviewed live runtime drift'
 owner=home/'owner.py';gate=root/'release-gate/prod-release-svs-gate.py'
 files=[owner,payload,ddl,copy]
-plan={'version':1,'release_id':uuid.uuid4().hex,'source_commit':data['source_commit'],'gate_sha256':sha(gate),'target':'clubunio_prod','direction':'phpmaker_prod_to_clubunio_prod','snapshot_dir':str(snapshot.parent),'migration_sql':str(copy),'migration_live_sql':str(ddl),'artifacts':{str(p):sha(p)for p in files},'expected_runtime':runtime,'commands':[['/usr/bin/python3',str(owner),'prod','apply',str(payload),sha(payload)]]}
-(home/'prod-plan.json').write_text(json.dumps(plan,indent=2));print(json.dumps({'prepared':True,'release_id':plan['release_id'],'source_commit':data['source_commit'],'snapshot_utc':json.loads(snapshot.read_text())['completed_utc']}))
+plan={'version':2,'release_id':uuid.uuid4().hex,'source_commit':data['source_commit'],'gate_sha256':sha(gate),'target':'clubunio_prod','migration_sql':str(copy),'migration_live_sql':str(ddl),'artifacts':{str(p):sha(p)for p in files},'expected_runtime':runtime,'commands':[['/usr/bin/python3',str(owner),'prod','apply',str(payload),sha(payload)]]}
+(home/'prod-plan.json').write_text(json.dumps(plan,indent=2));print(json.dumps({'prepared':True,'release_id':plan['release_id'],'source_commit':data['source_commit']}))
 '''.replace('HOME',repr(home))
  print(json.dumps(remote('root@vps.clubunio.com',code)));sys.exit(0)
 code=r'''

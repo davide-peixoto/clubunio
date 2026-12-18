@@ -46,7 +46,6 @@ print(r.stdout.decode())
 '''.replace('HOME', repr(home)).replace('PIN', repr(pin)), timeout=180)
     elif mode == 'make':
         assert env == 'prod'
-        snapshot = json.loads((WORK / 'snapshot.json').read_text())['snapshot_dir']
         result = remote(host, r'''
 from pathlib import Path
 import json,hashlib,uuid,time,base64,datetime,os
@@ -56,17 +55,16 @@ p=h/'payload-prod.json';m=json.loads(p.read_text());proof=h/'copy-proof.json';q=
 assert q['source_commit']==m['source_commit'] and q['copy_removed'] and not q['qa']['failed'] and q['qa']['rollback']
 assert q['files']=={n:hashlib.sha256(base64.b64decode(b)).hexdigest()for n,b in m['files'].items()}
 assert 0<=time.time()-q['completed_epoch']<=10800
-runtime=json.loads((r/'runtime-files.json').read_text());assert all(sha(app/n)==v for n,v in runtime.items()),'Unreviewed importer runtime drift'
+runtime=json.loads((r/'native-release-state.json').read_text())['runtime'];assert all(sha(app/n)==v for n,v in runtime.items()),'Unreviewed protected runtime drift'
 assert all((sha(app/n)if(app/n).is_file()else None)==v for n,v in m['before'].items()),'Concurrent feature source change'
-snapshot=Path(SNAPSHOT);s=json.loads((snapshot/'manifest.json').read_text());assert 0<=(datetime.datetime.now(datetime.timezone.utc)-datetime.datetime.fromisoformat(s['completed_utc'])).total_seconds()<=10800
 m['copy_proof']={'path':str(proof),'sha256':sha(proof)};p.write_text(json.dumps(m));p.chmod(0o600)
 owner=h/'source.py';gate=r/'release-gate/prod-release-svs-gate.py'
 command=['/usr/bin/python3',str(owner),'prod',str(p),sha(p)]
 artifacts=[owner,p,proof,h/'copy.py']
-plan={'version':1,'release_id':uuid.uuid4().hex,'source_commit':m['source_commit'],'gate_sha256':sha(gate),'target':'clubunio_prod','direction':'phpmaker_prod_to_clubunio_prod','snapshot_dir':str(snapshot),'migration_sql':None,'migration_live_sql':None,'artifacts':{str(a):sha(a)for a in artifacts},'expected_runtime':runtime,'commands':[command]}
+plan={'version':2,'release_id':uuid.uuid4().hex,'source_commit':m['source_commit'],'gate_sha256':sha(gate),'target':'clubunio_prod','migration_sql':None,'migration_live_sql':None,'artifacts':{str(a):sha(a)for a in artifacts},'expected_runtime':runtime,'commands':[command]}
 (h/'plan.json').write_text(json.dumps(plan,indent=2))
-print(json.dumps({'prepared':True,'release_id':plan['release_id'],'source_commit':m['source_commit'],'command':command,'snapshot_utc':s['completed_utc'],'runtime_files':len(runtime)}))
-'''.replace('HOME', repr(home)).replace('SNAPSHOT', repr(snapshot)))
+print(json.dumps({'prepared':True,'release_id':plan['release_id'],'source_commit':m['source_commit'],'command':command,'runtime_files':len(runtime)}))
+'''.replace('HOME', repr(home)))
         (WORK / 'command-prod.json').write_text(json.dumps(result['command']))
     else:
         assert env == 'prod'

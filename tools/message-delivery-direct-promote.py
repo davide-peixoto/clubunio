@@ -24,15 +24,13 @@ elif mode=='make':
 import json,pathlib,hashlib,datetime,uuid
 h=pathlib.Path(HOME);r=pathlib.Path('/root/clubunio-svs-production');app=pathlib.Path('/home/runcloud/webapps/ClubUnioProd')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-payload=h/'payload.json';m=json.loads(payload.read_text());runtime=json.loads((r/'runtime-files.json').read_text());assert all(sha(app/n)==v for n,v in runtime.items()),'Unreviewed runtime drift'
+payload=h/'payload.json';m=json.loads(payload.read_text());runtime=json.loads((r/'native-release-state.json').read_text())['runtime'];assert all(sha(app/n)==v for n,v in runtime.items()),'Unreviewed runtime drift'
 assert all((sha(app/n)if(app/n).exists()else None)==v for n,v in m['before'].items()),'Concurrent source change'
 import base64
 expected={n:hashlib.sha256(base64.b64decode(m['files'][n])).hexdigest()if n in m['files']else v for n,v in runtime.items()}
-snapshots=sorted((r/'runs').glob('*/source/manifest.json'),key=lambda p:p.stat().st_mtime,reverse=True)
-snapshot=next(p for p in snapshots if(datetime.datetime.now(datetime.timezone.utc)-datetime.datetime.fromisoformat(json.loads(p.read_text())['completed_utc'])).total_seconds()<10800)
 owner=h/'owner.py';gate=r/'release-gate/prod-release-svs-gate.py'
-plan={'version':1,'release_id':uuid.uuid4().hex,'source_commit':m['source_commit'],'gate_sha256':sha(gate),'target':'clubunio_prod','direction':'phpmaker_prod_to_clubunio_prod','snapshot_dir':str(snapshot.parent),'migration_sql':None,'migration_live_sql':None,'artifacts':{str(p):sha(p)for p in [owner,payload]},'expected_runtime':expected,'commands':[['/usr/bin/python3',str(owner),'prod',str(payload),sha(payload)]]}
-(h/'plan.json').write_text(json.dumps(plan,indent=2));print(json.dumps({'prepared':True,'release_id':plan['release_id'],'snapshot_utc':json.loads(snapshot.read_text())['completed_utc']}))
+plan={'version':2,'release_id':uuid.uuid4().hex,'source_commit':m['source_commit'],'gate_sha256':sha(gate),'target':'clubunio_prod','migration_sql':None,'migration_live_sql':None,'artifacts':{str(p):sha(p)for p in [owner,payload]},'expected_runtime':expected,'commands':[['/usr/bin/python3',str(owner),'prod',str(payload),sha(payload)]]}
+(h/'plan.json').write_text(json.dumps(plan,indent=2));print(json.dumps({'prepared':True,'release_id':plan['release_id']}))
 '''.replace('HOME',repr(home))
  result=remote(host,code)
 else:
