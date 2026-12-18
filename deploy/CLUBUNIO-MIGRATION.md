@@ -15,14 +15,19 @@ ClubUnio verwendet den strukturierten Prompt in OpenAiExpenseOcrProvider.
 Er liest die Paarung, den Spieltyp und den Gegner als Vorschläge. Ein
 fixture_hint erteilt keine Berechtigung und kann kein Spiel reservieren.
 
-Vor dem Codewechsel Migration 2026_12_18_180000_sfv_printed_match_number
+Für weitere Installationen vor dem Codewechsel Migration 2026_12_18_180000_sfv_printed_match_number
 anwenden. Pro Verein den SFV-Spielplan auch für die bereits gespielten
 Zeiträume über die bestehende Synchronisation nachziehen. Fehlende Nummern
 bleiben leer, es gibt keine rechnerische Umwandlung. Bei der Abnahme die
 Suche über Nummer und ID in derselben Mannschaft und Saison vergleichen.
 Die App erhält match_number und match_date (Zürich), schreibt ausschliesslich
 sfv_match_id. Die Sperre für doppelte Spesen bleibt auf dieser ID.
-Release und historische Synchronisation stehen aus.
+DEV, Stage und PROD sind mit Backend 47675c37 aktualisiert.
+Die fünf betroffenen Laufzeitdateien stimmen überein. Der SFV-Abgleich
+ergänzte 124 Nummern auf DEV und 298 von 301 auf PROD. Stage hatte keine
+Spiele. Drei nicht mehr gelieferte IDs bleiben offen.
+[Releasebeleg und Nachkontrolle](CLUBUNIO-SFV-EXPENSE-20261218.md).
+Für die automatische Auswahl ist Mobile ab 5bfc160 erforderlich.
 
 ## SFV-Spesenbelege aus E-Mail und OCR (17.12.2026)
 
