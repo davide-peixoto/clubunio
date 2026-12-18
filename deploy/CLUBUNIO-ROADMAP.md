@@ -1,5 +1,12 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Bexio-Kontakte und Igloo beim SV Sissach
+
+- Bexio-Kontakte werden zuerst einmalig abgeglichen. Anschliessend übernimmt
+  ein mandantenspezifischer PROD-Timer Änderungen von ClubUnio nach Bexio.
+  [Betriebsablauf und Prüfung](CLUBUNIO-PROD-BEXIO-CONTACT-SYNC.md).
+- Der Betreiber hat die Durchführung der Igloo-Tests bestätigt.
+
 ## PROD-Releaseprüfung mit ClubUnio-Daten
 
 Die Releaseprüfung und die Planerstellung verwenden ClubUnio PROD als
