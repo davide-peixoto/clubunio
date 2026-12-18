@@ -345,3 +345,9 @@ und Plattformlogins von DEV und Stage liefern nach Weiterleitung HTTP 200
 auf auth.clubunio.com. Installiertes JAR und HTML-Theme stimmen per SHA-256
 mit den geprüften Release-Dateien überein. Kein erneuter Versand an echte
 Empfänger bei dieser technischen Releaseprüfung.
+
+## Erster App-Login nach Migrationseinladung am 18.12.2026
+
+Ein aktiviertes Keycloak-Konto kann seine bisherige Vereinszuordnung beim ersten App-Login übernehmen. Der Server prüft die bestätigte E-Mail-Adresse, die gespeicherte Einladung und bei einer Vereinsdomain den Zugang zum betreffenden Verein. Nach der Verknüpfung startet der Login mit demselben Geräte-Pairing erneut. Erst die erneute Authentifizierung schliesst das Pairing ab.
+
+PROD, DEV und Stage verwenden die Korrektur. Auf der isolierten PROD-Kopie wurden eine gültige Einladung sowie die Ablehnung einer unbestätigten Adresse und eines unberechtigten Vereins geprüft. Das Datenbankschema blieb unverändert. Die beiden installierten PHP-Dateien wurden je Umgebung mit ihren vorbereiteten Prüfsummen abgeglichen. Der HTTP-Healthcheck war in allen drei Umgebungen erfolgreich. Der Betreiber hatte PHPMaker für die Abnahme ausgeschlossen.

@@ -197,8 +197,9 @@ final class PlatformOidcController
                 if ($id === null) {
                     $id = app(RegistrationApplicantService::class)->activate($claims, $config['tenant'] ?? null);
                 }
-                if ($id === null && $config['invites_enabled'] && !isset($config['tenant']) && !is_array($pending['pair'] ?? null)) {
-                    $id = app(\App\ClubUnio\Services\PlatformKeycloakMigration::class)->activate($claims, $clubWebAccepted);
+                if ($id === null && $config['invites_enabled'] && (!isset($config['tenant']) || is_array($pending['pair'] ?? null))) {
+                    $id = app(\App\ClubUnio\Services\PlatformKeycloakMigration::class)
+                        ->activate($claims, $clubWebAccepted, $config['tenant'] ?? null);
                 }
             }
         }

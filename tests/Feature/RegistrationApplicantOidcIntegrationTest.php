@@ -211,6 +211,42 @@ SQL);
         $this->assertSame([null], $this->applicants->activations);
     }
 
+    public function test_invited_member_can_link_and_finish_first_native_login_only_for_their_club(): void
+    {
+        config(['clubunio-verein-oidc.invites_enabled' => true,
+            'clubunio-keycloak-migration.enabled' => true, 'clubunio-keycloak-migration.client' => 'synthetic',
+            'clubunio-keycloak-migration.secret' => 'synthetic']);
+        $db = DB::connection('clubunio');
+        $db->unprepared(<<<'SQL'
+CREATE TABLE clubora.platform_admins(account_id integer, active integer);
+CREATE TABLE clubora.keycloak_migrations(account_id integer, issuer text, subject text, email text, invited_at text, activated_at text);
+INSERT INTO clubora.tenant_accounts VALUES(3,1,'member',1);
+SQL);
+        $migration = $db->table('clubora.keycloak_migrations');
+        $migration->insert(['account_id' => 1, 'issuer' => self::ISSUER, 'subject' => 'applicant-subject',
+            'email' => 'parent@example.test', 'invited_at' => now()]);
+        $this->mock(MemberAccessService::class)->shouldReceive('canEnter')
+            ->andReturnUsing(fn ($account, $tenant) => (int) $account->id === 1 && (int) $tenant->id === 3);
+        $this->domains->tenant = Tenant::findOrFail(4);
+        $pair = $this->nativePair(bin2hex(random_bytes(32)));
+
+        $this->denied(fn () => $this->finishLogin($pair));
+        $this->assertNull($migration->value('activated_at'));
+        $this->assertSame(0, $db->table('clubora.keycloak_account_links')->count());
+
+        $this->domains->tenant = Tenant::findOrFail(3);
+        [$response, $session] = $this->finishLogin($pair);
+        $this->assertStringContainsString('/protocol/openid-connect/auth?', $response->getTargetUrl());
+        $this->assertSame($pair, $session->get('clubunio.oidc.pending.pair'));
+        $this->assertTrue($session->get('clubunio.oidc.pending.fresh_authentication'));
+        $this->assertNotNull($migration->value('activated_at'));
+        $this->assertSame(1, $db->table('clubora.keycloak_account_links')->count());
+        $this->assertNull($db->table('clubora.account_security_pairs')->value('account_id'));
+
+        [$second] = $this->finishLogin(pending: $session->get('clubunio.oidc.pending'));
+        $this->assertStringStartsWith('clubunio-auth://signin?', $second->getTargetUrl());
+    }
+
     public function test_linking_claims_cannot_survive_a_logout_before_the_second_mobile_callback(): void
     {
         $this->applicants->delivered = true;

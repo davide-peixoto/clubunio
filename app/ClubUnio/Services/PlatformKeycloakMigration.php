@@ -90,14 +90,14 @@ final class PlatformKeycloakMigration
         return ! $policy->enabled() || $policy->mandatory($account);
     }
 
-    public function activate(\stdClass $claims, bool $freshMfa = false): ?int
+    public function activate(\stdClass $claims, bool $freshMfa = false, ?Tenant $bound = null): ?int
     {
         if (!self::enabled() || ($claims->email_verified ?? false) !== true || !is_string($claims->email ?? null)) {
             return null;
         }
         $db = DB::connection('clubunio');
 
-        return $db->transaction(function () use ($db, $claims, $freshMfa) {
+        return $db->transaction(function () use ($db, $claims, $freshMfa, $bound) {
             $rows = $db->table('clubora.keycloak_migrations')->where('issuer', $claims->iss)->where('subject', $claims->sub)
                 ->where('email', mb_strtolower(trim($claims->email)))->whereNotNull('invited_at');
             $row = (clone $rows)->lockForUpdate()->first();
@@ -109,8 +109,11 @@ final class PlatformKeycloakMigration
                 return null;
             }
             $access = app(MemberAccessService::class);
+            if ($bound !== null && ! $access->canEnter($account, $bound)) {
+                return null;
+            }
             if (!$account->hasBackofficeTenant() && ((!$freshMfa && app(AccountSecurity::class)->requiresStrongLogin($account))
-                || !$account->tenants()->get()->contains(fn ($tenant) => $access->canEnter($account, $tenant)))) {
+                || ($bound === null && !$account->tenants()->get()->contains(fn ($tenant) => $access->canEnter($account, $tenant))))) {
                 return null;
             }
             if (!$db->table('clubora.keycloak_account_links')->insertOrIgnore(['issuer' => $claims->iss, 'subject' => $claims->sub, 'account_id' => $row->account_id])) {
