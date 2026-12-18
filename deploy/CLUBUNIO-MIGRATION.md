@@ -1,5 +1,11 @@
 # ClubUnio migration work packages
 
+## Spesenfreigabe vom 18.12.2026
+
+Auf DEV, Stage und PROD ist die [Bestandsregel für die Zahlungsfreigabe](CLUBUNIO-EXPENSE-APPROVAL-20261218.md)
+aktiv. Keine Datenmigration nötig. Für den vereinfachten Dialog ist ein
+neuer App-Build ab ae4a891 erforderlich.
+
 ## Abschluss der laufenden PHPMaker-Migration
 
 ClubUnio PROD ist der führende Datenbestand und die Quelle für Releaseproben.
