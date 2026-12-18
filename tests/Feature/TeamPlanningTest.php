@@ -322,12 +322,13 @@ class TeamPlanningTest extends TestCase
         Http::preventStrayRequests();
         Http::fake([
             '*/api/token' => Http::response('"fixture-token"', 200, ['Content-Type' => 'application/json']),
-            '*/api/club/schedule*' => Http::response([['matchId' => 999, 'seasonId' => 2027, 'teamAId' => 123, 'teamBId' => 456, 'teamNameA' => 'Sissach', 'teamNameB' => 'Guest', 'matchDate' => $this->input()['starts_at'], 'stadiumPlaygroundName' => 'Sissach', 'matchStateName' => 'Angesetzt']]),
+            '*/api/club/schedule*' => Http::response([['matchId' => 999, 'matchNumber' => 144139, 'seasonId' => 2027, 'teamAId' => 123, 'teamBId' => 456, 'teamNameA' => 'Sissach', 'teamNameB' => 'Guest', 'matchDate' => $this->input()['starts_at'], 'stadiumPlaygroundName' => 'Sissach', 'matchStateName' => 'Angesetzt']]),
         ]);
         $sfv = app(SfvPlanningService::class);
         $range = ['from' => now('Europe/Zurich')->toDateString(), 'to' => now('Europe/Zurich')->addMonth()->toDateString()];
         $this->assertSame(1, $sfv->refresh($this->trainer, $this->tenant, $range));
         $match = $this->db->table('sfv_schedule')->where('tenant_id', $this->tenant->id)->first();
+        $this->assertSame(144139, (int) $match->match_number);
         $context = $this->workspaceForm();
         $base = '/planning/sfv';
         $this->get($base)->assertOk()->assertSee('Sissach - Guest');

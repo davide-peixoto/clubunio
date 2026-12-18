@@ -128,16 +128,18 @@ class ExpenseMatchIntegrity
         $matches = $schedule
             ->when($q !== '', fn ($query) => $query->where(function ($query) use ($q) {
                 $query->whereRaw('LOWER(m.title) LIKE ?', ['%'.mb_strtolower(str_replace(['%', '_'], ['\\%', '\\_'], $q)).'%']);
-                if (ctype_digit($q)) $query->orWhere('m.match_id', $q);
+                if (ctype_digit($q)) $query->orWhere('m.match_id', $q)->orWhere('m.match_number', $q);
             }))->orderByDesc('m.starts_at')->limit(max(1, min(100, $limit)))
-            ->get(['m.match_id', 'm.title', 'm.starts_at', 'm.team_a_id', 'm.team_b_id', 'm.host_name', 'm.guest_name', 'm.match_type']);
+            ->get(['m.match_id', 'm.match_number', 'm.title', 'm.starts_at', 'm.team_a_id', 'm.team_b_id', 'm.host_name', 'm.guest_name', 'm.match_type']);
         if ($matches->isEmpty()) return ['matches' => []];
         $gameTypes = DB::connection('clubunio')->table('clubora.game_types')
             ->where('tenant_id', $tenant->id)->where('active', true)->pluck('code')->all();
         $claims = $this->claims($tenant)->whereIn('sfv_match_id', $matches->pluck('match_id'))->get()->groupBy('sfv_match_id');
         return ['matches' => $matches->map(fn ($m) => [
             'sfv_match_id' => (int) $m->match_id,
-            'label' => trim(($m->starts_at ? CarbonImmutable::parse($m->starts_at)->tz('Europe/Zurich')->format('d.m.Y H:i').' · ' : '').$m->title).' · #'.$m->match_id,
+            'match_number' => $m->match_number ? (int) $m->match_number : null,
+            'match_date' => $m->starts_at ? CarbonImmutable::parse($m->starts_at)->tz('Europe/Zurich')->toDateString() : null,
+            'label' => trim(($m->starts_at ? CarbonImmutable::parse($m->starts_at)->tz('Europe/Zurich')->format('d.m.Y H:i').' · ' : '').$m->title).' · #'.($m->match_number ?: $m->match_id),
             'date' => $m->starts_at ? CarbonImmutable::parse($m->starts_at)->toIso8601String() : null,
             'team_season_id' => (int) $expense->team_season_id,
             'opponent' => match (true) {
@@ -153,9 +155,9 @@ class ExpenseMatchIntegrity
     private function gameTypeCode(?string $type, array $available): ?string
     {
         $code = match (mb_strtolower(trim((string) $type))) {
-            'meisterschaft', 'meisterschaftsspiel', 'championnat', 'campionato' => 'M',
-            'cup', 'cup-spiel', 'cupspiel', 'coupe', 'coppa' => 'C',
-            'freundschaftsspiel', 'freundschaft', 'match amical', 'amichevole' => 'F',
+            '1', 'meisterschaft', 'meisterschaftsspiel', 'championnat', 'campionato' => 'M',
+            '2', 'cup', 'cup-spiel', 'cupspiel', 'coupe', 'coppa' => 'C',
+            '3', 'trainingsspiel', 'trainingsspiele', 'freundschaftsspiel', 'freundschaft', 'match amical', 'amichevole' => 'F',
             'turnier', 'tournoi', 'torneo' => 'T',
             default => null,
         };

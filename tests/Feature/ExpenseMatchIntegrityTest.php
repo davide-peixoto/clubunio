@@ -34,7 +34,7 @@ CREATE TABLE clubora.expense_match_claims(tenant_id integer,sfv_match_id integer
 CREATE TABLE clubora.seasons(id integer PRIMARY KEY,tenant_id integer,active boolean,starts_on text,ends_on text);
 CREATE TABLE clubora.team_seasons(id integer PRIMARY KEY,tenant_id integer,season_id integer,team_id integer,active boolean);
 CREATE TABLE clubora.teams(id integer PRIMARY KEY,tenant_id integer,active boolean,sfv_team_id integer);
-CREATE TABLE clubora.sfv_schedule(id integer PRIMARY KEY,tenant_id integer,match_id integer,title text,starts_at text,team_a_id integer,team_b_id integer,host_name text,guest_name text,match_type text);
+CREATE TABLE clubora.sfv_schedule(id integer PRIMARY KEY,tenant_id integer,match_id integer,match_number integer,title text,starts_at text,team_a_id integer,team_b_id integer,host_name text,guest_name text,match_type text);
 CREATE TABLE clubora.object_changes(tenant_id integer,actor_id integer,object_type text,object_id integer,before_value text,after_value text);
 SQL);
         $this->db->table('clubora.tenants')->insert(['id' => 1, 'active' => true]);
@@ -149,6 +149,25 @@ SQL);
         $this->assertSame(['referee' => true, 'laundry' => false], $matches[0]['occupied']);
         $this->assertArrayNotHasKey('member_id', $matches[0]);
         $this->assertCount(0, app(ExpenseMatchIntegrity::class)->games($this->actor, $this->tenant, 1, '333333')['matches']);
+    }
+
+    public function test_printed_number_resolves_away_fixture_and_preserves_claim_identity(): void
+    {
+        $this->db->table('clubora.game_types')->insert(['id' => 1, 'tenant_id' => 1, 'active' => true, 'code' => 'M']);
+        $rows = $this->db->table('clubora.sfv_schedule');
+        $rows->update(['match_number' => 144139]); // Same number elsewhere must not widen visibility.
+        $rows->where('id', 1)->update(['match_id' => 4358407, 'team_a_id' => 99, 'team_b_id' => 40,
+            'title' => 'SC Binningen b - SV Sissach a', 'host_name' => 'SC Binningen b', 'guest_name' => 'SV Sissach a',
+            'starts_at' => '2026-10-24T14:30:00+02:00', 'match_type' => '1']);
+        $lookup = fn ($q) => app(ExpenseMatchIntegrity::class)->games($this->actor, $this->tenant, 1, $q)['matches'];
+        $matches = $lookup('144139');
+        $this->assertCount(1, $matches);
+        $this->assertSame(4358407, $matches[0]['sfv_match_id']);
+        $this->assertSame(144139, $matches[0]['match_number']);
+        $this->assertSame('2026-10-24', $matches[0]['match_date']);
+        $this->assertSame('SC Binningen b', $matches[0]['opponent']);
+        $this->assertSame('M', $matches[0]['game_type_code']);
+        $this->assertSame($matches, $lookup('4358407'));
     }
 
     public function test_confirmable_match_uses_the_other_team_and_an_active_game_catalog_code(): void

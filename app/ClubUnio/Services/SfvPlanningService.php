@@ -107,7 +107,9 @@ class SfvPlanningService
                 $location = mb_substr((string) ($match['stadiumPlaygroundName'] ?? ''), 0, 255);
                 $a = (int) ($match['teamAId'] ?? 0);
                 $b = (int) ($match['teamBId'] ?? 0);
-                $rows[] = ['match_id' => (int) $match['matchId'], 'season_id' => (int) ($match['seasonId'] ?? $season),
+                // The printed fixture number is distinct from the immutable SFV match ID.
+                $number = filter_var($match['matchNumber'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+                $rows[] = [...($number ? ['match_number' => $number] : []), 'match_id' => (int) $match['matchId'], 'season_id' => (int) ($match['seasonId'] ?? $season),
                     'host_name' => mb_substr(trim((string) ($match['teamNameA'] ?? '')), 0, 255),
                     'guest_name' => mb_substr(trim((string) ($match['teamNameB'] ?? '')), 0, 255),
                     'team_a_id' => $a ?: null, 'team_b_id' => $b ?: null,

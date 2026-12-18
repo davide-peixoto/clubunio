@@ -8,6 +8,17 @@ Korrekturen erfolgen nach Einzelprüfung in ClubUnio.
 [Aktueller PROD-Releaseablauf](CLUBUNIO-PROD-RELEASE-GATE.md).
 
 
+## Gedruckte SFV-Spielnummer (18.12.2026)
+
+Vor dem Codewechsel Migration 2026_12_18_180000_sfv_printed_match_number
+anwenden. Pro Verein den SFV-Spielplan auch für die bereits gespielten
+Zeiträume über die bestehende Synchronisation nachziehen. Fehlende Nummern
+bleiben leer, es gibt keine rechnerische Umwandlung. Bei der Abnahme die
+Suche über Nummer und ID in derselben Mannschaft und Saison vergleichen.
+Die App erhält match_number und match_date (Zürich), schreibt ausschliesslich
+sfv_match_id. Die Sperre für doppelte Spesen bleibt auf dieser ID.
+Release und historische Synchronisation stehen aus.
+
 ## SFV-Spesenbelege aus E-Mail und OCR (17.12.2026)
 
 Stage und PROD verwenden die vier Runtime-Dateien aus `908ac9a0`.
