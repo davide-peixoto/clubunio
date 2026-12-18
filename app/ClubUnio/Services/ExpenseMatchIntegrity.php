@@ -73,19 +73,32 @@ class ExpenseMatchIntegrity
         return $data;
     }
 
-    public function sync(Tenant $tenant, Expense $expense, bool $validate = false): void
+    public function sync(Tenant $tenant, Expense $expense, bool $validate = false, bool $paymentApproval = false): void
     {
-        DB::connection('clubunio')->transaction(function () use ($tenant, $expense, $validate) {
+        DB::connection('clubunio')->transaction(function () use ($tenant, $expense, $validate, $paymentApproval) {
             $this->lock($tenant);
-            $this->syncLocked($tenant, $expense, $validate);
+            $this->syncLocked($tenant, $expense, $validate, $paymentApproval);
         });
     }
 
-    public function validateLines(Tenant $tenant, Expense $expense): void
+    private function unchangedLegacyLine(Expense $expense, ExpenseLine $line): bool
+    {
+        // SFV claims were introduced on 7 December. Never infer a fixture for an earlier import.
+        return $expense->released_on && $expense->released_on->toDateString() < '2026-12-07'
+            && $line->legacy_id !== null && (int) $line->revision === 1
+            && $line->created_at && $line->created_at->toDateString() < '2026-12-07'
+            && $line->getRawOriginal('created_at') === $line->getRawOriginal('updated_at')
+            && $line->match_category === null && $line->sfv_match_id === null
+            && $line->match_exception_kind === null && $line->match_exception_label === null
+            && $line->match_exception_reason === null;
+    }
+
+    public function validateLines(Tenant $tenant, Expense $expense, bool $paymentApproval = false): void
     {
         if (! $this->available()) return;
         $seen = [];
         foreach ($expense->activeLines()->orderBy('id')->get() as $line) {
+            if ($paymentApproval && $this->unchangedLegacyLine($expense, $line)) continue;
             $values = $this->prepare($tenant, $expense, $line->only(['expense_type_id', 'active', ...self::FIELDS]), $line);
             if (! empty($values['sfv_match_id']) && ! empty($values['match_category'])) {
                 $key = $values['sfv_match_id'].':'.$values['match_category'];
@@ -95,7 +108,7 @@ class ExpenseMatchIntegrity
         }
     }
 
-    private function syncLocked(Tenant $tenant, Expense $expense, bool $validate): void
+    private function syncLocked(Tenant $tenant, Expense $expense, bool $validate, bool $paymentApproval): void
     {
         if (! $this->available()) return;
         if (! $expense->active || $expense->fresh('status')->status?->code === 'R') {
@@ -104,7 +117,7 @@ class ExpenseMatchIntegrity
         }
         $lines = $expense->activeLines()->orderBy('id')->get();
         foreach ($lines as $line) {
-            if ($validate) {
+            if ($validate && ! ($paymentApproval && $this->unchangedLegacyLine($expense, $line))) {
                 $values = $this->prepare($tenant, $expense, $line->only(['expense_type_id', 'active', ...self::FIELDS]), $line);
                 if ($line->match_category !== ($values['match_category'] ?? null)) $line->forceFill(['match_category' => $values['match_category']])->save();
             }

@@ -27,8 +27,8 @@ class ExpenseMatchIntegrityTest extends TestCase
 CREATE TABLE clubora.tenants(id integer PRIMARY KEY, active boolean);
 CREATE TABLE clubora.expense_types(id integer PRIMARY KEY, tenant_id integer, active boolean, match_category text, amount_source text);
 CREATE TABLE clubora.expense_statuses(id integer PRIMARY KEY, tenant_id integer, active boolean, code text);
-CREATE TABLE clubora.expenses(id integer PRIMARY KEY,tenant_id integer,member_id integer,season_id integer,team_season_id integer,status_id integer,active boolean,revision integer,updated_at text);
-CREATE TABLE clubora.expense_lines(id integer PRIMARY KEY AUTOINCREMENT,tenant_id integer,expense_id integer,expense_type_id integer,game_type_id integer,opponent text,amount numeric,notes text,active boolean,revision integer,suggested_amount numeric,suggestion_accepted boolean,sfv_match_id integer,match_category text,match_exception_kind text,match_exception_label text,match_exception_reason text,created_at text,updated_at text);
+CREATE TABLE clubora.expenses(id integer PRIMARY KEY,released_on text,tenant_id integer,member_id integer,season_id integer,team_season_id integer,status_id integer,active boolean,revision integer,updated_at text);
+CREATE TABLE clubora.expense_lines(id integer PRIMARY KEY AUTOINCREMENT,legacy_id integer,tenant_id integer,expense_id integer,expense_type_id integer,game_type_id integer,opponent text,amount numeric,notes text,active boolean,revision integer,suggested_amount numeric,suggestion_accepted boolean,sfv_match_id integer,match_category text,match_exception_kind text,match_exception_label text,match_exception_reason text,created_at text,updated_at text);
 CREATE TABLE clubora.game_types(id integer PRIMARY KEY,tenant_id integer,active boolean,code text);
 CREATE TABLE clubora.expense_match_claims(tenant_id integer,sfv_match_id integer,category text,expense_line_id integer,PRIMARY KEY(tenant_id,sfv_match_id,category),UNIQUE(tenant_id,expense_line_id));
 CREATE TABLE clubora.seasons(id integer PRIMARY KEY,tenant_id integer,active boolean,starts_on text,ends_on text);
@@ -80,6 +80,29 @@ SQL);
     {
         try { $action(); $this->fail('Expected validation failure'); }
         catch (ValidationException $e) { $this->assertArrayHasKey($field, $e->errors()); }
+    }
+
+    public function test_only_unchanged_pre_sfv_imports_can_pass_payment_approval_without_a_fixture(): void
+    {
+        $guard = app(ExpenseMatchIntegrity::class);
+        $expense = Expense::findOrFail(1);
+        $expense->released_on = '2026-12-03';
+        $lines = $this->db->table('clubora.expense_lines');
+        $legacy = ['tenant_id' => 1, 'expense_id' => 1, 'expense_type_id' => 2, 'active' => true,
+            'legacy_id' => 42, 'revision' => 1, 'created_at' => '2026-12-04', 'updated_at' => '2026-12-04'];
+        $lines->insert($legacy);
+        $this->rejected(fn () => $guard->validateLines($this->tenant, $expense));
+        $guard->validateLines($this->tenant, $expense, true);
+        $guard->sync($this->tenant, $expense, true, true);
+        $this->assertNull($lines->value('match_category'));
+        foreach ([['revision' => 2], ['legacy_id' => null], ['updated_at' => '2026-12-05'],
+            ['created_at' => '2026-12-07', 'updated_at' => '2026-12-07']] as $change) {
+            $lines->update($change + $legacy);
+            $this->rejected(fn () => $guard->validateLines($this->tenant, $expense, true));
+        }
+        $lines->update($legacy);
+        $expense->released_on = '2026-12-07';
+        $this->rejected(fn () => $guard->validateLines($this->tenant, $expense, true));
     }
 
     public function test_duplicate_across_people_and_headers_rolls_back_and_independent_category_is_allowed(): void

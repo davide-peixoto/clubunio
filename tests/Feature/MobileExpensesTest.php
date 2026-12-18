@@ -203,9 +203,11 @@ class MobileExpensesTest extends TestCase
         $leadToken = $this->token($this->lead);
         $this->withToken($leadToken)->getJson($this->url.'/'.$expense)->assertOk()->assertDontSee('CH9300762011623852957')->assertJsonPath('data.receipt.AllowedStatusCodes', []);
         $this->getJson($this->url.'/banks')->assertOk()->assertJsonCount(0, 'data.rows');
-        $this->withToken($this->token($this->trainer))->postJson($this->url.'/'.$expense.'/transition', ['revision' => 2, 'status' => 'F', 'reason' => 'Synthetic release reason'])->assertOk()->assertJsonPath('data.receipt.Revision', 3);
+        $this->withToken($this->token($this->trainer))->postJson($this->url.'/'.$expense.'/transition', ['revision' => 2, 'status' => 'F'])->assertOk()->assertJsonPath('data.receipt.Revision', 3);
         $this->postJson($this->url.'/'.$expense.'/transition', ['revision' => 3, 'status' => 'Z', 'reason' => 'Synthetic approval reason'])->assertForbidden();
-        $this->withToken($leadToken)->postJson($this->url.'/'.$expense.'/transition', ['revision' => 3, 'status' => 'Z', 'reason' => 'Synthetic approval reason'])->assertOk()->assertJsonPath('data.receipt.Status', 'Z');
+        $this->withToken($leadToken)->postJson($this->url.'/'.$expense.'/transition', ['revision' => 3, 'status' => 'R'])->assertUnprocessable();
+        $this->postJson($this->url.'/'.$expense.'/transition', ['revision' => 3, 'status' => 'R', 'reason' => 'short'])->assertUnprocessable();
+        $this->postJson($this->url.'/'.$expense.'/transition', ['revision' => 3, 'status' => 'Z'])->assertOk()->assertJsonPath('data.receipt.Status', 'Z');
         $this->postJson($this->url.'/'.$expense.'/transition', ['revision' => 4, 'status' => 'B', 'reason' => 'No real payment in tests'])->assertUnprocessable();
         $this->deleteJson($this->url.'/'.$expense.'/lines/'.$line, ['expense_revision' => 4, 'revision' => 1])->assertForbidden();
         config(['clubunio-mobile.native_expenses_enabled' => false]);

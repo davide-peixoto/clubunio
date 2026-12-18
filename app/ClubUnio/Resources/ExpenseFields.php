@@ -76,9 +76,11 @@ class ExpenseFields
         return Action::make('transition')->label('Status ändern')->icon('heroicon-o-check-circle')->slideOver()
             ->visible(fn (Expense $record) => count(app(ExpenseService::class)->targets(Filament::auth()->user(), Filament::getTenant(), $record)) > 0)
             ->fillForm(fn (Expense $record) => ['revision' => $record->revision])
-            ->schema([Hidden::make('revision'), Select::make('status_id')->label('Neuer Status')->required()->options(fn (Expense $record) => ExpenseStatus::where('tenant_id', Filament::getTenant()->id)->where('active', true)
+            ->schema([Hidden::make('revision'), Select::make('status_id')->live()->label('Neuer Status')->required()->options(fn (Expense $record) => ExpenseStatus::where('tenant_id', Filament::getTenant()->id)->where('active', true)
                 ->whereIn('code', app(ExpenseService::class)->targets(Filament::auth()->user(), Filament::getTenant(), $record))->localizedPluck('name', 'id')),
-                Textarea::make('reason')->label('Prüfvermerk')->required()->minLength(10)->maxLength(500)])
+                Textarea::make('reason')->label('Prüfvermerk')->required()->minLength(10)->maxLength(500)
+                    ->visible(fn (Get $get) => ctype_digit((string) $get('status_id')) && ExpenseStatus::where('tenant_id', Filament::getTenant()->id)
+                        ->whereKey($get('status_id'))->where('active', true)->where('code', 'R')->exists())])
             ->action(fn (Expense $record, array $data, $livewire) => FormMutation::run($livewire, fn () => app(ExpenseService::class)->transition(Filament::auth()->user(), Filament::getTenant(), $record->id, $data)));
     }
 

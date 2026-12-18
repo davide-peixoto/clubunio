@@ -143,20 +143,24 @@ class ExpenseService
     public function transition(Account $actor, Tenant $tenant, int $id, array $input): Expense
     {
         $this->fields($input, ['revision', 'status_id', 'reason']);
-        $data = Validator::make($input, ['revision' => 'required|integer|min:1', 'status_id' => 'required|integer', 'reason' => 'required|string|min:10|max:500'])->validate();
+        $data = Validator::make($input, ['revision' => 'required|integer|min:1', 'status_id' => 'required|integer', 'reason' => 'nullable|string|max:500'])->validate();
 
         return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $data) {
             app(ExpenseMatchIntegrity::class)->lock($tenant);
             $expense = $this->visible($actor, $tenant)->lockForUpdate()->findOrFail($id);
             $this->revision($expense, $data['revision']);
             $status = ExpenseStatus::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)->findOrFail($data['status_id']);
+            if ($status->code === 'R') {
+                Validator::make($data, ['reason' => 'required|string|min:10|max:500'])->validate();
+            }
             if ((int) $expense->status_id === (int) $status->id) {
                 return $expense;
             }
             abort_unless(in_array($status->code, $this->targets($actor, $tenant, $expense), true), 403);
+            $paymentApproval = $status->code === 'Z' && $expense->status?->code === 'F';
             if (in_array($status->code, ['O', 'F', 'Z'], true)) {
                 // Check before native lifecycle triggers reacquire claims, for a useful conflict response.
-                app(ExpenseMatchIntegrity::class)->validateLines($tenant, $expense);
+                app(ExpenseMatchIntegrity::class)->validateLines($tenant, $expense, $paymentApproval);
             }
             if (in_array($status->code, ['F', 'Z'], true)) {
                 if (app(DocumentUploadService::class)->table()->where('tenant_id', $tenant->id)->where('kind', 'expense')->where('state', 'pending')
@@ -188,8 +192,8 @@ class ExpenseService
                 $values += ['paid_on' => $today, 'paid_by' => $actor->username];
             }
             $expense->forceFill($values)->save();
-            app(ExpenseMatchIntegrity::class)->sync($tenant, $expense, in_array($status->code, ['O', 'F', 'Z'], true));
-            $this->audit($actor, $tenant, 'expenses', $expense->id, $before, $values + ['reason' => $data['reason']]);
+            app(ExpenseMatchIntegrity::class)->sync($tenant, $expense, in_array($status->code, ['O', 'F', 'Z'], true), $paymentApproval);
+            $this->audit($actor, $tenant, 'expenses', $expense->id, $before, $values + ['reason' => $data['reason'] ?? null]);
             app(ExpenseMessageService::class)->record($tenant, $expense->fresh(['status', 'member', 'season', 'round', 'teamSeason.team']));
 
             return $expense->refresh();

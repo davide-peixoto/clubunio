@@ -61,11 +61,11 @@ final class MobileExpenseController implements \Illuminate\Routing\Controllers\H
     public function transition(Request $r) {
         return $this->write($r, function ($actor, $tenant) use ($r) {
             // No mobile endpoint can record a real payment as paid.
-            $d = $r->validate(['revision' => 'required|integer|min:1', 'status' => 'required|in:O,F,Z,R', 'reason' => 'required|string|min:10|max:500']);
+            $d = $r->validate(['revision' => 'required|integer|min:1', 'status' => 'required|in:O,F,Z,R', 'reason' => 'required_if:status,R|nullable|string|max:500']);
             app(ExpenseService::class)->visible($actor, $tenant)->findOrFail((int) $r->route('expense'));
             abort_if(! in_array($d['status'], ['F','Z'], true) && $this->pending($tenant, (int) $r->route('expense')), 409, 'Bitte zuerst die offene Beleguebertragung abschliessen.');
             $status = ExpenseStatus::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('active', true)->where('code', $d['status'])->firstOrFail();
-            $expense = app(ExpenseService::class)->transition($actor, $tenant, (int) $r->route('expense'), ['revision' => $d['revision'], 'status_id' => $status->id, 'reason' => $d['reason']]);
+            $expense = app(ExpenseService::class)->transition($actor, $tenant, (int) $r->route('expense'), ['revision' => $d['revision'], 'status_id' => $status->id, 'reason' => $d['reason'] ?? null]);
             return app(MobileExpenseData::class)->detail($actor, $tenant, (int) $expense->id);
         });
     }
