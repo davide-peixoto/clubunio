@@ -1,5 +1,12 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## 20.12.2026 - SV Sissach, Spesen und Dokumentenspeicher
+
+DEV, Stage und PROD verwenden die Korrektur fff5c52b. Auf PROD ist das
+bereits migrierte private Azure-Profil aktiv. DEV und Stage verwenden
+getrennten verwalteten Speicher. Kein Neuimport und keine Nachbuchung.
+Releasebeleg und Abnahme siehe CLUBUNIO-EXPENSE-LAUNDRY-20261220.md.
+
 ## Bexio-Kontakte und Igloo beim SV Sissach
 
 - Bexio-Kontakte werden zuerst einmalig abgeglichen. Anschliessend übernimmt
