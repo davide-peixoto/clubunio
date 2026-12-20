@@ -119,12 +119,15 @@ final class MobileExpenseController implements \Illuminate\Routing\Controllers\H
                 return app(MobileExpenseData::class)->detail($actor, $tenant, $expense) + ['line_id' => $bound, 'replayed' => true,
                     'upload_id' => $boundUpload];
             }
-            abort_if($this->pending($tenant, $expense), 409, 'Bitte zuerst die offene Beleguebertragung abschliessen.');
+            $pending = $this->pending($tenant, $expense);
+            abort_if($pending && ($id || $delete || isset($d['receipt_token'])), 409);
             $provenance = app(MobileExpenseOcrProvenance::class);
             $claim = $delete ? null : $provenance->claim($actor, $tenant, $d);
             $input = array_diff_key($d, array_fill_keys(['receipt_token', 'receipt_revision', 'ocr_work_id', 'ocr_source_revision', 'ai_suggested_amount'], true));
             if ($delete) { $input['active'] = false; }
-            $line = app(ExpenseService::class)->saveLine($actor, $tenant, $expense, $id, $input);
+            $line = $pending
+                ? app(PendingRefereeLaundry::class)->add($actor, $tenant, $expense, $input)
+                : app(ExpenseService::class)->saveLine($actor, $tenant, $expense, $id, $input);
             $upload = isset($d['receipt_token']) ? $drafts->bind($actor, $tenant, $d['receipt_token'], $d['receipt_revision'], $line, $fingerprint) : null;
             $provenance->record($actor, $tenant, $line, $claim, isset($d['receipt_token']));
             if ($key) $commands->remember($actor, $tenant, $key, 'create_line', $commandFingerprint, $expense, (int) $line->id, $upload);

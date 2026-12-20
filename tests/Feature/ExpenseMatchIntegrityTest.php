@@ -82,6 +82,39 @@ SQL);
         catch (ValidationException $e) { $this->assertArrayHasKey($field, $e->errors()); }
     }
 
+    public function test_pending_receipt_allows_only_its_own_laundry_and_preserves_retry_proof(): void
+    {
+        $this->db->statement('ALTER TABLE clubora.expense_types ADD COLUMN receipt_required boolean DEFAULT false');
+        $this->db->statement('CREATE TABLE clubora.document_uploads(id integer PRIMARY KEY,tenant_id integer,created_by integer,kind text,state text,object_id integer,encrypted_metadata text)');
+        $ref = $this->save();
+        $uploads = $this->db->table('clubora.document_uploads');
+        $proof = ['revision' => 1, 'expense_revision' => 2, 'storage_fingerprint' => 'fixture'];
+        $uploads->insert(['id'=>1,'tenant_id'=>1,'created_by'=>51,'kind'=>'expense','state'=>'pending','object_id'=>$ref->id,
+            'encrypted_metadata'=>encrypt(json_encode($proof), false)]);
+        $add = app(\App\ClubUnio\Mobile\PendingRefereeLaundry::class);
+        $input = ['expense_revision'=>2,'expense_type_id'=>2,'sfv_match_id'=>123456,'amount'=>'30.00'];
+        foreach ([['expense_revision'=>1], ['expense_type_id'=>3], ['sfv_match_id'=>999], ['actor'=>52]] as $change) {
+            try {
+                $actor = isset($change['actor']) ? (new Account)->forceFill(['id'=>52]) : $this->actor;
+                $add->add($actor, $this->tenant, 1, $change + $input);
+                $this->fail('Unexpected pending upload bypass');
+            } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+                $this->assertSame(409, $e->getStatusCode());
+            }
+        }
+        $this->assertSame(1, $this->db->table('clubora.expense_lines')->count());
+        $line = $add->add($this->actor, $this->tenant, 1, $input);
+        $this->assertSame('laundry', $line->match_category);
+        $this->assertSame(2, $this->db->table('clubora.expense_match_claims')->count());
+        $proof['expense_revision'] = 3;
+        $input['expense_revision'] = 3;
+        $this->rejected(fn () => $add->add($this->actor, $this->tenant, 1, $input));
+        $this->assertSame(2, $this->db->table('clubora.expense_lines')->count());
+        $this->assertSame($proof, json_decode(decrypt($uploads->value('encrypted_metadata'), false), true));
+        $this->assertSame(3, (int) $this->db->table('clubora.expenses')->where('id', 1)->value('revision'));
+        $this->assertSame('pending', $uploads->value('state'));
+    }
+
     public function test_only_unchanged_pre_sfv_imports_can_pass_payment_approval_without_a_fixture(): void
     {
         $guard = app(ExpenseMatchIntegrity::class);
