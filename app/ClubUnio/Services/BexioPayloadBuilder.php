@@ -2,10 +2,12 @@
 
 namespace App\ClubUnio\Services;
 
+use App\ClubUnio\Models\Expense;
 use App\ClubUnio\Models\Invoice;
 use App\ClubUnio\Models\Setting;
 use App\ClubUnio\Models\Tenant;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Validation\ValidationException;
 
@@ -112,6 +114,9 @@ class BexioPayloadBuilder
             'bill_date' => $date->toDateString(), 'due_date' => $date->addDays($dueDays)->toDateString(),
             'currency_code' => 'CHF', 'item_net' => false, 'manual_amount' => false, 'amount_calc' => (float) $money->decimal($total),
             'address' => $address, 'attachment_ids' => [], 'discounts' => [], 'line_items' => []];
+        if ($approvalHandoff) {
+            $payload['payment'] = $this->expensePayment($tenant, $document, $total, $date->toDateString());
+        }
         foreach ($positions as $i => $line) {
             if ((int) $line['account'] > 2147483647) {
                 $this->fail(__('Ungültiges Buchungskonto.'));
@@ -120,5 +125,53 @@ class BexioPayloadBuilder
         }
 
         return ['method' => 'POST', 'path' => '/4.0/purchase/bills', 'payload' => $payload];
+    }
+
+    /** Save payment details on a bill draft. This data never initiates an outgoing payment. */
+    public function expensePayment(Tenant $tenant, Expense $expense, int $total, string $billDate): array
+    {
+        $member = $expense->member;
+        $account = $expense->bankAccount;
+        $country = $member?->country;
+        if ((int) $expense->tenant_id !== (int) $tenant->id || ! $member || (int) $member->tenant_id !== (int) $tenant->id
+            || ! $account?->active || (int) $account->id !== (int) $expense->bank_account_id
+            || (int) $account->tenant_id !== (int) $tenant->id || (int) $account->member_id !== (int) $member->id
+            || ! $country?->active || (int) $country->tenant_id !== (int) $tenant->id
+            || ! preg_match('/^[A-Z]{2}$/D', (string) $country->code) || $total <= 0) {
+            $this->fail(trans('expense_accounting.bexio_bank_account'));
+        }
+        try {
+            $iban = app(BankAccountService::class)->validatedIban($account);
+        } catch (DecryptException|ValidationException) {
+            $this->fail(trans('expense_accounting.bexio_bank_account'));
+        }
+
+        $recipient = [
+            'name' => trim($member->company ?: $member->first_name.' '.$member->last_name),
+            'street' => trim((string) $member->street),
+            'house_no' => trim((string) $member->house_number),
+            'postcode' => trim((string) $member->postal_code),
+            'city' => trim((string) $member->city),
+            'country_code' => $country->code,
+        ];
+        foreach (['name' => 70, 'street' => 255, 'house_no' => 10, 'postcode' => 10, 'city' => 80] as $field => $max) {
+            if (($field !== 'house_no' && $recipient[$field] === '') || mb_strlen($recipient[$field]) > $max) {
+                $this->fail(trans('expense_accounting.bexio_payment_address'));
+            }
+        }
+        $today = CarbonImmutable::today('Europe/Zurich');
+        $date = CarbonImmutable::parse($billDate, 'Europe/Zurich')->max($today);
+        while ($date->isWeekend()) {
+            $date = $date->addDay();
+        }
+
+        return [
+            'type' => 'IBAN',
+            'iban' => $iban,
+            'bank_account_id' => $this->integer($tenant, 'BEXIO_BANK_ACCOUNT_ID'),
+            'execution_date' => $date->toDateString(),
+            'amount' => $total / 100,
+            'salary_payment' => false,
+        ] + array_filter($recipient, fn ($value) => $value !== '');
     }
 }

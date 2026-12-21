@@ -12,6 +12,10 @@ Vollzahlungen. Betrag und Währung müssen zum ClubUnio-Beleg passen.
   wird auch die frühere Belegreferenz gesucht. Sind Ansprechpartner oder Frist
   leer, verwendet die automatische Übergabe wie bisher den konfigurierten
   Bexio-Benutzer beziehungsweise 30 Tage.
+  Die automatische Übergabe ergänzt die IBAN des im Spesenbeleg ausgewählten
+  aktiven Mitgliedskontos und die Empfängeradresse im Bexio-Entwurf. Bexio
+  verlangt dafür auch das konfigurierte Vereinskonto, den Betrag und ein
+  vorgeschlagenes Ausführungsdatum. Diese Angaben gehören zum Belegentwurf.
 - ERPNext erhält über den bestehenden Spesentransfer einen
   Purchase-Invoice-Entwurf. Der vorhandene ERPNext-Belegtransfer überträgt
   Positionen, unterstützt aber noch keinen Datei-Upload. Der Rückfluss

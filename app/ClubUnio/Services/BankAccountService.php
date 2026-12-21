@@ -83,6 +83,14 @@ class BankAccountService
         });
     }
 
+    public function validatedIban(MemberBankAccount $account): string
+    {
+        $iban = $this->normalize(Crypt::decryptString($account->iban_encrypted));
+        $this->validateIban($iban);
+
+        return $iban;
+    }
+
     private function normalize(string $iban): string
     {
         return strtoupper(preg_replace('/\s+/u', '', $iban));
