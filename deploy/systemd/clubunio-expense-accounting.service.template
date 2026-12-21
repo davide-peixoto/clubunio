@@ -1,0 +1,16 @@
+[Unit]
+Description=ClubUnio __INSTANCE__ expense accounting worker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=__USER__
+Group=__GROUP__
+WorkingDirectory=__APP__
+ExecStart=__PHP__ __APP__/artisan clubunio:expense-accounting --limit=2
+TimeoutStartSec=240
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=__APP__/storage __APP__/bootstrap/cache /tmp

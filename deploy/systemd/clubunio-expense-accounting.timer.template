@@ -1,0 +1,11 @@
+[Unit]
+Description=ClubUnio __INSTANCE__ expense accounting interval
+
+[Timer]
+OnBootSec=30
+OnUnitInactiveSec=60
+AccuracySec=1
+Unit=clubunio-__INSTANCE__-expense-accounting.service
+
+[Install]
+WantedBy=timers.target
