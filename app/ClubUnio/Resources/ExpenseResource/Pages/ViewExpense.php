@@ -7,6 +7,7 @@ use App\ClubUnio\Resources\ErpNextDocumentActions;
 use App\ClubUnio\Resources\ExpenseFields;
 use App\ClubUnio\Resources\ExpenseResource;
 use App\ClubUnio\Resources\FormMutation;
+use App\ClubUnio\Services\ExpenseAccountingWork;
 use App\ClubUnio\Services\ExpenseNotificationService;
 use App\ClubUnio\Services\ExpenseService;
 use Filament\Actions\Action;
@@ -41,5 +42,12 @@ class ViewExpense extends DossierViewRecord
     public function getTitle(): string
     {
         return __('Spesenbeleg #:id', ['id' => $this->getRecord()->legacy_id ?? $this->getRecord()->id]);
+    }
+
+    public function getSubheading(): ?string
+    {
+        $state = ExpenseAccountingWork::status(Filament::getTenant(), $this->getRecord()->id);
+
+        return $state === null ? null : trans('expense_accounting.states.'.$state);
     }
 }

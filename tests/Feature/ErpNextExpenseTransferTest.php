@@ -2,11 +2,18 @@
 
 namespace Tests\Feature;
 
+use App\ClubUnio\Assistant\AssistantBexioCompanyClient;
+use App\ClubUnio\Assistant\AssistantBexioEnvironment;
 use App\ClubUnio\Models\Account;
+use App\ClubUnio\Models\Expense;
 use App\ClubUnio\Models\Tenant;
 use App\ClubUnio\Services\AccountingProvider;
+use App\ClubUnio\Services\BexioConnectionService;
+use App\ClubUnio\Services\BexioDispatchTrialService;
 use App\ClubUnio\Services\ErpNextConfiguration;
 use App\ClubUnio\Services\ErpNextExpenseTransferService;
+use App\ClubUnio\Services\ExpenseAccountingWork;
+use App\ClubUnio\Services\ExpenseMessageService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
@@ -47,14 +54,17 @@ class ErpNextExpenseTransferTest extends TestCase
             'tenant_accounts' => 'tenant_id INTEGER, account_id INTEGER, role TEXT',
             'tenant_settings' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, area TEXT, key TEXT, label TEXT, enabled BOOLEAN, value_type TEXT, is_secret BOOLEAN, encrypted_value TEXT, created_at TEXT, updated_at TEXT',
             'setting_changes' => 'tenant_id INTEGER, setting_id INTEGER, actor_id INTEGER',
-            'members' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, first_name TEXT, last_name TEXT, company TEXT, street TEXT, email TEXT',
+            'members' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, first_name TEXT, last_name TEXT, company TEXT, street TEXT, email TEXT, bexio_contact_id INTEGER',
             'expense_statuses' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, code TEXT, active BOOLEAN',
             'expense_types' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, name TEXT',
-            'expenses' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, member_id INTEGER, status_id INTEGER, revision INTEGER, active BOOLEAN, payment_released_on TEXT, paid_on TEXT, legacy_id INTEGER, bexio_bill_id TEXT',
+            'expenses' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, member_id INTEGER, status_id INTEGER, revision INTEGER, active BOOLEAN, payment_released_on TEXT, paid_on TEXT, paid_by TEXT, legacy_id INTEGER, bexio_bill_id TEXT, updated_at TEXT',
             'expense_lines' => 'id INTEGER PRIMARY KEY, tenant_id INTEGER, expense_id INTEGER, expense_type_id INTEGER, amount NUMERIC, active BOOLEAN, storage_reference TEXT',
             'erpnext_expense_transfers' => "tenant_id INTEGER, expense_id INTEGER PRIMARY KEY, source_revision INTEGER, reference TEXT UNIQUE, origin TEXT, total_cents INTEGER, remote_id TEXT, state TEXT DEFAULT 'pending', created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT",
             'erpnext_invoice_transfers' => 'tenant_id INTEGER, state TEXT',
             'bexio_sandbox_dispatches' => 'tenant_id INTEGER, expense_id INTEGER, kind TEXT',
+            'bexio_balances' => 'tenant_id INTEGER, object_type TEXT, object_id INTEGER, remote_id TEXT, remote_status TEXT, observed_at TEXT, total_cents INTEGER, paid_cents INTEGER, credit_cents INTEGER, remaining_cents INTEGER, overpaid_cents INTEGER',
+            'expense_accounting_work' => "tenant_id INTEGER, expense_id INTEGER PRIMARY KEY, actor_id INTEGER, source_revision INTEGER, provider TEXT, state TEXT, remote_id TEXT, linked_at TEXT, attachment_ids TEXT DEFAULT '[]', attempted_at TEXT",
+            'object_changes' => 'tenant_id INTEGER, actor_id INTEGER, object_type TEXT, object_id INTEGER, before_value TEXT, after_value TEXT',
         ] as $table => $columns) {
             $db->statement('CREATE TABLE clubora.'.$table.' ('.$columns.')');
         }
@@ -68,6 +78,7 @@ class ErpNextExpenseTransferTest extends TestCase
         $this->table('expense_statuses')->insert([
             ['id' => 1, 'tenant_id' => 1, 'code' => 'Z', 'active' => true],
             ['id' => 2, 'tenant_id' => 1, 'code' => 'F', 'active' => true],
+            ['id' => 3, 'tenant_id' => 1, 'code' => 'B', 'active' => true],
         ]);
         $this->table('expense_types')->insert(['id' => 1, 'tenant_id' => 1, 'name' => 'Transport']);
         $this->table('expenses')->insert(['id' => 1, 'tenant_id' => 1, 'member_id' => 1, 'status_id' => 1,
@@ -86,6 +97,104 @@ class ErpNextExpenseTransferTest extends TestCase
         ]);
         Http::preventStrayRequests();
         Http::fake(['https://erp.example.test/*' => $this->handleRemote(...)]);
+    }
+
+    public function test_automatic_expense_recovers_the_existing_draft_and_imports_verified_payment(): void
+    {
+        config(['clubunio-expense-accounting.enabled' => true]);
+        $this->mock(ExpenseMessageService::class)->shouldReceive('record')->once();
+        $work = app(ExpenseAccountingWork::class);
+        $work->enqueue($this->actor, $this->tenant, Expense::findOrFail(1));
+        $work->enqueue($this->actor, $this->tenant, Expense::findOrFail(1));
+        $this->assertSame(1, $work->run(5));
+        $this->assertNull($this->table('expense_accounting_work')->value('remote_id'));
+        $this->travel(6)->minutes();
+        $this->assertSame(1, $work->run(5));
+        $id = $this->table('expense_accounting_work')->value('remote_id');
+        $this->assertSame('Purchase Invoice-1', $id);
+        $this->remote['Purchase Invoice'][$id]['docstatus'] = 1;
+        $this->remote['Purchase Invoice'][$id]['status'] = 'Partly Paid';
+        $this->remote['Purchase Invoice'][$id]['outstanding_amount'] = '5.00';
+        $this->travel(6)->minutes();
+        $work->run(5);
+        $this->assertNull($this->table('expenses')->value('paid_on'));
+        $this->remote['Purchase Invoice'][$id]['status'] = 'Paid';
+        $this->remote['Purchase Invoice'][$id]['outstanding_amount'] = '0.00';
+        $this->travel(6)->minutes();
+        $work->run(5);
+        $this->assertSame('paid', $this->table('expense_accounting_work')->value('state'));
+        $this->assertSame(3, (int) $this->table('expenses')->value('status_id'));
+        $this->assertSame(0, $work->run(5));
+        $this->assertCount(2, Http::recorded(fn (Request $request) => $request->method() === 'POST'));
+    }
+
+    public function test_bexio_bill_is_created_once_and_paid_status_is_imported_only_with_zero_balance(): void
+    {
+        config(['clubunio-expense-accounting.enabled' => true]);
+        $this->table('tenants')->where('id', 1)->update(['accounting_provider' => 'bexio']);
+        $this->table('members')->where('id', 1)->update(['bexio_contact_id' => 9]);
+        $id = 'ae4b198f-9277-47e1-a79b-53264f94d232';
+        $bill = ['id' => $id, 'vendor_ref' => 'clubunio:1:expense:1', 'supplier_id' => 9,
+            'amount_calc' => '20.23', 'currency_code' => 'CHF', 'attachment_ids' => []];
+        $client = $this->mock(AssistantBexioCompanyClient::class);
+        $client->shouldReceive('verify');
+        $client->shouldReceive('get')->once()->with('token', '/4.0/purchase/bills', ['vendor_ref' => $bill['vendor_ref'], 'limit' => 100])
+            ->andReturn(['data' => [], 'paging' => ['page_count' => 0]]);
+        $client->shouldReceive('sendExpenseDocument')->once()->with('token', ['attachment_ids' => [], 'vendor_ref' => $bill['vendor_ref']])
+            ->andReturn(['state' => 'accepted', 'id' => $id]);
+        $client->shouldReceive('get')->with('token', '/4.0/purchase/bills/'.$id)->times(3)->andReturn(
+            $bill + ['status' => 'DRAFT', 'pending_amount' => '20.23'],
+            $bill + ['status' => 'PAID', 'pending_amount' => '5.00'],
+            $bill + ['status' => 'PAID', 'pending_amount' => '0.00'],
+        );
+        $environment = $this->mock(AssistantBexioEnvironment::class);
+        $environment->shouldReceive('authorize');
+        $environment->shouldReceive('client')->andReturn($client);
+        $this->mock(BexioConnectionService::class)->shouldReceive('accessToken')->andReturn('token');
+        $this->mock(BexioDispatchTrialService::class)->shouldReceive('expenseSnapshot')->once()->andReturn([
+            '_request' => ['payload' => ['attachment_ids' => [], 'vendor_ref' => $bill['vendor_ref']]],
+        ]);
+        $this->mock(ExpenseMessageService::class)->shouldReceive('record')->once();
+        $work = app(ExpenseAccountingWork::class);
+        $work->enqueue($this->actor, $this->tenant, Expense::findOrFail(1));
+        $work->run(5);
+        $this->assertSame($id, $this->table('expenses')->value('bexio_bill_id'));
+        $this->travel(6)->minutes();
+        $work->run(5);
+        $this->assertNull($this->table('expenses')->value('paid_on'));
+        $this->travel(6)->minutes();
+        $work->run(5);
+        $this->assertSame(3, (int) $this->table('expenses')->value('status_id'));
+        $this->assertSame('paid', $this->table('expense_accounting_work')->value('state'));
+    }
+
+    public function test_imported_expense_reuses_verified_legacy_bexio_bill(): void
+    {
+        config(['clubunio-expense-accounting.enabled' => true]);
+        $this->table('tenants')->where('id', 1)->update(['accounting_provider' => 'bexio']);
+        $this->table('members')->where('id', 1)->update(['bexio_contact_id' => 9]);
+        $this->table('expenses')->where('id', 1)->update(['legacy_id' => 996]);
+        $id = 'ae4b198f-9277-47e1-a79b-53264f94d232';
+        $client = $this->mock(AssistantBexioCompanyClient::class);
+        $client->shouldReceive('verify');
+        $client->shouldReceive('get')->once()->with('token', '/4.0/purchase/bills', ['vendor_ref' => 'clubunio:1:expense:1', 'limit' => 100])
+            ->andReturn(['data' => [], 'paging' => ['page_count' => 0]]);
+        $client->shouldReceive('get')->once()->with('token', '/4.0/purchase/bills', ['vendor_ref' => '#996', 'limit' => 100])
+            ->andReturn(['data' => [['id' => $id, 'vendor_ref' => '#996']], 'paging' => ['page_count' => 1]]);
+        $client->shouldReceive('get')->once()->with('token', '/4.0/purchase/bills/'.$id)->andReturn([
+            'id' => $id, 'vendor_ref' => '#996', 'supplier_id' => 9, 'amount_calc' => '20.23',
+            'currency_code' => 'CHF', 'status' => 'BOOKED', 'pending_amount' => '20.23', 'attachment_ids' => [],
+        ]);
+        $client->shouldNotReceive('sendExpenseDocument');
+        $environment = $this->mock(AssistantBexioEnvironment::class);
+        $environment->shouldReceive('authorize');
+        $environment->shouldReceive('client')->andReturn($client);
+        $this->mock(BexioConnectionService::class)->shouldReceive('accessToken')->andReturn('token');
+        $work = app(ExpenseAccountingWork::class);
+        $work->enqueue($this->actor, $this->tenant, Expense::findOrFail(1));
+        $work->run(5);
+        $this->assertSame($id, $this->table('expenses')->value('bexio_bill_id'));
+        $this->assertNull($this->table('expenses')->value('paid_on'));
     }
 
     public function test_approved_expense_creates_one_unpaid_draft_and_refreshes_read_only(): void

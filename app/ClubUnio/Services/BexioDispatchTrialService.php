@@ -22,6 +22,11 @@ class BexioDispatchTrialService
         return $this->snapshot($actor, $tenant, 'invoice', $id, false, null, null, $ownAssistantClaim);
     }
 
+    public function expenseSnapshot(Account $approver, Tenant $tenant, int $id): array
+    {
+        return $this->snapshot($approver, $tenant, 'expense', $id, false, approvalHandoff: true);
+    }
+
     public function validatedRequest(Account $actor, Tenant $tenant, int $id): array
     {
         $this->authorize($actor, $tenant);
@@ -53,12 +58,14 @@ class BexioDispatchTrialService
         throw ValidationException::withMessages(['dispatch' => $message]);
     }
 
-    private function snapshot(Account $actor, Tenant $tenant, string $type, int $id, bool $lock = true, ?array $attachments = null, ?int $sandboxRecipientId = null, bool $ownAssistantClaim = false): array
+    private function snapshot(Account $actor, Tenant $tenant, string $type, int $id, bool $lock = true, ?array $attachments = null, ?int $sandboxRecipientId = null, bool $ownAssistantClaim = false, bool $approvalHandoff = false): array
     {
         if ($type === 'invoice') {
             app(BexioInvoiceImportService::class)->assertWritable($tenant, $id);
         }
-        $this->authorizeDocument($actor, $tenant, $type, 'send');
+        if (! $approvalHandoff) {
+            $this->authorizeDocument($actor, $tenant, $type, 'send');
+        }
         $class = match ($type) {
             'invoice' => Invoice::class, 'expense' => Expense::class, default => abort(422)
         };
@@ -139,7 +146,7 @@ class BexioDispatchTrialService
             abort_unless($type === 'invoice' && BexioConnectionService::canManage($actor->fresh(), $tenant), 403);
             $sandboxContact = (int) app(BexioSandboxRecipientService::class)->resolve($tenant, $document, $sandboxRecipientId)->remote_id;
         }
-        $request = app(BexioPayloadBuilder::class)->build($tenant, $document, $positions, $total, $sandboxContact);
+        $request = app(BexioPayloadBuilder::class)->build($tenant, $document, $positions, $total, $sandboxContact, $approvalHandoff);
         if ($type === 'expense') {
             $service = app(BexioAttachmentService::class);
             $plan = $service->plan($tenant, $lines);

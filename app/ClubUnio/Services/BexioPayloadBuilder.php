@@ -16,13 +16,16 @@ class BexioPayloadBuilder
         throw ValidationException::withMessages(['dispatch' => $message]);
     }
 
-    private function integer(Tenant $tenant, string $key, int $min = 1, int $max = 2147483647): int
+    private function integer(Tenant $tenant, string $key, int $min = 1, int $max = 2147483647, ?callable $default = null): int
     {
         $row = Setting::where('tenant_id', $tenant->id)->where('area', 'bexio')->where('key', $key)->first();
         try {
             $value = $row ? trim(Crypt::decryptString($row->encrypted_value)) : '';
         } catch (\Throwable) {
             $this->fail(__('Bexio-Parameter :value1 ist nicht lesbar.', ['value1' => $key]));
+        }
+        if ($value === '' && $default !== null) {
+            $value = (string) $default();
         }
         if (! preg_match('/^\d{1,10}$/D', $value) || (int) $value < $min || (int) $value > $max) {
             $this->fail(__('Bexio-Parameter :value1 fehlt oder ist ungültig.', ['value1' => $key]));
@@ -32,7 +35,7 @@ class BexioPayloadBuilder
     }
 
     // Called only after document authorization/eligibility in BexioDispatchTrialService.
-    public function build(Tenant $tenant, $document, array $positions, int $total, ?int $sandboxContactId = null): array
+    public function build(Tenant $tenant, $document, array $positions, int $total, ?int $sandboxContactId = null, bool $approvalHandoff = false): array
     {
         $member = $document->member;
         if ($document->tenant_id != $tenant->id || $member?->tenant_id != $tenant->id) {
@@ -100,9 +103,13 @@ class BexioPayloadBuilder
             }
         }
         $date = CarbonImmutable::parse($document->payment_released_on)->startOfDay();
+        $contactPartner = $this->integer($tenant, 'BEXIO_BILL_CONTACT_PARTNER_ID',
+            default: $approvalHandoff ? fn () => $this->integer($tenant, 'BEXIO_USER_ID') : null);
+        $dueDays = $this->integer($tenant, 'BEXIO_BILL_DUE_DAYS', 0, 365,
+            default: $approvalHandoff ? fn () => 30 : null);
         $payload = ['supplier_id' => (int) $member->bexio_contact_id, 'vendor_ref' => 'clubunio:'.$tenant->id.':expense:'.$document->id,
-            'title' => 'Spesen #'.($document->legacy_id ?? $document->id), 'contact_partner_id' => $this->integer($tenant, 'BEXIO_BILL_CONTACT_PARTNER_ID'),
-            'bill_date' => $date->toDateString(), 'due_date' => $date->addDays($this->integer($tenant, 'BEXIO_BILL_DUE_DAYS', 0, 365))->toDateString(),
+            'title' => 'Spesen #'.($document->legacy_id ?? $document->id), 'contact_partner_id' => $contactPartner,
+            'bill_date' => $date->toDateString(), 'due_date' => $date->addDays($dueDays)->toDateString(),
             'currency_code' => 'CHF', 'item_net' => false, 'manual_amount' => false, 'amount_calc' => (float) $money->decimal($total),
             'address' => $address, 'attachment_ids' => [], 'discounts' => [], 'line_items' => []];
         foreach ($positions as $i => $line) {

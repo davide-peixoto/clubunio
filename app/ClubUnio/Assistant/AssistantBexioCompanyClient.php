@@ -46,6 +46,16 @@ class AssistantBexioCompanyClient extends BexioSandboxClient
         abort(403);
     }
 
+    public function sendExpenseDocument(string $token, array $bill): array
+    {
+        return parent::send($token, 'expense', $bill);
+    }
+
+    public function uploadExpenseReceipt(string $token, string $bytes, string $filename, string $mime): array
+    {
+        return parent::send($token, 'upload', [], $bytes, $filename, $mime);
+    }
+
     public function createTestArticle(string $token, array $configuration): array
     {
         abort(403);

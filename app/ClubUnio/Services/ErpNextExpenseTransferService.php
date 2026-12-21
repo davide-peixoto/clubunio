@@ -24,18 +24,19 @@ class ErpNextExpenseTransferService
         return DB::connection('clubunio')->table('clubora.erpnext_expense_transfers')->where('tenant_id', $tenant->id);
     }
 
-    public static function approved(Expense $expense): bool
+    public static function approved(Expense $expense, bool $allowLegacy = false): bool
     {
         $status = $expense->status;
 
-        return $expense->active && $expense->legacy_id === null && $expense->payment_released_on && ! $expense->paid_on
+        return $expense->active && ($allowLegacy || $expense->legacy_id === null) && $expense->payment_released_on && ! $expense->paid_on
             && $status?->active && $status->code === 'Z' && (int) $status->tenant_id === (int) $expense->tenant_id;
     }
 
-    public function transfer(Account $actor, Tenant $tenant, int $id, int $revision): object
+    public function transfer(Account $actor, Tenant $tenant, int $id, int $revision, bool $approvalHandoff = false): object
     {
-        DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $revision) {
-            $expense = $this->lockExpense($actor, $tenant, $id, 'approve');
+        DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $revision, $approvalHandoff) {
+            $expense = $this->lockExpense($actor, $tenant, $id, 'approve', $approvalHandoff);
+            abort_if(! $approvalHandoff && ExpenseAccountingWork::claims($tenant, $id), 409, trans('expense_accounting.in_progress'));
             if (self::query($tenant)->where('expense_id', $id)->exists()) {
                 return;
             }
@@ -57,7 +58,7 @@ class ErpNextExpenseTransferService
             ]);
         });
 
-        return $this->sync($actor, $tenant, $id, true);
+        return $this->sync($actor, $tenant, $id, true, $approvalHandoff);
     }
 
     public function refresh(Account $actor, Tenant $tenant, int $id): object
@@ -65,10 +66,16 @@ class ErpNextExpenseTransferService
         return $this->sync($actor, $tenant, $id, false);
     }
 
-    private function sync(Account $actor, Tenant $tenant, int $id, bool $create): object
+    public function refreshApprovedExpense(Account $approver, Tenant $tenant, int $id): object
     {
-        return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $create) {
-            $expense = $this->lockExpense($actor, $tenant, $id, $create ? 'approve' : 'view');
+        return $this->sync($approver, $tenant, $id, false, true);
+    }
+
+    private function sync(Account $actor, Tenant $tenant, int $id, bool $create, bool $approvalHandoff = false): object
+    {
+        return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $create, $approvalHandoff) {
+            $expense = $this->lockExpense($actor, $tenant, $id, $create ? 'approve' : 'view', $approvalHandoff);
+            abort_if($create && ! $approvalHandoff && ExpenseAccountingWork::claims($tenant, $id), 409, trans('expense_accounting.in_progress'));
             $query = self::query($tenant)->where('expense_id', $id);
             $row = (clone $query)->first() ?? abort(404);
             $config = $this->configuration->verifiedConnection($tenant);
@@ -94,9 +101,16 @@ class ErpNextExpenseTransferService
             $total = ErpNextClient::moneyCents(($remote['rounded_total'] ?? null) ?: ($remote['grand_total'] ?? null));
             abort_unless($total === (int) $row->total_cents, 409, trans('erpnext.errors.expense_amount'));
             abort_unless(ErpNextClient::moneyCents($remote['total_taxes_and_charges'] ?? 0) === 0, 409, trans('erpnext.errors.expense_tax'));
+            $state = ErpNextClient::documentState($remote, $total);
+            if ($state === 'paid' && ($remote['status'] ?? null) === 'Paid'
+                && ErpNextClient::moneyCents($remote['outstanding_amount'] ?? null) === 0) {
+                $current = ErpNextClient::moneyCents($expense->activeLines()->sum('amount'));
+                abort_unless($current === $total, 409, trans('erpnext.errors.expense_amount'));
+                app(ExpenseAccountingWork::class)->markPaid($actor, $tenant, $expense, AccountingProvider::ERPNEXT, $remoteId);
+            }
             (clone $query)->update([
                 'remote_id' => $remoteId,
-                'state' => ErpNextClient::documentState($remote, $total),
+                'state' => $state,
                 'updated_at' => now(),
             ]);
 
@@ -104,16 +118,18 @@ class ErpNextExpenseTransferService
         });
     }
 
-    private function lockExpense(Account $actor, Tenant $tenant, int $id, string $ability): Expense
+    private function lockExpense(Account $actor, Tenant $tenant, int $id, string $ability, bool $approvalHandoff): Expense
     {
         Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
+        AccountingProvider::require($tenant, AccountingProvider::ERPNEXT);
+        if ($approvalHandoff) {
+            return Expense::where('tenant_id', $tenant->id)->where('active', true)->lockForUpdate()->findOrFail($id);
+        }
         $permissions = app(ModulePermissionService::class);
         $permissions->authorize($actor, $tenant, 'expenses', 'view');
         if ($ability !== 'view') {
             $permissions->authorize($actor, $tenant, 'expenses', $ability);
         }
-        AccountingProvider::require($tenant, AccountingProvider::ERPNEXT);
-
         return app(ExpenseService::class)->visible($actor, $tenant)->lockForUpdate()->findOrFail($id);
     }
 

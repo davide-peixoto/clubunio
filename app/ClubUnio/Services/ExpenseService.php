@@ -194,6 +194,9 @@ class ExpenseService
             $expense->forceFill($values)->save();
             app(ExpenseMatchIntegrity::class)->sync($tenant, $expense, in_array($status->code, ['O', 'F', 'Z'], true), $paymentApproval);
             $this->audit($actor, $tenant, 'expenses', $expense->id, $before, $values + ['reason' => $data['reason'] ?? null]);
+            if ($paymentApproval) {
+                app(ExpenseAccountingWork::class)->enqueue($actor, $tenant, $expense->fresh());
+            }
             app(ExpenseMessageService::class)->record($tenant, $expense->fresh(['status', 'member', 'season', 'round', 'teamSeason.team']));
 
             return $expense->refresh();

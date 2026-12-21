@@ -88,6 +88,7 @@ class BexioSandboxDispatchService
         return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $trial, $kind, $document, $hash, $reference, $payload, $prepared) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             $this->authorize($actor, $tenant);
+            abort_if($kind === 'expense' && ExpenseAccountingWork::claims($tenant, $document->id), 409, trans('expense_accounting.in_progress'));
             $erpnext = $kind === 'invoice' ? ErpNextInvoiceTransferService::query($tenant) : ErpNextExpenseTransferService::query($tenant);
             abort_if($erpnext->where($kind.'_id', $document->id)->exists(), 409,
                 trans($kind === 'invoice' ? 'erpnext.errors.already_linked' : 'erpnext.errors.expense_already_linked'));

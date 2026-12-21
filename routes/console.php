@@ -20,6 +20,15 @@ use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Validator;
 
 require __DIR__.'/clubunio-console.php';
+
+Artisan::command('clubunio:expense-accounting {--limit=5}', function () {
+    $this->info((string) app(\App\ClubUnio\Services\ExpenseAccountingWork::class)->run((int) $this->option('limit')));
+});
+Schedule::command('clubunio:expense-accounting')->everyMinute()->withoutOverlapping();
+Artisan::command('clubunio:expense-accounting-enqueue {tenant} {expense}', function () {
+    return app(\App\ClubUnio\Services\ExpenseAccountingWork::class)
+        ->enqueuePreviouslyApproved($this->argument('tenant'), (int) $this->argument('expense')) ? 0 : 1;
+});
 require __DIR__.'/clubunio-clubhouse-import-workers.php';
 require __DIR__.'/clubunio-clubhouse-notification-workers.php';
 

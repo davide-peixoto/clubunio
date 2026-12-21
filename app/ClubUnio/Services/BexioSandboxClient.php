@@ -108,6 +108,16 @@ class BexioSandboxClient
         }
     }
 
+    public function sendExpenseDocument(string $token, array $bill): array
+    {
+        return $this->send($token, 'expense', $bill);
+    }
+
+    public function uploadExpenseReceipt(string $token, string $bytes, string $filename, string $mime): array
+    {
+        return $this->send($token, 'upload', [], $bytes, $filename, $mime);
+    }
+
     public function invoiceAction(string $token, string $id, string $action): array
     {
         if (! preg_match('/^[1-9][0-9]{0,14}$/D', $id) || ! in_array($action, ['issue', 'cancel'], true)) {

@@ -42,7 +42,7 @@ class AccountingProvider
             if ($provider === $expected) {
                 return;
             }
-            if ($this->hasOpenTransfers($locked, $expected)) {
+            if (ExpenseAccountingWork::hasPending($locked, $expected) || $this->hasOpenTransfers($locked, $expected)) {
                 throw ValidationException::withMessages(['provider' => trans('accounting_provider.open_transfers')]);
             }
             $locked->accounting_provider = $provider;
