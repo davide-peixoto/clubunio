@@ -28,7 +28,9 @@ finalen Commits über den verbindlichen Pre-Push-Hook; danach GitHub prüfen.
 Private Konfiguration und fremde laufende Änderungen bleiben ausserhalb
 des Test-Worktrees und des eigenen Commits.
 
-Kein Live-Release in diesem Auftrag. Für eine spätere Auslieferung vier
+Nachfolgeauftrag: am 22.12. auf Stage/PROD ausgeliefert; siehe
+CLUBUNIO-HELP-RELEASE-20261222.md. Der folgende ursprüngliche Plan
+beschreibt das enge Dezemberdelta. Für dessen Auslieferung vier
 Extra-Kataloge und 14 PNGs gegen die nativen Vorherstände prüfen, sichern
 und gemeinsam installieren. Suche, DE/EN, App/Web sowie Bildhashes prüfen;
 erwartete Zählung 46/82. Keine DDL oder Fachdatenänderung notwendig.

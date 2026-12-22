@@ -1,0 +1,1289 @@
+{
+  "format": 1,
+  "assets": [
+    {
+      "path": "de/app/login.png",
+      "sha256": "51badd5774ff128f49c5eb0bbe01294f13ab4e8fd17ed0c07695c84d29603568",
+      "bytes": 32636
+    },
+    {
+      "path": "de/app/expense.png",
+      "sha256": "d213d3d9a9bfbb59b7446211ae899de9d484d14110f523ce9157ead28bd52502",
+      "bytes": 36612
+    },
+    {
+      "path": "de/app/profile.png",
+      "sha256": "ca75ae76b5c31be7ceaec46177cf72d4e93a1f2070ff8350d508ded15a483687",
+      "bytes": 39057
+    },
+    {
+      "path": "de/app/tenants.png",
+      "sha256": "f7c4d9cd3a45fedcb5396605253da8b305c1de7d2cee0e4d9299b7851f484c87",
+      "bytes": 36306
+    },
+    {
+      "path": "de/app/chat.png",
+      "sha256": "077744868c7220b5ac8c1862b9e2b43a9da3d4e9b62fe7c35845ea1a91428c49",
+      "bytes": 41403
+    },
+    {
+      "path": "de/app/translation.png",
+      "sha256": "d83b2a1a4e80642eb9738e69b2f85c9492096a71ef28ee16c51228f68f1c74e7",
+      "bytes": 37100
+    },
+    {
+      "path": "de/app/planning.png",
+      "sha256": "e3c4986729aba032a8f10e9f9433f80dc34892482a6f4b35d7c87c592f366939",
+      "bytes": 34389
+    },
+    {
+      "path": "de/app/teams.png",
+      "sha256": "12a7be3e18585a044221d8495faf3e4b666ec607f160ec26f61f17c0ffc4d575",
+      "bytes": 38433
+    },
+    {
+      "path": "de/app/members.png",
+      "sha256": "27d8e77e2a0dec653bd9d3c1687a347dceb6b7646c72d1bfa0cddc958b923c77",
+      "bytes": 36915
+    },
+    {
+      "path": "de/app/membership.png",
+      "sha256": "48061fbffd44613a955c8771e0677fc220edcb3677209b61557fba3a36a863a6",
+      "bytes": 40194
+    },
+    {
+      "path": "de/app/wallet.png",
+      "sha256": "dfc3cf1be3fcb85e7fa7b62973085f6b637a5d51ad9ed075301eef3c3ec5f65e",
+      "bytes": 37037
+    },
+    {
+      "path": "de/app/events.png",
+      "sha256": "774ad4c70a12ebd0c93e8e17878e74315972b6e1ae37df01ed8191dfef997976",
+      "bytes": 38987
+    },
+    {
+      "path": "de/app/reservations.png",
+      "sha256": "1611eee4654a98c593db8e55a392472ac53850d1bbeab1f7d5b314ac2dec54fb",
+      "bytes": 37194
+    },
+    {
+      "path": "de/app/documents.png",
+      "sha256": "6a84da72df13a6c06d82ebd4672c265ea4b81b6c56ff5ff559ec780b339b2ee3",
+      "bytes": 33831
+    },
+    {
+      "path": "de/app/keyboxes.png",
+      "sha256": "b9bddb97022c27a59dcb677d30c617c833a8ea6f9d5c7b1cbd97d07111fb6ed3",
+      "bytes": 39908
+    },
+    {
+      "path": "de/app/notifications.png",
+      "sha256": "48769d5441145babb474b8bff25f82e8492624180ef0c3304ac98a4326ec5060",
+      "bytes": 38915
+    },
+    {
+      "path": "de/app/push.png",
+      "sha256": "b12e36b3cf264a6da336f39b730fe4991ec3fd621ac47d3d8749ed9fa6c27892",
+      "bytes": 38056
+    },
+    {
+      "path": "de/app/diagnostics.png",
+      "sha256": "b7d1c90e595bbbc1231f2d3436e6bde7008dda9fc797267c92d84337e284d23b",
+      "bytes": 35270
+    },
+    {
+      "path": "de/app/training.png",
+      "sha256": "0f3a83ca767d0c014d868edc9f4f0d40fcca39618b05f3627861dedbd4e6e13b",
+      "bytes": 34142
+    },
+    {
+      "path": "de/app/facilities.png",
+      "sha256": "af8c882719547762b73cba45d2858feba4334a75b4eb49336dd4f21791cda73c",
+      "bytes": 37672
+    },
+    {
+      "path": "de/app/challenge.png",
+      "sha256": "f9ff402ba935939c0b7a469b482dc8f21f3550caf826cac7f62c6dfda2c7f19c",
+      "bytes": 35996
+    },
+    {
+      "path": "de/app/sponsor_run.png",
+      "sha256": "6ae928bff075fb68bf7817e9652f313a32715f62a543a74ae81961657afb315b",
+      "bytes": 38738
+    },
+    {
+      "path": "de/app/registrations.png",
+      "sha256": "06284055c643644943c9183be82580948f638b1c9b5f899eb77927b86bbfb486",
+      "bytes": 33729
+    },
+    {
+      "path": "de/app/approvals.png",
+      "sha256": "f3c1e799c0ad4affcfaf2f2baecb8e21404753a4281aa97b2d3224e111c428da",
+      "bytes": 38099
+    },
+    {
+      "path": "de/app/getting_started.png",
+      "sha256": "e52b1f221f5ff8799cee55dd59da672d8f441cfd9e10653b19f027c18d21bd75",
+      "bytes": 36121
+    },
+    {
+      "path": "de/app/material_inventory.png",
+      "sha256": "5cfd97d1c213f89dc44576599712aca7f222633cdfdb8871ce01823e01fe97ac",
+      "bytes": 33821
+    },
+    {
+      "path": "de/app/clubhouse_requests.png",
+      "sha256": "d75c9cd91643f58a7ed5f9aee68a194ad3950b91c0aa67ee7bd2313d640c9a4c",
+      "bytes": 35146
+    },
+    {
+      "path": "de/app/training_changes.png",
+      "sha256": "44993f8577a261eb4ae6a5b87666697fcfa2a6fe88d0e8e660afcaccd4dc3bc5",
+      "bytes": 31287
+    },
+    {
+      "path": "de/app/representatives_billing.png",
+      "sha256": "34e9d62852bf07937a9d6f35898b5d75f4bd5dd0102cd9a6d8a31a3fce166a23",
+      "bytes": 34956
+    },
+    {
+      "path": "de/app/event_checkin.png",
+      "sha256": "41184f241a2e7015ec51ce4fb73c1d7401fb99130a02fe9bce6fd43171f48591",
+      "bytes": 33067
+    },
+    {
+      "path": "de/app/module_availability.png",
+      "sha256": "dc434108bf73f182802d91f99f86f3fba38aae9d09119a1149b59fafcb750360",
+      "bytes": 32935
+    },
+    {
+      "path": "de/app/account_security.png",
+      "sha256": "5cf03d431184986925924cfea490b5116410196ff654253579794719ba9d6849",
+      "bytes": 36790
+    },
+    {
+      "path": "de/app/sports_facility_sections.png",
+      "sha256": "0b0d05ff09eb881d3345a7079cb9b9f95c7888d0cec305b55e568809cb486544",
+      "bytes": 33212
+    },
+    {
+      "path": "de/app/support_updates.png",
+      "sha256": "376a6161508a8487e16a42e2bad5f3a8ec2f060acb4747bee4186b36c899c8ad",
+      "bytes": 35780
+    },
+    {
+      "path": "de/app/registration_access.png",
+      "sha256": "8f52594ee0ff3e58f51e44fd70352c27d9ed5ce7ba16bba265f1abd89b43bf85",
+      "bytes": 33634
+    },
+    {
+      "path": "de/app/representative_access.png",
+      "sha256": "d3c8166f2a92f6ec04fa4470779f57337f24368ee038c8d4e51461185f079002",
+      "bytes": 37140
+    },
+    {
+      "path": "de/app/privacy_requests.png",
+      "sha256": "a22bf940bc32af5ebd47af13096e239372487686c11b1da4d380fd506d38a7e4",
+      "bytes": 36144
+    },
+    {
+      "path": "de/app/child_chat_consent.png",
+      "sha256": "50435881dc39229f190489d3e4ba33737eda27806d7487a5f913f82bb74798b5",
+      "bytes": 35651
+    },
+    {
+      "path": "de/app/expense_match_rules.png",
+      "sha256": "b0ee95c3134caafb9344bcb048fdb6244d0634af41199fdbfab9180608f78d06",
+      "bytes": 40532
+    },
+    {
+      "path": "de/app/invoice_history.png",
+      "sha256": "39686b88ffb43176a2a8c0214338fbf173845a26d304f28e5bc63d9dc932c498",
+      "bytes": 37506
+    },
+    {
+      "path": "de/app/ai_features.png",
+      "sha256": "98b99525bafb35dd8df0f3dfef6895783b33755a208c98fec1fed26595a9d913",
+      "bytes": 37855
+    },
+    {
+      "path": "de/app/shared_expense_receipts.png",
+      "sha256": "250291da2eae46d00b4f9e2df4d84cb20c1a23cf401744a0f959c972437c543f",
+      "bytes": 36648
+    },
+    {
+      "path": "de/app/invoice_payment_tests.png",
+      "sha256": "89899d9bded29a700992a35fea56b9c51fa546ff9381989b5cab05a4ccde55c0",
+      "bytes": 36055
+    },
+    {
+      "path": "de/app/federation_status.png",
+      "sha256": "a17972b9e88d7892192e02c813b8a8ae74ba3060ebdf886b1931d98ea37b16fd",
+      "bytes": 37664
+    },
+    {
+      "path": "de/app/expense_review_accounting.png",
+      "sha256": "9185e44b906c0dec90c6486347a816ca72224a11f1559a5086dc0c5dd6c9e79f",
+      "bytes": 33490
+    },
+    {
+      "path": "de/app/team_push_delivery.png",
+      "sha256": "74606b30cf8965977299f72f7aa59c6fb5ea13316c9cf2c75d02f8fa180ba70e",
+      "bytes": 30470
+    },
+    {
+      "path": "de/web/login.png",
+      "sha256": "cb408ee62c790bc2ef9ca300e2ed0340d7c157f9bc6e3127c5762b0c1a20057c",
+      "bytes": 33279
+    },
+    {
+      "path": "de/web/expense.png",
+      "sha256": "17c57e585be5bc66a4e39a2d97654fe433ebc75a23be5d56a893027a4b3ee2b8",
+      "bytes": 34691
+    },
+    {
+      "path": "de/web/profile.png",
+      "sha256": "8fbade2ef8ddfa95a7aea264c9caed92283b5bbc5c6948674f908223c0febe80",
+      "bytes": 33955
+    },
+    {
+      "path": "de/web/tenants.png",
+      "sha256": "46e5b765d7d3d67b5238e5de63250fa4b0bc332ce7687baa4c6412dc9d251591",
+      "bytes": 31824
+    },
+    {
+      "path": "de/web/chat.png",
+      "sha256": "bce2402b9acf1936fafcf74a7315ba5989d465c6852a5b17dab88a287e83be5a",
+      "bytes": 37025
+    },
+    {
+      "path": "de/web/translation.png",
+      "sha256": "d9317b81b31a9cd4e5f3e0bc731e80399b0a55cb97ab7a85239c33d33334f148",
+      "bytes": 39055
+    },
+    {
+      "path": "de/web/planning.png",
+      "sha256": "86456e2db83ffc2830a1b12f990c515b1e5e0b9eddac35d02d81d62096322896",
+      "bytes": 38481
+    },
+    {
+      "path": "de/web/teams.png",
+      "sha256": "1077442a0f31f3c4551dcba1ceaa2b6c37db77926341aaa2e8666d57352e7058",
+      "bytes": 38630
+    },
+    {
+      "path": "de/web/members.png",
+      "sha256": "4c97725b3edad61f96715d0409f6e9a35b5a9b5048b4d4599b66471c302121c2",
+      "bytes": 37808
+    },
+    {
+      "path": "de/web/membership.png",
+      "sha256": "c1370cc835b9e64c055c27251ac8db8fdcb2cf3134b9dd995ff7384069b0ca1d",
+      "bytes": 36663
+    },
+    {
+      "path": "de/web/wallet.png",
+      "sha256": "0823686a04923f75ba8e1d9dc7350a26f04e8a03df3f222a1a5b2ba0e93f7e8e",
+      "bytes": 39327
+    },
+    {
+      "path": "de/web/events.png",
+      "sha256": "3f4e382f86a66b02abb8317c854b7b4168e0b131fc5cb66448773fa46e91f179",
+      "bytes": 40142
+    },
+    {
+      "path": "de/web/reservations.png",
+      "sha256": "515fa0f0d5dfc81ee559a4572d4972a55ea4e2b0d8a485545ada1890d12f9f74",
+      "bytes": 36202
+    },
+    {
+      "path": "de/web/documents.png",
+      "sha256": "51f6b8da6c2cb7ac2a1ae045bf616cdbcb5cdc04f255d582fe730a5f80b51ee1",
+      "bytes": 34856
+    },
+    {
+      "path": "de/web/keyboxes.png",
+      "sha256": "a948c371eeab5190c98eeb866760a2bc5b785d7b700bfafe210d0ddd1da06755",
+      "bytes": 38932
+    },
+    {
+      "path": "de/web/notifications.png",
+      "sha256": "db8bb562383556ff741a5b7db6ed8bcb519bd7e9861324cb6e5e5f54125dded2",
+      "bytes": 36721
+    },
+    {
+      "path": "de/web/push.png",
+      "sha256": "6d106ba8bb069f81df3efce575fe134f4fb6e98c59deae013adddb57568b62e7",
+      "bytes": 38301
+    },
+    {
+      "path": "de/web/diagnostics.png",
+      "sha256": "e2fc5159ef4e229888b2cfcf742e21c9ff780e547daeaa94511d615a9fa3216a",
+      "bytes": 34606
+    },
+    {
+      "path": "de/web/access.png",
+      "sha256": "21938a7aaa4348e6910385ecd1ca32835b5f9ba265d175c4909f7ebd358397ba",
+      "bytes": 37467
+    },
+    {
+      "path": "de/web/season.png",
+      "sha256": "0432d2852878f1d68ac4c40b3b91a36a58e24ff5280d49f5a170c2b0ad4df2fe",
+      "bytes": 39908
+    },
+    {
+      "path": "de/web/training.png",
+      "sha256": "659fdf250a69732d4ff14165aec7854440a070eee0a43b489c30aeb84f259c0f",
+      "bytes": 34815
+    },
+    {
+      "path": "de/web/contributions.png",
+      "sha256": "acab2718b80b7cfe3e9484fec16aa7b6137f610a512dc0af062a4f6a7139c289",
+      "bytes": 39092
+    },
+    {
+      "path": "de/web/billing.png",
+      "sha256": "ad4a43717288764feec45dc0ec5a8569af99241f0a4929aa6c647b2942a298ab",
+      "bytes": 39668
+    },
+    {
+      "path": "de/web/announcements.png",
+      "sha256": "9976929d46703aa2e1a51a1eff5791827938031497b4bcfd8fbdfc87aa44ec46",
+      "bytes": 36621
+    },
+    {
+      "path": "de/web/document_series.png",
+      "sha256": "9720e45966730806e5233897128989aae74b90b641de0b881a0647f95a0f846d",
+      "bytes": 41188
+    },
+    {
+      "path": "de/web/social.png",
+      "sha256": "350c33824d2b2b66ea319aa18e972d464179dfbe8d79c6bfd576f4563a8ea563",
+      "bytes": 41559
+    },
+    {
+      "path": "de/web/campaigns.png",
+      "sha256": "7b574381c9337a47ed693cdee020fa6d0647008ddc211c90eaf37731beb42c2f",
+      "bytes": 39587
+    },
+    {
+      "path": "de/web/integrations.png",
+      "sha256": "e60cb10b5fc5d51cda4b11e5aed70abfbb5e50bbe68671d8b8ab04052890cbc9",
+      "bytes": 39505
+    },
+    {
+      "path": "de/web/facilities.png",
+      "sha256": "4966bb5bdaf1c380775ad9f4e4daa83f2bd8b1ba66ff54a3c8c0a0ff377beb33",
+      "bytes": 36262
+    },
+    {
+      "path": "de/web/material_returns.png",
+      "sha256": "2fa2a00abf24f6bbfd8ccaf980393c0b4e810038c62d340cb6760458422c15c0",
+      "bytes": 37031
+    },
+    {
+      "path": "de/web/sponsor_runs.png",
+      "sha256": "e398d4c0a9ac902d439c230d1fb74a114267d619209f857f3b3543b9fddb35dd",
+      "bytes": 34835
+    },
+    {
+      "path": "de/web/veo.png",
+      "sha256": "c51d2a2080bfc4f7343cd79a0ac8e50a189a5f767d0878a5748e16f632fb5c26",
+      "bytes": 37690
+    },
+    {
+      "path": "de/web/challenge.png",
+      "sha256": "e7dc380b0876559a437d4f7d9c49eb8322a7b4369ddf571ba991edd953c34870",
+      "bytes": 38860
+    },
+    {
+      "path": "de/web/staff_functions.png",
+      "sha256": "3c06d187b2faf6125c0842f75f7625bfc2febbde2b1fd494158eb311c5a5c135",
+      "bytes": 37196
+    },
+    {
+      "path": "de/web/website.png",
+      "sha256": "794df96e8c0b0241bfbcff4530ef7e037e0213b1ebed60eb2bedde2fe346ffe6",
+      "bytes": 42534
+    },
+    {
+      "path": "de/web/reports.png",
+      "sha256": "e399d99dfffb682b63528d710ae4e861f6584d6a09ab916de17e9744c1111189",
+      "bytes": 35560
+    },
+    {
+      "path": "de/web/families.png",
+      "sha256": "87c8917b37573172d604ab7ac2a27829911334b654ffd23d1ea97ffadba40f15",
+      "bytes": 35494
+    },
+    {
+      "path": "de/web/competitions.png",
+      "sha256": "f82721a62e14dc239bb68a95b84480699c36fc5c1f8fb2ef04d7436201d9a100",
+      "bytes": 38213
+    },
+    {
+      "path": "de/web/signage.png",
+      "sha256": "771c9a97b273eac674c67f72685fc4a6dbc09afbf02de16b1916b80f9642a478",
+      "bytes": 38422
+    },
+    {
+      "path": "de/web/sponsors.png",
+      "sha256": "2e1206eab216df5870c56d71662e4e814751511a3b7f180a7b4e7eed2f226875",
+      "bytes": 36155
+    },
+    {
+      "path": "de/web/synchronisation.png",
+      "sha256": "ed019c2b118c3c5c5f66059fe739d0de7bb09b99185cb6d466a9fcdcefcb41e8",
+      "bytes": 37938
+    },
+    {
+      "path": "de/web/work_inbox.png",
+      "sha256": "2078b377fe1dd80fb82efb81e37dfc1b3b281bca63b627f83b0a6e9f627060f9",
+      "bytes": 35342
+    },
+    {
+      "path": "de/web/catalogs.png",
+      "sha256": "7ff03d3d7ab60cda707028fa8c571557f6db96f32ad984d978dabd1bca7e66b4",
+      "bytes": 36993
+    },
+    {
+      "path": "de/web/message_templates.png",
+      "sha256": "c7efacb5467ed38c02f7b06b6894efe476aef8747e29a59bedb9082acf8e5b92",
+      "bytes": 36771
+    },
+    {
+      "path": "de/web/material_inventory.png",
+      "sha256": "20f54cf80a86fb795437a43f04f18eed670050ffff80e41096180ed868e93073",
+      "bytes": 35005
+    },
+    {
+      "path": "de/web/clubhouse_requests.png",
+      "sha256": "333190538d5ea76bc472641e1273ab8a45cd96e8a9d90e801dbbaf066a5f2246",
+      "bytes": 36297
+    },
+    {
+      "path": "de/web/training_changes.png",
+      "sha256": "702cc2f9e8476b1b57303bd35a276282b9e979cef73eec01aa90c493cf37c315",
+      "bytes": 32413
+    },
+    {
+      "path": "de/web/representatives_billing.png",
+      "sha256": "10badefb30d76e15d0af7e0467dbd0270f8ebfc564408fc5793220cb5b2e5711",
+      "bytes": 36164
+    },
+    {
+      "path": "de/web/event_checkin.png",
+      "sha256": "6a8acd9c623a261fe0b5b2a71ec74417ed8a15db71ce422eb5d75e03484e8949",
+      "bytes": 34194
+    },
+    {
+      "path": "de/web/module_availability.png",
+      "sha256": "116ac65637372c26aa32ae0f1cd6d37a9e59f6ca4b182891e0e6d969b423606f",
+      "bytes": 34082
+    },
+    {
+      "path": "de/web/account_security.png",
+      "sha256": "0bc34a1b539d416d910f62e7114bdc2fe46f038e9fcefa5bbb28126635eda0e7",
+      "bytes": 37897
+    },
+    {
+      "path": "de/web/module_management.png",
+      "sha256": "ca48c8ac612f37f4408fbce062e6618a617da48652f64b501d3a0e2ce0e3d054",
+      "bytes": 37344
+    },
+    {
+      "path": "de/web/material_stocktaking.png",
+      "sha256": "77f0161d3cb2eafb48bc53273e9c8c4572e638c16283eacb3f1114226c5befa1",
+      "bytes": 37039
+    },
+    {
+      "path": "de/web/clubhouse_menu_import.png",
+      "sha256": "fb90184c16702511c3ee5787a8b149ee72c0a3c79b9de780bdae99b6589223da",
+      "bytes": 36246
+    },
+    {
+      "path": "de/web/contribution_decisions.png",
+      "sha256": "e8a547549dc294a737317bbb88d14d7d9e195778662a91599d861d9ea845e52f",
+      "bytes": 35306
+    },
+    {
+      "path": "de/web/migration_reviews.png",
+      "sha256": "21eb7615fdee6a5e723ec9a21d069a4a34c3f5b978cf6922d14a8b2e350066c4",
+      "bytes": 34876
+    },
+    {
+      "path": "de/web/approval_context.png",
+      "sha256": "3cee34fadc17fcf7c6e1f381500aea8477d2b1e8d0666825720d3bb168b4aa66",
+      "bytes": 36097
+    },
+    {
+      "path": "de/web/team_automation.png",
+      "sha256": "ea32271b72ef288fcaca238a57ca305f3efc559b003d3fc8749afbe1bbbcf55d",
+      "bytes": 34289
+    },
+    {
+      "path": "de/web/provider_settings.png",
+      "sha256": "29a9c247b8e18a6c6c548a7f4abd7ca08c617ae018a78cf9cbce60123b3f0d9b",
+      "bytes": 35797
+    },
+    {
+      "path": "de/web/owner_workspace.png",
+      "sha256": "3f05c378a2a5c71038f5ba79f5040748e43ff7a79acec30ef904175aa3021ebd",
+      "bytes": 36199
+    },
+    {
+      "path": "de/web/registration_access.png",
+      "sha256": "ae04bd55ef7d458877b27ea186ba8943e4915bd7bca6e87bd5594b4dfe76f814",
+      "bytes": 34779
+    },
+    {
+      "path": "de/web/representative_access.png",
+      "sha256": "9d7e4e2d22fc3e5634190ed07414ac91add31ffad1848b8ff00ecd9309325b3a",
+      "bytes": 38248
+    },
+    {
+      "path": "de/web/privacy_requests.png",
+      "sha256": "02cb365dc73002cbcf3e5f9d654e13087c58f718436d173122214a10a9ecaf92",
+      "bytes": 37258
+    },
+    {
+      "path": "de/web/child_chat_consent.png",
+      "sha256": "704cba94c3017e425084927be9c95df34a31f7eabc58b234554b8753eb4ddd72",
+      "bytes": 36776
+    },
+    {
+      "path": "de/web/expense_match_rules.png",
+      "sha256": "53fd770bb1ff4abc36ee6fe7e0e097a5bb17441c5f23c1045e83bb1dea6ad0c9",
+      "bytes": 41601
+    },
+    {
+      "path": "de/web/invoice_history.png",
+      "sha256": "9c5517277e0d8a7bef6daa50ac81fc904691d379fe1590b412e7a3b45382cb79",
+      "bytes": 38632
+    },
+    {
+      "path": "de/web/ai_features.png",
+      "sha256": "7265f4da2f752064385e3a022171f4d1c87e36f5dad77352d1acd0ef8b7c194a",
+      "bytes": 38974
+    },
+    {
+      "path": "de/web/admission_process.png",
+      "sha256": "e3393302836b08d6960f1b2de95393e3f3417a59f69ecc615574ea1f242d1b51",
+      "bytes": 44515
+    },
+    {
+      "path": "de/web/admission_contributions.png",
+      "sha256": "a36045dbbf4274be13bf343a8b7695d3e40c1c19762ded6475685dbdf3bf5e9f",
+      "bytes": 34856
+    },
+    {
+      "path": "de/web/registration_list.png",
+      "sha256": "26fe28572fb1826736572cd5b5c58d370adc253ff65a025795dfa06d2cbe7578",
+      "bytes": 36220
+    },
+    {
+      "path": "de/web/ai_management.png",
+      "sha256": "44cc15bdcdcff24183d106ad47018614dcf94dad2fc37ead72f83e4d75fd7707",
+      "bytes": 40294
+    },
+    {
+      "path": "de/web/ai_costs.png",
+      "sha256": "132acae27cbc41ada9ef64ce7744cc4b0599ab9bf6cc5c84118926bbb0cfa2f8",
+      "bytes": 36202
+    },
+    {
+      "path": "de/web/accounting_integrations.png",
+      "sha256": "083f9a9da3057d4967bb9148d6f2063d173a8500303df1a9669676619b1995c6",
+      "bytes": 35838
+    },
+    {
+      "path": "de/web/invoice_assistant.png",
+      "sha256": "157045c998de5e8d4be4308b16520708598e28611b6be7574fbac6d52be2d445",
+      "bytes": 36296
+    },
+    {
+      "path": "de/web/payment_setup.png",
+      "sha256": "faf48e980d6121d9e288136385f73278ff3bbcf4d1226c23bd02c926d78dd82c",
+      "bytes": 38618
+    },
+    {
+      "path": "de/web/clubhouse_menu_images.png",
+      "sha256": "d995d76d4bbcd6d4a7b743d7980da92090ff8dcab0a790762c60ec683fde5c64",
+      "bytes": 37322
+    },
+    {
+      "path": "de/web/clubhouse_screen.png",
+      "sha256": "446d0ca9d815ef311a816a6d4e71e99bdf8078f725a03586be9f066ac905e6ee",
+      "bytes": 35024
+    },
+    {
+      "path": "de/web/expense_review_accounting.png",
+      "sha256": "6bad0a191bc1b2fee06b1c27736f748a81dfac98b505ad3f845008d3b80bfea0",
+      "bytes": 34615
+    },
+    {
+      "path": "de/web/team_push_delivery.png",
+      "sha256": "6647b0f7591f70fcd3ad952480a6180e344c5f0e9ac9206684f45643909ace1e",
+      "bytes": 31603
+    },
+    {
+      "path": "de/web/web_social_signin.png",
+      "sha256": "35de100f43d3e3d76a0fce79ffc74c2a05758b0164547f0976541fc35220714f",
+      "bytes": 35242
+    },
+    {
+      "path": "de/web/help_and_calendar.png",
+      "sha256": "18a793f6bf5738cd7579123aa0d84d836a29415006ee5a58e4091bc42ca3d1c3",
+      "bytes": 33894
+    },
+    {
+      "path": "de/web/accounting_contact_changes.png",
+      "sha256": "fffe78cfb5b4d7dc7275edff8fc1a1ddf27e6ad09172796f2324ecc64e5ccfa4",
+      "bytes": 34020
+    },
+    {
+      "path": "en/app/login.png",
+      "sha256": "803ad576ad219a28f3bafc2c2143a3c9c3ff1073a728528e0383e584f5c67791",
+      "bytes": 33566
+    },
+    {
+      "path": "en/app/expense.png",
+      "sha256": "06cab52e7c673e8a9eca730946fbc2a6e3aff5e9b6443b47bb622e94fc78c644",
+      "bytes": 35465
+    },
+    {
+      "path": "en/app/profile.png",
+      "sha256": "4ac46a230962a397f07b1f4840b043227fbe2611d8c8dfe9123e8af608289396",
+      "bytes": 37023
+    },
+    {
+      "path": "en/app/tenants.png",
+      "sha256": "e28a55b9fd39c66c064eb825a8d03b3172ca6e25f916ecd4262831d304bc849c",
+      "bytes": 34801
+    },
+    {
+      "path": "en/app/chat.png",
+      "sha256": "83bff05c64083fa0b3367c57640c50ffec311bbc8de8cc3dc32538ee928d29e5",
+      "bytes": 38765
+    },
+    {
+      "path": "en/app/translation.png",
+      "sha256": "85b0a1163c8c2c0a16423d5ce1e5e0c37315efc9f1c3758fcfedba5a6c1d188d",
+      "bytes": 35057
+    },
+    {
+      "path": "en/app/planning.png",
+      "sha256": "b2948f8849d1498035e9ce2fb296ed61329fe75ac1ac46f726ac4a6747ff4f28",
+      "bytes": 33561
+    },
+    {
+      "path": "en/app/teams.png",
+      "sha256": "04e821e92f30967f7f5466c74a638c87d5f46c59521c97d13d83d982afba2be2",
+      "bytes": 37945
+    },
+    {
+      "path": "en/app/members.png",
+      "sha256": "ce141337465f5e319b71cce8a2420d79ac0064bdb536e1fe20dff6f5fd0fe1b0",
+      "bytes": 38697
+    },
+    {
+      "path": "en/app/membership.png",
+      "sha256": "929a7374c83484a8569f61a0a0aa2fb5597354ae71bd1fa3a79fd0d8f092c84b",
+      "bytes": 38374
+    },
+    {
+      "path": "en/app/wallet.png",
+      "sha256": "766cc5a19a44890b1b0bda313eb8e31b008f530e5b82debb0cdb70cdf494950c",
+      "bytes": 36530
+    },
+    {
+      "path": "en/app/events.png",
+      "sha256": "74066b9ae67c9da5e0d9a4a0fbc06f1535b1c410f26d15035ec8d9ca10c735fd",
+      "bytes": 37577
+    },
+    {
+      "path": "en/app/reservations.png",
+      "sha256": "2c35b1d04d3926d3e1cc148746a3a4080583587d45f96874b88f716dbe9914d7",
+      "bytes": 35880
+    },
+    {
+      "path": "en/app/documents.png",
+      "sha256": "c535575b94c9d5c37dae60bedd3989b0a0b829c9ab1e1bf47550c830b83c6e32",
+      "bytes": 33568
+    },
+    {
+      "path": "en/app/keyboxes.png",
+      "sha256": "d998d7c862a307cef94a89ca1c52ee52887a6379d7c6b2508b45abadcaf10899",
+      "bytes": 38318
+    },
+    {
+      "path": "en/app/notifications.png",
+      "sha256": "0e17641bceabe1db77a712cda2413a6d9a2670a4d4c579fba858f4db9ec56592",
+      "bytes": 36648
+    },
+    {
+      "path": "en/app/push.png",
+      "sha256": "bb2dcc6acb1aa45de31211fd8f139f12b6e24b307ade5537921569597ac7919a",
+      "bytes": 36816
+    },
+    {
+      "path": "en/app/diagnostics.png",
+      "sha256": "91ba3bdee647fc10ddbb3165c4193ada31d811cb7711bc2e9a5676972b0c2cc0",
+      "bytes": 33947
+    },
+    {
+      "path": "en/app/training.png",
+      "sha256": "acf29d168b7d9ebe8d482f4cc90d9b847384ef3565a86c7ded4a58e416b8fd2e",
+      "bytes": 35047
+    },
+    {
+      "path": "en/app/facilities.png",
+      "sha256": "cfa9a83e45edc1e4af1eef09608ce866d8e84c71ee7a19a8a6e2f030e2afd6ad",
+      "bytes": 38097
+    },
+    {
+      "path": "en/app/challenge.png",
+      "sha256": "cf9e4f45e19acc5ba18b83dd3b9739cb09867803bb692c6d5b99a3759c1cbfcf",
+      "bytes": 36243
+    },
+    {
+      "path": "en/app/sponsor_run.png",
+      "sha256": "44c3216e6b9288dbf13cda70c63e37d37305c20b49e132446245ca2d2f97c5c8",
+      "bytes": 37393
+    },
+    {
+      "path": "en/app/registrations.png",
+      "sha256": "b8517456e74775b544c8beca7ecbf4b86f8fcd96dac27c893ac13a18fb2ff4f5",
+      "bytes": 33616
+    },
+    {
+      "path": "en/app/approvals.png",
+      "sha256": "fe5e02ff0437d3843183c3df5e3647646ea9d1a3b634461e0de1935c21cb5431",
+      "bytes": 41149
+    },
+    {
+      "path": "en/app/getting_started.png",
+      "sha256": "824f778e2a144d3238856a9da5f675efa7f5529e3595f42608ca732d9546ebb5",
+      "bytes": 38303
+    },
+    {
+      "path": "en/app/material_inventory.png",
+      "sha256": "f1c93f24ff189858536c57085914e1e7c3efaa02c9261aca1d328085bde29ec6",
+      "bytes": 31009
+    },
+    {
+      "path": "en/app/clubhouse_requests.png",
+      "sha256": "dd642ebe5ae15d1383642fefb3e571fbdf50975d9889140449ffeaa6a8dae381",
+      "bytes": 31061
+    },
+    {
+      "path": "en/app/training_changes.png",
+      "sha256": "48f34bb1dadd12020b1d28bcc570e9fe816682140c15593c96235751921e00f2",
+      "bytes": 31456
+    },
+    {
+      "path": "en/app/representatives_billing.png",
+      "sha256": "0204c340b1d40d703ff920a40b5f0eebb3ed50853a5b6b25def13210ae80fd8e",
+      "bytes": 31852
+    },
+    {
+      "path": "en/app/event_checkin.png",
+      "sha256": "5b7657de1a4c40e483ea8a2e17e7e02f3c76171de1ed1706595338593e3da042",
+      "bytes": 32507
+    },
+    {
+      "path": "en/app/module_availability.png",
+      "sha256": "542ae64624118651357e55557abb30925888f3713568a30b849507baebca6e99",
+      "bytes": 32354
+    },
+    {
+      "path": "en/app/account_security.png",
+      "sha256": "1d89b71f0c3975575578ace0ae06ac0a71572268ee63e03f19ff430345bae966",
+      "bytes": 34559
+    },
+    {
+      "path": "en/app/sports_facility_sections.png",
+      "sha256": "99bd38700bfd3377fede39bb9ec48588ef55ef6b7f90c45eabde86959bd1d972",
+      "bytes": 34572
+    },
+    {
+      "path": "en/app/support_updates.png",
+      "sha256": "17e45e13343ca745bbac4be22deeaa618bb477790a8e96f53a2e57368a7e4efb",
+      "bytes": 33026
+    },
+    {
+      "path": "en/app/registration_access.png",
+      "sha256": "db44b25127213b17bc0dc542833470d939d90ac7148565fcc7c762a1553e9c94",
+      "bytes": 31716
+    },
+    {
+      "path": "en/app/representative_access.png",
+      "sha256": "79d3733246b092a9cccb7f06aa9b3ce72b85d76ed34a73d3b8ccba155e0dfef3",
+      "bytes": 35901
+    },
+    {
+      "path": "en/app/privacy_requests.png",
+      "sha256": "3f9bacf2d650f1ddcb358fce4621e38bf4164758dd4574644de1b0be1976dca9",
+      "bytes": 35767
+    },
+    {
+      "path": "en/app/child_chat_consent.png",
+      "sha256": "3619a4fa6bf3b47a3c142e84e2bc6ee6737e89124c69da4c4abff36b5f521012",
+      "bytes": 34855
+    },
+    {
+      "path": "en/app/expense_match_rules.png",
+      "sha256": "b945df6dc63205726d14d37aa6f2e9f1d8dbae64200e3a30dd477cc1b511339c",
+      "bytes": 37497
+    },
+    {
+      "path": "en/app/invoice_history.png",
+      "sha256": "08561b271cb419813e583abbad82dee817b9c5ec97dc3444db3eb915bf389c31",
+      "bytes": 38219
+    },
+    {
+      "path": "en/app/ai_features.png",
+      "sha256": "e868613faadcda96b898843e328493b8fee78224ec30f07a61fd7b9dae506c42",
+      "bytes": 34174
+    },
+    {
+      "path": "en/app/shared_expense_receipts.png",
+      "sha256": "a713478437b9068e21a1f503db65a19fc3d6bd52da00f16fe8190368ff51e6cd",
+      "bytes": 37358
+    },
+    {
+      "path": "en/app/invoice_payment_tests.png",
+      "sha256": "cb1b46d5999b7da25f1d36fe0074dd519c0bd8b74a556822128f2e2ac7ee4c6e",
+      "bytes": 32512
+    },
+    {
+      "path": "en/app/federation_status.png",
+      "sha256": "337c25993122e07e204f4b7dfcdb5ff6971c26756a3345b9610aa6019c288fc1",
+      "bytes": 36564
+    },
+    {
+      "path": "en/app/expense_review_accounting.png",
+      "sha256": "6c70fad09bce5f3098385fbdc67742782c167ce0f20b3dc26925917b8d31c21e",
+      "bytes": 33969
+    },
+    {
+      "path": "en/app/team_push_delivery.png",
+      "sha256": "5f4d3506de8e6739d043d5ed08c73f8be3ffd60e9a0e7982455df89ce5d119ee",
+      "bytes": 30742
+    },
+    {
+      "path": "en/web/login.png",
+      "sha256": "ee7b25c46be5c575cf52c7824cad66e3dcbb4112b168ce5b9438986aa262a1b8",
+      "bytes": 34940
+    },
+    {
+      "path": "en/web/expense.png",
+      "sha256": "8a3daedec652dd1a7f2fe77329a5ee9ecfae2a766541fdfe366facac7fb8718c",
+      "bytes": 35107
+    },
+    {
+      "path": "en/web/profile.png",
+      "sha256": "39688a0866c1fc61a8b11e43357e964e6735af6d9153a1252c5dbcad26c04a17",
+      "bytes": 36698
+    },
+    {
+      "path": "en/web/tenants.png",
+      "sha256": "081bdf2e64209fa8471e9368d92e009932300bf2d1b4479256b8378f4d796f43",
+      "bytes": 34532
+    },
+    {
+      "path": "en/web/chat.png",
+      "sha256": "037c99d8c0bf97d06f26e79f126d9d81fcfcb5bae4163cf51070afeba73467c5",
+      "bytes": 37019
+    },
+    {
+      "path": "en/web/translation.png",
+      "sha256": "b784ec7b8eca42e26a4beb85cbd9105d36f708b370292314dbb0bd62fd0f48ab",
+      "bytes": 40462
+    },
+    {
+      "path": "en/web/planning.png",
+      "sha256": "17a1ee33779a4b01601d955d57febb8135bdf77fa7b564366328e7a74a9579e8",
+      "bytes": 38467
+    },
+    {
+      "path": "en/web/teams.png",
+      "sha256": "f4341b60533dbaeceb67d6869b9f49891d412a280df9a604c52b8fe052f7e85f",
+      "bytes": 37558
+    },
+    {
+      "path": "en/web/members.png",
+      "sha256": "056e72c787c15d2b08260132be314d7607aa4d9fb374f9e1c728acf1c1f35db6",
+      "bytes": 37972
+    },
+    {
+      "path": "en/web/membership.png",
+      "sha256": "158c3acf0d76f28915c30870c0f3e8980180b6daa8e2dab459181d6b60c59805",
+      "bytes": 37459
+    },
+    {
+      "path": "en/web/wallet.png",
+      "sha256": "e8225a777bfbda9647d422a6d53d2e07c65153e85540490a611603cc9dd194cc",
+      "bytes": 38103
+    },
+    {
+      "path": "en/web/events.png",
+      "sha256": "92dd6a1fd947f44d6257712a491e0fca48af48fbe2a759953dfa6fede8638f4b",
+      "bytes": 37227
+    },
+    {
+      "path": "en/web/reservations.png",
+      "sha256": "7f6c013878aa4ee9d5bc3368c60d124497dbdc4abe50a0a24183d052bb255e20",
+      "bytes": 36446
+    },
+    {
+      "path": "en/web/documents.png",
+      "sha256": "4263dda0ed9ca651de2429e777252cc5131f432d244f7ea74e2ede2497c895a1",
+      "bytes": 36913
+    },
+    {
+      "path": "en/web/keyboxes.png",
+      "sha256": "36fe8c0e0f44cff6b74fdabec4e90a3695d288c56e81dd56cc1f6008d3d358e7",
+      "bytes": 38113
+    },
+    {
+      "path": "en/web/notifications.png",
+      "sha256": "20c58dfeedaf8b7c690e5beb196b1f83a8d612ec2ab14813876f9b092afc604f",
+      "bytes": 35923
+    },
+    {
+      "path": "en/web/push.png",
+      "sha256": "0164a436c158d9ae1bd18eff89ffb7a06101cc6232b7ecf88d619e8b13c30a72",
+      "bytes": 38578
+    },
+    {
+      "path": "en/web/diagnostics.png",
+      "sha256": "60ef7909fe56014c19d035c256e1518cb46b1dc3774cc94c104758a1001b32d2",
+      "bytes": 33641
+    },
+    {
+      "path": "en/web/access.png",
+      "sha256": "9f56cdbffc4a2cc547b081bd893aabc8ef722f8d5920d9af181ebe5e9c96bd70",
+      "bytes": 36222
+    },
+    {
+      "path": "en/web/season.png",
+      "sha256": "c94f9255ca550a9d441319be737fb13b27f126ad59dfb540bb4ba2792699172b",
+      "bytes": 37925
+    },
+    {
+      "path": "en/web/training.png",
+      "sha256": "625dea08a2d7213ce1b6aaa3c14cdc81dc26c1fe8cfda894f80c0f5731956ff1",
+      "bytes": 33881
+    },
+    {
+      "path": "en/web/contributions.png",
+      "sha256": "f8145fcf28bd97befd4ee28ab52c8977dfe8391f2300d39ec0ded770a6098529",
+      "bytes": 39787
+    },
+    {
+      "path": "en/web/billing.png",
+      "sha256": "c07cc2132d6c08f99bae105ae3e4de10f39b2ce433f84c8f4c893f1beeb9d62a",
+      "bytes": 40482
+    },
+    {
+      "path": "en/web/announcements.png",
+      "sha256": "bd159fada9060353c292843aa8df2915d057be50af12c396d90b44ac9762f982",
+      "bytes": 36145
+    },
+    {
+      "path": "en/web/document_series.png",
+      "sha256": "6844e9e624a817c6fde23548efabfb6886727c8ca46156f967c1c6e8734bc50d",
+      "bytes": 37553
+    },
+    {
+      "path": "en/web/social.png",
+      "sha256": "a378509110e65dfc10df71ce2f7d3495f91a85725a31ef50466939f9f24525e2",
+      "bytes": 39847
+    },
+    {
+      "path": "en/web/campaigns.png",
+      "sha256": "28a5e998b2ae7ce401c427b2402d9e882b11d845e0c8a6f1d625a84797a1a3a2",
+      "bytes": 40199
+    },
+    {
+      "path": "en/web/integrations.png",
+      "sha256": "2f4ac16e27bb93bfabfcd2eb687bf1621ff2b4e71e67698a12179c060d6ecfee",
+      "bytes": 37648
+    },
+    {
+      "path": "en/web/facilities.png",
+      "sha256": "00a819b3022091e05855f1312ee2991e24e8c5915cfce799edc1712b4e7911df",
+      "bytes": 35740
+    },
+    {
+      "path": "en/web/material_returns.png",
+      "sha256": "f54a4df0ac8a9e7720c94e554736f143c746b2faa7f2b51055b2a86e9fb1d5a3",
+      "bytes": 32551
+    },
+    {
+      "path": "en/web/sponsor_runs.png",
+      "sha256": "4809255fe5720bdb11dd63b5cd8bac37556dc250d346fe6b0a5178c029d906b7",
+      "bytes": 34587
+    },
+    {
+      "path": "en/web/veo.png",
+      "sha256": "d20af2a13dd6de21843466eac2e4e63d6a4b2d073b0c88a98ee7b3c8754dcf08",
+      "bytes": 36293
+    },
+    {
+      "path": "en/web/challenge.png",
+      "sha256": "69820fbc23efbce75c867685038d00076fec3d9bc30ca0a032070f85a46fff33",
+      "bytes": 36852
+    },
+    {
+      "path": "en/web/staff_functions.png",
+      "sha256": "abfb21dea93ff38b86437d4464a26be93dfbca2fae706684c01ab629d5068199",
+      "bytes": 36629
+    },
+    {
+      "path": "en/web/website.png",
+      "sha256": "0d4672b7f99a95473b94ccebe196e7a261a842d172543d743423b5df96a2615c",
+      "bytes": 37500
+    },
+    {
+      "path": "en/web/reports.png",
+      "sha256": "895b58020ac7ac14eccf799dca80159ed8b275de024740f38020db777974d37a",
+      "bytes": 34523
+    },
+    {
+      "path": "en/web/families.png",
+      "sha256": "cdce6d254f60ffcb43af869362b2eb23bd4abfd035742a26856f52e149ea0884",
+      "bytes": 36862
+    },
+    {
+      "path": "en/web/competitions.png",
+      "sha256": "1bfe2786e298ad826d070d6480b6e91e00bee973734e36ab53ef6daf493f75ff",
+      "bytes": 35989
+    },
+    {
+      "path": "en/web/signage.png",
+      "sha256": "a80b99e5bcd515ae84d6c359dc91401abace5bab7e4398e32341825adef44de2",
+      "bytes": 35316
+    },
+    {
+      "path": "en/web/sponsors.png",
+      "sha256": "ab8aec96122ce135d6a4e2aa5161ae0c46fb40cac633176a4823fd23276383ed",
+      "bytes": 34634
+    },
+    {
+      "path": "en/web/synchronisation.png",
+      "sha256": "686b41dba9671d36565356e82b86af6e50ed81b04d8b3a43849acee4254f19e8",
+      "bytes": 36659
+    },
+    {
+      "path": "en/web/work_inbox.png",
+      "sha256": "842e9fbb1e09110585978d9c27d865d588067d98b0620b3130e09ef6ef0eb05b",
+      "bytes": 36888
+    },
+    {
+      "path": "en/web/catalogs.png",
+      "sha256": "21b9dc37aef4c55d538be2af8b1d18847f4849073ccefe50d5f28db436f9b314",
+      "bytes": 35510
+    },
+    {
+      "path": "en/web/message_templates.png",
+      "sha256": "57a218399f30cdcde6723b60e12adbb15b7708846fb869595a3960a12de30820",
+      "bytes": 35694
+    },
+    {
+      "path": "en/web/material_inventory.png",
+      "sha256": "14722120d2bd0fc3de70e2facf8a540532bb2bd065323fb458d651d8fb6db6be",
+      "bytes": 32498
+    },
+    {
+      "path": "en/web/clubhouse_requests.png",
+      "sha256": "60db57384794037a9766a0fead40d0be3ceec496089978fa7147aec3368586f3",
+      "bytes": 32539
+    },
+    {
+      "path": "en/web/training_changes.png",
+      "sha256": "dd083f6e498461e1177069759279ff570b3d7b093b8d4461a169dc69bfb9a746",
+      "bytes": 32937
+    },
+    {
+      "path": "en/web/representatives_billing.png",
+      "sha256": "a319515a7fee4caf49d6e09aea7756da476e6ce288c8a4b8f9659daeeea58f73",
+      "bytes": 33340
+    },
+    {
+      "path": "en/web/event_checkin.png",
+      "sha256": "c7505eed1663e77031d4a6b7ad467d4ff0b66ff31d36c49ff2bc88081f357cfa",
+      "bytes": 34003
+    },
+    {
+      "path": "en/web/module_availability.png",
+      "sha256": "8b02c660eb80533470c988526f363d47087cb8453e67f6cd55338cdc64fdd382",
+      "bytes": 33842
+    },
+    {
+      "path": "en/web/account_security.png",
+      "sha256": "9c1d9700ac1ad024481116650c9675a89f11a0b47077c02caddd16977b7a56e0",
+      "bytes": 36109
+    },
+    {
+      "path": "en/web/module_management.png",
+      "sha256": "d507c7963f6a9ee2f32c6a2449f63691561dceea0849c46d64a96cdd294a1d81",
+      "bytes": 34864
+    },
+    {
+      "path": "en/web/material_stocktaking.png",
+      "sha256": "35866d6e97c3a7b248019aeec61c389fa7f654a536cd5bc7708a86ff05270ce2",
+      "bytes": 37531
+    },
+    {
+      "path": "en/web/clubhouse_menu_import.png",
+      "sha256": "5f9fa92782a6fc0a7eb46f753437194d87f09bf02871d3739a870303b897d375",
+      "bytes": 33982
+    },
+    {
+      "path": "en/web/contribution_decisions.png",
+      "sha256": "f38cba4d802efcec7e48d6bc604bec43f4c6dad388334df7641981a842133bae",
+      "bytes": 36657
+    },
+    {
+      "path": "en/web/migration_reviews.png",
+      "sha256": "df7cbf854ab4207d983875f933fe4593e5e04f87596f126cd28e61713ccb5c16",
+      "bytes": 34391
+    },
+    {
+      "path": "en/web/approval_context.png",
+      "sha256": "111cc57c3ec60876dd97263a7aa640abaf975613535a71b37a45c29addf1ebda",
+      "bytes": 34291
+    },
+    {
+      "path": "en/web/team_automation.png",
+      "sha256": "4e41bf616fc8cc405ff2c699567e6cf2c08a8da002753fbe98415f153deea8bd",
+      "bytes": 35311
+    },
+    {
+      "path": "en/web/provider_settings.png",
+      "sha256": "83bc9c7cdd17072beb1b438adea872cb12c367d5f556a62357d6ee7927c9765f",
+      "bytes": 35978
+    },
+    {
+      "path": "en/web/owner_workspace.png",
+      "sha256": "0066d5b8b6009122eacbee4b5be95b1459c2d33870213d384d30fc202fffc88e",
+      "bytes": 36969
+    },
+    {
+      "path": "en/web/registration_access.png",
+      "sha256": "9b6708b8a96f4385a8ba98cc7e731ca1443e4fcbafb95cae068ad32a7155026c",
+      "bytes": 33204
+    },
+    {
+      "path": "en/web/representative_access.png",
+      "sha256": "2ec9f2075ef072853d569ca0af24683602060729cc65338cda05999522af71fd",
+      "bytes": 37357
+    },
+    {
+      "path": "en/web/privacy_requests.png",
+      "sha256": "dae7b79e8790c55ce67d5c82a160d36d88cd8df35e29327d42de710a130643b6",
+      "bytes": 37225
+    },
+    {
+      "path": "en/web/child_chat_consent.png",
+      "sha256": "f5b896acc0def44550092f2dda3f40e68ff952d3cbcbc0c789bd3024666c50d8",
+      "bytes": 36408
+    },
+    {
+      "path": "en/web/expense_match_rules.png",
+      "sha256": "c3139b46f3c25d5d2bd4a8fcdb616453b169d7976e495a60da6539fafe958f94",
+      "bytes": 38998
+    },
+    {
+      "path": "en/web/invoice_history.png",
+      "sha256": "17a5096b4e716b82af77ddbcefda502532eafbdfe4f046262921bfe25e5e4155",
+      "bytes": 39737
+    },
+    {
+      "path": "en/web/ai_features.png",
+      "sha256": "15f16cd27d35cf60c698cd7ac623fe1c8395a980eab0fdcf0199d3472e3d5a3e",
+      "bytes": 35729
+    },
+    {
+      "path": "en/web/admission_process.png",
+      "sha256": "0d1dff8b0e329ad89426f8554d200fdd76318a5358c985f8455e2170357de0c8",
+      "bytes": 45074
+    },
+    {
+      "path": "en/web/admission_contributions.png",
+      "sha256": "0aaf7d2e98a549d1f84b3e51bbfae78a7ff9c1bca016dd580892843ecc53188b",
+      "bytes": 35232
+    },
+    {
+      "path": "en/web/registration_list.png",
+      "sha256": "0a2be99351ec955e42dd57bfb2af543cf6c6e1e6de8fb0bbe2f07e7bd01622fb",
+      "bytes": 34329
+    },
+    {
+      "path": "en/web/ai_management.png",
+      "sha256": "f87f8cfd5582b549c628da4c18e5e6ea2eba2b5b233259b7d92ec6aaed775f2f",
+      "bytes": 39748
+    },
+    {
+      "path": "en/web/ai_costs.png",
+      "sha256": "744f6232298c453fcd8905aa53355a77f7116db766f0b63810ab7796aa6edb68",
+      "bytes": 39008
+    },
+    {
+      "path": "en/web/accounting_integrations.png",
+      "sha256": "727ba6200d718222a599b4bda611d03b4e0ddf954f2b610aecc3ad2f66f4f370",
+      "bytes": 36948
+    },
+    {
+      "path": "en/web/invoice_assistant.png",
+      "sha256": "dbc235f1e8b593bb6522370ecccf688fcd02129e5b27d14c51a471eaadc9c953",
+      "bytes": 34856
+    },
+    {
+      "path": "en/web/payment_setup.png",
+      "sha256": "5a593a25b0e6f8ed853b78c292a7d27b475cd8ba5f5d43860c90807b6e1df439",
+      "bytes": 35490
+    },
+    {
+      "path": "en/web/clubhouse_menu_images.png",
+      "sha256": "901687e85b6d5e75d085631c95cb8de94f597b6ed86dffe813d8e291a56cf396",
+      "bytes": 35183
+    },
+    {
+      "path": "en/web/clubhouse_screen.png",
+      "sha256": "389398d372aefcbd2954198bb949922c3855124c33e147bee5db58c7840e3953",
+      "bytes": 33577
+    },
+    {
+      "path": "en/web/expense_review_accounting.png",
+      "sha256": "aed03584658782a141ad266c100011d7141f8fa98cb777fd72a32d2b940ef351",
+      "bytes": 35510
+    },
+    {
+      "path": "en/web/team_push_delivery.png",
+      "sha256": "3861ed088f8f6419f5d6612dc9b7c25f70253f021d8b3d6a5409546670dbc904",
+      "bytes": 32239
+    },
+    {
+      "path": "en/web/web_social_signin.png",
+      "sha256": "c8e50e23dd8cdee8d697eb4491ba84b7df373a3548fbaca70ef944e7323e24cb",
+      "bytes": 31573
+    },
+    {
+      "path": "en/web/help_and_calendar.png",
+      "sha256": "2f4bcd6d6c9402ad2d715844dda9ce67ccaa8c951f767d35117e443891aa2c96",
+      "bytes": 32165
+    },
+    {
+      "path": "en/web/accounting_contact_changes.png",
+      "sha256": "e09db89f0ec470af3e2e948c2d072dba422053a542838d823864eca5b12f6c46",
+      "bytes": 32085
+    }
+  ],
+  "guide_counts_per_locale": {
+    "app": 46,
+    "web": 82
+  }
+}

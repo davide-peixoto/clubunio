@@ -1,6 +1,6 @@
 # ClubUnio-Wiki für App und Webverwaltung
 
-## Inhaltspflege 22.12.2026 – im Repository vorbereitet
+## Inhaltspflege 22.12.2026 – Stage und PROD ausgeliefert
 
 46 App- und 82 Web-Anleitungen je DE/EN (128 Themen, 256 Sprachfassungen).
 Neue Anleitungen erklären aktuelle SFV-Belegprüfung/Dressreinigung,
@@ -11,7 +11,9 @@ und Geräteanzeige, Freigabe und Bankzahlung sowie Web- und App-Anmeldung.
 
 256 Schrittübersichten mit dem bestehenden Generator reproduziert;
 14 neue PNGs im Ergänzungsinventar CLUBUNIO-WIKI-EXTENSION-20261222-MANIFEST.json.
-Videos bleiben pausiert. Diese Inhaltspflege wurde noch nicht live ausgeliefert.
+Videos bleiben pausiert. Stage und PROD sind aktualisiert: je 1’038 native und 269 HTTPS-Prüfungen
+erfolgreich. DEV war kein Ziel dieses Releases.
+[Releasebeleg und Rückweg](CLUBUNIO-HELP-RELEASE-20261222.md).
 [Quellen, Prüfung und Auslieferungsplan](CLUBUNIO-HELP-UPDATE-20261222.md).
 
 

@@ -1,0 +1,64 @@
+{
+  "release_id": "56b9579b6c61437ab14d2f770f5df8cd",
+  "proof": {
+    "status": "passed",
+    "schema_sha256": "b1bb19dbc02b9b22e0d4d4c813d6f98bfc685a80e325840b705a3d7e5bc311af",
+    "backup_sha256": "3590db35cbda97a9d0ef8499bb43fa4b97527197fb091d90674e73a299004eda",
+    "native_checks": 370,
+    "changed_tables": [],
+    "live_writes": false,
+    "source": "clubunio_prod",
+    "plan_sha256": "43ef4c12d86db30f4e12c59b01a73fa33d9c2568908a030c03ea0d26ce961b90",
+    "release_id": "56b9579b6c61437ab14d2f770f5df8cd",
+    "source_commit": "f7886d7b7e3bc7ddafb7787540002e377121c78e",
+    "completed_utc": "2026-12-22T17:56:29.824855+00:00",
+    "gate_sha256": "a07fbd85f99d607223a134e51335f61fa62c1dd30f2dd8eb9dce89d987df640b",
+    "runtime_baseline_mismatches": []
+  },
+  "activated": {
+    "status": "activated",
+    "proof_sha256": "1df6fbe9874e4e27c4801f339eb54d42e04880f74faedc2997826ab3cd4e30be",
+    "baseline_sha256": "6ce6dd20824faaddf634e62e858c2f8e058e320106fa00e8cd13b9925e22d9ae"
+  },
+  "cleanup": {
+    "pending": []
+  },
+  "targets": {
+    "stage": {
+      "passed": true,
+      "files": 266,
+      "qa": {
+        "passed": true,
+        "counts": {
+          "app": 46,
+          "web": 82
+        },
+        "checks": 1038,
+        "database_writes": 0
+      },
+      "backup": "/root/clubunio-releases/help-library-20261222/before-stage-10616ae8d6a44e8695238e43ebb516a2",
+      "config_and_routes_unchanged": true,
+      "database_writes": 0,
+      "https_checks": 269,
+      "verified_image_hashes": 256
+    },
+    "prod": {
+      "passed": true,
+      "files": 266,
+      "qa": {
+        "passed": true,
+        "counts": {
+          "app": 46,
+          "web": 82
+        },
+        "checks": 1038,
+        "database_writes": 0
+      },
+      "backup": "/root/clubunio-releases/help-library-20261222/before-prod-6d6ad2e1649942ac837e282492c37e0d",
+      "config_and_routes_unchanged": true,
+      "database_writes": 0,
+      "https_checks": 269,
+      "verified_image_hashes": 256
+    }
+  }
+}
