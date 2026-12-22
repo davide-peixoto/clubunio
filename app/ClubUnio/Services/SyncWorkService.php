@@ -87,7 +87,7 @@ class SyncWorkService
             if (in_array($operation, self::BEXIO_OPERATIONS, true)) {
                 AccountingProvider::require($tenant, AccountingProvider::BEXIO);
                 try {
-                    $hash = app(BexioSandboxFixtureService::class)->optionalConnectionHash($tenant);
+                    $hash = $this->connectionBinding($tenant, $operation);
                 } catch (DecryptException|\JsonException $error) {
                     if ($operation !== 'member_contact') {
                         throw $error;
@@ -186,7 +186,7 @@ class SyncWorkService
             abort_if($row->state === 'running' && $row->lease_until && now()->isBefore($row->lease_until), 409, __('Auftrag wird bereits bearbeitet.'));
             abort_if($row->state === 'closed' && $revision !== null, 409, __('Abgeschlossener Auftrag bleibt im Protokoll.'));
             abort_unless($row->connection_hash === null || hash_equals($row->connection_hash,
-                app(BexioSandboxFixtureService::class)->optionalConnectionHash($tenant) ?? ''), 409, __('Verbindung geändert. Auftrag zuerst fachlich prüfen.'));
+                $this->connectionBinding($tenant, $row->operation) ?? ''), 409, __('Verbindung geändert. Auftrag zuerst fachlich prüfen.'));
             $this->table()->where('id', $id)->update(['state' => 'running', 'attempts' => $row->attempts + 1,
                 'revision' => $row->revision + 1, 'lease_token' => $token, 'lease_until' => now()->addMinutes(5)->toIso8601String(), 'updated_at' => now()->toIso8601String()]);
             $this->event($id, $actor, 'started');
@@ -308,6 +308,13 @@ class SyncWorkService
         } else {
             $service->reconcile($actor, $tenant, $id);
         }
+    }
+
+    private function connectionBinding(Tenant $tenant, string $operation): ?string
+    {
+        return $operation === 'invoice_import'
+            ? app(BexioConnectionService::class)->invoiceBinding($tenant)
+            : app(BexioSandboxFixtureService::class)->optionalConnectionHash($tenant);
     }
 
     private function outcome(object $row, mixed $result): ?string

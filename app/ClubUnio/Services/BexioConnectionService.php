@@ -45,17 +45,104 @@ class BexioConnectionService
         return $row ? json_decode(Crypt::decryptString($row->encrypted_value), true, 512, JSON_THROW_ON_ERROR) : [];
     }
 
-    public function connect(Tenant $tenant, array $tokens, string $fingerprint, int $actorId): void
+    public function connect(Tenant $tenant, array $tokens, string $fingerprint, int $actorId, mixed $companyClaim = null): void
     {
-        DB::connection('clubunio')->transaction(function () use ($tenant, $tokens, $fingerprint, $actorId) {
+        abort_unless(self::canManage(Account::find($actorId), $tenant), 403);
+        AccountingProvider::require($tenant, AccountingProvider::BEXIO);
+        $company = self::companyId($companyClaim);
+        $previous = $this->connection($tenant);
+        $binding = $this->invoiceBinding($tenant, $previous);
+        if ($previous !== []) {
+            $expectedCompany = $previous['company_id'] ?? $this->currentCompany($tenant);
+            if (! hash_equals($expectedCompany, $company)) {
+                throw new BexioConnectionCheckFailed('company_mismatch');
+            }
+        }
+        $this->checkInvoiceAccess($tenant, (string) ($tokens['access_token'] ?? ''), $binding);
+
+        DB::connection('clubunio')->transaction(function () use ($tenant, $tokens, $fingerprint, $actorId, $company, $binding, $previous) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             abort_unless(self::canManage(Account::find($actorId), $tenant), 403);
             AccountingProvider::require($tenant, AccountingProvider::BEXIO);
             if (! hash_equals($this->configuration($tenant)['fingerprint'], $fingerprint)) {
                 throw new \RuntimeException('Configuration changed', 409);
             }
-            $this->store($tenant, $tokens, ['fingerprint' => $fingerprint, 'connected_by' => $actorId, 'connected_at' => now()->toIso8601String()]);
+            $current = $this->connection($tenant);
+            foreach (['connected_at', 'authorization_id', 'fingerprint', 'company_id', 'invoice_binding'] as $key) {
+                abort_unless(($current[$key] ?? null) === ($previous[$key] ?? null), 409);
+            }
+            $this->store($tenant, $tokens, [
+                'fingerprint' => $fingerprint, 'connected_by' => $actorId, 'connected_at' => now()->toIso8601String(),
+                'authorization_id' => (string) \Illuminate\Support\Str::uuid(), 'company_id' => $company,
+                'invoice_binding' => $binding ?? hash('sha256', "bexio-invoices\0".$tenant->id."\0".$company),
+            ]);
         });
+    }
+
+    public function invoiceBinding(Tenant $tenant, ?array $connection = null): ?string
+    {
+        $connection ??= $this->connection($tenant);
+        if (isset($connection['company_id'], $connection['invoice_binding'])) {
+            return $connection['invoice_binding'];
+        }
+        if (empty($connection['fingerprint']) || empty($connection['connected_at'])) {
+            return null;
+        }
+
+        return hash('sha256', $connection['fingerprint']."\0".$connection['connected_at']);
+    }
+
+    private static function companyId(mixed $id): string
+    {
+        if ((! is_int($id) && ! is_string($id)) || ! preg_match('/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/D', (string) $id)) {
+            throw new BexioConnectionCheckFailed('company_unverified');
+        }
+
+        return (string) $id;
+    }
+
+    private function currentCompany(Tenant $tenant): string
+    {
+        try {
+            $response = Http::withToken($this->accessToken($tenant))->acceptJson()->connectTimeout(5)->timeout(10)
+                ->withoutRedirecting()->get(BexioOidcClient::PROVIDER.'/protocol/openid-connect/userinfo');
+            if ($response->successful()) {
+                return self::companyId($response->json('company_id'));
+            }
+        } catch (\RuntimeException|\Illuminate\Http\Client\ConnectionException) {
+            // Older grants with no verified company require review.
+        }
+
+        throw new BexioConnectionCheckFailed('company_unverified');
+    }
+
+    private function checkInvoiceAccess(Tenant $tenant, string $token, ?string $binding): void
+    {
+        try {
+            $db = DB::connection('clubunio');
+            $sample = $binding && $db->getSchemaBuilder()->hasTable('clubora.bexio_invoice_imports')
+                ? $db->table('clubora.bexio_invoice_imports as imported')
+                    ->join('clubora.invoices as invoice', fn ($join) => $join->on('invoice.tenant_id', 'imported.tenant_id')
+                        ->on('invoice.id', 'imported.invoice_id')->on('invoice.member_id', 'imported.member_id')
+                        ->on('invoice.bexio_invoice_id', 'imported.remote_id'))
+                    ->where('imported.tenant_id', $tenant->id)->where('imported.connection_hash', $binding)
+                    ->whereIn('imported.state', ['preserved', 'mirrored'])->where('invoice.active', true)
+                    ->orderByDesc('imported.id')->value('imported.remote_id')
+                : null;
+            if ($sample === null) {
+                $result = Http::withToken($token)->acceptJson()->connectTimeout(5)->timeout(10)->withoutRedirecting()
+                    ->get('https://api.bexio.com/2.0/kb_invoice', ['limit' => 1]);
+                if (! $result->successful() || ! is_array($result->json()) || ! array_is_list($result->json())) {
+                    throw new BexioConnectionCheckFailed('invoice_access');
+                }
+                $sample = $result->json('0.id');
+            }
+            if ($sample !== null) {
+                app(BexioInvoiceImportClient::class)->readPdfWithToken($token, BexioInvoiceImportClient::id($sample));
+            }
+        } catch (\RuntimeException|\Illuminate\Http\Client\ConnectionException) {
+            throw new BexioConnectionCheckFailed('invoice_access');
+        }
     }
 
     public function accessToken(Tenant $tenant, ?string $rejectedToken = null): string
@@ -105,7 +192,9 @@ class BexioConnectionService
             || (int) $tokens['expires_in'] <= 0) {
             throw new \RuntimeException('Invalid token lifetime/type', 502);
         }
-        $data = array_intersect_key($metadata, array_flip(['fingerprint', 'connected_by', 'connected_at']));
+        $data = array_intersect_key($metadata, array_flip([
+            'fingerprint', 'connected_by', 'connected_at', 'authorization_id', 'company_id', 'invoice_binding',
+        ]));
         $data += ['access_token' => $tokens['access_token'], 'refresh_token' => $tokens['refresh_token'],
             'expires_at' => time() + (int) $tokens['expires_in'], 'refreshed_at' => now()->toIso8601String()];
         $row = Setting::where('tenant_id', $tenant->id)->where('area', 'bexio')->where('key', self::CONNECTION_KEY)->first() ?? new Setting;

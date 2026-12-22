@@ -426,7 +426,9 @@ class ClubUnioTest extends TestCase
                 'label' => $key, 'value_type' => 'string', 'is_secret' => true, 'enabled' => false, 'encrypted_value' => Crypt::encryptString($value)]);
         }
         $bexio = app(BexioConnectionService::class);
-        $bexio->connect($this->own, ['access_token' => 'fixture-token', 'refresh_token' => 'fixture-refresh', 'expires_in' => 3600, 'token_type' => 'Bearer'], $bexio->configuration($this->own)['fingerprint'], $this->actor->id);
+        Http::fake(['https://api.bexio.com/2.0/kb_invoice*' => Http::response([])]);
+        $bexio->connect($this->own, ['access_token' => 'fixture-token', 'refresh_token' => 'fixture-refresh', 'expires_in' => 3600, 'token_type' => 'Bearer'], $bexio->configuration($this->own)['fingerprint'], $this->actor->id, 123);
+        Http::swap(new Factory);
         Http::preventStrayRequests();
         Http::fake(['api.bexio.com/*' => Http::response(['content' => base64_encode('%PDF-1.7 fixture')])]);
         $url = route('clubunio.workspace.invoices.pdf', ['invoice' => $invoice->id, 'source' => 'bexio']);

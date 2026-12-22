@@ -85,7 +85,7 @@ class BexioConnectionTest extends TestCase
         $key = RSA::createKey(2048)->withPadding(RSA::SIGNATURE_PKCS1)->withHash('sha256');
         $encode = fn ($v) => rtrim(strtr(base64_encode(is_array($v) ? json_encode($v) : $v), '+/', '-_'), '=');
         $claims = array_replace(['iss' => BexioOidcClient::PROVIDER, 'sub' => 'fixture-user', 'aud' => 'test-client',
-            'iat' => time(), 'exp' => time() + 300, 'nonce' => $query['nonce']], $overrides);
+            'iat' => time(), 'exp' => time() + 300, 'nonce' => $query['nonce'], 'company_id' => 123], $overrides);
         $body = $encode(['alg' => 'RS256', 'kid' => 'test-key']).'.'.$encode($claims);
         $jwt = $body.'.'.$encode($key->sign($body));
         $jwks = json_decode($key->getPublicKey()->toString('JWK'), true);
@@ -93,6 +93,7 @@ class BexioConnectionTest extends TestCase
         Http::fake([
             BexioOidcClient::TOKEN_ENDPOINT => Http::response(['id_token' => $jwt, 'access_token' => 'new-access', 'refresh_token' => 'new-refresh', 'expires_in' => 3600, 'token_type' => 'Bearer']),
             BexioOidcClient::PROVIDER.'/protocol/openid-connect/certs' => Http::response($jwks),
+            'https://api.bexio.com/2.0/kb_invoice*' => Http::response([]),
         ]);
     }
 
@@ -108,7 +109,7 @@ class BexioConnectionTest extends TestCase
         $this->get($url)->assertSessionHas('notice');
         $this->assertSame('new-refresh', $this->service->connection($this->tenant)['refresh_token']);
         $this->get($url)->assertStatus(400);
-        Http::assertSentCount(2);
+        Http::assertSentCount(3);
     }
 
     public function test_central_routes_reject_foreign_tenant_and_revoked_admin(): void
@@ -139,10 +140,10 @@ class BexioConnectionTest extends TestCase
         $this->get($url)->assertRedirect()->assertSessionHas('notice');
         $this->assertSame('new-access', $this->service->accessToken($this->tenant));
         $this->assertSame('new-refresh', $this->service->connection($this->tenant)['refresh_token']);
-        Http::assertSentCount(2);
+        Http::assertSentCount(3);
         Http::assertSent(fn ($request) => $request->url() === BexioOidcClient::TOKEN_ENDPOINT && str_contains($request->body(), 'code_verifier='));
         $this->get($url)->assertSessionHas('connection_error');
-        Http::assertSentCount(2);
+        Http::assertSentCount(3);
         $legacy = Setting::where('tenant_id', $this->tenant->id)->where('key', 'BEXIO_REFRESH_TOKEN')->first();
         $this->assertSame('NEVER-ROTATE-LEGACY', Crypt::decryptString($legacy->encrypted_value));
     }
@@ -168,7 +169,10 @@ class BexioConnectionTest extends TestCase
 
     public function test_refresh_rotates_atomically_and_reuses_new_token_after_concurrent_401(): void
     {
-        $this->service->connect($this->tenant, ['access_token' => 'expired', 'refresh_token' => 'old-refresh', 'expires_in' => 1, 'token_type' => 'Bearer'], $this->service->configuration($this->tenant)['fingerprint'], $this->actor->id);
+        Http::fake(['https://api.bexio.com/2.0/kb_invoice*' => Http::response([])]);
+        $this->service->connect($this->tenant, ['access_token' => 'expired', 'refresh_token' => 'old-refresh', 'expires_in' => 1, 'token_type' => 'Bearer'], $this->service->configuration($this->tenant)['fingerprint'], $this->actor->id, 123);
+        Http::swap(new \Illuminate\Http\Client\Factory);
+        Http::preventStrayRequests();
         Http::fake([BexioOidcClient::TOKEN_ENDPOINT => Http::response(['access_token' => 'rotated', 'refresh_token' => 'rotated-refresh', 'expires_in' => 3600, 'token_type' => 'Bearer'])]);
         $this->assertSame('rotated', $this->service->accessToken($this->tenant));
         $this->assertSame('rotated', $this->service->accessToken($this->tenant, 'expired'));
@@ -207,7 +211,8 @@ class BexioConnectionTest extends TestCase
 
     public function test_failed_refresh_does_not_replace_previous_connection(): void
     {
-        $this->service->connect($this->tenant, ['access_token' => 'expired', 'refresh_token' => 'own-refresh', 'expires_in' => 1, 'token_type' => 'Bearer'], $this->service->configuration($this->tenant)['fingerprint'], $this->actor->id);
+        Http::fake(['https://api.bexio.com/2.0/kb_invoice*' => Http::response([])]);
+        $this->service->connect($this->tenant, ['access_token' => 'expired', 'refresh_token' => 'own-refresh', 'expires_in' => 1, 'token_type' => 'Bearer'], $this->service->configuration($this->tenant)['fingerprint'], $this->actor->id, 123);
         $before = $this->service->connection($this->tenant);
         Http::fake([BexioOidcClient::TOKEN_ENDPOINT => Http::response(['error' => 'invalid_grant'], 400)]);
         try {

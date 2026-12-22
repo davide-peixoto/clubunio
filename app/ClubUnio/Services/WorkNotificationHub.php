@@ -16,6 +16,13 @@ class WorkNotificationHub
     {
         try{
             $id=(int)$row->object_id;
+            if ($row->object_type === 'bexio_connection' && $id === (int) $tenant->id) {
+                $role = $actor->tenants()->whereKey($tenant->id)->first()?->pivot?->role;
+                if ($actor->active && ! $actor->api_only && in_array($role, ['office', 'admin'], true)) {
+                    return ['label' => trans('bexio_connection.title'), 'url' => $role === 'admin'
+                        ? route('clubunio.bexio.show') : \App\ClubUnio\Pages\MyClub::getUrl()];
+                }
+            }
             if($row->object_type==='clubhouse_request'){
                 app(ClubhouseRequestNotifications::class)->target($actor,$tenant,$id,false);
                 return ['label'=>trans('clubhouse_notifications.request',['id'=>$id]),

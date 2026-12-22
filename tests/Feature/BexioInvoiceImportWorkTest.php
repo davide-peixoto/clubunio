@@ -4,9 +4,9 @@ namespace Tests\Feature;
 
 use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Tenant;
+use App\ClubUnio\Services\BexioConnectionService;
 use App\ClubUnio\Services\BexioInvoiceImportService;
 use App\ClubUnio\Services\BexioInvoiceImportWorkService;
-use App\ClubUnio\Services\BexioSandboxFixtureService;
 use App\ClubUnio\Services\SyncWorkService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -47,9 +47,7 @@ SQL);
         $this->actor = new Account;
         $this->actor->forceFill(['active' => true, 'api_only' => false, 'username' => 'synthetic@example.invalid'])->save();
         $this->db->table('clubora.tenant_accounts')->insert(['tenant_id' => $this->tenant->id, 'account_id' => $this->actor->id, 'role' => 'admin']);
-        $this->mock(BexioSandboxFixtureService::class, function ($mock) {
-            $mock->shouldReceive('optionalConnectionHash', 'connectionHash')->andReturn('bound-test-connection');
-        });
+        $this->mock(BexioConnectionService::class)->shouldReceive('invoiceBinding')->andReturn('bound-test-connection');
         $this->work = app(BexioInvoiceImportWorkService::class);
     }
 

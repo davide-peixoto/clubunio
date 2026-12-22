@@ -22,7 +22,7 @@ class BexioInvoiceImportWorkService
             return false;
         }
         try {
-            return app(BexioSandboxFixtureService::class)->optionalConnectionHash($tenant) !== null;
+            return app(BexioConnectionService::class)->invoiceBinding($tenant) !== null;
         } catch (DecryptException|\JsonException) {
             return false;
         }
@@ -35,7 +35,7 @@ class BexioInvoiceImportWorkService
         return DB::connection('clubunio')->transaction(function () use ($actor, $tenant) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             abort_unless($this->available($actor, $tenant), 403);
-            $hash = app(BexioSandboxFixtureService::class)->connectionHash($tenant);
+            $hash = (app(BexioConnectionService::class)->invoiceBinding($tenant) ?? abort(409));
             $work = app(SyncWorkService::class)->table()->where('tenant_id', $tenant->id)->where('operation', 'invoice_import')
                 ->where('connection_hash', $hash)->whereIn('state', ['pending', 'running'])->orderBy('id')->first();
             if ($work) {
@@ -59,7 +59,7 @@ class BexioInvoiceImportWorkService
             DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $work) {
                 Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
                 abort_unless($this->available($actor, $tenant), 403);
-                abort_unless(hash_equals($work->connection_hash, app(BexioSandboxFixtureService::class)->connectionHash($tenant)), 409);
+                abort_unless(hash_equals($work->connection_hash, (app(BexioConnectionService::class)->invoiceBinding($tenant) ?? abort(409))), 409);
                 $pending = app(SyncWorkService::class)->table()->where('tenant_id', $tenant->id)->where('operation', 'invoice_import')
                     ->where('connection_hash', $work->connection_hash)->where('state', 'pending')->exists();
                 if (! $pending) {
@@ -76,7 +76,7 @@ class BexioInvoiceImportWorkService
     {
         abort_unless($this->available($actor, $tenant), 403);
         abort_unless($page >= 1 && $page <= 100000, 422);
-        $hash = app(BexioSandboxFixtureService::class)->connectionHash($tenant);
+        $hash = (app(BexioConnectionService::class)->invoiceBinding($tenant) ?? abort(409));
 
         return DB::connection('clubunio')->table('clubora.bexio_invoice_imports')->where('tenant_id', $tenant->id)
             ->where('connection_hash', $hash)->where('state', 'attention')->orderByDesc('id')
@@ -96,7 +96,7 @@ class BexioInvoiceImportWorkService
             || (string) $metadata->remote_id !== (string) $invoice->bexio_invoice_id) {
             return null;
         }
-        $hash = app(BexioSandboxFixtureService::class)->optionalConnectionHash($tenant);
+        $hash = app(BexioConnectionService::class)->invoiceBinding($tenant);
 
         return $hash && hash_equals($metadata->connection_hash, $hash) ? $metadata : null;
     }

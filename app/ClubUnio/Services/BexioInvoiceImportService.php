@@ -43,7 +43,7 @@ class BexioInvoiceImportService
         if ($ids === [] || ! $db->getSchemaBuilder()->hasTable('clubora.bexio_invoice_imports')) {
             return collect();
         }
-        $hash = app(BexioSandboxFixtureService::class)->optionalConnectionHash($tenant);
+        $hash = app(BexioConnectionService::class)->invoiceBinding($tenant);
         if ($hash === null) {
             return collect();
         }
@@ -357,7 +357,9 @@ class BexioInvoiceImportService
         }
         if ($invoice && ! $old?->provider_owned) {
             // A linked native invoice needs exact dispatch evidence or a separately confirmed binding.
-            $verified = $dispatches->contains(fn ($d) => (int) $d->invoice_id === (int) $invoice->id && hash_equals($hash, $d->connection_hash));
+            $authorization = app(BexioSandboxFixtureService::class)->optionalConnectionHash($tenant);
+            $verified = $dispatches->contains(fn ($d) => (int) $d->invoice_id === (int) $invoice->id
+                && (hash_equals($hash, $d->connection_hash) || ($authorization !== null && hash_equals($authorization, $d->connection_hash))));
             // A separately audited operator reconciliation may confirm a legacy binding without inventing a dispatch.
             $verified = $verified || ($old && $old->state === 'preserved' && ! $old->provider_owned
                 && hash_equals($hash, $old->connection_hash) && (string) $old->remote_id === (string) $data['id']

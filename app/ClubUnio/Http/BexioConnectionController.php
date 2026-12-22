@@ -5,10 +5,13 @@ namespace App\ClubUnio\Http;
 use App\ClubUnio\Models\Tenant;
 use App\ClubUnio\Services\AccountingProvider;
 use App\ClubUnio\Services\ActiveTenant;
+use App\ClubUnio\Services\BexioConnectionCheckFailed;
 use App\ClubUnio\Services\BexioConnectionService;
 use App\ClubUnio\Services\BexioOidcClient;
+use App\ClubUnio\Services\LanguagePreferences;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -110,7 +113,8 @@ class BexioConnectionController
             if (! $client->run($query)) {
                 throw new \RuntimeException('Incomplete authorization', 400);
             }
-            $service->connect($tenant, (array) $client->getTokenResponse(), $config['fingerprint'], $request->user('clubunio')->id);
+            $service->connect($tenant, (array) $client->getTokenResponse(), $config['fingerprint'],
+                $request->user('clubunio')->id, $client->getVerifiedClaims('company_id'));
 
             return redirect()->route('clubunio.bexio.show')->with('notice', __('Bexio wurde für :tenant mit ClubUnio verbunden.', ['tenant' => $tenant->name]));
         } catch (\Throwable $error) {
@@ -124,7 +128,7 @@ class BexioConnectionController
     {
         $client = new BexioOidcClient($config['id'], $config['secret'], $request->session(), $prefix);
         $client->setRedirectURL($callback);
-        $client->addScope($config['scopes']);
+        $client->addScope(array_values(array_unique([...$config['scopes'], 'company_profile'])));
 
         return $client;
     }
@@ -149,7 +153,35 @@ class BexioConnectionController
         $reference = (string) Str::uuid();
         Log::warning('clubunio.bexio.connection_failed', ['tenant_id' => $tenant->id, 'reference' => $reference, 'status' => (int) $error->getCode()]);
 
-        return redirect()->route('clubunio.bexio.show')->with('connection_error', __('Bexio konnte für :tenant nicht verbunden werden. Bitte Zugang und freigegebene Callback-Adresse prüfen. Referenz: :reference', ['tenant' => $tenant->name, 'reference' => $reference]))
+        $message = $error instanceof BexioConnectionCheckFailed ? 'bexio_connection.'.$error->reason
+            : 'Bexio konnte für :tenant nicht verbunden werden. Bitte Zugang und freigegebene Callback-Adresse prüfen. Referenz: :reference';
+        if ($error instanceof BexioConnectionCheckFailed) {
+            try {
+                $this->notifyOffice($tenant, $message, $reference);
+            } catch (\Throwable) {
+                Log::warning('clubunio.bexio.connection_notice_failed', ['tenant_id' => $tenant->id, 'reference' => $reference]);
+            }
+        }
+
+        return redirect()->route('clubunio.bexio.show')->with('connection_error', __($message, ['tenant' => $tenant->name, 'reference' => $reference]))
             ->header('Cache-Control', 'private, no-store')->header('Referrer-Policy', 'no-referrer');
+    }
+
+    private function notifyOffice(Tenant $tenant, string $message, string $reference): void
+    {
+        $db = DB::connection('clubunio');
+        $db->transaction(function () use ($db, $tenant, $message, $reference) {
+            Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
+            $accounts = $tenant->accounts()->wherePivotIn('role', ['office', 'admin'])
+                ->where('active', true)->where('api_only', false)->get();
+            foreach ($accounts as $account) {
+                $locale = app(LanguagePreferences::class)->resolve($account->preferred_locale, $tenant->default_locale);
+                $db->table('clubora.notifications')->insert([
+                    'tenant_id' => $tenant->id, 'account_id' => $account->id, 'object_type' => 'bexio_connection', 'object_id' => $tenant->id,
+                    'title' => trans('bexio_connection.title', [], $locale),
+                    'body' => trans($message, ['reference' => $reference], $locale),
+                ]);
+            }
+        });
     }
 }

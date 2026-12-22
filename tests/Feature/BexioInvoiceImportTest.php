@@ -108,6 +108,7 @@ SQL);
         $this->actor = Account::findOrFail(1);
         $this->hash = hash('sha256', 'fixture-fingerprint'."\0".$this->connectedAt);
         $this->mock(BexioConnectionService::class, function ($m) {
+            $m->makePartial();
             $m->shouldReceive('connection')->andReturnUsing(fn () => ['fingerprint' => 'fixture-fingerprint',
                 'connected_at' => $this->connectedAt, 'access_token' => 'synthetic-token', 'expires_at' => time() + 3600]);
             $m->shouldReceive('configuration')->andReturn(['fingerprint' => 'fixture-fingerprint']);
@@ -115,6 +116,9 @@ SQL);
         });
         Http::preventStrayRequests();
         Http::fake(function ($request) {
+            if ($request->url() === BexioOidcClient::PROVIDER.'/protocol/openid-connect/userinfo') {
+                return Http::response(['company_id' => 123]);
+            }
             if ($request->url() === BexioOidcClient::TOKEN_ENDPOINT) {
                 $this->assertSame(1, $this->db->transactionLevel(), 'Only shared OAuth refresh owns its credential transaction');
                 $this->assertSame('POST', $request->method());
@@ -874,6 +878,29 @@ SQL);
         $this->app->instance(BexioConnectionService::class, $service);
     }
 
+    public function test_reauthorizing_same_company_preserves_pdf_and_rejects_other_company(): void
+    {
+        $this->remote(10);
+        $this->useRealTokenRefresh(false);
+        $this->assertSame('completed', $this->runImport()['state']);
+        $invoice = Invoice::firstOrFail();
+        $service = app(BexioConnectionService::class);
+        $tokens = ['access_token' => 'new-access', 'refresh_token' => 'new-refresh', 'token_type' => 'Bearer', 'expires_in' => 3600];
+        $service->connect($this->tenant, $tokens, $this->configurationFingerprint, $this->actor->id, 123);
+        $this->assertSame($this->hash, $service->invoiceBinding($this->tenant));
+        $this->assertNotSame($this->hash, app(BexioSandboxFixtureService::class)->connectionHash($this->tenant));
+        $this->assertSame('%PDF-1.7 synthetic', app(BexioInvoiceImportService::class)->pdf($this->actor, $this->tenant, $invoice->id));
+
+        $before = $service->connection($this->tenant);
+        try {
+            $service->connect($this->tenant, $tokens, $this->configurationFingerprint, $this->actor->id, 456);
+            $this->fail('Expected a company mismatch');
+        } catch (\App\ClubUnio\Services\BexioConnectionCheckFailed $error) {
+            $this->assertSame('company_mismatch', $error->reason);
+        }
+        $this->assertSame($before, $service->connection($this->tenant));
+    }
+
     public function test_valid_cached_token_uses_shared_service_without_oauth_http(): void
     {
         $this->remote(10);
@@ -933,6 +960,7 @@ SQL);
     {
         $this->remote(10);
         $this->mock(BexioConnectionService::class, function ($m) {
+            $m->makePartial();
             $m->shouldReceive('connection')->andReturnUsing(fn () => ['fingerprint' => 'fixture-fingerprint', 'connected_at' => $this->connectedAt]);
             $m->shouldReceive('configuration')->andReturn(['fingerprint' => 'fixture-fingerprint']);
             $m->shouldReceive('accessToken')->once()->andReturnUsing(function () {

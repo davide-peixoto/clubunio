@@ -33,7 +33,7 @@ class BexioInvoiceImportClient
     {
         AccountingProvider::require($tenant, AccountingProvider::BEXIO);
         abort_unless(preg_match('/^[a-f0-9]{64}$/D', $hash)
-            && hash_equals(app(BexioSandboxFixtureService::class)->connectionHash($tenant), $hash), 409);
+            && hash_equals(app(BexioConnectionService::class)->invoiceBinding($tenant) ?? '', $hash), 409);
     }
 
     private function remaining(?float $deadline): float
@@ -120,9 +120,16 @@ class BexioInvoiceImportClient
         $this->assertConnection($tenant, $hash);
         $token = $this->token($tenant, $hash);
         $this->assertConnection($tenant, $hash);
+        $bytes = $this->readPdfWithToken($token, $id);
+        $this->assertConnection($tenant, $hash);
+
+        return $bytes;
+    }
+
+    public function readPdfWithToken(string $token, string $id): string
+    {
         $response = Http::withToken($token)->acceptJson()->connectTimeout(5)->timeout(25)->withoutRedirecting()
             ->get('https://api.bexio.com/2.0/kb_invoice/'.self::id($id).'/pdf');
-        $this->assertConnection($tenant, $hash);
         if (! $response->successful() || strlen($response->body()) > 28_000_000) {
             throw new \RuntimeException('Bexio invoice PDF read failed', $response->successful() ? 502 : $response->status());
         }
