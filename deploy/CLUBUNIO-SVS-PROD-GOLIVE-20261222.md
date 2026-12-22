@@ -130,3 +130,26 @@ gesperrten Konten bleiben 37 geschlossen. Weitere Ausnahmen einzeln
 prüfen. Eine Rücknahme erfordert einen neuen geprüften Plan mit Prüfung
 der aktuellen Rechte, Revisionen und Sitzungen. Der private Beleg liegt
 unter `svs-ba-restore-20261222`.
+
+## Abschluss der Kontenprüfung am 22.12.2026
+
+Für die verbliebene Sperrliste entscheidet auf Anweisung des Betreibers
+die aktuelle Mitgliedschaft in ClubUnio. Der frühere Aktivierungswert
+des Altsystems ist für diese Freigabe unerheblich. Release
+`884d04df4617499c8c88bb21d9a4def2` öffnete 26 Mitgliederzugänge und
+zehn Trainerzugänge mit aktueller Teamzuordnung. Darunter ist ein
+früheres Geschäftsstellenkonto mit unveränderter Vereinsadresse und
+ausschliesslich der Rolle Mitglied. Es erhielt eine geprüfte Zuordnung
+zum eigenen Dossier. Die früheren Zusatzprofile bleiben entfernt.
+
+Nach Korrektur der Rollenprüfung auf der Kopie bestätigten inspect,
+check und apply 370 Bestandsprüfungen. Nur account_member_links,
+accounts, tenant_accounts und object_changes änderten sich. Der
+PROD-Zugriffstest über MemberAccessService::canEnter bestätigte für
+die ursprüngliche Gruppe 29 Mitglieder und elf Trainer. Ein ausgetretenes
+Mitglied bleibt gesperrt. HTTPS ergab 302 und Health 200.
+Keine Einladungen, Passwortänderungen oder Änderungen in Keycloak.
+Die persönliche Erstaktivierung bleibt bei offenen Einladungen nötig.
+Rücknahme nur über einen neuen geprüften Plan nach Abgleich der Sitzungen,
+Revisionen, Verknüpfungen und späteren Freigaben. Privater Beleg unter
+`svs-active-members-20261222`.
