@@ -91,3 +91,23 @@ Die erwarteten Abweichungen betrafen `accounts`, `tenant_accounts`,
 Konten und Portalzuordnungen gesperrt, ohne verbleibende App-Sitzungen.
 Der öffentliche Vereins-Bootstrap blieb erreichbar. Die Auswahl und die
 Releasebelege liegen im privaten Release-Ordner `svs-legacy-user-hold-20261222`.
+
+## Freigabe für die FF-11-Trainerrolle
+
+Die ausdrücklich genehmigte Ausnahme öffnete den PROD-Zugang für genau
+ein Konto mit einer aktiven Trainerzuordnung zu FF-11 (Saison 2026/2027).
+Das Konto wurde aktiviert und der Portalzugang geöffnet. Die übrigen
+40 Konten aus der Sperrliste waren bei der Nachprüfung weiterhin gesperrt.
+
+Release `d70c4fff838642d7a1b36bdc2009fd94` wurde nach 370 Erhaltungsprüfungen
+auf der frisch restaurierten PROD-Kopie über den Wrapper aktiviert. Der
+Plan bestätigte ausschliesslich die Konto- und Portaländerung sowie den
+Audit-Eintrag. Eine allfällige Rücknahme benötigt einen neuen geprüften
+Plan und muss eine zwischenzeitliche Verknüpfung berücksichtigen.
+
+Microsoft 365 nahm eine persönliche Einladung des Vereins an. Sie enthält
+einen zwei Stunden gültigen Einmalcode und verlangt die erneute Anmeldung
+mit dem vorhandenen Keycloak-Konto. Die öffentliche Einlöseseite war über
+HTTPS erreichbar. Bei der Nachprüfung war die Einladung offen und die
+Keycloak-Verknüpfung ausstehend. Der private Release-Ordner
+`svs-ff11-trainer-20261222` enthält die Freigabe- und Versandbelege.
