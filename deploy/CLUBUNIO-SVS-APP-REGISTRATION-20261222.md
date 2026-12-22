@@ -40,9 +40,29 @@ Play-Store-Seite zeigte den App-Namen und «Installieren». Diese Prüfung
 ## DEV und Stage
 
 Die App verwendet für DEV `dev-clubunio.svsissach.ch` (Mandant 4) und für
-Stage `stage-clubunio.svsissach.ch` (Mandant 3). DEV erreicht die vorgesehene
-Cloudflare-Eingangsprüfung direkt über den alten DNS-Verweis und erhält 403.
-Stage erreicht Cloudflare, doch der TLS-Handshake für die Vereinsdomain
-scheitert. Die zentralen Instanzen liefern ihre Bootstrap-Antwort weiterhin.
-Zur Abnahme müssen beide Vereinsdomains öffentlich HTTP 200 mit Vereins-ID
-und Keycloak-Freigabe liefern.
+Stage `stage-clubunio.svsissach.ch` (Mandant 3). Der frühere DEV-DNS-Verweis
+auf `peixoto.cloud` führte direkt zur Origin-Prüfung (HTTP 403). Für Stage
+fehlte das Cloudflare-Zertifikat für die Vereinsdomain.
+
+Beide Vereinsdomains sind als aktive Cloudflare Custom Hostnames mit TLS 1.2
+als Mindestversion eingerichtet. Sie verwenden `dev.clubunio.com` und
+`stage.clubunio.com` als getrennte Origins. Die vorhandenen Regeln für die
+Origin-Kennung akzeptieren jeweils genau den ursprünglichen und den
+zugehörigen Vereins-Hostnamen. Der DEV-Verkehrs-CNAME zeigt jetzt auf
+`customers.clubunio.com`. Der vorhandene Stage-CNAME zeigt weiterhin auf
+`stage.clubunio.com`. Zwei delegierte `_acme-challenge`-CNAMEs ermöglichen
+die Zertifikatserneuerung. Der TXT-Eintrag `_cf-custom-hostname.dev-clubunio`
+belegt den Besitz des DEV-Namens. Die PROD-Domain und ihr Eintrag blieben
+erhalten.
+
+Von aussen lieferten beide Vereinsdomains den App-Bootstrap und den nativen
+Pairing-Start mit HTTP 200. Der Aufruf der nativen Loginroute leitete mit
+PKCE S256 auf den jeweiligen Keycloak-Client weiter und zeigte das
+Anmeldeformular. DEV verwendete `clubunio-sv-sissach-dev`, Stage
+`clubunio-verein-stage`. Die öffentlichen Prüfungen wurden ohne Anmeldung
+eines bestehenden Benutzers durchgeführt.
+
+In My SV Sissach 2.0.0 (Build 52) auf einem Android-Emulator wurden über das
+Umgebungsmenü beide Vereinsdomains ausgewählt. In DEV und Stage erschien
+jeweils die Anmeldeseite und der Button «Anmelden» öffnete das echte
+Keycloak-Formular. Auf PROD zeigte derselbe Build «Registrieren».
