@@ -15,6 +15,13 @@ Filament-Dialogs wird das Symbol ausgeblendet. Der Browser-Test prüft
 Desktop, schmales Layout, Bedienbarkeit des unteren Speichern-Buttons
 und Fokusrückgabe beim Schliessen.
 
+Die Änderung `ab3eb51b` läuft auf DEV, Stage und PROD. Sechs öffentliche
+JS- und CSS-Artefakte pro Umgebung wurden über HTTPS mit der jeweiligen
+Releasefassung abgeglichen. Der PROD-Wrapper aktivierte Release
+`744242fb006e414bb7ff63b628bdcbe5` nach 370 Prüfungen auf einer frisch
+wiederhergestellten Kopie. Schema und Daten blieben gleich. Die private
+Releaseakte enthält die Vorversionen für eine Rücknahme über den Wrapper.
+
 Aktuell seit 24.11.2026: Die separaten Designschalter und ENV-Gates sind
 durch den zentralen Vereinsparameter **React Ja/Nein** ersetzt.
 [Bedienung, Menüpaket und Abnahme](CLUBUNIO-REACT-UI.md).
