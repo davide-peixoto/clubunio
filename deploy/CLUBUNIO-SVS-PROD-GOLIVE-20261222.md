@@ -111,3 +111,22 @@ mit dem vorhandenen Keycloak-Konto. Die öffentliche Einlöseseite war über
 HTTPS erreichbar. Bei der Nachprüfung war die Einladung offen und die
 Keycloak-Verknüpfung ausstehend. Der private Release-Ordner
 `svs-ff11-trainer-20261222` enthält die Freigabe- und Versandbelege.
+
+## Nachtrag zum Migrationsplan vom 22.12.2026
+
+Release `88a820d609c14feb850038da2870f802` öffnete Konto und Portal
+für drei bereits registrierte Mitglieder der Ba-Junioren 2026/27.
+Alle drei hatten eine aktive Spielerzuordnung, ein genehmigtes eigenes
+Dossier und eine bestätigte Keycloak-Verknüpfung. Bei der ersten Probe
+griff noch die Trainerprüfung. Nach der Korrektur auf Spieler durchlief
+der neue Plan inspect, check und apply mit 370 Bestandsprüfungen.
+Geändert wurden nur accounts, tenant_accounts und object_changes.
+
+Die produktive Prüfung mit MemberAccessService::canEnter wechselte bei
+allen drei Konten von false auf true. HTTPS lieferte 302 am Einstieg und
+200 am Health-Endpunkt. Die Rolle Mitglied blieb bestehen. Es gab keine
+neuen Einladungen oder Passwortänderungen. Von den ursprünglich 41
+gesperrten Konten bleiben 37 geschlossen. Weitere Ausnahmen einzeln
+prüfen. Eine Rücknahme erfordert einen neuen geprüften Plan mit Prüfung
+der aktuellen Rechte, Revisionen und Sitzungen. Der private Beleg liegt
+unter `svs-ba-restore-20261222`.
