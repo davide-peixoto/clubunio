@@ -24,7 +24,7 @@ final class OpenAiExpenseOcrWork
     private function configuration(Tenant $tenant): array
     {
         abort_unless(config('clubunio-expense-ocr.openai_enabled', true), 503, trans('expense_ocr.unavailable'));
-        $credentials = app(TenantAiConfiguration::class)->credentials($tenant);
+        $credentials = app(TenantAiConfiguration::class)->credentials($tenant, true, 'expense');
         abort_unless(OpenAiModels::supports(OpenAiExpenseOcrProvider::MODEL), 503, trans('expense_ocr.unavailable'));
         return ['fingerprint' => hash('sha256', json_encode([$credentials['fingerprint'], $credentials['revision'],
             OpenAiExpenseOcrProvider::MODEL, OpenAiExpenseOcrProvider::SCHEMA, 'first-page-only'], JSON_THROW_ON_ERROR)), 'mode' => $credentials['mode']];

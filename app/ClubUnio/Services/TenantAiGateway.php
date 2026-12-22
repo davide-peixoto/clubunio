@@ -46,7 +46,7 @@ final class TenantAiGateway
             }
         }
         $config = app(TenantAiConfiguration::class);
-        $credentials = $config->credentials($tenant);
+        $credentials = $config->credentials($tenant, true, $task);
         $model = $payload['model'] ?? '';
         abort_unless(OpenAiModels::supports($model) && ($payload['store'] ?? null) === false, 503);
         if ($task === 'training') {
@@ -68,7 +68,7 @@ final class TenantAiGateway
         DB::connection('clubunio')->transaction(function () use ($tenant, $credentials, $config, $id, $task, $model, $reserve, $access) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             app(TenantAiPolicy::class)->gateway($tenant, $task);
-            $current = $config->credentials($tenant);
+            $current = $config->credentials($tenant, true, $task);
             abort_unless($current['fingerprint'] === $credentials['fingerprint'] && $current['revision'] === $credentials['revision'], 409);
             // A repeated durable receipt work ID never starts another paid request.
             abort_if($config->table('usage')->where('id', $id)->exists(), 409, trans('tenant_ai.provider_failed'));
@@ -88,7 +88,7 @@ final class TenantAiGateway
             $authorization?->__invoke();
             app(TenantAiPolicy::class)->gateway($tenant, $task);
             if (in_array($task, ['clubhouse','expense'], true)) {
-                $current = $config->credentials($tenant->fresh() ?? abort(403));
+                $current = $config->credentials($tenant->fresh() ?? abort(403), true, $task);
                 abort_unless($current['fingerprint'] === $credentials['fingerprint'] && $current['revision'] === $credentials['revision'],409);
             }
             if ($document !== null) {
@@ -104,7 +104,7 @@ final class TenantAiGateway
             }
             $authorization?->__invoke();
             if (in_array($task, ['clubhouse','expense'], true)) {
-                $current = $config->credentials($tenant);
+                $current = $config->credentials($tenant, true, $task);
                 abort_unless($current['fingerprint'] === $credentials['fingerprint'] && $current['revision'] === $credentials['revision'],409);
                 abort_if(strlen(json_encode($payload,JSON_THROW_ON_ERROR)) > 131072,413);
             }
@@ -120,7 +120,7 @@ final class TenantAiGateway
             $config->table('usage')->where('id',$id)->where('tenant_id',$tenant->id)->update(['state'=>'completed',
                 'actual_microusd'=>OpenAiModels::cost($model,$input,$output)+$searches*2500,
                 'input_tokens'=>$input,'output_tokens'=>$output,'search_calls'=>$searches]);
-            $current = $config->credentials($tenant);
+            $current = $config->credentials($tenant, true, $task);
             abort_unless($current['fingerprint'] === $credentials['fingerprint'] && $current['revision'] === $credentials['revision'], 409);
             $authorization?->__invoke();
             app(TenantAiPolicy::class)->gateway($tenant, $task);
