@@ -26,6 +26,17 @@ final class MobilePublicIdentityPolicy
         $this->authorizeOrigin($origin);
         return app(TenantDomainService::class)->resolve(Request::create($origin));
     }
+
+    public function keycloakRegistrationDomain(string $origin): ?array
+    {
+        if (!in_array($origin, config('clubunio-mobile.public_identity.origins', []), true)) return null;
+        $scheme = config('clubunio-registration-onboarding.app_return_domains', [])[$origin] ?? null;
+        if (!is_string($scheme) || !preg_match('/\A[a-z][a-z0-9-]{2,100}\z/D', $scheme)) return null;
+        $domain = app(\App\ClubUnio\Services\VereinOidcDomain::class)->configuration(Request::create($origin));
+        if (!$domain
+            || !in_array($domain['tenant']->slug, config('clubunio-mobile.public_identity.tenant_slugs', []), true)) return null;
+        return $domain + ['registration_scheme'=>$scheme];
+    }
     public function tenant(string $origin, int $id): Tenant
     {
         $bound = $this->bound($origin);

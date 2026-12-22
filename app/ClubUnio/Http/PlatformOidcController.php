@@ -121,20 +121,32 @@ final class PlatformOidcController
             ->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer');
     }
 
+    private function registrationAppReturn(Request $request, string $origin, int $tenant, array $context = [])
+    {
+        $languages = app(\App\ClubUnio\Services\LanguagePreferences::class);
+        $locale = $languages->resolve($request->getPreferredLanguage(array_keys($languages->enabled())));
+        $return = \Illuminate\Support\Facades\URL::temporarySignedRoute('clubunio.registration.app-return', now()->addMinutes(10),
+            ['locale'=>$locale,'club'=>$tenant] + $context, absolute:false);
+        return redirect()->to($origin.$return)
+            ->header('Cache-Control','private, no-store')->header('Referrer-Policy','no-referrer');
+    }
+
     public function callback(Request $request, PlatformAdministrationService $platform)
     {
         // Email verification returns to the exact URI already allowed by the
         // client. No code/state means navigation only, never authentication.
         $ids = config('clubunio-verein-oidc.automatic_identity_tenant_ids', []);
+        $origin = $request->getSchemeAndHttpHost();
         if ($request->isMethod('GET') && $request->query->count() === 0
-            && $request->routeIs('clubunio.verein.oidc.callback') && count($ids) === 1
-            && $request->getSchemeAndHttpHost() === config('clubunio-verein-oidc.origin')) {
-            $languages = app(\App\ClubUnio\Services\LanguagePreferences::class);
-            $locale = $languages->resolve($request->getPreferredLanguage(array_keys($languages->enabled())));
-            $return = \Illuminate\Support\Facades\URL::temporarySignedRoute('clubunio.registration.app-return', now()->addMinutes(10),
-                ['locale'=>$locale,'club'=>(int) $ids[0]], absolute:false);
-            return redirect()->to(config('clubunio-verein-oidc.origin').$return)
-                ->header('Cache-Control','private, no-store')->header('Referrer-Policy','no-referrer');
+            && $request->routeIs('clubunio.verein.oidc.callback')) {
+            $domain = app(\App\ClubUnio\Mobile\MobilePublicIdentityPolicy::class)->keycloakRegistrationDomain($origin);
+            $customTenant = $domain ? (int) $domain['tenant']->id : null;
+            if ($customTenant !== null && in_array($customTenant, $ids, true)) {
+                return $this->registrationAppReturn($request, $origin, $customTenant, ['registration_origin'=>$origin]);
+            }
+            if (count($ids) === 1 && $origin === config('clubunio-verein-oidc.origin')) {
+                return $this->registrationAppReturn($request, $origin, (int) $ids[0]);
+            }
         }
         $config = $this->configuration($request);
         $pending = $request->session()->pull($config['guard'].'.oidc.pending');

@@ -44,12 +44,17 @@ final class KeycloakMigrationGateway
         abort_unless(($data['mode'] ?? null) === 'keycloak_app',409);
         ['subject'=>$subject,'email'=>$email,'locale'=>$locale] = $data;
         $tenant = \App\ClubUnio\Models\Tenant::findOrFail($claim->tenant_id);
-        app(\App\ClubUnio\Mobile\MobilePublicIdentityPolicy::class)->authorize($tenant,'registration');
-        abort_unless($data['origin'] === config('clubunio-verein-oidc.origin')
-            && hash_equals($claim->email_hash,app(\App\ClubUnio\Mobile\MobileIdentityChallenges::class)->emailHash($email))
+        $policy = app(\App\ClubUnio\Mobile\MobilePublicIdentityPolicy::class);
+        $policy->authorize($tenant,'registration');
+        abort_unless(hash_equals($claim->email_hash,app(\App\ClubUnio\Mobile\MobileIdentityChallenges::class)->emailHash($email))
             && $db->table('clubora.keycloak_account_links')->where('issuer',config('clubunio-verein-oidc.issuer'))
                 ->where('subject',$subject)->where('account_id',$claim->account_id)->exists(),409);
         $configuration = $this->applicantConfiguration($locale);
+        if ($data['origin'] !== $configuration['origin']) {
+            $domain = $policy->keycloakRegistrationDomain($data['origin']);
+            abort_unless($domain && $domain['tenant']->is($tenant), 409);
+            $configuration = $domain;
+        }
         $this->assertApplicantEmail($email);
         if (!$this->applicantSubject($subject)) throw new RuntimeException('Invalid app account subject.');
         [$http, $url, $user] = $this->recipient($subject, $email);

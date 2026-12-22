@@ -39,7 +39,11 @@ final class MobileKeycloakRegistration
         $origin = $request->attributes->get('mobile.public.origin');
         abort_unless($tenant instanceof Tenant && $this->configured(), 503);
         app(MobilePublicIdentityPolicy::class)->authorizeOrigin($origin);
-        abort_unless($origin === config('clubunio-verein-oidc.origin'), 503);
+        $policy = app(MobilePublicIdentityPolicy::class);
+        if ($origin !== config('clubunio-verein-oidc.origin')) {
+            $domain = $policy->keycloakRegistrationDomain($origin);
+            abort_unless($domain && $domain['tenant']->is($tenant), 503);
+        }
         abort_unless(app(MobilePublicIdentityPolicy::class)->tenant($origin, (int) $tenant->id)->is($tenant), 404);
         app(MobilePublicIdentityPolicy::class)->authorize($tenant, 'registration');
         app(MobileBootstrapState::class)->authorizeLogin($request);

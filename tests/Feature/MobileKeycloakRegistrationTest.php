@@ -104,6 +104,31 @@ class MobileKeycloakRegistrationTest extends TestCase
         $this->assertSame('completed',$this->row()->state);Http::assertSentCount(6);
     }
 
+    public function test_bound_app_uses_its_own_verification_callback(): void
+    {
+        $origin = 'https://branded.test';
+        config([
+            'clubunio-mobile.public_identity.origins'=>[self::ORIGIN, $origin],
+            'clubunio-registration-onboarding.app_return_domains'=>[$origin=>'branded-app'],
+            'clubunio-verein-oidc.domains'=>[$origin=>['client'=>'branded','secret'=>'synthetic',
+                'tenant'=>'synthetic']],
+        ]);
+        $domains = \Mockery::mock(\App\ClubUnio\Services\TenantDomainService::class);
+        $domains->shouldReceive('resolve')->andReturn($this->tenant);
+        $this->app->instance(\App\ClubUnio\Services\TenantDomainService::class, $domains);
+        $this->provider();
+        $request = Request::create($origin.'/api/mobile/v1/public/identity/clubs/1/register', 'POST', $this->request()->all());
+        $request->attributes->set('mobile.public.origin', $origin);
+        $request->attributes->set('mobile.public.tenant', $this->tenant);
+        $this->assertTrue(app(MobileKeycloakRegistration::class)->register($request)['accepted']);
+        $this->assertSame('sent', $this->row()->delivery_state);
+        Http::assertSent(function ($request) use ($origin) {
+            if (!str_contains($request->url(), '/send-verify-email?')) return false;
+            parse_str(parse_url($request->url(), PHP_URL_QUERY), $query);
+            return $query['client_id'] === 'branded' && $query['redirect_uri'] === $origin.'/vereinslogin/oidc/callback';
+        });
+    }
+
     public function test_same_request_is_not_replayed_and_different_payload_conflicts(): void
     {
         $this->provider(); $this->register(); $this->register();
