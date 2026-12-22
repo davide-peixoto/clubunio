@@ -41,3 +41,26 @@ Vorherbilder, die genaue Kontomenge und den Versandnachweis. Eine Rücknahme
 der Portal- oder Chatfreigabe erfordert eine neue Kopieprüfung und muss
 zwischenzeitliche Benutzeraktionen respektieren. Bereits angenommene
 Einladungsmails lassen sich nicht zurückrufen.
+
+## Nachprüfung der vier Ausnahmen
+
+Die bisherige Anmeldung eines Geschäftsstelle-Kontos entsprach dem lokalen
+Teil seiner eindeutigen Vereins-E-Mail-Adresse. Das aktive Dossier und der
+Vereinsbenutzer hatten denselben Namen. Es gab weder eine zweite lokale
+Zuordnung noch ein bestehendes Keycloak-Konto für diese Adresse. In PROD wurde
+genau der Loginname korrigiert und auditiert. Keycloak nahm anschliessend
+die reguläre Einladung an. Die bestehende MFA-Pflicht der Geschäftsstelle
+wurde vor dem Versand bestätigt. Der Zugang wartet auf die persönliche
+Bestätigung und Anmeldung.
+
+Ein Austritt und ein technischer Website-Zugang gehören nicht zur
+persönlichen Einladungsgruppe. Ein weiterer Fall bleibt offen, da der
+Name im bestätigten Keycloak-Profil nicht zum Vereinsdossier passt. Die
+Konten und ihre Berechtigungen wurden in diesen drei Fällen nicht geändert.
+
+PROD-Release `8e690954bdc74cbbbf4d6f1fcd133fad` wurde über den
+Release-Wrapper aktiviert. Die frisch restaurierte Kopie bestätigte
+370 Erhaltungsprüfungen und genau die erwarteten Änderungen an `accounts`
+und `object_changes`. Die erste Kopieprüfung stoppte vor Live-Änderungen
+wegen eines falschen JSON-Typs im Audit-Insert. Nach dessen Korrektur wurde
+der versiegelte Plan mit einer neuen Kopie geprüft und angewandt.
