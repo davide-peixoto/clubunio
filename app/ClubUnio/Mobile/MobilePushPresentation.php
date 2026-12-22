@@ -13,6 +13,11 @@ final class MobilePushPresentation
         return ['title' => trans('clubhouse_notifications.title', [], $locale), 'body' => trans('clubhouse_notifications.body', [], $locale)];
     }
 
+    public function team(array $source): array
+    {
+        return ['title' => $this->short($source['title'], 80), 'body' => $this->short($source['body'], 180)];
+    }
+
     public function notification(string $locale, ?array $source = null): array
     {
         $fallback = ['title' => trans('mobile_push.title', [], $locale), 'body' => trans('mobile_push.open', [], $locale)];

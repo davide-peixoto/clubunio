@@ -3,6 +3,7 @@
 namespace App\ClubUnio\Mobile;
 
 use App\ClubUnio\Models\{Account, Tenant};
+use App\ClubUnio\Services\TeamPlanningPushPublication;
 use App\ClubUnio\Services\TeamPlanningService;
 use Illuminate\Support\Facades\{Crypt, DB};
 use Illuminate\Support\Str;
@@ -173,6 +174,14 @@ final class MobilePushOutbox
                 $locale = app(MobileLanguages::class)->forAccount($actor)['language'];
                 $notification = app(MobilePushPresentation::class)->notification($locale ?? config('clubunio-languages.default', 'de'), $chatSource);
                 if ($row->kind === 'clubhouse_request') $notification = app(MobilePushPresentation::class)->clubhouse($locale ?? 'de');
+                if ($row->kind === 'planning' && (str_starts_with($row->event_key, 'team-event:') || str_starts_with($row->event_key, 'team-guest:'))) {
+                    $source = app(TeamPlanningPushPublication::class)->notification($tenant, $row, $locale ?? 'de');
+                    if (! $source) {
+                        $finish(['state' => 'discarded', 'code' => 'authorization_changed']);
+                        return true;
+                    }
+                    $notification = app(MobilePushPresentation::class)->team($source);
+                }
                 $result = app(MobilePushFcm::class)->send($app, $token,
                     new MobilePushEnvelope((int) $actor->id, (int) $tenant->id, $row->kind, (int) $row->object_id, $row->id), $notification);
             } catch (\Throwable) { $result = ['state' => 'attention', 'code' => 'provider_configuration']; }

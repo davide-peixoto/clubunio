@@ -2,6 +2,7 @@
 
 namespace App\ClubUnio\Services;
 
+use App\ClubUnio\Mobile\MobilePushOutbox;
 use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Tenant;
 use Carbon\CarbonImmutable as Time;
@@ -233,7 +234,9 @@ class TeamPlanningService
             }
             $this->reconcile($tenant, $event);
             $this->audit($actor, $tenant, 'team_events', $id, $old?->revision, $data['revision']);
-            $this->message($tenant, $event, $data['status'] === 'ABGESAGT' ? 'team.cancelled' : ($old ? 'team.changed' : 'team.created'));
+            if ($old?->status !== 'ABGESAGT' || $event->status !== 'ABGESAGT') {
+                $this->message($tenant, $event, $event->status === 'ABGESAGT' ? 'team.cancelled' : ($old ? 'team.changed' : 'team.created'));
+            }
             app(PlanningChangeSignal::class)->changed($tenant);
 
             return $id;
@@ -529,30 +532,60 @@ class TeamPlanningService
 
     public function message(Tenant $tenant, object $event, string $key): bool
     {
-        $inserted = $this->table($tenant, 'team_planning_messages')->insertOrIgnore(['tenant_id' => $tenant->id, 'event_id' => $event->id, 'revision' => $event->revision, 'event_key' => $key]);
+        $source = ['event_id' => $event->id, 'revision' => $event->revision, 'event_key' => $key];
+        $log = $this->table($tenant, 'team_planning_messages');
+        $inserted = (clone $log)->insertOrIgnore(['tenant_id' => $tenant->id] + $source);
         if (! $inserted) {
             return false;
         }
-        $team = $this->table($tenant, 'team_seasons')->where('id', $event->team_season_id)->value('label');
-        $values = ['verein' => $tenant->name, 'termin' => $event->title, 'datum' => Time::parse($event->starts_at)->setTimezone('Europe/Zurich')->format('d.m.Y H:i'), 'mannschaft' => $team];
-        $members = $this->roster($tenant, $event)->reorder()->select('clubora.members.id');
+        $recipients = $this->notificationRecipients($tenant, $event)->pluck('a.id');
+        $messages = app(MessageTemplateService::class)->renderForAccounts($tenant, $key, 'push', $this->notificationValues($tenant, $event), $recipients->all());
+        foreach (array_filter($messages) as $account => $message) {
+            $this->table($tenant, 'notifications')->insert(['tenant_id' => $tenant->id, 'account_id' => $account, 'title' => $message['title'], 'body' => $message['body'], 'object_type' => 'team_event', 'object_id' => $event->id]);
+        }
+        if (config('clubunio-mobile-push.enabled') && $messages) {
+            $sourceId = (int) $log->where($source)->value('id');
+            $this->queueNotificationPush($tenant, $event, 'team-event:'.$sourceId, array_keys(array_filter($messages)));
+        }
+
+        return true;
+    }
+
+    public function notificationValues(Tenant $tenant, object $event): array
+    {
+        return [
+            'verein' => $tenant->name,
+            'termin' => $event->title,
+            'datum' => Time::parse($event->starts_at)->setTimezone('Europe/Zurich')->format('d.m.Y H:i'),
+            'mannschaft' => $this->table($tenant, 'team_seasons')->where('id', $event->team_season_id)->value('label') ?? '',
+        ];
+    }
+
+    public function notificationRecipients(Tenant $tenant, object $event, ?int $member = null)
+    {
+        $members = $this->roster($tenant, $event)->when($member !== null, fn ($q) => $q->whereKey($member))
+            ->reorder()->select('clubora.members.id');
         $accounts = $this->table($tenant, 'tenant_accounts')->where('portal_enabled', true)->select('account_id');
-        $recipients = DB::connection('clubunio')->table('clubora.account_member_links as l')
+        return DB::connection('clubunio')->table('clubora.account_member_links as l')
             ->join('clubora.accounts as a', 'a.id', '=', 'l.account_id')
             ->join('clubora.members as m', fn ($j) => $j->on('m.id', '=', 'l.member_id')->on('m.tenant_id', '=', 'l.tenant_id'))
             ->where('l.tenant_id', $tenant->id)->where('l.state', 'approved')->where('a.active', true)
             ->whereIn('l.member_id', $members)->whereIn('a.id', $accounts)
             ->where(fn ($q) => $q->where('l.kind', 'self')->orWhere(fn ($q) => app(ParentAccessPolicy::class)->scope($q, 'l', 'm', 'schedule')))
-            ->distinct()->pluck('a.id');
-        $messages = app(MessageTemplateService::class)->renderForAccounts($tenant, $key, 'push', $values, $recipients->all());
-        foreach ($messages as $account => $message) {
-            if (! $message) {
-                continue;
-            }
-            $this->table($tenant, 'notifications')->insert(['tenant_id' => $tenant->id, 'account_id' => $account, 'title' => $message['title'], 'body' => $message['body'], 'object_type' => 'team_event', 'object_id' => $event->id]);
+            ->distinct();
+    }
+
+    public function queueNotificationPush(Tenant $tenant, object $event, string $publication, array $recipientIds): int
+    {
+        if (! config('clubunio-mobile-push.enabled') || ! $recipientIds) return 0;
+
+        $outbox = app(MobilePushOutbox::class);
+        $count = 0;
+        foreach (Account::whereIn('id', $recipientIds)->where('active', true)->where('api_only', false)->get() as $account) {
+            $count += $outbox->enqueue($account, $tenant, 'planning', (int) $event->id, $publication);
         }
 
-        return true;
+        return $count;
     }
 
     public function reminders(Tenant $tenant): int
@@ -560,7 +593,9 @@ class TeamPlanningService
         return DB::connection('clubunio')->transaction(function () use ($tenant) {
             $this->lock($tenant);
             $count = 0;
-            foreach ($this->table($tenant, 'team_events')->where('status', 'AKTIV')->where('starts_at', '>', now()->toIso8601String())->get() as $event) {
+            foreach ($this->table($tenant, 'team_events')->where('status', 'AKTIV')->where('starts_at', '>', now()->toIso8601String())
+                ->where(fn ($query) => $query->where('starts_at', '<=', now()->addDay()->toIso8601String())
+                    ->orWhereBetween('deadline_at', [now()->toIso8601String(), now()->addDay()->toIso8601String()]))->get() as $event) {
                 if (Time::parse($event->starts_at)->lte(now()->addDay())) {
                     $count += (int) $this->message($tenant, $event, 'team.reminder');
                 }

@@ -86,10 +86,12 @@ Artisan::command('clubunio:planning-import', function () {
     app(TeamPlanningImporter::class)->run();
     $this->info('Planning snapshot imported (idempotent).');
 });
-Artisan::command('clubunio:planning-reminders', function () {
-    foreach (Tenant::all() as $tenant) {
+Artisan::command('clubunio:planning-reminders {tenant? : Club slug}', function () {
+    $slug = $this->argument('tenant');
+    $tenants = $slug === null ? Tenant::all() : collect([Tenant::where('slug', $slug)->firstOrFail()]);
+    foreach ($tenants as $tenant) {
         $count = app(TeamPlanningService::class)->reminders($tenant);
-        $this->info($tenant->slug.': '.$count.' reminder events (internal only).');
+        $this->info($tenant->slug.': '.$count.' reminder events processed.');
     }
 });
 Schedule::command('clubunio:planning-reminders')->everyFiveMinutes()->withoutOverlapping();

@@ -1,0 +1,10 @@
+[Unit]
+Description=ClubUnio PROD SV Sissach team event reminders every five minutes
+
+[Timer]
+OnCalendar=*-*-* *:00/5:00 Europe/Zurich
+AccuracySec=15s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

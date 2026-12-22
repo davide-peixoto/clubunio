@@ -117,6 +117,15 @@ class TeamTrainingStatusIntegrationTest extends TestCase
         self::assertSame(1, DB::connection('clubunio')->table('clubora.object_changes')->count());
     }
 
+    public function test_editing_an_already_cancelled_training_does_not_publish_another_cancellation(): void
+    {
+        $this->event(extra: ['status' => 'ABGESAGT']);
+        $this->planning->saveEvent($this->actor, $this->tenant, 1, $this->input(['title' => 'Updated cancelled training']));
+        $db = DB::connection('clubunio');
+        self::assertSame('Updated cancelled training', $db->table('clubora.team_events')->value('title'));
+        self::assertSame(0, $db->table('clubora.team_planning_messages')->count());
+    }
+
     public function test_restore_conflict_rolls_back_event_revision_release_audit_and_message(): void
     {
         $this->event(extra: ['status' => 'ABGESAGT']);

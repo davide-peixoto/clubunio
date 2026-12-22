@@ -4,6 +4,7 @@ namespace App\ClubUnio\Services;
 
 use App\ClubUnio\Models\Account;
 use App\ClubUnio\Models\Tenant;
+use Carbon\CarbonImmutable as Time;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -82,9 +83,12 @@ class PlanningGuestService
                 }
             }
             $p->reconcile($tenant, $event, $member);
-            $p->table($tenant, 'object_changes')->insert(['tenant_id' => $tenant->id, 'actor_id' => $actor->id,
+            $auditId = $p->table($tenant, 'object_changes')->insertGetId(['tenant_id' => $tenant->id, 'actor_id' => $actor->id,
                 'object_type' => 'team_invitations', 'object_id' => $eventId,
                 'after_value' => json_encode(['member_id' => $member, 'operation' => $remove ? 'removed' : 'invited'])]);
+            if (! $remove && config('clubunio-mobile-push.enabled') && Time::parse($event->starts_at)->isFuture()) {
+                $p->queueNotificationPush($tenant, $event, 'team-guest:'.$auditId, $p->notificationRecipients($tenant, $event, $member)->pluck('a.id')->all());
+            }
         });
     }
 }
