@@ -600,4 +600,46 @@ return [
             'The new status tab requires a compatible app build. Manual changes and removed events remain protected; a review notice is not a pitch reservation.',
         ],
     ],
+    'expense_review_accounting' => [
+        'title' => 'Review expense approval and accounting transfer',
+        'intro' => 'Receipt review, payment approval and confirmed payment are separate steps.',
+        'steps' => [
+            [
+                'title' => 'Check receipt and match',
+                'body' => 'Compare detected SFV match number, date, team and amount with the original. Review added kit laundry. Your own pending referee upload may allow this step in the same expense; pending uploads must complete before approval.',
+            ],
+            [
+                'title' => 'Confirm the status',
+                'body' => 'Check positions, recipient and active member bank account. Rejection requires a reason of 10 to 500 characters. Unchanged imported historical lines may qualify for a narrow exception; new or modified positions require normal match checks.',
+            ],
+            [
+                'title' => 'Read transfer status',
+                'body' => 'With integration enabled, payment approval creates an accounting job. Bexio receives a supplier invoice draft with checked attachments and applicable IBAN/recipient address. ERPNext sends positions but does not yet upload files. Review transfer notices and the subsequently reconciled payment state.',
+            ],
+        ],
+        'notes' => [
+            'ClubUnio creates no payment orders. Full payment is adopted only when amount and currency match. Have uncertain existing jobs checked first. Activation does not automatically transfer previously approved expenses; older apps may still ask for review notes.',
+        ],
+    ],
+    'team_push_delivery' => [
+        'title' => 'Understand team push notifications and invitations',
+        'intro' => 'Team changes, cancellation and existing reminders may generate additional mobile notifications.',
+        'steps' => [
+            [
+                'title' => 'Check the event',
+                'body' => 'Open the affected event and check club, your account or represented child and current status.',
+            ],
+            [
+                'title' => 'Check the device',
+                'body' => 'Review app sign-in, active device session and operating system notification permission. Without an active app/device binding, no device job is created.',
+            ],
+            [
+                'title' => 'Identify the invitation',
+                'body' => 'A selected club dossier may receive an invitation for its account and representatives with event permission. Freely entered guest names have no automatic account assignment.',
+            ],
+        ],
+        'notes' => [
+            'A provider job does not prove display on the device. Cancelled events receive no reminder; silent background adoption sends no creation or change messages.',
+        ],
+    ],
 ];

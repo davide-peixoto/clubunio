@@ -600,4 +600,46 @@ return [
             'Der neue Statusreiter benötigt einen passenden App-Build. Manuelle Änderungen und entfernte Termine bleiben geschützt; ein Prüfhinweis ist keine Platzreservation.',
         ],
     ],
+    'expense_review_accounting' => [
+        'title' => 'Spesenfreigabe und Buchhaltungsübergabe prüfen',
+        'intro' => 'Belegprüfung, Zahlungsfreigabe und bestätigte Bezahlung sind getrennte Schritte.',
+        'steps' => [
+            [
+                'title' => 'Beleg und Spiel prüfen',
+                'body' => 'Vergleiche erkannte SFV-Spielnummer, Datum, Mannschaft und Betrag mit dem Original. Kontrolliere die ergänzte Dressreinigung. Ein offener eigener Schiedsrichterupload kann diesen Schritt im selben Beleg erlauben; offene Uploads müssen vor der Freigabe abgeschlossen sein.',
+            ],
+            [
+                'title' => 'Status bestätigen',
+                'body' => 'Prüfe Positionen, Empfänger und aktives Mitgliedskonto. Bei Ablehnung ist eine Begründung von 10 bis 500 Zeichen erforderlich. Unverändert importierte Altpositionen können eine eng begrenzte Bestandsausnahme besitzen; neue oder geänderte Positionen benötigen die reguläre Spielprüfung.',
+            ],
+            [
+                'title' => 'Übergabe nachlesen',
+                'body' => 'Bei aktivierter Anbindung erzeugt die Zahlungsfreigabe einen Buchhaltungsauftrag. Bexio erhält einen Lieferantenrechnungsentwurf mit geprüften Anhängen und gegebenenfalls IBAN/Empfängeradresse. ERPNext überträgt Positionen, unterstützt aber noch keinen Datei-Upload. Prüfe Übergabehinweise und den später abgeglichenen Zahlstatus.',
+            ],
+        ],
+        'notes' => [
+            'ClubUnio erzeugt keine Zahlungsaufträge. Vollzahlung wird nur bei passendem Betrag und passender Währung übernommen. Bei unklarem Ausgang den bestehenden Auftrag prüfen lassen. Früher freigegebene Belege werden durch Aktivierung nicht automatisch nachübertragen; ältere Apps können noch Prüfvermerke abfragen.',
+        ],
+    ],
+    'team_push_delivery' => [
+        'title' => 'Team-Pushnachrichten und Einladungen nachvollziehen',
+        'intro' => 'Teamänderungen, Absagen und bestehende Erinnerungen können zusätzliche mobile Nachrichten erzeugen.',
+        'steps' => [
+            [
+                'title' => 'Termin prüfen',
+                'body' => 'Öffne den betroffenen Termin und kontrolliere Verein, eigenes Konto oder vertretenes Kind sowie den aktuellen Status.',
+            ],
+            [
+                'title' => 'Gerät prüfen',
+                'body' => 'Kontrolliere App-Anmeldung, aktive Gerätesitzung und Benachrichtigungsfreigabe im Betriebssystem. Ohne aktive App-/Gerätebindung entsteht kein Geräteauftrag.',
+            ],
+            [
+                'title' => 'Einladung zuordnen',
+                'body' => 'Ein ausgewähltes Vereinsdossier kann eine Einladung für sein Konto und terminberechtigte Vertretungen erhalten. Frei eingetragene Gästennamen haben keine automatische Kontozuordnung.',
+            ],
+        ],
+        'notes' => [
+            'Ein Providerauftrag beweist keine Anzeige auf dem Gerät. Abgesagte Termine erhalten keine Erinnerung; stille Hintergrundübernahmen erzeugen keine Erstellungs- oder Änderungsnachrichten.',
+        ],
+    ],
 ];

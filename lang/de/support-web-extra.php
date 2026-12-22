@@ -1413,4 +1413,109 @@ return [
             'Fotos und KI-Illustrationen werden bewusst gewählt; beim Anzeigen entsteht kein automatischer KI-Auftrag. Prüfe die öffentliche Ansicht auch an spielfreien Tagen.',
         ],
     ],
+    'expense_review_accounting' => [
+        'title' => 'Spesenfreigabe und Buchhaltungsübergabe prüfen',
+        'intro' => 'Belegprüfung, Zahlungsfreigabe und bestätigte Bezahlung sind getrennte Schritte.',
+        'steps' => [
+            [
+                'title' => 'Beleg und Spiel prüfen',
+                'body' => 'Vergleiche erkannte SFV-Spielnummer, Datum, Mannschaft und Betrag mit dem Original. Kontrolliere die ergänzte Dressreinigung. Ein offener eigener Schiedsrichterupload kann diesen Schritt im selben Beleg erlauben; offene Uploads müssen vor der Freigabe abgeschlossen sein.',
+            ],
+            [
+                'title' => 'Status bestätigen',
+                'body' => 'Prüfe Positionen, Empfänger und aktives Mitgliedskonto. Bei Ablehnung ist eine Begründung von 10 bis 500 Zeichen erforderlich. Unverändert importierte Altpositionen können eine eng begrenzte Bestandsausnahme besitzen; neue oder geänderte Positionen benötigen die reguläre Spielprüfung.',
+            ],
+            [
+                'title' => 'Übergabe nachlesen',
+                'body' => 'Bei aktivierter Anbindung erzeugt die Zahlungsfreigabe einen Buchhaltungsauftrag. Bexio erhält einen Lieferantenrechnungsentwurf mit geprüften Anhängen und gegebenenfalls IBAN/Empfängeradresse. ERPNext überträgt Positionen, unterstützt aber noch keinen Datei-Upload. Prüfe Übergabehinweise und den später abgeglichenen Zahlstatus.',
+            ],
+        ],
+        'notes' => [
+            'ClubUnio erzeugt keine Zahlungsaufträge. Vollzahlung wird nur bei passendem Betrag und passender Währung übernommen. Bei unklarem Ausgang den bestehenden Auftrag prüfen lassen. Früher freigegebene Belege werden durch Aktivierung nicht automatisch nachübertragen; ältere Apps können noch Prüfvermerke abfragen.',
+        ],
+    ],
+    'team_push_delivery' => [
+        'title' => 'Team-Pushnachrichten und Einladungen nachvollziehen',
+        'intro' => 'Teamänderungen, Absagen und bestehende Erinnerungen können zusätzliche mobile Nachrichten erzeugen.',
+        'steps' => [
+            [
+                'title' => 'Termin prüfen',
+                'body' => 'Öffne den betroffenen Termin und kontrolliere Verein, eigenes Konto oder vertretenes Kind sowie den aktuellen Status.',
+            ],
+            [
+                'title' => 'Gerät prüfen',
+                'body' => 'Kontrolliere App-Anmeldung, aktive Gerätesitzung und Benachrichtigungsfreigabe im Betriebssystem. Ohne aktive App-/Gerätebindung entsteht kein Geräteauftrag.',
+            ],
+            [
+                'title' => 'Einladung zuordnen',
+                'body' => 'Ein ausgewähltes Vereinsdossier kann eine Einladung für sein Konto und terminberechtigte Vertretungen erhalten. Frei eingetragene Gästennamen haben keine automatische Kontozuordnung.',
+            ],
+        ],
+        'notes' => [
+            'Ein Providerauftrag beweist keine Anzeige auf dem Gerät. Abgesagte Termine erhalten keine Erinnerung; stille Hintergrundübernahmen erzeugen keine Erstellungs- oder Änderungsnachrichten.',
+        ],
+    ],
+    'web_social_signin' => [
+        'title' => 'Social-Anmeldung im Web verwenden',
+        'intro' => 'Die freigegebene Web-Policy unterscheidet Social- und Passwortanmeldungen.',
+        'steps' => [
+            [
+                'title' => 'Einstieg wählen',
+                'body' => 'Öffne den offiziellen Plattform- oder Vereinswebzugang und wähle einen angebotenen Anbieter wie Microsoft, Google oder Facebook.',
+            ],
+            [
+                'title' => 'Anmeldung abschliessen',
+                'body' => 'Schliesse die tatsächliche Provideranmeldung ab. Auf ausdrücklich freigegebenen Instanzen ist keine zusätzliche ClubUnio-MFA erforderlich. Passwortanmeldungen behalten ihre bisherige MFA-Pflicht.',
+            ],
+            [
+                'title' => 'Zugang prüfen',
+                'body' => 'Prüfe Konto, Verein und verfügbare Funktionen. Bei fehlendem Zugang die aktuelle Mitgliedschaft und persönliche Kontozuordnung prüfen lassen. Offene persönliche Erstaktivierungen bleiben erforderlich.',
+            ],
+        ],
+        'notes' => [
+            'Die Web-Policy gilt nicht automatisch für native App-Anmeldungen. Ein verknüpftes Social-Konto allein ersetzt keinen aktuellen Providerlogin und erteilt keine neue Rolle.',
+        ],
+    ],
+    'help_and_calendar' => [
+        'title' => 'Webhilfe und Kalender-Verschiebevorschau nutzen',
+        'intro' => 'Die Hilfe sitzt am rechten Seitenrand; eine verschobene Belegung wird im Zielraster vorgeschaut.',
+        'steps' => [
+            [
+                'title' => 'Hilfe öffnen',
+                'body' => 'Öffne das Fragezeichen am rechten Seitenrand und suche nach der benötigten Funktion. Schliesse das Hilfefenster, um zur Arbeit zurückzukehren.',
+            ],
+            [
+                'title' => 'Dialog abschliessen',
+                'body' => 'Während eines Verwaltungsdialogs wird das Hilfesymbol ausgeblendet. Schliesse oder bestätige den Dialog bewusst, bevor du die Hilfe wieder öffnest.',
+            ],
+            [
+                'title' => 'Verschiebung prüfen',
+                'body' => 'Ziehe eine berechtigte Belegung zum Ziel und kontrolliere Tag, Beginn und Dauer. Beim Randscrollen wird das Ziel neu berechnet. Erst die ausdrückliche Bestätigung übernimmt die Änderung; Escape oder Abbruch verwirft die Vorschau.',
+            ],
+        ],
+        'notes' => [
+            'Eine Vorschau ist keine bestätigte Reservation. Bei Konflikten oder inzwischen geänderten Daten den aktuellen Stand neu laden.',
+        ],
+    ],
+    'accounting_contact_changes' => [
+        'title' => 'Kontaktänderungen an die Buchhaltung nachvollziehen',
+        'intro' => 'Bei eingerichteter Anbindung ist ClubUnio die Quelle für Kontaktänderungen; Rechnungen bleiben im zuständigen Buchhaltungssystem.',
+        'steps' => [
+            [
+                'title' => 'Dossier prüfen',
+                'body' => 'Kontrolliere Stammdaten, vollständige Postanschrift, Buchhaltungsreferenz und Rechnungsempfänger. Ein persönlicher Empfänger benötigt eine gültige eigene E-Mail-Adresse.',
+            ],
+            [
+                'title' => 'Änderung speichern',
+                'body' => 'Speichere bestätigte Angaben im richtigen Vereinsdossier. Nur eine ausdrücklich eingerichtete Vereinsanbindung verarbeitet daraus Kontaktaufträge; historische Dossiers sind vom automatischen Versand ausgenommen.',
+            ],
+            [
+                'title' => 'Auftrag prüfen',
+                'body' => 'Prüfe offene Zuordnungen und Synchronisationshinweise. Bei ungewissem Anbieterergebnis zuerst den bestehenden Auftrag klären, statt einen neuen Kontakt anzulegen.',
+            ],
+        ],
+        'notes' => [
+            'Ein Kontaktabgleich ist kein Rechnungsversand oder Zahlung. Bestehende Firmenbindung und Berechtigungen gelten weiterhin. Geplante vollständige ERPNext-Vereinssites sind dadurch nicht als verfügbar freigegeben.',
+        ],
+    ],
 ];

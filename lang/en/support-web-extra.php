@@ -1413,4 +1413,109 @@ return [
             'Photos and AI illustrations are selected deliberately; viewing triggers no automatic AI job. Check the public view on days without matches as well.',
         ],
     ],
+    'expense_review_accounting' => [
+        'title' => 'Review expense approval and accounting transfer',
+        'intro' => 'Receipt review, payment approval and confirmed payment are separate steps.',
+        'steps' => [
+            [
+                'title' => 'Check receipt and match',
+                'body' => 'Compare detected SFV match number, date, team and amount with the original. Review added kit laundry. Your own pending referee upload may allow this step in the same expense; pending uploads must complete before approval.',
+            ],
+            [
+                'title' => 'Confirm the status',
+                'body' => 'Check positions, recipient and active member bank account. Rejection requires a reason of 10 to 500 characters. Unchanged imported historical lines may qualify for a narrow exception; new or modified positions require normal match checks.',
+            ],
+            [
+                'title' => 'Read transfer status',
+                'body' => 'With integration enabled, payment approval creates an accounting job. Bexio receives a supplier invoice draft with checked attachments and applicable IBAN/recipient address. ERPNext sends positions but does not yet upload files. Review transfer notices and the subsequently reconciled payment state.',
+            ],
+        ],
+        'notes' => [
+            'ClubUnio creates no payment orders. Full payment is adopted only when amount and currency match. Have uncertain existing jobs checked first. Activation does not automatically transfer previously approved expenses; older apps may still ask for review notes.',
+        ],
+    ],
+    'team_push_delivery' => [
+        'title' => 'Understand team push notifications and invitations',
+        'intro' => 'Team changes, cancellation and existing reminders may generate additional mobile notifications.',
+        'steps' => [
+            [
+                'title' => 'Check the event',
+                'body' => 'Open the affected event and check club, your account or represented child and current status.',
+            ],
+            [
+                'title' => 'Check the device',
+                'body' => 'Review app sign-in, active device session and operating system notification permission. Without an active app/device binding, no device job is created.',
+            ],
+            [
+                'title' => 'Identify the invitation',
+                'body' => 'A selected club dossier may receive an invitation for its account and representatives with event permission. Freely entered guest names have no automatic account assignment.',
+            ],
+        ],
+        'notes' => [
+            'A provider job does not prove display on the device. Cancelled events receive no reminder; silent background adoption sends no creation or change messages.',
+        ],
+    ],
+    'web_social_signin' => [
+        'title' => 'Use social sign-in on the web',
+        'intro' => 'The enabled web policy distinguishes social sign-in from password sign-in.',
+        'steps' => [
+            [
+                'title' => 'Choose the entry',
+                'body' => 'Open the official platform or club web entry and choose an offered provider such as Microsoft, Google or Facebook.',
+            ],
+            [
+                'title' => 'Complete sign-in',
+                'body' => 'Complete the actual provider sign-in. Explicitly enabled environments require no additional ClubUnio MFA. Password sign-ins retain their existing MFA requirement.',
+            ],
+            [
+                'title' => 'Check access',
+                'body' => 'Check account, club and available functions. Have current membership and personal account assignment checked if access is missing. Outstanding personal activation remains required.',
+            ],
+        ],
+        'notes' => [
+            'The web policy does not automatically apply to native app sign-in. A linked social account alone replaces no current provider login and grants no new role.',
+        ],
+    ],
+    'help_and_calendar' => [
+        'title' => 'Use web help and the calendar move preview',
+        'intro' => 'Help is docked on the right edge; a moved booking is previewed in the target grid.',
+        'steps' => [
+            [
+                'title' => 'Open help',
+                'body' => 'Open the question mark on the right edge and search for the required feature. Close help to return to your work.',
+            ],
+            [
+                'title' => 'Finish the dialog',
+                'body' => 'The help icon is hidden while an administration dialog is open. Deliberately close or confirm the dialog before reopening help.',
+            ],
+            [
+                'title' => 'Review the move',
+                'body' => 'Drag an authorised booking to its destination and check day, start and duration. Edge scrolling recalculates the target. Only explicit confirmation applies the change; Escape or cancellation discards the preview.',
+            ],
+        ],
+        'notes' => [
+            'A preview is not a confirmed reservation. Reload the current state after conflicts or changes.',
+        ],
+    ],
+    'accounting_contact_changes' => [
+        'title' => 'Track contact changes sent to accounting',
+        'intro' => 'With integration configured, ClubUnio is the source for contact changes; invoices remain in the responsible accounting system.',
+        'steps' => [
+            [
+                'title' => 'Review the dossier',
+                'body' => 'Check master data, full postal address, accounting reference and invoice recipient. A personal recipient needs a valid individual email address.',
+            ],
+            [
+                'title' => 'Save the change',
+                'body' => 'Save verified information in the correct club dossier. Only an explicitly configured club connection processes contact jobs; historical dossiers are excluded from automatic sending.',
+            ],
+            [
+                'title' => 'Check the job',
+                'body' => 'Review outstanding assignments and synchronisation notices. Clarify uncertain provider results through the existing job before creating a new contact.',
+            ],
+        ],
+        'notes' => [
+            'Contact synchronisation is not invoice delivery or payment. Existing company binding and permissions still apply. Planned complete ERPNext club sites are not thereby released as available.',
+        ],
+    ],
 ];

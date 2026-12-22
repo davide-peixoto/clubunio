@@ -1,0 +1,82 @@
+{
+  "format": 1,
+  "status": "prepared_not_deployed",
+  "date": "2026-12-22",
+  "videos_published": false,
+  "guide_counts_per_locale": {
+    "app": 46,
+    "web": 82
+  },
+  "assets": [
+    {
+      "path": "de/app/expense_review_accounting.png",
+      "sha256": "9185e44b906c0dec90c6486347a816ca72224a11f1559a5086dc0c5dd6c9e79f",
+      "bytes": 33490
+    },
+    {
+      "path": "de/app/team_push_delivery.png",
+      "sha256": "74606b30cf8965977299f72f7aa59c6fb5ea13316c9cf2c75d02f8fa180ba70e",
+      "bytes": 30470
+    },
+    {
+      "path": "de/web/expense_review_accounting.png",
+      "sha256": "6bad0a191bc1b2fee06b1c27736f748a81dfac98b505ad3f845008d3b80bfea0",
+      "bytes": 34615
+    },
+    {
+      "path": "de/web/team_push_delivery.png",
+      "sha256": "6647b0f7591f70fcd3ad952480a6180e344c5f0e9ac9206684f45643909ace1e",
+      "bytes": 31603
+    },
+    {
+      "path": "de/web/web_social_signin.png",
+      "sha256": "35de100f43d3e3d76a0fce79ffc74c2a05758b0164547f0976541fc35220714f",
+      "bytes": 35242
+    },
+    {
+      "path": "de/web/help_and_calendar.png",
+      "sha256": "18a793f6bf5738cd7579123aa0d84d836a29415006ee5a58e4091bc42ca3d1c3",
+      "bytes": 33894
+    },
+    {
+      "path": "de/web/accounting_contact_changes.png",
+      "sha256": "fffe78cfb5b4d7dc7275edff8fc1a1ddf27e6ad09172796f2324ecc64e5ccfa4",
+      "bytes": 34020
+    },
+    {
+      "path": "en/app/expense_review_accounting.png",
+      "sha256": "6c70fad09bce5f3098385fbdc67742782c167ce0f20b3dc26925917b8d31c21e",
+      "bytes": 33969
+    },
+    {
+      "path": "en/app/team_push_delivery.png",
+      "sha256": "5f4d3506de8e6739d043d5ed08c73f8be3ffd60e9a0e7982455df89ce5d119ee",
+      "bytes": 30742
+    },
+    {
+      "path": "en/web/expense_review_accounting.png",
+      "sha256": "aed03584658782a141ad266c100011d7141f8fa98cb777fd72a32d2b940ef351",
+      "bytes": 35510
+    },
+    {
+      "path": "en/web/team_push_delivery.png",
+      "sha256": "3861ed088f8f6419f5d6612dc9b7c25f70253f021d8b3d6a5409546670dbc904",
+      "bytes": 32239
+    },
+    {
+      "path": "en/web/web_social_signin.png",
+      "sha256": "c8e50e23dd8cdee8d697eb4491ba84b7df373a3548fbaca70ef944e7323e24cb",
+      "bytes": 31573
+    },
+    {
+      "path": "en/web/help_and_calendar.png",
+      "sha256": "2f4bcd6d6c9402ad2d715844dda9ce67ccaa8c951f767d35117e443891aa2c96",
+      "bytes": 32165
+    },
+    {
+      "path": "en/web/accounting_contact_changes.png",
+      "sha256": "e09db89f0ec470af3e2e948c2d072dba422053a542838d823864eca5b12f6c46",
+      "bytes": 32085
+    }
+  ]
+}
