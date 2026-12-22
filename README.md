@@ -1,5 +1,12 @@
 # ClubUnio
 
+## Social-Media-Impressum und Datenschutz (22.12.2026)
+
+DE/EN-Rechtsinformationen mit bestätigtem Einzelfirmennamen, Social-Media-
+Datenschutz und Footerzugang vorbereitet. Veröffentlichung und Profilabnahme
+über den dokumentierten Releaseablauf.
+[Umfang und Status](deploy/CLUBUNIO-SOCIAL-LEGAL-20261222.md).
+
 ## Website: Vereinsfinanzen im Überblick (22.12.2026)
 
 DE/EN-Marketing mit Beiträgen, QR-Rechnungen, Kontaktabgleich, Spesenfreigaben,

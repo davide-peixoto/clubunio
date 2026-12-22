@@ -76,6 +76,19 @@ final class MarketingController
             : $target->withInput($data)->withErrors(['inquiry' => trans('marketing.inquiry_failure')]);
     }
 
+    public function legal(string $locale)
+    {
+        $languages = config('clubunio-languages.enabled', []);
+        abort_unless(array_key_exists($locale, $languages), 404);
+        app()->setLocale($locale);
+
+        return response()->view('clubunio.marketing-legal', [
+            'locale' => $locale,
+            'languages' => $languages,
+            'contact' => config('clubunio-marketing.contact'),
+        ])->header('Content-Language', $locale);
+    }
+
     public function privacy(string $locale)
     {
         $languages = config('clubunio-languages.enabled', []);

@@ -22,7 +22,7 @@ for locale in ('de', 'en'):
     catalog = (root / f'lang/{locale}/marketing.php').read_text(encoding='utf-8').split("<<<'JSON'\n")[1].rsplit('\nJSON,', 1)[0]
     copy = json.loads(catalog)
     options[locale] = copy['inquiry_options'].split('|')
-    for subpage in ('', '/privacy'):
+    for subpage in ('', '/privacy', '/legal'):
         target = output / (locale + subpage)
         target.mkdir(parents=True, exist_ok=True)
         with urlopen(origin + '/' + locale + subpage, timeout=10) as response:

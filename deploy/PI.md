@@ -1,5 +1,12 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Social-Media-Impressum und Datenschutz (22.12.2026)
+
+DE/EN-Rechtsinformationen mit bestätigtem Einzelfirmennamen, Social-Media-
+Datenschutz und Footerzugang vorbereitet. Veröffentlichung und Profilabnahme
+über den dokumentierten Releaseablauf.
+[Umfang und Status](CLUBUNIO-SOCIAL-LEGAL-20261222.md).
+
 ## PROD-Releaseprüfung mit ClubUnio-Daten
 
 Für die PROD-Freigabe wird ein aktuelles ClubUnio-Backup isoliert wiederhergestellt.
