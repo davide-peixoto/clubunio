@@ -211,3 +211,17 @@ worktree uses the existing ignored vendor directory through a junction and a
 synthetic test APP_KEY; no .env or private files were copied.
 No new human-facing strings are introduced: parent owns DE/EN labels for state and
 attention codes; source free text is preserved without translation/replacement.
+
+## PROD recovery after Bexio reauthorisation (2026-12-23)
+
+The SV Sissach data-only release `5e2f76ca79464307b883d3a0cdea5bb5` restored
+339 preserved links. Each repair required an exact match between the historic
+and current Bexio document, the existing ClubUnio invoice and the member
+resolved from the current Bexio contact. The SQL checks the connection and
+source snapshots again before applying the batch in one transaction.
+
+The sealed release ran against a fresh PROD restore and changed only
+`bexio_invoice_imports`. The live mobile PDF path returned HTTP 200,
+`application/pdf` and a valid PDF signature for the reported invoice.
+The remaining 2,881 links with `native_connection_unverified` still need
+document and member verification.
