@@ -64,3 +64,30 @@ Release-Wrapper aktiviert. Die frisch restaurierte Kopie bestätigte
 und `object_changes`. Die erste Kopieprüfung stoppte vor Live-Änderungen
 wegen eines falschen JSON-Typs im Audit-Insert. Nach dessen Korrektur wurde
 der versiegelte Plan mit einer neuen Kopie geprüft und angewandt.
+
+## PHPMaker-Sperren und Rollenentscheidung
+
+Nach Betreiberkorrektur wurden die ClubUnio-Konten mit dem vorhandenen
+PHPMaker-Export vom 11.12.2026, 16:44 UTC, abgeglichen. Die Prüfsumme der
+exportierten Benutzertabelle wurde bestätigt. Die Zuordnung erfolgte über
+den ursprünglichen Benutzernamen. Für die inzwischen korrigierte
+Loginadresse wurde der vorige Benutzername aus dem Audit verwendet. Die
+übrigen lokalen Konten und alle Vereinsrollen ausser der ausdrücklich
+korrigierten Rolle wurden beibehalten. Der Abgleich führte keinen Import aus.
+
+Release `9dfabdbc5c2043d3a893f09ff9ea5b82` deaktivierte auf PROD alle 41
+eindeutig zugeordneten Konten mit `Activated=0`, schloss deren Portalzugang
+und widerrief zwei bestehende App-Sitzungen. Die Rolle der ausdrücklich
+genannten Person wurde von Geschäftsstelle auf Mitglied gesetzt. Beide
+Profilzuordnungen wurden entfernt. Diese Person hatte die bereits vom
+Provider angenommene Einladung noch nicht bestätigt und keine App-Sitzung.
+39 Konten des gesperrten Bestands hatten zuvor eine Einladung erhalten.
+Die frühere Einladung gewährt bei deaktiviertem ClubUnio-Konto keinen
+Vereinszugang. Dieser Release versandte keine Einladungen.
+
+Der PROD-Wrapper prüfte 370 Bestandstabellen auf einer frischen Kopie.
+Die erwarteten Abweichungen betrafen `accounts`, `tenant_accounts`,
+`mobile_sessions` und `object_changes`. Nach Aktivierung waren alle 41
+Konten und Portalzuordnungen gesperrt, ohne verbleibende App-Sitzungen.
+Der öffentliche Vereins-Bootstrap blieb erreichbar. Die Auswahl und die
+Releasebelege liegen im privaten Release-Ordner `svs-legacy-user-hold-20261222`.
