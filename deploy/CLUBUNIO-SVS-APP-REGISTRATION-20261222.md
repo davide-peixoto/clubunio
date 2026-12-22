@@ -23,6 +23,20 @@ Die Probe verwendet eine wiederhergestellte PROD-Kopie und simulierte
 Provider. Ein physischer Gerätetest und echte Verifikationsmails werden damit
 nicht belegt.
 
+PROD-Release `b765f0b2a4e14231bf343e87b60cb6a3` wurde vom Release-Wrapper
+aktiviert. Die Kandidatenprüfung auf der wiederhergestellten Kopie bestand
+15 Funktionsprüfungen. Die Wrapperprüfung bestätigte 370 Erhaltungsprüfungen,
+identisches Schema und keine geänderten Datentabellen. Die erste Aktivierung
+wurde automatisch zurückgesetzt, weil der HTTP-Prüfclient am öffentlichen
+Eingang 403 erhielt. Der erneute versiegelte Lauf nutzte denselben geprüften
+Kandidaten und den regulären HTTPS-Prüfclient.
+
+Öffentlich geprüft wurden der Bootstrap mit Mandant 12 und aktiver
+Konto-Registrierung, der DE/EN-Rücksprung in die Vereins-App (HTTP 200)
+und die Formularvalidierung ohne Kontodaten (HTTP 422). Die Schweizer
+Play-Store-Seite zeigte den App-Namen und «Installieren». Diese Prüfung
+ändert keine bestehenden Benutzer und löst keine Einladungen aus.
+
 ## DEV und Stage
 
 Die App verwendet für DEV `dev-clubunio.svsissach.ch` (Mandant 4) und für
