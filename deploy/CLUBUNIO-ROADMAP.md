@@ -1,5 +1,13 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Website: Vereinsfinanzen im Überblick (22.12.2026)
+
+DE/EN-Marketing mit Beiträgen, QR-Rechnungen, Kontaktabgleich, Spesenfreigaben,
+Buchhaltungsübergabe, Zahlstatus und Finanzexporten unter der Marke ClubUnio.
+Kompakte aufklappbare Übersicht; Cloudflare-Text auf aktiven Schutz aktualisiert.
+Formular und CRM-Übergabe bleiben erhalten.
+[Umfang, Quellen und Releasevertrag](CLUBUNIO-WEBSITE-FINANCE-20261222.md).
+
 ## 20.12.2026 - SV Sissach, Spesen und Dokumentenspeicher
 
 DEV, Stage und PROD verwenden die Korrektur fff5c52b. Auf PROD ist das

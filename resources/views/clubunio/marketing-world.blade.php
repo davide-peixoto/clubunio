@@ -4,6 +4,13 @@
         <h3>{{ $t('refresh_'.$world.'_title') }}</h3>
         <p>{{ $t('refresh_'.$world.'_text') }}</p>
         <p class="world-capabilities">{{ $t('refresh_'.$world.'_items') }}</p>
+        @if($world === 'organisation')
+            <details class="finance-details" id="club-finance">
+                <summary>{{ $t('finance_summary') }}</summary>
+                <ul>@foreach(['invoices', 'contacts', 'expenses', 'handover', 'status', 'reports'] as $capability)<li><strong>{{ $t('finance_'.$capability.'_title') }}</strong><span>{{ $t('finance_'.$capability.'_text') }}</span></li>@endforeach</ul>
+                <p class="small-note">{{ $t('finance_scope') }}</p>
+            </details>
+        @endif
         <a class="button" href="#inquiry">{{ $t('refresh_discuss') }} ↗</a>
     </div>
     <div class="world-preview">

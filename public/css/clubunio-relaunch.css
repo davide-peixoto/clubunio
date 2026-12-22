@@ -72,6 +72,11 @@
 .relaunch .preview-pills { display:flex; gap:8px; flex-wrap:wrap; }.relaunch .preview-pills span { padding:7px 13px; border-radius:15px; background:white; font-size:12px; font-weight:600; }
 .relaunch .preview-links { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:auto; }.relaunch .preview-links a { font-size:12px; font-weight:650; color:var(--brand); text-decoration:underline; }
 .relaunch .world-preview small { font-size:10px; color:var(--web-muted); }
+.relaunch .finance-details { margin:20px 0; padding:16px 0; border-top:1px solid var(--web-line); border-bottom:1px solid var(--web-line); }
+.relaunch .finance-details summary { color:var(--brand); font-size:14px; font-weight:700; }
+.relaunch .finance-details ul { list-style:none; padding:0; margin:16px 0; display:grid; gap:14px; }
+.relaunch .finance-details li strong,.relaunch .finance-details li span { display:block; font-size:14px; }
+.relaunch .finance-details li span { color:var(--web-muted); margin-top:3px; }
 .relaunch .security-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
 .relaunch .security-grid details { border:1px solid var(--web-line); border-radius:16px; padding:20px; align-self:start; }
 .relaunch .security-grid summary { font-weight:700; color:var(--brand); }

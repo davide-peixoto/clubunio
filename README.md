@@ -1,5 +1,13 @@
 # ClubUnio
 
+## Website: Vereinsfinanzen im Überblick (22.12.2026)
+
+DE/EN-Marketing mit Beiträgen, QR-Rechnungen, Kontaktabgleich, Spesenfreigaben,
+Buchhaltungsübergabe, Zahlstatus und Finanzexporten unter der Marke ClubUnio.
+Kompakte aufklappbare Übersicht; Cloudflare-Text auf aktiven Schutz aktualisiert.
+Formular und CRM-Übergabe bleiben erhalten.
+[Umfang, Quellen und Releasevertrag](deploy/CLUBUNIO-WEBSITE-FINANCE-20261222.md).
+
 ## PROD-Releases und Altbestand
 
 PROD-Releases werden mit einer frischen Kopie von ClubUnio PROD geprüft.

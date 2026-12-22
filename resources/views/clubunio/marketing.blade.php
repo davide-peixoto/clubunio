@@ -12,7 +12,7 @@ $worlds = ['teams' => ['planning','veo'], 'people' => ['members','app_profile'],
 <link rel="canonical" href="{{ route('clubunio.marketing', ['locale' => $locale]) }}">
 @foreach($languages as $code => $name)<link rel="alternate" hreflang="{{ $code }}" href="{{ route('clubunio.marketing', ['locale' => $code]) }}">@endforeach
 <link rel="icon" type="image/svg+xml" href="/brand/blue-v1/clubunio-symbol.svg?v=3"><link rel="stylesheet" href="/css/clubunio-marketing.css?v=20261207">
-<link rel="stylesheet" href="/css/clubunio-relaunch.css?v=20261211-security">
+<link rel="stylesheet" href="/css/clubunio-relaunch.css?v=20261222-finance">
 <script src="/js/clubunio-marketing.js?v=20261207" defer></script>
 <script src="/js/clubunio-website-crm.js?v=1" defer></script>
 </head>
