@@ -24,17 +24,31 @@ export default function FacilityPlanner({ data, invoke }) {
         try { await invoke(method, ...args); } catch { setError(t.failed); } finally { setBusy(false); }
     };
     const stop = () => { cancelAnimationFrame(frame.current); frame.current = null; edge.current = null; };
-    const cancel = () => { stop(); range.current = null; setSelection(null); dragKey.current = null; pointerDrag.current = null; setDragPreview(null); };
+    const cancel = () => {
+        const drag = pointerDrag.current;
+        pointerDrag.current = null;
+        dragKey.current = null;
+        if (drag?.moved) suppressClick.current = performance.now() + 350;
+        if (drag?.element.hasPointerCapture(drag.pointer)) drag.element.releasePointerCapture(drag.pointer);
+        stop(); range.current = null; setSelection(null); setDragPreview(null);
+    };
     const moveTarget = (x, y) => {
-        const viewport = scroll.current?.getBoundingClientRect();
-        if (!viewport || y <= viewport.top + 60 || y >= viewport.bottom || x < viewport.left + 54 || x >= viewport.right) return null;
-        const column = document.elementsFromPoint(x, y).map(el => el.closest('[data-cu-drop-field]')).find(Boolean);
-        if (!column || !scroll.current.contains(column)) return null;
+        const column = document.elementFromPoint(x, y)?.closest('[data-cu-drop-field]');
+        if (!column || !scroll.current?.contains(column)) return null;
         return { field: Number(column.dataset.cuDropField), date: column.dataset.cuDropDate, minute: slotAt(y, column.getBoundingClientRect().top) };
+    };
+    const updateMovePreview = (x, y) => {
+        const drag = pointerDrag.current;
+        const target = drag?.moved ? moveTarget(x, y) : null;
+        setDragPreview(previous => {
+            if (!target) return null;
+            if (previous?.field === target.field && previous.date === target.date && previous.minute === target.minute) return previous;
+            return { ...target, title: drag.title, until: Math.min(1440, target.minute + drag.duration) };
+        });
     };
     const beginEntryMove = (e, event, timeline) => {
         if (!timeline || !canManage || !event.editable || busy || e.pointerType === 'touch' || e.button !== 0) return;
-        pointerDrag.current = { key: event.key, pointer: e.pointerId, x: e.clientX, y: e.clientY, moved: false, title: event.title };
+        pointerDrag.current = { key: event.key, pointer: e.pointerId, element: e.currentTarget, x: e.clientX, y: e.clientY, moved: false, title: event.title, duration: event.until - event.minute };
         e.currentTarget.setPointerCapture(e.pointerId);
         e.stopPropagation();
     };
@@ -44,8 +58,7 @@ export default function FacilityPlanner({ data, invoke }) {
         if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return;
         drag.moved = true; dragKey.current = drag.key;
         e.preventDefault(); e.stopPropagation(); autoScroll(e);
-        const target = moveTarget(e.clientX, e.clientY);
-        setDragPreview({ x: e.clientX, y: e.clientY, title: drag.title, time: target ? timeLabel(target.minute) : '' });
+        updateMovePreview(e.clientX, e.clientY);
     };
     const finishEntryMove = e => {
         const drag = pointerDrag.current;
@@ -72,9 +85,11 @@ export default function FacilityPlanner({ data, invoke }) {
             if (!el || !point || (!range.current && !dragKey.current)) { stop(); return; }
             const rect = el.getBoundingClientRect();
             const speed = (p, lo, hi) => p < lo + 44 ? -Math.min(12, (lo + 44 - p) / 3) : p > hi - 44 ? Math.min(12, (p - hi + 44) / 3) : 0;
+            const { scrollTop, scrollLeft } = el;
             el.scrollTop += speed(point.y, rect.top + 54, rect.bottom);
             if (dragKey.current) el.scrollLeft += speed(point.x, rect.left, rect.right);
             if (range.current && point.column) updateRange(point.column, point.y);
+            if (dragKey.current && (el.scrollTop !== scrollTop || el.scrollLeft !== scrollLeft)) updateMovePreview(point.x, point.y);
             frame.current = requestAnimationFrame(tick);
         };
         frame.current = requestAnimationFrame(tick);
@@ -120,6 +135,7 @@ export default function FacilityPlanner({ data, invoke }) {
         return <button type="button" key={event.key} disabled={busy} className={`cu-facility-entry ${timeline ? 'is-timeline' : ''} ${timeline && canManage && event.editable ? 'is-movable' : ''} status-${event.status} ${event.conflicts ? 'has-conflict' : ''}`} style={position}
             title={summary} aria-label={format(t.open, { title: summary })} draggable={false}
             onPointerDown={e => beginEntryMove(e, event, timeline)} onPointerMove={extendEntryMove} onPointerUp={finishEntryMove} onPointerCancel={cancel}
+            onLostPointerCapture={e => { if (pointerDrag.current?.pointer === e.pointerId) cancel(); }}
             onClick={() => { if (performance.now() < suppressClick.current) { suppressClick.current = 0; return; } act('editEntry', event.key); }}
             onDragStart={e => e.preventDefault()}
             onDragEnd={() => { dragKey.current = null; stop(); }}>
@@ -139,7 +155,6 @@ export default function FacilityPlanner({ data, invoke }) {
         <p className="cu-facility-hint">{canRequest ? layout === 'agenda' && mode !== 'month' ? t.agenda_hint : t.hint : t.readonly}<span>{canRequest ? t.touch_hint : ''}</span></p>
         {error && <p role="alert" className="cu-facility-error">{error}</p>}
         <div className="cu-facility-message" role="status">{busy ? t.loading : ''}</div>
-        {dragPreview && <div className="cu-facility-drag-preview" aria-hidden="true" style={{ left: Math.min(dragPreview.x + 15, window.innerWidth - 190), top: dragPreview.y + 15 }}>{dragPreview.title}<strong>{dragPreview.time}</strong></div>}
         {mode === 'month' ? <div className="cu-facility-month">{filteredDays.map(day => <section key={day.date} className={day.today ? 'is-today' : ''}>
             <button type="button" disabled={busy} className="cu-facility-date" onClick={() => act('openDay', day.date)}>{day.label}</button>
             {day.events.length ? day.events.map(e => entry(e)) : <p>{t.empty}</p>}
@@ -155,6 +170,10 @@ export default function FacilityPlanner({ data, invoke }) {
                     {Array.from({ length: 48 }, (_, i) => canRequest ? <button data-cu-slot key={i} type="button" disabled={busy} className="cu-facility-slot" style={{ top: i * 50 }} aria-label={format(t.slot, { field: c.field?.name || '', date: c.date, time: timeLabel(i * 30) })} onClick={() => openSlot(c, i * 30)} /> : <div key={i} className="cu-facility-slot" style={{ top: i * 50 }} />)}
                     {selection?.id === c.id && <div className="cu-facility-selection" role="status" style={{ top: selectionRange(selection.anchor, selection.end).start * PX, height: selectionRange(selection.anchor, selection.end).duration * PX }}>{t.selection}<br />{timeLabel(selectionRange(selection.anchor, selection.end).start)}–{timeLabel(selectionRange(selection.anchor, selection.end).end)}</div>}
                     {layoutEvents(c.events).map(e => entry(e, true))}
+                    {dragPreview?.date === c.date && dragPreview.field === Number(c.field?.id) &&
+                        <div className="cu-facility-drag-preview" aria-hidden="true" style={{ top: dragPreview.minute * PX, height: (dragPreview.until - dragPreview.minute) * PX }}>
+                            <strong>{timeLabel(dragPreview.minute)}–{timeLabel(dragPreview.until)}</strong><span>{dragPreview.title}</span>
+                        </div>}
                 </div>)}
             </div>
         </div>}

@@ -4,7 +4,7 @@
 <title>@yield('title', trans('platform_redesign.workspace').' · ClubUnio')</title>
 <link rel="icon" href="{{ asset('brand/blue-v1/clubunio-symbol.svg') }}">
 <link rel="stylesheet" href="{{ asset('css/clubunio-portal.css') }}"><link rel="stylesheet" href="{{ asset('css/clubunio-platform.css') }}">
-<link rel="stylesheet" href="{{ asset('css/clubunio-help-widget.css') }}?v=workspace-1">
+<link rel="stylesheet" href="{{ asset('css/clubunio-help-widget.css') }}?v=workspace-2">
 <link rel="stylesheet" href="{{ asset('css/clubunio-owner.css') }}?v={{ filemtime(public_path('css/clubunio-owner.css')) }}">
 <script type="module" src="{{ asset('js/clubunio-owner.js') }}?v={{ filemtime(public_path('js/clubunio-owner.js')) }}"></script>
 @include('clubunio.session-activity')

@@ -1,5 +1,20 @@
 # Interaktive Anlagenplanung auf DEV – 24.11.2026
 
+## 22.12.2026 – Verschiebevorschau und Hilfe
+
+Die Vorschau einer verschobenen Belegung wird im Zielraster angezeigt.
+Spalte und Beginn entsprechen dem bestehenden Verschiebevorschlag, die
+Vorschau zeigt auch die Dauer. Beim Scrollen am Rand wird das Ziel neu
+berechnet. Escape oder ein Abbruch schliessen die Vorschau ohne
+Verschiebe- oder Bearbeitungsdialog. Geprüft mit einem synthetischen
+Training über zwei Wochentage und dem bestehenden PHP-Bestätigungsablauf.
+
+Der Hilfezugang zeigt das Fragezeichen am rechten Seitenrand. Das
+Hilfe-Fenster öffnet sich weiterhin rechts. Beim Öffnen eines
+Filament-Dialogs wird das Symbol ausgeblendet. Der Browser-Test prüft
+Desktop, schmales Layout, Bedienbarkeit des unteren Speichern-Buttons
+und Fokusrückgabe beim Schliessen.
+
 Aktuell seit 24.11.2026: Die separaten Designschalter und ENV-Gates sind
 durch den zentralen Vereinsparameter **React Ja/Nein** ersetzt.
 [Bedienung, Menüpaket und Abnahme](CLUBUNIO-REACT-UI.md).

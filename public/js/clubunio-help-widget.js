@@ -6,7 +6,7 @@
     const label = script.dataset.supportLabel || 'Support';
     const style = document.createElement('link');
     style.rel = 'stylesheet';
-    style.href = new URL('../css/clubunio-help-widget.css?v=workspace-1', script.src).href;
+    style.href = new URL('../css/clubunio-help-widget.css?v=workspace-2', script.src).href;
     document.head.append(style);
     const link = document.createElement('a');
     link.className = 'cu-help-launcher';
@@ -16,9 +16,7 @@
     const icon = document.createElement('span');
     icon.setAttribute('aria-hidden', 'true');
     icon.textContent = '?';
-    const text = document.createElement('span');
-    text.textContent = label;
-    link.append(icon, text);
+    link.append(icon);
     const dialog = document.createElement('dialog');
     dialog.className = 'cu-help-panel';
     dialog.setAttribute('aria-label', label);

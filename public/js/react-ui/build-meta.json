@@ -175,7 +175,7 @@
       "format": "esm"
     },
     "resources/js/facility-planner-view.jsx": {
-      "bytes": 15491,
+      "bytes": 16433,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -272,7 +272,7 @@
       },
       "bytes": 3410
     },
-    "public/js/react-ui/facility-ROKN2V5B.js": {
+    "public/js/react-ui/facility-W62XNHNG.js": {
       "imports": [
         {
           "path": "public/js/react-ui/chunks/chunk-3SAZKM75.js",
@@ -290,13 +290,13 @@
           "bytesInOutput": 1734
         },
         "resources/js/facility-planner-view.jsx": {
-          "bytesInOutput": 11067
+          "bytesInOutput": 11489
         },
         "resources/js/facility-layout.mjs": {
           "bytesInOutput": 831
         }
       },
-      "bytes": 13744
+      "bytes": 14166
     },
     "public/js/react-ui/chunks/chunk-3SAZKM75.js": {
       "imports": [
