@@ -36,3 +36,31 @@ Instagram erlaubt das Website-/Linkfeld im aktuellen Desktop-Web nicht zu
 bearbeiten. Der klickbare Link zu `/de/legal` ist deshalb erst nach tatsächlicher
 App-Eintragung als erledigt zu führen. Keine vollständige Finalisierung behaupten,
 solange dies oder die öffentliche Website-Abnahme noch offen ist.
+
+## Veröffentlichung und Abnahme am 22.12.2026
+
+Sieben Webdateien über das versiegelte Gate veröffentlicht. Frische Kopie,
+Schema- und Bestandsvergleich bestanden; keine Daten-/Schemaänderung. Acht
+geschützte Handler-/Skript-/Assetdateien einschliesslich ACLs unverändert.
+Vier öffentliche HTTPS-Abnahmen für Legal und Datenschutz DE/EN erfolgreich;
+keine GmbH-Bezeichnung mehr. Prüfbeleg:
+`deploy/evidence/social-legal-20261222.json`.
+
+Der erste Installationsversuch stoppte vor Veröffentlichung wegen fehlender
+Traverse-Rechte auf dem neuen öffentlichen Verzeichnis. Alle fünf bestehenden
+Webdateien waren unverändert. Nach gezielter Korrektur für die Webdienstkonten
+wurden Installer und Plan neu versiegelt und Check/Apply auf frischen Kopien
+wiederholt. Private Erstversuchsbelege bleiben erhalten.
+
+Facebook-Datenschutzlink `/de/privacy/#social` und Impressum mit vollständiger
+Firma, Inhaber, Anschrift, Telefon, E-Mail und `/de/legal/` gespeichert und
+sichtbar nachgelesen. Instagram zeigt das Logo, die Firmenbio und Geschäfts-
+adresse; E-Mail und Telefon sind im professionellen Profil gespeichert.
+`clubunio.com/de/legal` steht als Text in der Bio. Ein klickbarer Profil-Link
+ist weiterhin in der mobilen Instagram-App einzutragen; das Desktop-Webfeld
+ist ausdrücklich deaktiviert. Öffentlicher Link und Titel für diesen Schritt:
+`https://www.clubunio.com/de/legal/`, «Impressum & Datenschutz».
+
+Vor dem Code-Push bestand der vollständige isolierte Lauf: 3040 Tests,
+160051 Assertions; 1297 bestehende native Opt-in-Tests im Offline-Modus
+übersprungen. Keine Assertions oder Skips für diesen Release abgeschwächt.

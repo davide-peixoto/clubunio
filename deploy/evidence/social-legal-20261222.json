@@ -1,0 +1,53 @@
+{
+  "status": "published",
+  "source_commit": "e59c3a6b0e220ecc2bc6ffd0ad7a984f8b6f32b7",
+  "public_checks": [
+    {
+      "url": "https://www.clubunio.com/de/legal/",
+      "status": 200,
+      "sha256": "52f4840cb35ed37492670bea67382b83b19924fdd68d2f795aae19e6852c5349"
+    },
+    {
+      "url": "https://www.clubunio.com/de/privacy/",
+      "status": 200,
+      "sha256": "d577912c4a9db88a134e0229b7c75eb852eda1c46e069fc15a2af513338e8053"
+    },
+    {
+      "url": "https://www.clubunio.com/en/legal/",
+      "status": 200,
+      "sha256": "f25c7d434e2313912e62643ac5ef79f452e67cde2189e2cddf95d23b5ae31792"
+    },
+    {
+      "url": "https://www.clubunio.com/en/privacy/",
+      "status": 200,
+      "sha256": "beaa07ee421e61ff0c9d429aca17fd180ef5a88fda35b71bfd66ea2c761c6daa"
+    }
+  ],
+  "website_files": {
+    "index.html": "31703b0dab87d067f57380e4f9c4c899beeb32ff42ffde2c7f3f048417cacba0",
+    "de/index.html": "31703b0dab87d067f57380e4f9c4c899beeb32ff42ffde2c7f3f048417cacba0",
+    "en/index.html": "d53e4a40a1e47073d3d121b5a9091bb46912eff1d656a2f255b9b9e06bbff816",
+    "de/legal/index.html": "137a01ad4d143e74e7ac5c6d251a342f0ee37b5b3705e4a8bf01dad37dc5ea3d",
+    "de/privacy/index.html": "7fefeb7c19e50bd7980f920575e09a9d135054721cf9dd929d8d5fff2d57be44",
+    "en/legal/index.html": "6c66108ea209cd18885c53bd34ce77509b8eedfcd565b1f3c2311a3eb274faac",
+    "en/privacy/index.html": "99b9cea17f757a8e839b8bce1e9e4562ae324d7a919ec3337f878564ffd6ecc5"
+  },
+  "protected_unchanged": [
+    "css/clubunio-relaunch.css",
+    "images/marketing/clubunio-app-demo.png",
+    "inquiry-options.php",
+    "inquiry.php",
+    "js/clubunio-marketing.js",
+    "js/clubunio-site-integrations.js",
+    "js/clubunio-website-crm.js",
+    "website-crm.php"
+  ],
+  "schema_sha256": "b1bb19dbc02b9b22e0d4d4c813d6f98bfc685a80e325840b705a3d7e5bc311af",
+  "local_tests": {
+    "passed": 3040,
+    "skipped_native_opt_ins": 1297,
+    "assertions": 160051
+  },
+  "instagram_profile_link": "mobile app entry remains pending",
+  "completed_utc": "2026-12-22T15:35:13.878564+00:00"
+}

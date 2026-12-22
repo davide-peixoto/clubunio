@@ -2,9 +2,9 @@
 
 ## Social-Media-Impressum und Datenschutz (22.12.2026)
 
-DE/EN-Rechtsinformationen mit bestätigtem Einzelfirmennamen, Social-Media-
-Datenschutz und Footerzugang vorbereitet. Veröffentlichung und Profilabnahme
-über den dokumentierten Releaseablauf.
+DE/EN-Impressum und Datenschutz mit bestätigtem Einzelfirmennamen und Social-
+Media-Abschnitt über das PROD-Gate veröffentlicht und öffentlich geprüft.
+Facebook-Rechtsangaben gespeichert; Instagram-Profil-Link in der App noch offen.
 [Umfang und Status](CLUBUNIO-SOCIAL-LEGAL-20261222.md).
 
 ## PROD-Releaseprüfung mit ClubUnio-Daten
