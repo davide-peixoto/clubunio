@@ -1,5 +1,20 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## SV Sissach, Clubhauskarte (23.12.2026)
+
+Die Saisonkarte ist für März bis Oktober 2027 auf Web, App und
+Clubhaus-Bildschirm eingeplant. Die Getränkekarte umfasst 25 Preiszeilen.
+Apfelschorle und Fröschli sind als Fortsetzungen der jeweiligen Gruppe
+erfasst. Die fünf bepreisten Pinsa-Varianten aus den Bestellzetteln sind
+je einmal enthalten. Keine Preise für weitere Speisen ergänzt.
+
+PROD-Release `297e8b67ff304ffcb853435399b5370f` mit 370 Bestandsprüfungen.
+Nur clubhouse_menus und clubhouse_events geändert. Beide Sprachen und
+alle drei Kanäle mit dem ersten und letzten Gültigkeitstag sowie den
+angrenzenden Tagen geprüft. Privater Beleg unter
+`svs-clubhouse-prices-20261223`. Zur Rücknahme die neue Karte nach
+Revisionsprüfung zurückziehen. Keine automatische jährliche Wiederholung.
+
 ## SV Sissach, offene migrierte Spesen (23.12.2026)
 
 Release `3e4d140f5114414088485054a83f9d9d` korrigierte die offenen
