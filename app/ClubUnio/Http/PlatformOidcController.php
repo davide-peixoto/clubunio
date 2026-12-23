@@ -149,6 +149,21 @@ final class PlatformOidcController
             }
         }
         $config = $this->configuration($request);
+        // Android may resume the completed browser flow with a new code or an error.
+        // Handle it before pulling any newer login. Never repeat the app handoff.
+        $mobileState = $request->query('state');
+        $mobileFingerprint = $config['guard'] === 'clubunio' && $request->isMethod('GET')
+            && is_string($mobileState) && $mobileState !== ''
+            ? hash('sha256', serialize([$config['callback'], $config['client'], $config['issuer'], $mobileState]))
+            : null;
+        $finished = $request->session()->get('clubunio.oidc.mobile_return');
+        if ($mobileFingerprint !== null && is_array($finished) && ($finished['expires'] ?? 0) > time()
+            && hash_equals($finished['fingerprint'], $mobileFingerprint)
+            && ($request->query('iss') === null || $request->query('iss') === $config['issuer'])) {
+            return response()->view('clubunio.keycloak-mobile', ['pair' => null, 'handedOff' => true])
+                ->header('Cache-Control', 'private, no-store')->header('Referrer-Policy', 'no-referrer')
+                ->header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+        }
         $pending = $request->session()->pull($config['guard'].'.oidc.pending');
         $state = $request->query('state');
         $code = $request->query('code');
@@ -256,6 +271,11 @@ final class PlatformOidcController
             $returnSecret = app(KeycloakMobilePairingController::class)->complete($pending['pair'], $actor, $claims, $config['origin']);
             if ($returnSecret !== null) {
                 $scheme = $config['mobile_callback_scheme'] ?? 'clubunio-auth';
+                if ($mobileFingerprint !== null && ($pending['pair']['native'] ?? false) === true) {
+                    $request->session()->put('clubunio.oidc.mobile_return', [
+                        'fingerprint' => $mobileFingerprint, 'expires' => time() + 600,
+                    ]);
+                }
                 return redirect()->away($scheme.'://signin?'.http_build_query([
                     'pair' => $pending['pair']['pair'], 'return_secret' => $returnSecret,
                 ]))->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer');

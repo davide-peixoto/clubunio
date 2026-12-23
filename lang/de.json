@@ -27,6 +27,8 @@
     "keycloak.continue": "Weiter zur Anmeldung",
     "keycloak.mobile": "ClubUnio-App anmelden",
     "keycloak.confirmation": "Bestätigungscode aus der App",
+    "keycloak.app_handoff_title": "Zurück zur App",
+    "keycloak.app_handoff_hint": "Die Anmeldung wurde bereits an die App weitergeleitet. Schliesse dieses Browserfenster und öffne die App über das App-Symbol.",
     "keycloak.return_to_app": "Kehre zur ClubUnio-App zurück und schliesse die Anmeldung ab.",
     "dashboard.pending_bus": "Offene Busanfragen",
     "dashboard.pending_pitch": "Offene Platzanfragen",

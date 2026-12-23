@@ -74,6 +74,49 @@ class VereinOidcMemberCallbackTest extends TestCase
         $this->assertSame(302,$response->getStatusCode());
         $this->assertStringStartsWith('clubunio-auth://signin?',$response->headers->get('Location'));
     }
+    private function revisit(string $query)
+    {
+        $request = Request::create('https://club.test/vereinslogin/oidc/callback?'.$query);
+        $route = (new Route('GET', 'vereinslogin/oidc/callback', fn()=>null))->name('clubunio.verein.oidc.callback');
+        $request->setRouteResolver(fn()=>$route);
+        $request->setLaravelSession($this->app['session']->driver());
+        return app(PlatformOidcController::class)->callback($request, app(PlatformAdministrationService::class));
+    }
+
+    public function test_browser_resume_after_mobile_handoff_displays_instructions_without_reusing_credentials(): void
+    {
+        $this->assertSame(302, $this->finishLogin(true)->getStatusCode());
+        $session = $this->app['session']->driver();
+        $session->put('clubunio.oidc.pending', ['state'=>'new-login']);
+        foreach (['de','en'] as $locale) {
+            app()->setLocale($locale);
+            foreach (['code=synthetic-code','code=changed','error=access_denied'] as $suffix) {
+                $response = $this->revisit('state=synthetic-state&'.$suffix);
+                $this->assertSame(200, $response->getStatusCode());
+                $this->assertFalse($response->headers->has('Location'));
+                $this->assertTrue($response->headers->hasCacheControlDirective('no-store'));
+                $this->assertSame('no-referrer', $response->headers->get('Referrer-Policy'));
+                $this->assertStringContainsString(__('keycloak.app_handoff_hint'), $response->getContent());
+                foreach (['synthetic-', 'return_secret', '://signin', '<form'] as $secret) {
+                    $this->assertStringNotContainsString($secret, $response->getContent());
+                }
+                $this->assertSame(['state'=>'new-login'], $session->get('clubunio.oidc.pending'));
+            }
+        }
+    }
+
+    public function test_only_a_completed_same_session_mobile_state_gets_the_return_page(): void
+    {
+        $this->finishLogin(true);
+        $session = $this->app['session']->driver();
+        foreach (['state=wrong','state=synthetic-state&iss=wrong','state=synthetic-state','state=synthetic-state'] as $i=>$query) {
+            if ($i === 2) $session->put('clubunio.oidc.mobile_return.expires', time()-1);
+            if ($i === 3) $session->flush();
+            try { $this->revisit($query.'&code=changed'); $this->fail('Unexpected callback success'); }
+            catch (HttpExceptionInterface $e) { $this->assertSame(403, $e->getStatusCode()); }
+        }
+    }
+
     public function test_target_club_denial_still_blocks_callback_before_native_completion(): void
     {
         try { $this->finishLogin(false); $this->fail('Expected target club denial'); }
