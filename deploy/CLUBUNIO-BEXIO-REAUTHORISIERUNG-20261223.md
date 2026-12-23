@@ -56,3 +56,20 @@ Damit wurden insgesamt 3’017 Zuordnungen wiederhergestellt. Für drei
 weitere historische Bexio-Originale liefert die aktuelle Kontaktprüfung
 kein zuordenbares ClubUnio-Mitglied. Die drei Referenzen liegen im privaten
 Prüfbericht und bleiben zur manuellen Abklärung offen.
+
+## Abschluss der drei manuellen Kontaktprüfungen
+
+Die Bexio-Originale und die aktuellen Bexio-Kontakte bestätigten in allen drei
+Fällen denselben eindeutigen Namen und dieselbe Rechnungsadresse wie das
+bereits verknüpfte ClubUnio-Dossier. Der Abgleich verwendete die Kombination aus
+Name und Adresse auch bei gemeinsam genutzten E-Mail-Adressen.
+
+Das PROD-Paket `7502afe18e854db8be15a4910808a4da` stellte die drei Rechnungsansichten wieder her.
+Es hinterlegte protokollierte, signierte Kontaktzuordnungen für den Import. Die
+Mitgliederdossiers, ihre primären Kontakt-IDs und die Buchungsdaten blieben
+erhalten. Auf einer frisch wiederhergestellten PROD-Kopie bestanden 370
+Erhaltungsprüfungen. Die Anwendung lieferte für alle drei Rechnungen ein
+gültiges Original-PDF mit HTTP 200. Auch die erneute Zuordnung im Import
+wurde für alle drei Kontakte über die produktive Auflösungslogik geprüft.
+
+Damit sind alle 3’020 Rechnungszuordnungen aus diesem Abgleich erledigt.

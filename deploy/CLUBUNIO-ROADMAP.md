@@ -3,8 +3,8 @@
 ## Bexio-Rechnungsabruf nach Wiederverbindung (23.12.2026)
 
 DEV, Stage und PROD nutzen die verifizierte Firmen-ID zur Fortführung der
-Rechnungszuordnung. Auf PROD wurden 3’017 Anbindungen anhand der vorhandenen
-Belege wiederhergestellt. Drei weitere Originale bleiben zur Kontaktprüfung offen.
+Rechnungszuordnung. Auf PROD wurden 3’020 Zuordnungen anhand der vorhandenen
+Belege wiederhergestellt, einschliesslich der drei abschliessend geprüften Originale.
 [Abnahme und Releasebeleg](CLUBUNIO-BEXIO-REAUTHORISIERUNG-20261223.md).
 
 ## Social-Media-Impressum und Datenschutz (22.12.2026)
