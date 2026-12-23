@@ -41,3 +41,18 @@ Firmen-ID für den bestehenden SV-Sissach-Zugang.
 Für Rücknahmen sind die privaten Release-Vorherstände und die aktuellen
 Zeilenrevisionen massgeblich. Token, Firmenkennungen und Beleginhalte bleiben
 im geschützten Betriebssystem.
+
+## Nachkontrolle älterer Originale
+
+Nach dem ersten Release wurden zusätzlich 94 ältere Rechnungen geprüft, die
+im aktuellen Importlauf noch keinen bestätigten Eintrag hatten. Lesezugriffe
+auf die Bexio-Originale bestätigten 91 Zuordnungen. Das versiegelte
+PROD-Nachpaket `764cace262154cf4a22cdaadc0699a3c` stellte 46 Spiegel und
+45 Verknüpfungen zu vorhandenen ClubUnio-Rechnungen wieder her. Die
+frische PROD-Kopie bestand 370 Erhaltungsprüfungen. Alle 91 Zuordnungen
+wurden anschliessend auf PROD erneut verifiziert.
+
+Damit wurden insgesamt 3’017 Zuordnungen wiederhergestellt. Für drei
+weitere historische Bexio-Originale liefert die aktuelle Kontaktprüfung
+kein zuordenbares ClubUnio-Mitglied. Die drei Referenzen liegen im privaten
+Prüfbericht und bleiben zur manuellen Abklärung offen.
