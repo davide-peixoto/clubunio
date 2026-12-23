@@ -1,0 +1,43 @@
+# Bexio-Rechnungen nach einer erneuten Autorisierung
+
+Am 23. Dezember 2026 auf DEV, Stage und PROD ausgerollt. Die
+Rechnungszuordnung bleibt beim erneuten Verbinden derselben verifizierten
+Bexio-Firma erhalten. ClubUnio verwendet dafür die von Bexio bestätigte
+Firmen-ID. Die Autorisierung für Schreibvorgänge bleibt an die aktuelle
+Verbindung gebunden.
+
+Vor der Übernahme eines neuen Zugangs prüft ClubUnio die Firmen-ID und ruft
+ein bekanntes Rechnungs-PDF ab. Wenn es noch keine Referenzrechnung gibt,
+prüft ClubUnio die Rechnungsliste und ruft bei einem Treffer das erste PDF
+ab. Fehlende Berechtigungen oder eine abweichende Firmen-ID halten die
+Übernahme an. Geschäftsstelle und Administration erhalten eine Meldung
+im Web mit einer Referenz für die Abklärung.
+
+## Abgleich für SV Sissach
+
+Die 2’881 gemeldeten und 45 danach erfassten Fälle wurden anhand des
+historischen Bexio-Originals, des aktuellen Importbelegs und der eindeutigen
+ClubUnio-Mitgliedszuordnung geprüft. **2’926 Zuordnungen** waren eindeutig.
+Davon betreffen 2’894 importierte Bexio-Spiegel und 32 bestehende
+ClubUnio-Rechnungen. **0 Fälle** aus diesem Abgleich brauchen eine manuelle
+Prüfung. Der Abgleich änderte weder Buchungen noch Rechnungsbeträge. Er
+änderte ausschliesslich Importzuordnungen und hinterlegte die verifizierte
+Firmen-ID für den bestehenden SV-Sissach-Zugang.
+
+## Abnahme
+
+- DEV und Stage bestanden je elf Prüfungen gegen isolierte
+  PostgreSQL-Datenbanken und simulierte Bexio-Antworten. Dazu gehörten der
+  PDF-Abruf nach der Wiederverbindung, die Ablehnung einer fremden Firma,
+  der Zugriffstest und die deutsch- und englischsprachige Meldung.
+- Auf PROD lief die versiegelte Datenprobe auf einer frischen Kopie mit
+  370 Erhaltungsprüfungen. Release `b1c34f99abcb4a329aaf047cf5ef9868`
+  basiert auf `4ea51f328689384ebfe78894d7c8c315d1953264`.
+- Der mobile Serverpfad für Rechnung 13429 lieferte HTTP 200 und ein gültiges
+  Original-PDF. Vier weitere Originale wurden über die laufende
+  Bexio-Verbindung abgerufen. Der Import-Timer verwendet dieselbe dauerhafte
+  Rechnungszuordnung und läuft nach der Freigabe wieder.
+
+Für Rücknahmen sind die privaten Release-Vorherstände und die aktuellen
+Zeilenrevisionen massgeblich. Token, Firmenkennungen und Beleginhalte bleiben
+im geschützten Betriebssystem.

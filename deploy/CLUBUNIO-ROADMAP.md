@@ -1,5 +1,12 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Bexio-Rechnungsabruf nach Wiederverbindung (23.12.2026)
+
+DEV, Stage und PROD nutzen die verifizierte Firmen-ID zur Fortführung der
+Rechnungszuordnung. Auf PROD wurden 2’926 Anbindungen anhand der vorhandenen
+Belege wiederhergestellt. In diesem Abgleich bleiben keine Prüffälle offen.
+[Abnahme und Releasebeleg](CLUBUNIO-BEXIO-REAUTHORISIERUNG-20261223.md).
+
 ## Social-Media-Impressum und Datenschutz (22.12.2026)
 
 DE/EN-Impressum und Datenschutz mit bestätigtem Einzelfirmennamen und Social-
