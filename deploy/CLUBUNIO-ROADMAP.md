@@ -1,5 +1,25 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## SV Sissach, offene migrierte Spesen (23.12.2026)
+
+Release `3e4d140f5114414088485054a83f9d9d` korrigierte die offenen
+Altbelege der Vorrunde 2026/27 auf PROD. Von fünf Belegen waren zwei leer.
+Auf drei Belegen wurden 19 Dressreinigungen und vier Schiedsrichterpositionen
+dem SFV-Spiel zugeordnet. Zwei weitere Dressreinigungen für dasselbe Spiel
+und denselben Einreicher wurden inaktiv gesetzt. Das Änderungsprotokoll
+verweist jeweils auf die beibehaltene Position. Die aktive Summe der drei
+Belege sank von CHF 1’101 auf CHF 1’051. Status und Anhänge blieben erhalten.
+Es gab keine Freigabe, Zahlung oder Übertragung an Bexio.
+
+Die erste Kopieprobe erkannte den redundanten Schreibversuch für die
+Spielzuordnungen. Der korrigierte Plan verwendet den bestehenden Trigger.
+Der Wrapper bestätigte 370 Bestandsprüfungen und die Änderungen an
+expense_lines, expense_match_claims, expenses und object_changes.
+Die produktive Spielprüfung bestand für alle drei Belege. Private Belege
+liegen unter `svs-expense-fixtures-20261223`. Eine Rücknahme erfordert
+einen neuen geprüften Plan anhand der protokollierten Vorwerte, der
+aktuellen Revisionen und des Freigabestands.
+
 ## Mobile Anmeldung nach Browser-Rückkehr (23.12.2026)
 
 DEV, Stage und PROD zeigen nach erfolgreicher nativer Übergabe bei erneutem
