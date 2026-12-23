@@ -27,6 +27,8 @@
     "keycloak.continue": "Continue to sign-in",
     "keycloak.mobile": "Sign in to the ClubUnio app",
     "keycloak.confirmation": "Confirmation code from the app",
+    "keycloak.app_handoff_title": "Return to the app",
+    "keycloak.app_handoff_hint": "Sign-in was already handed off to the app. Close this browser window and open the app using its icon.",
     "keycloak.return_to_app": "Return to the ClubUnio app to finish signing in.",
     "dashboard.pending_bus": "Pending bus requests",
     "dashboard.pending_pitch": "Pending pitch requests",

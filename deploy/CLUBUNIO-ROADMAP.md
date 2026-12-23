@@ -1,5 +1,23 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Mobile Anmeldung nach Browser-Rückkehr (23.12.2026)
+
+DEV, Stage und PROD zeigen nach erfolgreicher nativer Übergabe bei erneutem
+Aufruf desselben Anmeldevorgangs einen Hinweis zur Rückkehr in die App.
+Die Browsersitzung merkt sich dazu für zehn Minuten einen Fingerabdruck
+aus Callback, Client, Aussteller und Statuswert. Eine Wiederholung gibt
+keinen weiteren App-Link aus und lässt einen neuen Login unangetastet.
+Unbekannte und abgelaufene Vorgänge erhalten weiterhin keinen Zugriff.
+
+PROD-Release `f815531f93904aa883ea49f6e3944e5a` über den Wrapper mit
+370 Bestandsprüfungen. Keine Schema-, Daten-, Routen- oder Konfigurationsänderung.
+Die vier betroffenen Dateien wurden je Umgebung auf deren aktuellen Stand
+angepasst. Native Prüfung mit synthetischer Sitzung für erneuten Code und
+Fehlerrückgabe in DE und EN bestanden. HTTPS auf beiden PROD-Domains
+lieferte Health 200 und für fremden Status 403. Der Gerätetest auf einem
+physischen Android-Telefon steht aus. Private Belege und Sicherungen
+unter `mobile-return-20261223`. Rücknahme mit neu geprüftem Plan.
+
 ## Bexio-Rechnungsabruf nach Wiederverbindung (23.12.2026)
 
 DEV, Stage und PROD nutzen die verifizierte Firmen-ID zur Fortführung der
