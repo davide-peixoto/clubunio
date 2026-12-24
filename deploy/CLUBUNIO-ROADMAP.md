@@ -1,5 +1,110 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Lücken aus dem CluFo-Vergleich (24.12.2026)
+
+Grundlage sind der [Funktionskatalog mit Vergleich](CLUBUNIO-FUNKTIONSKATALOG.md)
+und die [Filteransicht](CLUBUNIO-FUNKTIONSKATALOG.html). Die Reihenfolge unten
+ist ein Vorschlag. Die Kennungen ERP P0–P8 betreffen die Vereinsbuchhaltung,
+Integration P0–P6 die [Anbieteranbindung](CLUBUNIO-INTEGRATION-PLATFORM-PLAN.md)
+und W1–W4 die Website. Bestehende Arbeitspakete behalten ihre Abnahmekriterien.
+Eine ERP-Funktion gilt erst nach Abnahme im Vereinskontext als verfügbar.
+
+### 1. Bestehende Pakete abschliessen
+
+- [ ] **ERP P0–P4 und P7 · Vereinszugang.** Den Stage-Pilot mit Kontenplan
+  und Leserollen weiterführen. Persönlichen Keycloak-Zugang, Rollenentzug,
+  Mandantentrennung und Wiederherstellung prüfen. Betreiber-CRM und
+  Vereinsdaten getrennt halten. Anfangssalden vor Buchungsfreigabe abstimmen.
+- [ ] **ERP P0/P4/P5 · Bankabgleich.** [CAMT ist in ERPNext vorhanden](CLUBUNIO-ERPNEXT.md).
+  Die synthetische CAMT.053-Vorschau mit ERPNextSwiss hat die QR-Referenz
+  gefunden. Beim Wechsel auf [ONFUSE](CLUBUNIO-ERPNEXT-SWISS-20261203.md)
+  die abweichenden Referenzfelder zuordnen. Bestehende und neue QR-Belege,
+  Teilzahlung, Überzahlung, unbekannte Referenz und wiederholten Import auf
+  Testdaten prüfen. Offene Posten und Hauptbuch müssen übereinstimmen.
+  Keine zweite Importlogik in ClubUnio. Zahlungssperren bleiben aktiv.
+- [ ] **ERP P4–P8 · Kassier und Revision.** Beiträge, Spesen, Mahnungen,
+  Gutschriften und Stornos bis zum Saldo verfolgen. Für eine Mannschaft
+  und einen Anlass Kostenstelle, Budget und Istwerte abgleichen. Bilanz,
+  Erfolgsrechnung und Belegzugriff mit Leserechten prüfen. Anlagen,
+  Abschreibungen, Abgrenzung und Jahresabschluss über P8 abnehmen.
+  Vor einem bexio-Wechsel müssen Eröffnung und offene Posten ohne
+  ungeklärte Differenz reproduzierbar sein.
+- [ ] **Integration P3–P6 · TWINT, Karten und Spenden.** Auf der
+  [Zahlungs-Sandbox](CLUBUNIO-PAYMENT-SANDBOX-20261207.md) aufbauen.
+  RaiseNow für Spenden sowie verfügbare TWINT- und Kartenwege je Vertrag
+  testen. Beiträge, Sponsorenlauf, Gönnerzahlungen und Buchungen je Zweck
+  zuordnen. Abbruch, doppelte Meldung, Erstattung und deaktivierte Zahlart
+  prüfen. Providerbestätigung und Bankabgleich getrennt ausweisen.
+- [ ] **Website W1–W4 · Publikation.** Vor Umsetzung CMS-Vorschau in Figma
+  prüfen. W1 nutzt [Teams und Trainings](CLUBUNIO-WEBSITE-TEAMS.md) sowie
+  [Organisation](CLUBUNIO-WEBSITE-ORGANISATION.md) für freigegebene Inhalte.
+  Spielplan, Platzstatus und Kalender einbetten. W2 im Pilot-CMS installieren
+  und aktualisieren. W3 für WordPress, Joomla und TYPO3 einschliesslich
+  Mitgliedschaft und Probetraining abnehmen. W4 um Agenda, Sponsoren und
+  Sponsorenlauf ergänzen. Nach Widerruf müssen auch Cache und Widgets die
+  Veröffentlichung beenden.
+
+### 2. Fehlende Vereinsabläufe ergänzen
+
+- [ ] **Helfereinsätze.** [Sponsorenlauf](CLUBUNIO-SPONSOR-RUN.md),
+  Teamaufgaben und [Termin-Push](CLUBUNIO-TEAM-PLANNING-PUSH-20261222.md)
+  wiederverwenden. Schichten mit Mindestbesetzung, Qualifikation und
+  Verfügbarkeit ausschreiben. Selbstanmeldung, Tausch, Ersatz, Erinnerungen
+  und Einsatzhistorie unterstützen. Automatische Vorschläge müssen
+  Doppelbelegungen verhindern, Engpässe anzeigen und manuell änderbar sein.
+  Frappe-HR-Schichten nur für passende Personalprozesse prüfen.
+- [ ] **Sponsoring und Gönner.** [Frappe CRM](https://docs.frappe.io/crm/erpnext)
+  für Kontakte, Verkaufschancen und Wiedervorlagen mit ERPNext-Offerten
+  und Rechnungen verbinden. Vor der Wahl den [angekündigten Wegfall des
+  alten CRM](https://docs.frappe.io/erpnext/crm) berücksichtigen.
+  Vereinsspezifisch Pakete, Werbeflächen, Laufzeiten, Gegenleistungen,
+  Nachweise, Verlängerung und Partnerbericht ergänzen. Einen Vertrag von
+  der Akquise bis zur Rechnung und der befristeten W4-Anzeige durchspielen.
+- [ ] **Formulare und externe Buchungen.** Bestehende Anmeldung,
+  Clubhaus- und Platzreservation nutzen. Frappe Web Forms auf Eignung für
+  frei definierbare Felder, Bestellungen, Umfragen und anonymes Feedback
+  prüfen. Link, QR-Code und W1-Einbettung vorsehen. Gleichzeitige externe
+  Buchungen dürfen Kapazitäten nicht überschreiten. Zahlungsabbruch muss
+  Reserven freigeben. Anonyme Antworten ohne Kontoverknüpfung testen.
+- [ ] **Aufnahme und Kommunikation.** Importvorschau mit Dublettenprüfung,
+  geführte Einrichtung und Export von Mitgliedern, Teams und Finanzdaten
+  am Beispielverein testen. Nach Aufnahme regelbasierte Teamvorschläge
+  und einmalige Willkommensnachrichten über bestehende Kampagnen ergänzen.
+  Newsletter, Social-Media-Freigabe und Terminversand je Kanal prüfen.
+  Optionale KI-Entwürfe für Anlässe, Beiträge und Sponsorenangebote in die
+  [KI-Rechteverwaltung](CLUBUNIO-AI-PLATFORM-20261210.md) einordnen.
+  Veröffentlichung erst nach menschlicher Freigabe.
+
+### 3. ERP-Ausbau und Marktzugang
+
+- [ ] **ERP P8 · Clubhaus und Verkauf.** [ERPNext POS](https://docs.frappe.io/erpnext/point-of-sale)
+  mit Einkauf, Lager und Projektkosten für einen Turniertag erproben.
+  Wareneingang, Verkauf, Storno, Inventurdifferenz und Kassenabschluss
+  gegen den Anlassbericht prüfen. Materialausleihe getrennt führen.
+  Terminalanbindung und Frappe Webshop bei Bedarf separat bewerten.
+- [ ] **ERP P8 · Weitere Erweiterungen.** Wartungsintervalle und
+  Zustandsberichte für Inventar mit ERPNext Assets prüfen. Projektzeiten
+  und Anlassrechnung zunächst mit ERP-Standardberichten abnehmen.
+  Frappe Insights nur für verbleibende Berichtslücken evaluieren.
+  Vor jeder Zusatz-App Bedarf, v16-Kompatibilität, Lizenz, Rollen,
+  Datenhoheit, Upgrade und Rückweg dokumentieren.
+- [ ] **Sprachen.** Nach [Sprachplan](CLUBUNIO-LANGUAGES.md) FR und IT
+  für Web, App, CMS, Belege, Vorlagen und dynamische Inhalte vorbereiten.
+  Fallback, Platzhalter und Kernabläufe pro Sprache testen. DE/EN bleiben
+  bis zur jeweiligen Abnahme aktiv. Keine automatische Freitextübersetzung.
+- [ ] **Angebot und Einstieg.** Integration P0/P5 um transparente
+  Paketleistungen, Preisbeispiele und Gesamtkosten für kleine und grosse
+  Vereine ergänzen. Geführte Demo mit synthetischen Daten und Rücksetzung
+  testen. Gratiszugang und Selbstregistrierung für Vereine separat bewerten.
+  Hostingregion, Sicherungen, Anbieter, Export und App-Verfügbarkeit je
+  Angebot ausweisen. [My SV Sissach](CLUBUNIO-SVS-PROD-GOLIVE-20261222.md)
+  belegt den Store-Zugang für diesen Verein.
+
+Für jede Abnahme Ergebnis, Umgebung, Rollen, DE/EN, offene Grenzen und
+Rückweg im Funktionskatalog nachführen. Diese Planung erteilt keine Freigabe
+für SaaS, Store-Veröffentlichungen, neue Liveanbieter, Betriebswechsel,
+Datenmigrationen oder PROD-Releases. Keine echten Bankzahlungen.
+
 ## Social-Media-Impressum und Datenschutz (22.12.2026)
 
 DE/EN-Impressum und Datenschutz mit bestätigtem Einzelfirmennamen und Social-
