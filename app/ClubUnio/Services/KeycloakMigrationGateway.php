@@ -94,7 +94,7 @@ final class KeycloakMigrationGateway
     }
 
     /** The caller must supply the subject persisted by createApplicant, never an email lookup. */
-    public function inviteApplicant(string $subject, string $email, string $locale): void
+    public function inviteApplicant(string $subject, string $email, string $locale, ?int $invitingTenant = null): void
     {
         app(MessageDeliveryGate::class)->assertAllowed();
         $configuration = $this->applicantConfiguration($locale);
@@ -109,7 +109,8 @@ final class KeycloakMigrationGateway
             array_unshift($actions, 'VERIFY_EMAIL');
         }
         // Locale belongs to the newly created profile; resends never overwrite user preferences.
-        $query = http_build_query(['lifespan' => 604800, 'client_id' => $configuration['client'],
+        $route = app(KeycloakInvitationRoute::class)->forTenant($invitingTenant);
+        $query = http_build_query(['lifespan' => 604800] + $route + ['client_id' => $configuration['client'],
             'redirect_uri' => $configuration['origin'].'/vereinslogin/oidc/start'], '', '&', PHP_QUERY_RFC3986);
         if ($http->put($url.'/execute-actions-email?'.$query, $actions)->status() !== 204) {
             throw new RuntimeException('Keycloak applicant invitation failed.');
@@ -137,7 +138,7 @@ final class KeycloakMigrationGateway
         return $match[1];
     }
 
-    public function invite(string $subject, string $email, array $names = [], bool $requireTotp = true): void
+    public function invite(string $subject, string $email, array $names = [], bool $requireTotp = true, ?int $invitingTenant = null): void
     {
         app(MessageDeliveryGate::class)->assertAllowed();
         [$http, $url, $user] = $this->recipient($subject, $email);
@@ -146,7 +147,9 @@ final class KeycloakMigrationGateway
         if (($user['emailVerified'] ?? false) !== true) {
             array_unshift($actions, 'VERIFY_EMAIL');
         }
-        $status = $http->put($url.'/execute-actions-email?lifespan=604800', $actions)->status();
+        $query = http_build_query(['lifespan' => 604800] + app(KeycloakInvitationRoute::class)->forTenant($invitingTenant),
+            '', '&', PHP_QUERY_RFC3986);
+        $status = $http->put($url.'/execute-actions-email?'.$query, $actions)->status();
         if ($status !== 204) {
             Log::warning('keycloak.migration.invite_rejected', ['http_status' => $status]);
             throw new RuntimeException('Keycloak invitation failed.');

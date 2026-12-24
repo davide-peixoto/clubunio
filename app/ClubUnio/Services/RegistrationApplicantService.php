@@ -192,7 +192,7 @@ class RegistrationApplicantService
                 if (!$fresh) continue;
                 if (!$this->current($fresh)) { $this->attention($id, 'audience_changed', $row->dispatch_key); $counts['attention']++; continue; }
                 if (!$this->work($id, $row->dispatch_key)->where('state', $fresh->state)->update(['state' => 'sending'])) continue;
-                app(KeycloakMigrationGateway::class)->inviteApplicant($row->subject, $data['email'], $row->locale);
+                app(KeycloakMigrationGateway::class)->inviteApplicant($row->subject, $data['email'], $row->locale, invitingTenant: (int) $row->tenant_id);
                 if ($this->work($id, $row->dispatch_key)->where('state', 'sending')
                     ->update(['state' => 'sent', 'sent_at' => now(), 'expires_at' => now()->addDays(7), 'dispatch_key' => null])) $counts['sent']++;
             } catch (\Throwable) {
