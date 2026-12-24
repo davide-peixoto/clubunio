@@ -1,0 +1,15 @@
+{
+  "release_id": "75c81aa13fcd40a4bb7f3fb236f29a72",
+  "source_commit": "d92bf152943b459f8c9b907b2af0d8d2be6746b4",
+  "provider_sha256": "7ef75dfcf73b81f826188388d2976961c09dea6f1e2ea7d1db06f4ddce30664c",
+  "plan_sha256": "920884799655d19b82519c0bbcc6c6070c1ac5204bf93fabcb5a37d29a4c9e3f",
+  "schema_sha256": "b1bb19dbc02b9b22e0d4d4c813d6f98bfc685a80e325840b705a3d7e5bc311af",
+  "inspect": "inspection_only", "check": "passed", "apply": "activated",
+  "native_checks": 370, "changed_tables": [], "runtime_baseline_mismatches": [],
+  "offline": {"passed":3043,"skipped":1297,"assertions":160374},
+  "templates": ["de","en"],
+  "dev_stage": "Live Laravel service with mocked Keycloak HTTP, central fallback and synthetic custom route checks",
+  "prod": "Live tenant route, central fallback, mocked HTTP, provider profile matching, authenticated STARTTLS, both realm discovery endpoints",
+  "smtp_graph_acceptance_utc": "2026-12-24T11:11:11Z",
+  "limitations": "The standalone Keycloak sender lacked a session. Both relays were exercised directly without activation links. No real invitation was issued."
+}

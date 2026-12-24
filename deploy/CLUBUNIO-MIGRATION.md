@@ -1,5 +1,17 @@
 # ClubUnio migration work packages
 
+## 24.12.2026 – Keycloak-Einladungen je Verein
+
+Release [d92bf152](CLUBUNIO-KEYCLOAK.md) mit dem [Prüfbeleg](evidence/keycloak-invitations-20261224.json).
+DEV und Stage behielten ihre bestehenden Anmelde- und MFA-Abläufe.
+PROD verwendet für SV-Sissach-Einladungen den dedizierten Vereinsclient und
+das Vereinsrelay. Der zentrale Realm-Absender ist wieder ClubUnio. Keine
+ClubUnio-DDL und keine Änderungen an Mitgliedern, Konten oder Einladungsstatus.
+Der separate SVS-Dienst bleibt aktiv. Das alte temporäre Rückstellskript
+würde ihn abschalten und darf für dieses Verfahren nicht verwendet werden.
+Für weitere Vereine den Domain-Service und das Versandprofil gemäss
+[Keycloak-Betriebsanleitung](CLUBUNIO-KEYCLOAK.md) bereitstellen.
+
 ## Spesenfreigabe vom 18.12.2026
 
 Auf DEV, Stage und PROD ist die [Bestandsregel für die Zahlungsfreigabe](CLUBUNIO-EXPENSE-APPROVAL-20261218.md)
