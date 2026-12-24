@@ -61,3 +61,19 @@ Root/DE/EN, referenzierte Assets, Datenschutz/Impressum und Intake-Erhaltung.
 
 Private Paket- und Prüfbelege: storage/app/private/website-refresh-20261224
 lokal und /root/clubunio-releases/website-refresh-20261224 auf dem VPS.
+
+
+## Veröffentlichungsbeleg
+
+Am 24.12.2026 über den versiegelten Wrapper veröffentlicht. Release
+e7f2681c9a1f407981db4cab14c22bd8, Quellcommit
+3289941422258ba83e4c07b1100151dd016e8a0a. inspect/check/apply jeweils auf
+frischer ClubUnio-PROD-Kopie; Schema unverändert, keine erlaubten
+Bestandsdatenänderungen. Vier öffentliche Dateien ausgeliefert. Die bisherigen
+Formularattribute und Auswahlwerte wurden exakt verglichen; geschützte Dateien
+und ACLs blieben erhalten. Öffentliche Root/DE/EN-Routen, Bildmaterial,
+Integrationsskripte und Datenschutz-/Impressumsseiten unabhängig verglichen.
+Private Kopie-, Deployment-, HTTPS- und Testanfragebelege im genannten
+Releaseverzeichnis. Der erste vollständige Testlauf fand zwei fest verdrahtete
+Logo-Alternativtexte; diese wurden im Quellcode korrigiert, ohne Assertions oder
+Testfreigaben abzuschwächen. Danach vollständiger isolierter Wiederholungslauf.

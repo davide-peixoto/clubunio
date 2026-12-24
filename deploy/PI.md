@@ -1,5 +1,13 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Website: Figma-Refresh veröffentlicht (24.12.2026)
+
+Kompakter DE/EN-Auftritt mit grossen echten Web-/App-Aufnahmen, Lightbox,
+Themenwechsel und SV-Sissach-Geschichte. ERP- und Website-/CMS-Angebotsumfang
+aufklappbar ergänzt, ohne internen ERP-Produktnamen oder Entwicklungsstatus.
+Formular, Versand, CRM-Übergabe, Datenschutz und Bilder erhalten.
+[Umsetzung, Abnahme und Migrationsvertrag](CLUBUNIO-WEBSITE-REFRESH-20261224.md).
+
 ## Social-Media-Impressum und Datenschutz (22.12.2026)
 
 DE/EN-Impressum und Datenschutz mit bestätigtem Einzelfirmennamen und Social-

@@ -1,5 +1,13 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Website: Figma-Refresh veröffentlicht (24.12.2026)
+
+Kompakter DE/EN-Auftritt mit grossen echten Web-/App-Aufnahmen, Lightbox,
+Themenwechsel und SV-Sissach-Geschichte. ERP- und Website-/CMS-Angebotsumfang
+aufklappbar ergänzt, ohne internen ERP-Produktnamen oder Entwicklungsstatus.
+Formular, Versand, CRM-Übergabe, Datenschutz und Bilder erhalten.
+[Umsetzung, Abnahme und Migrationsvertrag](CLUBUNIO-WEBSITE-REFRESH-20261224.md).
+
 ## Lücken aus dem CluFo-Vergleich (24.12.2026)
 
 Grundlage sind der [Funktionskatalog mit Vergleich](CLUBUNIO-FUNKTIONSKATALOG.md)
