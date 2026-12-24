@@ -1,5 +1,11 @@
 # ClubUnio migration work packages
 
+## 24.12.2026 – Getrennte Keycloak-Anmeldeseiten auf Stage
+
+Die Vereinsdomain verwendet jetzt einen eigenen Client. Der zentrale Stage-Client
+verwendet wieder das ClubUnio-Design. Keine Datenmigration, keine Änderungen an
+DEV oder PROD. [Konfiguration, Prüfergebnis und Rückbau](CLUBUNIO-STAGE-LOGIN-20261224.md).
+
 ## 24.12.2026 – Persönliches Profil im Vereinsportal
 
 Stage und PROD haben die im Repository bereits vorhandene GET-Route
