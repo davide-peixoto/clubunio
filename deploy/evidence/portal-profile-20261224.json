@@ -1,0 +1,16 @@
+{
+  "release_id": "fe11ba8e985547968e3d88fa1777048b",
+  "source_commit": "4725aa652d62baa86ed6bae82d892e773d3c5d73",
+  "route": "clubunio.portal.profile",
+  "middleware": ["web", "auth:portal"],
+  "stage": {"before": 768, "after": 769, "web_sha256": "288409d9f5c4104a7d70fc4bf7ac5a854efbe1d30992b4c75277c04530229c55"},
+  "prod": {"before": 773, "after": 774, "web_sha256": "94a891872ac0e837577f4572867b57082e80ef0884b75f23c0f9f64960ca6499"},
+  "gate": {
+    "inspect": "3185860be0ee4a8b91ae82a8cf308b20",
+    "check": "84a0fe7aaf52490dad7317532d53696b",
+    "apply": "ea5fb7d80ad24c5381f8b86a91162b88",
+    "status": "activated",
+    "schema_sha256": "b1bb19dbc02b9b22e0d4d4c813d6f98bfc685a80e325840b705a3d7e5bc311af"
+  },
+  "both_environments": {"anonymous_profile_http": 302, "authenticated_members_rendered": true, "authenticated_profile_rendered": true, "central_portal_clubunio_logo": true}
+}

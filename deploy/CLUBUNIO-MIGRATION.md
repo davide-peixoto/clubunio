@@ -1,5 +1,15 @@
 # ClubUnio migration work packages
 
+## 24.12.2026 – Persönliches Profil im Vereinsportal
+
+Stage und PROD haben die im Repository bereits vorhandene GET-Route
+`/portal/profile` aus Stand `4725aa65` wieder erhalten. Der Profil-Link im
+Kopfbereich hatte beim Rendern der Mitgliederliste einen HTTP 500 ausgelöst.
+Routen-Cache neu erstellt und den Zugriff mit und ohne Sitzung geprüft.
+Keine Schema- oder Datenmigration. [Release-Beleg](evidence/portal-profile-20261224.json).
+Bei einem Rollback die Portalansicht und die Profilroute zusammen prüfen.
+Ein isolierter Rückbau der Route würde den Fehler erneut auslösen.
+
 ## 24.12.2026 – Keycloak-Einladungen je Verein
 
 Release [d92bf152](CLUBUNIO-KEYCLOAK.md) mit dem [Prüfbeleg](evidence/keycloak-invitations-20261224.json).
