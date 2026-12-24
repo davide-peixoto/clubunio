@@ -77,3 +77,34 @@ Private Kopie-, Deployment-, HTTPS- und Testanfragebelege im genannten
 Releaseverzeichnis. Der erste vollständige Testlauf fand zwei fest verdrahtete
 Logo-Alternativtexte; diese wurden im Quellcode korrigiert, ohne Assertions oder
 Testfreigaben abzuschwächen. Danach vollständiger isolierter Wiederholungslauf.
+
+
+## CRM-Liveabnahme und gezielter PHP-Nachzug
+
+Der erste echte Browserversand bestätigte die zusätzliche SMTP-Annahme, erreichte
+aber die CRM-Outbox nicht: PHP meldete eine open_basedir-Sperre beim Prüfen von
+/var/lib/clubunio-website-crm/enabled. Die vorhandene Outbox war aktiviert, korrekt
+berechtigt und der Worker gesund; die FPM-Pfadbegrenzung verhinderte den Zugriff.
+
+Konfigurationsrelease d24c9644307146ab96974e9acb1949de auf Basis von
+ac4b3998e39e52e1a2f0daee316cff490bbc4021: Nur in
+/etc/php83rc/fpm.d/unio.conf den bestehenden Wert von
+php_admin_value[realpath_turbo.open_basedir] um
+:/var/lib/clubunio-website-crm ergänzt. Die übrige Begrenzung, alle anderen
+PHP-Pools, SMTP-Werte, Formularquellen und ACLs bleiben erhalten. Kandidaten-
+Syntaxprüfung, inspect/check/apply mit frischen PROD-Kopien und anschliessende
+private FastCGI-Prüfung im echten FPM bestanden. Keine DDL/Bestandsmigration.
+Rückweg: privates Vorherbild der Pooldatei über einen erneut geprüften
+Owner-Release wiederherstellen und FPM graceful reload ausführen.
+
+Die erneute englische Browseranfrage mit aktivem reCAPTCHA wurde bestätigt und
+vom bestehenden Timer zugestellt: CRM-LEAD-2026-00001, korrekter Verein/Kontakt,
+Sprache en, Mitgliederzahl 250, beide Interessen und unveränderter Nachrichtentext;
+ein dauerhafter Zustellbeleg und keine offene Anfrage. Der klar gekennzeichnete
+synthetische QA-Lead bleibt zur Nachvollziehbarkeit bestehen; keine Verkaufsanfrage.
+Private Belege in beiden Releaseverzeichnissen. Kein generelles Öffnen der
+PHP-Pfadbegrenzung und kein neuer öffentlicher Diagnose-Endpunkt.
+
+Bei einer Neuerzeugung der RunCloud-PHP-Konfiguration muss genau dieser private
+Outboxpfad in der zusätzlichen Pfadfreigabe erhalten bleiben. Eine reine
+CLI-Prüfung ersetzt die FPM-/Browserabnahme nicht.

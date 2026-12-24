@@ -145,3 +145,17 @@ Rueckweg als erneut gepruefter Release: Website-Dateien aus dem privaten
 Keine Loeschung echter Leads/Notizen. Custom Field/Benutzer nicht pauschal entfernen;
 eindeutige IDs fuer spaetere Wiederaufnahme behalten. Deaktivieren des CRM-Flags
 aktiviert den bisherigen SMTP-Pfad; dessen vorhandene Konfiguration erhalten.
+
+
+## RunCloud-FPM und echter Browsernachweis (24.12.2026)
+
+Beim Website-Refresh eine bestehende FPM-Pfadsperre gefunden: Die private Outbox
+war für den CLI-Benutzer lesbar, aber realpath_turbo.open_basedir des Pools unio
+enthielt nur Webroot, PHP-Sessions und /tmp. Deshalb blieb die SMTP-Bestätigung
+möglich, während die CRM-Aktivierungsdatei im FPM-Prozess unsichtbar war.
+Über Konfigurationsrelease d24c9644307146ab96974e9acb1949de gezielt
+/var/lib/clubunio-website-crm ergänzt; keine andere Freigabe oder SMTP-Änderung.
+Frische PROD-Kopieprüfungen, echte private FastCGI-Prüfung und danach Browser-
+reCAPTCHA → Formular → Outbox → Timer → Lead/Notiz samt Zustellbeleg bestanden.
+QA-Lead CRM-LEAD-2026-00001 ist ausdrücklich ein Test ohne Kontaktwunsch.
+[Release, Rückweg und Erhaltung bei RunCloud-Neuerzeugung](CLUBUNIO-WEBSITE-REFRESH-20261224.md#crm-liveabnahme-und-gezielter-php-nachzug).

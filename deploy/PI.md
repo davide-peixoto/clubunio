@@ -6,6 +6,8 @@ Kompakter DE/EN-Auftritt mit grossen echten Web-/App-Aufnahmen, Lightbox,
 Themenwechsel und SV-Sissach-Geschichte. ERP- und Website-/CMS-Angebotsumfang
 aufklappbar ergänzt, ohne internen ERP-Produktnamen oder Entwicklungsstatus.
 Formular, Versand, CRM-Übergabe, Datenschutz und Bilder erhalten.
+CRM-Übergabe auch mit echtem Browser und Zustellbeleg geprüft; gezielte
+RunCloud-Pfadkorrektur für die vorhandene private Outbox über das PROD-Gate.
 [Umsetzung, Abnahme und Migrationsvertrag](CLUBUNIO-WEBSITE-REFRESH-20261224.md).
 
 ## Social-Media-Impressum und Datenschutz (22.12.2026)
