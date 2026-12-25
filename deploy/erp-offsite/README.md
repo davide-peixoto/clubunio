@@ -1,6 +1,6 @@
 # ERPNext und Website-CRM auf Google Drive
 
-Stand 25.12.2026. Vorbereitet und auf Stage getestet. Der Stand im Repository allein ist kein Nachweis einer Installation auf PROD.
+Stand 25.12.2026. Auf Stage getestet und für die Backup-Erweiterung auf PROD aktiviert. [Releasebeleg und Wiederherstellungsprobe](RELEASE-20261225.md). Der folgende Einbauplan dokumentiert den bereits ausgeführten Einmalwechsel.
 
 ## Abdeckung
 
