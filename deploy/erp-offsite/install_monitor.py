@@ -9,7 +9,7 @@ import sys
 gate='/root/clubunio-svs-production/release-gate/prod-release-svs-gate.py'
 home=Path(__file__).resolve().parent
 units=['clubunio-backup-rehearsal','clubunio-backup-health']
-scripts=['backup_health.py','backup_postgres_probe.py','backup_erp_probe.py']
+scripts=['backup_notify.py','backup_health.py','backup_postgres_probe.py','backup_erp_probe.py']
 
 
 def run(*args):

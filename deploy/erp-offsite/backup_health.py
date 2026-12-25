@@ -141,5 +141,7 @@ if __name__=='__main__':
     print(json.dumps(result))
     if result['failed'] or not result['legacy_borg_ok']:
         print('<3>Backup alert '+','.join(result['failed']+([] if result['legacy_borg_ok'] else ['legacy_borg'])),file=sys.stderr)
+    from backup_notify import notify
+    notify(result)
     if result['failed']:
         raise SystemExit(1)
