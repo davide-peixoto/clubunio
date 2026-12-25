@@ -1,5 +1,9 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Keycloak-Standardmaske mit Vereinsdesign (25.12.2026)
+
+Alle neun Login-Clients auf DEV, Stage und PROD nutzen die helle Keycloak-Maske mit ClubUnio- oder SV-Sissach-Design. Glassy bleibt je Client auswählbar. 18 DE/EN-Formularprüfungen, keine Fachmigration. [Release, Abnahme und Rückweg](CLUBUNIO-KEYCLOAK-STANDARD-20261225.md).
+
 ## Keycloak-Favicon ClubUnio (25.12.2026)
 
 ClubUnio-Signet im gemeinsamen Login-Parent ausgeliefert; sechs geerbte
