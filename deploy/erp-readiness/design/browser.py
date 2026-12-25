@@ -39,7 +39,7 @@ def main():
             raise ValueError("No test results")
         summary = json.loads(log[1])
         print(json.dumps(summary,ensure_ascii=False))
-        if summary["tests"] != 20 or summary["errors"]:
+        if summary["tests"] != 48 or summary["errors"]:
             raise RuntimeError("Browser fixture failed")
 
 

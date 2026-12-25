@@ -141,5 +141,13 @@
   "Current values": "Aktuelle Werte",
   "Personal Info": "Persönliche Angaben",
   "View profile": "Profil anzeigen",
-  "No New Notifications": "Keine neuen Benachrichtigungen"
+  "No New Notifications": "Keine neuen Benachrichtigungen",
+  "Asset Gross Value": "Bruttowert der Anlage",
+  "Asset Value After Depreciation": "Anlagenwert nach Abschreibung",
+  "Payment Term Discount": "Skonto",
+  "Payment Term Discounts Calculated": "Skonti berechnet",
+  "Receive": "Empfangen",
+  "Standard Cost": "Standardkosten",
+  "Task Progress": "Aufgabenfortschritt",
+  "Delivered": "Geliefert"
 }

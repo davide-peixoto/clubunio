@@ -12,7 +12,7 @@ function ratio(a,b){
   const [l,h]=[luminance(a),luminance(b)].sort((x,y)=>x-y);
   return (h+.05)/(l+.05);
 }
-for(const lang of ["de","en"]) for(const theme of ["light","dark"]) for(const width of [320,390,767,768,1440]){
+for(const lang of ["de","en"]) for(const theme of ["light","dark"]) for(const width of [320,360,390,430,640,767,768,820,1024,1280,1440,1792]){
   const mobile = width<768;
   const name = lang+"-"+theme+"-"+width;
   const title = lang==="de" ? "Rechnungswesen" : "Accounts";
