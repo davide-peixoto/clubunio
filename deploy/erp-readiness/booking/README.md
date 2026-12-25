@@ -2,7 +2,7 @@
 
 ## Befund
 
-Auf der unveränderten isolierten Kopie 253 blockierte die ERPNext-Validierung beim Erfassen einer Eingangsrechnung für eine Dienstleistung. Die permanente Lagerbuchhaltung ist aktiv, das Pflichtfeld Stock Received But Not Billed ist leer. Der Kontenplan hatte kein Konto dieses Typs. Eine Umwidmung vorhandener Konten wäre eine fachliche Entscheidung. Die laufende Firma wurde nicht geändert. Auf der Kopie 264 war das Feld bereits konfiguriert.
+Auf der unveränderten isolierten Kopie 253 blockierte die ERPNext-Validierung beim Erfassen einer Eingangsrechnung für eine Dienstleistung. Die permanente Lagerbuchhaltung ist aktiv, das Pflichtfeld Stock Received But Not Billed ist leer. Der Kontenplan hatte kein Konto dieses Typs. Eine Umwidmung vorhandener Konten wäre eine fachliche Entscheidung. Im ersten Durchlauf blieb die Firma unverändert. Die anschliessende Stage-Korrektur ist unten dokumentiert. Auf der Kopie 264 war das Feld bereits konfiguriert.
 
 Nach temporärer Anlage eines separaten CHF-Verrechnungskontos unter der Gruppe 200 auf Kopie 253 bestanden die Buchungen dort und auf 264. Die Zahlen sind Differenzen zum jeweiligen Ausgangsstand der nativen ERPNext-Berichte für 2026. Alle synthetischen Belege verwenden eine Dienstleistung ohne Steuer und ohne Zahlung.
 
@@ -23,13 +23,16 @@ Je Original und Gutschrift wurden Einreichung, Betrag und Soll/Haben geprüft. B
 set -eo pipefail
 cat init.py account253.py invoices.py | docker exec -i cu-qa-book253-web env/bin/python -
 cat init.py account253.py invoices.py | docker exec -i qa264-booking env/bin/python -
+## Nur auf einer isolierten Kopie von VOR der Kontoanlage ausführen
 cat init.py account253.py reverse_test.py | docker exec -i cu-qa-book253-web env/bin/python -
 ```
 
 Die 253-Probe wurde mit dem Korrekturmodul nochmals erfolgreich wiederholt. Die Anlage mit anschliessender Rücknahme ohne Buchung wurde getrennt getestet. Nach Abschluss nur die eigens erstellte Testumgebung per bash down253.sh entfernen. 264 wird durch das Recovery-Team bereinigt. Keine Sicherungen, Passwörter oder Laufzeitdaten ins Repository übernehmen.
 
-## Fachlich freizugebender Schritt für Stage 253
+## Erledigte Korrektur für Stage 253
 
-Die Finanzleitung muss Bezeichnung, Kontonummer und Gruppe des Verrechnungskontos bestätigen. Erst dann bei gesicherter Site und angehaltener Bearbeitung im autorisierten Frappe-Kontext account253.py laden. change(frappe, label, number) mit den bestätigten Angaben aufrufen. Keine QA-Bezeichnung übernehmen. Das Modul führt keinen Commit durch. Zuordnung, Typ, Gruppe, Währung und Differenz zum Sicherungsstand vor einem expliziten Commit prüfen. Bei Abweichungen sofort rollback. Anschliessend isolierte Buchungsprobe mit dem neuen Stand wiederholen.
+Nach Sicherung und erfolgreicher Testwiederherstellung wurde in Stage 253 das freie CHF-Konto 2001 «Wareneingang ohne Rechnung» unter Gruppe 200 angelegt und als Standard zugeordnet. Das Hauptbuch blieb bei 3’891 Einträgen, davon null auf dem neuen Konto. Die frische Kopie bestand die Buchungsprobe mit der vorhandenen Zuordnung. Der Test verlangt nun ein aktives, passendes Konto und verwendet keine Ersatzkonfiguration. Die Wahl ist auf Stage beschränkt. Für andere Umgebungen bleibt die fachliche Freigabe erforderlich.
+
+Ausgeführter Ablauf für den Einmalwechsel auf 253 bei gesicherter Site im autorisierten Frappe-Kontext mit account253.py. change(frappe, label, number) mit den bestätigten Angaben aufrufen. Keine QA-Bezeichnung übernehmen. Das Modul führt keinen Commit durch. Zuordnung, Typ, Gruppe, Währung und Differenz zum Sicherungsstand vor einem expliziten Commit prüfen. Bei Abweichungen sofort rollback. Anschliessend isolierte Buchungsprobe mit dem neuen Stand wiederholen.
 
 Zur Rücknahme vor jeder Verwendung change(frappe, label, number, reverse=True) mit genau denselben Parametern ausführen und prüfen. Bereits verwendete Konten werden abgewiesen. Bei vorhandenem Buchungsverlauf die Finanzleitung einbeziehen und keine Belege löschen. Keine automatische Übertragung dieser Kontenwahl auf andere Vereine.

@@ -24,3 +24,11 @@ Am 25.12.2026 ab ca. 21.25 Uhr MEZ wurde die bestehende Site des FC Auenblick St
 ## Grenzen
 
 Die Probe misst die lokale Rücksicherung eines kleinen Testvereins auf demselben Host. Sie belegt weder ein dauerhaftes externes Backup noch dessen Verschlüsselung, Aufbewahrungsfrist, ein Wiederanlaufziel bei Hostverlust oder die Wiederherstellung externer Identitätsdienste. Redis-Sitzungen werden bewusst verworfen. Der Datenbank-Snapshot ist transaktional für InnoDB. Dateisystem und Datenbank wurden getrennt aufgenommen. Eine konsistente Vollsicherung unter parallelen Dateischreibvorgängen setzt ein abgestimmtes Sicherungsfenster voraus. Das Verfahren ist nur für diesen Stage-Test bestimmt.
+
+## Ergänzung zur externen Stage-Sicherung am 25.12.2026
+
+Die erste Probe oben blieb im RAM. Danach wurde mit offhost.py auf dem autorisierten Windows-Arbeitsplatz für 253 und 264 je ein separates verschlüsseltes Archiv ausserhalb des Pi erzeugt. Es enthält Datenbank, Site-Dateien, App-Code und Image-IDs. GnuPG verschlüsselt auf dem Pi. Das verschlüsselte Archiv liegt unter ClubUnio-Secrets im Unterordner erpnext. Das zugehörige Schlüsselmaterial liegt ausschliesslich im geschützten Stage-Verzeichnis des jeweiligen Vereins auf dem VPS. Die Namen stimmen bis auf die Endungen .tar.gpg und .key überein. Beide getrennt schützen und niemals ins Repository übernehmen.
+
+Mit py -B check_offhost.py ARCHIVSTAMM aus diesem Verzeichnis wurde je Archiv eine neue MariaDB ohne externes Netz auf dem Stage-Pi aufgebaut. Der Archivstamm ist der Dateiname ohne .tar.gpg. Nach Entschlüsselung und Prüfsummenvergleich wurden SQL-Import, Tabellenintegrität, Firmenkürzel und Verrechnungskonto geprüft. 253 ergab 800 erfolgreiche Tabellenprüfungen und 3’891 Hauptbucheinträge, 264 ergab 799 und 12. Die temporären Datenbanken wurden entfernt.
+
+Die einmalige Sicherung richtet keinen automatischen Betrieb ein. Für eine vollständige Wiederherstellung nach Hostverlust werden zusätzlich verfügbare Images, externe Dienste, ein freigegebener Sicherungsplan und ein Ersatzhost benötigt. Die geschützte lokale SQL-Sicherung vor der Kontoanlage auf 253 bleibt als Rückfallstand auf dem Pi. Ein Rückbau des Kontos erfolgt bevorzugt über die geprüfte Einzeländerung. Keine Wiederherstellung über zwischenzeitliche Buchungen.

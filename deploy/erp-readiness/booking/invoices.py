@@ -44,11 +44,14 @@ def check_bs(x,y):
     assert delta==(x,y,x-y,x-y,x),delta
     print("PASS balance and P&L",delta)
 
+assert c.stock_received_but_not_billed, "Missing stock clearing account"
+clearing=frappe.get_doc("Account",c.stock_received_but_not_billed)
+assert clearing.account_type=="Stock Received But Not Billed" and clearing.company==company
+assert not clearing.is_group and not clearing.disabled and clearing.account_currency=="CHF"
+if c.abbr=="SVSP":
+    assert clearing.account_number=="2001" and clearing.parent_account.startswith("200 - ")
+before=reports()
 try:
-    if not c.stock_received_but_not_billed:
-        change(frappe,"QA Stock Received But Not Billed")
-        print("QA only: temporary SRBNB account")
-    before=reports()
     customer=doc("Customer",customer_name=tag,customer_type="Company",customer_group=one("Customer Group",is_group=0),territory=one("Territory",is_group=0))
     supplier=doc("Supplier",supplier_name=tag,supplier_group=one("Supplier Group",is_group=0))
     service=doc("Item",item_code=tag,item_name=tag,item_group=one("Item Group",is_group=0),stock_uom="Nos",is_stock_item=0)
