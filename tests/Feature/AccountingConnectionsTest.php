@@ -32,6 +32,8 @@ CREATE TABLE clubora.tenant_settings(id integer PRIMARY KEY,tenant_id integer,ar
 INSERT INTO clubora.accounts VALUES(1,1,0,'Platform owner'),(2,1,0,'Club admin');
 INSERT INTO clubora.platform_admins VALUES(1,1);
 INSERT INTO clubora.tenants VALUES(10,'One','bexio'),(20,'Two','bexio'),(30,'No accounting','none');
+ALTER TABLE clubora.tenants ADD COLUMN erp_module_enabled boolean NOT NULL DEFAULT false;
+UPDATE clubora.tenants SET erp_module_enabled=true WHERE id=10;
 INSERT INTO clubora.tenant_accounts VALUES(10,1,'admin'),(10,2,'admin');
 SQL);
         (require database_path('clubunio/2026_12_06_010000_integration_platform.php'))->up();
