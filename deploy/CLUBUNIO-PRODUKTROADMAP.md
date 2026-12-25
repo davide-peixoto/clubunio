@@ -1,6 +1,6 @@
 # ClubUnio · Produktroadmap und Modulkonzepte
 
-Planungsstand 25.12.2026 · 4 Etappen · 6 Bereiche · 26 Module · [Interaktive Ansicht](CLUBUNIO-PRODUKTROADMAP.html)
+Planungsstand 25.12.2026 · 4 Etappen · 6 Bereiche · 27 Module · [Interaktive Ansicht](CLUBUNIO-PRODUKTROADMAP.html)
 
 Zuerst den Finanzpilot abstimmen und den Weg vom Mitgliederdossier zur Rechnung prüfen. Parallel können Cockpit, Datenqualität und der lokale KI-Vergleich beginnen. Danach folgen Saisonbetrieb und Ehrenamt, Einnahmen und Publikation sowie der bedarfsabhängige Ausbau.
 
@@ -10,12 +10,13 @@ Der letzte dokumentierte Stand von Stage 253 umfasst den geprüften ERPNext-Eins
 
 Die Etappe bezeichnet den Schwerpunkt des Ausbaus. Bereits nutzbare Funktionen laufen weiter. Die Modulnummern dienen der Navigation. Für die Umsetzung gelten die bisherigen Paketkennungen und ihre Abnahmekriterien. Die Rollen sind vorgeschlagene fachliche Zuständigkeiten. Es gibt keine verbindlichen Kalendertermine oder Budgetzusagen.
 
-Die 182 Einträge des Funktionskatalogs vom 24.12.2026 sind jeweils einem Modul zugeordnet. Darunter sind auch Optionen und offene Lücken. Die Sitzungsverwaltung ergänzt den damaligen Katalog. Bei abweichendem ERP-Stand gilt hier der neuere lokale Pilotnachtrag vom 25.12.2026. Die Bestandsangaben beruhen auf Projektdokumentation, ohne neue Liveprüfung.
+Die 182 Einträge des Funktionskatalogs vom 24.12.2026 sind jeweils einem Modul zugeordnet. Darunter sind auch Optionen und offene Lücken. Die Sitzungsverwaltung und J+S ergänzen den damaligen Katalog. Bei abweichendem ERP-Stand gilt hier der neuere lokale Pilotnachtrag vom 25.12.2026. Die Bestandsangaben beruhen auf Projektdokumentation, ohne neue Liveprüfung.
 
-## Die nächsten vier Schritte
+## Die nächsten fünf Schritte
 
 | Verantwortung | Nächste Arbeit |
 | --- | --- |
+| Produktleitung | JS-11 vorziehen und beim BASPO den Zugang für Softwareanbieter sowie die erlaubten Datenrichtungen der Jugendausbildung klären. |
 | Kassier und Revision | Stage-Abgleich lesend fortsetzen. Für 255 Positionen ohne Nachweis eine Klärliste mit Grund und Zuständigkeit führen. Manuelle Zuordnungen erhalten. Keine Zuordnung allein aus Ähnlichkeit ableiten. |
 | Geschäftsstelle und Sportleitung | Ein Beispieldossier mit zwei Vertretungen, einem freien Teamplatz und getrennter Zahlungspflicht vorbereiten. Erwartete Entscheidungen und Sichtrechte für Web und App festlegen. |
 | Produkt und Entwicklung | Für Cockpit, Finanzansicht und CMS-Einrichtung die bestehenden Gestaltungsanforderungen aufnehmen. DE/EN-Entwürfe für Desktop und Mobilgerät in Figma prüfen, bevor die Oberfläche umgesetzt wird. |
@@ -26,11 +27,11 @@ Die 182 Einträge des Funktionskatalogs vom 24.12.2026 sind jeweils einem Modul 
 | Etappe | Ergebnis | Abnahme |
 | --- | --- | --- |
 | 1. Grundlagen absichern | Mit einem Verein den Weg vom Dossier bis zur abgestimmten Rechnung prüfen. Parallel die bestehenden KI-Wege mit synthetischen Fällen vergleichen. | Geschäftsstelle und Kassier bestätigen Belegkette, Differenzliste und Rechte. Der Plattformbetrieb belegt die Wiederherstellung. KI-Vergleiche bleiben vom Finanzpilot unabhängig. |
-| 2. Vereinsalltag verbinden | Eine Familie vom Probetraining bis zum Saisonwechsel begleiten. Vorstand, Sportleitung und Helfer bearbeiten dazugehörige Aufgaben in Web und App. | Ein Team durchläuft Saisonwechsel, Spielverschiebung und Helfereinsatz ohne doppelte Termine, Einsätze oder Beiträge. Rollenentzug und Austritt sind geprüft. |
+| 2. Vereinsalltag verbinden | Eine Familie vom Probetraining bis zum Saisonwechsel begleiten und einen J+S-Kurs abschliessen. Vorstand, Sportleitung und Helfer bearbeiten dazugehörige Aufgaben in Web und App. | Der J+S-Testexport besteht die Prüfung. Ein Team durchläuft Saisonwechsel, Spielverschiebung und Helfereinsatz ohne doppelte Termine, Einsätze oder Beiträge. Rollenentzug und Austritt sind geprüft. |
 | 3. Einnahmen und Kommunikation | Einen Turniertag mit Sponsor, Kasse, Helfereinsatz, Spesen und Anlassbudget durchspielen. Website und Assistenten lesen nur freigegebene Inhalte. | Kassier und Anlassleitung gleichen ERP, Kasse, offene Beträge und Budget ab. Die Redaktion prüft Ablauf und Widerruf von Publikationen. Ungeklärte Abweichungen blockieren die betroffene Freigabe. |
 | 4. Angebot und Betrieb erweitern | Einen zweiten Verein isoliert einrichten und optionale Apps nach nachgewiesenem Bedarf auswählen. Support, Sprachen, Hosting und Kosten überprüfen. | Einführung und Rückbau sind wiederholbar. Betrieb und Verein dokumentieren pro Option Nutzen, Gesamtkosten, Verantwortliche und Entscheid. Eine abgelehnte Zusatz-App blockiert den Kernbetrieb nicht. |
 
-ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 regelt Anbieter, Zahlwege und Pilot. W1–W4 regelt Website und CMS. Die 33 Aufgaben aus V, M, S, H, F, B, A, KI und Q ergänzen diese Pakete. Ein Pilotbeleg gilt für seinen geprüften Umfang. SaaS, Store-Veröffentlichung, neue Liveanbieter, produktive KI-Datenwege und Betriebswechsel benötigen eigene Freigaben. Keine echten Bankzahlungen. Für PROD gilt das Release-Gate.
+ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 regelt Anbieter, Zahlwege und Pilot. W1–W4 regelt Website und CMS. Die 45 Aufgaben aus V, M, S, H, F, B, A, KI, Q und JS ergänzen diese Pakete. Ein Pilotbeleg gilt für seinen geprüften Umfang. SaaS, Store-Veröffentlichung, neue Liveanbieter, produktive KI-Datenwege und Betriebswechsel benötigen eigene Freigaben. Keine echten Bankzahlungen. Für PROD gilt das Release-Gate.
 
 ## Modulübersicht
 
@@ -62,6 +63,7 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 | 24 | [Vereinsshop und Verkauf](#modul-24) | 4 | Geschäftsbetrieb | B4 A3 · ERP P8 |
 | 25 | [Einrichtung, Support und Plattformbetrieb](#modul-25) | 4 | Administration | Q1 Q2 Q3 Q4 |
 | 26 | [Ausbildung, Personal und Sonderbedarf](#modul-26) | 4 | Geschäftsbetrieb | B4 Q4 |
+| 27 | [Jugend+Sport und Nationale Datenbank Sport (NDS)](#modul-27) | 2 | Sport | JS-01 bis JS-12 |
 
 ## Modulkonzepte
 
@@ -532,6 +534,39 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 **Abnahme** · Pilotkurs mit Ablaufdatum und Erinnerungsfrist durchspielen. Personalakten bleiben dem Trainerzugang entzogen. Für jede weitere Option gibt es einen begründeten Einsatz- oder Verzichtsentscheid.
 
 **Katalog** · Produktion · Fremdfertigung · Qualitätsmanagement · Frappe HR · Personal · Frappe HR · Lohn · Frappe Learning · Frappe Education · Frappe Wiki · Frappe Lending
+
+<a id="modul-27"></a>
+
+### 27. Jugend+Sport und Nationale Datenbank Sport (NDS)
+
+**Etappe 2 · Sport** — JS-01 bis JS-12
+
+**Fachrollen** · J+S-Coach, Leitende, Geschäftsstelle und Kassier
+
+**Ausgangslage** · Geplant. Vorhandene Dossiers, Saisonplanung, Trainings, SFV-Spiele und Präsenzlisten bilden die Grundlage. Die NDS-Anbindung ist nicht freigegeben.
+
+**Funktionsumfang** · Der Coach ordnet Kurse und Lager zu, prüft die bestätigte Teilnahme und bereitet die NDS-Dateien vor. JS-11 startet sofort als Vorabklärung. JS-01 bis JS-08 bilden den Kern in Etappe 2. JS-09 und JS-10 folgen nach fachlicher Abnahme. JS-12 bleibt vom BASPO-Entscheid abhängig.
+
+**Schnittstellen und Datenhoheit** · Das BASPO empfiehlt Mobile NDS oder die direkte Erfassung. Bei externer Administration nur ein führendes System verwenden. Der Aktivitätenimport ersetzt im Kurs Aktivitäten samt Anwesenheiten. Der AWK-Import ersetzt Anwesenheiten. Personenimport kann Adressen überschreiben. Erst nach Abschluss vollständig geprüfte Daten übertragen. Ein lokaler Versionsvergleich zeigt keine zwischenzeitlichen NDS-Änderungen.
+
+| Paket | Funktion | Umfang und Grenze |
+| --- | --- | --- |
+| JS-01 | Personen und Identifikation | Dossier und U18-Zuordnung aus M1/M2 nutzen. NDS-Personennummer getrennt von Mitgliedsnummer, AHV und PEID führen. Vorhandene Felder zuerst prüfen. Unklare Dubletten sperren. Eine Dossierberechtigung allein erlaubt keinen AHV-Sammelexport. |
+| JS-02 | Angebote, Kurse und Lager | Angebots- und Kurs- oder Lagernummer, Sportart, Nutzergruppe, Zeitraum, Teams, Teilnehmende und J+S-Coach mit der Saison verbinden. Je Angebot festhalten, ob NDS oder ClubUnio die Aktivitäten führt. Bei NDS-Führung keinen ersetzenden Aktivitätsexport anbieten. |
+| JS-03 | Leitende und Anerkennungen | Bestehende Vereinsfunktionen und S1 um Anerkennungen, Gültigkeit, Weiterbildung und Nachweise ergänzen. Fehlende oder ablaufende Qualifikationen melden. Leiterfunktion und Beitragsberechtigung in der NDS prüfen lassen. |
+| JS-04 | Aktivitäten aus der Sportplanung | Trainings, Trainingstage und Wettkämpfe aus S1/S2 vorschlagen. SFV-Verschiebungen und Absagen berücksichtigen. Datum, Zeit, Dauer, Ort und Fokus je Typ, Sportart und Nutzergruppe prüfen. Spielplan allein belegt keine Durchführung. |
+| JS-05 | Anwesenheitskontrolle (AWK) | Trainer bestätigen effektive Präsenz von Teilnehmenden und Leitenden in der bestehenden App. Zusagen, Absenzen und fehlende Antworten getrennt führen. Vor AWK NDS-Personennummer, Funktion, Aktivität und vollständige Zuordnung prüfen. Lagertage gesondert behandeln. |
+| JS-06 | CSV-Dateien nach BASPO-Vorlage | Vorlagen versionieren, Kopfzeilen und Spaltenfolge unverändert übernehmen. Personen als UTF-8 und gemäss aktuellem Merkblatt höchstens 200 pro Datei. Bei neu zur Organisation kommenden Personen AHV oder PEID und Geburtsdatum prüfen. Aktivitäten nur für unterstützte Kurse exportieren. AWK für Kurs oder Lager erst nach bestätigtem NDS-Bestand. Personenimport Kaderbildung als separates Format führen. |
+| JS-07 | Export und Abschluss | Zum Abschluss vollständig prüfen, letzte Exportversion vergleichen, betroffene Daten und Überschreibungswarnung anzeigen. J+S-Coach bestätigt Freigabe, Upload und Ergebnis getrennt. Kurzzeitig geschützter Download, Protokoll ohne Personeninhalte. Änderungen entwerten die Freigabe. Nacharbeiten wie Lagertage ohne J+S-Aktivitäten in der NDS dokumentieren. |
+| JS-08 | J+S-Cockpit | V1 zeigt aktive Kurse, Teilnehmende, Leitende, auslaufende Anerkennungen, fehlende Nummern, ungeklärte Präsenzen und exportbereite Kurse. Berechtigte gelangen zur gefilterten Prüfliste. Erinnerungen je Fall nur einmal auslösen. |
+| JS-09 | Förderbeiträge und ERPNext | Erst nach fachlicher Prüfung der gültigen Regeln eine versionierte, unverbindliche Prognose je Kurs, Mannschaft und Saison erstellen. Zusprache, Eingang und Differenz separat führen. F1/F2 nutzen bestehende Kostenstellen, Budgets und CAMT im ERP. Prognosen erzeugen keine Buchung. |
+| JS-10 | Reglementshilfe | KI-05/06 für freigegebene J+S-Reglemente und anonymisierte Fehlercodes verwenden. Antwort mit Version und Fundstelle oder Rückfrage. Keine Personendossiers, AHV, PEID oder Exportdateien ans Modell. Validierung und Berechnung bleiben regelbasiert. |
+| JS-11 | Partnerschaft und Zugang | Bereits in Etappe 1 bei der J+S-Helpline des BASPO klären, ob ClubUnio selbst oder eine berechtigte Partnerorganisation Antragsteller sein kann. Vertrag, Vereinsmandate, Datenrichtungen, Testumgebung und schriftliche Antwort je Anwendungsfall dokumentieren. CSV bleibt unabhängig umsetzbar. |
+| JS-12 | Direkte NDS-Anbindung | Erst nach schriftlicher Klärung, Vertrag und Freigabe die erlaubten Operationen in der Abnahmeumgebung testen. Lese- und Schreibrechte je Verein separat begrenzen. Bei reinem Lesezugriff bleibt der Upload manuell. Widerruf, Wiederholung, Fehler und Rückkehr zum CSV-Verfahren ohne parallele Pflege prüfen. |
+
+**Abnahme** · Synthetischer Kurs mit 201 Personen ergibt zwei Personendateien. Eine verschobene Einheit bleibt einmal enthalten, eine abgesagte entfällt. Eine Zusage zählt nicht als Präsenz. Fehlende Leitende oder NDS-Nummern blockieren die AWK. Bei einem Lager ohne eigene Aktivitätsdatei den NDS-Bestand bestätigen. Nach Rollenentzug ist der Download gesperrt.
+
+[Anfrage zur Partnerschaft und Entscheidungsweg](CLUBUNIO-JS-BASPO-ANFRAGE.md) · [BASPO-Vorlagen und Importregeln](https://www.jugendundsport.ch/de/datenimport) · [Bestehender AHV-Zugriff](CLUBUNIO-MEMBER-AHV-20261203.md) · [Präsenzdaten](CLUBUNIO-MOBILE-PLANNING-STATISTICS.md)
 
 ## Entscheidungspunkte für Ollama und OpenAI
 

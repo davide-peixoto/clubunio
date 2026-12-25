@@ -1,12 +1,35 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
-**Produktplanung vom 25.12.2026** · [Roadmap und 26 Modulkonzepte](CLUBUNIO-PRODUKTROADMAP.md)
+**Produktplanung vom 25.12.2026** · [Roadmap und 27 Modulkonzepte](CLUBUNIO-PRODUKTROADMAP.md)
 · [Filter- und Druckansicht](CLUBUNIO-PRODUKTROADMAP.html)
 
 Die vier Etappen ordnen die bestehenden Arbeitspakete nach Vereinsablauf.
 Die Modulkonzepte beschreiben Funktionsumfang, Rollen, Abhängigkeiten und
 Abnahme. Zum ERPNext-Pilot gilt der aktualisierte Stage-Stand im Produktplan.
 Die folgenden Einträge dokumentieren Fachaufträge und Releasehistorie.
+
+## Modul 27 · J+S und NDS
+
+[Modulkonzept mit Prüffällen](CLUBUNIO-PRODUKTROADMAP.md#modul-27) ·
+[BASPO-Anfrage und Entscheidungsweg](CLUBUNIO-JS-BASPO-ANFRAGE.md)
+
+- [ ] **JS-11 · Partnerschaft zuerst.** JS-11 vorziehen und beim BASPO den Zugang für Softwareanbieter sowie die erlaubten Datenrichtungen der Jugendausbildung klären.
+  Direktvertrag oder Einbindung über berechtigte Organisation prüfen.
+- [ ] **JS-01 · Personen.** M1/M2 mit NDS-Identifikation und eigener Exportberechtigung verbinden.
+- [ ] **JS-02 · Kurse und Lager.** S1 mit Angeboten, Nutzergruppe, Zeiträumen und führendem System verknüpfen.
+- [ ] **JS-03 · Leitende.** Anerkennungen, Fortbildungen und Fristen an Vereinsfunktionen binden.
+- [ ] **JS-04 · Aktivitäten.** S1/S2 für Training, Trainingstag und Wettkampf mit Absagen und Verschiebungen nutzen.
+- [ ] **JS-05 · Anwesenheiten.** Effektive Präsenz von Leitenden und Teilnehmenden separat bestätigen.
+- [ ] **JS-06 · CSV.** Offizielle Vorlagen für Personen, Kursaktivitäten und AWK in dieser Reihenfolge prüfen. Kaderbildung separat behandeln.
+- [ ] **JS-07 · Abschluss.** Keine parallele Pflege. Ersetzende Importe nur vollständig und nach Abschluss vorbereiten. Vorschau, Warnung, Coach-Freigabe, geschützter Download und manuelle Importbestätigung vorsehen.
+- [ ] **JS-08 · Cockpit.** V1 um Vollständigkeit, Anerkennungen und Exportstatus ergänzen.
+- [ ] **JS-09 · Förderbeiträge.** Prognose, Zusprache und Zahlung über F1/F2 und ERPNext-CAMT getrennt auswerten.
+- [ ] **JS-10 · Reglementshilfe.** KI-05/06 mit Quellen ohne Personendaten einsetzen.
+- [ ] **JS-12 · API.** Erst nach bestätigtem Vertrag und vereinsspezifischer Freigabe die zulässigen Vorgänge in der Abnahmeumgebung prüfen. CSV bleibt eigenständig.
+
+JS-01 bis JS-08 gehören zur zweiten Etappe. Die BASPO-Klärung beginnt
+in Etappe 1. JS-09/10 folgen nach Regelprüfung und Freigabe der jeweiligen
+Fachfunktionen. Planungsstand ohne Versand, Datenübertragung oder Aktivierung.
 
 ## Keycloak-Standardmaske mit Vereinsdesign (25.12.2026)
 
