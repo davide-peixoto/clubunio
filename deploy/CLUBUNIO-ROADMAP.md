@@ -1,5 +1,248 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Vereinsalltag, ERP und hybride KI (25.12.2026)
+
+Diese Ergänzung konkretisiert die [Pakete aus dem CluFo-Vergleich](#lücken-aus-dem-clufo-vergleich-24122026).
+ERP P0–P8, Integration P0–P6 und Website W1–W4 behalten Reihenfolge,
+Freigaben und Abnahmekriterien. Die Kürzel unten kennzeichnen zusätzliche
+Aufgaben innerhalb dieser Arbeiten. Der [Funktionskatalog](CLUBUNIO-FUNKTIONSKATALOG.md)
+trennt produktive Funktionen, Pilot, Betreiberwerkzeuge und Optionen.
+
+### Reihenfolge und Zuständigkeiten
+
+| Etappe | Ergebnis für den Verein | Voraussetzungen |
+| --- | --- | --- |
+| 1 · Grundlagen | Finanzpilot, Cockpit, Mitgliederdaten und lokaler KI-Vergleich | ERP P0–P7 fortführen. V1, M1, Q1 und KI-01 bis KI-03 können parallel mit Testdaten starten. |
+| 2 · Ehrenamt und Sport | Mitgliederprozesse, Helferkonto, Saisonwechsel, Vorstand und mobile Schnellaktionen | M2–M3, V2–V3, H1, S1–S3 und A1 auf Rollen, Terminen und Freigaben aufbauen. KI-04 bis KI-07 getrennt prüfen. |
+| 3 · Einnahmen und Kommunikation | Sponsoring, CMS, Onlinezahlungen, Clubhaus, Budget und Assistenten | B1–B3, F1–F2, A2 und KI-08 bis KI-09 je freigegebener Schnittstelle abnehmen. Keine Abhängigkeit der Kernabläufe von KI. |
+| 4 · Ausbau nach Bedarf | Shop, Portal, Ausbildung, weitere Sprachen und skalierbarer Betrieb | B4, A3, Q2–Q4 und KI-10 anhand von Pilotbedarf, Kosten und Betriebsabnahme entscheiden. |
+
+Die Etappen geben die empfohlene Reihenfolge der Erweiterungen an.
+Laufende Pilot-, Sprach-, Qualitäts- und Integrationsarbeiten laufen weiter.
+
+### Vereinsführung und Administration
+
+- [ ] **V1 · Vereinscockpit und Frühwarnungen.** [Mein Verein und Freigabezentrale](CLUBUNIO-PERSONAL-WORKFLOWS.md)
+  mit Dashboard und [Arbeitsliste](CLUBUNIO-WORK-HUB.md) verbinden. Pro Rolle
+  fehlende Trainer, ablaufende Qualifikationen und Verträge, offene Beiträge,
+  Spesen, unbesetzte Schichten und Platzkonflikte anzeigen. Jede Zahl führt
+  zur gleich gefilterten, berechtigten Liste mit Datenstand und Zuständigkeit.
+  Schwellen je Verein pflegen und doppelte Erinnerungen verhindern.
+- [ ] **V2 · Vorstand, Jahresplan und Generalversammlung.** Wiederkehrende
+  Pflichten, Einladungen, Traktanden, Anwesenheit und Protokolle verbinden.
+  Aus einem Beschluss eine Pendenz mit Frist, Zuständigkeit und Nachweis bilden.
+  Stimmrecht und Quorum nach Vereinsreglement prüfen. Offene und geheime
+  Abstimmungen getrennt abnehmen, Doppelstimmen ausschliessen und das
+  Ergebnis ohne Offenlegung geheimer Einzelstimmen protokollieren.
+- [ ] **V3 · Stellvertretung und Amtsübergabe.** Dauer und Umfang je Aufgabe
+  festlegen. Übergabemappe mit offenen Beschlüssen, Dokumentlinks, Terminen
+  und Verträgen erzeugen. Bei Widerruf oder Fristende auch Sitzungen,
+  Hintergrundaufträge und verknüpfte Systeme prüfen. Kein Zugang über
+  frühere Rollen oder fremde Dossiers. Änderungen nachvollziehbar halten.
+
+### Aufnahme, Familie und Mitgliedschaft
+
+- [ ] **M1 · Datenqualität und Warteliste.** Bestehende Dublettenprüfung,
+  Warteliste und Probetrainings um Vollständigkeit pro Dossier, jährliche
+  Datenbestätigung, Fristen und Nachfassen bei Trainern und Interessenten
+  ergänzen. Bei freien Plätzen passende Kandidaten mit nachvollziehbarer
+  Reihenfolge vorschlagen. Zwei Zusagen dürfen keinen Platz doppelt belegen.
+- [ ] **M2 · Eintritt bis Austritt.** Dokumente, Einwilligungen, Aufnahme,
+  Teamzuordnung, Willkommensnachricht und Beitrag verknüpfen. Pausen,
+  Wiedereintritt und Kündigung mit Stichtag vorsehen. Bei Austritt
+  Material, Schlüssel, offene Beträge und Zugriffsende abarbeiten.
+  Wiederholung erzeugt keine zweite Rechnung oder Nachricht. U18-Rechte
+  und mehrere gesetzliche Vertretungen in jedem Übergang prüfen.
+- [ ] **M3 · Familien und Bindung.** Familienrabatte und Sammelrechnung
+  über Beitragsregeln und ERP P4 abbilden. Bei getrennten Zahlungspflichten
+  getrennt abrechnen. Empfänger, Einzelsummen, Rundung und Gutschrift prüfen.
+  Jubiläen und Ehrungen vorbereiten, freiwillige Austrittsgründe nur
+  ausreichend aggregiert nach Saison, Altersgruppe und Mannschaft auswerten.
+
+### Sport und Ehrenamt
+
+- [ ] **S1 · Saisonwechsel.** Den [Saisonassistenten](CLUBUNIO-SEASON-PLANNING.md)
+  erweitern. Kader über mehrere Saisons, Alterswechsel, Teamkapazität,
+  Trainerverfügbarkeit und Diplomablauf prüfen. Plätze, Garderoben und
+  Material vorschlagen, Beiträge und Mannschaftsbudgets als Vorschau zeigen.
+  Änderungen und Konflikte vor Bestätigung darstellen. Erst danach Eltern
+  und Mitglieder informieren. Probelauf und Wiederholung ohne Doppelanlagen.
+- [ ] **S2 · Sportliche Entwicklung.** Entwicklungsziele, Gespräche und
+  Trainerbeurteilungen mit eigenen Leserechten und Aufbewahrungsfristen
+  führen. Aus [Teamplanung](CLUBUNIO-TEAM-PLANNING.md) und SFV-Daten
+  Aufgebot, Positionen, Einsatzminuten, Spielstatistik und Schiedsrichter-
+  zuteilung ableiten. Verschiebung, Absage und Korrektur nachvollziehen.
+  Interne Beurteilungen aus öffentlichen Spielberichten ausschliessen.
+- [ ] **S3 · Auswärtsfahrten.** Treffpunkt und Abfahrtszeit vorschlagen,
+  Busse und Fahrgemeinschaften mit Fahrerzusage und freien Plätzen verbinden.
+  Bei Ausfall neu zuteilen. U18-Freigaben, Sichtbarkeit der Treffpunkte,
+  Absage und Benachrichtigung nur betroffener Personen prüfen.
+- [ ] **H1 · Persönliches Helferkonto.** Das bestehende Paket Helfereinsätze
+  um Sollstunden je Person oder Familie, QR-An- und Abmeldung, Ersatzsuche,
+  Schichttausch, Einsatzfreigabe und dokumentierte Stundenübertragung
+  ergänzen. Jahresauszug, Dank und Anerkennungen vorbereiten. Ersatzbeitrag
+  nur gemäss Reglement und nach Freigabe an die Beitragsverwaltung übergeben.
+  Doppel-Scan, vergessene Abmeldung, Familienwechsel und Korrektur testen.
+  Die Schichtplanung berücksichtigt Qualifikation, Verfügbarkeit und
+  Überschneidungen regelbasiert und bleibt manuell korrigierbar.
+
+### Finanzen, Sponsoring und ERP-Erweiterungen
+
+- [ ] **F1 · Mannschaftskasse und Budget.** ERP P4/P6 um Team- und
+  Anlasssicht mit Kostenstelle, Budget, Istwert, offenen Verpflichtungen
+  und verfügbarem Rest ergänzen. Vor Spesenfreigabe warnen. Testfall
+  mit CHF 5’000 Budget, CHF 3’550 gebucht und CHF 300 offen ergibt CHF 1’150
+  verfügbar. Beim Buchen der CHF 300 bleibt der Rest unverändert.
+  Trainer sehen nur eigene Teams. Revision kann zum Beleg springen.
+- [ ] **F2 · Kassierabläufe.** CAMT bleibt in ERPNext. Die bestehende
+  ONFUSE-Zuordnung aus ERP P0/P4/P5 mit Korrektur, Doppelimport und
+  Mahnstopp nach Zahlung abnehmen. Überfälligkeit, Rabatte, Fälligkeiten
+  und Vorjahresvergleich im Fachsystem berechnen. Keine KI-Buchung.
+  TWINT, Karten, Spenden und Erstattungen bleiben bei Integration P3–P6.
+- [ ] **B1 · Sponsorenportal.** Das Sponsoringpaket mit Frappe CRM und
+  ERPNext um getrennte Partnerzugänge für Verträge, Rechnungen, Logos,
+  Werbeflächen, Leistungsnachweise, Reichweite, Einladungen und Verlängerungen
+  ergänzen. Ein Sponsor kann weder andere Partner noch interne Gesprächsnotizen
+  sehen. Betreiber-CRM bleibt separat. Angebotsdaten bis zur Rechnung prüfen.
+- [ ] **B2 · Veröffentlichung.** Eine Freigabe mit Gültigkeit und erlaubten
+  Kanälen für W1–W4, App, Signage, Spielankündigungen, Mannschaftsseiten,
+  Matchprogramme und Social-Media-Vorlagen verwenden. Nach Ablauf oder
+  Widerruf dynamische Anzeigen und Cache entfernen, geplante Beiträge stoppen
+  und bereits verteilte Medien zur manuellen Nachbearbeitung ausweisen.
+- [ ] **B3 · Clubhaus und Infrastruktur.** ERP P8 mit Einkauf, Lieferanten,
+  Lager, POS, Clubhausbestellung, Gutschein und Turnierprojekt verbinden.
+  Materialausgabe vom Verkauf trennen. Schichtabschluss, Retouren,
+  Nachbestellung und Projektergebnis abstimmen. Fahrzeuge und Geräte über
+  ERPNext Assets mit Wartungsfristen, Ausfallzeiten und Kosten führen.
+- [ ] **B4 · Zusatz-Apps nach Bedarf.** Frappe Webshop für Fanartikel mit
+  Bestand, Abholung, Versand und Rückgabe testen. Frappe Learning für
+  Trainerausbildung, Wiki für Handbücher, Insights für fehlende Auswertungen
+  und HR für Angestellte prüfen. Je App vorhandene Funktionen, führendes
+  System, Rechte, Lizenz, Kompatibilität, Betriebskosten und Rückweg dokumentieren.
+  Schweizer Lohnabrechnung und freiwillige Helferstunden getrennt beurteilen.
+
+### Mobile App und Kommunikation
+
+- [ ] **A1 · Alltag.** [App](CLUBUNIO-MOBILE.md) um rollenbezogene Startseite,
+  Pendenzen, Schnellaktionen und Familienübersicht aller berechtigten Kinder
+  erweitern. Vereinswechsel mit eigener Auswahl und getrenntem Cache prüfen.
+  Ausgewählte Termine befristet offline anzeigen. Bei Abmeldung löschen,
+  nach Rechteentzug bei nächster Verbindung sperren. Widgets ohne sensible
+  Details auf dem Sperrbildschirm testen.
+- [ ] **A2 · Kalender und Aktionen.** [ICS-Export](CLUBUNIO-CALENDAR.md) um
+  widerrufbare Abonnements für Apple, Google und Outlook ergänzen. Verschiebung,
+  Zeitzone, Absage und Widerruf prüfen. Fahrgemeinschaft, Helferkonto,
+  Teambudget, Mitgliedervorteile, Gutscheine und Clubhausbestellung an
+  S3, H1, F1 und B3 anbinden. Rechte bei jeder Aktion neu prüfen.
+- [ ] **A3 · Matchcenter und Shop.** Spielstand, Ereignisse, Korrektur und
+  Spielende aus bestätigten Angaben übernehmen. Bei Netzausfall letzten
+  Datenstand zeigen. Für öffentliche Anzeige Publikationsrechte prüfen.
+  Shop und Partnerportal über B1/B4 anbinden. App-Build und Verteilung
+  gesondert je Plattform und Verein abnehmen.
+
+### Hybride KI mit Ollama und OpenAI
+
+Grundlage sind die [13 KI-Berechtigungsbereiche](CLUBUNIO-AI-PLATFORM-20261210.md),
+der [Assistent](CLUBUNIO-ASSISTANT.md), die [Modellregeln](CLUBUNIO-OPENAI-MODELS.md)
+und der [bestehende Vergleichstest](CLUBUNIO-ASSISTANT-BENCHMARK.md).
+Das KI-Labor ist ein Versuchsaufbau. Es gibt keine Freigabe für Vereinsdaten
+im Labor, einen produktiven Ollama-Dienst oder neue externe Aufrufe.
+
+- [ ] **KI-01 · Gemeinsame Schnittstelle.** Bestehende OpenAI-Aufrufe
+  einschliesslich Chat, Belegen, Training, Support, Bildern und Wissenssuche
+  inventarisieren. Über das bestehende Gateway je Aufgabe Fähigkeiten,
+  Modellversion, Eingabegrenze, Zeitlimit, Ergebnisformat, Fehler und Verbrauch
+  vereinheitlichen. Bestehende Freigaben, Kostenlimits und Notstopps erhalten.
+  Vertragsprüfungen mit simulierten Antworten beider Anbieter durchführen.
+- [ ] **KI-02 · Ollama in DEV erproben.** Nur synthetische Daten verwenden.
+  Lokale Modelle Qwen 3.5, Gemma 4 und TranslateGemma getrennt prüfen.
+  Keine öffentliche Ollama-Schnittstelle. Bei getrennten Rechnern zuerst
+  geschützten, authentifizierten Zugriff entwerfen. Cloudzugriff unterbinden.
+  Kaltstart, GPU-Speicher, Parallelbetrieb, Kontextüberlauf, Abbruch und
+  Dienststillstand testen. Vor KI-06 nur isolierte Tests ohne Vereinsverkehr.
+- [ ] **KI-03 · Qualität vergleichen.** Pro Aufgabe dieselben synthetischen
+  DE/EN-Fälle und erwarteten Ergebnisse für beide Anbieter versionieren.
+  Namen, Uhrzeiten, Treffpunkte, Beträge, Formate und Quellen prüfen.
+  Mehrdeutige Importfelder technisch sperren. Regeln und Synonyme zuerst,
+  KI nur für ungeklärte Vorschläge. Testgrenzen vorab je Aufgabe festlegen.
+  Reale Providervergleiche separat von der vollständigen Offline-Suite halten.
+- [ ] **KI-04 · Textfunktionen.** Übersetzung, Korrektur, Kürzen,
+  Tonfall, E-Mail-, Newsletter-, Protokoll- und Social-Media-Entwürfe
+  lokal vergleichen. Platzhalter und Zahlen erhalten, Original und Vorschau
+  nebeneinander zeigen. Bei Ausfall Original erhalten. Keine automatische
+  Änderung gespeicherter Freitexte, Veröffentlichung oder Zustellung.
+- [ ] **KI-05 · Vereinswissen und RAG.** Lokale Texteinbettungen und Suche
+  für Statuten, Spesenregeln, Trainingsunterlagen, Ausbildung, Protokolle,
+  Sponsoring, Wiki und Hilfe erproben. Zugriffsrechte vor Suche und Ausgabe
+  prüfen. Quelle, Version und Fundstelle anzeigen, bei fehlendem Beleg
+  Rückfrage stellen. Dokumente als Daten behandeln. Löschung, Rechteentzug,
+  veraltete Fassungen und Trennung zweier Vereine inklusive Cache testen.
+- [ ] **KI-06 · Auswahl und Datenschutz.** Pro Verein, Funktion, Rolle und
+  Datenkategorie die Modi aus, nur lokal, nur OpenAI oder hybrid vorsehen.
+  Plattformvorgaben, Fachrechte, Anbieterfreigabe und Monatslimit vor jedem
+  Aufruf prüfen, auch bei Wiederholung und Hintergrundaufträgen. Im lokalen
+  Modus dürfen weder Texte noch Einbettungen, Werkzeuge oder Protokolle an
+  externe KI-Dienste gehen. Ausfalltest muss null externe Aufrufe ergeben.
+  Hybrid darf nur ausdrücklich zugelassene Aufgaben und minimierte Daten
+  weitergeben. Bei fehlender Erlaubnis abbrechen und manuelle Arbeit anbieten.
+- [ ] **KI-07 · Messung und Kosten.** Je Funktion und Modell Trefferquote,
+  manuelle Korrekturen, Antwortzeit inklusive 95. Perzentil, Ausfallquote
+  und Kosten je akzeptiertem Ergebnis vergleichen. Lokalen Strom, Hardware
+  und Betreuung separat von OpenAI-Istkosten ausweisen. Keine Doppelverrechnung.
+  70–80 % lokale Bearbeitung einfacher Anfragen als Hypothese messen.
+  Nur Aufgaben mit bestandener Qualitäts- und Rechteprüfung umstellen.
+- [ ] **KI-08 · Rollenassistenten.** Präsident für Monatsberichte und
+  Sitzungen, Kassier für Finanzabweichungen, Sportchef für Kader und
+  Trainerbedarf, Trainer für Trainings und Präsenz, Sekretariat für Anfragen
+  und Dokumente, Sponsoring für Angebote, Clubhaus für Menüs und Einkauf,
+  Platzwart für Konflikte sowie Marketing für Spielberichte vorsehen.
+  Support und Trainingsplanung mit Quellen testen. Für OCR, Rechnungsanalyse,
+  Bildgenerierung und komplexe Aufgaben zunächst freigegebene OpenAI-Wege
+  beibehalten. Bei lokaler Vorgabe bleiben nicht verfügbare Aufgaben gesperrt.
+- [ ] **KI-09 · Kontrollierte Werkzeuge.** Berechtigte Leseaktionen über
+  ClubUnio-API und ERP-Verträge anbieten. Fragen nach offenen Beiträgen,
+  Teamkosten, Vorjahresvergleich, auslaufenden Sponsorenverträgen und freien
+  Bussen gegen bekannte Ergebnisse testen. Fachsysteme berechnen Beträge,
+  Zuteilungen und Konflikte. KI erläutert Ergebnisse mit Stichtag und Beleg.
+  Keine freien Datenbankbefehle oder eigenständigen Buchungen. Änderungen
+  nur als Vorschlag mit bewusster Bestätigung und erneuter Rechteprüfung
+  im Fachprozess. Entzogene Rollen und fremde Vereine müssen scheitern.
+- [ ] **KI-10 · Betriebsentscheid.** Erst nach KI-03, KI-06 und KI-07
+  getrennten Serverbetrieb, Kapazität, Warteschlangen, Überwachung, Updates,
+  Löschung, Wiederanlauf und Rückkehr zur bisherigen Konfiguration prüfen.
+  Private, Hybrid und Premium als mögliche Angebote kalkulieren. Hostingort
+  und Datenwege belegen, Schweizer Hosting nur nach nachgewiesener Einrichtung
+  ausweisen. Keine automatische Anbieterumschaltung bei Störungen.
+
+### Qualität, Betrieb und Einführung
+
+- [ ] **Q1 · Bedienung und Leistung.** [Bestehende Messungen](CLUBUNIO-PERFORMANCE-ACCEPTANCE.md)
+  je Kernablauf um Klickzahl, Ladezeit, langsame Abfragen und Fehlerquote
+  ergänzen. Rollenmenüs, Schnellaktionen, Tabellen, Filter, Exporte und
+  kontextbezogene Hilfe vereinheitlichen. Desktop und Mobilgerät mit
+  Tastatur, Fokusführung, Vergrösserung und Screenreader prüfen.
+- [ ] **Q2 · Zuverlässigkeit.** Warteschlangen, fehlgeschlagene Integrationen
+  und Datenqualität je Verein anzeigen. Wiederholung ohne Doppelverarbeitung
+  prüfen. Wiederherstellung eines einzelnen Vereins mit Dokumenten, Rechten,
+  ERP und Suchindex isoliert nachweisen. [API](CLUBUNIO-API.md) versionieren,
+  ältere App-Versionen testen und durchgängige Tests über Anmeldung, Team,
+  Beiträge, Spesen, Kasse und Auswertungen ergänzen.
+- [ ] **Q3 · Einführung.** [Bestehendes Einrichtungscockpit](CLUBUNIO-PLATFORM-ONBOARDING.md)
+  um geführte Schritte für Vereinsdaten, Design, Rollen, Import, Mannschaften,
+  Finanzen, Integrationen, App und Abnahme ergänzen. Fortschritt speichern.
+  Unterbrechung, Wiederaufnahme, Datenvorschau und Rückweg am Demo-Verein
+  testen. Angebotsvergleich und Preisbeispiele aus Integration P0/P5 fortführen.
+- [ ] **Q4 · Sprachen und Angebot.** Alle Pakete für aktivierte Sprachen
+  einschliesslich DE/EN, App, Hilfen, Hinweise, Exporte und Vorlagen abnehmen.
+  FR und IT über den [Sprachplan](CLUBUNIO-LANGUAGES.md) vorbereiten.
+  Leistungen für Administration, Sport, Finanzen, Geschäftsbetrieb,
+  Kommunikation und KI im Katalog je Freigabestand ausweisen.
+
+Pro Teilabnahme Umgebung, Testbeleg, Zuständigkeit, Grenzen, Datenmigration
+und Rückweg in Roadmap und Katalog nachführen. Diese Planung aktiviert keine
+Dienste, produktiven Modellaufrufe, Zahlungen, Store-Releases, SaaS-Angebote
+oder Betriebswechsel. Für spätere PROD-Releases gilt das [Release-Gate](CLUBUNIO-PROD-RELEASE-GATE.md).
+
 ## Website: Figma-Refresh veröffentlicht (24.12.2026)
 
 Kompakter DE/EN-Auftritt mit grossen echten Web-/App-Aufnahmen, Lightbox,
