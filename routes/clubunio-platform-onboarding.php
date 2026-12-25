@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('platform/tenants/{id}/onboarding')->whereNumber('id')->middleware(RequirePlatformAdministrator::class)->group(function () {
     Route::get('/',[PlatformOnboardingController::class,'show'])->name('clubunio.platform.onboarding');
+    Route::match(['get','post'],'/erpnext',\App\ClubUnio\Http\PlatformErpSetupController::class)
+        ->middleware('throttle:30,1')->name('clubunio.platform.erp-setup');
     Route::post('/',[PlatformOnboardingController::class,'save'])->name('clubunio.platform.onboarding.save');
     Route::get('/templates/{kind}',[PlatformOnboardingController::class,'template'])->name('clubunio.platform.onboarding.template');
     Route::post('/imports',[PlatformOnboardingController::class,'upload'])->middleware('throttle:10,1')->name('clubunio.platform.onboarding.upload');

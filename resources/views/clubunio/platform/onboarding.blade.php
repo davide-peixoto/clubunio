@@ -23,6 +23,7 @@
     <a class="icon-button" href="{{ route('clubunio.platform.show', $tenant->id) }}" aria-label="{{ trans('platform_onboarding.back') }}" title="{{ trans('platform_onboarding.back') }}">@svg('heroicon-o-arrow-left')</a>
 </div>
 
+@include('clubunio.platform.erp-entry')
 <section class="platform-section cu-platform-card" aria-labelledby="onboarding-progress-title">
     <div class="platform-heading">
         <div><h2 id="onboarding-progress-title">{{ trans('platform_onboarding.redesign.progress_title') }}</h2><p class="cu-platform-muted">{{ trans('platform_onboarding.redesign.progress', ['completed' => $completedCount, 'total' => count($steps)]) }}</p></div>
