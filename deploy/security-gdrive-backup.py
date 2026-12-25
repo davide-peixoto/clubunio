@@ -34,9 +34,14 @@ def snapshot():
     if folder.parent != BASE or not re.fullmatch(r'\d{8}T\d{6}Z', folder.name):
         raise ValueError('Invalid snapshot directory')
     age = time.time() - calendar.timegm(time.strptime(latest['completed_utc'], '%Y-%m-%dT%H:%M:%SZ'))
-    if not 0 <= age <= 36 * 3600:
+    day = time.strftime('%Y%m%d', time.gmtime())
+    if not (0 <= age <= 24 * 3600 and folder.name[:8] == day
+            and latest['completed_utc'][:10].replace('-', '') == day):
         raise ValueError('No recent complete snapshot')
     required = {db + '.dump.enc' for db in ('clubunio_dev', 'clubunio_stage', 'clubunio_prod', 'keycloak')}
+    required.update({'postgres-globals.sql.enc', 'identity-and-private-material.enc'})
+    for title in ('Stage', 'Prod'):
+        required.update({'ClubUnio' + title + suffix for suffix in ('.recovery.enc', '.private-storage.enc')})
     if not required.issubset(latest['files']):
         raise ValueError('Missing database backup')
     for name, info in latest['files'].items():
