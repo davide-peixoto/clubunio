@@ -1,5 +1,11 @@
 # ClubUnio migration work packages
 
+## 25.12.2026 – Registrierung mit gemeinsamer Familienadresse
+
+DEV, Stage und PROD verwenden den Abgleich aus `dc9f81ad` mit den jeweils
+bestehenden Freigaberegeln. Keine Schema- oder Stammdatenmigration.
+[Prüfbeleg und Betriebshinweise](CLUBUNIO-FAMILY-LOGIN-20261225.md).
+
 ## 24.12.2026 – Getrennte Keycloak-Anmeldeseiten auf Stage
 
 Die Vereinsdomain verwendet jetzt einen eigenen Client. Der zentrale Stage-Client
