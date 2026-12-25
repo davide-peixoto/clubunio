@@ -1,8 +1,18 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## SV Sissach, Clubhauskarte ab 25.12.2026
+
+PROD-Release `f03c959ce0eb487b968a01cdf4631e72` zog den Start der
+bestehenden Karte auf den 25.12.2026 vor. Sie gilt bis einschliesslich
+31.10.2027. Alle 25 Getränke und fünf Pinsa-Varianten blieben unverändert.
+370 Bestandsprüfungen, nur clubhouse_menus und clubhouse_events geändert.
+Web, App und Signage für DE und EN geprüft. Privater Beleg unter
+`svs-menu-start-20261225`. Bei Rücknahme beide Startdaten nach Prüfung
+der aktuellen Revision über einen neuen geprüften Plan zurücksetzen.
+
 ## SV Sissach, Clubhauskarte (23.12.2026)
 
-Die Saisonkarte ist für März bis Oktober 2027 auf Web, App und
+Die Saisonkarte war ursprünglich für März bis Oktober 2027 auf Web, App und
 Clubhaus-Bildschirm eingeplant. Die Getränkekarte umfasst 25 Preiszeilen.
 Apfelschorle und Fröschli sind als Fortsetzungen der jeweiligen Gruppe
 erfasst. Die fünf bepreisten Pinsa-Varianten aus den Bestellzetteln sind
