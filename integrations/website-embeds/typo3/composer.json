@@ -1,0 +1,9 @@
+{
+  "name": "clubunio/website-embed",
+  "description": "ClubUnio website embed content element",
+  "type": "typo3-cms-extension",
+  "license": "MIT",
+  "require": {"php": "^8.2", "typo3/cms-core": "^13.4", "typo3/cms-fluid-styled-content": "^13.4"},
+  "autoload": {"psr-4": {"ClubUnio\\Typo3Embed\\": "Classes/"}, "files": ["Embed.php"]},
+  "extra": {"typo3/cms": {"extension-key": "clubunio_embed"}}
+}

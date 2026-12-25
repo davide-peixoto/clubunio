@@ -1,0 +1,13 @@
+{
+  "apiVersion": 3,
+  "name": "clubunio/embed",
+  "version": "0.1.0",
+  "title": "ClubUnio",
+  "category": "widgets",
+  "textdomain": "clubunio-embed",
+  "attributes": {
+    "url": {"type": "string", "default": ""},
+    "height": {"type": "integer", "default": 480}
+  },
+  "editorScript": "clubunio-embed-editor"
+}

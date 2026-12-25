@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="module" client="site" method="upgrade">
+    <name>MOD_CLUBUNIO_EMBED</name>
+    <version>0.1.0</version>
+    <description>MOD_CLUBUNIO_EMBED_DESCRIPTION</description>
+    <files>
+        <filename module="mod_clubunio_embed">mod_clubunio_embed.php</filename>
+        <filename>Embed.php</filename>
+    </files>
+    <languages folder="language">
+        <language tag="de-DE">de-DE/mod_clubunio_embed.ini</language>
+        <language tag="de-DE">de-DE/mod_clubunio_embed.sys.ini</language>
+        <language tag="en-GB">en-GB/mod_clubunio_embed.ini</language>
+        <language tag="en-GB">en-GB/mod_clubunio_embed.sys.ini</language>
+    </languages>
+    <config>
+        <fields name="params">
+            <fieldset name="basic">
+                <field name="url" type="url" label="MOD_CLUBUNIO_EMBED_URL" required="true" />
+                <field name="height" type="number" label="MOD_CLUBUNIO_EMBED_HEIGHT" default="480" min="220" max="1600" />
+            </fieldset>
+        </fields>
+    </config>
+</extension>

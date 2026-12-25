@@ -11,6 +11,7 @@ use App\ClubUnio\Http\WebsiteApiController;
 use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/mobile.php';
+require __DIR__.'/clubunio-website-embeds.php';
 require __DIR__.'/clubunio-team-material.php';
 require __DIR__.'/clubunio-platform-monitoring-ingest.php';
 
