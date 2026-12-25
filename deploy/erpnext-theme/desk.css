@@ -1,0 +1,60 @@
+/* ClubUnio Desk, Frappe 16. Preserve status colours and workspace names. */
+html[data-theme] {
+  --cu-brand: #164b8a;
+  --cu-accent: #48a9e8;
+  --cu-nav: #f1f6fc;
+  --cu-active: #dcecfb;
+  --cu-ink: #123e73;
+  --cu-line: #d4e2f1;
+  --cu-action: #164b8a;
+}
+html[data-theme="dark"] {
+  --cu-nav: #112137;
+  --cu-active: #1c3e60;
+  --cu-ink: #a7dafe;
+  --cu-line: #304962;
+  --cu-action: #2065a4;
+}
+body .body-sidebar, body .body-sidebar .sidebar-panel {
+  background-color: var(--cu-nav);
+  border-inline-end-color: var(--cu-line);
+}
+body .sidebar-header.shell-header {
+  color: var(--cu-ink);
+  font-weight: 650;
+}
+body .sidebar-header.shell-header .header-logo {
+  background: white url("clubunio-symbol-v1.svg") center / 80% no-repeat;
+  border-radius: 7px;
+  min-width: 24px;
+  min-height: 24px;
+}
+body .sidebar-header.shell-header .header-logo > * { visibility: hidden; }
+body .body-sidebar .standard-sidebar-item.active-sidebar {
+  background: var(--cu-active);
+  box-shadow: inset 3px 0 var(--cu-accent);
+  border-radius: 8px;
+}
+body .body-sidebar .active-sidebar .sidebar-item-label,
+body .page-head .title-text { color: var(--cu-ink); }
+body .btn.btn-primary {
+  background: var(--cu-action);
+  border-color: var(--cu-action);
+  color: white;
+  border-radius: 8px;
+}
+body .btn.btn-primary:hover:not(:disabled) { background: #103d72; color: white; }
+body .frappe-control .form-control:focus,
+body .btn:focus-visible {
+  outline: 2px solid var(--cu-accent);
+  outline-offset: 2px;
+}
+body .list-row-head, body .form-grid .grid-heading-row {
+  background-color: var(--cu-nav);
+  border-color: var(--cu-line);
+}
+body .widget.shortcut-widget-box, body .widget.number-widget-box {
+  border: 1px solid var(--cu-line);
+  border-radius: 12px;
+}
+body .widget.number-widget-box .number { color: var(--cu-ink); }
