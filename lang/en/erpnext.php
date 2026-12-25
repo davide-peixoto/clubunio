@@ -11,6 +11,7 @@ return [
     'expense_confirm' => 'The claimant’s name and address if available, expense items and amounts will be sent to ERPNext as a draft payable. Receipt files stay in ClubUnio.',
     'expense_item' => 'Expense reimbursement',
     'open' => 'Open ERPNext invoice',
+    'open_stage_pilot' => 'Open ERPNext pilot',
     'refresh' => 'Refresh ERPNext status',
     'status' => 'ERPNext status',
     'status_stale' => 'ERPNext status :state (refresh failed)',

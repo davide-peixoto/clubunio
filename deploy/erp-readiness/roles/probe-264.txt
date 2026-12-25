@@ -1,0 +1,31 @@
+Testing 264 sales
+PASS sales Selling
+Testing 264 purchase
+PASS purchase Buying
+Testing 264 stock
+PASS stock Stock
+Testing 264 projects
+PASS projects Projects
+Testing 264 manufacturing
+PASS manufacturing Manufacturing
+Testing 264 assets
+PASS assets Assets
+Testing 264 quality
+PASS quality Quality
+Testing 264 office
+PASS office Accounts
+Testing 264 bookkeeper
+PASS bookkeeper Accounts,Swiss Finance
+Testing 264 admin
+PASS admin Accounts,Swiss Finance
+Testing 264 erp_admin
+PASS erp_admin Accounts,Assets,Buying,Manufacturing,Projects,Quality,Selling,Setup,Stock,Swiss Finance
+Testing 264 sales,purchase
+PASS sales,purchase Buying,Selling
+Testing 264 stock,manufacturing
+PASS stock,manufacturing Manufacturing,Stock
+Testing 264 quality,assets
+PASS quality,assets Assets,Quality
+Testing 264 projects,sales,office
+PASS projects,sales,office Accounts,Projects,Selling
+Stage 264 rollback verified {"api_doc": 45, "api_list": 165, "company": 75, "dock": 15, "document": 684, "drift": 2, "invoice": 120, "report": 120, "session": 90, "setup": 92}

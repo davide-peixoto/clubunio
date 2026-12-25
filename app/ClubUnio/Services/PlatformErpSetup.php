@@ -63,6 +63,7 @@ final class PlatformErpSetup
         $db->transaction(function () use ($db,$actor,$id,$input,$worker) {
             app(PlatformAdministrationService::class)->authorize($actor,true);
             $tenant = Tenant::whereKey($id)->lockForUpdate()->firstOrFail();
+            ErpModuleLicense::require($id);
             $state = $this->read($tenant);
             $step = $state['step'];
             $data = $state['data'];

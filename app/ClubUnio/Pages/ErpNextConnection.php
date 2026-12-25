@@ -2,6 +2,7 @@
 
 namespace App\ClubUnio\Pages;
 
+use App\ClubUnio\Http\StageErpNextPilotController;
 use App\ClubUnio\Services\ErpNextConfiguration;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -36,6 +37,7 @@ class ErpNextConnection extends Page
 
         return [
             Action::make('configure')
+                ->visible(fn () => app(\App\ClubUnio\Services\PlatformAdministrationService::class)->allowed(Filament::auth()->user()))
                 ->label($this->text('configure'))
                 ->schema([
                     ...array_map(fn ($key) => TextInput::make($key)->label($this->text("fields.$key"))->required()->maxLength(140), $fields),
@@ -70,6 +72,10 @@ class ErpNextConnection extends Page
         return [
             'description' => $this->text('description'),
             'origin' => config('clubunio-erpnext.origin'),
+            'stagePilotOpen' => StageErpNextPilotController::visible(
+                Filament::auth()->user(),
+                Filament::getTenant()?->getKey(),
+            ),
         ];
     }
 

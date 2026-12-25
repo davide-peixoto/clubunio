@@ -42,6 +42,9 @@ require __DIR__.'/clubunio-clubhouse.php';
 require __DIR__.'/clubunio-material-inventory.php';
 require __DIR__.'/clubunio-member-association.php';
 require __DIR__.'/clubunio-sfv-members.php';
+require __DIR__.'/erp-access.php';
+Route::get('/integrations/erpnext/stage-pilot', [\App\ClubUnio\Http\StageErpNextPilotController::class, 'open'])
+    ->middleware(['auth:clubunio', 'throttle:30,1'])->name('clubunio.stage.erpnext-pilot.open');
 Route::get('/help', \App\ClubUnio\Http\SupportCenterController::class)->name('clubunio.support.help');
 Route::post('/help', \App\ClubUnio\Http\SupportCenterController::class)->middleware('throttle:6,1');
 Route::match(['get','post'], '/help/sign-in', \App\ClubUnio\Http\PublicSupportIntake::class)

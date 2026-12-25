@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline' file:; img-src 'self' file: data:; script-src 'unsafe-inline'; frame-src 'self' file: about:">
+<title>ClubUnio ERPNext CSS tests</title>
+<body><pre id="results"></pre>
+<script>
+const cases = [], errors = [];
+function luminance(s){
+  const [r,g,b] = s.match(/\d+/g).slice(0,3).map(n=>n/255).map(c=>c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4);
+  return .2126*r+.7152*g+.0722*b;
+}
+function ratio(a,b){
+  const [l,h]=[luminance(a),luminance(b)].sort((x,y)=>x-y);
+  return (h+.05)/(l+.05);
+}
+for(const lang of ["de","en"]) for(const theme of ["light","dark"]) for(const width of [320,390,767,768,1440]){
+  const mobile = width<768;
+  const name = lang+"-"+theme+"-"+width;
+  const title = lang==="de" ? "Rechnungswesen" : "Accounts";
+  const frame = document.createElement("iframe");
+  frame.style.cssText="display:block;border:none;width:"+width+"px;height:740px";
+  const actions = lang==="de" ? "Neu" : "New";
+  frame.srcdoc = `<!doctype html><html lang="${lang}" data-theme="${theme}">
+  <link rel="stylesheet" href="desk.css"><link rel="stylesheet" href="report.css"><link rel="stylesheet" href="erpnext.css"><link rel="stylesheet" href="cu.css">
+  <body class="desktop-page dock-active dock-pinned dock-open has-mobile-nav mobile-nav-title">
+  <div class="desktop-navbar navbar-expand navbar-container"><a class="navbar-home"><img src="clubunio-symbol-v1.svg" alt="ClubUnio" id="brand-logo"></a></div>
+  <div class="page-head flex"><div class="container"><div class="row flex-nowrap align-center page-head-content justify-between">
+    <div class="page-title"><div class="flex title-area ellipsis"><nav class="es-breadcrumbs navbar-breadcrumbs"><ol><li><span class="es-breadcrumbs__item">${title}</span></li></ol></nav></div></div>
+    <div class="standard-actions flex"><button class="es-button primary-action" data-variant="solid" data-theme="gray">${actions}</button></div>
+  </div></div></div>
+  <div class="body-sidebar-container expanded"><div class="body-sidebar"><a class="sidebar-header shell-header"><div class="header-logo"></div><span class="sidebar-item-label header-title">${title}</span></a></div></div>
+  <div class="desk-mobile-sheet"><div class="desk-mobile-sheet-dock">
+    ${[title,lang==="de"?"Vermögenswerte":"Assets",lang==="de"?"Fertigung":"Manufacturing"].map(s=>'<button class="desk-mobile-sheet-dock-item active"><span class="dock-item-icon">+</span><span class="dock-item-label">'+s+'</span></button>').join("")}
+  </div><div class="desk-mobile-sheet-sidebar body-sidebar"><div class="standard-sidebar-item active-sidebar"><a class="item-anchor"><span class="sidebar-item-label">${title}</span></a></div></div></div>
+  <button class="btn btn-primary">${actions}</button>
+  <button class="es-button primary-action" data-variant="solid" data-theme="red">!</button>
+  <div class="widget number-widget-box"><div class="widget-body"><div class="frappe-island">CHF 100</div></div></div>
+  <frappe-mobile-nav class="desk-mobile-nav"></frappe-mobile-nav></body></html>`;
+  cases.push(new Promise(resolve=>{
+    frame.onload=()=>{
+      try{
+        const w=frame.contentWindow, d=w.document, get=s=>d.querySelector(s);
+        const css=(s,p)=>w.getComputedStyle(get(s),p), rect=s=>get(s).getBoundingClientRect();
+        function check(ok,key){ if(!ok) errors.push(name+" "+key); }
+        check(w.innerWidth===width,"viewport");
+        check(d.styleSheets.length===4,"stylesheets");
+        check(css("#brand-logo").content.includes(mobile?"symbol-v1":theme==="dark"?"white-v3":"horizontal-v3"),"app logo");
+        check(css(".title-area","::before").backgroundImage.includes("symbol-v1")===mobile,"phone logo");
+        check((css(".desk-mobile-nav").display==="block")===mobile,"mobile navbar breakpoint");
+        if(!mobile) check(css(".body-sidebar","::before").backgroundImage.includes(theme==="dark"?"white-v3":"horizontal-v3"),"desktop logo");
+        if(mobile){
+          check(rect(".item-anchor").height>=44,"touch target");
+          for(const el of d.querySelectorAll(".dock-item-label"))check(el.scrollWidth<=el.clientWidth+1,"tab label");
+          check(rect(".navbar-breadcrumbs").right <= rect(".page-head button").left+1,"title overlap");
+          check(rect(".page-head button").right<=width+1,"action outside screen");
+        }
+        for(const s of [".page-head button",".btn-primary"]){
+          const style=css(s);
+          check(ratio(style.color,style.backgroundColor)>=4.5,"button contrast");
+          check(style.backgroundColor===(theme==="dark"?"rgb(32, 101, 164)":"rgb(22, 75, 138)"),"action");
+        }
+        const ink=css(".active-sidebar .sidebar-item-label").color, bg=css(".active-sidebar").backgroundColor;
+        check(ratio(ink,bg)>=4.5,"selection contrast");
+        check(css("[data-theme=red]").backgroundColor!==css(".page-head button").backgroundColor,"warning colour");
+      }catch(e){errors.push(name+" "+String(e));}
+      resolve();
+    };
+  }));
+  document.body.append(frame);
+}
+Promise.all(cases).then(()=>document.querySelector('#results').textContent=JSON.stringify({tests:cases.length,errors}));
+</script></body></html>

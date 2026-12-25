@@ -1,0 +1,10 @@
+[Unit]
+Description=Check ClubUnio Stage 264 ERP identity changes
+
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=60s
+Unit=cu264-access.service
+
+[Install]
+WantedBy=timers.target

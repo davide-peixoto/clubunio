@@ -14,8 +14,16 @@ require __DIR__.'/mobile.php';
 require __DIR__.'/clubunio-team-material.php';
 require __DIR__.'/clubunio-platform-monitoring-ingest.php';
 
+Route::post('clubunio/stage/erp-sites/{tenant}/access-sync', [\App\ClubUnio\Http\StageErpAuthorize::class,'sync'])
+    ->whereNumber('tenant')->middleware('throttle:30,1')->name('clubunio.stage.erp-sites.access-sync');
+
 Route::post('clubunio/stage/erp-sites/{tenant}/authorize', \App\ClubUnio\Http\StageErpAuthorize::class)
     ->whereNumber('tenant')->middleware('throttle:120,1')->name('clubunio.stage.erp-sites.authorize');
+
+Route::post('clubunio/stage/erpnext-pilot/authorize', [\App\ClubUnio\Http\StageErpNextPilotController::class, 'authorizeIdentity'])
+    ->middleware('throttle:120,1')->name('clubunio.stage.erpnext-pilot.authorize');
+Route::post('clubunio/stage/erpnext-pilot/access-sync', [\App\ClubUnio\Http\StageErpNextPilotController::class,'sync'])
+    ->middleware('throttle:30,1')->name('clubunio.stage.erpnext-pilot.access-sync');
 
 Route::prefix('v1')->middleware([AuthenticateApiIntegration::class, BindApiTenantDomain::class])->group(function () {
     Route::get('context', [ApiController::class, 'context'])->name('clubunio.api.context');

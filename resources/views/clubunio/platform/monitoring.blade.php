@@ -20,6 +20,23 @@
         <div class="platform-actions"><button class="primary">{{ __('Speichern') }}</button></div>
     </form>
     </details>
+    @if(array_key_exists('erp_module_enabled', $tenant->getAttributes()))
+    <details class="cu-platform-disclosure" @if($errors->any() && old('operation')==='erp-module') open @endif>
+        <summary>{{ trans('erp_module.title') }} · {{ trans('erp_module.'.($tenant->erp_module_enabled ? 'enabled' : 'disabled')) }}</summary>
+        <form method="post" action="{{ route('clubunio.platform.change', $tenant->id) }}" class="platform-form">
+            @include('clubunio.platform.fields', ['operation' => 'erp-module'])
+            <p>{{ trans('erp_module.help') }}</p>
+            <label>{{ trans('erp_module.title') }}
+                <select name="erp_module_enabled">
+                    <option value="0" @selected(!$tenant->erp_module_enabled)>{{ trans('erp_module.disabled') }}</option>
+                    <option value="1" @selected($tenant->erp_module_enabled)>{{ trans('erp_module.enabled') }}</option>
+                </select>
+            </label>
+            <label>{{ __('Begründung') }}<input name="reason" minlength="10" maxlength="500" required></label>
+            <div class="platform-actions"><button class="primary">{{ __('Speichern') }}</button></div>
+        </form>
+    </details>
+    @endif
     <details class="cu-platform-disclosure"><summary>{{ trans('platform_redesign.sync_details') }}</summary>
     <div class="table-scroll">
         <table>

@@ -1,0 +1,11 @@
+[Unit]
+Description=Reconcile ClubUnio Stage 264 ERP identities
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/clubunio-erp-stage-264
+ExecStart=/usr/bin/docker exec -w /home/frappe/frappe-bench/sites clubunio-erp-stage-264-web-1 /home/frappe/frappe-bench/env/bin/python -B /opt/clubunio/frappe-app/access264.py
+TimeoutStartSec=90
+NoNewPrivileges=true
+PrivateTmp=true

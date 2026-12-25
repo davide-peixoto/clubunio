@@ -1,0 +1,16 @@
+{
+  "app/ClubUnio/Services/PlatformAdministrationService.php": "196ca120447a9a57b819688c134beb18bd1059cce33b253bb16e8e41c8ec4486",
+  "resources/views/clubunio/platform/monitoring.blade.php": "314f8a35fa7e043b0b1efcbbead8b7044f586203fefa9807860204920a621663",
+  "app/ClubUnio/Services/PlatformErpSetup.php": "491ca5133519e42814d40d709c67df2035f241361740074e7c8a961d4a5d2d8a",
+  "app/ClubUnio/Services/ErpAccess.php": "d98c4203c12136d829f016f2419a79bcd38727d7ee6f8c001acc590ee0032fab",
+  "app/ClubUnio/Http/ErpAccessController.php": "83e83d8baecb220f6aa0cedc878d08f5d5bf791d0ae7fdd3ce61b2d685e867c9",
+  "app/ClubUnio/Services/StageErpSites.php": "496008866dc4288555c63b327d9baf97b6d7ac97230c01cccc68f577dc4151c4",
+  "app/ClubUnio/Http/StageErpAuthorize.php": "6caef9c2d74c963b136ceb185ba9326dbbdf53998307858243113d8f428c9dfb",
+  "deploy/erpnext-onboarding/setup-worker.php": "07b6a5a57a446cbe946d11294e345726c35ba9718450d8964296db52d6679fb5",
+  "app/ClubUnio/Services/AccountingProvider.php": "491e4310b83d0ee69494acee7fa8dbbdd8f4dec20a5fc65bc0ed2628ec597eb6",
+  "app/ClubUnio/Services/ErpNextConfiguration.php": "a58c920be616e1945c83cae46e1aaa8f393f84f0ef4effc4839b1aa160f362d8",
+  "app/ClubUnio/Pages/ErpNextConnection.php": "c433d7e136bf86eca16f21ef7bfef42bebf92a451f652b6cc08b34acf2191dff",
+  "lang/de/erp_module.php": null,
+  "lang/en/erp_module.php": null,
+  "app/ClubUnio/Services/ErpModuleLicense.php": null
+}

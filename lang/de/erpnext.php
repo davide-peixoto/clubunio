@@ -11,6 +11,7 @@ return [
     'expense_confirm' => 'Name und gegebenenfalls Adresse des Spesenempfängers sowie Positionen und Beträge werden als Kreditorenentwurf an ERPNext übertragen. Belegdateien bleiben in ClubUnio.',
     'expense_item' => 'Spesenvergütung',
     'open' => 'ERPNext-Beleg öffnen',
+    'open_stage_pilot' => 'ERPNext-Pilot öffnen',
     'refresh' => 'ERPNext-Status aktualisieren',
     'status' => 'ERPNext-Status',
     'status_stale' => 'ERPNext-Status :state (Abgleich fehlgeschlagen)',

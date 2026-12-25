@@ -17,6 +17,7 @@ class ErpNextConfiguration
 
     public static function canManage(?Account $actor, ?Tenant $tenant): bool
     {
+        if (!$tenant || !ErpModuleLicense::enabled((int)$tenant->id)) return false;
         if (app(OwnerSupport::class)->active()) return app(OwnerSupport::class)->allows($actor, $tenant);
         return $actor && $tenant && $actor->fresh()?->active
             && $actor->tenants()->whereKey($tenant->id)->wherePivot('role', 'admin')->exists();
@@ -31,6 +32,7 @@ class ErpNextConfiguration
 
     public function verifiedConnection(Tenant $tenant): array
     {
+        ErpModuleLicense::require((int)$tenant->id);
         try {
             $config = $this->connection($tenant);
         } catch (DecryptException|JsonException) {
@@ -78,10 +80,10 @@ class ErpNextConfiguration
         DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $data) {
             Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             abort_unless(self::canManage($actor, $tenant), 403);
+            app(PlatformAdministrationService::class)->authorize($actor, true);
             $old = $this->connection($tenant);
             $origin = $this->origin();
-            abort_if($old && ($origin !== $old['origin'] || $data['company'] !== $old['company'])
-                && (ErpNextInvoiceTransferService::query($tenant)->exists() || ErpNextExpenseTransferService::query($tenant)->exists()),
+            abort_if($old && ($origin !== $old['origin'] || $data['company'] !== $old['company']),
                 409, trans('erpnext.errors.destination'));
             abort_if(empty($data['api_secret']) && $data['api_key'] !== ($old['api_key'] ?? ''), 422, trans('erpnext.errors.credentials'));
             $data['api_secret'] = ($data['api_secret'] ?? '') ?: ($old['api_secret'] ?? '');

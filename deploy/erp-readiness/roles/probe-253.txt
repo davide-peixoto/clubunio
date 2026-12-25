@@ -1,0 +1,31 @@
+Testing 253 sales
+PASS sales Selling
+Testing 253 purchase
+PASS purchase Buying
+Testing 253 stock
+PASS stock Stock
+Testing 253 projects
+PASS projects Projects
+Testing 253 manufacturing
+PASS manufacturing Manufacturing
+Testing 253 assets
+PASS assets Assets
+Testing 253 quality
+PASS quality Quality
+Testing 253 office
+PASS office Accounts
+Testing 253 bookkeeper
+PASS bookkeeper Accounts,Swiss Finance
+Testing 253 admin
+PASS admin Accounts,Swiss Finance
+Testing 253 erp_admin
+PASS erp_admin Accounts,Assets,Buying,Manufacturing,Projects,Quality,Selling,Setup,Stock,Swiss Finance
+Testing 253 sales,purchase
+PASS sales,purchase Buying,Selling
+Testing 253 stock,manufacturing
+PASS stock,manufacturing Manufacturing,Stock
+Testing 253 quality,assets
+PASS quality,assets Assets,Quality
+Testing 253 projects,sales,office
+PASS projects,sales,office Accounts,Projects,Selling
+Stage 253 rollback verified {"api_doc": 45, "api_list": 165, "company": 75, "dock": 15, "document": 684, "drift": 2, "invoice": 120, "report": 120, "session": 90, "setup": 92}

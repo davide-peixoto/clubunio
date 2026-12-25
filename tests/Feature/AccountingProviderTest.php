@@ -31,7 +31,7 @@ class AccountingProviderTest extends TestCase
         $db->unprepared(<<<'SQL'
 CREATE TABLE clubora.tenants (
     id INTEGER PRIMARY KEY, slug TEXT, name TEXT, accounting_provider TEXT DEFAULT 'none',
-    created_at TEXT, updated_at TEXT
+    created_at TEXT, updated_at TEXT, erp_module_enabled INTEGER DEFAULT 1
 );
 CREATE TABLE clubora.accounts (id INTEGER PRIMARY KEY, active INTEGER);
 CREATE TABLE clubora.tenant_accounts (account_id INTEGER, tenant_id INTEGER, role TEXT);

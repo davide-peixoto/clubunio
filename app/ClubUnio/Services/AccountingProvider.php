@@ -36,6 +36,7 @@ class AccountingProvider
         $db->transaction(function () use ($actor, $tenant, $provider, $expected) {
             $locked = Tenant::query()->whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             abort_unless(BexioConnectionService::canManage($actor, $locked), 403);
+            if ($provider === self::ERPNEXT) ErpModuleLicense::require((int)$locked->id);
             if ($locked->accounting_provider !== $expected) {
                 throw ValidationException::withMessages(['provider' => trans('accounting_provider.changed')]);
             }

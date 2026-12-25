@@ -1,0 +1,10 @@
+{
+  "app/ClubUnio/Services/ErpAccess.php": "84d09369e5f4a1936f73ab7f7a1c866b6c119b24ea76bd2b375bcd0708f1cc6e",
+  "app/ClubUnio/Http/ErpAccessController.php": "6195a1d666435690d060e0a1ae0fc4a8d54c1b631ee459b7641f8669277a04d3",
+  "resources/views/clubunio/erp-access.blade.php": "f5d0ecf451ee4377069483b7d04817c907a2e8e165a0972ef18444fb92a8bf99",
+  "app/ClubUnio/Http/StageErpAuthorize.php": "f482177cf4627a9b24194e715e97e08816d93a89faf17c0d3a3fcf6463d7b579",
+  "app/ClubUnio/Services/StageErpSites.php": "2246d74913b49ad9e0c5527d4b8be3fece844302c15a353f166f7e781534a85e",
+  "app/ClubUnio/Http/StageErpNextPilotController.php": "9717ab716cec3d2c6ca82d42862b8e3704e2e59dd2cd78f54825228032e15ddf",
+  "lang/de/erp_access.php": "afa5a41fd49ac0bb37ffb06684ed0edd744e518f03c2a199a252b3bcb50f0ff5",
+  "lang/en/erp_access.php": "34c9f661a819493c32e87d5917e0f2a5a966ca3ca66362f5b7e5b5bf15a0aeb9"
+}
