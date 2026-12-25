@@ -1,5 +1,12 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Keycloak-Favicon ClubUnio (25.12.2026)
+
+ClubUnio-Signet im gemeinsamen Login-Parent ausgeliefert; sechs geerbte
+Login-URLs oeffentlich SHA-geprueft. PROD-Gate370 Checks, kein Schema-/
+Datenwechsel oder Neustart; gezielte Gzip-Iconcaches erneuert.
+[Abnahme, Release und Rueckweg](CLUBUNIO-KEYCLOAK-FAVICON-20261225.md).
+
 ## Website: Figma-Refresh veröffentlicht (24.12.2026)
 
 Kompakter DE/EN-Auftritt mit grossen echten Web-/App-Aufnahmen, Lightbox,

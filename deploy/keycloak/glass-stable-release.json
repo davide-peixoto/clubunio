@@ -1,5 +1,5 @@
 {
-  "release": "keycloak-glass-registration-return-20261209",
+  "release": "keycloak-glass-favicon-20261225",
   "target_theme_root": "/opt/keycloak/themes",
   "files": [
     {
@@ -71,6 +71,11 @@
       "source": "deploy/keycloak/themes/clubunio/login/resources/js/clubunio-registration-return-v1.js",
       "target": "clubunio/login/resources/js/clubunio-registration-return-v1.js",
       "sha256": "6ec862e58af1f3126180e5e8e30df16ab64698c28a74ad46f5aaea9dbf09521c"
+    },
+    {
+      "source": "deploy/keycloak/themes/clubunio/login/resources/img/favicon.ico",
+      "target": "clubunio/login/resources/img/favicon.ico",
+      "sha256": "160a6c0635a5eb44dbc380640a103f6e615333ce81b52082e8848c3b59c184d7"
     }
   ],
   "client_themes": {

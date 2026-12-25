@@ -1,0 +1,32 @@
+[
+  {
+    "theme": "clubunio",
+    "status": 200,
+    "sha256": "160a6c0635a5eb44dbc380640a103f6e615333ce81b52082e8848c3b59c184d7"
+  },
+  {
+    "theme": "clubunio-glass-dev",
+    "status": 200,
+    "sha256": "160a6c0635a5eb44dbc380640a103f6e615333ce81b52082e8848c3b59c184d7"
+  },
+  {
+    "theme": "clubunio-glass",
+    "status": 200,
+    "sha256": "160a6c0635a5eb44dbc380640a103f6e615333ce81b52082e8848c3b59c184d7"
+  },
+  {
+    "theme": "sv-sissach",
+    "status": 200,
+    "sha256": "160a6c0635a5eb44dbc380640a103f6e615333ce81b52082e8848c3b59c184d7"
+  },
+  {
+    "theme": "sv-sissach-glass-dev",
+    "status": 200,
+    "sha256": "160a6c0635a5eb44dbc380640a103f6e615333ce81b52082e8848c3b59c184d7"
+  },
+  {
+    "theme": "sv-sissach-glass",
+    "status": 200,
+    "sha256": "160a6c0635a5eb44dbc380640a103f6e615333ce81b52082e8848c3b59c184d7"
+  }
+]

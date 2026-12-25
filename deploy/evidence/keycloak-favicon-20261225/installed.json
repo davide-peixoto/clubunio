@@ -1,0 +1,8 @@
+{
+  "status": "installed",
+  "target": "/opt/keycloak-26.8.2/themes/clubunio/login/resources/img/favicon.ico",
+  "sha256": "160a6c0635a5eb44dbc380640a103f6e615333ce81b52082e8848c3b59c184d7",
+  "backup": "/root/clubunio-releases/keycloak-favicon-20261225/before-1798224494753797783",
+  "realm_settings_changed": false,
+  "service_restarted": false
+}

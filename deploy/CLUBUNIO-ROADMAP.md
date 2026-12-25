@@ -1,5 +1,12 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Keycloak-Favicon ClubUnio (25.12.2026)
+
+ClubUnio-Signet im gemeinsamen Login-Parent ausgeliefert; sechs geerbte
+Login-URLs oeffentlich SHA-geprueft. PROD-Gate370 Checks, kein Schema-/
+Datenwechsel oder Neustart; gezielte Gzip-Iconcaches erneuert.
+[Abnahme, Release und Rueckweg](CLUBUNIO-KEYCLOAK-FAVICON-20261225.md).
+
 ## Vereinsalltag, ERP und hybride KI (25.12.2026)
 
 Diese Ergänzung konkretisiert die [Pakete aus dem CluFo-Vergleich](#lücken-aus-dem-clufo-vergleich-24122026).
