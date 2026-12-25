@@ -58,3 +58,66 @@ body .widget.shortcut-widget-box, body .widget.number-widget-box {
   border-radius: 12px;
 }
 body .widget.number-widget-box .number { color: var(--cu-ink); }
+
+/* Frappe 16 puts the visible app icon in the dock on desktop. */
+#desk-dock .dock-logo .header-logo {
+  background: white url("clubunio-symbol-v1.svg") center / 88% no-repeat;
+  border-radius: 8px;
+}
+#desk-dock .dock-logo .header-logo img { opacity: 0; }
+#desk-dock .dock-item.active {
+  background-color: var(--cu-active);
+  box-shadow: inset 0 0 0 1px var(--cu-line);
+}
+@media (min-width: 768px) {
+  body.dock-active .body-sidebar-container.expanded .body-sidebar::before {
+    content: "";
+    display: block;
+    flex: 0 0 48px;
+    height: 48px;
+    background: white url("clubunio-horizontal-v3.svg") 12px center / 136px auto no-repeat;
+    border-bottom: 1px solid var(--cu-line);
+  }
+  /* The pinned dock already supplies the symbol. Show only the lettering. */
+  body.dock-active.dock-pinned .body-sidebar-container.expanded .body-sidebar::before {
+    background-position: -47px center;
+    background-size: 162px auto;
+    background-origin: content-box;
+    background-clip: content-box;
+    padding-left: 10px;
+  }
+  html[data-theme="dark"] body.dock-active .body-sidebar-container.expanded .body-sidebar::before {
+    background-color: var(--cu-nav);
+    background-image: url("clubunio-white-v3.svg");
+  }
+}
+body .widget.dashboard-widget-box,
+body .widget.number-widget-box {
+  border: 1px solid var(--cu-line);
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgb(22 75 138 / 6%);
+}
+body .widget.number-widget-box {
+  border-top: 3px solid var(--cu-action);
+}
+body .widget.dashboard-widget-box .widget-title,
+body .widget.number-widget-box .widget-body .frappe-island {
+  color: var(--cu-ink);
+}
+
+/* The app picker has a separate navbar. Keep individual app tiles intact. */
+.desktop-navbar .navbar-home #brand-logo {
+  content: url("clubunio-symbol-v1.svg");
+  object-fit: contain;
+}
+@media (min-width: 768px) {
+  .desktop-navbar .navbar-home #brand-logo {
+    content: url("clubunio-horizontal-v3.svg");
+    width: 132px;
+    max-width: 132px;
+    height: 38px;
+  }
+  html[data-theme="dark"] .desktop-navbar .navbar-home #brand-logo {
+    content: url("clubunio-white-v3.svg");
+  }
+}
