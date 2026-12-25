@@ -1,0 +1,562 @@
+# ClubUnio · Produktroadmap und Modulkonzepte
+
+Planungsstand 25.12.2026 · 4 Etappen · 6 Bereiche · 26 Module · [Interaktive Ansicht](CLUBUNIO-PRODUKTROADMAP.html)
+
+Zuerst den Finanzpilot abstimmen und den Weg vom Mitgliederdossier zur Rechnung prüfen. Parallel können Cockpit, Datenqualität und der lokale KI-Vergleich beginnen. Danach folgen Saisonbetrieb und Ehrenamt, Einnahmen und Publikation sowie der bedarfsabhängige Ausbau.
+
+## Entscheidung und Ausgangslage
+
+Der letzte dokumentierte Stand von Stage 253 umfasst den geprüften ERPNext-Einstieg sowie 620 Verkaufs- und 317 Einkaufsrechnungen inklusive Vorträgen bis zum Stichtag 19.12.2026. Von 927 untersuchten Kostenpositionen sind 672 zugeordnet, davon 608 nur auf Teamebene. Für 255 fehlt der Zuordnungsnachweis. Die Zahlen betreffen unterschiedliche Prüfungen. Der Import wird nicht wiederholt. Jahresabschluss und allgemeine Vereinsfreigabe sind offen.
+
+Die Etappe bezeichnet den Schwerpunkt des Ausbaus. Bereits nutzbare Funktionen laufen weiter. Die Modulnummern dienen der Navigation. Für die Umsetzung gelten die bisherigen Paketkennungen und ihre Abnahmekriterien. Die Rollen sind vorgeschlagene fachliche Zuständigkeiten. Es gibt keine verbindlichen Kalendertermine oder Budgetzusagen.
+
+Die 182 Einträge des Funktionskatalogs vom 24.12.2026 sind jeweils einem Modul zugeordnet. Darunter sind auch Optionen und offene Lücken. Die Sitzungsverwaltung ergänzt den damaligen Katalog. Bei abweichendem ERP-Stand gilt hier der neuere lokale Pilotnachtrag vom 25.12.2026. Die Bestandsangaben beruhen auf Projektdokumentation, ohne neue Liveprüfung.
+
+## Die nächsten vier Schritte
+
+| Verantwortung | Nächste Arbeit |
+| --- | --- |
+| Kassier und Revision | Stage-Abgleich lesend fortsetzen. Für 255 Positionen ohne Nachweis eine Klärliste mit Grund und Zuständigkeit führen. Manuelle Zuordnungen erhalten. Keine Zuordnung allein aus Ähnlichkeit ableiten. |
+| Geschäftsstelle und Sportleitung | Ein Beispieldossier mit zwei Vertretungen, einem freien Teamplatz und getrennter Zahlungspflicht vorbereiten. Erwartete Entscheidungen und Sichtrechte für Web und App festlegen. |
+| Produkt und Entwicklung | Für Cockpit, Finanzansicht und CMS-Einrichtung die bestehenden Gestaltungsanforderungen aufnehmen. DE/EN-Entwürfe für Desktop und Mobilgerät in Figma prüfen, bevor die Oberfläche umgesetzt wird. |
+| KI-Verantwortliche | Je Aufgabe Testdaten, erwartetes Ergebnis und Fehlergrenze festlegen. Lokalmodus bei unterbrochenem Ollama-Dienst mit gesperrtem externem Zugriff testen. Keine echten Vereinsdaten verwenden. |
+
+## Etappen und Abschlusskriterien
+
+| Etappe | Ergebnis | Abnahme |
+| --- | --- | --- |
+| 1. Grundlagen absichern | Mit einem Verein den Weg vom Dossier bis zur abgestimmten Rechnung prüfen. Parallel die bestehenden KI-Wege mit synthetischen Fällen vergleichen. | Geschäftsstelle und Kassier bestätigen Belegkette, Differenzliste und Rechte. Der Plattformbetrieb belegt die Wiederherstellung. KI-Vergleiche bleiben vom Finanzpilot unabhängig. |
+| 2. Vereinsalltag verbinden | Eine Familie vom Probetraining bis zum Saisonwechsel begleiten. Vorstand, Sportleitung und Helfer bearbeiten dazugehörige Aufgaben in Web und App. | Ein Team durchläuft Saisonwechsel, Spielverschiebung und Helfereinsatz ohne doppelte Termine, Einsätze oder Beiträge. Rollenentzug und Austritt sind geprüft. |
+| 3. Einnahmen und Kommunikation | Einen Turniertag mit Sponsor, Kasse, Helfereinsatz, Spesen und Anlassbudget durchspielen. Website und Assistenten lesen nur freigegebene Inhalte. | Kassier und Anlassleitung gleichen ERP, Kasse, offene Beträge und Budget ab. Die Redaktion prüft Ablauf und Widerruf von Publikationen. Ungeklärte Abweichungen blockieren die betroffene Freigabe. |
+| 4. Angebot und Betrieb erweitern | Einen zweiten Verein isoliert einrichten und optionale Apps nach nachgewiesenem Bedarf auswählen. Support, Sprachen, Hosting und Kosten überprüfen. | Einführung und Rückbau sind wiederholbar. Betrieb und Verein dokumentieren pro Option Nutzen, Gesamtkosten, Verantwortliche und Entscheid. Eine abgelehnte Zusatz-App blockiert den Kernbetrieb nicht. |
+
+ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 regelt Anbieter, Zahlwege und Pilot. W1–W4 regelt Website und CMS. Die 33 Aufgaben aus V, M, S, H, F, B, A, KI und Q ergänzen diese Pakete. Ein Pilotbeleg gilt für seinen geprüften Umfang. SaaS, Store-Veröffentlichung, neue Liveanbieter, produktive KI-Datenwege und Betriebswechsel benötigen eigene Freigaben. Keine echten Bankzahlungen. Für PROD gilt das Release-Gate.
+
+## Modulübersicht
+
+| Nr. | Modul | Etappe | Bereich | Arbeitspakete |
+| --- | --- | --- | --- | --- |
+| 1 | [Identität und Vereinsrechte](#modul-1) | 1 | Administration | V3 Q2 |
+| 2 | [Mitgliederdossier und Datenqualität](#modul-2) | 1 | Administration | M1 Q1 |
+| 3 | [Cockpit und Geschäftsstelle](#modul-3) | 1 | Administration | V1 Q1 |
+| 4 | [Vereinsbuchhaltung und Anbieterwechsel](#modul-4) | 1 | Finanzen | ERP P0–P7 · Integration P0–P2 · F2 |
+| 5 | [Beiträge, Rechnungen und CAMT](#modul-5) | 1 | Finanzen | ERP P4–P6 · F2 M3 |
+| 6 | [Spesen und Belegfreigabe](#modul-6) | 1 | Finanzen | ERP P4 · F1 F2 |
+| 7 | [KI-Steuerung und Modellvergleich](#modul-7) | 1 | Intelligenz | KI-01 KI-02 KI-03 KI-06 KI-07 KI-10 |
+| 8 | [Aufnahme, Familie und Austritt](#modul-8) | 2 | Administration | M1 M2 M3 |
+| 9 | [Vorstand und Generalversammlung](#modul-9) | 2 | Administration | V2 V3 |
+| 10 | [Kader, Ausbildung und Saisonwechsel](#modul-10) | 2 | Sport | S1 S2 |
+| 11 | [Spielbetrieb und Auswärtsfahrten](#modul-11) | 2 | Sport | S2 S3 A2 |
+| 12 | [Anlagen, Fahrzeuge und Schlüssel](#modul-12) | 2 | Sport | S1 S3 B3 |
+| 13 | [Material und Dressverwaltung](#modul-13) | 2 | Sport | S1 B3 |
+| 14 | [Anlässe und Helferkonto](#modul-14) | 2 | Sport | H1 M3 |
+| 15 | [Mobile App und Vereinsausweis](#modul-15) | 2 | Kommunikation | A1 A2 A3 |
+| 16 | [Chat, Kampagnen und Dokumente](#modul-16) | 2 | Kommunikation | A1 Q1 Q4 KI-04 |
+| 17 | [Vereinswissen und Schreibassistenz](#modul-17) | 2 | Intelligenz | KI-04 KI-05 KI-06 KI-07 |
+| 18 | [Mannschaftsbudget und Controlling](#modul-18) | 3 | Finanzen | F1 · ERP P6/P8 |
+| 19 | [Onlinezahlungen und Spenden](#modul-19) | 3 | Finanzen | Integration P1–P6 · F2 |
+| 20 | [Sponsoring und Partnerportal](#modul-20) | 3 | Geschäftsbetrieb | B1 B2 · W4 |
+| 21 | [Clubhaus, Kasse und Beschaffung](#modul-21) | 3 | Geschäftsbetrieb | B3 · ERP P8 |
+| 22 | [Website, Formulare und Anzeigen](#modul-22) | 3 | Kommunikation | W1–W4 · B2 A3 |
+| 23 | [Rollenassistenten und Fachabfragen](#modul-23) | 3 | Intelligenz | KI-08 KI-09 |
+| 24 | [Vereinsshop und Verkauf](#modul-24) | 4 | Geschäftsbetrieb | B4 A3 · ERP P8 |
+| 25 | [Einrichtung, Support und Plattformbetrieb](#modul-25) | 4 | Administration | Q1 Q2 Q3 Q4 |
+| 26 | [Ausbildung, Personal und Sonderbedarf](#modul-26) | 4 | Geschäftsbetrieb | B4 Q4 |
+
+## Modulkonzepte
+
+<a id="modul-1"></a>
+
+### 1. Identität und Vereinsrechte
+
+**Etappe 1 · Administration** — V3 Q2
+
+**Fachrollen** · Vereinsadmin, Geschäftsstelle
+
+**Ausgangslage** · Keycloak mit Vereinsdesign, Web- und App-Anmeldung, MFA und Rollen sind vorhanden.
+
+**Funktionsumfang** · Einladung annehmen, persönliches Konto zuordnen, Verein und Rolle wählen. Die Geschäftsstelle kann ein Amt mit befristeter Stellvertretung übergeben und den Zugang widerrufen.
+
+**Daten und Schnittstellen** · ClubUnio führt Mitgliedschaft und Fachrechte. Keycloak bestätigt die Identität. ERP und App prüfen dieselbe Berechtigung erneut.
+
+**Abnahme** · Eine abgelaufene Vertretung kann weder über einen alten Link noch über einen Folgeauftrag fremde Dossiers öffnen. Der Nachfolger erhält nur die zugewiesenen Rechte.
+
+**Katalog** · Eigene Vereinsdomain · Web-Anmeldung · Mehrfaktor-Anmeldung · Mobile Identität · Kontoschutz · Rollen und Mandanten
+
+<a id="modul-2"></a>
+
+### 2. Mitgliederdossier und Datenqualität
+
+**Etappe 1 · Administration** — M1 Q1
+
+**Fachrollen** · Sekretariat, Mitglieder
+
+**Ausgangslage** · Dossiers, Dublettenprüfung, Verzeichnis, Funktionen und Verbandszuordnungen sind umgesetzt.
+
+**Funktionsumfang** · Über eine Prüfliste fehlende Angaben und mögliche Dubletten bearbeiten. Mitglieder bestätigen jährlich ihre Daten. Die Geschäftsstelle prüft Konflikte und pflegt Sektionen, Qualifikationen und Ehrenämter.
+
+**Daten und Schnittstellen** · Das ClubUnio-Dossier führt die Person. Externe Nummern und Funktionsperioden bleiben getrennt. Import erst nach Vorschau und Freigabe.
+
+**Abnahme** · Eine doppelte Anmeldung erzeugt kein zweites Dossier. Änderungen an einer Adresse überschreiben keine zwischenzeitliche Korrektur. Die Prüfliste aktualisiert sich.
+
+**Katalog** · Mitgliederdossier · Stammdatenänderungen · Dubletten · Mitgliederverzeichnis · Vorstand und Funktionen · Sportarten und Abteilungen · Verbandsdaten
+
+<a id="modul-3"></a>
+
+### 3. Cockpit und Geschäftsstelle
+
+**Etappe 1 · Administration** — V1 Q1
+
+**Fachrollen** · Präsidium, Sekretariat, Ressortleitung
+
+**Ausgangslage** · Mein Verein, Freigabezentrale, Teamaufgaben, Suche und Berichte sind vorhanden.
+
+**Funktionsumfang** · Von einer Warnung zur gefilterten Liste und zum konkreten Entscheid wechseln. Fehlende Trainer, Fristen, Beiträge, Spesen, Schichten und Belegungskonflikte nach Rolle anzeigen. Zuständigkeit, Fälligkeit und Vertretung mitführen.
+
+**Daten und Schnittstellen** · Jeder Fachbereich liefert Zahlen mit Stichtag und Berechtigung. Ungeladene Daten als unbekannt ausweisen. Schwellenwerte und Erinnerungen pro Verein führen.
+
+**Abnahme** · Kennzahl und berechtigte Treffer stimmen überein. Nach Erledigung verschwindet die Warnung. Wiederholte Läufe verschicken keine zweite Erinnerung.
+
+**Katalog** · Benachrichtigungszentrale · Objekt- und Menüsuche · Geführte Erfassung · Teamaufgaben · Arbeitsbereich · Freigaben · Dashboard und Berichte
+
+<a id="modul-4"></a>
+
+### 4. Vereinsbuchhaltung und Anbieterwechsel
+
+**Etappe 1 · Finanzen** — ERP P0–P7 · Integration P0–P2 · F2
+
+**Fachrollen** · Kassier, Revision, Plattformbetrieb
+
+**Ausgangslage** · bexio ist angebunden. ERPNext hat einen Stage-Pilot mit geprüftem Einstieg, Vorträgen und Vergleichsbuchungen.
+
+**Funktionsumfang** · Pro Verein ein führendes Buchhaltungssystem bestimmen. Kontakte, Kontenplan, Eröffnung, offene Posten und Belege abgleichen. Journal und Salden bis zum Originalbeleg auflösen. Wechsel erst nach Abnahme durch Kassier und Revision.
+
+**Daten und Schnittstellen** · ClubUnio führt die Dossiers, das gewählte ERP führt die Bücher. Betreiber-ERP strikt trennen. Vorlagen, Sicherung, Rollenentzug, Migrationsprotokoll und Rückweg vor dem Wechsel prüfen.
+
+**Abnahme** · Stage-Bestand nur lesend nachprüfen. Jede Differenz hat einen Grund und eine verantwortliche Person. Vor dem Wechsel bleiben keine ungeklärten Differenzen. Wiederherstellung in Isolation belegen.
+
+**Katalog** · bexio-Kontakte · bexio-Beleghistorie · Anbieterzuordnung · Vereinssite und Kontenplan · ERP-Zugang und Rechte · ERP-Kontaktsynchronisation · ERP-Rechnungsentwurf · ERP-Spesenentwurf · ERP-Statusabgleich · bexio-Wechsel · Vereinssites im Regelbetrieb · Journal und Hauptbuch · Finanzberichte · Regionalisierung
+
+<a id="modul-5"></a>
+
+### 5. Beiträge, Rechnungen und CAMT
+
+**Etappe 1 · Finanzen** — ERP P4–P6 · F2 M3
+
+**Fachrollen** · Kassier, Geschäftsstelle, Rechnungsempfänger
+
+**Ausgangslage** · QR-Rechnungen und Zahlungsstatus vorhanden. CAMT steckt in der Schweizer ERP-Erweiterung. Der Vorschautest belegt die Referenzsuche.
+
+**Funktionsumfang** · Vom Beitragsentscheid über Empfänger, Rechnung und Versandfreigabe zum Zahlungseingang. Familienrabatte und Sammelrechnungen in Etappe 2 ergänzen. Teilzahlung, Überzahlung, Storno, Gutschrift, Mahnstopp und Export nachvollziehen.
+
+**Daten und Schnittstellen** · ERP verarbeitet den Kontoauszug. ClubUnio ordnet Belegreferenzen zu und zeigt den bestätigten Rest. Beim ONFUSE-Wechsel historische und neue QR-Felder prüfen. Automatische Zahlungsbuchungen bleiben gesperrt.
+
+**Abnahme** · Ein zweiter Import derselben Testdatei erzeugt keinen doppelten Eingang. Unbekannte Referenzen bleiben im Prüfkorb. Bezahlte Rechnungen lösen keine Mahnung aus.
+
+**Katalog** · Rechnungsempfänger · Mitgliederbeiträge · Rechnungsstellung · Rechnungsprüfung · Offene Posten · Gutschriften und Erstattungen · Finanzexport · CAMT.053 in ERPNext · Vorschautest · ONFUSE Swiss Accounting · ONFUSE-Feldzuordnung für CAMT · Debitoren und Kreditoren · Mahnwesen
+
+<a id="modul-6"></a>
+
+### 6. Spesen und Belegfreigabe
+
+**Etappe 1 · Finanzen** — ERP P4 · F1 F2
+
+**Fachrollen** · Trainer, Freigabestelle, Kassier
+
+**Ausgangslage** · Mobile Belege, SFV-Prüfung, Dressreinigung und Freigaben sind produktiv belegt. ERP-Übergabe hängt vom Anbieter ab.
+
+**Funktionsumfang** · Foto oder Datei einer Position zuordnen, Spiel und Team prüfen, einreichen, begründet zurückweisen oder freigeben. Entwurf übertragen und bestätigten Zahlstatus getrennt anzeigen. Später Budgetwarnung ergänzen.
+
+**Daten und Schnittstellen** · ClubUnio verantwortet den Antrag und die Freigabe. ERP führt Buchung und Zahlung. OCR liefert Vorschläge. Manuelle Eingabe bleibt verfügbar.
+
+**Abnahme** · Bei offenem Upload geht keine Position verloren. Dieselbe Schiedsrichterposition kann pro Spiel nur einmal eingereicht werden. Freigabe allein setzt keinen Beleg auf bezahlt.
+
+**Katalog** · Mobile Spesen · Geteilte Belege · Schiedsrichter und Dressreinigung · Spesenübergabe
+
+<a id="modul-7"></a>
+
+### 7. KI-Steuerung und Modellvergleich
+
+**Etappe 1 · Intelligenz** — KI-01 KI-02 KI-03 KI-06 KI-07 KI-10
+
+**Fachrollen** · Plattformbetrieb, Vereinsadmin
+
+**Ausgangslage** · 13 Berechtigungsbereiche und OpenAI-Anbindungen sind dokumentiert. Ollama wurde separat im Labor erprobt.
+
+**Funktionsumfang** · Für jede Aufgabe Modus, Datenkategorie, Rollen, Modellversion und Monatslimit festlegen. Vier Modi vorsehen – aus, nur lokal, nur OpenAI und hybrid. Qualität, Korrekturen, Latenz und Kosten je akzeptiertem Ergebnis vergleichen.
+
+**Daten und Schnittstellen** · Das Gateway prüft die Regeln für Anfrage, Wiederholung und Hintergrundarbeit. Vor KI-06 nur synthetische Daten. Importvorschläge bleiben Plattformrecht. Betrieb und Angebotsvarianten erst mit KI-10 entscheiden.
+
+**Abnahme** · Bei ausgefallenem Ollama und lokaler Vorgabe bleiben externe Aufrufe für Text, Suche und Protokolle bei null. Ein Budgetstopp beendet die Aufgabe kontrolliert.
+
+**Katalog** · Importzuordnung · KI-Freigaben und Kosten
+
+<a id="modul-8"></a>
+
+### 8. Aufnahme, Familie und Austritt
+
+**Etappe 2 · Administration** — M1 M2 M3
+
+**Fachrollen** · Mitglieder, Eltern, Trainer, Sekretariat
+
+**Ausgangslage** · Anmeldung, Probetraining, Warteliste und persönliche U18-Zugänge bilden die Grundlage.
+
+**Funktionsumfang** · Anfrage prüfen, Probetraining nachfassen und freien Platz vorschlagen. Nach Einwilligung Aufnahme, Team, Beitrag und Willkommen zusammenführen. Pause, Wiedereintritt, Kündigung, Rückgaben, Jubiläen und Austrittsgründe berücksichtigen.
+
+**Daten und Schnittstellen** · Dossier und Teamkapazität bestimmen die Aufnahme. Sorgeberechtigung und Zahlungspflicht separat prüfen. Austrittsgründe nur ausreichend aggregiert auswerten.
+
+**Abnahme** · Zwei Zusagen für den letzten Platz führen zu einer Aufnahme. Getrennte Zahlungspflichten bleiben getrennt. Mit Volljährigkeit endet der automatische Kinderzugriff.
+
+**Katalog** · Mitgliedschaft und Austritt · Elternzugriff und Kindersicht · Gesetzliche Vertretung · Selbstregistrierung · Eintritt und Aufnahme · Mobile Anmeldungen
+
+<a id="modul-9"></a>
+
+### 9. Vorstand und Generalversammlung
+
+**Etappe 2 · Administration** — V2 V3
+
+**Fachrollen** · Vorstand, Protokollführung, Stimmberechtigte
+
+**Ausgangslage** · Funktionen, Aufgaben und Dokumente sind nutzbar. Der durchgehende Sitzungsablauf ist geplant.
+
+**Funktionsumfang** · Jahresplan, Einladung, Traktanden und Präsenz verbinden. Stimmrecht und Quorum prüfen. Offene und geheime Beschlüsse protokollieren und mit Aufgaben, Fristen und Übergabemappe verknüpfen.
+
+**Daten und Schnittstellen** · Reglement und Stimmberechtigung je Sitzung festhalten. Zugriff auf Entwürfe, genehmigte Protokolle und vertrauliche Anlagen getrennt steuern.
+
+**Abnahme** · Eine Person stimmt höchstens einmal ab. Bei geheimer Wahl lässt das Ergebnis keine Zuordnung zu Personen zu. Jeder offene Beschluss erscheint in der Amtsübergabe.
+
+**Katalog** · Ergänzung V2/V3 aus der Roadmap
+
+<a id="modul-10"></a>
+
+### 10. Kader, Ausbildung und Saisonwechsel
+
+**Etappe 2 · Sport** — S1 S2
+
+**Fachrollen** · Sportleitung, Trainer, Materialwart
+
+**Ausgangslage** · Saisonassistent, Teams und aktive Trainingspläne sind umgesetzt.
+
+**Funktionsumfang** · Alterswechsel, Kapazitäten, Trainerverfügbarkeit, Qualifikationen und Entwicklungsziele überprüfen. Trainings, Räume, Material und Beitragsvorschau für die nächste Saison gemeinsam planen. Konflikte vor dem Bestätigen auflösen.
+
+**Daten und Schnittstellen** · Saison und Mannschaft steuern Zuordnungen. Vertrauliche Entwicklungsgespräche getrennt von öffentlichen Kaderdaten führen. Budgetvorschau erfolgt über die Finanzsicht.
+
+**Abnahme** · Ein Probelauf ändert keine aktive Saison. Wiederholung erzeugt keine doppelten Termine. Eltern erhalten erst nach Freigabe eine Nachricht.
+
+**Katalog** · Saisonverwaltung · Mannschaften und Trainer · Trainingsplan · Trainingsausfälle
+
+<a id="modul-11"></a>
+
+### 11. Spielbetrieb und Auswärtsfahrten
+
+**Etappe 2 · Sport** — S2 S3 A2
+
+**Fachrollen** · Trainer, Spielleitung, Spieler und Eltern
+
+**Ausgangslage** · SFV-Übernahme, Veo-Planung und Termin-Push sind belegt. Kalender, Absenzen und Präsenz sind umgesetzt.
+
+**Funktionsumfang** · Spiel übernehmen, Aufgebot und Positionen planen, Schiedsrichter und Treffpunkt zuweisen. Bus, Fahrgemeinschaft, freie Plätze und U18-Zusagen koordinieren. Einsatzminuten, Statistik und Korrekturen erfassen.
+
+**Daten und Schnittstellen** · SFV liefert externe Spieldaten. Lokale Zusatzdaten und bestätigte Zuteilungen bleiben bei Änderungen erhalten. Veo erhält eine Planungshilfe.
+
+**Abnahme** · Eine Verschiebung aktualisiert den richtigen Termin genau einmal. Konflikte mit Bus oder Kamera sind sichtbar. Fahrerabsage informiert nur Betroffene.
+
+**Katalog** · SFV-Spiele · SFV-Spielnummern · Teamtermine · Termin-Push · Kalender und Tagesansicht · Absenzen · Präsenz und Statistik · Veo-Kameraplanung
+
+<a id="modul-12"></a>
+
+### 12. Anlagen, Fahrzeuge und Schlüssel
+
+**Etappe 2 · Sport** — S1 S3 B3
+
+**Fachrollen** · Platzwart, Trainer, Fuhrpark
+
+**Ausgangslage** · Belegungen, Teilplätze, Sperren, Busreservationen und Schlüsselbox-Anbindung sind vorhanden.
+
+**Funktionsumfang** · Anfrage für Platz, Garderobe oder Fahrzeug stellen. Alternativen prüfen, zuteilen und die Zugangszeit begrenzen. Wartungsfenster und Ausfallzeiten später mit ERP-Anlagen verbinden.
+
+**Daten und Schnittstellen** · ClubUnio führt Reservationen und Freigaben. Ein verbundener Schlüsseldienst erhält nur erlaubte Zeitfenster. ERP führt Wartungskosten.
+
+**Abnahme** · Zwei gleichzeitige Anfragen für dieselbe Fläche führen zu höchstens einer bestätigten Reservation. Eine Sperre zeigt betroffene Termine. Storno entzieht den Zugang.
+
+**Katalog** · Platzbelegung · Platzgesuche · Anlagenstatus · Garderoben · Vereinsbusse · Schlüsselbox · Instandhaltung
+
+<a id="modul-13"></a>
+
+### 13. Material und Dressverwaltung
+
+**Etappe 2 · Sport** — S1 B3
+
+**Fachrollen** · Materialwart, Trainer, Mitglieder
+
+**Ausgangslage** · Bestände, Dresssätze, Quittungen und Inventur sind umgesetzt.
+
+**Funktionsumfang** · Bedarf je Mannschaft feststellen, Grössen und Nummern zuordnen, Übergabe bestätigen und Rückgaben, Verlust oder Ersatz dokumentieren. Offene Positionen beim Saisonende oder Austritt auflisten.
+
+**Daten und Schnittstellen** · ClubUnio führt die persönliche Ausleihe. ERP-Lager führt Verkaufsware und Einkauf. Ein Übergang zwischen Beständen braucht eine eindeutige Referenz.
+
+**Abnahme** · Rückgabe korrigiert den verfügbaren Bestand genau einmal. Ein ausgeliehenes Trikot erzeugt keinen Verkauf. Die Inventur erklärt jede Differenz.
+
+**Katalog** · Materiallager · Ausgabe und Rücknahme · Inventur
+
+<a id="modul-14"></a>
+
+### 14. Anlässe und Helferkonto
+
+**Etappe 2 · Sport** — H1 M3
+
+**Fachrollen** · Anlassleitung, Helfer, Familien
+
+**Ausgangslage** · Teilnahme und Sponsorenlauf-Helfer sind vorhanden. QR-Check-in ist für DEV und Stage belegt. Allgemeine Schichtplanung ist offen.
+
+**Funktionsumfang** · Schichten mit Mindestbesetzung, Qualifikation und Verfügbarkeit ausschreiben. Vorschläge prüfen, Tausch und Ersatz ermöglichen. QR-Zeiten freigeben, Sollstunden, Familienübertrag, Jahresauszug und Anerkennung erfassen. Vereinschallenge optional anbinden.
+
+**Daten und Schnittstellen** · Anlassverwaltung führt Einsatz und Stunden. Personalabrechnung bleibt getrennt. Ein Ersatzbeitrag erfordert Reglement und Freigabe.
+
+**Abnahme** · Doppel-Scan zählt einmal. Fehlende Abmeldung bleibt zur Prüfung offen. Bei Familienwechsel stimmen alte und neue Salden. Niemand erhält überlappende Schichten.
+
+**Katalog** · Anlässe und Teilnahme · QR-Check-in · Vereinschallenge · Allgemeine Helferschichten
+
+<a id="modul-15"></a>
+
+### 15. Mobile App und Vereinsausweis
+
+**Etappe 2 · Kommunikation** — A1 A2 A3
+
+**Fachrollen** · Mitglieder, Eltern, Funktionäre
+
+**Ausgangslage** · My SV Sissach ist für beide Schweizer Stores belegt. Ausweis, Wallet und weitere Funktionen hängen vom Vereinsprofil ab.
+
+**Funktionsumfang** · Startseite nach Rolle, Pendenzen, Kinder und Vereinswechsel zusammenführen. Termine offline lesen. Kalender abonnieren, Fahrgemeinschaft, Helferstunden, Budget und Vorteile aufrufen. Später Widgets, Bestellungen und Matchcenter ergänzen.
+
+**Daten und Schnittstellen** · App und Web greifen auf dieselben Fachrechte zu. Cache pro Verein und Konto trennen. Abonnements widerrufbar machen. Build und Verteilung je Verein prüfen.
+
+**Abnahme** · Vereinswechsel zeigt keine fremden Daten. Abmelden löscht lokale Inhalte. Widerruf stoppt Kalenderzugriff. Widgets zeigen keine vertraulichen Angaben.
+
+**Katalog** · Digitaler Ausweis · Apple und Google Wallet · Vereins-App für iOS und Android · App-Konfiguration
+
+<a id="modul-16"></a>
+
+### 16. Chat, Kampagnen und Dokumente
+
+**Etappe 2 · Kommunikation** — A1 Q1 Q4 KI-04
+
+**Fachrollen** · Redaktion, Geschäftsstelle, Teams
+
+**Ausgangslage** · Vereinschat ist für SV Sissach freigegeben. Dokumente, Kampagnen und Social-Media-Werkzeuge sind vorhanden.
+
+**Funktionsumfang** · Berechtigte Empfänger bestimmen, Nachricht oder Dokumentenserie vorbereiten, prüfen und versenden. Rückmeldungen und Zustellstatus nach Kanal anzeigen. Werbung und Beiträge mit Publikationsfreigabe planen.
+
+**Daten und Schnittstellen** · Fachrollen begrenzen Chat, Anhänge und Verteiler. Externe Kanäle erfordern Anbieterfreigaben. Vorlagen nach Sprache wählen, Freitexte im Original erhalten.
+
+**Abnahme** · Ein vor Versand entzogenes Recht verhindert die Zustellung. Wiederholung versendet keine Dublette. Eine abgelehnte Textkorrektur verändert das Original nicht.
+
+**Katalog** · Chatfreigabe · Direkt- und Gruppenchat · Mitteilungen · Kampagnen · Nachrichtenkanäle · Social Media · Dokumentenablage · Dokumentenserien · Sprachen
+
+<a id="modul-17"></a>
+
+### 17. Vereinswissen und Schreibassistenz
+
+**Etappe 2 · Intelligenz** — KI-04 KI-05 KI-06 KI-07
+
+**Fachrollen** · Mitglieder, Trainer, Support
+
+**Ausgangslage** · Chatwerkzeuge, Hilfe und Wissensverwaltung bestehen. Lokale Suche und Übersetzung sind geplant.
+
+**Funktionsumfang** · Texte korrigieren, kürzen, umformulieren oder übersetzen. Berechtigte Reglemente, Statuten und Trainingsunterlagen lokal durchsuchen. Antworten mit Fundstelle, Version und Originaltext anbieten.
+
+**Daten und Schnittstellen** · Originaldokument und Leserecht bleiben massgebend. Lokale Einbettungen nur im freigegebenen Speicher. Keine automatische Veröffentlichung.
+
+**Abnahme** · Namen, Zahlen, Treffpunkte und Zeitangaben bleiben erhalten. Nach Rechteentzug erscheint eine gesperrte Quelle auch über den Cache nicht mehr. Ohne Beleg folgt eine Rückfrage.
+
+**Katalog** · Chat übersetzen · Chat korrigieren · Chat umformulieren · Chat kürzen · Chat prüfen · Hilfeassistent · Wissensverwaltung
+
+<a id="modul-18"></a>
+
+### 18. Mannschaftsbudget und Controlling
+
+**Etappe 3 · Finanzen** — F1 · ERP P6/P8
+
+**Fachrollen** · Kassier, Trainer, Revision
+
+**Ausgangslage** · Im Stage-Pilot gibt es Kostenzuordnungen und offene Differenzen. Das allgemeine Team-Budget ist noch abzunehmen.
+
+**Funktionsumfang** · Kostenstellen, Turnierprojekte und Zeiten zuordnen. Budget, Istwerte, Verpflichtungen, Rest und Vorjahr vergleichen. Ungeklärte Positionen separat führen. Anlagen, Abschreibung, Abgrenzung und Abschluss über ERP P8 abnehmen.
+
+**Daten und Schnittstellen** · ERP führt Buchungen. ClubUnio zeigt berechtigte Ausschnitte und warnt vor Freigabe. Insights nur für nachgewiesene Berichtslücken einsetzen.
+
+**Abnahme** · CHF 5’000 minus CHF 3’550 gebucht und CHF 300 offen ergibt CHF 1’150. Nach Buchung der CHF 300 bleibt der Rest gleich. Das Team sieht keine fremden Kosten.
+
+**Katalog** · Finanzansichten und Abschluss · Budget und Kostenstellen · Abschluss · Anlagenbuchhaltung · Projektverwaltung · Zeiterfassung · Frappe Insights
+
+<a id="modul-19"></a>
+
+### 19. Onlinezahlungen und Spenden
+
+**Etappe 3 · Finanzen** — Integration P1–P6 · F2
+
+**Fachrollen** · Kassier, Zahlende, Gönner
+
+**Ausgangslage** · Provider-Sandbox und RaiseNow-Simulation sind belegt. Liveabnahme je Zahlart steht aus.
+
+**Funktionsumfang** · Beiträge, allgemeine Rechnungen, Spenden und Buchungen je Zweck routen. TWINT und Karten je Vertrag erproben. Rückleitung, Storno, Erstattung und Klärfälle abbilden.
+
+**Daten und Schnittstellen** · Integration führt den Providerstatus, ERP den Bankeingang. Frappe Payments und Non Profit nur für belegte Lücken prüfen. Mitgliedschaft bleibt in ClubUnio.
+
+**Abnahme** · Bei Abbruch bleibt die Rechnung offen. Zwei identische Meldungen zählen einmal. Ein bestätigter Providererfolg ohne Bankbeleg wird getrennt angezeigt.
+
+**Katalog** · Onlinezahlungen · Zahlungsrouting · Spendenanbieter · Frappe Payments · Non Profit
+
+<a id="modul-20"></a>
+
+### 20. Sponsoring und Partnerportal
+
+**Etappe 3 · Geschäftsbetrieb** — B1 B2 · W4
+
+**Fachrollen** · Sponsoring, Partner, Kassier
+
+**Ausgangslage** · Sponsorenlauf und Abrechnung bestehen. Vereins-CRM, Verträge und Partnerzugänge sind Ausbau.
+
+**Funktionsumfang** · Vom Erstkontakt über Wiedervorlage, Offerte und Vertrag zu Werbeflächen, Gegenleistungen und Rechnungen führen. Partner laden Logos hoch, prüfen Leistungsnachweise, Reichweite, Einladungen und Verlängerung.
+
+**Daten und Schnittstellen** · Frappe CRM für Akquise prüfen, ERP für Angebote und Rechnungen nutzen. ClubUnio führt Vereinsleistungen und Publikationsrechte. Betreiberkontakte bleiben getrennt.
+
+**Abnahme** · Partner A sieht keine Daten von B. Nach Ablauf verschwinden dynamische Anzeigen. Geplante Beiträge stoppen. Bereits verteilte Medien erscheinen auf einer Nachbearbeitungsliste.
+
+**Katalog** · Sponsorenlauf · Sponsorenabrechnung · CRM · Interessenten · CRM · Akquise · Sponsoringverträge · ERP-Portal · Frappe CRM
+
+<a id="modul-21"></a>
+
+### 21. Clubhaus, Kasse und Beschaffung
+
+**Etappe 3 · Geschäftsbetrieb** — B3 · ERP P8
+
+**Fachrollen** · Clubhausleitung, Einkauf, Kassenpersonal
+
+**Ausgangslage** · Speisekarten und Reservationen bestehen. POS und Beschaffung sind ERP-Grundlagen ohne allgemeine Vereinsabnahme.
+
+**Funktionsumfang** · Raum und Kapazität reservieren, Karte pflegen, Einkauf bestellen, Ware einlagern und Verkauf über eine Kassenschicht erfassen. Gutscheine, Storno, Inventurdifferenzen, Nachbestellung und Tagesabschluss abstimmen.
+
+**Daten und Schnittstellen** · ClubUnio führt Reservation und Menü. ERPNext führt Lieferanten, Bestand, Kassenbeleg und Projektkosten. Terminal und Onlinezahlung separat abnehmen.
+
+**Abnahme** · Ein synthetischer Turniertag stimmt vom Wareneingang bis zum Tagesbericht. Eine Retoure stellt Bestand und Umsatz richtig. Eine offene Differenz erfordert eine Begründung.
+
+**Katalog** · Clubhausbetrieb · Raumreservationen · POS · Kassenbetrieb · POS · Abschluss · POS · Terminal und Clubhaus · Einkauf · Lagerwirtschaft · Rückverfolgbarkeit
+
+<a id="modul-22"></a>
+
+### 22. Website, Formulare und Anzeigen
+
+**Etappe 3 · Kommunikation** — W1–W4 · B2 A3
+
+**Fachrollen** · Webmaster, Redaktion, externe Gäste
+
+**Ausgangslage** · Website-Lesezugriffe und Signage sind belegt. Installierbare CMS-Erweiterungen und freier Formularbau sind geplant.
+
+**Funktionsumfang** · W1 veröffentlicht Spielplan, Teams, Trainings und Platzstatus. W2 liefert das erste Pilotpaket mit Vorschau, Farben und Filtern. W3 ergänzt WordPress, Joomla, TYPO3, Eintritt und Probetraining. W4 ergänzt Agenda und Sponsoren. Formulare für Buchung, Feedback und Bestellung vorsehen.
+
+**Daten und Schnittstellen** · ClubUnio führt Freigaben. Frappe Web Forms und Builder vorab auf Bedarf prüfen. Einbettungen und Matchcenter verwenden nur veröffentlichte Inhalte. Externe Zahlungen über die bestehende Integration.
+
+**Abnahme** · Nach Widerruf entfernen Widget und Cache die Daten. Eine doppelte Reservation überschreitet keine Kapazität. Anonymes Feedback bleibt ohne Kontobezug. Installation und Update im Pilot-CMS prüfen.
+
+**Katalog** · Clubhausbildschirm · Weitere Anzeigen · Website-API Organisation · Website-API Sport · W1 · Einbettung · W2 · Pilotpaket · W3 · WordPress · W3 · Joomla · W3 · TYPO3 · W3 · Formulare · W4 · Weitere Inhalte · Freier Formularbau · Frappe Builder
+
+<a id="modul-23"></a>
+
+### 23. Rollenassistenten und Fachabfragen
+
+**Etappe 3 · Intelligenz** — KI-08 KI-09
+
+**Fachrollen** · Präsidium, Kassier, Sportleitung, Trainer, Sekretariat, Sponsoring, Clubhaus, Platzwart und Marketing
+
+**Ausgangslage** · Assistent, OCR, Trainings- und Menüfunktionen sind dokumentiert. Bereichsübergreifende Abfragen sind auszubauen.
+
+**Funktionsumfang** · Monatsberichte, Vorstandstraktanden, Kaderbedarf, Training, Angebote und Spielberichte vorbereiten. Belege und Menüs auslesen. Für Fragen nach freien Bussen oder Teamkosten freigegebene Leseaktionen nutzen.
+
+**Daten und Schnittstellen** · Die Fachanwendung ermittelt Zahlen und Termine. Das Modell erläutert sie mit Stichtag. Externe Bild- und Dokumentanalyse nur bei Freigabe. Änderungen bleiben bestätigungspflichtig.
+
+**Abnahme** · Die Antwort zu Teamkosten stimmt mit der berechtigten Finanzsicht überein. Ein Trainer erhält keine Einzelbelege fremder Teams. Kein Modell kann Zahlungen oder Publikationen auslösen.
+
+**Katalog** · Beleganalyse · Trainingsplanung mit KI · Vereinsassistent · Speisekarte importieren · Menübilder
+
+<a id="modul-24"></a>
+
+### 24. Vereinsshop und Verkauf
+
+**Etappe 4 · Geschäftsbetrieb** — B4 A3 · ERP P8
+
+**Fachrollen** · Shopteam, Mitglieder, Lager
+
+**Ausgangslage** · Verkauf gehört zur ERP-Basis. Frappe Webshop ist eine Option.
+
+**Funktionsumfang** · Fanartikel und Varianten anzeigen, Bestand reservieren, Bestellung bestätigen, abholen oder versenden und Rückgabe verarbeiten. Im Web und in der App denselben Bestellstatus anzeigen.
+
+**Daten und Schnittstellen** · ERP führt Preise und Bestände. Webshop und POS stimmen Verfügbarkeit ab. Persönliche Dressausgabe bleibt getrennt. Aktivierung erst nach Abnahme von Kasse und Zahlungsweg.
+
+**Abnahme** · Beim letzten Artikel gibt es nur eine Reservierung. Nach abgelaufener Zahlung wird er wieder frei. Rückgabe korrigiert Bestand und Beleg.
+
+**Katalog** · Verkauf · Frappe Webshop
+
+<a id="modul-25"></a>
+
+### 25. Einrichtung, Support und Plattformbetrieb
+
+**Etappe 4 · Administration** — Q1 Q2 Q3 Q4
+
+**Fachrollen** · Plattformbetrieb, Vereinsadmin, Support
+
+**Ausgangslage** · Einrichtungscockpit, API, Hilfebibliothek, Rollen und Betreiber-Support bestehen. Begleitete Einführung bleibt Ausgangspunkt.
+
+**Funktionsumfang** · Von Vereinsdaten und Design über Rollen, Importvorschau, Teams, Finanzen und App zur Abnahme führen. Fortschritt speichern. Hilfen, Support, Versand, Aufgabenwarteschlangen, Datenqualität und Anbieterfehler überwachen. FR und IT vorbereiten.
+
+**Daten und Schnittstellen** · API und Frappe-Werkzeuge nur im nötigen Umfang verwenden. Helpdesk, Drive, Print Designer, Raven, Telefonie und Datenaustausch auf Überschneidungen prüfen. Technische Kontrollen ab Etappe 1.
+
+**Abnahme** · Ein abgebrochener Import lässt sich ohne Dubletten fortsetzen. Ein Verein wird mit Dateien, Rollen und ERP isoliert wiederhergestellt. Ein älterer App-Client bleibt funktionsfähig.
+
+**Katalog** · Vereinsdesign · Hilfebibliothek · Support · Dateischutz · Webschutz · Eigene API · Vereinsverwaltung der Plattform · Einführung und Migration · E-Mail-Einrichtung · Betriebsüberwachung · ERPNext-CRM des Betreibers · ERPNext-Support des Betreibers · Kundendienst · Kommunikation und Telefonie · Massenvorgänge und Hilfswerkzeuge · Integrationen und EDI · Frappe Framework · Ausgaben und Automatisierung · Frappe Helpdesk · Frappe Drive · Print Designer · Raven
+
+<a id="modul-26"></a>
+
+### 26. Ausbildung, Personal und Sonderbedarf
+
+**Etappe 4 · Geschäftsbetrieb** — B4 Q4
+
+**Fachrollen** · Ausbildungsverantwortliche, Personalstelle, Vorstand
+
+**Ausgangslage** · Optionale Frappe-Apps und ERP-Fachmodule. Keine generelle Einführung beschlossen.
+
+**Funktionsumfang** · Learning für Trainerkurse und Wiki für Handbücher erproben. Kursabschluss mit Qualifikation verbinden. HR für Angestellte separat prüfen. Education, Produktion, Fremdfertigung, Qualität und Lending bleiben auf dokumentierten Bedarf beschränkt.
+
+**Daten und Schnittstellen** · Für jede Option zuerst Bedarf, Datenverantwortung, Lizenz, Versionsverträglichkeit, Betriebskosten und Rückbau klären. Lohn, Freiwilligenstunden und sportliche Beurteilungen strikt trennen.
+
+**Abnahme** · Pilotkurs mit Ablaufdatum und Erinnerungsfrist durchspielen. Personalakten bleiben dem Trainerzugang entzogen. Für jede weitere Option gibt es einen begründeten Einsatz- oder Verzichtsentscheid.
+
+**Katalog** · Produktion · Fremdfertigung · Qualitätsmanagement · Frappe HR · Personal · Frappe HR · Lohn · Frappe Learning · Frappe Education · Frappe Wiki · Frappe Lending
+
+## Entscheidungspunkte für Ollama und OpenAI
+
+| Paket | Schwerpunkt | Prüfung |
+| --- | --- | --- |
+| KI-01–03 | Gateway und Labor | OpenAI-Bestand und Ollama über denselben Aufgabenvertrag prüfen. Qwen 3.5, Gemma 4 und TranslateGemma mit synthetischen DE/EN-Fällen vergleichen. Kontexte, Parallelzugriffe, Kaltstart und Ausfälle messen. Keine öffentliche Labor-API. |
+| KI-04–05 | Text und Wissen | Lokale Entwürfe und Suche mit Quellenangaben getrennt erproben. Keine Übertragung gesperrter Inhalte. Original und manuelle Eingabe bleiben verfügbar. |
+| KI-06–07 | Freigabe und Kosten | Vor Vereinsverkehr Modus, Fachrecht, Budget und Notstopp durchsetzen. Im Modus nur lokal auch bei Ausfall null externe KI-Aufrufe nachweisen. Qualität, Korrekturen, 95. Perzentil der Laufzeit und Kosten je brauchbarem Ergebnis messen. 70–80 % lokal ist eine Prüfhypothese. |
+| KI-08–09 | Fachabfragen | Nur definierte Werkzeuge mit Vereins- und Rollenprüfung einsetzen. Fachsysteme rechnen. Nutzer bestätigen Änderungen im zuständigen Modul. Keine selbstständigen Zahlungen. |
+| KI-10 | Betriebsentscheid | Private, Hybrid und Premium als Optionen vergleichen. Erst nach Lasttest, Ausfallprobe, Löschtest sowie Nachweis von Datenwegen und Betriebskosten über einen separaten Server entscheiden. |
+
+## Gemeinsame Abnahme
+
+Jede Freigabe braucht einen Prüffall für berechtigte und gesperrte Rollen, zwei getrennte Vereine, DE/EN, Fehlerbehandlung und Wiederholung. Für Oberflächen zusätzlich Desktop, Mobilgerät, Tastatur, Fokus und Screenreader prüfen. Ladezeit und Bedienaufwand vor und nach der Änderung vergleichen. Ergebnis, Rückweg und offene Grenzen im Katalog und im Migrationsplan dokumentieren.
+
+## Nachweise
+
+- [Arbeits- und Migrationsplan](CLUBUNIO-ROADMAP.md)
+- [Funktionskatalog](CLUBUNIO-FUNKTIONSKATALOG.md)
+- [ERPNext-Einstieg auf Stage](erpnext-stage-home.md)
+- [Anbieter und Zahlungen](CLUBUNIO-INTEGRATION-PLATFORM-PLAN.md)
+- [KI-Plattform](CLUBUNIO-AI-PLATFORM-20261210.md)
+- [Saisonplanung](CLUBUNIO-SEASON-PLANNING.md)
+- [Mobile App](CLUBUNIO-MOBILE.md)
+- [Einführung](CLUBUNIO-PLATFORM-ONBOARDING.md)
+- [PROD-Release](CLUBUNIO-PROD-RELEASE-GATE.md)
+
+Lokale Ergänzungen im Projektordner deploy sind CLUBUNIO-ERPNEXT-STAGE-PILOT.md und CLUBUNIO-ERPNEXT-VEREINSPLATTFORM-PLAN-20261213.md. Sie sind im geprüften Git-Stand nicht versioniert.

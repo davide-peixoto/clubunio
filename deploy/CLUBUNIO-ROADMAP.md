@@ -1,5 +1,13 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+**Produktplanung vom 25.12.2026** · [Roadmap und 26 Modulkonzepte](CLUBUNIO-PRODUKTROADMAP.md)
+· [Filter- und Druckansicht](CLUBUNIO-PRODUKTROADMAP.html)
+
+Die vier Etappen ordnen die bestehenden Arbeitspakete nach Vereinsablauf.
+Die Modulkonzepte beschreiben Funktionsumfang, Rollen, Abhängigkeiten und
+Abnahme. Zum ERPNext-Pilot gilt der aktualisierte Stage-Stand im Produktplan.
+Die folgenden Einträge dokumentieren Fachaufträge und Releasehistorie.
+
 ## Keycloak-Standardmaske mit Vereinsdesign (25.12.2026)
 
 Alle neun Login-Clients auf DEV, Stage und PROD nutzen die helle Keycloak-Maske mit ClubUnio- oder SV-Sissach-Design. Glassy bleibt je Client auswählbar. 18 DE/EN-Formularprüfungen, keine Fachmigration. [Release, Abnahme und Rückweg](CLUBUNIO-KEYCLOAK-STANDARD-20261225.md).
