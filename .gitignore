@@ -38,3 +38,4 @@ __pycache__/
 
 # Generated public training media; rebuild from authored catalogs.
 /public/support-media/
+/.stage-erp-sites/

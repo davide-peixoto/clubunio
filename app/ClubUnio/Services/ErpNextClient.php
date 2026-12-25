@@ -67,7 +67,7 @@ class ErpNextClient
 
     private function request(array $config, string $method, string $type, array $data = [], ?string $id = null): array
     {
-        $origin = app(ErpNextConfiguration::class)->origin();
+        $origin = StageErpSites::origin($config);
         abort_unless(($config['origin'] ?? null) === $origin, 409, trans('erpnext.errors.destination'));
         $path = '/api/resource/'.rawurlencode($type).($id === null ? '' : '/'.rawurlencode($id));
 

@@ -14,6 +14,9 @@ require __DIR__.'/mobile.php';
 require __DIR__.'/clubunio-team-material.php';
 require __DIR__.'/clubunio-platform-monitoring-ingest.php';
 
+Route::post('clubunio/stage/erp-sites/{tenant}/authorize', \App\ClubUnio\Http\StageErpAuthorize::class)
+    ->whereNumber('tenant')->middleware('throttle:120,1')->name('clubunio.stage.erp-sites.authorize');
+
 Route::prefix('v1')->middleware([AuthenticateApiIntegration::class, BindApiTenantDomain::class])->group(function () {
     Route::get('context', [ApiController::class, 'context'])->name('clubunio.api.context');
     Route::get('sfv/schedule', [ApiProviderController::class, 'schedule'])->name('clubunio.api.sfv.schedule');

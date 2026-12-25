@@ -36,7 +36,7 @@ class ErpNextConfiguration
         } catch (DecryptException|JsonException) {
             abort(409, trans('erpnext.errors.destination'));
         }
-        abort_unless($config && ($config['origin'] ?? null) === $this->origin(), 409, trans('erpnext.errors.destination'));
+        abort_unless($config && ($config['origin'] ?? null) === StageErpSites::origin($config,$tenant), 409, trans('erpnext.errors.destination'));
 
         return $config;
     }
