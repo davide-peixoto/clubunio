@@ -1,5 +1,7 @@
 # ClubUnio Vereins-Mastertemplate ch-club-v1
 
+Nachtrag vom 26.12.2026 zur [automatischen Keycloak-Registrierung](../erp-registration/README.md). Der erweiterte Dispatcher legt nach der privaten Site-Prüfung einen deaktivierten Vereinsclient an. Für die gemeinsame Installation gilt die dort dokumentierte Reihenfolge.
+
 Stand 26.12.2026. Freigegeben ist die private Ersteinrichtung neuer, nicht MWST-pflichtiger Schweizer Vereine. Die Veröffentlichung eines Vereinsportals und die Aktivierung der Anmeldung sind separate Schritte. Die zentrale ERP-Site bleibt unverändert. Kein Klonen einer bestehenden Site. Keine Migration, Übernahme von Mitgliedern, Bankdaten oder Salden. Die bisherigen Stage-Piloten bleiben auf ihrem eigenen Einrichtungsweg.
 
 ## Plattform und Grenzen
