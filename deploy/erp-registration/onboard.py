@@ -6,6 +6,7 @@ from service import service_access, CLIENT
 
 PRIVATE=Path('/etc/clubunio-erp-registration')
 PROFILE=PRIVATE/'registrar.json'
+STATE=Path('/var/lib/clubunio-erp-registration')
 
 
 def issue(query,job):
@@ -25,7 +26,10 @@ def issue(query,job):
     key=json.loads(PROFILE.read_text())
     if key['client_id']!=CLIENT:
         raise ValueError('registrar mismatch')
-    folder=PRIVATE/str(n)
+    STATE.mkdir(mode=0o700,exist_ok=True)
+    if STATE.resolve()!=STATE or STATE.stat().st_uid!=0 or STATE.stat().st_mode&0o077:
+        raise ValueError('registration state protection')
+    folder=STATE/str(n)
     folder.mkdir(mode=0o700,exist_ok=True)
     ep=Endpoint()
     token=service_access(ep,CLIENT,key['client_secret'])
