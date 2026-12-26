@@ -42,4 +42,28 @@ Die Formularänderung ist auf den Wechsel des Felds `plan` und die vier
 vereinbarten Optionen beschränkt. Alle übrigen Formulardaten und geschützten
 Dateien samt ACLs müssen unverändert bleiben. Keine Preisdateien übertragen.
 
-Status: lokal umgesetzt; Veröffentlichung und deren Belege stehen aus.
+## Veröffentlichungsbeleg
+
+Über Gateformat 2 veröffentlicht: Release `129f613d4cd5430ea46aeed4031c8666`,
+Quellcommit `52b8be316e1a4d9a3e41c1115b8abc0d4be6c609`.
+inspect, check und apply jeweils mit frischer ClubUnio-PROD-Kopie bestanden.
+Schema und geschützte Runtime unverändert, keine Datenmigration.
+Nur Root/DE/EN-HTML ausgeliefert; die ausdrücklich geplante Formularänderung
+ist auf Paket-Auswahl und vier Optionen beschränkt. Die übrigen Formularfelder
+sowie 14 geschützte Dateien und deren ACLs bleiben erhalten.
+
+3093 DE/EN-Schlüssel geprüft. Vollständige isolierte Offline-Suite des
+Quellcommits: 3064 bestanden, 1297 vorgesehene native Opt-outs,
+162568 Assertions. Browserprüfung bestätigt deutsche Vorauswahl bis 50
+Mitglieder und englische Grössenklassen. Öffentliche HTTP-Prüfung von Root,
+DE/EN bestätigt alle Optionen ohne Preisbeträge, unveränderte Rechtsseiten,
+Integrationsskripte und Stylesheets.
+
+Private Belege lokal unter `storage/app/private/pricing-model-20261226`
+und auf dem VPS unter `/root/clubunio-releases/pricing-model-20261226`.
+Rückweg: drei HTML-Vorherbilder und deren ACL-Metadaten über einen erneut
+geprüften Owner-Release wiederherstellen. Keine Datenbankrücksetzung.
+
+Businessplan und Finanzplanung sind separat im privaten Gründungsdossier
+aktualisiert. Diese Dateien und sämtliche internen Preisbeträge gehören
+weder zum öffentlichen Paket noch zum Repository.

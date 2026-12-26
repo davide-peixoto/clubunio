@@ -1,5 +1,13 @@
 # ClubUnio
 
+## Website: Vereinsgrössen und Angebotsformular (26.12.2026)
+
+DE/EN-Angebote und Formular berücksichtigen bis 50, 150, 500 und 1’000
+Mitglieder. Standardumfang und individuelle Erweiterungen klarer beschrieben;
+Signage-Hardware und externe Gebühren ausgewiesen. Keine öffentlichen Preise.
+Bestehender Anfrageversand, CRM, Spamprüfung und Rechtsseiten erhalten.
+[Umsetzung und Releasebeleg](deploy/CLUBUNIO-WEBSITE-OFFER-20261226.md).
+
 ## Support und Knowledge Base auf DEV und Stage (26.12.2026)
 
 [SV Sissach, Hintergrunddienste und zentrale Wiki-Redaktion](deploy/CLUBUNIO-SUPPORT-SVS-20261226.md)

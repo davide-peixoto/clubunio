@@ -1,5 +1,13 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Website: Vereinsgrössen und Angebotsformular (26.12.2026)
+
+DE/EN-Angebote und Formular berücksichtigen bis 50, 150, 500 und 1’000
+Mitglieder. Standardumfang und individuelle Erweiterungen klarer beschrieben;
+Signage-Hardware und externe Gebühren ausgewiesen. Keine öffentlichen Preise.
+Bestehender Anfrageversand, CRM, Spamprüfung und Rechtsseiten erhalten.
+[Umsetzung und Releasebeleg](CLUBUNIO-WEBSITE-OFFER-20261226.md).
+
 **Produktplanung vom 26.12.2026** · [Roadmap und 27 Modulkonzepte](CLUBUNIO-PRODUKTROADMAP.md)
 · [Filter- und Druckansicht](CLUBUNIO-PRODUKTROADMAP.html)
 
