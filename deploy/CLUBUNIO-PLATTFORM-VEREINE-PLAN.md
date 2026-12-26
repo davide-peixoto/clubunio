@@ -4,6 +4,11 @@
 
 **Erstes Ziel** ist ein durchgängiger Supportfall. Die Geschäftsstelle meldet ein Problem an ClubUnio. Der Plattform-Support bearbeitet es im Betreiber-ERP, gibt eine Antwort für diesen Verein frei und verlinkt eine geprüfte Anleitung. Beim nächsten Auftreten findet die Geschäftsstelle die Lösung direkt in der Hilfe. Dieser Weg soll auch für Vereine ohne eigenes ERP funktionieren.
 
+**Vereinswissen am 26.12.2026** · [Release auf DEV, Stage und PROD](CLUBUNIO-KNOWLEDGE-SVS-20261226.md).
+Die Geschäftsstelle und Vereinsadministration von SV Sissach können drei
+Anleitungen in DE/EN über die Hilfe und den Assistenten abrufen. Die
+Plattformredaktion kann weitere Kategorien und Artikel anlegen.
+
 **Vierter Pilotschritt am 26.12.2026** · [Zuweisung und Wiki-Veröffentlichung](CLUBUNIO-SUPPORT-FREIGABE-20261226.md).
 Neue SVS-Eskalationen werden auf der Plattform zugewiesen. Für die erste
 reguläre Vereinsveröffentlichung eine aktuelle Sprachfassung einreichen und

@@ -32,6 +32,9 @@ bleiben getrennt. Für den Support braucht der Verein kein eigenes ERP.
   auf DEV und Stage eingerichtet. Neue Eskalationen von SV Sissach gehen
   an das bestätigte Plattformkonto. Zwei von 89 Aufgaben laufen gezielt.
   Die Veröffentlichung ist nach Fassung, Sprache und Verein getrennt.
+- [x] **Vereinswissen und Assistent für SV Sissach.** [DEV, Stage und PROD](CLUBUNIO-KNOWLEDGE-SVS-20261226.md)
+  haben freie Kategorien, versionierte Artikel und drei freigegebene Anleitungen
+  in DE/EN. Der Assistent zeigt für berechtigte Mitarbeitende Quelle und Fassung.
 - [ ] **SUP-01/02 · ERPNext Support.** Persönliche ERP-Rolle, Stellvertretung
   und Antwortvorlagen einrichten. Rechte für Bearbeitung und Veröffentlichung trennen.
   Den Ablauf mit den persönlich zugeordneten Konten abnehmen.
@@ -39,8 +42,9 @@ bleiben getrennt. Für den Support braucht der Verein kein eigenes ERP.
   Interne und freigegebene Anleitungen mit getrennten Rechten in DE/EN erproben.
 - [ ] **SUP-03/04 · Servicequalität.** Reaktionszeiten mit echten Freigabeereignissen
   im Test abgleichen. Zuweisungsregeln und Support-Dashboard abnehmen.
-- [ ] **KB-03/04 · Veröffentlichung.** Bestehende Hilfe schrittweise anbinden,
-  Entzug und Ausfall prüfen. Erst danach Quellen für den KI-Assistenten freigeben.
+- [ ] **KB-03/04 · Ausbau.** Weitere Anleitungen und Vereine separat abnehmen.
+  Persönliche Zweitprüfung auf DEV und PROD besetzen, die App-Oberfläche
+  und den Ausfall der Quellen mit weiteren Rollen prüfen.
 - [ ] **LC-01–03 · Low-Code und No-Code.** Intern mit Onboarding beginnen.
   Vereinsvorlagen für Formulare, Genehmigungen und Auswertungen unter dem
   Arbeitstitel «ClubUnio Studio» mit zwei getrennten Vereinen prüfen.

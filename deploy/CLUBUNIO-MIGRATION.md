@@ -1,5 +1,15 @@
 # ClubUnio migration work packages
 
+## 26.12.2026 – SV Sissach · Wissensbasis und Support-Assistent auf DEV, Stage und PROD
+
+[Release-Beleg, Prüfung und Rückweg](CLUBUNIO-KNOWLEDGE-SVS-20261226.md).
+Release `95e13484ae5b4dd79b1aa3a72afa0fa9` ergänzt zwei Tabellen für
+Kategorien und versionierte Vereinsanleitungen, vier lokalisierte
+Kategorieeinträge und sechs freigegebene Sprachfassungen pro Instanz.
+Neun Anwendungsdateien. PROD über inspect, check und apply aktiviert.
+Keine Datenänderung in Bestandstabellen. Bei Rücknahme Freigaben entziehen
+und die Inhalts- und Versionshistorie erhalten.
+
 ## 26.12.2026 – Plattformzuweisung und Veröffentlichungen
 
 [Freigabe und Betrieb](CLUBUNIO-SUPPORT-FREIGABE-20261226.md). Je eine neue
