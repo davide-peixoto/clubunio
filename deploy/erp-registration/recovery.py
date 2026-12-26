@@ -60,8 +60,8 @@ def install():
     text = original.decode()
     marker = '    private_paths = ['
     require(text.count(marker) == 1)
-    extension = """    for folder in %r:
-        directory = Path('/') / folder
+    extension = """    for registration_root in %r:
+        directory = Path('/') / registration_root
         if not directory.is_dir():
             raise ValueError('Missing registration directory')
         for item in [directory, *directory.rglob('*')]:
