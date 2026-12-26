@@ -1,5 +1,12 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Betreiber-Support und Wiki-Probe auf DEV und Stage (26.12.2026)
+
+Kategorien und Prioritäten auf der gemeinsamen Pi-Site ergänzt, technische
+Anbindung mit beiden App-Identitäten geprüft. Die Wiki-Probe verwendet ein
+eigenes internes Docker-Netz ohne freigegebene Ports und eigene Datenbanken.
+[Einrichtung, Rechteprüfung und Rückweg](CLUBUNIO-SUPPORT-KB-PILOT.md).
+
 ## Keycloak-Standardmaske mit Vereinsdesign (25.12.2026)
 
 Alle neun Login-Clients auf DEV, Stage und PROD nutzen die helle Keycloak-Maske mit ClubUnio- oder SV-Sissach-Design. Glassy bleibt je Client auswählbar. 18 DE/EN-Formularprüfungen, keine Fachmigration. [Release, Abnahme und Rückweg](CLUBUNIO-KEYCLOAK-STANDARD-20261225.md).

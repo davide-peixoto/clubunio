@@ -1,12 +1,42 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
-**Produktplanung vom 25.12.2026** · [Roadmap und 27 Modulkonzepte](CLUBUNIO-PRODUKTROADMAP.md)
+**Produktplanung vom 26.12.2026** · [Roadmap und 27 Modulkonzepte](CLUBUNIO-PRODUKTROADMAP.md)
 · [Filter- und Druckansicht](CLUBUNIO-PRODUKTROADMAP.html)
 
 Die vier Etappen ordnen die bestehenden Arbeitspakete nach Vereinsablauf.
 Die Modulkonzepte beschreiben Funktionsumfang, Rollen, Abhängigkeiten und
 Abnahme. Zum ERPNext-Pilot gilt der aktualisierte Stage-Stand im Produktplan.
 Die folgenden Einträge dokumentieren Fachaufträge und Releasehistorie.
+
+## Plattformmandant und Vereine · Support, Wissen, Studio und Shop (26.12.2026)
+
+[Umsetzungsplan mit Verantwortlichkeiten und Abnahmekriterien](CLUBUNIO-PLATTFORM-VEREINE-PLAN.md) ·
+[Einrichtung und Prüfergebnisse auf DEV und Stage](CLUBUNIO-SUPPORT-KB-PILOT.md)
+
+Die ersten zwei Arbeitspakete starten parallel zum Finanzpilot. Die Kästchen gelten
+für die vollständige Abnahme beider Umgebungen. Betreiber-ERP und Vereinsbuchhaltung
+bleiben getrennt. Für den Support braucht der Verein kein eigenes ERP.
+
+- [x] **Erster Einrichtungsschritt.** Beide Betreiber-APIs lesend geprüft, gemeinsamen
+  ERP-Katalog mit 13 Kategorien und vier Prioritäten ergänzt und je Instanz
+  zwei interne Artikelentwürfe (DE/EN) mit Sichtprüfung hinterlegt.
+- [ ] **SUP-01/02 · ERPNext Support.** Persönliche Supportrolle, Stellvertretung
+  und Antwortvorlagen einrichten. Rechte für Bearbeitung und Veröffentlichung trennen.
+  Je Umgebung genau eine Eskalation und eine freigegebene Antwort nachweisen.
+- [ ] **KB-01/02 · Knowledge Base.** Frappe Wiki als zentrale Redaktion prüfen.
+  Interne und freigegebene Anleitungen mit getrennten Rechten in DE/EN erproben.
+- [ ] **SUP-03/04 · Servicequalität.** Reaktionszeiten mit echten Freigabeereignissen
+  im Test abgleichen. Zuweisungsregeln und Support-Dashboard abnehmen.
+- [ ] **KB-03/04 · Veröffentlichung.** Bestehende Hilfe schrittweise anbinden,
+  Entzug und Ausfall prüfen. Erst danach Quellen für den KI-Assistenten freigeben.
+- [ ] **LC-01–03 · Low-Code und No-Code.** Intern mit Onboarding beginnen.
+  Vereinsvorlagen für Formulare, Genehmigungen und Auswertungen unter dem
+  Arbeitstitel «ClubUnio Studio» mit zwei getrennten Vereinen prüfen.
+- [ ] **SHOP-01–03 · Vereinsshop.** Frappe Webshop auf DEV erproben, SV Sissach
+  auf Stage als Pilot vorsehen. Freigabe je Verein erst nach Abnahme von Lager,
+  Kasse, Zahlweg und Rückgabe mit ERP P8, B4 und Integration P1–P6.
+- [ ] **SHOP-04 · Betreiber-Shop.** Später separat über Leistungen, Abonnemente,
+  Zusatzmodule und deren Freischaltung entscheiden.
 
 ## Modul 27 · J+S und NDS
 

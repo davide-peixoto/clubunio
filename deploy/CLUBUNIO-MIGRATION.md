@@ -1,5 +1,14 @@
 # ClubUnio migration work packages
 
+## 26.12.2026 – ERPNext Support und Knowledge Base auf DEV und Stage
+
+Ein gemeinsamer Betreiber-Katalog auf dem Pi mit 13 Kategorien, vier optionalen
+Prioritäten und 34 Übersetzungen. Je ClubUnio-Instanz zwei unveröffentlichte
+Plattformartikel. Bestehende Tabellen, Vorgaben, Vereinsdaten und PROD bleiben
+unverändert. Wiki-Probe isoliert von der ERP-Site und der bisherigen Hilfe.
+[Abnahme und Rückweg](CLUBUNIO-SUPPORT-KB-PILOT.md) ·
+[Weitere Arbeitspakete](CLUBUNIO-PLATTFORM-VEREINE-PLAN.md).
+
 ## 25.12.2026 – Registrierung mit gemeinsamer Familienadresse
 
 DEV, Stage und PROD verwenden den Abgleich aus `dc9f81ad` mit den jeweils

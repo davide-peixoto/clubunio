@@ -1,5 +1,12 @@
 # ClubUnio
 
+## Support und Knowledge Base auf DEV und Stage (26.12.2026)
+
+Der Betreiber-Support hat einen gemeinsamen ERPNext-Katalog und je Umgebung
+interne DE/EN-Entwürfe. [Einrichtung und Abnahme](deploy/CLUBUNIO-SUPPORT-KB-PILOT.md)
+und [Umsetzungsplan für Plattform und Vereine](deploy/CLUBUNIO-PLATTFORM-VEREINE-PLAN.md)
+beschreiben auch die nächsten Schritte für Low-Code und Vereinsshops.
+
 ## Website: Figma-Refresh veröffentlicht (24.12.2026)
 
 Kompakter DE/EN-Auftritt mit grossen echten Web-/App-Aufnahmen, Lightbox,

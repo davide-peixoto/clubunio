@@ -1,0 +1,18 @@
+{
+  "received": {
+    "de": "Wir haben eure Anfrage zu «{topic}» erhalten. Wir prüfen zuerst {next_step} und melden uns bis {update_at} mit einem Zwischenstand.",
+    "en": "We received your request about “{topic}”. We’ll check {next_step} first and send you an update by {update_at}."
+  },
+  "clarify": {
+    "de": "Damit wir «{topic}» nachvollziehen können, brauchen wir noch eine Angabe. {question} Bitte antwortet direkt im Vereinsticket und lasst Passwörter und unnötige Personendaten weg.",
+    "en": "We need one more detail to investigate “{topic}”. {question} Please reply in the club ticket and leave out passwords and unnecessary personal details."
+  },
+  "progress": {
+    "de": "Zu «{topic}» haben wir Folgendes festgestellt. {finding} Als Nächstes prüfen wir {next_step}. Wir melden uns bis {update_at} wieder.",
+    "en": "Here’s what we found about “{topic}”. {finding} We’ll check {next_step} next and update you by {update_at}."
+  },
+  "resolution": {
+    "de": "Wir haben «{topic}» geprüft. {solution} Bitte testet den beschriebenen Ablauf erneut. Falls das Problem weiter besteht, meldet uns im Vereinsticket, bei welchem Schritt es auftritt.",
+    "en": "We reviewed “{topic}”. {solution} Please try the steps again. If the problem persists, let us know in the club ticket which step fails."
+  }
+}

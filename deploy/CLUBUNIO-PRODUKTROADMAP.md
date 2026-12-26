@@ -1,8 +1,8 @@
 # ClubUnio · Produktroadmap und Modulkonzepte
 
-Planungsstand 25.12.2026 · 4 Etappen · 6 Bereiche · 27 Module · [Interaktive Ansicht](CLUBUNIO-PRODUKTROADMAP.html)
+Planungsstand 26.12.2026 · 4 Etappen · 6 Bereiche · 27 Module · [Interaktive Ansicht](CLUBUNIO-PRODUKTROADMAP.html)
 
-Zuerst den Finanzpilot abstimmen und den Weg vom Mitgliederdossier zur Rechnung prüfen. Parallel können Cockpit, Datenqualität und der lokale KI-Vergleich beginnen. Danach folgen Saisonbetrieb und Ehrenamt, Einnahmen und Publikation sowie der bedarfsabhängige Ausbau.
+Zuerst den Finanzpilot abstimmen und den Weg vom Mitgliederdossier zur Rechnung prüfen. Parallel beginnen die Einrichtung von ERPNext Support und der Knowledge Base auf DEV und Stage sowie die Vorbereitung von Cockpit, Datenqualität und lokalem KI-Vergleich. Danach folgen Saisonbetrieb und Ehrenamt, Einnahmen und Publikation sowie der bedarfsabhängige Ausbau.
 
 ## Entscheidung und Ausgangslage
 
@@ -12,10 +12,13 @@ Die Etappe bezeichnet den Schwerpunkt des Ausbaus. Bereits nutzbare Funktionen l
 
 Die 182 Einträge des Funktionskatalogs vom 24.12.2026 sind jeweils einem Modul zugeordnet. Darunter sind auch Optionen und offene Lücken. Die Sitzungsverwaltung und J+S ergänzen den damaligen Katalog. Bei abweichendem ERP-Stand gilt hier der neuere lokale Pilotnachtrag vom 25.12.2026. Die Bestandsangaben beruhen auf Projektdokumentation, ohne neue Liveprüfung.
 
-## Die nächsten fünf Schritte
+## Nächste Schritte
+
+[Umsetzungsplan für Plattform und Vereine](CLUBUNIO-PLATTFORM-VEREINE-PLAN.md) · [Einrichtung und Prüfergebnisse auf DEV und Stage](CLUBUNIO-SUPPORT-KB-PILOT.md)
 
 | Verantwortung | Nächste Arbeit |
 | --- | --- |
+| Plattformbetrieb und Redaktion | ERPNext Support und Knowledge Base auf DEV und Stage einrichten. Einen eskalierten Fall und eine DE/EN-Anleitung mit getrennten Zugriffsrechten prüfen. |
 | Produktleitung | JS-11 vorziehen und beim BASPO den Zugang für Softwareanbieter sowie die erlaubten Datenrichtungen der Jugendausbildung klären. |
 | Kassier und Revision | Stage-Abgleich lesend fortsetzen. Für 255 Positionen ohne Nachweis eine Klärliste mit Grund und Zuständigkeit führen. Manuelle Zuordnungen erhalten. Keine Zuordnung allein aus Ähnlichkeit ableiten. |
 | Geschäftsstelle und Sportleitung | Ein Beispieldossier mit zwei Vertretungen, einem freien Teamplatz und getrennter Zahlungspflicht vorbereiten. Erwartete Entscheidungen und Sichtrechte für Web und App festlegen. |
@@ -365,7 +368,7 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Ausgangslage** · Chatwerkzeuge, Hilfe und Wissensverwaltung bestehen. Lokale Suche und Übersetzung sind geplant.
 
-**Funktionsumfang** · Texte korrigieren, kürzen, umformulieren oder übersetzen. Berechtigte Reglemente, Statuten und Trainingsunterlagen lokal durchsuchen. Antworten mit Fundstelle, Version und Originaltext anbieten.
+**Funktionsumfang** · Texte korrigieren, kürzen, umformulieren oder übersetzen. Berechtigte Reglemente, Statuten und Trainingsunterlagen lokal durchsuchen. Aus der zentralen Knowledge Base freigegebene Anleitungen vor einer Supportanfrage vorschlagen (KB-03/04). Antworten mit Fundstelle, Version und Originaltext anbieten.
 
 **Daten und Schnittstellen** · Originaldokument und Leserecht bleiben massgebend. Lokale Einbettungen nur im freigegebenen Speicher. Keine automatische Veröffentlichung.
 
@@ -455,11 +458,11 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Ausgangslage** · Website-Lesezugriffe und Signage sind belegt. Installierbare CMS-Erweiterungen und freier Formularbau sind geplant.
 
-**Funktionsumfang** · W1 veröffentlicht Spielplan, Teams, Trainings und Platzstatus. W2 liefert das erste Pilotpaket mit Vorschau, Farben und Filtern. W3 ergänzt WordPress, Joomla, TYPO3, Eintritt und Probetraining. W4 ergänzt Agenda und Sponsoren. Formulare für Buchung, Feedback und Bestellung vorsehen.
+**Funktionsumfang** · W1 veröffentlicht Spielplan, Teams, Trainings und Platzstatus. W2 liefert das erste Pilotpaket mit Vorschau, Farben und Filtern. W3 ergänzt WordPress, Joomla, TYPO3, Eintritt und Probetraining. W4 ergänzt Agenda und Sponsoren. Formulare für Buchung, Feedback und Bestellung vorsehen. Im Low-Code- und No-Code-Pilot «ClubUnio Studio» Helferanmeldung und Materialantrag aus geprüften Vereinsvorlagen erstellen (LC-02/03).
 
 **Daten und Schnittstellen** · ClubUnio führt Freigaben. Frappe Web Forms und Builder vorab auf Bedarf prüfen. Einbettungen und Matchcenter verwenden nur veröffentlichte Inhalte. Externe Zahlungen über die bestehende Integration.
 
-**Abnahme** · Nach Widerruf entfernen Widget und Cache die Daten. Eine doppelte Reservation überschreitet keine Kapazität. Anonymes Feedback bleibt ohne Kontobezug. Installation und Update im Pilot-CMS prüfen.
+**Abnahme** · Nach Widerruf entfernen Widget und Cache die Daten. Eine doppelte Reservation überschreitet keine Kapazität. Ein Verein kann weder Vorlagen eines anderen Vereins noch Finanzfreigaben ändern. Anonymes Feedback bleibt ohne Kontobezug. Installation und Update im Pilot-CMS prüfen.
 
 **Katalog** · Clubhausbildschirm · Weitere Anzeigen · Website-API Organisation · Website-API Sport · W1 · Einbettung · W2 · Pilotpaket · W3 · WordPress · W3 · Joomla · W3 · TYPO3 · W3 · Formulare · W4 · Weitere Inhalte · Freier Formularbau · Frappe Builder
 
@@ -489,11 +492,11 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Fachrollen** · Shopteam, Mitglieder, Lager
 
-**Ausgangslage** · Verkauf gehört zur ERP-Basis. Frappe Webshop ist eine Option.
+**Ausgangslage** · Frappe Webshop ist eine Option je Verein. SHOP-01–03 sehen zuerst DEV und danach SV Sissach als Stage-Pilot vor. Ein eigener Shop des Plattformbetreibers folgt als separate Entscheidung (SHOP-04).
 
-**Funktionsumfang** · Fanartikel und Varianten anzeigen, Bestand reservieren, Bestellung bestätigen, abholen oder versenden und Rückgabe verarbeiten. Im Web und in der App denselben Bestellstatus anzeigen.
+**Funktionsumfang** · Fanartikel und Varianten anzeigen, Bestand reservieren, Bestellung bestätigen, abholen oder versenden und Rückgabe verarbeiten. Im Web und in der App denselben Bestellstatus anzeigen. Mitgliederpreise, Vorbestellungen, Personalisierung und Gutscheine getrennt prüfen.
 
-**Daten und Schnittstellen** · ERP führt Preise und Bestände. Webshop und POS stimmen Verfügbarkeit ab. Persönliche Dressausgabe bleibt getrennt. Aktivierung erst nach Abnahme von Kasse und Zahlungsweg.
+**Daten und Schnittstellen** · Jede Vereins-Site führt eigene Kunden, Preise, Bestände, Belege und Zahlungszugänge. Webshop und POS stimmen Verfügbarkeit ab. Persönliche Dressausgabe bleibt getrennt. Aktivierung erst nach Abnahme von Kasse und Zahlungsweg.
 
 **Abnahme** · Beim letzten Artikel gibt es nur eine Reservierung. Nach abgelaufener Zahlung wird er wieder frei. Rückgabe korrigiert Bestand und Beleg.
 
@@ -507,13 +510,13 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Fachrollen** · Plattformbetrieb, Vereinsadmin, Support
 
-**Ausgangslage** · Einrichtungscockpit, API, Hilfebibliothek, Rollen und Betreiber-Support bestehen. Begleitete Einführung bleibt Ausgangspunkt.
+**Ausgangslage** · Einrichtungscockpit, API, Hilfebibliothek, Rollen und Betreiber-Support bestehen. Die Einrichtung von ERPNext Support und zentraler Knowledge Base beginnt bereits in Etappe 1 auf DEV und Stage (SUP-01/02 und KB-01/02).
 
-**Funktionsumfang** · Von Vereinsdaten und Design über Rollen, Importvorschau, Teams, Finanzen und App zur Abnahme führen. Fortschritt speichern. Hilfen, Support, Versand, Aufgabenwarteschlangen, Datenqualität und Anbieterfehler überwachen. FR und IT vorbereiten.
+**Funktionsumfang** · Von Vereinsdaten und Design über Rollen, Importvorschau, Teams, Finanzen und App zur Abnahme führen. Fortschritt speichern. Hilfen, Support, Versand, Aufgabenwarteschlangen, Datenqualität und Anbieterfehler überwachen. SLA, Zuweisung, Dashboard und DE/EN-Vorlagen mit einem eskalierten Fall abnehmen (SUP-03/04). Low-Code und No-Code zuerst für internes Onboarding erproben (LC-01). FR und IT vorbereiten.
 
-**Daten und Schnittstellen** · API und Frappe-Werkzeuge nur im nötigen Umfang verwenden. Helpdesk, Drive, Print Designer, Raven, Telefonie und Datenaustausch auf Überschneidungen prüfen. Technische Kontrollen ab Etappe 1.
+**Daten und Schnittstellen** · API und Frappe-Werkzeuge nur im nötigen Umfang verwenden. ERPNext Issues für den Betreiber nutzen, Frappe Helpdesk zurückstellen. Drive, Print Designer, Raven, Telefonie und Datenaustausch auf Überschneidungen prüfen. Technische Kontrollen ab Etappe 1.
 
-**Abnahme** · Ein abgebrochener Import lässt sich ohne Dubletten fortsetzen. Ein Verein wird mit Dateien, Rollen und ERP isoliert wiederhergestellt. Ein älterer App-Client bleibt funktionsfähig.
+**Abnahme** · Nur die freigegebene Antwort erreicht den richtigen Verein, auch nach erneutem Abruf. Ein abgebrochener Import lässt sich ohne Dubletten fortsetzen. Ein Verein wird mit Dateien, Rollen und ERP isoliert wiederhergestellt. Ein älterer App-Client bleibt funktionsfähig.
 
 **Katalog** · Vereinsdesign · Hilfebibliothek · Support · Dateischutz · Webschutz · Eigene API · Vereinsverwaltung der Plattform · Einführung und Migration · E-Mail-Einrichtung · Betriebsüberwachung · ERPNext-CRM des Betreibers · ERPNext-Support des Betreibers · Kundendienst · Kommunikation und Telefonie · Massenvorgänge und Hilfswerkzeuge · Integrationen und EDI · Frappe Framework · Ausgaben und Automatisierung · Frappe Helpdesk · Frappe Drive · Print Designer · Raven
 
@@ -527,7 +530,7 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Ausgangslage** · Optionale Frappe-Apps und ERP-Fachmodule. Keine generelle Einführung beschlossen.
 
-**Funktionsumfang** · Learning für Trainerkurse und Wiki für Handbücher erproben. Kursabschluss mit Qualifikation verbinden. HR für Angestellte separat prüfen. Education, Produktion, Fremdfertigung, Qualität und Lending bleiben auf dokumentierten Bedarf beschränkt.
+**Funktionsumfang** · Frappe Wiki für die zentrale Knowledge Base bereits mit Modul 25 prüfen. Öffentliche Hilfe, Vereinswissen und internes Betriebshandbuch getrennt freigeben (KB-01–03). Learning für Trainerkurse erproben. Kursabschluss mit Qualifikation verbinden. HR für Angestellte separat prüfen. Education, Produktion, Fremdfertigung, Qualität und Lending bleiben auf dokumentierten Bedarf beschränkt.
 
 **Daten und Schnittstellen** · Für jede Option zuerst Bedarf, Datenverantwortung, Lizenz, Versionsverträglichkeit, Betriebskosten und Rückbau klären. Lohn, Freiwilligenstunden und sportliche Beurteilungen strikt trennen.
 

@@ -1,0 +1,40 @@
+name: clubunio-kb-pilot
+services:
+  db:
+    image: mariadb:11.8
+    mem_limit: 640m
+    cpus: 1.0
+    environment:
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/root_db
+    secrets: [root_db]
+    volumes: [database:/var/lib/mysql]
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci, --innodb-buffer-pool-size=128M]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 24
+  cache:
+    image: redis:8.6-alpine
+    mem_limit: 128m
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+  wiki:
+    image: clubunio-kb-pilot:4ddc7dc
+    entrypoint: ["/usr/local/bin/entrypoint.sh"]
+    mem_limit: 1152m
+    cpus: 1.2
+    volumes: [sites:/home/frappe/frappe-bench/sites]
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_started
+    command: ["env/bin/gunicorn", "--chdir", "sites", "--bind", "127.0.0.1:8000", "--workers", "1", "--timeout", "90", "frappe.app:application"]
+secrets:
+  root_db:
+    file: ./db.key
+volumes:
+  database:
+  sites:
+networks:
+  default:
+    internal: true

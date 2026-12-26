@@ -1,0 +1,30 @@
+[
+  {
+    "key": "owner_issue_reply",
+    "locale": "de",
+    "audience": "platform",
+    "title": "Eine Vereinsanfrage in ERPNext beantworten",
+    "body": "1. Öffne das verknüpfte Ticket in der Plattform-Inbox und wähle «Ticket in ERPNext öffnen». Prüfe im Issue den Kunden, die ClubUnio-Vereinsreferenz und die Umgebung. Bei einer Abweichung lass die Verknüpfung prüfen, bevor du antwortest.\n\n2. Lies die freigegebene Zusammenfassung und die Rückfragen. Über «In ClubUnio öffnen» gelangst du zum Plattformticket. Anhänge sind über geschützte Links erreichbar.\n\n3. Wähle im Issue «In ClubUnio antworten». Beschreibe die Lösung oder frage nach einem konkreten fehlenden Schritt. Prüfe den Text, markiere «Für den Verein sichtbar» und reiche die Antwort ein. Eingereichte Antworten lassen sich nicht nachträglich bearbeiten. Entwürfe und gewöhnliche ERPNext-Kommentare bleiben intern.\n\n4. Pflege den Status in ERPNext. «Replied» oder «Hold» setzt die Eskalation nach dem Abgleich auf wartend. «Resolved» oder «Closed» schliesst die Eskalation. Das ursprüngliche Vereinsticket bleibt unabhängig davon bestehen."
+  },
+  {
+    "key": "owner_issue_reply",
+    "locale": "en",
+    "audience": "platform",
+    "title": "Reply to a club request in ERPNext",
+    "body": "1. Open the linked ticket in the platform inbox and select “Open ticket in ERPNext”. Check the customer, ClubUnio club reference and environment on the Issue. If any details differ, have the link checked before replying.\n\n2. Read the approved summary and any follow-up questions. Select “Open in ClubUnio” to view the platform ticket. Use the protected links to access attachments.\n\n3. Select “Reply in ClubUnio” on the Issue. Explain the solution or ask about a specific missing step. Review the text, select “Visible to club” and submit the reply. You cannot edit a submitted reply. Drafts and regular ERPNext comments stay internal.\n\n4. Update the status in ERPNext. After synchronization, “Replied” or “Hold” sets the escalation to waiting. “Resolved” or “Closed” closes the escalation. The original club ticket keeps its own status."
+  },
+  {
+    "key": "club_escalation",
+    "locale": "de",
+    "audience": "club_staff",
+    "title": "Ein Vereinsticket an den ClubUnio-Support weitergeben",
+    "body": "1. Öffne als Vereinsadministrator oder Mitarbeitende der Geschäftsstelle unter «Hilfe & Support» das offene Vereinsticket. Wähle «An Plattform eskalieren».\n\n2. Gib einen neuen Betreff ein. Beschreibe unter «Freigegebene Zusammenfassung», wo das Problem auftritt, welche Schritte dazu führen und welches Ergebnis du erwartet hast. Ein Beispiel wäre «Beim Speichern eines Trainings im Web erscheint eine Fehlermeldung. Nach dem Neuladen fehlt der Termin.»\n\n3. Lass Passwörter und unnötige Personendaten weg. Prüfe auch die Anhänge und wähle nur benötigte Dateien aus. Mit «An Plattform eskalieren» übermittelst du den Betreff, die Zusammenfassung und die ausgewählten Anhänge. Der bisherige Gesprächsverlauf und interne Notizen bleiben beim Verein.\n\n4. Lies Rückmeldungen im Vereinsticket unter «Antworten der Plattform». Für Rückfragen zur offenen Eskalation nutze «An ClubUnio antworten». Über die normale Antwortfunktion erreichst du weiterhin die anfragende Person im Verein."
+  },
+  {
+    "key": "club_escalation",
+    "locale": "en",
+    "audience": "club_staff",
+    "title": "Escalate a club ticket to ClubUnio support",
+    "body": "1. As a club administrator or club office staff member, open the active club ticket in “Help & Support”. Select “Escalate to platform support”.\n\n2. Enter a new subject. In “Approved summary”, describe where the problem occurs, the steps that lead to it and what you expected to happen. For example, “I see an error when I save a training session on the web. After I reload the page, the session is missing.”\n\n3. Leave out passwords and unnecessary personal details. Check the attachments and select only the files needed. Select “Escalate to platform support” to send the subject, summary and selected attachments. The existing conversation and internal notes stay with the club.\n\n4. Read responses under “Platform replies” in the club ticket. Use “Reply to ClubUnio” for follow-up questions while the escalation is open. The regular reply form still reaches the person who opened the club ticket."
+  }
+]
