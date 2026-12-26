@@ -3,7 +3,10 @@
 namespace Tests\Feature;
 
 use App\ClubUnio\Models\Account;
+use App\ClubUnio\Services\PlatformSupportMetrics;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 final class PlatformSupportWorkspaceTest extends TestCase
@@ -73,5 +76,96 @@ SQL);
         $this->get('/platform/support?tab=assistant')->assertOk()->assertSee('data-support-guide', false)
             ->assertDontSee('Synthetic escalation')->assertDontSee('Synthetic knowledge');
         $this->get('/platform/support/sign-in')->assertOk()->assertSee('Keine offenen Anmeldeanfragen.');
+    }
+
+    public function test_live_wiki_requires_active_mfa_bound_platform_identity_and_is_web_only(): void
+    {
+        $url = 'https://dev.clubunio.ch/platform/support?tab=knowledge';
+        config(['app.url'=>'https://dev.clubunio.ch']);
+        config(['clubunio-platform-oidc.enabled'=>true, 'clubunio-platform-oidc.legacy_allowed'=>false,
+            'clubunio-platform-oidc.origin'=>'https://dev.clubunio.ch', 'clubunio-platform-oidc.mfa_acr'=>'synthetic-mfa',
+            'clubunio-platform-oidc.client'=>'clubunio-platform-dev', 'clubunio-platform-oidc.subjects'=>['test-subject'=>1],
+            'clubunio-role-mfa.enabled'=>false, 'clubunio-keycloak-backchannel.enabled'=>false,
+            'clubunio-keycloak-backchannel.state_enforced'=>false]);
+        $db = DB::connection('clubunio');
+        $db->statement('CREATE TABLE clubora.account_security (account_id integer, session_version integer)');
+        $owner = Account::findOrFail(1);
+        $proof = ['id'=>1, 'level'=>'synthetic-mfa', 'issued_at'=>time(), 'auth_time'=>time(),
+            'stamp'=>app(\App\ClubUnio\Services\AccountSecurity::class)->stamp($owner)];
+        $reader = $this->mock(\App\ClubUnio\Services\PlatformWikiReader::class);
+        $reader->shouldReceive('fetch')->twice()->with('dev', 'de', 'test-subject')->andReturn(
+            ['platform'=>['title'=>'Wiki preview', 'body'=>'<b>internal</b>']], []);
+        $this->actingAs($owner, 'platform')->withSession(['platform.oidc.expires'=>time()+300, 'platform.oidc.assurance'=>$proof]);
+        $this->get($url)->assertOk()->assertSee('Wiki preview')->assertSee('<b>internal</b>')
+            ->assertDontSee('<b>internal</b>', false)->assertSee('Synthetic knowledge');
+        $this->get($url)->assertOk()->assertSee('Wiki-Vorschau ist nicht verfügbar')->assertSee('Synthetic knowledge');
+        $this->getJson($url)->assertOk()->assertJsonMissingPath('data.wikiDrafts');
+        config(['clubunio-platform-oidc.subjects'=>['wrong'=>2]]);
+        $this->get($url)->assertOk()->assertDontSee('Frappe Wiki');
+        config(['clubunio-platform-oidc.subjects'=>['test-subject'=>1]]);
+        $db->table('clubora.platform_admins')->update(['active'=>false]);
+        $this->get($url)->assertForbidden();
+        $db->table('clubora.platform_admins')->update(['active'=>true]);
+        $this->withSession(['platform.oidc.expires'=>time()-1])->get($url)->assertRedirect();
+    }
+
+    public function test_dashboard_only_loads_for_platform_web_administrators(): void
+    {
+        $url = '/platform/support?tab=dashboard';
+        $this->app->bind(PlatformSupportMetrics::class, function () {
+            $this->fail('Unrelated requests must not load platform metrics.');
+        });
+        $this->get($url)->assertRedirect(route('clubunio.platform.login'));
+        $this->actingAs(Account::findOrFail(2), 'clubunio')->get($url)->assertForbidden();
+        $this->actingAs(Account::findOrFail(1), 'clubunio');
+        $this->get('/platform/support')->assertOk()->assertSee('tab=dashboard')->assertDontSee('sp-metrics-heading');
+        $this->getJson($url)->assertOk()->assertJsonMissingPath('data.metrics');
+    }
+
+    public function test_dashboard_lists_only_escalations_and_handles_missing_provider_and_empty_queue(): void
+    {
+        Http::preventStrayRequests();
+        $db = DB::connection('clubunio');
+        $db->table('clubora.support_tickets')->where('id', self::PLATFORM)->update(['subject' => '<script>demo</script>']);
+        $this->actingAs(Account::findOrFail(1), 'clubunio');
+        $response = $this->get('/platform/support?tab=dashboard')->assertOk()
+            ->assertSee('Support der Plattform')->assertSee('ERPNext-Daten fehlen teilweise')
+            ->assertSee('Priorität unbekannt')->assertSee('Kein SLA-Wert')->assertSee('Synthetic club')
+            ->assertSee('ticket='.self::PLATFORM.'#ticket-detail', false)
+            ->assertSee('<script>demo</script>')->assertDontSee('<script>demo</script>', false)
+            ->assertDontSee('Synthetic club-only ticket')->assertDontSee('Synthetic technical details')
+            ->assertDontSee('Synthetic knowledge')->assertDontSee('support_metrics.');
+        $this->assertTrue($response->headers->hasCacheControlDirective('no-store'));
+        $db->table('clubora.support_tickets')->where('id', self::PLATFORM)->delete();
+        $db->table('clubora.accounts')->where('id', 1)->update(['preferred_locale' => 'en']);
+        $this->actingAs(Account::findOrFail(1), 'clubunio')->get('/platform/support?tab=dashboard')->assertOk()
+            ->assertSee('No escalated tickets yet')->assertSee('P1 · Critical')->assertSee('24 hr')
+            ->assertSee('08:00–12:00')->assertDontSee('support_metrics.')->assertDontSee('Synthetic club');
+        Http::assertNothingSent();
+    }
+
+    public function test_dashboard_renders_service_targets_local_times_and_case_controls_in_both_languages(): void
+    {
+        $metrics = app(PlatformSupportMetrics::class)->dashboard();
+        $date = CarbonImmutable::parse('2026-12-28 10:30:00', 'Europe/Zurich');
+        $metrics['rows'][0] = array_replace($metrics['rows'][0], [
+            'erp_status' => 'Hold', 'priority' => 'CU-P1', 'issue_type' => 'CU-S11-FEATURE',
+            'sla' => 'met', 'due_at' => $date, 'responded_at' => $date->subMinutes(15),
+        ]);
+        $metrics['types'] = ['CU-S11-FEATURE' => 1];
+        $metrics['avg_response_minutes'] = 105;
+        $metrics['avg_transfer_minutes'] = 0;
+        $metrics['counts']['critical'] = $metrics['counts']['met'] = $metrics['counts']['on_hold']
+            = $metrics['counts']['feature_requests'] = 1;
+        $metrics['partial'] = false;
+        $metrics['truncated'] = true;
+        foreach (['de' => ['Pausiert','Erweiterungswunsch','1 Std. 45 Min.','0 Min.','1 von 1','höchstens 100'],
+                  'en' => ['On hold','Feature request','1 hr 45 min','0 min','1 of 1','up to 100']] as $locale => $expected) {
+            app()->setLocale($locale);
+            $view = $this->view('clubunio.support.platform-dashboard', compact('metrics'));
+            foreach ($expected as $label) $view->assertSee($label);
+            $view->assertSee('sm-hold')->assertSee('sm-critical')->assertSee('sm-feature')
+                ->assertSee('10:30')->assertSee('10:15')->assertDontSee('support_metrics.');
+        }
     }
 }

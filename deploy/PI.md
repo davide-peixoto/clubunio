@@ -2,6 +2,10 @@
 
 ## Betreiber-Support und Wiki-Probe auf DEV und Stage (26.12.2026)
 
+Der [zweite Pilotschritt](CLUBUNIO-SUPPORT-KB-ACCESS-20261226.md) dokumentiert
+die ERP-Erweiterung, zwei Wiki-Lesedienste über Unix-Sockets, den Zugriff
+über die Plattformanmeldung und den manuellen Wiederanlauf nach einem Pi-Neustart.
+
 Kategorien und Prioritäten auf der gemeinsamen Pi-Site ergänzt, technische
 Anbindung mit beiden App-Identitäten geprüft. Die Wiki-Probe verwendet ein
 eigenes internes Docker-Netz ohne freigegebene Ports und eigene Datenbanken.

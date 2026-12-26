@@ -20,6 +20,9 @@ def prepare(config):
     frappe.set_user("Administrator")
     frappe.flags.mute_emails = True
     access = [{"role": "Wiki Manager", "permission_level": "Write"}]
+    expected_roles = [("Wiki Manager", "Write")]
+    if config["mode"] == "verify-readers":
+        expected_roles.append(("ClubUnio Wiki Reader", "Read"))
     spaces = {}
     for scope, route in [("platform", "cu-platform"), ("club_staff", "cu-club")]:
         name = frappe.db.get_value("Wiki Space", {"route": route})
@@ -30,7 +33,7 @@ def prepare(config):
         require(name)
         space = frappe.get_doc("Wiki Space", name)
         require(not space.is_published and not space.allow_contributions and space.root_group
-                and [(r.role, r.permission_level) for r in space.roles] == [("Wiki Manager", "Write")])
+                and [(r.role, r.permission_level) for r in space.roles] == expected_roles)
         require(not can_read_space(name, "Guest") and not can_write_space(name, "Guest")
                 and can_read_space(name, "Administrator") and can_write_space(name, "Administrator"))
         spaces[scope] = space.root_group
@@ -70,7 +73,7 @@ def prepare(config):
     require(len(seen) == 4)
     if seed:
         frappe.db.commit()
-    if config["mode"] == "verify":
+    if config["mode"] in ("verify", "verify-readers"):
         with requests.Session() as client:
             client.trust_env = False
             client.headers["Host"] = config["site"]

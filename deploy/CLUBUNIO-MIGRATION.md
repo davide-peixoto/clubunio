@@ -1,5 +1,15 @@
 # ClubUnio migration work packages
 
+## 26.12.2026 – Supportrechte, Dashboard, interne SLA-Ziele und Wiki-Lesezugriff
+
+[Zweiter Pilotschritt und Rückweg](CLUBUNIO-SUPPORT-KB-ACCESS-20261226.md).
+Je 14 Anwendungsdateien auf DEV und Stage, keine ClubUnio-Schemaänderung.
+Zwei Rollen im gemeinsamen Betreiber-ERP, getrennte Wiki-Leserechte pro
+Umgebung. Die Erweiterung für den Erhalt der Kundenzuordnung betrifft nur
+das Betreiber-ERP auf dem Pi. Keine Promotion auf PROD oder Vereins-Sites.
+Die Bearbeitung ist vorgemerkt. Freigabe, Pilotkunden und durchgehender
+Abgleich mit realen Freigabeereignissen stehen aus.
+
 ## 26.12.2026 – ERPNext Support und Knowledge Base auf DEV und Stage
 
 Ein gemeinsamer Betreiber-Katalog auf dem Pi mit 13 Kategorien, vier optionalen

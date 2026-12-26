@@ -57,7 +57,7 @@ def execute(code, data, env):
 
 def main():
     cli = argparse.ArgumentParser()
-    cli.add_argument("mode", choices=["init", "seed", "verify"])
+    cli.add_argument("mode", choices=["init", "seed", "verify", "verify-readers"])
     cli.add_argument("--only", choices=["dev", "stage"])
     args = cli.parse_args()
     if os.geteuid() or socket.gethostname() != "svs-pi-server" or Path.cwd() != ROOT:

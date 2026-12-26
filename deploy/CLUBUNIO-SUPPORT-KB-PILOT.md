@@ -2,7 +2,11 @@
 
 26.12.2026 · [Plan und Abnahme](CLUBUNIO-PLATTFORM-VEREINE-PLAN.md) · [Roadmap](CLUBUNIO-ROADMAP.md) · [Bisherige Anbindung](CLUBUNIO-OWNER-ERPNEXT-PI-20261204.md)
 
-## Was jetzt nutzbar ist
+**Stand nach diesem ersten Schritt** · [Fallrechte, Kundenbindung, Dashboard, SLA und Keycloak-Zugriff](CLUBUNIO-SUPPORT-KB-ACCESS-20261226.md).
+Für den aktuellen Wiki-Bestand gilt die Prüfung `verify-readers`. Die folgenden
+Rollen und Prüfschritte beschreiben die ursprüngliche Einrichtung.
+
+## Was der erste Schritt bereitgestellt hat
 
 Unter [DEV → Plattform → Support](https://dev.clubunio.ch/platform/support?tab=knowledge) und
 [Stage → Plattform → Support](https://stage.clubunio.com/platform/support?tab=knowledge) liegen je

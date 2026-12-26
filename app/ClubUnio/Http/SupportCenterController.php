@@ -206,7 +206,7 @@ final class SupportCenterController
         }
         $d = $request->validate(['ticket' => 'nullable|uuid', 'q' => 'nullable|string|max:120', 'surface' => 'nullable|in:app,web']
             + (!$request->expectsJson() ? ['tab' => $platformWeb
-                ? 'nullable|in:tickets,knowledge,assistant' : 'nullable|in:tickets,knowledge,assistant,create,editorial'] : []));
+                ? 'nullable|in:tickets,knowledge,assistant,dashboard' : 'nullable|in:tickets,knowledge,assistant,create,editorial'] : []));
         $tab = !$request->expectsJson() ? ($d['tab'] ?? ($club !== null || $platform ? 'tickets' : 'knowledge')) : null;
         if ($clubWeb) {
             abort_if($club === null && in_array($tab, ['tickets', 'create', 'editorial'], true), 404);
@@ -282,6 +282,12 @@ final class SupportCenterController
         }
         $view = $platformWeb ? 'clubunio.support.platform-center' : 'clubunio.support.center';
         if ($platformWeb) $data += compact('actor', 'tab', 'filters');
+        if ($platformWeb && $tab === 'dashboard') {
+            $data['metrics'] = app(\App\ClubUnio\Services\PlatformSupportMetrics::class)->dashboard();
+        }
+        if ($platformWeb && $tab === 'knowledge') {
+            $data['wikiDrafts'] = app(\App\ClubUnio\Services\PlatformWiki::class)->read($request, $actor, $locale);
+        }
         return ($request->expectsJson() ? response()->json(['data' => $data]) : response()->view($view, $data))
             ->header('Cache-Control', 'private, no-store');
     }

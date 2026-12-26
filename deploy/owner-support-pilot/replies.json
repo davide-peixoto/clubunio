@@ -1,7 +1,7 @@
 {
   "received": {
-    "de": "Wir haben eure Anfrage zu «{topic}» erhalten. Wir prüfen zuerst {next_step} und melden uns bis {update_at} mit einem Zwischenstand.",
-    "en": "We received your request about “{topic}”. We’ll check {next_step} first and send you an update by {update_at}."
+    "de": "[ACK] Wir haben eure Anfrage zu «{topic}» erhalten. Wir prüfen zuerst {next_step} und melden uns bis {update_at} mit einem Zwischenstand.",
+    "en": "[ACK] We received your request about “{topic}”. We’ll check {next_step} first and send you an update by {update_at}."
   },
   "clarify": {
     "de": "Damit wir «{topic}» nachvollziehen können, brauchen wir noch eine Angabe. {question} Bitte antwortet direkt im Vereinsticket und lasst Passwörter und unnötige Personendaten weg.",

@@ -2,6 +2,9 @@
 
 ## Support und Knowledge Base auf DEV und Stage (26.12.2026)
 
+[Dashboard, interne Reaktionsziele, Fallrechte und Wiki-Lesezugriff über Keycloak](deploy/CLUBUNIO-SUPPORT-KB-ACCESS-20261226.md)
+sind im Pilot eingerichtet. Die erste persönliche Zuweisung und Antwortfreigabe stehen aus.
+
 Der Betreiber-Support hat einen gemeinsamen ERPNext-Katalog und je Umgebung
 interne DE/EN-Entwürfe. [Einrichtung und Abnahme](deploy/CLUBUNIO-SUPPORT-KB-PILOT.md)
 und [Umsetzungsplan für Plattform und Vereine](deploy/CLUBUNIO-PLATTFORM-VEREINE-PLAN.md)

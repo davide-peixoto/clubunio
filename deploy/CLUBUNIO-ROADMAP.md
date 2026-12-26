@@ -20,6 +20,9 @@ bleiben getrennt. Für den Support braucht der Verein kein eigenes ERP.
 - [x] **Erster Einrichtungsschritt.** Beide Betreiber-APIs lesend geprüft, gemeinsamen
   ERP-Katalog mit 13 Kategorien und vier Prioritäten ergänzt und je Instanz
   zwei interne Artikelentwürfe (DE/EN) mit Sichtprüfung hinterlegt.
+- [x] **Zweiter Einrichtungsschritt.** [Fallrechte, Dashboard und interne SLA-Ziele](CLUBUNIO-SUPPORT-KB-ACCESS-20261226.md)
+  auf DEV und Stage eingerichtet. Beide Wiki-Bestände über die bestehende
+  Keycloak-Plattformanmeldung lesbar. Bearbeitung vorgemerkt, Freigabe offen.
 - [ ] **SUP-01/02 · ERPNext Support.** Persönliche Supportrolle, Stellvertretung
   und Antwortvorlagen einrichten. Rechte für Bearbeitung und Veröffentlichung trennen.
   Je Umgebung genau eine Eskalation und eine freigegebene Antwort nachweisen.
