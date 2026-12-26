@@ -15,6 +15,117 @@ function appendSupportEmphasis(container, text) {
     container.append(text.slice(offset));
 }
 
+const guideLabels = document.currentScript?.dataset ?? {};
+
+function supportQuestion(form) {
+    const body = new FormData(form);
+    if (guideLabels.surface) body.set('surface', guideLabels.surface);
+    if (form.dataset.guide) body.set('previous_guide', form.dataset.guide);
+    else if (form.dataset.topic) body.set('previous_topic', form.dataset.topic);
+    return body;
+}
+
+function guideLink(guide) {
+    if (!guide || !['web', 'app'].includes(guide.surface) || typeof guide.key !== 'string'
+        || !/^[a-z0-9_-]+$/.test(guide.key) || !guide.title || !Number.isInteger(guide.revision)
+        || guide.revision < 1 || typeof guide.url !== 'string') return null;
+    // Only link to the public help page, never to a URL from editorial text.
+    const url = new URL('/help', location.href);
+    url.searchParams.set('tab', 'knowledge');
+    url.searchParams.set('surface', guide.surface);
+    url.hash = 'faq-' + guide.key;
+    if (guide.url !== url.pathname + url.search + url.hash) return null;
+    const link = document.createElement('a');
+    link.href = url.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = guide.title + ' · ' + guideLabels[guide.surface] + ' · #' + guide.revision;
+    link.setAttribute('aria-label', link.textContent + ' · ' + guideLabels.newTab);
+    link.title = guideLabels.newTab;
+    return link;
+}
+
+function addGuideSource(form, container, data) {
+    delete form.dataset.guide;
+    form.dataset.topic = data.source || '';
+    const link = guideLink(data.guide);
+    if (!link) return false;
+    form.dataset.guide = data.guide.surface + ':' + data.guide.key;
+    container.append(' ' + form.dataset.source + ' ', link);
+    return true;
+}
+
+function enableGuideSuggestions(form) {
+    const input = form.elements.subject;
+    const output = form.querySelector('output');
+    form.querySelector('#ticket-suggestion-hint').hidden = false;
+    let timer, request;
+    const recent = [];
+    const clear = () => {
+        clearTimeout(timer);
+        request?.abort();
+        request = null;
+        output.replaceChildren();
+        output.hidden = true;
+    };
+    const refresh = event => {
+        clear();
+        const subject = input.value.trim().slice(0, 160);
+        if (event?.isComposing || Array.from(subject).length < 4) return;
+        timer = setTimeout(async () => {
+            // Leave room for ticket submission and navigation under the shared endpoint limit.
+            const now = Date.now();
+            while (recent.length && recent[0] <= now - 60000) recent.shift();
+            if (recent.length >= 6) {
+                output.textContent = form.dataset.suggestionsUnavailable;
+                output.hidden = false;
+                return;
+            }
+            recent.push(now);
+            const controller = new AbortController();
+            request = controller;
+            const timeout = setTimeout(() => controller.abort(), 8000);
+            // Never serialize the ticket form. Message and attachment must stay on the device.
+            const body = new FormData();
+            body.set('_token', form.elements._token.value);
+            body.set('operation', 'suggest');
+            body.set('body', subject);
+            body.set('surface', guideLabels.surface);
+            try {
+                const response = await fetch(location.pathname, {
+                    method: 'POST', credentials: 'same-origin', redirect: 'error', body,
+                    headers: {Accept: 'application/json'}, signal: controller.signal,
+                });
+                if (!response.ok) throw new Error();
+                const {data} = await response.json();
+                if (controller.signal.aborted) throw new Error();
+                const links = data.suggestions.slice(0, 3).map(guideLink).filter(Boolean);
+                if (links.length) {
+                    const heading = document.createElement('strong');
+                    heading.textContent = form.dataset.suggestionsHeading;
+                    output.append(heading);
+                    for (const link of links) output.append(document.createElement('br'), link);
+                } else output.textContent = form.dataset.suggestionsEmpty;
+                output.hidden = false;
+            } catch {
+                if (controller === request) {
+                    output.textContent = form.dataset.suggestionsUnavailable;
+                    output.hidden = false;
+                }
+            } finally {
+                clearTimeout(timeout);
+            }
+        }, 650);
+    };
+    input.addEventListener('input', refresh);
+    input.addEventListener('compositionend', refresh);
+    form.addEventListener('submit', clear);
+    refresh();
+}
+
+const ticketDraft = document.querySelector('[data-support-suggestions]');
+if (ticketDraft?.dataset.supportSuggestions !== undefined) enableGuideSuggestions(ticketDraft);
+
 document.querySelector('[data-support-guide]')?.addEventListener('submit', async event => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -26,15 +137,13 @@ document.querySelector('[data-support-guide]')?.addEventListener('submit', async
     const button = form.querySelector('button');
     button.disabled = true;
     try {
-        const dataToSend = new FormData(form);
-        if (form.dataset.topic) dataToSend.set('previous_topic', form.dataset.topic);
+        const dataToSend = supportQuestion(form);
         const reply = await fetch(location.pathname, {
             method: 'POST', body: dataToSend, credentials: 'same-origin',
             headers: { Accept: 'application/json' },
         });
         if (!reply.ok) throw new Error();
         const {data} = await reply.json();
-        form.dataset.topic = data.source || '';
         const turn = document.createElement('p');
         if (data.ai) {
             turn.append(form.dataset.ai + ': ');
@@ -45,10 +154,12 @@ document.querySelector('[data-support-guide]')?.addEventListener('submit', async
         output.append(turn);
         while (output.children.length > 8) output.firstElementChild.remove();
         form.elements.body.value = '';
+        if (addGuideSource(form, turn, data)) return;
         if (form.dataset.knowledge && (data.article || data.source)) {
             const link = document.createElement('a');
             const target = new URL(form.dataset.knowledge, location.href);
-            if (target.origin === location.origin) {
+            const page = new URL(location.href || location.pathname, target);
+            if (target.origin === page.origin && /^https?:$/.test(target.protocol)) {
                 target.hash = data.article ? 'article-' + data.article.id : 'faq-' + data.source;
                 link.href = target.href;
                 link.textContent = form.dataset.source + (data.article ? ': ' + data.article.title : '');
@@ -92,8 +203,7 @@ async function sendSupportChat(form) {
         log.scrollTop = log.scrollHeight;
         return {bubble, content};
     };
-    const dataToSend = new FormData(form);
-    if (form.dataset.topic) dataToSend.set('previous_topic', form.dataset.topic);
+    const dataToSend = supportQuestion(form);
     message('user', form.dataset.you, question);
     const pending = message('pending', form.dataset.assistant, form.dataset.pending);
     form.dataset.sending = '1';
@@ -112,8 +222,7 @@ async function sendSupportChat(form) {
         if (data.ai) appendSupportEmphasis(pending.content, data.text);
         else pending.content.textContent = data.text;
         pending.bubble.className = 'cs-chat-message cs-chat-assistant';
-        form.dataset.topic = data.source || '';
-        if (data.article || data.source) {
+        if (!addGuideSource(form, pending.bubble, data) && (data.article || data.source)) {
             const target = new URL(form.dataset.knowledge, location.href);
             if (target.origin === location.origin) {
                 target.hash = data.article ? 'article-' + data.article.id : 'faq-' + data.source;

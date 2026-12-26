@@ -81,14 +81,29 @@ final class SupportCenterController
             return redirect()->route('clubunio.platform.support', $this->inboxFilters($request) + ['ticket' => $fields['ticket']])
                 ->with('erpnext_result', $ok ? 'linked' : 'attention');
         }
+        if ($request->isMethod('POST') && $request->input('operation') === 'suggest') {
+            $input = $request->validate(['body'=>'required|string|max:160','surface'=>'nullable|string|in:web,app']);
+            $preferred = $input['surface'] ?? ($request->attributes->has('mobile.actor') ? 'app' : 'web');
+            $suggestions = app(\App\ClubUnio\Services\HelpSuggestions::class)->suggest($input['body'],$locale,$preferred);
+            return response()->json(['data'=>compact('suggestions')])->header('Cache-Control','private, no-store');
+        }
         if ($request->isMethod('POST') && $request->input('operation') === 'ask') {
-            $input = $request->validate(['body' => 'required|string|max:500', 'previous_topic' => ['nullable','string',Rule::in(\App\ClubUnio\Services\SupportGuide::TOPICS)]]);
+            $input = $request->validate(['body' => 'required|string|max:500', 'previous_topic' => ['nullable','string',Rule::in(\App\ClubUnio\Services\SupportGuide::TOPICS)],
+                'surface'=>'nullable|string|in:app,web',
+                'previous_guide'=>['nullable','string','max:104','regex:/^(web|app):[a-z0-9_-]+$/D']]);
             $knowledgeAnswer = app(\App\ClubUnio\Services\ClubKnowledgeAnswer::class)->answer($input['body'],$club,$staff,$platform,$locale);
             if ($knowledgeAnswer !== null) return response()->json(['data'=>$knowledgeAnswer])->header('Cache-Control','private, no-store');
             $article = $this->access->findArticle($input['body'], $club, $staff, $platform, $locale);
+            $preferred = $input['surface'] ?? ($request->attributes->has('mobile.actor') ? 'app' : 'web');
+            $previous = $input['previous_guide'] ?? (isset($input['previous_topic']) ? $preferred.':'.$input['previous_topic'] : null);
             $answer = $article
                 ? ['text' => $article->body, 'source' => null, 'article' => ['id' => $article->id, 'title' => $article->title], 'ai' => false]
-                : app(\App\ClubUnio\Services\SupportGuide::class)->answer($input['body'], $locale, $input['previous_topic'] ?? null, $club ? Tenant::findOrFail($club) : null, $actor);
+                : app(\App\ClubUnio\Services\HelpSuggestions::class)->answer($input['body'],$locale,$preferred,$previous)
+                    ?? app(\App\ClubUnio\Services\SupportGuide::class)->answer($input['body'], $locale, $input['previous_topic'] ?? null, $club ? Tenant::findOrFail($club) : null, $actor);
+            if (isset($answer['guide'])) {
+                $answer = app(\App\ClubUnio\Services\SupportGuide::class)->libraryAnswer($answer,$locale,
+                    $club ? Tenant::findOrFail($club) : null,$actor);
+            }
             return response()->json(['data' => $answer])->header('Cache-Control', 'private, no-store');
         }
         if ($request->isMethod('POST')) {

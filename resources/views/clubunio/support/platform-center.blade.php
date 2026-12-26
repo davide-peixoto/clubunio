@@ -89,5 +89,7 @@
 @else
     @include('clubunio.support.assistant', ['knowledgeUrl' => route('clubunio.platform.support', ['tab' => 'knowledge'])])
 @endif
-<script src="{{ asset('js/clubunio-support.js') }}?v=workspace-2" defer></script>
+<script src="{{ asset('js/clubunio-support.js') }}?v=guide-suggestions-1" defer
+        data-surface="{{ $surface }}" data-web="{{ trans('support-wiki.web') }}" data-app="{{ trans('support-wiki.app') }}"
+        data-new-tab="{{ trans('help_suggestions.new_tab') }}"></script>
 @endsection
