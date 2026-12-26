@@ -76,6 +76,9 @@
 @elseif($tab === 'dashboard')
     @include('clubunio.support.platform-dashboard')
 @elseif($tab === 'knowledge')
+    @if(!empty($helpLibrary))
+        @include('clubunio.support.help-library', $helpLibrary)
+    @endif
     @if(!empty($clubKnowledge))
         @include('clubunio.support.club-knowledge', $clubKnowledge)
     @endif
@@ -86,5 +89,5 @@
 @else
     @include('clubunio.support.assistant', ['knowledgeUrl' => route('clubunio.platform.support', ['tab' => 'knowledge'])])
 @endif
-<script src="{{ asset('js/clubunio-support.js') }}?v=workspace-1" defer></script>
+<script src="{{ asset('js/clubunio-support.js') }}?v=workspace-2" defer></script>
 @endsection

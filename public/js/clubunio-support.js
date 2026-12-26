@@ -1,4 +1,4 @@
-if (/^#(?:faq-[a-z-]+|article-(?:[0-9]+|wiki-(?:de|en)|kb-[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}))$/.test(location.hash)) {
+if (/^#(?:faq-[a-z0-9_-]+|article-(?:[0-9]+|wiki-(?:de|en)|kb-[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}))$/.test(location.hash)) {
     const source = document.getElementById(location.hash.slice(1));
     if (source instanceof HTMLDetailsElement) source.open = true;
 }

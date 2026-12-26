@@ -187,6 +187,79 @@ SQL);
         $post('category',['category'=>'X'])->assertForbidden();
     }
 
+    public function test_library_editor_has_complete_localized_labels_for_both_languages(): void
+    {
+        $de = require lang_path('de/help_library.php');
+        $en = require lang_path('en/help_library.php');
+        $this->assertSame(array_keys($de),array_keys($en));
+        foreach (['de'=>$de,'en'=>$en] as $locale=>$catalogue) {
+            foreach ($catalogue as $key=>$value) {
+                $this->assertNotSame('',trim($value));
+                $this->assertSame($value,trans('help_library.'.$key,locale:$locale));
+            }
+        }
+    }
+
+    public function test_help_library_keeps_reviews_private_and_withdraws_even_the_static_login_fallback(): void
+    {
+        $url = $this->wikiSession();
+        $db = DB::connection('clubunio');
+        $db->unprepared(<<<'SQL'
+INSERT INTO clubora.platform_admins VALUES (2,1);
+CREATE TABLE clubora.platform_changes(tenant_id integer,actor_id integer,action text,details text);
+CREATE TABLE clubora.help_library(surface text,locale text,guide_key text,revision integer,position integer,
+    payload text,state text,author_id integer,reviewer_id integer,created_at text DEFAULT CURRENT_TIMESTAMP,
+    updated_at text DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(surface,locale,guide_key,revision));
+CREATE UNIQUE INDEX clubora.help_library_live ON help_library(surface,locale,guide_key) WHERE state='published';
+CREATE UNIQUE INDEX clubora.help_library_edit ON help_library(surface,locale,guide_key) WHERE state IN ('draft','pending','approved');
+SQL);
+        $this->mock(\App\ClubUnio\Services\PlatformWikiReader::class)->shouldReceive('fetch')->andReturn([]);
+        foreach (['de','en'] as $locale) {
+            $guide = trans('support-web-guides.login', locale: $locale);
+            $guide['title'] = "Library baseline $locale";
+            $db->table('clubora.help_library')->insert([
+                'surface'=>'web','locale'=>$locale,'guide_key'=>'login','revision'=>1,'position'=>1,
+                'payload'=>json_encode($guide, JSON_THROW_ON_ERROR),'state'=>'published',
+            ]);
+        }
+        $params = ['library_lang'=>'de','library_surface'=>'web','guide_key'=>'login'];
+        $editor = $url.'&'.http_build_query($params);
+        $post = fn($step,$revision,$input=[]) => $this->post($url, [
+            'operation'=>'help_library','step'=>$step,'revision'=>$revision,
+        ] + $params + $input);
+        $articles = fn($locale='de',$search=null) => app(\App\ClubUnio\Services\SupportKnowledge::class)
+            ->articles($locale,'web',$search);
+        $draft = [
+            'title'=>'Revised login instructions','intro'=>'<b>Private draft</b>',
+            'steps'=>[
+                ['title'=>'Open','body'=>'Open the login page.'],
+                ['title'=>'Authenticate','body'=>'Use your registered passkey.'],
+                ['title'=>'Confirm','body'=>'Check your account name.'],
+            ],
+            'notes'=>"First note\nSecond note",
+        ];
+        $this->get($editor)->assertOk()->assertSee('help_library')->assertSee('Library baseline de');
+        $post('save',1,$draft)->assertRedirect();
+        $post('save',1,$draft)->assertStatus(409);
+        $this->get($editor)->assertOk()->assertSee($draft['intro'])->assertDontSee($draft['intro'],false);
+        $post('submit',2)->assertRedirect();
+        $post('approve',2)->assertForbidden();
+        $this->assertSame('Library baseline de',$articles()['login']['title']);
+        $this->assertSame([],$articles('de',$draft['title']));
+        $this->wikiSession(2);
+        $post('approve',2)->assertRedirect();
+        $this->assertSame('Library baseline de',$articles()['login']['title']);
+        $post('publish',2)->assertRedirect();
+        $live = $articles('de','Second note')['login'];
+        $this->assertSame($draft['title'],$live['title']);
+        $this->assertStringContainsString($draft['intro'],$live['body']);
+        $this->assertSame($draft['steps'],$live['steps']);
+        $this->assertSame(['First note','Second note'],$live['notes']);
+        $post('withdraw',2)->assertRedirect();
+        $this->assertArrayNotHasKey('login',$articles());
+        $this->assertSame('Library baseline en',$articles('en')['login']['title']);
+    }
+
     public function test_editor_is_private_localized_and_recovers_conflicting_text(): void
     {
         $url = $this->wikiSession();

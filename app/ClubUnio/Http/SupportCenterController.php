@@ -31,6 +31,10 @@ final class SupportCenterController
         }
         $db = DB::connection('clubunio');
         $platformWeb = $platform && !$request->expectsJson();
+        if ($request->isMethod('POST') && $request->input('operation') === 'help_library') {
+            abort_unless($platformWeb, 403);
+            return app(\App\ClubUnio\Services\HelpLibrary::class)->handle($request, $actor);
+        }
         if ($request->isMethod('POST') && $request->input('operation') === 'club_knowledge') {
             abort_unless($platformWeb, 403);
             return app(\App\ClubUnio\Services\ClubKnowledge::class)->handle($request, $actor);
@@ -290,6 +294,9 @@ final class SupportCenterController
             }
         }
         $data = compact('articles','rows','posts','selected','staff','platform','club','updates','faq','surface');
+        if ($request->expectsJson() && $surface === 'app') {
+            $data['module_help'] = app(\App\ClubUnio\Services\SupportModuleContext::class)->appIndex($faq);
+        }
         $data['diagnosticsAvailable'] = $club !== null && !$platform;
         if ($clubWeb) $data += compact('tab', 'filters');
         if ($staff || $platform) {
@@ -311,6 +318,7 @@ final class SupportCenterController
         if ($platformWeb) $data += compact('actor', 'tab', 'filters');
         if ($platformWeb && $tab === 'knowledge') {
             $data['clubKnowledge'] = app(\App\ClubUnio\Services\ClubKnowledge::class)->workspace($request,$actor,$locale);
+            $data['helpLibrary'] = app(\App\ClubUnio\Services\HelpLibrary::class)->workspace($request,$actor,$locale);
         }
         if ($platformWeb && $tab === 'dashboard') {
             $data['metrics'] = app(\App\ClubUnio\Services\PlatformSupportMetrics::class)->dashboard();

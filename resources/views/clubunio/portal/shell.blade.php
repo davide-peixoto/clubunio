@@ -102,8 +102,8 @@
                     @endforeach
                 </div>
             @endforeach
-            @if($portalSession && config('clubunio-support.enabled'))
-                <a href="{{ route('clubunio.support.center', ['club' => $tenant->id]) }}">@svg('heroicon-o-question-mark-circle') <span>{{ trans('support.title') }}</span></a>
+            @if(isset($portalHelp) && ($portalSession || (isset($portalModule) && auth('clubunio')->check())))
+                <a href="{{ $portalHelp['url'] }}" title="{{ $portalHelp['label'] }}" aria-label="{{ $portalHelp['label'] }}">@svg('heroicon-o-question-mark-circle') <span>{{ trans('support.title') }}</span></a>
             @endif
         </nav>
     </aside>

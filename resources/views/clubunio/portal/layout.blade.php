@@ -15,17 +15,23 @@
     @stack('head')
 @include('clubunio.brand.head')</head>
 <body>
+    @php
+        $portalHelp = config('clubunio-support.enabled')
+            ? app(\App\ClubUnio\Services\SupportModuleContext::class)->link(
+                isset($tenant) ? route('clubunio.support.center', ['club' => $tenant->id]) : url('/help')
+            ) : null;
+    @endphp
     @isset($tenant)
         @include('clubunio.portal.shell')
     @else
         <header class="portal-header">@include('clubunio.brand.logo')</header>
         <main>@yield('content')</main>
     @endisset
-    @if(config('clubunio-support.enabled') && !isset($portalModule))
+    @if($portalHelp && !isset($portalModule))
         <script src="{{ asset('js/clubunio-help-widget.js').'?v=workspace-1' }}"
             data-close-label="{{ trans('support.close_panel') }}"
-            data-support-url="{{ isset($tenant) ? route('clubunio.support.center', ['club' => $tenant->id]) : url('/help') }}"
-            data-support-label="{{ trans('support.title') }}"></script>
+            data-support-url="{{ $portalHelp['url'] }}"
+            data-support-label="{{ $portalHelp['label'] }}"></script>
     @endif
 @include('clubunio.session-activity')
 </body>
