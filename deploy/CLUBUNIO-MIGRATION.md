@@ -1,5 +1,13 @@
 # ClubUnio migration work packages
 
+## 26.12.2026 – SSO auf der Website
+
+Release `71b0e199721f4773a2fd84a4b335405b` in `/root/clubunio-releases/website-sso-20261226`.
+DE und EN beschreiben verbindliches Single Sign-On für Web, App und ERP.
+Nur die drei Startseiten ändern. Keine Migration oder Änderung an Login und
+CRM. Formular bytegenau vergleichen. Nachweise in apply.json, deployed.json
+und public-check.json. Rückweg über PROD-Gate mit den Vorversionen aus before/.
+
 ## 26.12.2026 – Öffentliche Website DE/EN
 
 Release `5018402e5e59415da502e9349943331d` unter `/root/clubunio-releases/website-update-20261226`.
