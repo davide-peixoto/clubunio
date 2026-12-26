@@ -78,22 +78,67 @@ SQL);
         $this->get('/platform/support/sign-in')->assertOk()->assertSee('Keine offenen Anmeldeanfragen.');
     }
 
-    private function wikiSession(): string
+    private function wikiSession(int $id = 1): string
     {
         $url = 'https://dev.clubunio.ch/platform/support?tab=knowledge';
         config(['app.url'=>'https://dev.clubunio.ch']);
         config(['clubunio-platform-oidc.enabled'=>true, 'clubunio-platform-oidc.legacy_allowed'=>false,
             'clubunio-platform-oidc.origin'=>'https://dev.clubunio.ch', 'clubunio-platform-oidc.mfa_acr'=>'synthetic-mfa',
-            'clubunio-platform-oidc.client'=>'clubunio-platform-dev', 'clubunio-platform-oidc.subjects'=>['test-subject'=>1],
+            'clubunio-platform-oidc.client'=>'clubunio-platform-dev', 'clubunio-platform-oidc.subjects'=>['test-subject'=>1,'reviewer'=>2],
             'clubunio-role-mfa.enabled'=>false, 'clubunio-keycloak-backchannel.enabled'=>false,
             'clubunio-keycloak-backchannel.state_enforced'=>false]);
         $db = DB::connection('clubunio');
-        $db->statement('CREATE TABLE clubora.account_security (account_id integer, session_version integer)');
-        $owner = Account::findOrFail(1);
-        $proof = ['id'=>1, 'level'=>'synthetic-mfa', 'issued_at'=>time(), 'auth_time'=>time(),
+        $db->statement('CREATE TABLE IF NOT EXISTS clubora.account_security (account_id integer, session_version integer)');
+        $owner = Account::findOrFail($id);
+        $proof = ['id'=>$id, 'level'=>'synthetic-mfa', 'issued_at'=>time(), 'auth_time'=>time(),
             'stamp'=>app(\App\ClubUnio\Services\AccountSecurity::class)->stamp($owner)];
         $this->actingAs($owner, 'platform')->withSession(['platform.oidc.expires'=>time()+300, 'platform.oidc.assurance'=>$proof]);
         return $url;
+    }
+
+    public function test_only_independently_reviewed_club_versions_reach_the_selected_staff(): void
+    {
+        $url = $this->wikiSession();
+        config(['clubunio-owner-erpnext.enabled'=>true,'clubunio-owner-erpnext.origin'=>'https://example.invalid',
+            'clubunio-owner-erpnext.namespace'=>'pilot']);
+        $db = DB::connection('clubunio');
+        $db->unprepared(<<<'SQL'
+INSERT INTO clubora.platform_admins VALUES (2,1);
+CREATE TABLE clubora.platform_changes (tenant_id integer,actor_id integer,action text,details text);
+CREATE TABLE clubora.platform_erpnext_customers (tenant_id integer,status text,origin text,reference text);
+INSERT INTO clubora.platform_erpnext_customers VALUES (1,'linked','https://example.invalid','clubunio:owner:pilot:tenant:1');
+CREATE TABLE clubora.support_wiki_releases (tenant_id integer,locale text,version text,title text,body text,
+    submitted_by integer,approved_by integer,state text,changed_at text);
+SQL);
+        $page = ['title'=>'Club draft','body'=>'Selected staff only'];
+        $hash = hash('sha256',"Club draft\0Selected staff only");
+        $reader = $this->mock(\App\ClubUnio\Services\PlatformWikiReader::class);
+        $reader->shouldReceive('fetch')->andReturn(['club_staff'=>$page,'platform'=>['title'=>'Secret','body'=>'Internal']]);
+        $editor = $this->mock(\App\ClubUnio\Services\PlatformWikiEditor::class);
+        $editor->shouldReceive('available')->andReturn(true);
+        $editor->shouldReceive('save')->once()->with('dev','test-subject',\Mockery::any())->andReturn('saved');
+        $editor->shouldReceive('save')->times(3)->with('dev','reviewer',\Mockery::any())->andReturn('failed','saved','saved');
+        $base = ['operation'=>'wiki_release','tenant'=>1,'locale'=>'de','version'=>$hash,'body'=>'Forged'];
+        $post = fn($step,$args=[])=>$this->post($url,['step'=>$step]+$args+$base);
+        $service = app(\App\ClubUnio\Services\SupportWikiReleases::class);
+        $post('submit',['tenant'=>2])->assertForbidden();
+        $post('submit',['version'=>str_repeat('0',64)])->assertSessionHas('wiki_notice','stale');
+        $post('submit')->assertRedirect();
+        $post('approve')->assertForbidden();
+        $this->assertNull($service->visible(1,'de',null));
+        $this->wikiSession(2);
+        $post('approve')->assertSessionHas('wiki_notice','denied');
+        $post('approve')->assertSessionHas('wiki_notice','done');
+        $this->assertNull($service->visible(1,'de',null));
+        $post('publish')->assertSessionHas('wiki_notice','done');
+        $this->assertSame($page['body'],$service->visible(1,'de','staff')->body);
+        $this->assertNull($service->visible(2,'de',null));
+        $this->assertNull($service->visible(1,'en',null));
+        $this->assertNull($service->visible(1,'de','other'));
+        $this->get($url.'&wiki_locale=de')->assertOk()->assertSee('wiki_release')->assertDontSee('platform_wiki.');
+        $post('withdraw')->assertSessionHas('wiki_notice','done');
+        $this->assertNull($service->visible(1,'de',null));
+        $this->assertSame(4,$db->table('clubora.platform_changes')->count());
     }
 
     public function test_editor_is_private_localized_and_recovers_conflicting_text(): void

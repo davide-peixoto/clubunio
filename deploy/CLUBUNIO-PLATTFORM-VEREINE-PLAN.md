@@ -4,6 +4,11 @@
 
 **Erstes Ziel** ist ein durchgängiger Supportfall. Die Geschäftsstelle meldet ein Problem an ClubUnio. Der Plattform-Support bearbeitet es im Betreiber-ERP, gibt eine Antwort für diesen Verein frei und verlinkt eine geprüfte Anleitung. Beim nächsten Auftreten findet die Geschäftsstelle die Lösung direkt in der Hilfe. Dieser Weg soll auch für Vereine ohne eigenes ERP funktionieren.
 
+**Vierter Pilotschritt am 26.12.2026** · [Zuweisung und Wiki-Veröffentlichung](CLUBUNIO-SUPPORT-FREIGABE-20261226.md).
+Neue SVS-Eskalationen werden auf der Plattform zugewiesen. Für die erste
+reguläre Vereinsveröffentlichung eine aktuelle Sprachfassung einreichen und
+durch eine zweite Person prüfen lassen. Auf DEV fehlt dafür noch ein zweites Konto.
+
 **Dritter Pilotschritt am 26.12.2026** · [SV Sissach und zentrale Redaktion](CLUBUNIO-SUPPORT-SVS-20261226.md).
 Nach der [Einrichtung der Fallrechte und Reaktionsziele](CLUBUNIO-SUPPORT-KB-ACCESS-20261226.md)
 sind die aktiven SV-Sissach-Instanzen mit getrennten Kunden verbunden.

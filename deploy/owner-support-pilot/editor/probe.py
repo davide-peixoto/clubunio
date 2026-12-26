@@ -11,7 +11,7 @@ import time
 from nacl.secret import SecretBox
 
 sys.path.insert(0, "/srv")
-from wiki_editor import connect, frappe, page, require, save, username, version
+from wiki_editor import connect, frappe, page, require, review, save, username, version
 
 env = os.environ["CU_WIKI_ENV"]
 box = SecretBox(Path("/run/editor.key").read_bytes())
@@ -42,6 +42,44 @@ def encrypted(request):
 
 
 for editor in editors:
+    for locale in ("de", "en"):
+        connect(env)
+        try:
+            user = username(editor)
+            doc, space = page(user, "club_staff", locale)
+            candidate = dict(env=env, editor=editor, id=secrets.token_hex(16), time=int(time.time()),
+                             locale=locale, scope="club_staff", action="review", version=version(doc.title, doc.content))
+            expected_status = 403 if doc.modified_by == user else 200
+            before = doc.modified, space.main_revision
+        finally:
+            frappe.db.rollback()
+            frappe.destroy()
+        raw = encrypted(candidate)
+        result = post(raw, expected_status)
+        if expected_status == 200:
+            require(result == {k:candidate[k] for k in ("id","env","locale","scope","version","action")})
+        post(raw, 403)
+        for overrides, expected in (({"version":"0"*64},409), ({"scope":"platform"},403),
+                                    ({"title":"Mixed"},403), ({"action":"approve"},403)):
+            post(encrypted({**candidate, "id":secrets.token_hex(16), **overrides}), expected)
+        connect(env)
+        try:
+            doc, space = page(user, "club_staff", locale)
+            require(before == (doc.modified, space.main_revision))
+            changed = save(user, dict(candidate, title=doc.title, body=doc.content + "\n\nReview probe."))
+            try:
+                review(user, dict(candidate, version=changed))
+            except ValueError:
+                pass
+            else:
+                raise RuntimeError("Self-review accepted")
+            for peer in editors:
+                if peer != editor:
+                    require(review(username(peer), dict(candidate, version=changed)) == changed)
+        finally:
+            frappe.db.rollback()
+            frappe.destroy()
+
     connect(env)
     try:
         doc, space = page(username(editor), "platform", "de")

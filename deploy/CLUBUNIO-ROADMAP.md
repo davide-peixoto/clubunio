@@ -28,7 +28,11 @@ bleiben getrennt. Für den Support braucht der Verein kein eigenes ERP.
   von getrennten Testpersonen beantwortet und freigegeben, in der Geschäftsstelle
   geprüft und abgeschlossen. Die beiden Worker verarbeiten
   Aufträge. Die Plattformredaktion kann Wiki-Entwürfe in DE und EN speichern.
-- [ ] **SUP-01/02 · ERPNext Support.** Persönliche Supportrolle, Stellvertretung
+- [x] **Vierter Einrichtungsschritt.** [Zuweisung, Wartung und Wiki-Freigabe](CLUBUNIO-SUPPORT-FREIGABE-20261226.md)
+  auf DEV und Stage eingerichtet. Neue Eskalationen von SV Sissach gehen
+  an das bestätigte Plattformkonto. Zwei von 89 Aufgaben laufen gezielt.
+  Die Veröffentlichung ist nach Fassung, Sprache und Verein getrennt.
+- [ ] **SUP-01/02 · ERPNext Support.** Persönliche ERP-Rolle, Stellvertretung
   und Antwortvorlagen einrichten. Rechte für Bearbeitung und Veröffentlichung trennen.
   Den Ablauf mit den persönlich zugeordneten Konten abnehmen.
 - [ ] **KB-01/02 · Knowledge Base.** Frappe Wiki als zentrale Redaktion prüfen.

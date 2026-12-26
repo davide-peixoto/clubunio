@@ -1,5 +1,13 @@
 # ClubUnio migration work packages
 
+## 26.12.2026 – Plattformzuweisung und Veröffentlichungen
+
+[Freigabe und Betrieb](CLUBUNIO-SUPPORT-FREIGABE-20261226.md). Je eine neue
+Tabelle für Wiki-Fassungen in DEV und Stage. Zuerst Transaktionsprobe,
+dann Anlage und Laufzeitprüfung. Je neun Anwendungsdateien, getrennte
+Kontobindungen und zwei Timer auf dem gemeinsamen Test-Pi. Alle
+Veröffentlichungsproben zurückgerollt. Keine PROD-Änderung.
+
 ## 26.12.2026 – SV Sissach, ERP-Worker und Wiki-Redaktion
 
 [Betriebsnachweis und Rückweg](CLUBUNIO-SUPPORT-SVS-20261226.md). DEV 4 und

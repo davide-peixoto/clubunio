@@ -38,6 +38,35 @@ final class PlatformWiki
         return [$env, $subjects[0]];
     }
 
+    public function release(Request $request, Account $actor)
+    {
+        $locale = $request->input('locale');
+        abort_unless($request->isMethod('POST') && is_string($locale)
+            && ($identity = $this->identity($request, $actor, $locale)), 403);
+        [$env,$subject] = $identity;
+        $data = $request->validate(['tenant'=>'required|integer|min:1','step'=>'required|in:submit,approve,publish,withdraw',
+            'locale'=>'required|in:de,en','version'=>'required|string|regex:/\A[a-f0-9]{64}\z/']);
+        $page = null;
+        $target = route('clubunio.platform.support',['tab'=>'knowledge','wiki_locale'=>$locale]);
+        if ($data['step'] !== 'withdraw') {
+            try {
+                $page = app(PlatformWikiReader::class)->fetch($env,$locale,$subject)['club_staff'] ?? null;
+                if (!$page || PlatformWikiEditor::version($page['title'],$page['body']) !== $data['version']) {
+                    return redirect($target)->with('wiki_notice','stale');
+                }
+                if ($data['step'] !== 'submit') {
+                    $review = app(PlatformWikiEditor::class)->save($env,$subject,[
+                        'scope'=>'club_staff','locale'=>$locale,'action'=>'review','version'=>$data['version']]);
+                    if ($review !== 'saved') return redirect($target)->with('wiki_notice','denied');
+                }
+            } catch (\Throwable) {
+                return redirect($target)->with('wiki_notice','denied');
+            }
+        }
+        app(SupportWikiReleases::class)->change((int)$actor->id,$data,$page);
+        return redirect($target)->with('wiki_notice','done');
+    }
+
     public function save(Request $request, Account $actor)
     {
         $language = $request->input('locale');

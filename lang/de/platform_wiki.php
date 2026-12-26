@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'release' => 'Vereinsvorlage freigeben',
+    'rules' => 'Nur das zuständige Vereinsteam sieht die veröffentlichte Fassung. Eine zweite Person prüft und veröffentlicht. Wer zuletzt bearbeitet oder eingereicht hat, kann nicht freigeben.',
+    'draft' => 'Entwurf',
+    'pending' => 'In Prüfung',
+    'approved' => 'Freigegeben',
+    'published' => 'Veröffentlicht',
+    'submit' => 'Zur Prüfung einreichen',
+    'approve' => 'Fassung freigeben',
+    'publish' => 'Für diesen Verein veröffentlichen',
+    'withdraw' => 'Zurückziehen',
+    'done' => 'Der Status der Vereinsvorlage wurde aktualisiert.',
+    'denied' => 'Die unabhängige Prüfung konnte nicht bestätigt werden. Die bisherige Fassung bleibt unverändert.',
+    'stale' => 'Die eingereichte Fassung ist nicht mehr aktuell oder nicht verfügbar. Prüfe den Entwurf erneut.',
     'title' => 'Frappe Wiki',
     'scope' => 'Zentrale Redaktion für interne Entwürfe. Änderungen bleiben im Wiki und sind für Vereine nicht sichtbar.',
     'de' => 'Deutsch',

@@ -56,6 +56,10 @@ final class SupportCenterController
             $response->headers->set('Content-Disposition', $response->headers->makeDisposition('attachment', $file->filename, 'attachment'));
             return $response;
         }
+        if ($request->isMethod('POST') && $request->input('operation') === 'wiki_release') {
+            abort_unless($platformWeb, 403);
+            return app(\App\ClubUnio\Services\PlatformWiki::class)->release($request, $actor);
+        }
         if ($request->isMethod('POST') && $request->input('operation') === 'wiki_draft') {
             abort_unless($platformWeb, 403);
             return app(\App\ClubUnio\Services\PlatformWiki::class)->save($request, $actor);
@@ -146,7 +150,8 @@ final class SupportCenterController
                         abort_if($db->table('clubora.support_tickets')->where('source_id', $id)->exists(), 409);
                         $id = (string) Str::uuid();
                         $db->table('clubora.support_tickets')->insert(['id' => $id, 'tenant_id' => $club, 'requester_id' => $actor->id,
-                            'audience' => 'platform', 'source_id' => $ticket->id, 'subject' => $title]);
+                            'audience' => 'platform', 'source_id' => $ticket->id, 'subject' => $title,
+                            'assignee_id' => app(\App\ClubUnio\Services\SupportPilotAssignment::class)->defaultEditor($club)]);
                         $erpTicket=$id;
                     }
                 }
@@ -222,6 +227,10 @@ final class SupportCenterController
                 ->when(filled($d['q'] ?? null), fn ($q) => $q->where(fn($match)=>$match->whereLike('title', '%'.$d['q'].'%')->orWhereLike('body', '%'.$d['q'].'%')))
                 ->orderBy('title')->limit(40)->get(['id','title','body','video_url'])
             : collect();
+        if ($clubWeb && $club !== null && $staff && $tab === 'knowledge') {
+            $wiki = app(\App\ClubUnio\Services\SupportWikiReleases::class)->visible($club,$locale,$d['q'] ?? null);
+            if ($wiki) $articles->prepend((object)['id'=>'wiki-'.$locale,'title'=>$wiki->title,'body'=>$wiki->body,'video_url'=>null]);
+        }
         $surface = $d['surface'] ?? ($request->attributes->has('mobile.actor') ? 'app' : 'web');
         $faq = $request->expectsJson() || $tab === 'knowledge'
             ? app(\App\ClubUnio\Services\SupportKnowledge::class)->articles($locale, $surface, $d['q'] ?? null) : [];
@@ -293,6 +302,9 @@ final class SupportCenterController
             $data['wikiLocale'] = $request->validate(['wiki_locale'=>'sometimes|string|in:de,en'])['wiki_locale'] ?? $locale;
             $data['wikiDrafts'] = app(\App\ClubUnio\Services\PlatformWiki::class)->read($request, $actor, $data['wikiLocale']);
             $data['wikiEditor'] = $request->attributes->get('wiki_editor', false);
+            if ($data['wikiEditor']) {
+                $data['wikiReleases'] = app(\App\ClubUnio\Services\SupportWikiReleases::class)->listing($data['wikiLocale']);
+            }
         }
         return ($request->expectsJson() ? response()->json(['data' => $data]) : response()->view($view, $data))
             ->header('Cache-Control', 'private, no-store');

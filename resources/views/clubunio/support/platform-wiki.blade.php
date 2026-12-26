@@ -43,3 +43,6 @@
         <p class="sp-empty" role="status">{{ trans('platform_wiki.unavailable') }}</p>
     @endif
 </section>
+@if(!empty($wikiReleases))
+    @include('clubunio.support.wiki-release')
+@endif

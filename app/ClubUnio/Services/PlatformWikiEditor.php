@@ -36,8 +36,11 @@ class PlatformWikiEditor
         $plain = sodium_crypto_secretbox_open(substr($raw, 24), substr($raw, 0, 24), $key);
         if ($plain === false) return 'failed';
         $ack = json_decode($plain, true, 5, JSON_THROW_ON_ERROR);
-        foreach (['id'=>$id, 'env'=>$env, 'locale'=>$draft['locale'], 'scope'=>$draft['scope'],
-            'version'=>self::version($draft['title'], $draft['body'])] as $field => $value) {
+        $expected = ['id'=>$id, 'env'=>$env, 'locale'=>$draft['locale'], 'scope'=>$draft['scope']];
+        $expected += ($draft['action'] ?? '') === 'review'
+            ? ['version'=>$draft['version'],'action'=>'review']
+            : ['version'=>self::version($draft['title'], $draft['body'])];
+        foreach ($expected as $field => $value) {
             if (($ack[$field] ?? null) !== $value) return 'failed';
         }
         return 'saved';

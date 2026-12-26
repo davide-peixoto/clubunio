@@ -79,6 +79,38 @@ an exakt zwei Rollen und den unveränderten Ausgangstext gebunden.
 Alle drei Befehle wurden für DEV und erneut mit `stage` für Stage erfolgreich
 ausgeführt. Die Probe verändert keine vorhandenen Texte dauerhaft.
 
+## Zweitprüfung der Vereinsvorlage
+
+Der Editor-Endpunkt akzeptiert zusätzlich eine reine Prüfanforderung.
+Die verschlüsselte Anfrage enthält `id`, `time`, `env`, `editor`,
+`locale`, `scope=club_staff`, `action=review` und den Versionswert
+`version` aus Titel, Nullbyte und Text (SHA-256). Titel und Text sind
+bei dieser Aktion unzulässig. Die Prüfung kontrolliert die aktuelle
+Bearbeitungsberechtigung und sperrt den Bereich und das Dokument für
+die Dauer der Prüfung. Eine veraltete Version ergibt 409. Die zuletzt
+ändernde Identität, ungültige Rollen, andere Bereiche und Wiederholungen
+werden mit 403 abgewiesen. Die verschlüsselte Bestätigung bindet ID,
+Umgebung, Aktion, Bereich, Sprache und Version. Die Datenbanktransaktion
+wird zurückgerollt. Die eigentliche Freigabe und Zielauswahl liegen in
+ClubUnio. Bei einem Fehler ist keine Freigabe zulässig.
+
+Die erweiterte Prüfung `probe` testet beide Sprachen, die Trennung der
+Nachrichtenarten, eine Selbstfreigabe nach einer Teständerung im Rollback
+und auf Stage die Prüfung durch eine zweite Person. Auf den unveränderten
+Ausgangstexten bestätigte eine zusätzliche native HTTPS-Probe alle sechs
+Kombinationen aus Redaktionsidentität und Sprache. Auf DEV kann die
+einzige hinterlegte Person ihre eigenen Änderungen nicht freigeben.
+
+Vor dem Einbau wurde im privaten Release-Ordner unter `before-review`
+der bisherige Dienstcode zusammen mit einer verschlüsselten Sicherung
+beider Wiki-Datenbanken abgelegt. Die Entschlüsselung wurde geprüft.
+Nur `cu-kb-editor-dev` und danach `cu-kb-editor-stage` wurden nach dem
+Codewechsel neu gestartet und einzeln geprüft. Beim Rückweg zunächst
+neue Freigaben sperren. Bei unverändertem Code den Vorgänger aus
+`before-review/wiki_editor.py` wieder als `wiki_editor.py` installieren
+und die beiden Editorcontainer einzeln neu starten. Den lesenden Zugriff
+und den bisherigen Speicherweg mit `verify` und `https` nachprüfen.
+
 ## Entzug und Rückweg
 
 Zum sofortigen Sperren beide Editorcontainer stoppen. Bei unverändertem

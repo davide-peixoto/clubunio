@@ -93,20 +93,34 @@ def save(user, req):
     return new
 
 
+def review(user, req):
+    require(req["scope"] == "club_staff" and re.fullmatch("[0-9a-f]{64}", req["version"]))
+    doc, _ = page(user, req["scope"], req["locale"])
+    if req["version"] != version(doc.title, doc.content):
+        raise Conflict
+    require(doc.modified_by and doc.modified_by != user)
+    return req["version"]
+
+
 def response(env, raw, secret):
     box = SecretBox(secret)
     req = json.loads(box.decrypt(raw))
-    require(set(req) == {"id", "time", "env", "locale", "editor", "scope", "title", "body", "version"}
+    reviewing = req.get("action") == "review"
+    fields = {"action"} if reviewing else {"title", "body"}
+    require(set(req) == ({"id", "time", "env", "locale", "editor", "scope", "version"} | fields)
             and req["env"] == env and re.fullmatch("[0-9a-f]{32}", req["id"])
             and isinstance(req["time"], int) and abs(time.time() - req["time"]) <= 30)
     user = username(req["editor"])
     try:
         connect(env)
         require(frappe.cache.set("cu-kb:edit:" + env + ":" + req["id"], "1", nx=True, ex=90))
-        new = save(user, req)
+        new = review(user, req) if reviewing else save(user, req)
         result = dict(id=req["id"], env=env, locale=req["locale"], scope=req["scope"], version=new)
+        if reviewing:
+            result["action"] = "review"
         data = bytes(box.encrypt(json.dumps(result).encode()))
-        frappe.db.commit()
+        if not reviewing:
+            frappe.db.commit()
         return data
     finally:
         if getattr(frappe.local, "db", None):

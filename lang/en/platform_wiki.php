@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'release' => 'Club template approval',
+    'rules' => 'Only staff at the selected club can see the published version. A second person reviews and publishes it. The last editor and the submitter cannot approve it.',
+    'draft' => 'Draft',
+    'pending' => 'In review',
+    'approved' => 'Approved',
+    'published' => 'Published',
+    'submit' => 'Submit for review',
+    'approve' => 'Approve version',
+    'publish' => 'Publish for this club',
+    'withdraw' => 'Withdraw',
+    'done' => 'The club template status was updated.',
+    'denied' => 'Independent review could not be confirmed. The previous version remains unchanged.',
+    'stale' => 'This version is outdated or unavailable. Review the draft again.',
     'title' => 'Frappe Wiki',
     'scope' => 'Central workspace for internal drafts. Changes stay in the wiki and are hidden from clubs.',
     'de' => 'German',

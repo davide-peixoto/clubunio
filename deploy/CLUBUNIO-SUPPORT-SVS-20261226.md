@@ -1,5 +1,9 @@
 # SV Sissach · Supportkette und zentrale Wiki-Redaktion
 
+**Folgestand** · [Aktive Fallzuweisung, zwei Wartungsaufgaben und Wiki-Freigabe](CLUBUNIO-SUPPORT-FREIGABE-20261226.md).
+Die nachfolgenden Angaben zum offenen Bearbeitungskonto und zur Entwurfsphase
+beschreiben den früheren Teststand.
+
 26.12.2026 · [Umsetzungsplan](CLUBUNIO-PLATTFORM-VEREINE-PLAN.md) · [Vorgängerstand](CLUBUNIO-SUPPORT-KB-ACCESS-20261226.md)
 
 | Instanz | Aktiver Verein | Fall im Plattform-Support | Wiki |
