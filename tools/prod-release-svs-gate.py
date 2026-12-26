@@ -86,6 +86,15 @@ def rows(db, query, home):
 
 
 def canonical_constraint(definition):
+    # pg_dump flattens the two AND terms produced by BETWEEN. Keep the
+    # original baseline spelling only for this exact pure ERP predicate.
+    bounds = '(cardinality(modules) >= 1) AND (cardinality(modules) <= 11)'
+    modules = ('office', 'bookkeeper', 'admin', 'sales', 'purchase', 'stock',
+               'projects', 'manufacturing', 'quality', 'assets', 'erp_admin')
+    literals = ', '.join(f"'{module}'::text" for module in modules)
+    restored = f'CHECK (({bounds} AND (array_ndims(modules) = 1) AND (modules <@ ARRAY[{literals}])))'
+    if definition == restored:
+        return restored.replace(bounds, f'({bounds})')
     # PostgreSQL redistributes varchar-array -> text-array casts when pg_dump
     # is parsed on restore. Normalize only literal varchar arrays, preserving
     # every literal and varchar length; never strip arbitrary casts/checks.
