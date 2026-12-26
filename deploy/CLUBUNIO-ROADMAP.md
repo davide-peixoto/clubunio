@@ -35,6 +35,10 @@ bleiben getrennt. Für den Support braucht der Verein kein eigenes ERP.
 - [x] **Vereinswissen und Assistent für SV Sissach.** [DEV, Stage und PROD](CLUBUNIO-KNOWLEDGE-SVS-20261226.md)
   haben freie Kategorien, versionierte Artikel und drei freigegebene Anleitungen
   in DE/EN. Der Assistent zeigt für berechtigte Mitarbeitende Quelle und Fassung.
+- [x] **KB-03 · Öffentliche Anleitungen.** [Zentrale Redaktion und Modulhilfe](CLUBUNIO-HELP-LIBRARY-20261226.md)
+  auf DEV, Stage und PROD. Je Sprache sind 82 Web- und 46 App-Anleitungen
+  übernommen. 198 Webrouten führen zu passenden Hilfethemen. Die API ordnet
+  veröffentlichte Anleitungen 17 App-Modulen zu.
 - [ ] **SUP-01/02 · ERPNext Support.** Persönliche ERP-Rolle, Stellvertretung
   und Antwortvorlagen einrichten. Rechte für Bearbeitung und Veröffentlichung trennen.
   Den Ablauf mit den persönlich zugeordneten Konten abnehmen.

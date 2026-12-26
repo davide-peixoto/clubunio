@@ -76,6 +76,14 @@ ClubUnio prüft Verein, Fachrecht, Modul, Sprache und Freigabestand auch bei Suc
 
 **KB-04 · Support und KI verbinden.** Passende Anleitungen im Modul, vor der Ticketerstellung und in der Antwort vorschlagen. Quelle, Version und Link anzeigen. Erfolg über Suchanfragen ohne Treffer, Rückmeldungen und wiederkehrende Fälle prüfen. Nach KI-05 bis KI-07 nur freigegebene Quellen im aktuellen Zugriffskontext verwenden. Keine neuen externen Datenwege. Redaktion darf aus manuell anonymisierten Lösungen Entwürfe erstellen. Kein automatisches Publizieren, Antworten oder Schliessen. Ohne passende Quelle bleibt der Weg zum Support offen.
 
+**Ergebnis KB-03/04 vom 26.12.2026.** Die [öffentliche Sammlung](CLUBUNIO-HELP-LIBRARY-20261226.md)
+ist auf DEV, Stage und PROD in der ClubUnio-Plattformredaktion verfügbar.
+Für die 128 Anleitungen in DE und EN ist die Datenbank führend. Der
+Webzugang nutzt 58 Themen für 198 Routen. Die API übergibt der App einen
+Index für 17 Module. Der persönliche Abnahmelauf mit zwei Konten, die
+Geräteprüfung, Vorschläge vor der Ticketerstellung und die Aufnahme
+weiterer Vereine bleiben offen.
+
 ## ClubUnio Studio · Low-Code und No-Code
 
 **LC-01 · Plattform zuerst.** Mit den [Werkzeugen des Frappe Framework](https://frappe.io/erpnext/framework) einen internen Onboarding-Ablauf mit Formular, Aufgaben, Freigabe und Erinnerung erstellen. Als weitere Vorlagen Supporteskalation, Wissensfreigabe, Vertriebs- und Vertragsprozess, Funktionswunsch, Qualitätssicherung und Release-Checkliste planen. Bestehende Betriebs- und Releaseprüfungen bleiben verbindlich. Frappe Studio für individuelle Oberflächen auf der eingesetzten Version prüfen. Frappe Builder für Webseiten und Print Designer für Druckvorlagen getrennt bewerten.

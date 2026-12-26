@@ -1,5 +1,15 @@
 # ClubUnio migration work packages
 
+## 26.12.2026 – Öffentliche Anleitungen und Modulhilfe auf DEV, Stage und PROD
+
+[Release-Beleg und Rückweg](CLUBUNIO-HELP-LIBRARY-20261226.md).
+Release `530ec7df156d4ee8a79d90fb1b0ed1b0` ergänzt `clubunio.help_library`
+mit den 256 bereits öffentlichen Sprachfassungen als Revision 1. Alle
+Bestandstabellen blieben unverändert. Die Veröffentlichung erfolgt je Kanal
+und Sprache. Die API ergänzt `module_help` für die App. Für eine Rücknahme
+das Manifest und die gesicherten Vorgänger über das Gate prüfen, widerrufene
+Schlüssel sperren und den neuen Versionsbestand erhalten.
+
 ## 26.12.2026 – SV Sissach · Wissensbasis und Support-Assistent auf DEV, Stage und PROD
 
 [Release-Beleg, Prüfung und Rückweg](CLUBUNIO-KNOWLEDGE-SVS-20261226.md).
