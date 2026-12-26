@@ -50,6 +50,8 @@ def main():
         body=json.dumps(config,ensure_ascii=False).encode()
         operate('prod',n,body,HOME)
         operate('prod',n,body,HOME,'probe')
+        from onboard import issue
+        issue(query,job)
         result='private'
     finally:
         query(f"UPDATE clubunio.erp_master_jobs SET phase='{result}',updated_at=now() WHERE tenant_id={n} AND phase='building';")
