@@ -2,6 +2,9 @@
 
 ## Support und Knowledge Base auf DEV und Stage (26.12.2026)
 
+[SV Sissach, Hintergrunddienste und zentrale Wiki-Redaktion](deploy/CLUBUNIO-SUPPORT-SVS-20261226.md)
+beschreibt den aktuellen Testbetrieb und die Grenzen der Freigabe.
+
 [Dashboard, interne Reaktionsziele, Fallrechte und Wiki-Lesezugriff über Keycloak](deploy/CLUBUNIO-SUPPORT-KB-ACCESS-20261226.md)
 sind im Pilot eingerichtet. Die erste persönliche Zuweisung und Antwortfreigabe stehen aus.
 

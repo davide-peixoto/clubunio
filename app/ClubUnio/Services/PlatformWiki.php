@@ -6,7 +6,7 @@ use App\ClubUnio\Http\PlatformOidcController;
 use App\ClubUnio\Models\Account;
 use Illuminate\Http\Request;
 
-/** Keycloak-authenticated, request-scoped access to two internal Wiki drafts. */
+/** Keycloak-authenticated, request-scoped access to internal Wiki drafts. */
 final class PlatformWiki
 {
     private const CLIENTS = [
@@ -14,14 +14,14 @@ final class PlatformWiki
         'clubunio-platform-stage' => ['stage', 'https://stage.clubunio.com'],
     ];
 
-    public function read(Request $request, Account $actor, string $language): ?array
+    private function identity(Request $request, Account $actor, string $language): ?array
     {
         $cfg = config('clubunio-platform-oidc');
         $client = $cfg['client'] ?? '';
         if (!isset(self::CLIENTS[$client])) return null;
         [$env, $origin] = self::CLIENTS[$client];
         $proof = $request->hasSession() ? $request->session()->get('platform.oidc.assurance') : null;
-        if (!$request->routeIs('clubunio.platform.support') || !$request->isMethod('GET')
+        if (!$request->routeIs('clubunio.platform.support')
             || $request->expectsJson() || !$request->isSecure() || !$cfg['enabled']
             || $cfg['origin'] !== $origin || $request->getSchemeAndHttpHost() !== $origin
             || $cfg['issuer'] !== 'https://auth.clubunio.com/realms/clubunio'
@@ -35,8 +35,40 @@ final class PlatformWiki
         app(SupportAccess::class)->platform($request, $actor);
         $subjects = array_keys($cfg['subjects'] ?? [], (int) $actor->id, true);
         if (count($subjects) !== 1 || !is_string($subjects[0]) || $subjects[0] === '') return null;
+        return [$env, $subjects[0]];
+    }
+
+    public function save(Request $request, Account $actor)
+    {
+        $language = $request->input('locale');
+        abort_unless($request->isMethod('POST') && is_string($language)
+            && ($identity = $this->identity($request, $actor, $language)), 403);
+        [$env, $subject] = $identity;
+        $draft = $request->validate([
+            'scope'=>'required|string|in:platform,club_staff', 'locale'=>'required|string|in:de,en',
+            'version'=>'required|string|regex:/\A[a-f0-9]{64}\z/',
+            'title'=>'required|string|max:160|not_regex:/[\x00-\x1F]/',
+            'body'=>'required|string|max:10000|not_regex:/[\x00-\x08\x0B\x0C\x0E-\x1F]/',
+        ]);
+        $draft['body'] = str_replace(["\r\n", "\r"], "\n", $draft['body']);
         try {
-            return app(PlatformWikiReader::class)->fetch($env, $language, $subjects[0]);
+            $status = app(PlatformWikiEditor::class)->save($env, $subject, $draft);
+        } catch (\Throwable) {
+            $status = 'failed';
+        }
+        $target = route('clubunio.platform.support', ['tab'=>'knowledge', 'wiki_locale'=>$language]);
+        if ($status === 'saved') return redirect($target)->with('wiki_saved', $draft['scope']);
+        return response()->view('clubunio.support.wiki-recovery', compact('actor','draft','target','status'),
+            $status === 'conflict' ? 409 : 503)->header('Cache-Control', 'private, no-store');
+    }
+
+    public function read(Request $request, Account $actor, string $language): ?array
+    {
+        if (!$request->isMethod('GET') || !($identity = $this->identity($request, $actor, $language))) return null;
+        [$env, $subject] = $identity;
+        try {
+            $request->attributes->set('wiki_editor', app(PlatformWikiEditor::class)->available($env));
+            return app(PlatformWikiReader::class)->fetch($env, $language, $subject);
         } catch (\Throwable) {
             // Keep local help available without exposing upstream errors.
             return [];

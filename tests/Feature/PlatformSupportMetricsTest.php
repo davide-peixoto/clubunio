@@ -90,7 +90,9 @@ SQL);
         $this->assertNull($hours->minutes($to, $from));
     }
 
-    public function test_one_scoped_read_measures_first_import_and_separates_hold_replied_and_closed(): void
+    #[\PHPUnit\Framework\Attributes\TestWith(['Hold'])]
+    #[\PHPUnit\Framework\Attributes\TestWith(['On Hold'])]
+    public function test_one_scoped_read_measures_first_import_and_separates_hold_replied_and_closed(string $hold): void
     {
         $this->ticket(1, 1, '2026-12-31 15:00:00+00:00');
         $this->ticket(2);
@@ -101,7 +103,7 @@ SQL);
         $this->issues[2]['_assign'] = '["agent@example.invalid"]';
         $this->issues[3]['status'] = 'Resolved';
         $this->issues[3]['sla_resolution_date'] = '2027-01-04 10:30:00.000000';
-        $this->issues[4]['status'] = 'Hold';
+        $this->issues[4]['status'] = $hold;
         $this->issues[4]['priority'] = 'CU-P3';
         $this->issues[4]['sla_resolution_date'] = '2027-01-04 08:30:00'; // Stale on reopened case.
         DB::connection('clubunio')->table('clubora.support_tickets')->where('id', 'T-4')->update(['assignee_id' => 10]);

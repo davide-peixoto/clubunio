@@ -23,9 +23,14 @@ bleiben getrennt. Für den Support braucht der Verein kein eigenes ERP.
 - [x] **Zweiter Einrichtungsschritt.** [Fallrechte, Dashboard und interne SLA-Ziele](CLUBUNIO-SUPPORT-KB-ACCESS-20261226.md)
   auf DEV und Stage eingerichtet. Beide Wiki-Bestände über die bestehende
   Keycloak-Plattformanmeldung lesbar. Bearbeitung vorgemerkt, Freigabe offen.
+- [x] **Dritter Einrichtungsschritt.** [SV Sissach auf DEV und Stage](CLUBUNIO-SUPPORT-SVS-20261226.md)
+  mit getrennten Betreiberkunden verbunden. Je ein Testfall wurde eskaliert,
+  von getrennten Testpersonen beantwortet und freigegeben, in der Geschäftsstelle
+  geprüft und abgeschlossen. Die beiden Worker verarbeiten
+  Aufträge. Die Plattformredaktion kann Wiki-Entwürfe in DE und EN speichern.
 - [ ] **SUP-01/02 · ERPNext Support.** Persönliche Supportrolle, Stellvertretung
   und Antwortvorlagen einrichten. Rechte für Bearbeitung und Veröffentlichung trennen.
-  Je Umgebung genau eine Eskalation und eine freigegebene Antwort nachweisen.
+  Den Ablauf mit den persönlich zugeordneten Konten abnehmen.
 - [ ] **KB-01/02 · Knowledge Base.** Frappe Wiki als zentrale Redaktion prüfen.
   Interne und freigegebene Anleitungen mit getrennten Rechten in DE/EN erproben.
 - [ ] **SUP-03/04 · Servicequalität.** Reaktionszeiten mit echten Freigabeereignissen

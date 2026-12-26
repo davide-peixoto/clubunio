@@ -1,5 +1,9 @@
 # Support und Wissensbasis auf DEV und Stage
 
+**Historischer Lesepilot.** Ab der [Einrichtung der Redaktion und des SVS-Pilots](CLUBUNIO-SUPPORT-SVS-20261226.md)
+gelten die dort genannten Prüfungen und Schritte zum Wiederanlauf. Die alte
+Rollenmatrix und die Hashes des zweiten Schritts sind überholt.
+
 26.12.2026 · [Umsetzungsplan](CLUBUNIO-PLATTFORM-VEREINE-PLAN.md) · [Ersteinrichtung](CLUBUNIO-SUPPORT-KB-PILOT.md) · [Rollen und ERP-Erweiterung](owner-support-pilot/rights.md)
 
 | Plattform | Dashboard | Interne Wiki-Vorschau | Zugeordnete Plattformidentitäten |

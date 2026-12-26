@@ -56,6 +56,10 @@ final class SupportCenterController
             $response->headers->set('Content-Disposition', $response->headers->makeDisposition('attachment', $file->filename, 'attachment'));
             return $response;
         }
+        if ($request->isMethod('POST') && $request->input('operation') === 'wiki_draft') {
+            abort_unless($platformWeb, 403);
+            return app(\App\ClubUnio\Services\PlatformWiki::class)->save($request, $actor);
+        }
         if ($request->isMethod('POST') && $request->input('operation') === 'erpnext_sync') {
             $erpnext = app(ErpNextSupport::class);
             abort_unless($platform && $erpnext->enabled(), 403);
@@ -286,7 +290,9 @@ final class SupportCenterController
             $data['metrics'] = app(\App\ClubUnio\Services\PlatformSupportMetrics::class)->dashboard();
         }
         if ($platformWeb && $tab === 'knowledge') {
-            $data['wikiDrafts'] = app(\App\ClubUnio\Services\PlatformWiki::class)->read($request, $actor, $locale);
+            $data['wikiLocale'] = $request->validate(['wiki_locale'=>'sometimes|string|in:de,en'])['wiki_locale'] ?? $locale;
+            $data['wikiDrafts'] = app(\App\ClubUnio\Services\PlatformWiki::class)->read($request, $actor, $data['wikiLocale']);
+            $data['wikiEditor'] = $request->attributes->get('wiki_editor', false);
         }
         return ($request->expectsJson() ? response()->json(['data' => $data]) : response()->view($view, $data))
             ->header('Cache-Control', 'private, no-store');

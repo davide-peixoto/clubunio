@@ -1,5 +1,13 @@
 # ClubUnio migration work packages
 
+## 26.12.2026 – SV Sissach, ERP-Worker und Wiki-Redaktion
+
+[Betriebsnachweis und Rückweg](CLUBUNIO-SUPPORT-SVS-20261226.md). DEV 4 und
+Stage 3 haben getrennte Kunden im Betreiber-ERP. Hostgebundene Datenbankrechte
+für zwei Worker und lesend für den pausierten Scheduler. Neue Wiki-Editorrolle
+und getrennte Schreibdienste auf dem Pi. Neun Anwendungsdateien pro Umgebung,
+keine ClubUnio-Schemaänderung und kein Eingriff in PROD oder Vereins-ERP.
+
 ## 26.12.2026 – Supportrechte, Dashboard, interne SLA-Ziele und Wiki-Lesezugriff
 
 [Zweiter Pilotschritt und Rückweg](CLUBUNIO-SUPPORT-KB-ACCESS-20261226.md).

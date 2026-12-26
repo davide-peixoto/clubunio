@@ -98,17 +98,17 @@ def native(data):
     return data.replace(b'\r\n',b'\n').replace(b'clubora.',b'clubunio.').replace(b'clubora_',b'clubunio_')
 
 
-def main():
+def main(base=BASE, new=NEW, old=OLD, smoke="app-check.php"):
     env,mode=sys.argv[1:]
     if env not in ('dev','stage') or mode not in ('check','apply','verify'):
         raise ValueError('DEV and Stage only')
-    files={n:base64.b64encode(native(Path(n).read_bytes())).decode() for n in NEW+OLD}
-    before={n:None for n in NEW}
-    for n in OLD:
-        before[n]=hashlib.sha256(native(subprocess.check_output(['git','show',BASE+':'+n]))).hexdigest()
-    payload=dict(env=env,mode=mode,before=before,files=files,controller=OLD[0],
+    files={n:base64.b64encode(native(Path(n).read_bytes())).decode() for n in new+old}
+    before={n:None for n in new}
+    for n in old:
+        before[n]=hashlib.sha256(native(subprocess.check_output(['git','show',base+':'+n]))).hexdigest()
+    payload=dict(env=env,mode=mode,before=before,files=files,controller=old[0],
                  style='public/css/clubunio-support-workspace.css',
-                 smoke=Path(__file__).with_name('app-check.php').read_text(encoding='utf-8'))
+                 smoke=Path(__file__).with_name(smoke).read_text(encoding='utf-8'))
     host='admin@svs-pi-server' if env=='dev' else 'root@vps.clubunio.com'
     cmd=('sudo -n ' if env=='dev' else '')+'python3 -c '+shlex.quote(REMOTE)
     result=subprocess.run(['ssh','-o','BatchMode=yes','-o','StrictHostKeyChecking=yes',host,cmd],

@@ -2,6 +2,10 @@
 
 ## Betreiber-Support und Wiki-Probe auf DEV und Stage (26.12.2026)
 
+[Aktueller Stand mit SV Sissach](CLUBUNIO-SUPPORT-SVS-20261226.md) ·
+[Datenbankzugänge der Worker und Scheduler-Pause](owner-support-pilot/queue-fix/README.md) ·
+[Redaktion und Wiederanlauf](owner-support-pilot/editor/README.md)
+
 Der [zweite Pilotschritt](CLUBUNIO-SUPPORT-KB-ACCESS-20261226.md) dokumentiert
 die ERP-Erweiterung, zwei Wiki-Lesedienste über Unix-Sockets, den Zugriff
 über die Plattformanmeldung und den manuellen Wiederanlauf nach einem Pi-Neustart.

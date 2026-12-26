@@ -89,6 +89,9 @@ die Ablehnung unpassender Verknüpfungen. Der vollständige fachliche
 Durchlauf einer Eskalation aus ClubUnio steht noch aus.
 
 **Vorbestehende Einschränkung der Hintergrundverarbeitung.**
+Der folgende Befund wurde anschliessend [für beide Worker behoben](queue-fix/README.md).
+Der Scheduler bleibt für ungeprüfte Aufgaben pausiert.
+
 Die Datenbank erlaubt den Site-Zugang des Backends über dessen bisherige
 Containeradresse. Bereits vor dem Wechsel verweigerte sie den Zugriff aus
 `queue-short` und aus einem zusätzlichen Prüfcontainer. Die Anlage über

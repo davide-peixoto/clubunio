@@ -3,7 +3,7 @@
 26.12.2026 · [Plan und Abnahme](CLUBUNIO-PLATTFORM-VEREINE-PLAN.md) · [Roadmap](CLUBUNIO-ROADMAP.md) · [Bisherige Anbindung](CLUBUNIO-OWNER-ERPNEXT-PI-20261204.md)
 
 **Stand nach diesem ersten Schritt** · [Fallrechte, Kundenbindung, Dashboard, SLA und Keycloak-Zugriff](CLUBUNIO-SUPPORT-KB-ACCESS-20261226.md).
-Für den aktuellen Wiki-Bestand gilt die Prüfung `verify-readers`. Die folgenden
+Für den aktuellen Wiki-Bestand gilt die [Redaktionsprüfung](owner-support-pilot/editor/README.md). Die folgenden
 Rollen und Prüfschritte beschreiben die ursprüngliche Einrichtung.
 
 ## Was der erste Schritt bereitgestellt hat

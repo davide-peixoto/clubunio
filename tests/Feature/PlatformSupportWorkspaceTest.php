@@ -78,7 +78,7 @@ SQL);
         $this->get('/platform/support/sign-in')->assertOk()->assertSee('Keine offenen Anmeldeanfragen.');
     }
 
-    public function test_live_wiki_requires_active_mfa_bound_platform_identity_and_is_web_only(): void
+    private function wikiSession(): string
     {
         $url = 'https://dev.clubunio.ch/platform/support?tab=knowledge';
         config(['app.url'=>'https://dev.clubunio.ch']);
@@ -92,10 +92,44 @@ SQL);
         $owner = Account::findOrFail(1);
         $proof = ['id'=>1, 'level'=>'synthetic-mfa', 'issued_at'=>time(), 'auth_time'=>time(),
             'stamp'=>app(\App\ClubUnio\Services\AccountSecurity::class)->stamp($owner)];
+        $this->actingAs($owner, 'platform')->withSession(['platform.oidc.expires'=>time()+300, 'platform.oidc.assurance'=>$proof]);
+        return $url;
+    }
+
+    public function test_editor_is_private_localized_and_recovers_conflicting_text(): void
+    {
+        $url = $this->wikiSession();
+        $page = ['title'=>'Draft', 'body'=>'Existing'];
+        $version = hash('sha256', "Draft\0Existing");
+        $reader = $this->mock(\App\ClubUnio\Services\PlatformWikiReader::class);
+        $reader->shouldReceive('fetch')->once()->with('dev','en','test-subject')->andReturn(['club_staff'=>$page]);
+        $editor = $this->mock(\App\ClubUnio\Services\PlatformWikiEditor::class);
+        $editor->shouldReceive('available')->once()->with('dev')->andReturn(true);
+        $this->get($url.'&wiki_locale=en')->assertOk()->assertSee('wiki_draft')->assertSee($version)->assertSee('Englisch');
+        $draft = ['scope'=>'club_staff','locale'=>'en','version'=>$version,'title'=>'New','body'=>"<b>draft</b>\nText"];
+        $input = ['operation'=>'wiki_draft','published'=>1,'body'=>"<b>draft</b>\r\nText"] + $draft;
+        $editor->shouldReceive('save')->times(3)->with('dev','test-subject',\Mockery::on(fn($d)=>$d == $draft))
+            ->andReturn('saved','conflict','failed');
+        $this->post($url,$input)->assertRedirect($url.'&wiki_locale=en')->assertSessionHas('wiki_saved','club_staff');
+        foreach ([409,503] as $code) {
+            $response = $this->post($url,$input)->assertStatus($code)->assertSee('<b>draft</b>')
+                ->assertDontSee('<b>draft</b>',false)->assertDontSee('wiki_draft');
+            $this->assertTrue($response->headers->hasCacheControlDirective('no-store'));
+        }
+        $this->postJson($url,$input)->assertForbidden();
+        $this->post($url,['scope'=>'public']+$input)->assertSessionHasErrors('scope');
+        $this->post($url,['version'=>'bad']+$input)->assertSessionHasErrors('version');
+        config(['clubunio-platform-oidc.subjects'=>[]]);
+        $this->post($url,$input)->assertForbidden();
+    }
+
+    public function test_live_wiki_requires_active_mfa_bound_platform_identity_and_is_web_only(): void
+    {
+        $url = $this->wikiSession();
+        $db = DB::connection('clubunio');
         $reader = $this->mock(\App\ClubUnio\Services\PlatformWikiReader::class);
         $reader->shouldReceive('fetch')->twice()->with('dev', 'de', 'test-subject')->andReturn(
             ['platform'=>['title'=>'Wiki preview', 'body'=>'<b>internal</b>']], []);
-        $this->actingAs($owner, 'platform')->withSession(['platform.oidc.expires'=>time()+300, 'platform.oidc.assurance'=>$proof]);
         $this->get($url)->assertOk()->assertSee('Wiki preview')->assertSee('<b>internal</b>')
             ->assertDontSee('<b>internal</b>', false)->assertSee('Synthetic knowledge');
         $this->get($url)->assertOk()->assertSee('Wiki-Vorschau ist nicht verfügbar')->assertSee('Synthetic knowledge');

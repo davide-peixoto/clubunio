@@ -128,6 +128,9 @@ final class PlatformSupportMetrics
             if (!is_array($row) || !is_string($row['name'] ?? null)) {
                 continue;
             }
+            if (($row['status'] ?? null) === 'On Hold') {
+                $row['status'] = 'Hold';
+            }
             $link = $valid->get($row['name']);
             if (!$link || $row['name'] !== $link->issue_id || ($row['customer'] ?? null) !== $link->customer_id
                 || ($row['custom_clubunio_owner_reference'] ?? null) !== $link->reference
