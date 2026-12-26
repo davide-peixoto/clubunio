@@ -24,6 +24,14 @@ final class MarketingWebsiteTest extends TestCase
             foreach (config('clubunio-marketing.plans') as $plan) {
                 $response->assertSee('data-inquiry-plan="'.$plan['key'].'"', false);
             }
+            $response->assertSee('select name="plan"', false)
+                ->assertSee(trans('marketing.up_to', ['count' => '50'], $locale))
+                ->assertSee(trans('marketing.club_offer_included', [], $locale))
+                ->assertSee(trans('marketing.club_offer_limits', [], $locale))
+                ->assertSee(trans('marketing.inquiry_plan_note', [], $locale));
+            foreach (config('clubunio-marketing.plans') as $plan) {
+                $this->assertArrayNotHasKey('price', $plan);
+            }
         }
     }
 
@@ -122,5 +130,27 @@ final class MarketingWebsiteTest extends TestCase
         $this->assertSame('info@clubunio.com', $message->getTo()[0]->getAddress());
         $this->assertSame('contact@example.invalid', $message->getReplyTo()[0]->getAddress());
         $this->assertStringContainsString('Signage', $message->getTextBody());
+    }
+
+    public function test_small_clubs_can_request_a_quote_in_both_languages_without_ordering_a_subscription(): void
+    {
+        config([
+            'mail.mailers.clubunio_marketing' => ['transport' => 'array', 'host' => 'smtp.example.invalid'],
+            'clubunio-marketing.mail_enabled' => true,
+            'clubunio-marketing.mail_from' => 'website@example.invalid',
+        ]);
+        foreach (['de', 'en'] as $locale) {
+            $this->post('/'.$locale.'/inquiry', [
+                'kind' => 'quote', 'plan' => 'start', 'members' => 50,
+                'club' => 'Small Example Club', 'name' => 'Example Contact',
+                'email' => 'contact@example.invalid',
+            ])->assertStatus(303)->assertSessionHas('marketing_inquiry_sent', true);
+        }
+        $messages = \Illuminate\Support\Facades\Mail::mailer('clubunio_marketing')
+            ->getSymfonyTransport()->messages();
+        $this->assertCount(2, $messages);
+        foreach ($messages as $sent) {
+            $this->assertStringContainsString('50', $sent->getOriginalMessage()->getTextBody());
+        }
     }
 }
