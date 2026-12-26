@@ -1,5 +1,14 @@
 # ClubUnio migration work packages
 
+## 26.12.2026 – Artikelvorschläge und Antworten mit Quellen auf DEV, Stage und PROD
+
+[Release-Beleg, Abnahme und Rückweg](CLUBUNIO-HELP-SUGGESTIONS-20261226.md).
+Release `9820170dd6cd4c63ae974ecb5a0bf5cf` aktualisiert fünf Dateien und
+ergänzt vier. Keine Migration, keine Bestandsänderung und keine geänderten
+KI-Freigaben. Die API ergänzt `suggest`, `guide` und `previous_guide`.
+Mobile main enthält die Vorschau und Quellenanzeige. Geräteabnahme ausstehend.
+Nur über einen neuen versiegelten Plan mit den geprüften Vorgängern zurückrollen.
+
 ## 26.12.2026 – Öffentliche Anleitungen und Modulhilfe auf DEV, Stage und PROD
 
 [Release-Beleg und Rückweg](CLUBUNIO-HELP-LIBRARY-20261226.md).

@@ -39,6 +39,10 @@ bleiben getrennt. Für den Support braucht der Verein kein eigenes ERP.
   auf DEV, Stage und PROD. Je Sprache sind 82 Web- und 46 App-Anleitungen
   übernommen. 198 Webrouten führen zu passenden Hilfethemen. Die API ordnet
   veröffentlichte Anleitungen 17 App-Modulen zu.
+- [x] **KB-04 · Artikelvorschläge und Assistent.** [DEV, Stage und PROD](CLUBUNIO-HELP-SUGGESTIONS-20261226.md)
+  nutzen die 128 öffentlichen Anleitungen in DE und EN vor der Ticketerstellung
+  und für Antworten mit Quelle, Revision und Folgefragen. Der Mobile-Quellstand
+  ist auf main. Die installierte App erhält die Oberfläche mit dem nächsten Build.
 - [ ] **SUP-01/02 · ERPNext Support.** Persönliche ERP-Rolle, Stellvertretung
   und Antwortvorlagen einrichten. Rechte für Bearbeitung und Veröffentlichung trennen.
   Den Ablauf mit den persönlich zugeordneten Konten abnehmen.

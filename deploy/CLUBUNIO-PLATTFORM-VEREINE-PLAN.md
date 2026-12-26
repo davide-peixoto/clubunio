@@ -80,9 +80,12 @@ ClubUnio prüft Verein, Fachrecht, Modul, Sprache und Freigabestand auch bei Suc
 ist auf DEV, Stage und PROD in der ClubUnio-Plattformredaktion verfügbar.
 Für die 128 Anleitungen in DE und EN ist die Datenbank führend. Der
 Webzugang nutzt 58 Themen für 198 Routen. Die API übergibt der App einen
-Index für 17 Module. Der persönliche Abnahmelauf mit zwei Konten, die
-Geräteprüfung, Vorschläge vor der Ticketerstellung und die Aufnahme
-weiterer Vereine bleiben offen.
+Index für 17 Module. [Artikelvorschläge und Assistent](CLUBUNIO-HELP-SUGGESTIONS-20261226.md)
+greifen vor der Ticketerstellung und bei Fragen auf den jeweiligen
+Veröffentlichungsstand zu. Die Plattform behält die Freigabe der
+KI-Kurzfassung unter eigener Kontrolle. Der persönliche Abnahmelauf mit
+zwei Konten, die Geräteprüfung, die Auswertung von Rückmeldungen und
+die Aufnahme weiterer Vereine bleiben offen.
 
 ## ClubUnio Studio · Low-Code und No-Code
 
