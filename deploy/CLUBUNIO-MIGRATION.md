@@ -1,5 +1,17 @@
 # ClubUnio migration work packages
 
+## 26.12.2026 – Öffentliche Website DE/EN
+
+Release `5018402e5e59415da502e9349943331d` unter `/root/clubunio-releases/website-update-20261226`.
+Familienzugang, gemeinsames Login, ERP-Einrichtung nach Rollen, Hilfeportal und
+Backup-Überwachung. Optionen nach Vereinbarung, keine Produktfreischaltung.
+Nur `index.html`, `de/index.html` und `en/index.html` in der Webapp unio.
+Keine Datenmigration. Formular, CRM-Übergabe, PHP, Skripte und Rechte erhalten.
+Vor Freigabe Formular und Sprachvarianten vergleichen, dann PROD-Gate mit
+frischer Wiederherstellung. Nachweise im Releaseordner (apply.json, deployed.json,
+public-check.json). Rückweg über das Gate mit den drei Vorversionen aus
+`before/` und Prüfung der ACLs sowie der unveränderten Formularverarbeitung.
+
 ## 26.12.2026 – SV Sissach, ERP-Worker und Wiki-Redaktion
 
 [Betriebsnachweis und Rückweg](CLUBUNIO-SUPPORT-SVS-20261226.md). DEV 4 und

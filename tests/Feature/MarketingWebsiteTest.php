@@ -46,6 +46,14 @@ final class MarketingWebsiteTest extends TestCase
                 ->assertSee(trans('marketing.club_scope_erp_title', [], $locale))
                 ->assertSee(trans('marketing.club_scope_website_title', [], $locale))
                 ->assertSee('WordPress')->assertSee('Joomla')->assertSee('TYPO3')
+                ->assertSee(trans('marketing.club_people_body', [], $locale))
+                ->assertSee(trans('marketing.club_scope_erp_intro', [], $locale))
+                ->assertSee(trans('marketing.security_data_text', [], $locale))
+                ->assertSee(trans('marketing.club_login_title', [], $locale))
+                ->assertSee(trans('marketing.club_login_text', [], $locale))
+                ->assertSee(trans('marketing.club_support_title', [], $locale))
+                ->assertSee(trans('marketing.club_support_text', [], $locale))
+                ->assertDontSee('J+S')
                 ->assertSee('Cloudflare')->assertDontSee('ERPNext')->assertDontSee('figma.com');
             foreach (['erp', 'website'] as $area) {
                 foreach (['one', 'two', 'three', 'four'] as $item) {
