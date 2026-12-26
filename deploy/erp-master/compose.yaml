@@ -1,0 +1,70 @@
+name: ${CLUBUNIO_ERP_POOL:?}
+services:
+  db:
+    restart: unless-stopped
+    image: ${CLUBUNIO_DB_IMAGE:?}
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
+    environment:
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/database-password
+    volumes:
+      - database:/var/lib/mysql
+    secrets:
+      - database-password
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 4s
+      retries: 60
+    mem_limit: 1200m
+  redis:
+    restart: unless-stopped
+    image: redis@sha256:91c71f9ea78fa3fe268ff832a985c48e592244f707993773f8b3e1b244ac1137
+    command: [redis-server, --save, "", --appendonly, "no"]
+    mem_limit: 300m
+  backend:
+    container_name: clubunio-erp-${CLUBUNIO_ERP_POOL:?}-backend-1
+    image: ${CLUBUNIO_ERP_IMAGE:?}
+    pull_policy: never
+    restart: unless-stopped
+    init: true
+    command: ["/home/frappe/frappe-bench/env/bin/gunicorn", "--chdir=/home/frappe/frappe-bench/sites", "--bind=0.0.0.0:8000", "--workers=1", "--threads=4", "--timeout=90", "frappe.app:application"]
+    environment:
+      CLUBUNIO_ERP_POOL: ${CLUBUNIO_ERP_POOL:?}
+      CLUBUNIO_SITE_UUID: ${CLUBUNIO_SITE_UUID:?}
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONPATH: /opt/clubunio/frappe-app
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - ./frappe-app:/opt/clubunio/frappe-app:ro
+    mem_limit: 980m
+  operator:
+    image: ${CLUBUNIO_ERP_IMAGE:?Set the reviewed isolated ERP image ID}
+    pull_policy: never
+    environment:
+      CLUBUNIO_ERP_POOL: ${CLUBUNIO_ERP_POOL:?}
+      CLUBUNIO_SITE_UUID: ${CLUBUNIO_SITE_UUID:?}
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONPATH: /opt/clubunio/frappe-app
+      FRAPPE_REDIS_CACHE: redis://redis:6379/14
+      FRAPPE_REDIS_QUEUE: redis://redis:6379/15
+    entrypoint: [/home/frappe/frappe-bench/env/bin/python]
+    command: [/opt/clubunio/pool_init.py]
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - ./:/opt/clubunio:ro
+      - ${CLUBUNIO_ERP_SECRETS:?Set the isolated operator secret directory}:/run/clubunio-finance-secrets
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    mem_limit: 1900m
+volumes:
+  database:
+  sites:
+networks:
+  default:
+    internal: true
+secrets:
+  database-password:
+    file: ${CLUBUNIO_ERP_SECRETS:?Set the isolated operator secret directory}/database-password

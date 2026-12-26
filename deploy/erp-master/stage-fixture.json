@@ -1,0 +1,17 @@
+{
+  "environment": "stage",
+  "template_version": "ch-club-v1",
+  "site_uuid": "96fc74cb-b03c-47c4-b24b-177fe48728a9",
+  "legal_name": "Testverein Morgenrot",
+  "company_abbr": "TVMR",
+  "language": "de",
+  "tax_profile": "non_vat",
+  "fiscal_year_start": "2026-01-01",
+  "fiscal_year_end": "2026-12-31",
+  "address": {
+    "street": "Testweg",
+    "house_number": "1",
+    "postal_code": "4000",
+    "city": "Basel"
+  }
+}

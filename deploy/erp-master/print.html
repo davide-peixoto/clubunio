@@ -1,0 +1,60 @@
+{% set en=(doc.get('language') or frappe.lang or 'de')[:2]=='en' %}
+{% set l=@@en@@ if en else @@de@@ %}
+{% set kind=doc.doctype %}
+{% set title=l['Credit Note'] if kind=='Sales Invoice' and doc.get('is_return') else (l['Debit Note'] if kind=='Purchase Invoice' and doc.get('is_return') else l[kind]) %}
+{% set priced=kind not in ['Delivery Note','Purchase Receipt','Request for Quotation'] %}
+{% set cur=doc.get('currency') or doc.get('paid_from_account_currency') or 'CHF' %}
+{% macro money(value) %}{{ frappe.format(value or 0, {'fieldtype':'Currency','options':cur}, currency=cur) }}{% endmacro %}
+<style>
+.print-format{padding:14mm!important;color:#172e46;font:10pt/1.5 "DejaVu Sans",sans-serif}
+.cu h1{font:700 24pt/1.1 "DejaVu Sans",sans-serif;color:@@color@@;margin:7mm 0 2mm}
+.cu table{width:100%;border-collapse:collapse;margin:0 0 5mm}
+.cu tr{page-break-inside:avoid}.cu thead{display:table-header-group}
+.cu td,.cu th{vertical-align:top;text-align:left;padding:2.4mm 1.5mm!important;border:0!important;border-bottom:1px solid #dce3e9!important}
+.cu th{background:#eef4fa!important;font-size:9pt;color:#20364d!important}
+.cu .num{text-align:right;white-space:nowrap}
+.cu .logo{max-width:48mm;max-height:18mm}
+.cu .head{border-top:1.6mm solid @@color@@;padding-top:4mm}
+.cu .total{color:@@color@@;font-size:12pt;font-weight:bold}
+.cu .keep{page-break-inside:avoid}.cu .terms{font-size:9pt}
+.cu .meta{font-size:9pt;color:#51667a}.cu .status{color:#923716;font-weight:bold}
+</style>
+<div class="cu">
+<div class="head">{% if not no_letterhead and letter_head %}{{ letter_head }}{% else %}@@header@@{% endif %}</div>
+<h1>{{ title|e }}</h1>
+{% if doc.docstatus!=1 %}<p class="status">{{ l.Draft if doc.docstatus==0 else l.Cancelled }}</p>{% endif %}
+<table><tr><td style="width:54%"><strong>{{ (doc.get('customer_name') or doc.get('supplier_name') or doc.get('party_name') or doc.get('party') or '')|e }}</strong><br>
+{{ (doc.get('address_display') or doc.get('supplier_address_display') or '')|striptags|e }}
+{% if doc.get('shipping_address') %}<br>{{ l.Shipping }}<br>{{ doc.shipping_address|striptags|e }}{% endif %}</td>
+<td>{{ l.Number }}<br>{{ l.Date }}{% if doc.get('due_date') %}<br>{{ l.Due }}{% endif %}{% if doc.get('valid_till') %}<br>{{ l.Valid }}{% endif %}</td>
+<td class="num"><strong>{{ doc.name|e }}</strong><br>{{ frappe.utils.formatdate(doc.get('posting_date') or doc.get('transaction_date') or doc.get('creation')) }}
+{% if doc.get('due_date') %}<br>{{ frappe.utils.formatdate(doc.due_date) }}{% endif %}{% if doc.get('valid_till') %}<br>{{ frappe.utils.formatdate(doc.valid_till) }}{% endif %}</td></tr></table>
+{% if doc.get('po_no') %}<p>{{ l.Reference }} · {{ doc.po_no|e }}</p>{% endif %}
+{% if doc.get('items') %}
+<table><thead><tr><th>#</th><th>{{ l.Item }}</th><th class="num">{{ l.Qty }}</th>{% if priced %}<th class="num">{{ l.Rate }}</th><th class="num">{{ l.Amount }} {{ cur|e }}</th>{% endif %}</tr></thead>
+<tbody>{% for row in doc.get('items') %}<tr><td>{{ loop.index }}</td><td><b>{{ (row.item_name or row.item_code)|e }}</b>
+{% if row.description and row.description!=row.item_name %}<br>{{ row.description|striptags|e }}{% endif %}</td>
+<td class="num">{{ row.qty }} {{ row.uom|e }}</td>{% if priced %}<td class="num">{{ money(row.rate) }}</td><td class="num">{{ money(row.amount) }}</td>{% endif %}</tr>{% endfor %}</tbody></table>
+{% if priced %}<table class="keep">
+{% if doc.get('discount_amount') %}<tr><td>{{ l.Discount }}</td><td class="num">{{ money(doc.discount_amount) }}</td></tr>{% endif %}
+<tr><td>{{ l.Net }}</td><td class="num">{{ money(doc.net_total) }}</td></tr>
+{% for tax in doc.get('taxes') or [] %}<tr><td>{{ (tax.description or l.Tax)|striptags|e }}</td><td class="num">{{ money(tax.tax_amount_after_discount_amount if tax.tax_amount_after_discount_amount is not none else tax.tax_amount) }}</td></tr>{% endfor %}
+<tr class="total"><td>{{ l.Total }} · {{ cur|e }}</td><td class="num">{{ money(doc.grand_total) }}</td></tr>
+{% if doc.get('rounded_total') and not doc.get('disable_rounded_total') and doc.rounded_total!=doc.grand_total %}<tr><td>{{ l.Rounded }}</td><td class="num">{{ money(doc.rounded_total) }}</td></tr>{% endif %}
+{% if doc.docstatus==1 and doc.get('outstanding_amount') is not none %}<tr><td>{{ l.Open }}</td><td class="num">{{ money(doc.outstanding_amount) }}</td></tr>{% endif %}</table>{% endif %}
+{% endif %}
+{% if kind=='Payment Entry' %}<table><tr class="total"><td>{{ l.Payment }} · {{ cur|e }}</td><td class="num">{{ money(doc.paid_amount) }}</td></tr>
+{% for row in doc.get('references') or [] %}<tr><td>{{ row.reference_name|e }}</td><td class="num">{{ money(row.allocated_amount) }}</td></tr>{% endfor %}</table>{% endif %}
+{% if kind=='Journal Entry' %}<table><thead><tr><th>{{ l.Account }}</th><th>{{ l.Debit }}</th><th>{{ l.Credit }}</th></tr></thead>
+{% for row in doc.accounts %}<tr><td>{{ row.account|e }}</td><td class="num">{{ money(row.debit) }}</td><td class="num">{{ money(row.credit) }}</td></tr>{% endfor %}
+<tr class="total"><td>{{ l.Total }}</td><td class="num">{{ money(doc.total_debit) }}</td><td class="num">{{ money(doc.total_credit) }}</td></tr></table>{% endif %}
+{% if kind=='Dunning' %}{{ (doc.get('body_text') or '')|striptags|e }}
+<table><tr><th>{{ l.Reference }}</th><th>{{ l.Due }}</th><th>{{ l.Open }}</th></tr>
+{% for row in doc.get('overdue_payments') or [] %}<tr><td>{{ row.sales_invoice|e }}</td><td>{{ frappe.utils.formatdate(row.due_date) }}</td><td class="num">{{ money(row.outstanding) }}</td></tr>{% endfor %}
+<tr><td colspan="2">{{ l.Interest }}</td><td class="num">{{ money(doc.total_interest) }}</td></tr><tr><td colspan="2">{{ l.Fees }}</td><td class="num">{{ money(doc.dunning_fee) }}</td></tr>
+<tr class="total"><td colspan="2">{{ l.Total }} · {{ cur|e }}</td><td class="num">{{ money(doc.grand_total) }}</td></tr></table>{{ (doc.get('closing_text') or '')|striptags|e }}{% endif %}
+{% if doc.get('terms') %}<p class="terms">{{ doc.terms|striptags|e }}</p>{% endif %}
+{% if kind in ['Delivery Note','Purchase Receipt'] %}<div class="keep" style="margin-top:14mm">{{ l.Received }} ___________________________________</div>{% endif %}
+{% if doc.get('custom_clubunio_reference') %}<p class="meta">{{ l.Reference }} · {{ doc.custom_clubunio_reference|e }}</p>{% endif %}
+@@extra@@
+</div>

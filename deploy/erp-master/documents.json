@@ -1,0 +1,186 @@
+{
+  "formats": {
+    "Sales Invoice": [
+      "Rechnung",
+      "Invoice"
+    ],
+    "Quotation": [
+      "Offerte",
+      "Quotation"
+    ],
+    "Sales Order": [
+      "Auftragsbestätigung",
+      "Order confirmation"
+    ],
+    "Delivery Note": [
+      "Lieferschein",
+      "Delivery note"
+    ],
+    "Dunning": [
+      "Mahnung",
+      "Payment reminder"
+    ],
+    "Payment Entry": [
+      "Zahlungsbestätigung",
+      "Payment receipt"
+    ],
+    "Purchase Order": [
+      "Bestellung",
+      "Purchase order"
+    ],
+    "Purchase Invoice": [
+      "Eingangsrechnung",
+      "Purchase invoice"
+    ],
+    "Purchase Receipt": [
+      "Wareneingang",
+      "Goods receipt"
+    ],
+    "Request for Quotation": [
+      "Offertanfrage",
+      "Request for quotation"
+    ],
+    "Supplier Quotation": [
+      "Lieferantenofferte",
+      "Supplier quotation"
+    ],
+    "Journal Entry": [
+      "Buchungsbeleg",
+      "Journal voucher"
+    ],
+    "Credit Note": [
+      "Gutschrift",
+      "Credit note"
+    ],
+    "Audit": [
+      "Revisionsausgabe",
+      "Audit copy"
+    ],
+    "Debit Note": [
+      "Belastungsanzeige",
+      "Debit note"
+    ]
+  },
+  "labels": {
+    "Number": [
+      "Belegnummer",
+      "Document number"
+    ],
+    "Date": [
+      "Datum",
+      "Date"
+    ],
+    "Due": [
+      "Fällig am",
+      "Due date"
+    ],
+    "Valid": [
+      "Gültig bis",
+      "Valid until"
+    ],
+    "Item": [
+      "Beschreibung",
+      "Description"
+    ],
+    "Qty": [
+      "Menge",
+      "Quantity"
+    ],
+    "Rate": [
+      "Einzelpreis",
+      "Unit price"
+    ],
+    "Amount": [
+      "Betrag",
+      "Amount"
+    ],
+    "Net": [
+      "Netto",
+      "Net total"
+    ],
+    "Total": [
+      "Gesamtbetrag",
+      "Total"
+    ],
+    "Open": [
+      "Offener Betrag",
+      "Outstanding"
+    ],
+    "Draft": [
+      "Entwurf",
+      "Draft"
+    ],
+    "Cancelled": [
+      "Storniert",
+      "Cancelled"
+    ],
+    "Debit": [
+      "Soll",
+      "Debit"
+    ],
+    "Credit": [
+      "Haben",
+      "Credit"
+    ],
+    "Account": [
+      "Konto",
+      "Account"
+    ],
+    "Fees": [
+      "Mahngebühren",
+      "Reminder fees"
+    ],
+    "Interest": [
+      "Zinsen",
+      "Interest"
+    ],
+    "Reference": [
+      "Referenz",
+      "Reference"
+    ],
+    "Discount": [
+      "Rabatt",
+      "Discount"
+    ],
+    "Rounded": [
+      "Gerundeter Betrag",
+      "Rounded total"
+    ],
+    "Tax": [
+      "Steuern und Zuschläge",
+      "Taxes and charges"
+    ],
+    "Received": [
+      "Empfang bestätigt",
+      "Received by"
+    ],
+    "Greeting": [
+      "Guten Tag",
+      "Hello"
+    ],
+    "Message": [
+      "Sie erhalten den folgenden Beleg von",
+      "Please find the following document from"
+    ],
+    "Regards": [
+      "Freundliche Grüsse",
+      "Kind regards"
+    ],
+    "Shipping": [
+      "Lieferadresse",
+      "Delivery address"
+    ],
+    "Payment": [
+      "Zahlung",
+      "Payment"
+    ],
+    "Source": [
+      "Quelle",
+      "Source"
+    ],
+    "QR": [
+      "QR-Zahlteil nicht verfügbar",
+      "QR payment section unavailable"
+    ]
+  }
+}
