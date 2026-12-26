@@ -76,6 +76,9 @@
 @elseif($tab === 'dashboard')
     @include('clubunio.support.platform-dashboard')
 @elseif($tab === 'knowledge')
+    @if(!empty($clubKnowledge))
+        @include('clubunio.support.club-knowledge', $clubKnowledge)
+    @endif
     @isset($wikiDrafts)
         @include('clubunio.support.platform-wiki')
     @endisset

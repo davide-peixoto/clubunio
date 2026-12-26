@@ -141,6 +141,52 @@ SQL);
         $this->assertSame(4,$db->table('clubora.platform_changes')->count());
     }
 
+    public function test_free_club_guides_have_scoped_categories_review_revisions_and_revocation(): void
+    {
+        $url = $this->wikiSession();
+        $db = DB::connection('clubunio');
+        $db->unprepared(<<<'SQL'
+ALTER TABLE clubora.tenants ADD COLUMN slug text;
+INSERT INTO clubora.tenants VALUES(4,'SV Sissach','sv-sissach');
+INSERT INTO clubora.platform_admins VALUES(2,1);
+CREATE TABLE clubora.platform_changes(tenant_id integer,actor_id integer,action text,details text);
+CREATE TABLE clubora.club_knowledge_categories(id text,tenant_id integer,locale text,name text,created_by integer);
+CREATE TABLE clubora.club_knowledge_articles(id text,tenant_id integer,locale text,revision integer,category_id text,
+    author_id integer, reviewer_id integer,state text,title text,body text,updated_at text);
+SQL);
+        $this->mock(\App\ClubUnio\Services\PlatformWikiReader::class)->shouldReceive('fetch')->andReturn([]);
+        $post = fn($step,$args=[])=>$this->post($url,['step'=>$step,'operation'=>'club_knowledge']+$args+['kb_lang'=>'de']);
+        $post('category',['category'=>'Termine'])->assertRedirect();
+        $post('category',['category'=>'Termine'])->assertStatus(409);
+        $category=$db->table('clubora.club_knowledge_categories')->sole()->id;
+        $draft=['category_id'=>$category,'title'=>'Termin bearbeiten','body'=>'<script>Draft</script>'];
+        $post('write',['kb_lang'=>'en']+$draft)->assertStatus(422);
+        $post('write',$draft)->assertRedirect();
+        $entry=['entry'=>$db->table('clubora.club_knowledge_articles')->sole()->id,'revision'=>1];
+        $this->get($url)->assertOk()->assertSee($draft['body'])->assertDontSee($draft['body'],false);
+        $post('submit',$entry)->assertRedirect();
+        $post('approve',$entry)->assertForbidden();
+        $service=app(\App\ClubUnio\Services\ClubKnowledge::class);
+        $bot=app(\App\ClubUnio\Services\ClubKnowledgeAnswer::class);
+        $ask=fn()=>$bot->answer('Termin bearbeiten',4,true,false,'de');
+        $this->assertNull($ask());
+        $this->wikiSession(2);
+        $post('approve',$entry)->assertRedirect();
+        $this->assertNull($ask());
+        $post('publish',$entry)->assertRedirect();
+        $this->assertSame($draft['body'],$ask()['text']);
+        $this->assertTrue($service->published(3,'de')->isEmpty());
+        $this->assertTrue($service->published(4,'en')->isEmpty());
+        $post('write',['body'=>'Second version']+$entry+$draft)->assertRedirect();
+        $this->assertSame($draft['body'],$ask()['text']);
+        $post('write',$entry+$draft)->assertStatus(409);
+        $post('withdraw',$entry)->assertRedirect();
+        $this->assertNull($ask());
+        $this->postJson($url,['operation'=>'club_knowledge'])->assertForbidden();
+        config(['clubunio-platform-oidc.subjects'=>[]]);
+        $post('category',['category'=>'X'])->assertForbidden();
+    }
+
     public function test_editor_is_private_localized_and_recovers_conflicting_text(): void
     {
         $url = $this->wikiSession();

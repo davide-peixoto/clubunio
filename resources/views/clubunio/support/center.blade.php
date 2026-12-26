@@ -167,6 +167,6 @@
 </section>
 @endif
 </main>
-<script src="{{ asset('js/clubunio-support.js') }}?v=workspace-1" defer></script>
+<script src="{{ asset('js/clubunio-support.js') }}?v=kb-1" defer></script>
 </body>
 </html>

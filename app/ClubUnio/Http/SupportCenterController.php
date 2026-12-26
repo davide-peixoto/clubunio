@@ -31,6 +31,10 @@ final class SupportCenterController
         }
         $db = DB::connection('clubunio');
         $platformWeb = $platform && !$request->expectsJson();
+        if ($request->isMethod('POST') && $request->input('operation') === 'club_knowledge') {
+            abort_unless($platformWeb, 403);
+            return app(\App\ClubUnio\Services\ClubKnowledge::class)->handle($request, $actor);
+        }
         $clubWeb = !$platform && !$request->expectsJson();
         $tickets = fn () => $platform ? $db->table('clubora.support_tickets')->where('audience', 'platform')
             : $this->access->tickets($club, $actor->id, $staff);
@@ -75,6 +79,8 @@ final class SupportCenterController
         }
         if ($request->isMethod('POST') && $request->input('operation') === 'ask') {
             $input = $request->validate(['body' => 'required|string|max:500', 'previous_topic' => ['nullable','string',Rule::in(\App\ClubUnio\Services\SupportGuide::TOPICS)]]);
+            $knowledgeAnswer = app(\App\ClubUnio\Services\ClubKnowledgeAnswer::class)->answer($input['body'],$club,$staff,$platform,$locale);
+            if ($knowledgeAnswer !== null) return response()->json(['data'=>$knowledgeAnswer])->header('Cache-Control','private, no-store');
             $article = $this->access->findArticle($input['body'], $club, $staff, $platform, $locale);
             $answer = $article
                 ? ['text' => $article->body, 'source' => null, 'article' => ['id' => $article->id, 'title' => $article->title], 'ai' => false]
@@ -231,6 +237,14 @@ final class SupportCenterController
             $wiki = app(\App\ClubUnio\Services\SupportWikiReleases::class)->visible($club,$locale,$d['q'] ?? null);
             if ($wiki) $articles->prepend((object)['id'=>'wiki-'.$locale,'title'=>$wiki->title,'body'=>$wiki->body,'video_url'=>null]);
         }
+        if ($club !== null && $staff && !$platform && ($tab === 'knowledge' || $request->expectsJson())) {
+            $guides = app(\App\ClubUnio\Services\ClubKnowledge::class)->published($club,$locale);
+            foreach ($guides->reverse() as $guide) {
+                if (filled($d['q'] ?? null) && mb_stripos($guide->category.' '.$guide->title.' '.$guide->body,$d['q']) === false) continue;
+                $articles->prepend((object)['id'=>'kb-'.$guide->id,'title'=>$guide->category.' · '.$guide->title,
+                    'body'=>$guide->body,'video_url'=>null]);
+            }
+        }
         $surface = $d['surface'] ?? ($request->attributes->has('mobile.actor') ? 'app' : 'web');
         $faq = $request->expectsJson() || $tab === 'knowledge'
             ? app(\App\ClubUnio\Services\SupportKnowledge::class)->articles($locale, $surface, $d['q'] ?? null) : [];
@@ -295,6 +309,9 @@ final class SupportCenterController
         }
         $view = $platformWeb ? 'clubunio.support.platform-center' : 'clubunio.support.center';
         if ($platformWeb) $data += compact('actor', 'tab', 'filters');
+        if ($platformWeb && $tab === 'knowledge') {
+            $data['clubKnowledge'] = app(\App\ClubUnio\Services\ClubKnowledge::class)->workspace($request,$actor,$locale);
+        }
         if ($platformWeb && $tab === 'dashboard') {
             $data['metrics'] = app(\App\ClubUnio\Services\PlatformSupportMetrics::class)->dashboard();
         }
