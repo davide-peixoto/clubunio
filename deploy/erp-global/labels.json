@@ -1,0 +1,58 @@
+{
+  "admin": [
+    "ClubUnio Global Admin",
+    "ClubUnio Global Admin"
+  ],
+  "title": [
+    "ERPNext · Mandantenverwaltung",
+    "ERPNext · Tenant management"
+  ],
+  "mode": [
+    "Supportmodus",
+    "Support mode"
+  ],
+  "until": [
+    "Spätestes Ende um :time UTC",
+    "Expires by :time UTC"
+  ],
+  "open": [
+    "Supportzugang öffnen",
+    "Open support access"
+  ],
+  "end": [
+    "Support beenden",
+    "End support"
+  ],
+  "manage": [
+    "Lizenz, Einrichtung und Systemstatus",
+    "License, setup and system status"
+  ],
+  "closed": [
+    "Kein verfügbarer Supportzugang",
+    "Support access unavailable"
+  ],
+  "reason": [
+    "Supportgrund (10–300 Zeichen, keine Personendaten)",
+    "Support reason (10–300 characters, no personal data)"
+  ],
+  "confirm": [
+    "Administrativen Zugriff für maximal 15 Minuten protokolliert aktivieren",
+    "Enable audited administrative access for up to 15 minutes"
+  ],
+  "start": [
+    "Support starten",
+    "Start support"
+  ],
+  "audit": [
+    "Zugriffsprotokoll · letzte Vorgänge",
+    "Access log · recent activity"
+  ],
+  "roles": [
+    "Rollenkorrektur angefordert",
+    "Role correction requested"
+  ],
+  "edit": [
+    "Vereinsrollen verwalten",
+    "Manage club roles"
+  ]
+}
