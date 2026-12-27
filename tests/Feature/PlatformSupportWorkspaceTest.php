@@ -78,6 +78,42 @@ SQL);
         $this->get('/platform/support/sign-in')->assertOk()->assertSee('Keine offenen Anmeldeanfragen.');
     }
 
+    public function test_website_addons_require_a_live_personal_session_even_for_direct_downloads(): void
+    {
+        $url = '/help?tab=knowledge';
+        $this->get($url)->assertOk()->assertDontSee('id="website-addons"',false)->assertDontSee('clubunio-embed-wordpress.zip');
+        foreach (['wordpress','joomla','typo3'] as $key) {
+            $this->get($url.'&addon='.$key)->assertForbidden();
+        }
+        $this->getJson($url)->assertOk()->assertDontSee('mod_clubunio_embed.zip');
+        $this->actingAs(Account::findOrFail(1),'clubunio');
+        $this->get($url)->assertOk()->assertSee('clubunio-embed-wordpress.zip')
+            ->assertSee('mod_clubunio_embed.zip')->assertSee('clubunio_embed.zip');
+        $this->get($url.'&q=joomla')->assertOk()->assertSee('mod_clubunio_embed.zip')
+            ->assertDontSee('clubunio-embed-wordpress.zip')->assertDontSee('id="addon-typo3"',false);
+        $this->get('/platform/support?tab=knowledge')->assertOk()->assertSee('clubunio-embed-wordpress.zip');
+        $this->get($url.'&addon=unknown')->assertNotFound();
+        $this->get($url.'&addon=..%2F.env')->assertNotFound();
+        $this->get($url.'&addon=wordpress')->assertNotFound();
+        $account = DB::connection('clubunio')->table('clubora.accounts')->where('id',1);
+        $account->update(['api_only'=>1]);
+        $this->get($url.'&addon=joomla')->assertForbidden();
+        $account->update(['api_only'=>0,'active'=>0]);
+        $this->get($url.'&addon=typo3')->assertForbidden();
+    }
+
+    public function test_portal_users_can_read_the_localized_addon_instructions(): void
+    {
+        $this->actingAs(Account::findOrFail(2),'portal');
+        $this->get('/help?tab=knowledge')->assertOk()->assertSee('WordPress')->assertSee('id="addon-typo3"',false);
+        $service = app(\App\ClubUnio\Services\WebsiteAddonKnowledge::class);
+        foreach (['de','en'] as $locale) {
+            $this->assertCount(3,$service->articles($locale,null));
+            $this->assertCount(1,$service->articles($locale,'typo3'));
+            $this->assertStringContainsString(':file',trans('website_addons.download',locale:$locale));
+        }
+    }
+
     private function wikiSession(int $id = 1): string
     {
         $url = 'https://dev.clubunio.ch/platform/support?tab=knowledge';
