@@ -1,5 +1,11 @@
 # ClubUnio migration work packages
 
+## 27.12.2026 – [Mobiles Backendmenü](CLUBUNIO-MENU-TOUCH-20261227.md)
+
+DEV, Stage und PROD haben das Touch-Scrolling und die schmale Kopfzeile
+erhalten. Elf Dateien je Instanz. Keine Schema-, Daten- oder
+Konfigurationsmigration. PROD-Release 5fa686232e6d41c9a7ca38b744c16b5d.
+
 ## 27.12.2026 – [Einzelprüfung der 218 Unterschiede](CLUBUNIO-ABGLEICH-218-20261227.md)
 
 Keine neue Datenbankmigration. 38 Pfade vereinheitlicht und fünf teilweise
