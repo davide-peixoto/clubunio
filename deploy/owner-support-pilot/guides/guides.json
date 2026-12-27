@@ -1,0 +1,44 @@
+[
+  {
+    "key": "svs-ticket-assignment",
+    "locale": "de",
+    "category": "Vereinstickets",
+    "title": "Ein Ticket der Geschäftsstelle zuweisen",
+    "body": "1. Öffne beim SV Sissach «Hilfe & Support» und wähle «Tickets». Gib einen Teil des Betreffs ein. Wähle «Alle Status» und dann «Filter anwenden».\n\n2. Öffne das gewünschte Ticket. Wähle unter «Zuständig» eine Person aus der Geschäftsstelle oder der Vereinsadministration. Bestätige mit «Zuweisen».\n\n3. Prüfe im Ticket, ob die richtige Person ausgewählt ist. Für eine Übergabe wählst du die neue Person und bestätigst erneut. Um die Zuweisung aufzuheben, wähle «Nicht zugewiesen» und dann «Zuweisen». Bei geschlossenen Tickets fehlt diese Auswahl."
+  },
+  {
+    "key": "svs-ticket-assignment",
+    "locale": "en",
+    "category": "Club tickets",
+    "title": "Assign a ticket to the club office",
+    "body": "1. Open “Help & Support” for SV Sissach and select “Tickets”. Enter part of the subject. Choose “All statuses” and then “Apply filters”.\n\n2. Open the ticket. Under “Assigned to”, select a member of the club office or a club administrator. Confirm with “Assign”.\n\n3. Check that the right person is selected. To hand over the ticket, choose another person and confirm again. To remove the assignment, select “Unassigned” and then “Assign”. Closed tickets have no assignment menu."
+  },
+  {
+    "key": "svs-internal-note",
+    "locale": "de",
+    "category": "Vereinstickets",
+    "title": "Eine interne Notiz im Vereinsticket hinterlegen",
+    "body": "1. Öffne unter «Tickets» ein noch nicht geschlossenes Vereinsticket. Verwende das Nachrichtenfeld mit dem Kästchen «Interne Notiz».\n\n2. Halte den nächsten Schritt fest, etwa «Die Geschäftsstelle prüft den Termin am Freitag». Lass Passwörter und unnötige Personendaten weg. Setze vor dem Senden das Häkchen bei «Interne Notiz».\n\n3. Wähle «Antwort senden». Im Verlauf steht «Interne Notiz» über dem Text. Nur die Vereinsadministration und die Geschäftsstelle sehen die Notiz. Für eine Antwort an das anfragende Mitglied schreibe eine separate Nachricht und lasse das Kästchen leer."
+  },
+  {
+    "key": "svs-internal-note",
+    "locale": "en",
+    "category": "Club tickets",
+    "title": "Add an internal note to a club ticket",
+    "body": "1. Under “Tickets”, open a club ticket that is still active. Use the message field with the “Internal note” checkbox.\n\n2. Record the next step, for example “The club office will check the date on Friday”. Leave out passwords and unnecessary personal details. Select “Internal note” before sending.\n\n3. Choose “Send reply”. The conversation shows “Internal note” above the text. Only club administrators and club office staff can see the note. To reply to the member who asked for help, write a separate message and leave the box unchecked."
+  },
+  {
+    "key": "svs-platform-follow-up",
+    "locale": "de",
+    "category": "ClubUnio-Support",
+    "title": "Eine Rückfrage von ClubUnio beantworten",
+    "body": "1. Öffne unter «Tickets» das Vereinsticket, das die Geschäftsstelle an ClubUnio weitergeleitet hat. Lies die Rückfrage unter «Antworten der Plattform».\n\n2. Nutze den Abschnitt «An ClubUnio antworten». Das normale Antwortfeld gehört zum Vereinsgespräch. Fehlt der Abschnitt, prüfe, ob die Eskalation noch offen ist.\n\n3. Beantworte die Rückfrage im Feld «Nachricht». Falls nötig, füge unter «Anhang» eine PNG-, JPEG- oder PDF-Datei bis 4 MiB hinzu. Entferne vorher vertrauliche Angaben. Wähle in diesem Abschnitt «Antwort senden»."
+  },
+  {
+    "key": "svs-platform-follow-up",
+    "locale": "en",
+    "category": "ClubUnio support",
+    "title": "Answer a follow-up question from ClubUnio",
+    "body": "1. Under “Tickets”, open the club ticket that the office escalated to ClubUnio. Read the question under “Platform replies”.\n\n2. Use the “Reply to ClubUnio” section. The regular reply field belongs to the club conversation. If the section is missing, check whether the escalation is still open.\n\n3. Answer the question in “Message”. If needed, add one PNG, JPEG or PDF file of up to 4 MiB under “Attachment”. Remove confidential details first. Choose “Send reply” in this section."
+  }
+]

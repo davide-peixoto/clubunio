@@ -1,0 +1,353 @@
+{
+  "gate": {
+    "inspect": {
+      "native_checks": 370,
+      "schema_sha256": "b1bb19dbc02b9b22e0d4d4c813d6f98bfc685a80e325840b705a3d7e5bc311af",
+      "changed_tables": [],
+      "completed_utc": "2026-12-25T19:06:33.045107+00:00",
+      "plan_sha256": "68367e7daacb4752e8b786c8c2ae386d070e957c917e22963b43e7de72abe5b7",
+      "source_commit": "4d59faa298dcad5ef834d92ec53e177a50583b5c",
+      "release_id": "5108db3a52ed47738032a4726af75d65",
+      "status": "inspection_only"
+    },
+    "check": {
+      "native_checks": 370,
+      "schema_sha256": "b1bb19dbc02b9b22e0d4d4c813d6f98bfc685a80e325840b705a3d7e5bc311af",
+      "changed_tables": [],
+      "completed_utc": "2026-12-25T19:07:23.663124+00:00",
+      "plan_sha256": "54a2684e7c8fd06c29f49662eeb7460c908d5d4196f0095c2067f264f3807488",
+      "source_commit": "4d59faa298dcad5ef834d92ec53e177a50583b5c",
+      "release_id": "5108db3a52ed47738032a4726af75d65",
+      "status": "passed"
+    },
+    "apply": {
+      "native_checks": 370,
+      "schema_sha256": "b1bb19dbc02b9b22e0d4d4c813d6f98bfc685a80e325840b705a3d7e5bc311af",
+      "changed_tables": [],
+      "completed_utc": "2026-12-25T19:08:09.657369+00:00",
+      "plan_sha256": "54a2684e7c8fd06c29f49662eeb7460c908d5d4196f0095c2067f264f3807488",
+      "source_commit": "4d59faa298dcad5ef834d92ec53e177a50583b5c",
+      "release_id": "5108db3a52ed47738032a4726af75d65",
+      "status": "passed"
+    },
+    "activation_verified": true
+  },
+  "dev": [
+    {
+      "client": "clubunio-platform-dev",
+      "language": "de",
+      "theme": "clubunio-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 5
+    },
+    {
+      "client": "clubunio-platform-dev",
+      "language": "en",
+      "theme": "clubunio-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 5
+    },
+    {
+      "client": "clubunio-verein-dev",
+      "language": "de",
+      "theme": "clubunio-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 5
+    },
+    {
+      "client": "clubunio-verein-dev",
+      "language": "en",
+      "theme": "clubunio-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 5
+    },
+    {
+      "client": "clubunio-sv-sissach-dev",
+      "language": "de",
+      "theme": "sv-sissach-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 7
+    },
+    {
+      "client": "clubunio-sv-sissach-dev",
+      "language": "en",
+      "theme": "sv-sissach-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 7
+    }
+  ],
+  "final": [
+    {
+      "client": "clubunio-platform-dev",
+      "language": "de",
+      "theme": "clubunio-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 5
+    },
+    {
+      "client": "clubunio-platform-dev",
+      "language": "en",
+      "theme": "clubunio-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 5
+    },
+    {
+      "client": "clubunio-verein-dev",
+      "language": "de",
+      "theme": "clubunio-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 5
+    },
+    {
+      "client": "clubunio-verein-dev",
+      "language": "en",
+      "theme": "clubunio-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 5
+    },
+    {
+      "client": "clubunio-sv-sissach-dev",
+      "language": "de",
+      "theme": "sv-sissach-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 7
+    },
+    {
+      "client": "clubunio-sv-sissach-dev",
+      "language": "en",
+      "theme": "sv-sissach-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 7
+    },
+    {
+      "client": "clubunio-platform-stage",
+      "language": "de",
+      "theme": "clubunio-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 5
+    },
+    {
+      "client": "clubunio-platform-stage",
+      "language": "en",
+      "theme": "clubunio-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 5
+    },
+    {
+      "client": "clubunio-verein-stage",
+      "language": "de",
+      "theme": "clubunio-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 5
+    },
+    {
+      "client": "clubunio-verein-stage",
+      "language": "en",
+      "theme": "clubunio-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 5
+    },
+    {
+      "client": "clubunio-sv-sissach-stage",
+      "language": "de",
+      "theme": "sv-sissach-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 7
+    },
+    {
+      "client": "clubunio-sv-sissach-stage",
+      "language": "en",
+      "theme": "sv-sissach-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 7
+    },
+    {
+      "client": "clubunio-platform-prod",
+      "language": "de",
+      "theme": "clubunio-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 5
+    },
+    {
+      "client": "clubunio-platform-prod",
+      "language": "en",
+      "theme": "clubunio-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 5
+    },
+    {
+      "client": "clubunio-verein-prod",
+      "language": "de",
+      "theme": "clubunio-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 5
+    },
+    {
+      "client": "clubunio-verein-prod",
+      "language": "en",
+      "theme": "clubunio-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 5
+    },
+    {
+      "client": "clubunio-sv-sissach-prod",
+      "language": "de",
+      "theme": "sv-sissach-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 7
+    },
+    {
+      "client": "clubunio-sv-sissach-prod",
+      "language": "en",
+      "theme": "sv-sissach-standard",
+      "native_form": true,
+      "passkey_script": true,
+      "social": [
+        "facebook",
+        "google",
+        "microsoft"
+      ],
+      "verified_assets": 7
+    }
+  ],
+  "otp_synthetic_tests": 10,
+  "credentials_submitted": false
+}

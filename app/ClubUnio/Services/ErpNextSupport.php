@@ -95,7 +95,7 @@ final class ErpNextSupport
                 $issue=$fresh;
                 if (count($replies)<100) break;
             }
-            $state=match($issue['status']??null) { 'Open'=>'open','Replied','Hold'=>'waiting','Resolved','Closed'=>'closed',default=>null };
+            $state=match($issue['status']??null) { 'Open'=>'open','Replied','Hold','On Hold'=>'waiting','Resolved','Closed'=>'closed',default=>null };
             abort_unless($state,409,trans('owner_erpnext.review'));
             $this->db()->transaction(function () use ($id,$lease,$state) {
                 abort_unless($this->lease($id,$lease)->lockForUpdate()->first(),409);

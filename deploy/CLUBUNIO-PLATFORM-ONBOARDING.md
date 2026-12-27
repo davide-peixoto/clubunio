@@ -2,6 +2,43 @@
 
 Stand 01.12.2026. Lokale Implementierung; kein Serverrollout durch dieses Dokument.
 
+## ERPNext nach Pilotabnahme – Stage, 25.12.2026
+
+Der Plattform-Wizard ist auf Stage unter `/platform/tenants/{id}/onboarding/erpnext` über Vereinsdetails und Onboarding erreichbar. [Figma-Entwurf](https://www.figma.com/design/1LHDIF65vKnKoADtmZ6dmj). Ausgeführt wurden die additive Migration 2026_12_25_220000 (SQL-Teil, Schema clubunio, SELECT/INSERT/UPDATE für die Stage-App), die gezielte Dateiverteilung und der Neuaufbau des Routencaches. Keine Migration ein zweites Mal ausführen. Bei Rückbau die drei geänderten Dateien aus /var/lib/cu-stage-253/before-erp-setup-20261225 vergleichen und nur die neuen Einstiege und Route entfernen. Routencache neu bauen, verschlüsselte Aufträge und Audit erhalten.
+
+Die Schritte 1–4 speichern Vereinsdaten, Übernahmemodus, Geschäftsjahr und Bankoption. Die folgenden Schritte warten auf technische Nachweise. Der Pilot 253 ist vor Neuanlage geschützt. Stage hat aktuell keinen allgemeinen ERPNext-Connector und keinen angeschlossenen mandantenfähigen Provisionierungsdienst. Keine Aktivierung des globalen Origins für mehrere Vereine. Es wurden keine weiteren Sites angelegt, Buchungen importiert oder Anbieter umgeschaltet.
+
+Die lokale CLI-Schnittstelle auf dem Stage-VPS ist aus dem Stage-App-Verzeichnis als Anwendungsbenutzer mit `php /var/lib/cu-stage-253/setup-worker.php list` abrufbar. Für `read` die Werte tenant, request und revision über STDIN als JSON übergeben (aus tenant_id, request_id und revision). Die Antwort enthält private Einrichtungsdaten und darf nicht protokolliert werden. Für `confirm` zusätzlich provider, step (Wert von stage), site (UUID), company, origin und checks gemäss PlatformErpSetup übergeben. Nur tatsächliche Nachweise des geschützten Dienstes verwenden. Keine Bestätigung aus dem Browser. Bei Übernahme verlangt die Kontrolle zusätzlich difference_cents gleich 0. Aktivierung nur durch einen berechtigten Plattform- und Vereinsadmin innerhalb von 30 Minuten nach Kontrolle. Bei Ablauf im Wizard eine erneute Kontrolle anfordern.
+
+Native Stage-Prüfung mit transaktional zurückgerollten Testvereinen für none und bexio bis Schritt 5, geschützter Pilot und leere Warteliste. Nachweisverarbeitung und Anbieterwechsel wurden offline mit simulierten Systemen getestet.
+
+### Zielumfang und verbleibende Automatisierung
+
+Die folgenden Punkte beschreiben den angestrebten Gesamtablauf.
+
+### Zwei Einstiege in dieselbe Einrichtung
+
+- Bei der Vereinsanlage bietet der Wizard nach der Paketwahl die Optionen „Jetzt einrichten“ und „Später entscheiden“. Der Abschluss der sechs bisherigen Schritte bleibt unabhängig davon möglich. Bestehende Abschlüsse behalten ihre Gültigkeit.
+- In der Plattform unter Vereine → Vereinsdetails → Buchhaltung führt „ERPNext einrichten“ für einen bestehenden Verein direkt zur gleichen Einrichtung. Bei laufender Einrichtung erscheint „Fortsetzen“, nach Aktivierung „Verwalten“. Eine spätere Modulfreischaltung bietet diesen Einstieg an. Sie löst keinen Anbieterwechsel aus.
+- Vorhandene Vereinsdaten, Logo, Sprache, Kontakt und Verweise auf SMTP übernehmen und nur Lücken abfragen. Weder Verein noch Mitglieder neu anlegen. Die ERPNext-Kundenverwaltung des Plattformbetreibers bleibt separat.
+
+### Ablauf und Freigabe
+
+1. Plattformrechte, Modulberechtigung, Mandant, aktuellen Anbieter und mögliche bestehende Site prüfen. Bei bereits verknüpfter Site zuerst die Eigentümerschaft verifizieren. Unklare Zuordnungen blockieren die Anlage.
+2. Neue Buchhaltung oder Übernahme wählen. Geschäftsjahr, Stichtag, Kontenplan, Bankverbindungen, QR-Rechnung und Absender prüfen. Bei Bexio zwischen Stichtagswechsel und laufendem Geschäftsjahr unterscheiden.
+3. Eigene Site mit versionierter Schweizer Vorlage, DNS/TLS, eindeutiger Firmenzuordnung, Drucklayout und gesperrtem Versand vorbereiten. Keine Vereinsdaten oder Schlüssel des Piloten kopieren. Vor einer Wiederholung vorhandene Ressourcen abgleichen.
+4. Eigenen Keycloak-Client, Rollen und auf den Verein begrenzten Dienstzugang einrichten. Vor Freigabe die manuelle Benutzerfreigabe des Piloten ablösen oder als offenen Schritt ausweisen. Persönliche Zugriffe über die Vereinsverwaltung festlegen. SSO, Rollenwechsel, Entzug, Sitzungssperre und die Abweisung eines fremden Mandanten prüfen.
+5. Mitglieder mit stabiler Zuordnung und ERPNext-Nummer im Dossier abgleichen. Bei Übernahme zuerst eine Vorschau mit Konten, Kunden, Lieferanten, Artikeln, Belegpositionen, Zahlungen und Gutschriften erzeugen. Differenzen je Konto und Beleg ausweisen. Saldovortrag und offene Posten erst nach erfolgreichem Abgleich und Freigabe buchen. Bereits importierte Belege nicht doppelt berücksichtigen.
+6. Rechnungs- und QR-Vorschau, Vereinsversand im Testmodus, CAMT-Test und Finanzdashboard prüfen. Fehlende Original-Bankdateien als offenen Banktest kennzeichnen. Vor dem Wechsel ausstehende Übertragungen und Änderungen seit der Vorschau abgleichen. Erst nach expliziter Freigabe durch einen berechtigten Benutzer über `AccountingProvider::choose` mit geprüftem bisherigem Anbieter umschalten. Bei Konflikt neu prüfen. Keine parallelen Buchungen, echten Zahlungen oder automatischen Aussendungen während der Einrichtung.
+
+### Umsetzung und Abnahme
+
+Eigenen Fortschritt pro Umgebung und Verein mit Revision, Prüfnachweisen, Vorlagenversion, Fehlergrund und protokollierter Freigabe speichern. `PlatformOnboarding::STEPS` unverändert lassen. Ein aktiver Einrichtungsvorgang je Verein, Sperre gegen Doppelklick und eindeutige Auftragskennung pro Schritt. UI und JSON verwenden dieselben Statuswerte. Alle sichtbaren Texte in DE/EN pflegen. Secrets bleiben im geschützten Dienstspeicher.
+
+Vor dem Rollout die festen Werte des `StageErpNextPilotController` und der Pilotdienste durch verifizierte mandantenspezifische Bindungen ersetzen. Bestehende Sites ohne Neuanlage zuordnen. Unbekannte Zuordnungen sperren. Abbruch vor der Umschaltung lässt den bisherigen Anbieter aktiv. Nach ersten Buchungen ist ein Rückwechsel nur mit erneutem Abgleich zulässig.
+
+Abnahmetests auf Stage mit getrennten Testvereinen durchführen. Neuanlage mit und ohne ERPNext, nachträgliche Aktivierung ohne Anbieter und mit Bexio, bereits abgeschlossener Wizard, vorhandene Site, konkurrierende Anfragen, unterbrochene Anlage mit Wiederaufnahme, verweigerte Keycloak-Rechte, Entzug bei aktiver Sitzung und gesperrter Wechsel bei Saldenabweichung. Jeweils genau eine Site, unveränderte Vereins-ID, erhaltene Mitgliederdaten und keine Doppelbuchungen belegen.
+
 ## Einstieg und Einrichtung
 
 `/platform/tenants/{id}/onboarding`, ausschliesslich persoenliche aktive

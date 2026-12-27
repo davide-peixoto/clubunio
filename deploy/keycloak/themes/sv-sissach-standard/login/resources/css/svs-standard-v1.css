@@ -1,0 +1,25 @@
+/* Keep the native Keycloak form and the crest inherited from sv-sissach. */
+.login-pf-page .card-pf {
+    border-top-color: #b51c38;
+}
+
+#kc-content a:not(.pf-m-primary, .btn-primary) {
+    color: #b51c38;
+}
+
+#kc-content :focus-visible,
+#kc-locale :focus-visible {
+    outline-color: #b51c38;
+}
+
+#kc-content .pf-m-primary,
+#kc-content .btn-primary {
+    background: #b51c38;
+    border-color: #b51c38;
+}
+
+#kc-content .pf-m-primary:hover,
+#kc-content .btn-primary:hover {
+    background: #92152c;
+    border-color: #92152c;
+}

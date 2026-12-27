@@ -86,10 +86,25 @@ final class TenantAiConfiguration
         });
     }
 
-    public function credentials(Tenant $tenant, bool $requireEnabled = true): array
+    public function credentials(Tenant $tenant, bool $requireEnabled = true, ?string $purpose = null): array
     {
         abort_unless(config('clubunio-tenant-ai.enabled'), 503);
         $row = $this->table()->where('tenant_id', $tenant->id)->first();
+        $shared = config('clubunio-stage-demo-ai', []);
+        if (($shared['enabled'] ?? false) && config('app.url') === 'https://stage.clubunio.com'
+            && $tenant->slug === 'fc-horizon-demo') {
+            // Explicit operator-managed reference, never duplicate another club's key/project.
+            // Other AI consumers (including knowledge/files) cannot obtain shared credentials.
+            abort_unless($purpose === 'expense' && $requireEnabled && $row && $row->mode === 'clubunio'
+                && !$row->project_id && !$row->encrypted_key && $row->enabled && $row->privacy_reviewed, 503);
+            $source = Tenant::where('slug', $shared['source_slug'] ?? '')->first();
+            abort_unless($source && $source->id !== $tenant->id, 503);
+            $credentials = $this->credentials($source);
+            $limit = min($credentials['limit'], 5_000_000, max(1, (int) $row->monthly_limit_microusd));
+            return array_replace($credentials, ['mode' => 'clubunio', 'limit' => $limit,
+                'fingerprint' => hash('sha256', $credentials['fingerprint'].'|'.$credentials['revision'].'|'.$tenant->id.'|'.$row->revision.'|'.$limit),
+                'revision' => (int) $row->revision]);
+        }
         abort_unless($row && $row->project_id && $row->encrypted_key, 503, trans('tenant_ai.not_ready'));
         abort_if($requireEnabled && (!$row->enabled || !$row->privacy_reviewed || !$row->verified_fingerprint
             || !hash_equals($row->verified_fingerprint,hash('sha256',$row->project_id.'|'.$row->key_hash))), 503, trans('tenant_ai.not_ready'));

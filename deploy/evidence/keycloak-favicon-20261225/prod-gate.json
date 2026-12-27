@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "schema_sha256": "b1bb19dbc02b9b22e0d4d4c813d6f98bfc685a80e325840b705a3d7e5bc311af",
+  "backup_sha256": "bb4ebc4c20975e5d035a521e7c4a0e51feef03f5c36d91b39ef952b19811754c",
+  "native_checks": 370,
+  "changed_tables": [],
+  "live_writes": false,
+  "source": "clubunio_prod",
+  "plan_sha256": "b4f7d6f7eb5caae85183e6962bcee91e1db1bf1951a2d3ce8799fe3e94f959f0",
+  "release_id": "f3da7ae3264442d690e8b1b6004703fe",
+  "source_commit": "513bfe16bf8d0e802ae9d14ab18c944984a82cc8",
+  "completed_utc": "2026-12-25T18:48:14.633771+00:00",
+  "gate_sha256": "a07fbd85f99d607223a134e51335f61fa62c1dd30f2dd8eb9dce89d987df640b",
+  "runtime_baseline_mismatches": []
+}

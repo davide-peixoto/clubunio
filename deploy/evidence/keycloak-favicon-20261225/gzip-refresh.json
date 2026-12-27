@@ -1,0 +1,35 @@
+{
+  "scope": "six derived gzip favicon cache entries only",
+  "checks": [
+    {
+      "theme": "clubunio",
+      "previous_sha256": "47dcf1f1a8f1afd68297a294a263849069a7a62b2e86550241416c2cc56c5676",
+      "current_sha256": "160a6c0635a5eb44dbc380640a103f6e615333ce81b52082e8848c3b59c184d7"
+    },
+    {
+      "theme": "clubunio-glass-dev",
+      "previous_sha256": "47dcf1f1a8f1afd68297a294a263849069a7a62b2e86550241416c2cc56c5676",
+      "current_sha256": "160a6c0635a5eb44dbc380640a103f6e615333ce81b52082e8848c3b59c184d7"
+    },
+    {
+      "theme": "clubunio-glass",
+      "previous_sha256": "47dcf1f1a8f1afd68297a294a263849069a7a62b2e86550241416c2cc56c5676",
+      "current_sha256": "160a6c0635a5eb44dbc380640a103f6e615333ce81b52082e8848c3b59c184d7"
+    },
+    {
+      "theme": "sv-sissach",
+      "previous_sha256": "47dcf1f1a8f1afd68297a294a263849069a7a62b2e86550241416c2cc56c5676",
+      "current_sha256": "160a6c0635a5eb44dbc380640a103f6e615333ce81b52082e8848c3b59c184d7"
+    },
+    {
+      "theme": "sv-sissach-glass-dev",
+      "previous_sha256": "47dcf1f1a8f1afd68297a294a263849069a7a62b2e86550241416c2cc56c5676",
+      "current_sha256": "160a6c0635a5eb44dbc380640a103f6e615333ce81b52082e8848c3b59c184d7"
+    },
+    {
+      "theme": "sv-sissach-glass",
+      "previous_sha256": "47dcf1f1a8f1afd68297a294a263849069a7a62b2e86550241416c2cc56c5676",
+      "current_sha256": "160a6c0635a5eb44dbc380640a103f6e615333ce81b52082e8848c3b59c184d7"
+    }
+  ]
+}

@@ -1,5 +1,103 @@
 # ClubUnio migration work packages
 
+## 26.12.2026 – Artikelvorschläge und Antworten mit Quellen auf DEV, Stage und PROD
+
+[Release-Beleg, Abnahme und Rückweg](CLUBUNIO-HELP-SUGGESTIONS-20261226.md).
+Release `9820170dd6cd4c63ae974ecb5a0bf5cf` aktualisiert fünf Dateien und
+ergänzt vier. Keine Migration, keine Bestandsänderung und keine geänderten
+KI-Freigaben. Die API ergänzt `suggest`, `guide` und `previous_guide`.
+Mobile main enthält die Vorschau und Quellenanzeige. Geräteabnahme ausstehend.
+Nur über einen neuen versiegelten Plan mit den geprüften Vorgängern zurückrollen.
+
+## 26.12.2026 – Öffentliche Anleitungen und Modulhilfe auf DEV, Stage und PROD
+
+[Release-Beleg und Rückweg](CLUBUNIO-HELP-LIBRARY-20261226.md).
+Release `530ec7df156d4ee8a79d90fb1b0ed1b0` ergänzt `clubunio.help_library`
+mit den 256 bereits öffentlichen Sprachfassungen als Revision 1. Alle
+Bestandstabellen blieben unverändert. Die Veröffentlichung erfolgt je Kanal
+und Sprache. Die API ergänzt `module_help` für die App. Für eine Rücknahme
+das Manifest und die gesicherten Vorgänger über das Gate prüfen, widerrufene
+Schlüssel sperren und den neuen Versionsbestand erhalten.
+
+## 26.12.2026 – SV Sissach · Wissensbasis und Support-Assistent auf DEV, Stage und PROD
+
+[Release-Beleg, Prüfung und Rückweg](CLUBUNIO-KNOWLEDGE-SVS-20261226.md).
+Release `95e13484ae5b4dd79b1aa3a72afa0fa9` ergänzt zwei Tabellen für
+Kategorien und versionierte Vereinsanleitungen, vier lokalisierte
+Kategorieeinträge und sechs freigegebene Sprachfassungen pro Instanz.
+Neun Anwendungsdateien. PROD über inspect, check und apply aktiviert.
+Keine Datenänderung in Bestandstabellen. Bei Rücknahme Freigaben entziehen
+und die Inhalts- und Versionshistorie erhalten.
+
+## 26.12.2026 – Plattformzuweisung und Veröffentlichungen
+
+[Freigabe und Betrieb](CLUBUNIO-SUPPORT-FREIGABE-20261226.md). Je eine neue
+Tabelle für Wiki-Fassungen in DEV und Stage. Zuerst Transaktionsprobe,
+dann Anlage und Laufzeitprüfung. Je neun Anwendungsdateien, getrennte
+Kontobindungen und zwei Timer auf dem gemeinsamen Test-Pi. Alle
+Veröffentlichungsproben zurückgerollt. Keine PROD-Änderung.
+
+## 26.12.2026 – SV Sissach, ERP-Worker und Wiki-Redaktion
+
+[Betriebsnachweis und Rückweg](CLUBUNIO-SUPPORT-SVS-20261226.md). DEV 4 und
+Stage 3 haben getrennte Kunden im Betreiber-ERP. Hostgebundene Datenbankrechte
+für zwei Worker und lesend für den pausierten Scheduler. Neue Wiki-Editorrolle
+und getrennte Schreibdienste auf dem Pi. Neun Anwendungsdateien pro Umgebung,
+keine ClubUnio-Schemaänderung und kein Eingriff in PROD oder Vereins-ERP.
+
+## 26.12.2026 – Supportrechte, Dashboard, interne SLA-Ziele und Wiki-Lesezugriff
+
+[Zweiter Pilotschritt und Rückweg](CLUBUNIO-SUPPORT-KB-ACCESS-20261226.md).
+Je 14 Anwendungsdateien auf DEV und Stage, keine ClubUnio-Schemaänderung.
+Zwei Rollen im gemeinsamen Betreiber-ERP, getrennte Wiki-Leserechte pro
+Umgebung. Die Erweiterung für den Erhalt der Kundenzuordnung betrifft nur
+das Betreiber-ERP auf dem Pi. Keine Promotion auf PROD oder Vereins-Sites.
+Die Bearbeitung ist vorgemerkt. Freigabe, Pilotkunden und durchgehender
+Abgleich mit realen Freigabeereignissen stehen aus.
+
+## 26.12.2026 – ERPNext Support und Knowledge Base auf DEV und Stage
+
+Ein gemeinsamer Betreiber-Katalog auf dem Pi mit 13 Kategorien, vier optionalen
+Prioritäten und 34 Übersetzungen. Je ClubUnio-Instanz zwei unveröffentlichte
+Plattformartikel. Bestehende Tabellen, Vorgaben, Vereinsdaten und PROD bleiben
+unverändert. Wiki-Probe isoliert von der ERP-Site und der bisherigen Hilfe.
+[Abnahme und Rückweg](CLUBUNIO-SUPPORT-KB-PILOT.md) ·
+[Weitere Arbeitspakete](CLUBUNIO-PLATTFORM-VEREINE-PLAN.md).
+
+## 25.12.2026 – Registrierung mit gemeinsamer Familienadresse
+
+DEV, Stage und PROD verwenden den Abgleich aus `dc9f81ad` mit den jeweils
+bestehenden Freigaberegeln. Keine Schema- oder Stammdatenmigration.
+[Prüfbeleg und Betriebshinweise](CLUBUNIO-FAMILY-LOGIN-20261225.md).
+
+## 24.12.2026 – Getrennte Keycloak-Anmeldeseiten auf Stage
+
+Die Vereinsdomain verwendet jetzt einen eigenen Client. Der zentrale Stage-Client
+verwendet wieder das ClubUnio-Design. Keine Datenmigration, keine Änderungen an
+DEV oder PROD. [Konfiguration, Prüfergebnis und Rückbau](CLUBUNIO-STAGE-LOGIN-20261224.md).
+
+## 24.12.2026 – Persönliches Profil im Vereinsportal
+
+Stage und PROD haben die im Repository bereits vorhandene GET-Route
+`/portal/profile` aus Stand `4725aa65` wieder erhalten. Der Profil-Link im
+Kopfbereich hatte beim Rendern der Mitgliederliste einen HTTP 500 ausgelöst.
+Routen-Cache neu erstellt und den Zugriff mit und ohne Sitzung geprüft.
+Keine Schema- oder Datenmigration. [Release-Beleg](evidence/portal-profile-20261224.json).
+Bei einem Rollback die Portalansicht und die Profilroute zusammen prüfen.
+Ein isolierter Rückbau der Route würde den Fehler erneut auslösen.
+
+## 24.12.2026 – Keycloak-Einladungen je Verein
+
+Release [d92bf152](CLUBUNIO-KEYCLOAK.md) mit dem [Prüfbeleg](evidence/keycloak-invitations-20261224.json).
+DEV und Stage behielten ihre bestehenden Anmelde- und MFA-Abläufe.
+PROD verwendet für SV-Sissach-Einladungen den dedizierten Vereinsclient und
+das Vereinsrelay. Der zentrale Realm-Absender ist wieder ClubUnio. Keine
+ClubUnio-DDL und keine Änderungen an Mitgliedern, Konten oder Einladungsstatus.
+Der separate SVS-Dienst bleibt aktiv. Das alte temporäre Rückstellskript
+würde ihn abschalten und darf für dieses Verfahren nicht verwendet werden.
+Für weitere Vereine den Domain-Service und das Versandprofil gemäss
+[Keycloak-Betriebsanleitung](CLUBUNIO-KEYCLOAK.md) bereitstellen.
+
 ## Spesenfreigabe vom 18.12.2026
 
 Auf DEV, Stage und PROD ist die [Bestandsregel für die Zahlungsfreigabe](CLUBUNIO-EXPENSE-APPROVAL-20261218.md)

@@ -180,6 +180,32 @@ class AutomaticClubIdentityTest extends TestCase
         $this->assertSame('parent',$link->kind);$this->assertSame('approved',$link->state);$this->assertSame('member',$this->membership()->role);
     }
 
+    public function test_shared_minor_address_needs_full_legal_anchor_and_never_grants_self(): void
+    {
+        $email='member@example.invalid';
+        $this->db->table('clubora.members')->update(['first_name'=>'Child','birth_date'=>'2016-01-01']);
+        $this->insert('members',['id'=>2,'tenant_id'=>1,'first_name'=>'Sibling','last_name'=>'Sample','birth_date'=>'2017-01-01','email'=>$email]);
+        foreach ([1=>'Sample Ana',2=>'Ana'] as $id=>$name) {
+            $this->insert('canonical_contacts',compact('id','name','email')+['tenant_id'=>1,'kind'=>'person','login_email'=>$email]);
+            $this->insert('member_representatives',compact('id')+['tenant_id'=>1,'member_id'=>$id,'contact_id'=>$id,'state'=>'approved','approved_by'=>2,'approved_at'=>'2026-01-01','login_enabled'=>true,'is_legal'=>true,'right_view'=>false]);
+        }
+        $match=fn ($last='Sample')=>app(AutomaticClubIdentity::class)->candidates(Tenant::find(1),$email,'Ana',$last);
+        $this->assertNull($match('Other'));
+        $anchor=$this->db->table('clubora.canonical_contacts')->where('id',1);
+        $anchor->update(['name'=>'Ana']);
+        $this->assertNull($match());
+        $anchor->update(['name'=>'Ana Sample']);
+        $rep=$this->db->table('clubora.member_representatives')->where('id',2);
+        $rep->update(['login_enabled'=>false]);
+        $this->assertNull($match());
+        $rep->update(['login_enabled'=>true]);
+        $this->assertSame(['member_id'=>null,'child_ids'=>[1,2]],$match());
+        $this->login();
+        $this->assertSame(['parent','parent'],$this->db->table('clubora.account_member_links')->pluck('kind')->all());
+        $this->insert('members',['id'=>3,'tenant_id'=>1,'first_name'=>'Other','last_name'=>'Adult','birth_date'=>'1980-01-01','email'=>$email]);
+        $this->assertNull($match());
+    }
+
     public function test_canonical_parent_cutover_ignores_stale_legacy_email_and_tracks_revocation(): void
     {
         $this->db->table('clubora.members')->update(['email'=>null,'first_name'=>'Child','birth_date'=>'2016-01-01','mother_email'=>'stale@example.invalid','mother_name'=>'Stale Parent']);

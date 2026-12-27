@@ -24,6 +24,7 @@
 </nav>
 <div data-platform-panel="monitoring" @if($activeSection!=='monitoring') hidden @endif>
 @include('clubunio.platform.monitoring')
+@include('clubunio.platform.erp-entry')
 <p><a href="{{ route('clubunio.platform.erpnext') }}">{{ trans('owner_erpnext.customers') }}</a></p>
 <section class="platform-section"><h2>{{ trans('platform_redesign.quick_actions') }}</h2><div class="cu-platform-grid cu-platform-action-grid">
 @if(app(\App\ClubUnio\Integrations\IntegrationConnections::class)->available())

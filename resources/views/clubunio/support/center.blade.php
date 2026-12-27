@@ -134,8 +134,14 @@
 @elseif($tab === 'create' && $club)
     <section>
         <div class="cs-section-heading"><h2>{{ trans('support.create') }}</h2><a class="cs-text-link" href="{{ $tabUrl('tickets') }}">@svg('heroicon-o-arrow-left') {{ trans('support.workspace.tickets') }}</a></div>
-            <form method="post" enctype="multipart/form-data">@csrf
-                <label>{{ trans('support.subject') }}<input name="subject" maxlength="160" value="{{ old('subject') }}" required></label>
+            <form method="post" enctype="multipart/form-data" data-support-suggestions
+                  data-suggestions-heading="{{ trans('help_suggestions.heading') }}"
+                  data-suggestions-empty="{{ trans('help_suggestions.empty') }}"
+                  data-suggestions-unavailable="{{ trans('help_suggestions.unavailable') }}">@csrf
+                <label>{{ trans('support.subject') }}<input id="ticket-subject" name="subject" maxlength="160"
+                    aria-describedby="ticket-suggestion-hint" value="{{ old('subject') }}" required></label>
+                <small id="ticket-suggestion-hint" hidden>{{ trans('help_suggestions.hint') }}</small>
+                <output for="ticket-subject" aria-live="polite" aria-atomic="true" hidden></output>
                 <label>{{ trans('support.body') }}<textarea name="body" maxlength="10000" required>{{ old('body') }}</textarea></label>
                 <label>{{ trans('support.attachment') }}<input type="file" name="attachment" accept="image/png,image/jpeg,application/pdf"></label>
                 <button name="operation" value="create">@svg('heroicon-o-plus') {{ trans('support.create') }}</button>
@@ -167,6 +173,8 @@
 </section>
 @endif
 </main>
-<script src="{{ asset('js/clubunio-support.js') }}?v=workspace-1" defer></script>
+<script src="{{ asset('js/clubunio-support.js') }}?v=guide-suggestions-1" defer
+        data-surface="{{ $surface }}" data-web="{{ trans('support-wiki.web') }}" data-app="{{ trans('support-wiki.app') }}"
+        data-new-tab="{{ trans('help_suggestions.new_tab') }}"></script>
 </body>
 </html>

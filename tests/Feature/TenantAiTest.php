@@ -105,6 +105,31 @@ class TenantAiTest extends TestCase
         return ['model' => OpenAiModels::TEXT, 'store' => false, 'input' => 'Synthetic request', 'max_output_tokens' => 100];
     }
 
+    public function test_stage_demo_reference_is_expense_only_and_tracks_source_revocation(): void
+    {
+        $this->enable($this->tenant);
+        $this->foreign->forceFill(['slug' => 'fc-horizon-demo'])->save();
+        config(['app.url' => 'https://stage.clubunio.com',
+            'clubunio-stage-demo-ai' => ['enabled' => true, 'source_slug' => $this->tenant->slug]]);
+        $this->configuration()->table()->insert(['tenant_id' => $this->foreign->id, 'mode' => 'clubunio',
+            'enabled' => true, 'privacy_reviewed' => true, 'monthly_limit_microusd' => 5_000_000, 'revision' => 1]);
+        $source = $this->configuration()->credentials($this->tenant);
+        $demo = $this->configuration()->credentials($this->foreign, true, 'expense');
+        $this->assertSame($source['key'], $demo['key']);
+        $this->assertSame($source['project'], $demo['project']);
+        $this->assertSame(5_000_000, $demo['limit']);
+        $this->assertNotSame($source['fingerprint'], $demo['fingerprint']);
+        $this->assertNull($this->configuration()->table()->where('tenant_id', $this->foreign->id)->value('encrypted_key'));
+        foreach ([null, 'training', 'assistant', 'mobile', 'clubhouse'] as $purpose) {
+            $this->assertHttpStatus(503, fn () => $this->configuration()->credentials($this->foreign, true, $purpose));
+        }
+        config(['app.url' => 'https://app.clubunio.com']);
+        $this->assertHttpStatus(503, fn () => $this->configuration()->credentials($this->foreign, true, 'expense'));
+        config(['app.url' => 'https://stage.clubunio.com']);
+        $this->configuration()->table()->where('tenant_id', $this->tenant->id)->update(['enabled' => false]);
+        $this->assertHttpStatus(503, fn () => $this->configuration()->credentials($this->foreign, true, 'expense'));
+    }
+
     public function test_tenant_profile_does_not_bypass_assistant_provider_gates(): void
     {
         $this->enable($this->tenant);

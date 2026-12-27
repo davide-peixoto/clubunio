@@ -3,6 +3,9 @@
 @push('head')
 <link rel="stylesheet" href="{{ asset('css/clubunio-support-platform.css') }}?v=2">
 <link rel="stylesheet" href="{{ asset('css/clubunio-support-workspace.css') }}?v=1">
+@if($tab === 'dashboard')
+    <link rel="stylesheet" href="{{ asset('css/clubunio-support-metrics.css') }}?v=1">
+@endif
 @endpush
 @section('content')
 @php($inbox = route('clubunio.platform.support'))
@@ -18,6 +21,9 @@
             @svg('heroicon-o-'.$icon) {{ trans('support.workspace.'.$key) }}
         </a>
     @endforeach
+    <a href="{{ route('clubunio.platform.support', ['tab' => 'dashboard']) }}" @if($tab === 'dashboard') aria-current="page" @endif>
+        @svg('heroicon-o-chart-bar') {{ trans('support_metrics.tab') }}
+    </a>
 </nav>
 @if($tab === 'tickets')
     <div class="sp-desk {{ $selected ? 'sp-has-ticket' : '' }}">
@@ -67,10 +73,23 @@
             @endif
         </section>
     </div>
+@elseif($tab === 'dashboard')
+    @include('clubunio.support.platform-dashboard')
 @elseif($tab === 'knowledge')
+    @if(!empty($helpLibrary))
+        @include('clubunio.support.help-library', $helpLibrary)
+    @endif
+    @if(!empty($clubKnowledge))
+        @include('clubunio.support.club-knowledge', $clubKnowledge)
+    @endif
+    @isset($wikiDrafts)
+        @include('clubunio.support.platform-wiki')
+    @endisset
     @include('clubunio.support.platform-knowledge')
 @else
     @include('clubunio.support.assistant', ['knowledgeUrl' => route('clubunio.platform.support', ['tab' => 'knowledge'])])
 @endif
-<script src="{{ asset('js/clubunio-support.js') }}?v=workspace-1" defer></script>
+<script src="{{ asset('js/clubunio-support.js') }}?v=guide-suggestions-1" defer
+        data-surface="{{ $surface }}" data-web="{{ trans('support-wiki.web') }}" data-app="{{ trans('support-wiki.app') }}"
+        data-new-tab="{{ trans('help_suggestions.new_tab') }}"></script>
 @endsection

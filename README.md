@@ -1,5 +1,28 @@
 # ClubUnio
 
+## Support und Knowledge Base auf DEV und Stage (26.12.2026)
+
+[SV Sissach, Hintergrunddienste und zentrale Wiki-Redaktion](deploy/CLUBUNIO-SUPPORT-SVS-20261226.md)
+beschreibt den aktuellen Testbetrieb und die Grenzen der Freigabe.
+
+[Dashboard, interne Reaktionsziele, Fallrechte und Wiki-Lesezugriff über Keycloak](deploy/CLUBUNIO-SUPPORT-KB-ACCESS-20261226.md)
+sind im Pilot eingerichtet. Die erste persönliche Zuweisung und Antwortfreigabe stehen aus.
+
+Der Betreiber-Support hat einen gemeinsamen ERPNext-Katalog und je Umgebung
+interne DE/EN-Entwürfe. [Einrichtung und Abnahme](deploy/CLUBUNIO-SUPPORT-KB-PILOT.md)
+und [Umsetzungsplan für Plattform und Vereine](deploy/CLUBUNIO-PLATTFORM-VEREINE-PLAN.md)
+beschreiben auch die nächsten Schritte für Low-Code und Vereinsshops.
+
+## Website: Figma-Refresh veröffentlicht (24.12.2026)
+
+Kompakter DE/EN-Auftritt mit grossen echten Web-/App-Aufnahmen, Lightbox,
+Themenwechsel und SV-Sissach-Geschichte. ERP- und Website-/CMS-Angebotsumfang
+aufklappbar ergänzt, ohne internen ERP-Produktnamen oder Entwicklungsstatus.
+Formular, Versand, CRM-Übergabe, Datenschutz und Bilder erhalten.
+CRM-Übergabe auch mit echtem Browser und Zustellbeleg geprüft; gezielte
+RunCloud-Pfadkorrektur für die vorhandene private Outbox über das PROD-Gate.
+[Umsetzung, Abnahme und Migrationsvertrag](deploy/CLUBUNIO-WEBSITE-REFRESH-20261224.md).
+
 ## Social-Media-Impressum und Datenschutz (22.12.2026)
 
 DE/EN-Impressum und Datenschutz mit bestätigtem Einzelfirmennamen und Social-

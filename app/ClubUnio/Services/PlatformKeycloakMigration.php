@@ -78,7 +78,7 @@ final class PlatformKeycloakMigration
         }
         [$subject, $names] = $recipient;
         $account = Account::findOrFail($item['id']);
-        $gateway->invite($subject, $item['email'], $names, $this->requireTotp($account));
+        $gateway->invite($subject, $item['email'], $names, $this->requireTotp($account), invitingTenant: $tenant);
         $db->table('clubora.keycloak_migrations')->where('account_id', $item['id'])->where('subject', $subject)->update(['invited_at' => now()]);
 
         return 'invited';

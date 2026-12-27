@@ -25,8 +25,8 @@ final class AutomaticClubIdentity
         $email = $this->normal($email); $first = $this->normal($first); $last = $this->normal($last);
         if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $first === '' || $last === '') return null;
         $members = app(MemberAccessService::class)->activeMembers($tenant);
-        $own = (clone $members)->whereRaw('lower(trim(email)) = ?', [$email])->limit(2)->get(['id','first_name','last_name']);
-        if ($own->count() > 1 || ($own->isNotEmpty() && ($this->normal($own[0]->first_name) !== $first || $this->normal($own[0]->last_name) !== $last))) return null;
+        $own = (clone $members)->whereRaw('lower(trim(email)) = ?', [$email])->limit(52)->get(['id','first_name','last_name']);
+        if ($own->count() > 51) return null;
         $db = DB::connection('clubunio'); $canonical = app(RepresentativeService::class)->enabled($tenant);
         $today = now('Europe/Zurich')->toDateString(); $children = [];
         $minor = fn ($birth) => $birth && $birth <= $today && CarbonImmutable::parse($birth)->addYearsNoOverflow(18)->toDateString() > $today;
@@ -53,17 +53,39 @@ final class AutomaticClubIdentity
                 ->where(fn ($q) => $q->whereNull('r.valid_until')->orWhere('r.valid_until','>=',$today))
                 ->where('c.login_email',$email)->where(fn ($q) => $q->where(fn ($q) => $q->where('c.kind','person')->whereColumn('c.email','c.login_email'))
                     ->orWhere(fn ($q) => $q->where('c.kind','organisation')->whereNotNull('c.contact_name')->where(fn ($q) => $q->whereNull('c.email')->orWhereColumn('c.email','!=','c.login_email'))))
-                ->limit(51)->get(['r.member_id','m.birth_date','c.kind','c.name','c.contact_name']);
+                ->limit(51)->get(['r.member_id','r.is_legal','m.birth_date','c.kind','c.name','c.contact_name']);
             if ($rows->count() > 50) return null;
+            $legalChildren = [];
+            $fullLegalName = $shortLegalName = false;
             foreach ($rows->groupBy('member_id') as $group) {
                 if ($group->count() !== 1) return null;
                 $row = $group->first();
                 if (!$minor(substr((string) $row->birth_date,0,10))) continue;
                 $name = $row->kind === 'person' ? $row->name : $row->contact_name;
-                if (!in_array($this->normal($name),["$first $last","$last $first"],true)) return null;
+                $legal = $row->kind === 'person' && $row->is_legal;
+                if (in_array($this->normal($name),["$first $last","$last $first"],true)) {
+                    if ($legal) $fullLegalName = true;
+                } elseif ($legal && $this->normal($name) === $first) {
+                    $shortLegalName = true;
+                } else {
+                    return null;
+                }
+                if ($legal) $legalChildren[(int) $row->member_id] = true;
                 $children[(int) $row->member_id] = (int) $row->member_id;
             }
+            // A first name alone is never an identity proof. Require another
+            // approved, current legal contact with the same address and full name.
+            if ($shortLegalName && !$fullLegalName) return null;
+            if ($fullLegalName) {
+                foreach ($own as $member) {
+                    if (isset($legalChildren[(int) $member->id])
+                        && $this->normal($member->first_name) === $first && $this->normal($member->last_name) === $last) return null;
+                }
+                // A minor's shared contact address cannot confer self access.
+                $own = $own->reject(fn ($member) => isset($legalChildren[(int) $member->id]))->values();
+            }
         }
+        if ($own->count() > 1 || ($own->isNotEmpty() && ($this->normal($own[0]->first_name) !== $first || $this->normal($own[0]->last_name) !== $last))) return null;
         $id = $own->isEmpty() ? null : (int) $own[0]->id;
         if (($id !== null && isset($children[$id])) || ($id === null && $children === [])) return null;
         sort($children);

@@ -15,6 +15,9 @@ final class SupportKnowledge
             $extra = trans('support-'.$surface.'-extra', locale: $locale);
             if (is_array($extra)) $guides += $extra;
         }
+        $baseline = $guides;
+        $central = app(HelpLibrary::class)->published($locale,$surface);
+        $guides = $central ?? $baseline;
         $fallback = app(SupportGuide::class)->faq($locale);
         $articles = [];
         foreach ($guides as $key => $guide) {
@@ -28,18 +31,18 @@ final class SupportKnowledge
             $prefix = 'support-media/'.$locale.'/'.$surface.'/'.$key;
             // Current release contains illustrated instructions only; video publishing is paused.
             foreach (['image_url' => 'png'] as $field => $extension) {
-                if (is_file(public_path($prefix.'.'.$extension))) {
+                if (($baseline[$key] ?? null) == $guide && is_file(public_path($prefix.'.'.$extension))) {
                     $article[$field] = rtrim(config('app.url'), '/').'/'.$prefix.'.'.$extension;
                 }
             }
-            if (is_file(public_path($prefix.'-screen.png'))) {
+            if (($baseline[$key] ?? null) == $guide && is_file(public_path($prefix.'-screen.png'))) {
                 $article['screenshot_url'] = rtrim(config('app.url'), '/').'/'.$prefix.'-screen.png';
                 $article['screenshot_caption'] = trans('support-wiki.example', locale: $locale);
             }
             $articles[$key] = $article;
         }
         // Remain compatible during rolling catalog deployment.
-        $articles += $fallback;
+        if ($central === null) $articles += $fallback;
         $search = mb_strtolower(trim($search ?? ''));
         return $search === '' ? $articles : array_filter($articles, function ($article) use ($search) {
             $text = $article['title'].' '.$article['body'];

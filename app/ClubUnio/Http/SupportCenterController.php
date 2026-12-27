@@ -31,6 +31,14 @@ final class SupportCenterController
         }
         $db = DB::connection('clubunio');
         $platformWeb = $platform && !$request->expectsJson();
+        if ($request->isMethod('POST') && $request->input('operation') === 'help_library') {
+            abort_unless($platformWeb, 403);
+            return app(\App\ClubUnio\Services\HelpLibrary::class)->handle($request, $actor);
+        }
+        if ($request->isMethod('POST') && $request->input('operation') === 'club_knowledge') {
+            abort_unless($platformWeb, 403);
+            return app(\App\ClubUnio\Services\ClubKnowledge::class)->handle($request, $actor);
+        }
         $clubWeb = !$platform && !$request->expectsJson();
         $tickets = fn () => $platform ? $db->table('clubora.support_tickets')->where('audience', 'platform')
             : $this->access->tickets($club, $actor->id, $staff);
@@ -56,6 +64,14 @@ final class SupportCenterController
             $response->headers->set('Content-Disposition', $response->headers->makeDisposition('attachment', $file->filename, 'attachment'));
             return $response;
         }
+        if ($request->isMethod('POST') && $request->input('operation') === 'wiki_release') {
+            abort_unless($platformWeb, 403);
+            return app(\App\ClubUnio\Services\PlatformWiki::class)->release($request, $actor);
+        }
+        if ($request->isMethod('POST') && $request->input('operation') === 'wiki_draft') {
+            abort_unless($platformWeb, 403);
+            return app(\App\ClubUnio\Services\PlatformWiki::class)->save($request, $actor);
+        }
         if ($request->isMethod('POST') && $request->input('operation') === 'erpnext_sync') {
             $erpnext = app(ErpNextSupport::class);
             abort_unless($platform && $erpnext->enabled(), 403);
@@ -65,12 +81,29 @@ final class SupportCenterController
             return redirect()->route('clubunio.platform.support', $this->inboxFilters($request) + ['ticket' => $fields['ticket']])
                 ->with('erpnext_result', $ok ? 'linked' : 'attention');
         }
+        if ($request->isMethod('POST') && $request->input('operation') === 'suggest') {
+            $input = $request->validate(['body'=>'required|string|max:160','surface'=>'nullable|string|in:web,app']);
+            $preferred = $input['surface'] ?? ($request->attributes->has('mobile.actor') ? 'app' : 'web');
+            $suggestions = app(\App\ClubUnio\Services\HelpSuggestions::class)->suggest($input['body'],$locale,$preferred);
+            return response()->json(['data'=>compact('suggestions')])->header('Cache-Control','private, no-store');
+        }
         if ($request->isMethod('POST') && $request->input('operation') === 'ask') {
-            $input = $request->validate(['body' => 'required|string|max:500', 'previous_topic' => ['nullable','string',Rule::in(\App\ClubUnio\Services\SupportGuide::TOPICS)]]);
+            $input = $request->validate(['body' => 'required|string|max:500', 'previous_topic' => ['nullable','string',Rule::in(\App\ClubUnio\Services\SupportGuide::TOPICS)],
+                'surface'=>'nullable|string|in:app,web',
+                'previous_guide'=>['nullable','string','max:104','regex:/^(web|app):[a-z0-9_-]+$/D']]);
+            $knowledgeAnswer = app(\App\ClubUnio\Services\ClubKnowledgeAnswer::class)->answer($input['body'],$club,$staff,$platform,$locale);
+            if ($knowledgeAnswer !== null) return response()->json(['data'=>$knowledgeAnswer])->header('Cache-Control','private, no-store');
             $article = $this->access->findArticle($input['body'], $club, $staff, $platform, $locale);
+            $preferred = $input['surface'] ?? ($request->attributes->has('mobile.actor') ? 'app' : 'web');
+            $previous = $input['previous_guide'] ?? (isset($input['previous_topic']) ? $preferred.':'.$input['previous_topic'] : null);
             $answer = $article
                 ? ['text' => $article->body, 'source' => null, 'article' => ['id' => $article->id, 'title' => $article->title], 'ai' => false]
-                : app(\App\ClubUnio\Services\SupportGuide::class)->answer($input['body'], $locale, $input['previous_topic'] ?? null, $club ? Tenant::findOrFail($club) : null, $actor);
+                : app(\App\ClubUnio\Services\HelpSuggestions::class)->answer($input['body'],$locale,$preferred,$previous)
+                    ?? app(\App\ClubUnio\Services\SupportGuide::class)->answer($input['body'], $locale, $input['previous_topic'] ?? null, $club ? Tenant::findOrFail($club) : null, $actor);
+            if (isset($answer['guide'])) {
+                $answer = app(\App\ClubUnio\Services\SupportGuide::class)->libraryAnswer($answer,$locale,
+                    $club ? Tenant::findOrFail($club) : null,$actor);
+            }
             return response()->json(['data' => $answer])->header('Cache-Control', 'private, no-store');
         }
         if ($request->isMethod('POST')) {
@@ -142,7 +175,8 @@ final class SupportCenterController
                         abort_if($db->table('clubora.support_tickets')->where('source_id', $id)->exists(), 409);
                         $id = (string) Str::uuid();
                         $db->table('clubora.support_tickets')->insert(['id' => $id, 'tenant_id' => $club, 'requester_id' => $actor->id,
-                            'audience' => 'platform', 'source_id' => $ticket->id, 'subject' => $title]);
+                            'audience' => 'platform', 'source_id' => $ticket->id, 'subject' => $title,
+                            'assignee_id' => app(\App\ClubUnio\Services\SupportPilotAssignment::class)->defaultEditor($club)]);
                         $erpTicket=$id;
                     }
                 }
@@ -206,7 +240,7 @@ final class SupportCenterController
         }
         $d = $request->validate(['ticket' => 'nullable|uuid', 'q' => 'nullable|string|max:120', 'surface' => 'nullable|in:app,web']
             + (!$request->expectsJson() ? ['tab' => $platformWeb
-                ? 'nullable|in:tickets,knowledge,assistant' : 'nullable|in:tickets,knowledge,assistant,create,editorial'] : []));
+                ? 'nullable|in:tickets,knowledge,assistant,dashboard' : 'nullable|in:tickets,knowledge,assistant,create,editorial'] : []));
         $tab = !$request->expectsJson() ? ($d['tab'] ?? ($club !== null || $platform ? 'tickets' : 'knowledge')) : null;
         if ($clubWeb) {
             abort_if($club === null && in_array($tab, ['tickets', 'create', 'editorial'], true), 404);
@@ -218,6 +252,18 @@ final class SupportCenterController
                 ->when(filled($d['q'] ?? null), fn ($q) => $q->where(fn($match)=>$match->whereLike('title', '%'.$d['q'].'%')->orWhereLike('body', '%'.$d['q'].'%')))
                 ->orderBy('title')->limit(40)->get(['id','title','body','video_url'])
             : collect();
+        if ($clubWeb && $club !== null && $staff && $tab === 'knowledge') {
+            $wiki = app(\App\ClubUnio\Services\SupportWikiReleases::class)->visible($club,$locale,$d['q'] ?? null);
+            if ($wiki) $articles->prepend((object)['id'=>'wiki-'.$locale,'title'=>$wiki->title,'body'=>$wiki->body,'video_url'=>null]);
+        }
+        if ($club !== null && $staff && !$platform && ($tab === 'knowledge' || $request->expectsJson())) {
+            $guides = app(\App\ClubUnio\Services\ClubKnowledge::class)->published($club,$locale);
+            foreach ($guides->reverse() as $guide) {
+                if (filled($d['q'] ?? null) && mb_stripos($guide->category.' '.$guide->title.' '.$guide->body,$d['q']) === false) continue;
+                $articles->prepend((object)['id'=>'kb-'.$guide->id,'title'=>$guide->category.' · '.$guide->title,
+                    'body'=>$guide->body,'video_url'=>null]);
+            }
+        }
         $surface = $d['surface'] ?? ($request->attributes->has('mobile.actor') ? 'app' : 'web');
         $faq = $request->expectsJson() || $tab === 'knowledge'
             ? app(\App\ClubUnio\Services\SupportKnowledge::class)->articles($locale, $surface, $d['q'] ?? null) : [];
@@ -263,6 +309,9 @@ final class SupportCenterController
             }
         }
         $data = compact('articles','rows','posts','selected','staff','platform','club','updates','faq','surface');
+        if ($request->expectsJson() && $surface === 'app') {
+            $data['module_help'] = app(\App\ClubUnio\Services\SupportModuleContext::class)->appIndex($faq);
+        }
         $data['diagnosticsAvailable'] = $club !== null && !$platform;
         if ($clubWeb) $data += compact('tab', 'filters');
         if ($staff || $platform) {
@@ -282,6 +331,21 @@ final class SupportCenterController
         }
         $view = $platformWeb ? 'clubunio.support.platform-center' : 'clubunio.support.center';
         if ($platformWeb) $data += compact('actor', 'tab', 'filters');
+        if ($platformWeb && $tab === 'knowledge') {
+            $data['clubKnowledge'] = app(\App\ClubUnio\Services\ClubKnowledge::class)->workspace($request,$actor,$locale);
+            $data['helpLibrary'] = app(\App\ClubUnio\Services\HelpLibrary::class)->workspace($request,$actor,$locale);
+        }
+        if ($platformWeb && $tab === 'dashboard') {
+            $data['metrics'] = app(\App\ClubUnio\Services\PlatformSupportMetrics::class)->dashboard();
+        }
+        if ($platformWeb && $tab === 'knowledge') {
+            $data['wikiLocale'] = $request->validate(['wiki_locale'=>'sometimes|string|in:de,en'])['wiki_locale'] ?? $locale;
+            $data['wikiDrafts'] = app(\App\ClubUnio\Services\PlatformWiki::class)->read($request, $actor, $data['wikiLocale']);
+            $data['wikiEditor'] = $request->attributes->get('wiki_editor', false);
+            if ($data['wikiEditor']) {
+                $data['wikiReleases'] = app(\App\ClubUnio\Services\SupportWikiReleases::class)->listing($data['wikiLocale']);
+            }
+        }
         return ($request->expectsJson() ? response()->json(['data' => $data]) : response()->view($view, $data))
             ->header('Cache-Control', 'private, no-store');
     }

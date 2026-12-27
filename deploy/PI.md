@@ -1,5 +1,41 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Betreiber-Support und Wiki-Probe auf DEV und Stage (26.12.2026)
+
+[Aktueller Stand mit SV Sissach](CLUBUNIO-SUPPORT-SVS-20261226.md) ·
+[Datenbankzugänge der Worker und Scheduler-Pause](owner-support-pilot/queue-fix/README.md) ·
+[Redaktion und Wiederanlauf](owner-support-pilot/editor/README.md)
+
+Der [zweite Pilotschritt](CLUBUNIO-SUPPORT-KB-ACCESS-20261226.md) dokumentiert
+die ERP-Erweiterung, zwei Wiki-Lesedienste über Unix-Sockets, den Zugriff
+über die Plattformanmeldung und den manuellen Wiederanlauf nach einem Pi-Neustart.
+
+Kategorien und Prioritäten auf der gemeinsamen Pi-Site ergänzt, technische
+Anbindung mit beiden App-Identitäten geprüft. Die Wiki-Probe verwendet ein
+eigenes internes Docker-Netz ohne freigegebene Ports und eigene Datenbanken.
+[Einrichtung, Rechteprüfung und Rückweg](CLUBUNIO-SUPPORT-KB-PILOT.md).
+
+## Keycloak-Standardmaske mit Vereinsdesign (25.12.2026)
+
+Alle neun Login-Clients auf DEV, Stage und PROD nutzen die helle Keycloak-Maske mit ClubUnio- oder SV-Sissach-Design. Glassy bleibt je Client auswählbar. 18 DE/EN-Formularprüfungen, keine Fachmigration. [Release, Abnahme und Rückweg](CLUBUNIO-KEYCLOAK-STANDARD-20261225.md).
+
+## Keycloak-Favicon ClubUnio (25.12.2026)
+
+ClubUnio-Signet im gemeinsamen Login-Parent ausgeliefert; sechs geerbte
+Login-URLs oeffentlich SHA-geprueft. PROD-Gate370 Checks, kein Schema-/
+Datenwechsel oder Neustart; gezielte Gzip-Iconcaches erneuert.
+[Abnahme, Release und Rueckweg](CLUBUNIO-KEYCLOAK-FAVICON-20261225.md).
+
+## Website: Figma-Refresh veröffentlicht (24.12.2026)
+
+Kompakter DE/EN-Auftritt mit grossen echten Web-/App-Aufnahmen, Lightbox,
+Themenwechsel und SV-Sissach-Geschichte. ERP- und Website-/CMS-Angebotsumfang
+aufklappbar ergänzt, ohne internen ERP-Produktnamen oder Entwicklungsstatus.
+Formular, Versand, CRM-Übergabe, Datenschutz und Bilder erhalten.
+CRM-Übergabe auch mit echtem Browser und Zustellbeleg geprüft; gezielte
+RunCloud-Pfadkorrektur für die vorhandene private Outbox über das PROD-Gate.
+[Umsetzung, Abnahme und Migrationsvertrag](CLUBUNIO-WEBSITE-REFRESH-20261224.md).
+
 ## Social-Media-Impressum und Datenschutz (22.12.2026)
 
 DE/EN-Impressum und Datenschutz mit bestätigtem Einzelfirmennamen und Social-
