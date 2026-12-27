@@ -1,5 +1,5 @@
 @once
-    <link rel="stylesheet" href="{{ asset('css/clubunio-language-switcher.css') }}?v=2" data-navigate-track>
+    <link rel="stylesheet" href="{{ asset('css/clubunio-language-switcher.css') }}?v=3" data-navigate-track>
 @endonce
 <form method="POST" action="{{ route('clubunio.language') }}" class="cu-language-switcher">
     @csrf

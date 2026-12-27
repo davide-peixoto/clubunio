@@ -1,5 +1,5 @@
 @if(auth('clubunio')->check() && app(\App\ClubUnio\Services\ReactUi::class)->enabled() && is_file(public_path('js/clubunio-react-navigation.js')))
-<link rel="stylesheet" href="{{ asset('css/clubunio-react-navigation.css') }}?v=motion-2">
+<link rel="stylesheet" href="{{ asset('css/clubunio-react-navigation.css') }}?v=motion-3">
 <script>
 (() => {
     // Apply the existing preference before the first incoming-page frame.

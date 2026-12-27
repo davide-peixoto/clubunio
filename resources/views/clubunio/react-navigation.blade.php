@@ -11,5 +11,5 @@
     foreach (\Filament\Facades\Filament::getNavigation() as $group) { $collect($group->getItems(), (string) $group->getLabel()); }
 @endphp
 <div data-cu-react-navigation data-props="{{ json_encode(['items' => $items, 'labels' => trans('react_ui')], JSON_THROW_ON_ERROR) }}"></div>
-@include('clubunio.react-script', ['entry' => 'navigation', 'legacy' => asset('js/clubunio-react-navigation.js').'?v=7'])
+@include('clubunio.react-script', ['entry' => 'navigation', 'legacy' => asset('js/clubunio-react-navigation.js').'?v=8'])
 @endif

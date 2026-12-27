@@ -32,4 +32,13 @@
 .cu-dossier-loading > .fi-sc-tabs-tab, .cu-dossier-loading > .fi-ta-ctn { opacity: 0; pointer-events: none; }
 .cu-dossier-loading::after { content: attr(data-loading-message); position: absolute; inset: 64px 16px auto; padding: 16px; color: #164b8a; background: #eff6ff; border-radius: 6px; font-size: 14px; }
 .dark .cu-dossier-loading::after { color: #b9ddf5; background: #182c40; }
-@media (max-width: 1023px) { .cu-sidebar-resizer { display: none; } :root { --sidebar-width: min(280px, 85vw) !important; } }
+@media (max-width: 1023px) {
+    .cu-sidebar-resizer { display: none; }
+    :root { --sidebar-width: min(280px, 85vw) !important; }
+    html:has(.fi-main-sidebar.fi-sidebar-open) { overflow: hidden; }
+    .fi-main-sidebar .fi-sidebar-nav {
+        min-height: 0;
+        overscroll-behavior-y: contain;
+        touch-action: pan-y pinch-zoom;
+    }
+}

@@ -92,7 +92,7 @@
       "format": "esm"
     },
     "resources/js/navigation-motion.mjs": {
-      "bytes": 2623,
+      "bytes": 2893,
       "imports": [],
       "format": "esm"
     },
@@ -218,7 +218,7 @@
     }
   },
   "outputs": {
-    "public/js/react-ui/navigation-MGOXIV63.js": {
+    "public/js/react-ui/navigation-AQPWAWA2.js": {
       "imports": [
         {
           "path": "public/js/react-ui/chunks/chunk-3SAZKM75.js",
@@ -239,10 +239,10 @@
           "bytesInOutput": 209
         },
         "resources/js/navigation-motion.mjs": {
-          "bytesInOutput": 1745
+          "bytesInOutput": 1858
         }
       },
-      "bytes": 5602
+      "bytes": 5715
     },
     "public/js/react-ui/dashboard-LURFFGQ5.js": {
       "imports": [

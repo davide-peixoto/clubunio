@@ -13,6 +13,7 @@ const screenshots = path.join(tmpdir(), 'clubunio-mobile-language-header');
 const css = (await Promise.all([
     'public/css/filament/filament/app.css', 'public/css/svs.css',
     'public/css/clubunio-navigation.css', 'public/css/clubunio-administration.css',
+    'public/css/clubunio-language-switcher.css',
 ].map(file => readFile(path.join(root, file), 'utf8')))).join('\n');
 const fixtures = JSON.parse(execFileSync(process.env.PHP_BINARY || 'php', ['-r', `
     require 'vendor/autoload.php';

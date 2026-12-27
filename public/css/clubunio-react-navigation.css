@@ -34,7 +34,7 @@
  .fi-sidebar:not(:hover):not(:focus-within) .fi-sidebar-item-sub-group{padding-inline-start:0}
  .fi-sidebar .fi-sidebar-item-label{transition:opacity var(--cu-nav-duration)}
 }
-@media(max-width:1023px){.fi-sidebar{border-radius:0 24px 24px 0}.fi-sidebar .fi-sidebar-nav{position:static;z-index:auto}.cu-nav-orbit{z-index:1}.fi-sidebar .fi-sidebar-item-btn{z-index:2}.fi-sidebar .fi-sidebar-nav{padding-inline:20px}}
+@media(max-width:1023px){.fi-sidebar{border-radius:0 24px 24px 0}.fi-sidebar .fi-sidebar-nav{padding-inline:20px}.cu-nav-orbit{display:none}}
 ::view-transition-group(*){animation-duration:var(--cu-nav-duration)}
 ::view-transition-group(cu-nav-orbit){animation-timing-function:cubic-bezier(.22,1,.36,1)}
 ::view-transition-old(root){animation:cu-page-out var(--cu-nav-duration) ease both}
@@ -43,5 +43,9 @@
 @keyframes cu-page-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
 .fi-sidebar .fi-sidebar-item.fi-active>.fi-sidebar-item-btn,.fi-sidebar .fi-sidebar-item.fi-active>.cu-submenu-row>.fi-sidebar-item-btn{background:transparent!important;box-shadow:none!important}
+@media(max-width:1023px){
+ .fi-sidebar .fi-sidebar-item.fi-active>.fi-sidebar-item-btn,
+ .fi-sidebar .fi-sidebar-item.fi-active>.cu-submenu-row>.fi-sidebar-item-btn{background:#ffffff20!important}
+}
 
 .fi-sidebar{color:#e1edfb}.fi-sidebar-header img{filter:brightness(0) invert(1)}.fi-sidebar #active-club{color:#e1edfb;background:#ffffff12;border-color:#ffffff35}.fi-sidebar #active-club option{color:var(--cu-text,#18364d);background:#fff}

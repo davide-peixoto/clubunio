@@ -16,7 +16,7 @@ class PlatformNavigationLayoutTest extends TestCase
         $this->assertStringContainsString('class="cu-platform-link"', $view);
         $this->assertStringContainsString("'cu-platform-link-icon'", $view);
         $this->assertMatchesRegularExpression('/\.cu-platform-link > \.cu-platform-link-icon\s*\{[^}]*width: 20px;[^}]*height: 20px;[^}]*flex: 0 0 20px;/s', $css);
-        $this->assertStringContainsString("clubunio-navigation.css') }}?v=7", $head);
+        $this->assertStringContainsString("clubunio-navigation.css') }}?v=8", $head);
         $this->assertStringContainsString('PlatformAdministrationService::class)->allowed($actor)', $view);
     }
 

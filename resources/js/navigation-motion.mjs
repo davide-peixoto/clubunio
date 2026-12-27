@@ -6,8 +6,11 @@ export function navigationMotion() {
     marker.className = 'cu-nav-orbit'; marker.setAttribute('aria-hidden', 'true');
     sidebar.append(marker);
     const active = () => [...sidebar.querySelectorAll('.fi-sidebar-item.fi-active > .fi-sidebar-item-btn, .fi-sidebar-item.fi-active > .cu-submenu-row > .fi-sidebar-item-btn')].filter(node => node.getClientRects().length).at(-1);
+    const desktop = matchMedia('(min-width: 1024px)');
     let target;
     const move = node => {
+        // The mobile active state scrolls with its link, without measuring each frame.
+        if (!desktop.matches) return;
         target?.classList.remove('cu-orbit-target');
         target = node || active();
         const icon = target?.querySelector('svg');
@@ -22,14 +25,18 @@ export function navigationMotion() {
         if (label) { link.title = label; link.setAttribute('aria-label', label); }
     });
     sidebar.addEventListener('pointerover', event => { const link = event.target.closest('.fi-sidebar-item-btn'); if (link) move(link); });
-    sidebar.addEventListener('pointerleave', () => move(active()));
+    sidebar.addEventListener('pointerleave', () => move());
     sidebar.addEventListener('focusin', event => move(event.target.closest('.fi-sidebar-item-btn')));
-    sidebar.addEventListener('focusout', () => requestAnimationFrame(() => { if (!sidebar.contains(document.activeElement)) move(active()); }));
+    sidebar.addEventListener('focusout', () => requestAnimationFrame(() => { if (!sidebar.contains(document.activeElement)) move(); }));
     sidebar.querySelector('.fi-sidebar-nav')?.addEventListener('scroll', () => move(target), { passive: true });
     sidebar.addEventListener('click', () => requestAnimationFrame(() => move(target)));
     new ResizeObserver(() => move(target)).observe(sidebar);
-    window.addEventListener('resize', () => move(active()), { passive: true });
-    requestAnimationFrame(() => move(active()));
+    window.addEventListener('resize', () => {
+        if (desktop.matches) return move();
+        target?.classList.remove('cu-orbit-target');
+        target = null;
+    }, { passive: true });
+    requestAnimationFrame(() => move());
 }
 
 export function setNavigationMotion(mode) {

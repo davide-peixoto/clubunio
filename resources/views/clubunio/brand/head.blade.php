@@ -17,6 +17,6 @@
     .primary{background:var(--clubunio-club-color);border-color:var(--clubunio-club-color);color:var(--clubunio-club-ink)}
 </style>
 @endif
-<link rel="stylesheet" href="{{ asset('css/clubunio-navigation.css') }}?v=7">
+<link rel="stylesheet" href="{{ asset('css/clubunio-navigation.css') }}?v=8">
 <link rel="stylesheet" href="{{ asset('css/clubunio-administration.css') }}?v=4">
 <script src="{{ asset('js/clubunio-navigation.js') }}?v=7" defer></script>
