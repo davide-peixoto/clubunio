@@ -32,6 +32,9 @@
 @if($tab === 'knowledge')
 <section class="cs-knowledge">
     <form class="cs-filters" method="get"><input type="hidden" name="tab" value="knowledge">@if($embedded)<input type="hidden" name="embed" value="1">@endif<label>{{ trans('support-wiki.surface') }}<select name="surface" onchange="this.form.submit()"><option value="web" @selected($surface === 'web')>{{ trans('support-wiki.web') }}</option><option value="app" @selected($surface === 'app')>{{ trans('support-wiki.app') }}</option></select></label><label>{{ trans('support.search') }}<input type="search" name="q" maxlength="120" value="{{ request('q') }}"></label><button class="cs-icon-button" title="{{ trans('support.search') }}" aria-label="{{ trans('support.search') }}">@svg('heroicon-o-magnifying-glass')</button></form>
+    @if(!empty($websiteAddons))
+        @include('clubunio.support.website-addons')
+    @endif
     @foreach($faq as $key => $item)
         <details id="faq-{{ $key }}"><summary>{{ $item['title'] }}</summary>@include('clubunio.support.guide', ['item' => $item])</details>
     @endforeach
@@ -40,7 +43,7 @@
             @if($item->video_url)<a href="{{ $item->video_url }}" target="_blank" rel="noreferrer noopener">{{ trans('support.video') }}</a>@endif
         </details>
     @endforeach
-    @if(!$faq && $articles->isEmpty())<p class="cs-empty">{{ trans('support.workspace.no_articles') }}</p>@endif
+    @if(!$faq && $articles->isEmpty() && empty($websiteAddons))<p class="cs-empty">{{ trans('support.workspace.no_articles') }}</p>@endif
 </section>
 @elseif($tab === 'assistant')
     @include('clubunio.support.assistant', ['knowledgeUrl' => $tabUrl('knowledge')])

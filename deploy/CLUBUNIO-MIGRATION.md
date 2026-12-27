@@ -1,5 +1,11 @@
 # ClubUnio migration work packages
 
+## 27.12.2026 – [Instanzabgleich](CLUBUNIO-ABGLEICH-20261227.md)
+
+DEV Batch 187 ergänzt Abmeldesperren und Spesenaufträge. Stage und PROD
+ohne neue Datenbankmigration. SFV-Datei auf allen drei Instanzen vorhanden.
+Keine Übernahme der SVS-Buchhaltung und keine Änderung des Anbieters.
+
 ## 26.12.2026 – SSO auf der Website
 
 Release `71b0e199721f4773a2fd84a4b335405b` in `/root/clubunio-releases/website-sso-20261226`.

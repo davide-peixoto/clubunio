@@ -31,6 +31,10 @@ final class SupportCenterController
         }
         $db = DB::connection('clubunio');
         $platformWeb = $platform && !$request->expectsJson();
+        if ($request->query->has('addon')) {
+            abort_unless($request->isMethod('GET') || $request->isMethod('HEAD'),405);
+            return app(\App\ClubUnio\Services\WebsiteAddonKnowledge::class)->download($request,$actor);
+        }
         if ($request->isMethod('POST') && $request->input('operation') === 'help_library') {
             abort_unless($platformWeb, 403);
             return app(\App\ClubUnio\Services\HelpLibrary::class)->handle($request, $actor);
@@ -330,6 +334,12 @@ final class SupportCenterController
             $data['erpnextLinked']=$service->linked($selected->id);
         }
         $view = $platformWeb ? 'clubunio.support.platform-center' : 'clubunio.support.center';
+        if (!$request->expectsJson() && $tab === 'knowledge' && $surface === 'web') {
+            $addons = app(\App\ClubUnio\Services\WebsiteAddonKnowledge::class);
+            if ($addons->allowed($request,$actor)) {
+                $data['websiteAddons'] = $addons->articles($locale,$d['q'] ?? null);
+            }
+        }
         if ($platformWeb) $data += compact('actor', 'tab', 'filters');
         if ($platformWeb && $tab === 'knowledge') {
             $data['clubKnowledge'] = app(\App\ClubUnio\Services\ClubKnowledge::class)->workspace($request,$actor,$locale);

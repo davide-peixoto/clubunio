@@ -76,6 +76,9 @@
 @elseif($tab === 'dashboard')
     @include('clubunio.support.platform-dashboard')
 @elseif($tab === 'knowledge')
+    @if(!empty($websiteAddons))
+        @include('clubunio.support.website-addons')
+    @endif
     @if(!empty($helpLibrary))
         @include('clubunio.support.help-library', $helpLibrary)
     @endif
