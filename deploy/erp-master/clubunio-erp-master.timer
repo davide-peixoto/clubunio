@@ -1,0 +1,7 @@
+[Unit]
+Description=Check ClubUnio private ERP onboarding queue
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=2min
+[Install]
+WantedBy=timers.target

@@ -33,6 +33,7 @@ class PlatformErpSetupTest extends TestCase
         $db->statement('INSERT INTO clubora.accounts VALUES (1,1,0)');
         $db->statement('INSERT INTO clubora.platform_admins VALUES (1,1)');
         $db->statement("INSERT INTO clubora.tenants VALUES (1,'Club','club','none'),(2,'Existing','club','bexio')");
+        $db->statement('ALTER TABLE clubora.tenants ADD COLUMN erp_module_enabled INTEGER DEFAULT 1');
         $this->wizard = app(PlatformErpSetup::class);
         $this->user = Account::findOrFail(1);
         $this->tenant = Tenant::findOrFail(1);

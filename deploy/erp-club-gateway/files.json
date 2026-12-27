@@ -1,0 +1,5 @@
+{
+  "app/ClubUnio/Http/ErpClubGateway.php": "ErpClubGateway.php",
+  "routes/erp-club-web.php": "web.php",
+  "routes/erp-club-api.php": "api.php"
+}

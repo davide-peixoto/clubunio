@@ -1,32 +1,25 @@
-# ERPNext Desk auf Stage · 25.12.2026
+# ERPNext Desk auf Stage · Frappe 16
 
-Nur Pilot 253, sv-sissach-erp-pilot-stage.clubunio.com. Erste Designprobe.
-Keine Schema-, Rollen-, SSO- oder Buchhaltungsänderung. Keine Freigabe für PROD.
+Der Pilot 253 verwendet das ClubUnio-Theme v5. Für weitere **isolierte Stage-Sites** ist die Installationsfolge identisch. Jede Site erhält ihre eigenen Dateien und Einstellungen. Der Sprachimport ist explizit auf die beiden Test-Sites 253 und 264 begrenzt. Keine Freigabe für PROD.
 
-## Installation und Migration
+## Dateien und Konfiguration
 
-Im Webcontainer der Pilot-Site sv-sissach-erp-pilot.stage.clubunio.com
-unter public/files der Site desk.css als clubunio-desk-v4.css und
-public/brand/blue-v1/clubunio-symbol.svg als clubunio-symbol-v1.svg
-ablegen. Zusätzlich aus public/brand/blue-v1 die Dateien
-clubunio-logo-horizontal.svg und clubunio-logo-horizontal-white.svg
-als clubunio-horizontal-v3.svg und clubunio-white-v3.svg bereitstellen.
-Frappe 16 bindet über die Site-Option app_include_css die Liste
-["/files/clubunio-desk-v4.css"] ein. Zuvor war diese Option nicht gesetzt.
-Anschliessend Site-Cache leeren. Bei Folgeversionen neue Dateinamen verwenden.
-Beim Neuaufbau Dateien und Site-Option gemeinsam wiederherstellen.
-Rückbau durch Entfernen dieses Listeneintrags, Leeren des Site-Caches
-und anschliessendes Entfernen der vier Pilotdateien.
+Alle Dateien in das Verzeichnis `public/files` der jeweiligen Frappe-Site kopieren. Vorhandene abweichende Inhalte nicht überschreiben. Für neue Versionen neue Dateinamen verwenden.
 
-## Prüfung
+| Quelle | Dateiname auf der Site |
+| --- | --- |
+| `deploy/erpnext-theme/desk.css` | `clubunio-desk-v5.css` |
+| `public/brand/blue-v1/clubunio-symbol.svg` | `clubunio-symbol-v1.svg` |
+| `public/brand/blue-v1/clubunio-logo-horizontal.svg` | `clubunio-horizontal-v3.svg` |
+| `public/brand/blue-v1/clubunio-logo-horizontal-white.svg` | `clubunio-white-v3.svg` |
+| `resources/brand/blue-v1/clubunio-app-icon-32.png` | `clubunio-app-icon-32.png` |
 
-Frappe erzeugte den erwarteten Link. Alle vier Dateien intern per HTTP mit
-identischen SHA-256-Werten geprüft. Das Gateway verweigert anonyme Abrufe
-mit 403. Lokaler Chrome-Test mit vereinfachtem Markup für beide Farbmodi
-und SVG bestanden. Keine neuen Texte. Im angemeldeten deutschen Edge-Desktop war die erste Fassung aktiv,
-aber das App-Logo sitzt im Dock und das Symbol der Seitenleiste ist dort
-ausgeblendet. Ab v3 zeigt das angeheftete Dock das U neben dem Schriftzug.
-Die App-Auswahl hat ab v4 ein eigenes Logo in der Kopfzeile.
-Nach einem Versionswechsel den lokalen Konfigurationscache der Webworker
-ablaufen lassen und die effektive Hintergrundgrafik in Edge prüfen.
-Mobilansicht, Englisch und dunkles Design im angemeldeten Desk bleiben offen.
+Auf 253 bestand `app_include_css` vor dieser Aktualisierung allein aus `/files/clubunio-desk-v4.css`. Diesen Eintrag durch `/files/clubunio-desk-v5.css` ersetzen. Auf leeren Sites eine Liste mit dem neuen Eintrag anlegen. Andere Styles erhalten. Das Feld `Website Settings.favicon` verwendet `/files/clubunio-app-icon-32.png`. Nur den Cache der betroffenen Site leeren und die Laufzeit des lokalen Frappe-Konfigurationscaches abwarten. Prüfen, dass Frappe den versionierten CSS-Link einbindet und die Asset-Dateien innerhalb der angemeldeten Sitzung verfügbar sind.
+
+Bei einem Rückbau auf 253 den vorherigen CSS-Eintrag wieder einsetzen und den Site-Cache leeren. Alte Assets mindestens bis zum Ende bestehender Sitzungen aufbewahren. Der Wechsel von v4 zu v5 benötigt keine Datenbankmigration. Für Einträge im Sprachkatalog gilt der separate [Prüf- und Rückbauplan](../erp-readiness/design/README.md).
+
+## Verhalten
+
+Im angehefteten Desktop-Dock ergänzt die Wortmarke das bereits sichtbare U. Eine eigene Regel behandelt die App-Auswahl. Auf schmalen Bildschirmen steht das U am aufklappbaren Seitentitel. Die mobile Modulauswahl darf lange Namen umbrechen. Die Navigationszeilen sind mindestens 44 CSS-Pixel hoch. Das dunkle Design verwendet die helle Wortmarke und einen eigenen Fokusring. Primäre Seitenaktionen berücksichtigen sowohl die bisherigen Buttons als auch Frappe Espresso. Rote und deaktivierte Espresso-Aktionen bleiben unverändert.
+
+[Stand der Prüfung und Grenzen](../erp-readiness/design/README.md)

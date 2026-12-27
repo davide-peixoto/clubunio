@@ -6,6 +6,7 @@ html[data-theme] {
   --cu-active: #dcecfb;
   --cu-ink: #123e73;
   --cu-line: #d4e2f1;
+  --cu-focus: #1769a7;
   --cu-action: #164b8a;
 }
 html[data-theme="dark"] {
@@ -13,6 +14,7 @@ html[data-theme="dark"] {
   --cu-active: #1c3e60;
   --cu-ink: #a7dafe;
   --cu-line: #304962;
+  --cu-focus: #74c7ff;
   --cu-action: #2065a4;
 }
 body .body-sidebar, body .body-sidebar .sidebar-panel {
@@ -45,8 +47,10 @@ body .btn.btn-primary {
 }
 body .btn.btn-primary:hover:not(:disabled) { background: #103d72; color: white; }
 body .frappe-control .form-control:focus,
-body .btn:focus-visible {
-  outline: 2px solid var(--cu-accent);
+body .btn:focus-visible,
+body .es-button:focus-visible,
+body .desk-mobile-sheet-dock-item:focus-visible {
+  outline: 2px solid var(--cu-focus);
   outline-offset: 2px;
 }
 body .list-row-head, body .form-grid .grid-heading-row {
@@ -119,5 +123,57 @@ body .widget.number-widget-box .widget-body .frappe-island {
   }
   html[data-theme="dark"] .desktop-navbar .navbar-home #brand-logo {
     content: url("clubunio-white-v3.svg");
+  }
+}
+
+/* Frappe 16 uses Espresso for page actions. Keep warning and disabled states. */
+body .page-head .es-button.primary-action[data-variant="solid"]:not([data-theme="red"], :disabled, [aria-disabled="true"]) {
+  background: var(--cu-action);
+  color: white;
+}
+body .page-head .es-button.primary-action[data-variant="solid"]:not([data-theme="red"], :disabled, [aria-disabled="true"]):hover {
+  background: #103d72;
+}
+
+/* Mobile navigation replaces the dock. Preserve the page title and its chevron. */
+@media (max-width: 767.98px) {
+  body.mobile-nav-title .page-head .title-area::before {
+    content: "";
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    align-self: center;
+    margin-inline-end: 6px;
+    background: white url("clubunio-symbol-v1.svg") center / 88% no-repeat;
+    border-radius: 6px;
+  }
+  html[data-theme="dark"] .desktop-navbar .navbar-home #brand-logo {
+    background: white;
+    border-radius: 7px;
+    padding: 2px;
+  }
+  body .desk-mobile-sheet .desk-mobile-sheet-dock-item {
+    flex: 0 0 auto;
+    min-width: 68px;
+    max-width: 11rem;
+    padding-inline: 6px;
+  }
+  body .desk-mobile-sheet .desk-mobile-sheet-dock-item .dock-item-label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+    line-height: 1.4;
+  }
+  body .desk-mobile-sheet .desk-mobile-sheet-dock-item.active {
+    color: var(--cu-ink);
+  }
+  body .desk-mobile-sheet .desk-mobile-sheet-dock-item.active .dock-item-icon {
+    background-color: var(--cu-active);
+  }
+  body .desk-mobile-sheet .desk-mobile-sheet-sidebar .standard-sidebar-item .item-anchor {
+    min-height: 44px;
+  }
+  body .desk-mobile-sheet .desk-mobile-sheet-dock-item:focus-visible {
+    outline-offset: -2px;
   }
 }

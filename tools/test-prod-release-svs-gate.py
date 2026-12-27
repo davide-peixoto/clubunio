@@ -14,6 +14,19 @@ spec.loader.exec_module(gate)
 
 
 class ReleaseGateTest(unittest.TestCase):
+    def test_erp_between_roundtrip_preserves_bounds_and_every_role(self):
+        flat = ("CHECK (((cardinality(modules) >= 1) AND (cardinality(modules) <= 11) AND "
+                "(array_ndims(modules) = 1) AND (modules <@ ARRAY['office'::text, 'bookkeeper'::text, "
+                "'admin'::text, 'sales'::text, 'purchase'::text, 'stock'::text, 'projects'::text, "
+                "'manufacturing'::text, 'quality'::text, 'assets'::text, 'erp_admin'::text])))")
+        nested = flat.replace('CHECK (((', 'CHECK ((((').replace('11) AND', '11)) AND')
+        self.assertEqual(gate.canonical_constraint(flat), nested)
+        self.assertEqual(gate.canonical_constraint(nested), nested)
+        for old, new in [('11', '12'), ('>= 1', '> 1'), ('erp_admin', 'root'), ('AND', 'OR'), ('<@', '@>')]:
+            altered = flat.replace(old, new)
+            self.assertEqual(gate.canonical_constraint(altered), altered)
+            self.assertNotEqual(gate.canonical_constraint(altered), nested)
+
     def shape(self):
         return {'columns': [{'table_name': 'expenses', 'column_name': 'amount', 'data_type': 'numeric', 'numeric_precision': 18}], 'migrations': ['original'], 'constraints': [], 'indexes': [], 'triggers': [], 'functions': []}
 

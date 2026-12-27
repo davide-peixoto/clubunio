@@ -176,7 +176,7 @@ final class PlatformAdministrationService
     {
         $this->authorize($actor);
         $data = Validator::make($input, ['revision' => 'required|integer|min:1',
-            'operation' => ['required', Rule::in(['name', 'brand', 'storage', 'domain', 'membership', 'revoke', 'facility-mode', 'license'])],
+            'operation' => ['required', Rule::in(['name', 'brand', 'storage', 'domain', 'membership', 'revoke', 'facility-mode', 'license', 'erp-module'])],
             'reason' => 'required|string|min:10|max:500'])->validate();
         $fields = match ($data['operation']) {
             'name' => ['name'], 'brand' => ['color', 'logo', 'title', 'logo_file'],
@@ -186,6 +186,7 @@ final class PlatformAdministrationService
             'revoke' => ['username'],
             'facility-mode' => [],
             'license' => ['license_plan'],
+            'erp-module' => ['erp_module_enabled'],
         };
         abort_if(array_diff(array_keys($input), ['revision', 'reason', 'operation', ...$fields]), 422);
         if (isset($input['logo_file'])) {
@@ -205,10 +206,36 @@ final class PlatformAdministrationService
                 'revoke' => $this->revokeMembership($tenant, $input),
                 'facility-mode' => FacilityPlanningMode::activate($tenant),
                 'license' => $this->assignLicense($tenant, $input),
+                'erp-module' => $this->assignErpModule($tenant, $actor, $input),
             };
             $tenant->forceFill(['platform_revision' => $tenant->platform_revision + 1])->save();
             $this->audit($actor, $tenant, 'tenant.'.$data['operation'], $details + ['reason' => $data['reason']]);
         });
+    }
+
+    private function assignErpModule(Tenant $tenant, Account $actor, array $input): array
+    {
+        $value = Validator::make($input, ['erp_module_enabled' => 'required|boolean'])->validate();
+        $after = (bool) $value['erp_module_enabled'];
+        $before = (bool) $tenant->erp_module_enabled;
+        if ($before && !$after) {
+            $db = DB::connection('clubunio');
+            $rows = $db->table('clubora.erp_access')->where('tenant_id', $tenant->id)
+                ->where('profile', '<>', 'none')->lockForUpdate()->get();
+            foreach ($rows as $row) {
+                $key = ['tenant_id' => $tenant->id, 'account_id' => $row->account_id];
+                $db->table('clubora.erp_access')->where($key)->update([
+                    'profile' => 'none', 'module_roles' => null, 'version' => $row->version + 1,
+                    'kc_state' => 'pending', 'erp_state' => 'pending', 'updated_at' => now(),
+                ]);
+                $db->table('clubora.erp_access_history')->insert($key + [
+                    'actor_id' => $actor->id, 'before_role' => $row->module_roles ?? $row->profile,
+                    'after_role' => 'none', 'version' => $row->version + 1, 'created_at' => now(),
+                ]);
+            }
+        }
+        $tenant->forceFill(['erp_module_enabled' => $after]);
+        return ['before' => $before, 'after' => $after];
     }
 
     private function assignLicense(Tenant $tenant, array $input): array

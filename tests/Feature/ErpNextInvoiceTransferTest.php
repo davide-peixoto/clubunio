@@ -69,6 +69,10 @@ class ErpNextInvoiceTransferTest extends TestCase
                 'created_at' => '2026-11-16 12:00:00', 'revision' => 1, 'active' => true, 'tax_mode' => 'exempt', 'cash_rounding' => true]);
             $this->insert('invoice_lines', ['id' => $id, 'tenant_id' => 1, 'invoice_id' => $id, 'description' => 'Dues', 'net_amount' => 87.51, 'active' => true]);
         }
+        DB::connection('clubunio')->unprepared('ALTER TABLE clubora.tenants ADD COLUMN erp_module_enabled INTEGER DEFAULT 0;
+            UPDATE clubora.tenants SET erp_module_enabled=1 WHERE id=1;
+            CREATE TABLE clubora.platform_admins (account_id INTEGER PRIMARY KEY,active INTEGER);
+            INSERT INTO clubora.platform_admins VALUES (1,1)');
         $this->tenant = Tenant::findOrFail(1);
         $this->actor = Account::findOrFail(1);
         app(ErpNextConfiguration::class)->save($this->actor, $this->tenant, [

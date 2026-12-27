@@ -20,6 +20,18 @@
     <div class="px-4 py-2 text-sm">{{ $active->name }}</div>
     @endif
 @endif
+@if($actor && $active && \App\ClubUnio\Http\ErpAccessController::visible($actor, $active->getKey()))
+<a class="cu-platform-link" href="{{ route('clubunio.erp-access') }}">
+    @svg('heroicon-o-user-group','cu-platform-link-icon')
+    <span>{{ trans('erp_access.title') }}</span>
+</a>
+@endif
+@if($actor && $active && \App\ClubUnio\Http\StageErpNextPilotController::visible($actor, $active->getKey()))
+<a class="cu-platform-link" href="{{ route('clubunio.stage.erpnext-pilot.open') }}" target="_blank" rel="noopener noreferrer">
+    @svg('heroicon-o-arrow-top-right-on-square', 'cu-platform-link-icon')
+    <span>{{ trans('erpnext.open_stage_pilot') }}</span>
+</a>
+@endif
 @if($actor)
 @if(!$boundTenant && app(\App\ClubUnio\Services\PlatformAdministrationService::class)->allowed($actor))
 <a href="{{ route('clubunio.platform.index') }}" class="cu-platform-link">@svg('heroicon-o-building-office-2','cu-platform-link-icon') <span>{{ __('Plattformverwaltung') }}</span></a>

@@ -1,0 +1,18 @@
+[Unit]
+Description=ClubUnio backup rehearsal
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+WorkingDirectory=/
+ExecStart=/usr/bin/python3 -B /usr/local/sbin/backup_postgres_probe.py
+ExecStart=/usr/bin/python3 -B /usr/local/sbin/backup_erp_probe.py
+TimeoutStartSec=14400
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectHome=read-only
+ProtectSystem=strict
+ReadWritePaths=/root/clubunio-backups /run/lock /root/.config/rclone /var/lib/postgresql
+Nice=10

@@ -1,0 +1,95 @@
+{
+  "version": "ch-club-v1",
+  "accounts": [
+    {
+      "number": "3300",
+      "purpose": "membership_fees",
+      "root_type": "Income",
+      "label": {
+        "de": "Mitgliederbeiträge",
+        "en": "Membership fees"
+      }
+    },
+    {
+      "number": "3400",
+      "purpose": "sponsoring",
+      "root_type": "Income",
+      "label": {
+        "de": "Sponsoring",
+        "en": "Sponsorship"
+      }
+    },
+    {
+      "number": "3500",
+      "purpose": "donations",
+      "root_type": "Income",
+      "label": {
+        "de": "Spenden",
+        "en": "Donations"
+      }
+    },
+    {
+      "number": "3600",
+      "purpose": "events",
+      "root_type": "Income",
+      "label": {
+        "de": "Veranstaltungserträge",
+        "en": "Event revenue"
+      }
+    },
+    {
+      "number": "6300",
+      "purpose": "operating_expense",
+      "root_type": "Expense",
+      "label": {
+        "de": "Vereinsbetrieb",
+        "en": "Club operations"
+      }
+    },
+    {
+      "number": "6310",
+      "purpose": "sport_expense",
+      "root_type": "Expense",
+      "label": {
+        "de": "Sportbetrieb",
+        "en": "Sports operations"
+      }
+    },
+    {
+      "number": "6320",
+      "purpose": "infrastructure_expense",
+      "root_type": "Expense",
+      "label": {
+        "de": "Infrastruktur",
+        "en": "Infrastructure"
+      }
+    },
+    {
+      "number": "6330",
+      "purpose": "equipment_expense",
+      "root_type": "Expense",
+      "label": {
+        "de": "Material",
+        "en": "Equipment"
+      }
+    },
+    {
+      "number": "3610",
+      "purpose": "admission",
+      "root_type": "Income",
+      "label": {
+        "de": "Eintritt",
+        "en": "Admission"
+      }
+    },
+    {
+      "number": "3620",
+      "purpose": "rental",
+      "root_type": "Income",
+      "label": {
+        "de": "Vermietung",
+        "en": "Rental"
+      }
+    }
+  ]
+}

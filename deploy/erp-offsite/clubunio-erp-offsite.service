@@ -1,0 +1,16 @@
+[Unit]
+Description=ClubUnio ERP and website CRM encrypted offsite backup
+After=docker.service network-online.target clubunio-erpnext-backup.service clubunio-website-crm-backup.service
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/bin/python3 -B /usr/local/sbin/erp_offsite.py
+ExecStartPost=/usr/bin/python3 -B /usr/local/sbin/verify_offsite.py
+TimeoutStartSec=4h
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/root/.config/rclone /root/clubunio-backups /run/lock
+NoNewPrivileges=true

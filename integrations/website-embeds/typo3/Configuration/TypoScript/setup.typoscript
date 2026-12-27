@@ -1,0 +1,4 @@
+tt_content.clubunio_embed = USER
+tt_content.clubunio_embed {
+    userFunc = ClubUnio\Typo3Embed\RenderEmbed->render
+}

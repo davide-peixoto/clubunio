@@ -1,0 +1,13 @@
+[Unit]
+Description=ClubUnio isolated private ERP site provisioning
+After=docker.service postgresql.service
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/clubunio-erp-master
+ExecStart=/usr/bin/python3 -B /opt/clubunio-erp-master/dispatch.py
+UMask=0077
+TimeoutStartSec=3h
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+StandardOutput=null

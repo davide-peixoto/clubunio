@@ -88,6 +88,10 @@ class ErpNextExpenseTransferTest extends TestCase
                 'expense_type_id' => 1, 'amount' => 10.115, 'active' => true, 'storage_reference' => 'private-receipt']);
         }
         $this->actor = Account::findOrFail(1);
+        DB::connection('clubunio')->unprepared('ALTER TABLE clubora.tenants ADD COLUMN erp_module_enabled INTEGER DEFAULT 0;
+            UPDATE clubora.tenants SET erp_module_enabled=1 WHERE id=1;
+            CREATE TABLE clubora.platform_admins (account_id INTEGER PRIMARY KEY,active INTEGER);
+            INSERT INTO clubora.platform_admins VALUES (1,1)');
         $this->tenant = Tenant::findOrFail(1);
         app(ErpNextConfiguration::class)->save($this->actor, $this->tenant, [
             'company' => 'Sandbox', 'company_address' => 'Sandbox-Billing', 'territory' => 'Switzerland',

@@ -22,6 +22,7 @@ try {
     $row = $queue->where('tenant_id',$input['tenant'])->where('request_id',$input['request'])
         ->where('revision',$input['revision'])->firstOrFail();
     $tenant = Tenant::findOrFail($row->tenant_id);
+    \App\ClubUnio\Services\ErpModuleLicense::require((int)$tenant->id);
     $state = $service->read($tenant);
     if ($state['managed'] || $tenant->name !== $state['data']['company_name'] || $tenant->accounting_provider !== $row->provider
         || $state['revision'] !== (int)$row->revision || !$tenant->license_plan) exit(3);
