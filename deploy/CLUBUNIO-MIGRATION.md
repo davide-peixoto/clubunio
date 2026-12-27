@@ -1,5 +1,12 @@
 # ClubUnio migration work packages
 
+## 27.12.2026 – Website-Add-ons im geschützten Wissen
+
+Auf DEV, Stage und PROD sind drei Anleitungen und ZIPs für angemeldete
+persönliche Konten verfügbar. Die alten öffentlichen Downloads wurden auf
+PROD privat gesichert. Keine Schema- oder Datenmigration.
+[Prüfungen und Rückweg](CLUBUNIO-ERP-ADDONS-20261227.md).
+
 ## 26.12.2026 – Artikelvorschläge und Antworten mit Quellen auf DEV, Stage und PROD
 
 [Release-Beleg, Abnahme und Rückweg](CLUBUNIO-HELP-SUGGESTIONS-20261226.md).

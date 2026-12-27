@@ -43,6 +43,9 @@ bleiben getrennt. Für den Support braucht der Verein kein eigenes ERP.
   nutzen die 128 öffentlichen Anleitungen in DE und EN vor der Ticketerstellung
   und für Antworten mit Quelle, Revision und Folgefragen. Der Mobile-Quellstand
   ist auf main. Die installierte App erhält die Oberfläche mit dem nächsten Build.
+- [x] **Website-Add-ons im Wissen.** WordPress, Joomla und TYPO3 mit
+  Anleitungen in DE/EN und geschützten Downloads auf DEV, Stage und PROD.
+  [Release und Zugriffstests](CLUBUNIO-ERP-ADDONS-20261227.md).
 - [ ] **SUP-01/02 · ERPNext Support.** Persönliche ERP-Rolle, Stellvertretung
   und Antwortvorlagen einrichten. Rechte für Bearbeitung und Veröffentlichung trennen.
   Den Ablauf mit den persönlich zugeordneten Konten abnehmen.
