@@ -1,5 +1,13 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Website: Vereinsgrössen und Angebotsformular (26.12.2026)
+
+DE/EN-Angebote und Formular berücksichtigen bis 50, 150, 500 und 1’000
+Mitglieder. Standardumfang und individuelle Erweiterungen klarer beschrieben;
+Signage-Hardware und externe Gebühren ausgewiesen. Keine öffentlichen Preise.
+Bestehender Anfrageversand, CRM, Spamprüfung und Rechtsseiten erhalten.
+[Umsetzung und Releasebeleg](CLUBUNIO-WEBSITE-OFFER-20261226.md).
+
 ## Betreiber-Support und Wiki-Probe auf DEV und Stage (26.12.2026)
 
 [Aktueller Stand mit SV Sissach](CLUBUNIO-SUPPORT-SVS-20261226.md) ·
