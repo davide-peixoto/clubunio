@@ -33,6 +33,47 @@ database/clubunio/2026_12_21_200000_expense_accounting_work.php
 """.split() + [f'lang/{locale}/{key}.php' for locale in ('de','en')
                for key in ('expense_accounting','registration_process','representatives')]
 
+SHARED += """
+app/ClubUnio/Http/ClubMicrosoft365MailSetup.php
+app/ClubUnio/Http/ClubhouseController.php
+app/ClubUnio/Http/PlatformSmtpController.php
+app/ClubUnio/Http/PortalController.php
+app/ClubUnio/Http/RegistrationAppReturnController.php
+app/ClubUnio/Mobile/MobileAccountController.php
+app/ClubUnio/Mobile/MobileKeycloakRegistration.php
+app/ClubUnio/Mobile/MobileMemberController.php
+app/ClubUnio/Mobile/MobileMiddleware.php
+app/ClubUnio/Mobile/MobilePushReady.php
+app/ClubUnio/Resources/SettingResource/Pages/ListSettings.php
+app/ClubUnio/Services/ClubhouseMenus.php
+app/ClubUnio/Services/ErpNextSupport.php
+app/ClubUnio/Services/EventAppLinks.php
+app/ClubUnio/Services/KeycloakMigrationGateway.php
+app/ClubUnio/Services/KeycloakMobileAssurance.php
+app/ClubUnio/Services/LookupTranslations.php
+app/ClubUnio/Services/Microsoft365MailTransport.php
+app/ClubUnio/Services/PermissionCatalog.php
+app/ClubUnio/Services/PitchPlanningProjection.php
+app/ClubUnio/Services/PlatformKeycloakMigration.php
+app/ClubUnio/Services/PlatformTenantSmtp.php
+app/ClubUnio/Services/RoleMfaPolicy.php
+app/ClubUnio/Services/VereinOidcDomain.php
+lang/de/platform_smtp.php
+lang/de/public-registration.php
+lang/de/support.php
+lang/en/platform_smtp.php
+lang/en/public-registration.php
+lang/en/support.php
+resources/views/clubunio/mail-transport-fields.blade.php
+resources/views/clubunio/platform/smtp.blade.php
+resources/views/clubunio/portal/layout.blade.php
+resources/views/clubunio/public/layout.blade.php
+resources/views/clubunio/public/registration.blade.php
+resources/views/clubunio/smtp.blade.php
+resources/views/clubunio/tenant-ai-settings.blade.php
+resources/views/clubunio/workspace/layout.blade.php
+""".split()
+
 # Only hashes and project paths leave the system. Normalise line endings, not PHP code.
 INVENTORY = """
 import hashlib

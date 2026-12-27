@@ -1,0 +1,152 @@
+{
+  "app/ClubUnio/Http/ClubMicrosoft365MailSetup.php": {
+    "after": "c27bb7cd0aa0235ce7ea0c147ccb5d495ebbd1cc9a3a04315758a6e161c92eb7",
+    "before": null,
+    "source": "runtime-schema"
+  },
+  "app/ClubUnio/Http/ClubhouseController.php": {
+    "after": "62da14e323e88a80306fe22c4175b986eb2b666ba5d0b06dd432c7d127e7a572",
+    "before": "198af06fdf3e3123f6c9388d6f4104cea91cdf023f2ef78e18ce4f444ac9ec81",
+    "source": "runtime-schema"
+  },
+  "app/ClubUnio/Http/PlatformSmtpController.php": {
+    "after": "dae346f3a76bd9d5f1e8048cff0e6025d6470d745ff736f867d9965ba573d33f",
+    "before": "e190def4cd3fa9caebe475efc76dde64e949698e2b045a3eca39e51bd81f20fa",
+    "source": "runtime-schema"
+  },
+  "app/ClubUnio/Http/RegistrationAppReturnController.php": {
+    "after": "f33c420eb62c3a467c91ab256aa51d35f5e36166c0deca68a70345385924f845",
+    "before": "2df7c180431d26eeddb18cb1619a7c707b14672c204938536c811f32f037f6b3",
+    "source": "runtime-schema"
+  },
+  "app/ClubUnio/Mobile/MobileKeycloakRegistration.php": {
+    "after": "46433e8a8c0bc5bbc7e4efb83a0d89afb2f387fad3903e4882f01da877cc5702",
+    "before": "c80c271170d0ab8125e6b08c66c22c4d1b6d8ad0d784b8a078bf75f91a0ee426",
+    "source": "runtime-schema"
+  },
+  "app/ClubUnio/Mobile/MobileMiddleware.php": {
+    "after": "23220ade8d6f7edf9d8133378dbc44abcba1e6f391cad37e6aba769bde07d2d8",
+    "before": "61ce37c296d8c6e997333b6de4032cf418c44596a8d1dc672942537189c5479f",
+    "source": "runtime-schema"
+  },
+  "app/ClubUnio/Mobile/MobilePublicIdentityPolicy.php": {
+    "after": "bf3bc896f255c8d17b01f5a9c7fb66370f5a01fa5638c61d0bf1d12313753e53",
+    "before": "f680ab69cf8be15768f1694a755b297e5fd03a46a5987d85906a89c47b16fdf9",
+    "source": "verified-instance-variant"
+  },
+  "app/ClubUnio/Resources/SettingResource/Pages/ListSettings.php": {
+    "after": "13159e748f30bd1a9607c8fe4bac2d22e8e693d0511876fc4db23e57f4cfef91",
+    "before": "51e2407ee4477559da30c6050f89bd7bda352de2599e0911c13dfb4d8bdf4093",
+    "source": "runtime-schema"
+  },
+  "app/ClubUnio/Services/EventAppLinks.php": {
+    "after": "b5704e11bd0f93ad35bea9ecd99bc45e4b800dbd212a3ff39c0b1846091b7bc6",
+    "before": "e7eda6ca93c7393e7beb6ab973fac342bf1269bbe4670245ca714e4564494ec4",
+    "source": "runtime-schema"
+  },
+  "app/ClubUnio/Services/KeycloakMigrationGateway.php": {
+    "after": "42747a8cb7c8c1fbffb25dd303061286557cbb02ae05d6a330d2d09e9e78b9ca",
+    "before": "399acb41f1fe90b4a3158594e0573082100089fbf4fc6944c367d654325a5e6f",
+    "source": "runtime-schema"
+  },
+  "app/ClubUnio/Services/LookupTranslations.php": {
+    "after": "cee75ec2a2410c08cf3bd61eafd2694c107a14f695f71a11f8f7048a88b1e03c",
+    "before": "813567a328ffa601e6c69a8e4ee588eb3db1514341c082f34cc3360bbb36c703",
+    "source": "runtime-schema"
+  },
+  "app/ClubUnio/Services/PermissionCatalog.php": {
+    "after": "7e8e561e31ed264c60c959f929b02cf4cb48ef47494e820dc74ba9ebaa459e63",
+    "before": "b79de2dfeca4dc4c6b35f77f2d655a11503b291a934a1a551603b804c883f970",
+    "source": "runtime-schema"
+  },
+  "app/ClubUnio/Services/PitchPlanningProjection.php": {
+    "after": "0228de18918cc3f96ab465b1b131c429618f303da152b2d69588a4ac5697ce17",
+    "before": "a6605daf66c6a17d148a88d18c661a8fe337232877fc489f63c23e89ad40bc89",
+    "source": "verified-instance-variant"
+  },
+  "app/ClubUnio/Services/PlatformKeycloakMigration.php": {
+    "after": "0cfa08d9e2479041c532cf5987b44d8c1584d2213ce9ecd1ba30f2f4dfe4c0b4",
+    "before": "c50f1e6b7408bf4a482bbe19bb9235ef4001c5869f853b6fed0b8eecbf3e2c7a",
+    "source": "verified-instance-variant"
+  },
+  "app/ClubUnio/Services/PlatformTenantSmtp.php": {
+    "after": "4864404bee709b028078e7fad84f5598bdcf544c98803ae12c2539ec6d9417c0",
+    "before": "85614875476d46671a9ebd0d01b0342a6b2a9de92505725df60a8f4017de48d6",
+    "source": "runtime-schema"
+  },
+  "app/ClubUnio/Services/RoleMfaPolicy.php": {
+    "after": "40c046bb35ee561b95e32a92633b383779a200714f230bf2140bca81bfde9e9b",
+    "before": "6632f05381563c08e8abe85bdc1c4867394a4aad5d28888465d0cee253df8121",
+    "source": "runtime-schema"
+  },
+  "app/ClubUnio/Services/TestMailGuard.php": {
+    "after": "6bb4f74617604b37137e2339376ef3de9026626ebc0f75ac85a0e5be95be0f4b",
+    "before": "d976313d796ba04a5e402222baa42921eb3b5baed64730238cff46d20497701d",
+    "source": "runtime-schema"
+  },
+  "lang/de/platform_smtp.php": {
+    "after": "7b47fd8fd8dfb0aa4572cda44c0aeed81e4b346ab76b9d5456401fdb62b051d1",
+    "before": "c501d3aaa49ff212f3a9960a78c8c9bbd64b311b322193894cca5d78e60aa5c8",
+    "source": "runtime-schema"
+  },
+  "lang/de/public-registration.php": {
+    "after": "527368764513d820207f79136e1fabea6bf2f1609d94985bf838fa89598f574d",
+    "before": "110d640bbdf5f8ca1cf9d02915e1829a2332266d8b38a6d2262a9cd077d457e3",
+    "source": "runtime-schema"
+  },
+  "lang/en/platform_smtp.php": {
+    "after": "2f49cd56a3168f474d46bfa033dd8af65f2f8d67433aa7418bdc1a14cfc6bc45",
+    "before": "af148d81339a27a5af4a39114bc7b2fa2e8bb054bbec64017a78be0ac1b14532",
+    "source": "runtime-schema"
+  },
+  "lang/en/public-registration.php": {
+    "after": "e99687e23de677d866e2f1ccee51986608d59839a5b96aca3a0952204b0d31d5",
+    "before": "29d8be81e8dcd1dd8e1eabb37cd9eb9dacd64e427a990d320f3f7ba9cd5ce790",
+    "source": "runtime-schema"
+  },
+  "resources/views/clubunio/mail-transport-fields.blade.php": {
+    "after": "8aaf2dfc455331bc595a95f417d7b480b5511c93e8fa05312ad992607811b9ac",
+    "before": null,
+    "source": "runtime-schema"
+  },
+  "resources/views/clubunio/platform/smtp.blade.php": {
+    "after": "91a8425d11ea668327abdb7f7bb39464b3097e89914d2595ad61a77cd932cdf1",
+    "before": "0e17560c4969c3ecb94cc6b6de0cb4b2bbc7f43f21b85b880ea3dcf93e17ac1d",
+    "source": "runtime-schema"
+  },
+  "resources/views/clubunio/portal/layout.blade.php": {
+    "after": "aad27a9f41ae6dfce9705f3937151cb9e91d3a1294bffeb973905cb275d95915",
+    "before": "107c4920ccc41cb17d0e3391cfe414e742a87fa25fc6cd68f2a08b9b3ef5ade2",
+    "source": "runtime-schema"
+  },
+  "resources/views/clubunio/public/layout.blade.php": {
+    "after": "711dd0be222c06e805fb010db653ba9e606e31d1ec6c7b5f1de34d4ecac8c99f",
+    "before": "5650e1c07ca448b38eeb313c92fe013c56992aa89c90e7f1494c86104e266db3",
+    "source": "runtime-schema"
+  },
+  "resources/views/clubunio/public/registration.blade.php": {
+    "after": "88566e1dc34cc58cae4b9447c165468d001c1558b498f1f994032ae4ae8e5cf0",
+    "before": "270c1c4aecf5a1d97cb81670a02333c08e49f58a8b056e55b2ce465a7990f2dc",
+    "source": "runtime-schema"
+  },
+  "resources/views/clubunio/smtp.blade.php": {
+    "after": "5509d21d4aa9eb52308179422b9871d17f784c34ddbdf54249bdd3fb1725b75d",
+    "before": null,
+    "source": "runtime-schema"
+  },
+  "resources/views/clubunio/workspace/layout.blade.php": {
+    "after": "ba4d860c7e7bb7a8eadb4017a60ab9cd1a261120e6dee47ed65ee264c8822fb5",
+    "before": "fb9ab8e972271247a9b82bc185a0991c64074cec7daa8a451c36f4600b904373",
+    "source": "runtime-schema"
+  },
+  "routes/web.php": {
+    "after": "8c1306b545d60d25499ce0f9c18a8ef8b7a0b40d38bcf8f9d46478cb86fc4460",
+    "before": "e60528c018dca696dc7c7d562f5aaf3a89037881262c71d6925a318270150181",
+    "source": "verified-instance-variant"
+  },
+  "tools/Set-ClubUnioMicrosoft365Mail.ps1": {
+    "after": "9f21653e3739c622ca7d49beb4ec1ee7ca909e8f3bc592a9400613a244f7285f",
+    "before": null,
+    "source": "source"
+  }
+}

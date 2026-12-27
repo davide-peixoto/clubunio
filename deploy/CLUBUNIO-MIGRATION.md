@@ -1,5 +1,12 @@
 # ClubUnio migration work packages
 
+## 27.12.2026 – [Einzelprüfung der 218 Unterschiede](CLUBUNIO-ABGLEICH-218-20261227.md)
+
+Keine neue Datenbankmigration. 38 Pfade vereinheitlicht und fünf teilweise
+abgeglichen. DEV und Stage mit geschützter Mailverwaltung, PROD mit
+Clubhaus-Dokumentprüfung und Supportkorrektur. Die Finanzanbindung bleibt
+unverändert. Release 69d4d5885b674e588e1550751045d9af.
+
 ## 27.12.2026 – [Instanzabgleich](CLUBUNIO-ABGLEICH-20261227.md)
 
 DEV Batch 187 ergänzt Abmeldesperren und Spesenaufträge. Stage und PROD

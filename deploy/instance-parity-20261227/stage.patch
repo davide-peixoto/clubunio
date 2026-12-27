@@ -1,0 +1,72 @@
+--- a/app/ClubUnio/Mobile/MobilePublicIdentityPolicy.php
++++ b/app/ClubUnio/Mobile/MobilePublicIdentityPolicy.php
+@@ -26,4 +26,15 @@
+         $this->authorizeOrigin($origin);
+         return app(TenantDomainService::class)->resolve(Request::create($origin));
++    }
++
++    public function keycloakRegistrationDomain(string $origin): ?array
++    {
++        if (!in_array($origin, config('clubunio-mobile.public_identity.origins', []), true)) return null;
++        $scheme = config('clubunio-registration-onboarding.app_return_domains', [])[$origin] ?? null;
++        if (!is_string($scheme) || !preg_match('/\A[a-z][a-z0-9-]{2,100}\z/D', $scheme)) return null;
++        $domain = app(\App\ClubUnio\Services\VereinOidcDomain::class)->configuration(Request::create($origin));
++        if (!$domain
++            || !in_array($domain['tenant']->slug, config('clubunio-mobile.public_identity.tenant_slugs', []), true)) return null;
++        return $domain + ['registration_scheme'=>$scheme];
+     }
+     public function tenant(string $origin, int $id): Tenant
+--- a/app/ClubUnio/Services/PitchPlanningProjection.php
++++ b/app/ClubUnio/Services/PitchPlanningProjection.php
+@@ -89,4 +89,6 @@
+             $setting = $settings->get($competition->id);
+             if ($setting?->withdrawn || ! $competition->field_id || ! $competition->starts_at) continue;
++            // Federation date-only placeholders do not establish a physical reservation.
++            if ($competition->source === 'SFV' && in_array((string) $competition->starts_at, ['00:00', '00:00:00'], true)) continue;
+             $entry = $this->competition($competition, $setting, ($teams->get($competition->id) ?? collect())->pluck('team_season_id')->all());
+             $entries[] = $entry;
+--- a/app/ClubUnio/Services/PlatformKeycloakMigration.php
++++ b/app/ClubUnio/Services/PlatformKeycloakMigration.php
+@@ -66,5 +66,5 @@
+                 return [$row->subject, $names];
+             }
+-            $subject = $gateway->create($item['email'], $names);
++            $subject = $gateway->create($item['email'], $names, $this->requireTotp($account));
+             if ($subject !== null) {
+                 $db->table('clubunio.keycloak_migrations')->insert(['account_id' => $item['id'],
+@@ -78,8 +78,15 @@
+         }
+         [$subject, $names] = $recipient;
+-        $gateway->invite($subject, $item['email'], $names, invitingTenant: $tenant);
++        $account = Account::findOrFail($item['id']);
++        $gateway->invite($subject, $item['email'], $names, $this->requireTotp($account), invitingTenant: $tenant);
+         $db->table('clubunio.keycloak_migrations')->where('account_id', $item['id'])->where('subject', $subject)->update(['invited_at' => now()]);
+
+         return 'invited';
++    }
++
++    private function requireTotp(Account $account): bool
++    {
++        $policy = app(RoleMfaPolicy::class);
++        return ! $policy->enabled() || $policy->mandatory($account);
+     }
+
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -95,4 +95,16 @@
+     Route::get('/api-docs/openapi.json', [\App\ClubUnio\Http\ApiDocumentationController::class, 'specification'])->name('clubunio.api-docs.specification');
+ });
++
++Route::middleware(['auth:clubunio', SetUpPanel::class.':clubunio', UseActiveTenant::class, UseClubWorkspace::class])
++    ->prefix('/mail-transport')->name('clubunio.smtp.')->group(function () {
++        Route::get('/', [\App\ClubUnio\Http\PlatformSmtpController::class, 'showClub'])->name('show');
++        Route::post('/', [\App\ClubUnio\Http\PlatformSmtpController::class, 'saveClub'])->middleware('throttle:10,1')->name('save');
++        Route::post('/microsoft-365/download', [\App\ClubUnio\Http\ClubMicrosoft365MailSetup::class, 'download'])
++            ->middleware('throttle:5,1')->name('graph-download');
++    });
++
++Route::post('/mail-transport/microsoft-365/handoff', [\App\ClubUnio\Http\ClubMicrosoft365MailSetup::class, 'handoff'])
++    ->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class)
++    ->middleware('throttle:10,1')->name('clubunio.smtp.graph-handoff');
+
+ Route::get('/signage', [PublicWebController::class, 'domainSignage'])->middleware('throttle:120,1')->name('clubunio.public.domain-signage');

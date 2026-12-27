@@ -1,0 +1,236 @@
+--- a/app/ClubUnio/Http/PlatformAdministrationController.php
++++ b/app/ClubUnio/Http/PlatformAdministrationController.php
+@@ -22,5 +22,5 @@
+     {
+         abort_if(app(TenantDomainService::class)->resolve($request), 404);
+-        if (PlatformOidcController::required() && !$request->user('platform')) {
++        if (PlatformOidcController::required() && (!$request->user('platform') || (int) $request->session()->get('platform.oidc.expires') <= time())) {
+             return redirect()->route('clubunio.platform.oidc.start');
+         }
+@@ -29,4 +29,5 @@
+         }
+
++        abort_if(PlatformOidcController::required(), 403);
+         return response()->view('clubunio.platform.login')->header('Cache-Control', 'private, no-store');
+     }
+--- a/app/ClubUnio/Mobile/MobileAccountController.php
++++ b/app/ClubUnio/Mobile/MobileAccountController.php
+@@ -6,4 +6,6 @@
+ use App\ClubUnio\Services\KeycloakAccountConsole;
+ use App\ClubUnio\Services\ModulePermissionService;
++use App\ClubUnio\Services\ProfilePhotoService;
++use App\ClubUnio\Services\TenantDomainService;
+ use Illuminate\Http\Request;
+ use Illuminate\Support\Facades\DB;
+@@ -18,4 +20,7 @@
+         $actor = $request->attributes->get('mobile.actor');
+         $language = app(MobileLanguages::class)->forAccount($actor);
++        $photoAllowed = app(ProfilePhotoService::class)->canUpload(
++            $actor, app(TenantDomainService::class)->resolve($request),
++        );
+         return response()->json(['data' => ['id' => (int) $actor->id,
+             'username' => $actor->username, 'name' => $actor->display_name,
+@@ -27,7 +32,28 @@
+             'privacy_controls_available' => \Illuminate\Support\Facades\Schema::connection('clubunio')->hasTable('clubunio.chat_parental_consents'),
+             'parent_access_available' => app(\App\ClubUnio\Services\ParentAccessService::class)->enabled() && ! $actor->api_only,
+-            'keycloak_account_url' => KeycloakAccountConsole::url(),
+-            'password_change' => !config('clubunio-verein-oidc.only'), 'push' => app(MobilePushReady::class)->available($request), 'registration' => false,
+-            'password_reset' => false]]);
++            'password_change' => !config('clubunio-verein-oidc.only'),
++            'keycloak_account_url' => KeycloakAccountConsole::url(), 'push' => app(MobilePushReady::class)->available($request, registration: true), 'registration' => false,
++            'password_reset' => false, 'photo_upload_allowed' => $photoAllowed]]);
++    }
++
++    public function photo(Request $request, ProfilePhotoService $photos)
++    {
++        return $photos->response($photos->personal(
++            $request->attributes->get('mobile.actor'), app(TenantDomainService::class)->resolve($request),
++        ));
++    }
++
++    public function uploadPhoto(Request $request, ProfilePhotoService $photos)
++    {
++        abort_unless($photos->enabled(), 404);
++        $actor = $request->attributes->get('mobile.actor');
++        $key = 'mobile-profile-photo:'.$actor->id;
++        abort_if(RateLimiter::tooManyAttempts($key, 8), 429);
++        RateLimiter::hit($key, 3600);
++        $request->validate(['file' => 'required|file|max:5120']);
++
++        return response()->json(['data' => ['state' => $photos->upload(
++            $actor, app(TenantDomainService::class)->resolve($request), $request->file('file'),
++        )]]);
+     }
+
+--- a/app/ClubUnio/Mobile/MobileMemberController.php
++++ b/app/ClubUnio/Mobile/MobileMemberController.php
+@@ -21,4 +21,17 @@
+     {
+         return response()->json(['data' => ['Member' => app(MobileMemberData::class)->details($r->attributes->get('mobile.actor'), $r->attributes->get('mobile.tenant'), (int) $r->route('member'), $this->teamContext($r))]]);
++    }
++
++    public function photo(Request $r, \App\ClubUnio\Services\ProfilePhotoService $photos)
++    {
++        $actor = $r->attributes->get('mobile.actor');
++        $tenant = $r->attributes->get('mobile.tenant');
++        $id = (int) $r->route('member');
++        $details = app(MobileMemberData::class)->details($actor, $tenant, $id, $this->teamContext($r));
++        abort_unless($details['PhotoAvailable'] ?? false, 404);
++        $image = $photos->member($tenant, $id)?->image_encrypted;
++        abort_unless($image, 404);
++
++        return $photos->response(\Illuminate\Support\Facades\Crypt::decryptString($image));
+     }
+
+@@ -92,5 +105,5 @@
+                     }
+                 }
+-                $input[MobileMemberData::CONTACT[$key]] = $value;
++                $input[(MobileMemberData::CONTACT + MobileMemberData::CLASSIFICATION)[$key]] = $value;
+             }
+             if ($direct) {
+--- a/app/ClubUnio/Mobile/MobileMemberData.php
++++ b/app/ClubUnio/Mobile/MobileMemberData.php
+@@ -78,8 +78,10 @@
+                 && ! $actor->api_only && ($actor->fresh()?->hasUnrestrictedBackofficeAccess($tenant) ?? false),
+             'Email' => $m->email, 'Mobile' => $m->mobile, 'Ort' => $m->city, 'CanEdit' => $editable,
++            'PhotoAvailable' => !$teamRestricted && ($own || $direct)
++                && app(\App\ClubUnio\Services\ProfilePhotoService::class)->memberAvailable($tenant, $id),
+             'ChangeMode' => $editable ? ($direct ? 'direct' : 'request') : 'none', 'EditableFields' => $fields,
+             'TeamSaisonID' => $teamId, 'ContactOnly' => !$full, 'CanRequestChanges' => $editable && !$direct,
+             'CanReadChangeRequests' => !$teamRestricted && app(ModulePermissionService::class)->allows($actor, $tenant, 'member_changes', 'view'),
+-            'CanReadInvoices' => !$teamRestricted && (($own && $this->represented($actor, $tenant, $id, 'billing')) || app(MobileAccess::class)->admin($actor, $tenant)), 'CanReadDocuments' => $documents, 'CanReadIdCard' => !$teamRestricted && (bool) config('clubunio-mobile.native_member_id_card_enabled', false)
++            'CanReadInvoices' => !$teamRestricted && (($own && $this->represented($actor, $tenant, $id, 'billing')) || app(MobileAccess::class)->canViewAllInvoices($actor, $tenant)), 'CanReadDocuments' => $documents, 'CanReadIdCard' => !$teamRestricted && (bool) config('clubunio-mobile.native_member_id_card_enabled', false)
+                 && in_array('member-id-card-v1', $features, true)
+                 && ($own || app(ModulePermissionService::class)->allows($actor, $tenant, 'members', 'view'))];
+@@ -170,5 +172,5 @@
+         if (! $billingEntry) {
+             $this->member($actor, $tenant, $id);
+-            abort_unless($billing || app(MobileAccess::class)->admin($actor, $tenant), 403);
++            abort_unless($billing || app(MobileAccess::class)->canViewAllInvoices($actor, $tenant), 403);
+         }
+         $d = $r->validate(['start' => 'nullable|integer|min:0|max:100000', 'recperpage' => 'nullable|integer|min:1|max:100']);
+--- a/app/ClubUnio/Mobile/MobilePushReady.php
++++ b/app/ClubUnio/Mobile/MobilePushReady.php
+@@ -6,12 +6,17 @@
+ final class MobilePushReady
+ {
+-    public function available(?Request $request = null): bool
++    public function available(?Request $request = null, bool $registration = false): bool
+     {
+         if (! app(\App\ClubUnio\Services\MessageDeliveryGate::class)->allowed()) return false;
+         $request ??= request();
+-        if (! config('clubunio-mobile-push.enabled', false) || ! config('clubunio-mobile-push.delivery_enabled', false)
++        $stage = config('app.url') === 'https://stage.clubunio.com';
++        $platform = $stage && $registration ? StageMobilePilot::pushPlatform($request->attributes->get('mobile.actor')?->username) : null;
++        if (! config('clubunio-mobile-push.enabled', false)
++            || (! config('clubunio-mobile-push.delivery_enabled', false) && $platform === null)
++            || ($stage && $registration && $platform === null)
+             || ! in_array('personal-push-v1', explode(',', $request->header('X-ClubUnio-Mobile-Features', '')), true)) return false;
+         foreach (config('clubunio-mobile-push.apps', []) as $id => $app) {
+             if (! is_array($app) || ($app['origin'] ?? null) !== $request->getSchemeAndHttpHost()) continue;
++            if ($platform !== null && ($app['platform'] ?? null) !== $platform) continue;
+             if (str_contains($id, ':')) [, $id] = explode(':', $id, 2);
+             try {
+--- a/app/ClubUnio/Services/KeycloakMobileAssurance.php
++++ b/app/ClubUnio/Services/KeycloakMobileAssurance.php
+@@ -34,6 +34,7 @@
+         }
+         $issuer = config('clubunio-verein-oidc.issuer');
+-        $approved = array_keys((array) config('clubunio-verein-oidc.subjects'), (int) $account->id, true);
+-        $subject = count($approved) === 1 ? $approved[0] : null;
++        $subjects = (array) config('clubunio-verein-oidc.subjects');
++        $matches = array_keys($subjects, (int) $account->id, true);
++        $subject = count($matches) === 1 ? $matches[0] : null;
+         if ($subject === null) {
+             $subject = DB::connection('clubunio')->table('clubunio.keycloak_account_links')
+--- a/app/ClubUnio/Services/PitchPlanningProjection.php
++++ b/app/ClubUnio/Services/PitchPlanningProjection.php
+@@ -89,4 +89,6 @@
+             $setting = $settings->get($competition->id);
+             if ($setting?->withdrawn || ! $competition->field_id || ! $competition->starts_at) continue;
++            // Federation date-only placeholders do not establish a physical reservation.
++            if ($competition->source === 'SFV' && in_array((string) $competition->starts_at, ['00:00', '00:00:00'], true)) continue;
+             $entry = $this->competition($competition, $setting, ($teams->get($competition->id) ?? collect())->pluck('team_season_id')->all());
+             $entries[] = $entry;
+--- a/app/ClubUnio/Services/PlatformKeycloakMigration.php
++++ b/app/ClubUnio/Services/PlatformKeycloakMigration.php
+@@ -66,5 +66,5 @@
+                 return [$row->subject, $names];
+             }
+-            $subject = $gateway->create($item['email'], $names);
++            $subject = $gateway->create($item['email'], $names, $this->requireTotp($account));
+             if ($subject !== null) {
+                 $db->table('clubunio.keycloak_migrations')->insert(['account_id' => $item['id'],
+@@ -78,8 +78,15 @@
+         }
+         [$subject, $names] = $recipient;
+-        $gateway->invite($subject, $item['email'], $names, invitingTenant: $tenant);
++        $account = Account::findOrFail($item['id']);
++        $gateway->invite($subject, $item['email'], $names, $this->requireTotp($account), invitingTenant: $tenant);
+         $db->table('clubunio.keycloak_migrations')->where('account_id', $item['id'])->where('subject', $subject)->update(['invited_at' => now()]);
+
+         return 'invited';
++    }
++
++    private function requireTotp(Account $account): bool
++    {
++        $policy = app(RoleMfaPolicy::class);
++        return ! $policy->enabled() || $policy->mandatory($account);
+     }
+
+--- a/app/ClubUnio/Services/TestMailGuard.php
++++ b/app/ClubUnio/Services/TestMailGuard.php
+@@ -30,5 +30,5 @@
+         $message = $event->message;
+         // Laravel derives the SMTP envelope AFTER this event, so no original CC/BCC survives.
+-        $tenantId = ($event->data['mailer'] ?? null) === 'clubunio_test'
++        $tenantId = in_array($event->data['mailer'] ?? null, ['clubunio_test', PlatformTenantSmtp::MAILER_NAME], true)
+             ? ($event->data['clubunio_reply_to_tenant_id'] ?? null) : null;
+         $replyTo = is_int($tenantId) && $tenantId > 0
+--- a/app/ClubUnio/Services/VereinOidcDomain.php
++++ b/app/ClubUnio/Services/VereinOidcDomain.php
+@@ -7,8 +7,24 @@
+ final class VereinOidcDomain
+ {
++
++    public function tenant(Request $request): ?\App\ClubUnio\Models\Tenant
++    {
++        if (!$request->isSecure()) return null;
++        $origin = $request->getSchemeAndHttpHost();
++        $entry = config('clubunio-verein-oidc.domains', [])[$origin] ?? null;
++        if ($entry !== null && (!is_array($entry) || empty($entry['client']) || empty($entry['secret']))) return null;
++        $slug = is_array($entry) ? ($entry['tenant'] ?? null) : (config('clubunio-verein-oidc.web_domains', [])[$origin] ?? null);
++        $tenant = is_string($slug) ? app(TenantDomainService::class)->resolve($request) : null;
++        return $tenant?->slug === $slug ? $tenant : null;
++    }
++
+     public function configuration(Request $request): ?array
+     {
+         $origin = $request->getSchemeAndHttpHost();
+         $entry = config('clubunio-verein-oidc.domains')[$origin] ?? null;
++        if ($entry === null && array_key_exists($origin, config('clubunio-verein-oidc.web_domains', []))) {
++            $tenant = $this->tenant($request);
++            return $tenant ? ['origin' => $origin, 'tenant' => $tenant, 'mobile_callback_scheme' => 'sv-sissach-test-auth'] : null;
++        }
+         if (! $request->isSecure() || ! is_array($entry)
+             || empty($entry['client']) || empty($entry['secret'])) {
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -85,4 +85,16 @@
+     Route::get('/api-docs/openapi.json', [\App\ClubUnio\Http\ApiDocumentationController::class, 'specification'])->name('clubunio.api-docs.specification');
+ });
++
++Route::middleware(['auth:clubunio', SetUpPanel::class.':clubunio', UseActiveTenant::class, UseClubWorkspace::class])
++    ->prefix('/mail-transport')->name('clubunio.smtp.')->group(function () {
++        Route::get('/', [\App\ClubUnio\Http\PlatformSmtpController::class, 'showClub'])->name('show');
++        Route::post('/', [\App\ClubUnio\Http\PlatformSmtpController::class, 'saveClub'])->middleware('throttle:10,1')->name('save');
++        Route::post('/microsoft-365/download', [\App\ClubUnio\Http\ClubMicrosoft365MailSetup::class, 'download'])
++            ->middleware('throttle:5,1')->name('graph-download');
++    });
++
++Route::post('/mail-transport/microsoft-365/handoff', [\App\ClubUnio\Http\ClubMicrosoft365MailSetup::class, 'handoff'])
++    ->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class)
++    ->middleware('throttle:10,1')->name('clubunio.smtp.graph-handoff');
+
+ Route::get('/signage', [PublicWebController::class, 'domainSignage'])->middleware('throttle:120,1')->name('clubunio.public.domain-signage');
