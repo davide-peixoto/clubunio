@@ -1,8 +1,8 @@
 # ClubUnio · Produktroadmap und Modulkonzepte
 
-Planungsstand 26.12.2026 · 4 Etappen · 6 Bereiche · 27 Module · [Interaktive Ansicht](CLUBUNIO-PRODUKTROADMAP.html)
+Planungsstand 28.12.2026 · 4 Etappen · 6 Bereiche · 29 Module · [Interaktive Ansicht](CLUBUNIO-PRODUKTROADMAP.html)
 
-Zuerst den Finanzpilot abstimmen und den Weg vom Mitgliederdossier zur Rechnung prüfen. Parallel beginnen die Einrichtung von ERPNext Support und der Knowledge Base auf DEV und Stage sowie die Vorbereitung von Cockpit, Datenqualität und lokalem KI-Vergleich. Danach folgen Saisonbetrieb und Ehrenamt, Einnahmen und Publikation sowie der bedarfsabhängige Ausbau.
+ClubUnio richtet sich an Vereine und ihre Partner. Verbände sind mögliche Partner eines Vereins. Eine eigenständige Dachverbandsverwaltung ist nicht vorgesehen. Zuerst den Finanzpilot abstimmen und den Weg vom Mitgliederdossier zur Rechnung prüfen. Parallel den Supportpilot und die Knowledge Base auf DEV und Stage prüfen sowie Cockpit, Datenqualität und lokalen KI-Vergleich vorbereiten. Danach folgen Saisonbetrieb und Ehrenamt, Einnahmen und Publikation sowie der bedarfsabhängige Ausbau.
 
 ## Entscheidung und Ausgangslage
 
@@ -10,7 +10,7 @@ Der letzte dokumentierte Stand von Stage 253 umfasst den geprüften ERPNext-Eins
 
 Die Etappe bezeichnet den Schwerpunkt des Ausbaus. Bereits nutzbare Funktionen laufen weiter. Die Modulnummern dienen der Navigation. Für die Umsetzung gelten die bisherigen Paketkennungen und ihre Abnahmekriterien. Die Rollen sind vorgeschlagene fachliche Zuständigkeiten. Es gibt keine verbindlichen Kalendertermine oder Budgetzusagen.
 
-Die 182 Einträge des Funktionskatalogs vom 24.12.2026 sind jeweils einem Modul zugeordnet. Darunter sind auch Optionen und offene Lücken. Die Sitzungsverwaltung und J+S ergänzen den damaligen Katalog. Bei abweichendem ERP-Stand gilt hier der neuere lokale Pilotnachtrag vom 25.12.2026. Die Bestandsangaben beruhen auf Projektdokumentation, ohne neue Liveprüfung.
+Die 182 Einträge des Funktionskatalogs vom 24.12.2026 sind jeweils einem Modul zugeordnet. Darunter sind auch Optionen und offene Lücken. Sitzungsverwaltung, J+S, Verbandsanbindungen und Automation ergänzen den damaligen Katalog. Bei abweichendem ERP-Stand gilt hier der neuere lokale Pilotnachtrag vom 25.12.2026. Die Bestandsangaben beruhen auf Projektdokumentation, ohne neue Liveprüfung.
 
 ## Nächste Schritte
 
@@ -18,8 +18,8 @@ Die 182 Einträge des Funktionskatalogs vom 24.12.2026 sind jeweils einem Modul 
 
 | Verantwortung | Nächste Arbeit |
 | --- | --- |
-| Plattformbetrieb und Redaktion | ERPNext Support und Knowledge Base auf DEV und Stage einrichten. Einen eskalierten Fall und eine DE/EN-Anleitung mit getrennten Zugriffsrechten prüfen. |
-| Produktleitung | JS-11 vorziehen und beim BASPO den Zugang für Softwareanbieter sowie die erlaubten Datenrichtungen der Jugendausbildung klären. |
+| Plattformbetrieb und Redaktion | Den Stand von ERPNext Support und Knowledge Base auf DEV und Stage prüfen. Einen eskalierten Fall und eine DE/EN-Anleitung mit getrennten Zugriffsrechten prüfen. |
+| Produktleitung | JS-11 nachverfolgen. Mit einem Coach den manuellen CSV-Ablauf planen und mit einem Verein einen Lizenzfall für VA-01 auswählen. Parallel FLOW-01 auf DEV prüfen. |
 | Kassier und Revision | Stage-Abgleich lesend fortsetzen. Für 255 Positionen ohne Nachweis eine Klärliste mit Grund und Zuständigkeit führen. Manuelle Zuordnungen erhalten. Keine Zuordnung allein aus Ähnlichkeit ableiten. |
 | Geschäftsstelle und Sportleitung | Ein Beispieldossier mit zwei Vertretungen, einem freien Teamplatz und getrennter Zahlungspflicht vorbereiten. Erwartete Entscheidungen und Sichtrechte für Web und App festlegen. |
 | Produkt und Entwicklung | Für Cockpit, Finanzansicht und CMS-Einrichtung die bestehenden Gestaltungsanforderungen aufnehmen. DE/EN-Entwürfe für Desktop und Mobilgerät in Figma prüfen, bevor die Oberfläche umgesetzt wird. |
@@ -29,12 +29,12 @@ Die 182 Einträge des Funktionskatalogs vom 24.12.2026 sind jeweils einem Modul 
 
 | Etappe | Ergebnis | Abnahme |
 | --- | --- | --- |
-| 1. Grundlagen absichern | Mit einem Verein den Weg vom Dossier bis zur abgestimmten Rechnung prüfen. Parallel die bestehenden KI-Wege mit synthetischen Fällen vergleichen. | Geschäftsstelle und Kassier bestätigen Belegkette, Differenzliste und Rechte. Der Plattformbetrieb belegt die Wiederherstellung. KI-Vergleiche bleiben vom Finanzpilot unabhängig. |
-| 2. Vereinsalltag verbinden | Eine Familie vom Probetraining bis zum Saisonwechsel begleiten und einen J+S-Kurs abschliessen. Vorstand, Sportleitung und Helfer bearbeiten dazugehörige Aufgaben in Web und App. | Der J+S-Testexport besteht die Prüfung. Ein Team durchläuft Saisonwechsel, Spielverschiebung und Helfereinsatz ohne doppelte Termine, Einsätze oder Beiträge. Rollenentzug und Austritt sind geprüft. |
-| 3. Einnahmen und Kommunikation | Einen Turniertag mit Sponsor, Kasse, Helfereinsatz, Spesen und Anlassbudget durchspielen. Website und Assistenten lesen nur freigegebene Inhalte. | Kassier und Anlassleitung gleichen ERP, Kasse, offene Beträge und Budget ab. Die Redaktion prüft Ablauf und Widerruf von Publikationen. Ungeklärte Abweichungen blockieren die betroffene Freigabe. |
+| 1. Grundlagen absichern | Mit einem Verein den Weg vom Dossier bis zur abgestimmten Rechnung prüfen. Parallel die bestehenden KI-Wege mit synthetischen Fällen vergleichen. | Geschäftsstelle und Kassier bestätigen Belegkette, Differenzliste und Rechte. Der Plattformbetrieb belegt die Wiederherstellung. Für FLOW-01 bis FLOW-05 die technische Eignung und die Grenzen der Werkzeuge mit Testdaten prüfen. KI-Vergleiche bleiben vom Finanzpilot unabhängig. |
+| 2. Vereinsalltag verbinden | Eine Familie vom Probetraining bis zum Saisonwechsel begleiten und einen J+S-Kurs abschliessen. Vorstand, Sportleitung und Helfer bearbeiten dazugehörige Aufgaben in Web und App. | J+S-Testexport, Lizenzverlängerung, Widerruf eines Partnerzugangs und ein privates Kalenderabo bestehen die Prüfung. Ein Team durchläuft Saisonwechsel, Spielverschiebung und Helfereinsatz ohne doppelte Termine, Einsätze oder Beiträge. Rollenentzug und Austritt sind geprüft. |
+| 3. Einnahmen und Kommunikation | Einen Turniertag mit Sponsor, Kasse, Helfereinsatz, Spesen und Anlassbudget durchspielen. Website und Assistenten lesen nur freigegebene Inhalte. | Kassier und Anlassleitung gleichen ERP, Kasse, offene Beträge und Budget ab. Die Redaktion prüft Ablauf und Widerruf von Publikationen. Einen freigegebenen Ablauf in Modul 29 wiederholen und ohne Doppelaktion zurücknehmen. Ungeklärte Abweichungen blockieren die betroffene Freigabe. |
 | 4. Angebot und Betrieb erweitern | Einen zweiten Verein isoliert einrichten und optionale Apps nach nachgewiesenem Bedarf auswählen. Support, Sprachen, Hosting und Kosten überprüfen. | Einführung und Rückbau sind wiederholbar. Betrieb und Verein dokumentieren pro Option Nutzen, Gesamtkosten, Verantwortliche und Entscheid. Eine abgelehnte Zusatz-App blockiert den Kernbetrieb nicht. |
 
-ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 regelt Anbieter, Zahlwege und Pilot. W1–W4 regelt Website und CMS. Die 45 Aufgaben aus V, M, S, H, F, B, A, KI, Q und JS ergänzen diese Pakete. Ein Pilotbeleg gilt für seinen geprüften Umfang. SaaS, Store-Veröffentlichung, neue Liveanbieter, produktive KI-Datenwege und Betriebswechsel benötigen eigene Freigaben. Keine echten Bankzahlungen. Für PROD gilt das Release-Gate.
+ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 regelt Anbieter, Zahlwege und Pilot. W1–W4 regelt Website und CMS. 63 ergänzende Aufgaben verteilen sich auf 45 bestehende Aufgaben aus V, M, S, H, F, B, A, KI, Q und JS, sechs für Verbandsanbindungen (VA) und zwölf für Automation (FLOW). Ein Pilotbeleg gilt für seinen geprüften Umfang. SaaS, Store-Veröffentlichung, neue Liveanbieter, produktive KI-Datenwege und Betriebswechsel benötigen eigene Freigaben. Keine echten Bankzahlungen. Für PROD gilt das Release-Gate.
 
 ## Modulübersicht
 
@@ -67,6 +67,8 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 | 25 | [Einrichtung, Support und Plattformbetrieb](#modul-25) | 4 | Administration | Q1 Q2 Q3 Q4 |
 | 26 | [Ausbildung, Personal und Sonderbedarf](#modul-26) | 4 | Geschäftsbetrieb | B4 Q4 |
 | 27 | [Jugend+Sport und Nationale Datenbank Sport (NDS)](#modul-27) | 2 | Sport | JS-01 bis JS-12 |
+| 28 | [Verbandsanbindungen, Lizenzen und Qualifikationen](#modul-28) | 2 | Sport | VA-01 bis VA-06 |
+| 29 | [ClubUnio Automation mit Frappe Flow](#modul-29) | 3 | Intelligenz | FLOW-01 bis FLOW-12 |
 
 ## Modulkonzepte
 
@@ -138,7 +140,9 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Daten und Schnittstellen** · ClubUnio führt die Dossiers, das gewählte ERP führt die Bücher. Betreiber-ERP strikt trennen. Vorlagen, Sicherung, Rollenentzug, Migrationsprotokoll und Rückweg vor dem Wechsel prüfen.
 
-**Abnahme** · Stage-Bestand nur lesend nachprüfen. Jede Differenz hat einen Grund und eine verantwortliche Person. Vor dem Wechsel bleiben keine ungeklärten Differenzen. Wiederherstellung in Isolation belegen.
+**Ausbau · ERP P4–P7 · Integration P2** · Für Abacus und Infoniqa versionierte Buchungsexporte mit Konten, Steuern, Belegreferenz und Kostenstellen aus ERPNext abbilden. Zielformate vor dem Pilot bestätigen.
+
+**Abnahme** · Stage-Bestand nur lesend nachprüfen. Jede Differenz hat einen Grund und eine verantwortliche Person. Vor dem Wechsel bleiben keine ungeklärten Differenzen. Wiederherstellung in Isolation belegen. Summen und Belegzahl je Ziel abgleichen. Fehlende Kontenzuordnung sperrt die Ausgabe.
 
 **Katalog** · bexio-Kontakte · bexio-Beleghistorie · Anbieterzuordnung · Vereinssite und Kontenplan · ERP-Zugang und Rechte · ERP-Kontaktsynchronisation · ERP-Rechnungsentwurf · ERP-Spesenentwurf · ERP-Statusabgleich · bexio-Wechsel · Vereinssites im Regelbetrieb · Journal und Hauptbuch · Finanzberichte · Regionalisierung
 
@@ -156,7 +160,9 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Daten und Schnittstellen** · ERP verarbeitet den Kontoauszug. ClubUnio ordnet Belegreferenzen zu und zeigt den bestätigten Rest. Beim ONFUSE-Wechsel historische und neue QR-Felder prüfen. Automatische Zahlungsbuchungen bleiben gesperrt.
 
-**Abnahme** · Ein zweiter Import derselben Testdatei erzeugt keinen doppelten Eingang. Unbekannte Referenzen bleiben im Prüfkorb. Bezahlte Rechnungen lösen keine Mahnung aus.
+**Ausbau · F2 M3 · Integration P1–P6** · eBill über einen zugelassenen Netzwerkpartner prüfen. Anmeldung, Abmeldung, Empfängerabgleich und Versandstatus an der ERP-Rechnung führen. Alternativ E-Mail oder Druck und Postdienst anbieten. QR-Referenz und bestehenden ERPNext-CAMT-Abgleich weiterverwenden.
+
+**Abnahme** · Ein zweiter Import derselben Testdatei erzeugt keinen doppelten Eingang. Unbekannte Referenzen bleiben im Prüfkorb. Bezahlte Rechnungen lösen keine Mahnung aus. Bei unklarem Status keinen zweiten Versand auslösen. Kanalwechsel und erneuter CAMT-Import erzeugen weder Doppelrechnung noch Doppelzahlung.
 
 **Katalog** · Rechnungsempfänger · Mitgliederbeiträge · Rechnungsstellung · Rechnungsprüfung · Offene Posten · Gutschriften und Erstattungen · Finanzexport · CAMT.053 in ERPNext · Vorschautest · ONFUSE Swiss Accounting · ONFUSE-Feldzuordnung für CAMT · Debitoren und Kreditoren · Mahnwesen
 
@@ -246,7 +252,9 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Daten und Schnittstellen** · Saison und Mannschaft steuern Zuordnungen. Vertrauliche Entwicklungsgespräche getrennt von öffentlichen Kaderdaten führen. Budgetvorschau erfolgt über die Finanzsicht.
 
-**Abnahme** · Ein Probelauf ändert keine aktive Saison. Wiederholung erzeugt keine doppelten Termine. Eltern erhalten erst nach Freigabe eine Nachricht.
+**Ausbau · S1 · VA-02 · JS-03** · Spielberechtigung, Trainerdiplome und Fortbildungsbedarf in die Saisonprüfung übernehmen.
+
+**Abnahme** · Ein Probelauf ändert keine aktive Saison. Wiederholung erzeugt keine doppelten Termine. Eltern erhalten erst nach Freigabe eine Nachricht. Ein abgelaufener Nachweis erscheint vor der Kaderfreigabe mit zuständiger Person.
 
 **Katalog** · Saisonverwaltung · Mannschaften und Trainer · Trainingsplan · Trainingsausfälle
 
@@ -282,7 +290,9 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Daten und Schnittstellen** · ClubUnio führt Reservationen und Freigaben. Ein verbundener Schlüsseldienst erhält nur erlaubte Zeitfenster. ERP führt Wartungskosten.
 
-**Abnahme** · Zwei gleichzeitige Anfragen für dieselbe Fläche führen zu höchstens einer bestätigten Reservation. Eine Sperre zeigt betroffene Termine. Storno entzieht den Zugang.
+**Ausbau · B3 S3 · W3 · Integration P3–P6** · Öffentliche Onlinebuchung mit Mitglieder-, Gast- und zeitabhängigen Tarifen, Kontingenten, Serien, Zusatzleistungen und Stornofristen anbieten. Modul 19 führt Zahlung und Erstattung. Igloohome-Zugang nur im bestätigten Zeitfenster ausstellen.
+
+**Abnahme** · Zwei gleichzeitige Anfragen für dieselbe Fläche führen zu höchstens einer bestätigten Reservation. Eine Sperre zeigt betroffene Termine. Storno entzieht den Zugang. Bei zwei gleichzeitigen Anfragen nur einmal reservieren. Storno einer Serie widerruft die betroffenen Codes und löst höchstens eine Erstattung je Buchung aus.
 
 **Katalog** · Platzbelegung · Platzgesuche · Anlagenstatus · Garderoben · Vereinsbusse · Schlüsselbox · Instandhaltung
 
@@ -318,7 +328,9 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Daten und Schnittstellen** · Anlassverwaltung führt Einsatz und Stunden. Personalabrechnung bleibt getrennt. Ein Ersatzbeitrag erfordert Reglement und Freigabe.
 
-**Abnahme** · Doppel-Scan zählt einmal. Fehlende Abmeldung bleibt zur Prüfung offen. Bei Familienwechsel stimmen alte und neue Salden. Niemand erhält überlappende Schichten.
+**Ausbau · H1 M3 · Integration P3–P6** · Für Kurse und Events Ticketkategorien, Verkaufsfristen, Kapazität, Warteliste und kostenpflichtige Anmeldung vorsehen. QR-Ticket nach bestätigter Zahlung ausgeben, am Eingang scannen und bei Storno sperren.
+
+**Abnahme** · Doppel-Scan zählt einmal. Fehlende Abmeldung bleibt zur Prüfung offen. Bei Familienwechsel stimmen alte und neue Salden. Niemand erhält überlappende Schichten. Doppelscan und stornierter Eintritt werden abgewiesen. Ein frei gewordener Platz wird einmal angeboten.
 
 **Katalog** · Anlässe und Teilnahme · QR-Check-in · Vereinschallenge · Allgemeine Helferschichten
 
@@ -336,7 +348,9 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Daten und Schnittstellen** · App und Web greifen auf dieselben Fachrechte zu. Cache pro Verein und Konto trennen. Abonnements widerrufbar machen. Build und Verteilung je Verein prüfen.
 
-**Abnahme** · Vereinswechsel zeigt keine fremden Daten. Abmelden löscht lokale Inhalte. Widerruf stoppt Kalenderzugriff. Widgets zeigen keine vertraulichen Angaben.
+**Ausbau · A2 · früh in Etappe 2** · Aus dem ICS-Export widerrufbare Kalenderabos für Person, Familie, Team, Platz, Bus und Helferschicht bilden. Termine mit stabiler ID, Zeitzone, Änderungen und Absagen liefern.
+
+**Abnahme** · Vereinswechsel zeigt keine fremden Daten. Abmelden löscht lokale Inhalte. Widerruf stoppt Kalenderzugriff. Widgets zeigen keine vertraulichen Angaben. Apple Kalender, Google Kalender und Outlook mit Verschiebung und Absage testen. Nach Rollenentzug liefert der alte Link keine neuen Daten.
 
 **Katalog** · Digitaler Ausweis · Apple und Google Wallet · Vereins-App für iOS und Android · App-Konfiguration
 
@@ -354,7 +368,9 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Daten und Schnittstellen** · Fachrollen begrenzen Chat, Anhänge und Verteiler. Externe Kanäle erfordern Anbieterfreigaben. Vorlagen nach Sprache wählen, Freitexte im Original erhalten.
 
-**Abnahme** · Ein vor Versand entzogenes Recht verhindert die Zustellung. Wiederholung versendet keine Dublette. Eine abgelehnte Textkorrektur verändert das Original nicht.
+**Ausbau · A1 Q4 KI-04 · V2** · DE/EN-Vorlagen für Begrüssung, Austritt, Beitrag, Mahnung, Spendenbestätigung, Sponsoring, Trainervertrag, GV, Protokoll, Ehrung, Materialübergabe, Elternbrief, Lager und Funktionsnachweis versionieren. Frappe Print Designer optional prüfen. KI erstellt Entwürfe, Fachrollen prüfen Vorschau und Empfängerkreis.
+
+**Abnahme** · Ein vor Versand entzogenes Recht verhindert die Zustellung. Wiederholung versendet keine Dublette. Eine abgelehnte Textkorrektur verändert das Original nicht. Fehlende Pflichtfelder verhindern Versand. Fehlende Sprachfassung kennzeichnen und Ersatzsprache vor Versand bestätigen lassen.
 
 **Katalog** · Chatfreigabe · Direkt- und Gruppenchat · Mitteilungen · Kampagnen · Nachrichtenkanäle · Social Media · Dokumentenablage · Dokumentenserien · Sprachen
 
@@ -402,13 +418,15 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Fachrollen** · Kassier, Zahlende, Gönner
 
-**Ausgangslage** · Provider-Sandbox und RaiseNow-Simulation sind belegt. Liveabnahme je Zahlart steht aus.
+**Ausgangslage** · Zahlungsinfrastruktur auf PROD belegt (07.12.2026). Simulation und Sandbox waren dort aus. Stripe, SumUp und Worldline Saferpay im Sandbox-Pilot auf DEV, Paket auf Stage. Payrexx als Adapter zurückgestellt, RaiseNow für Eingänge simuliert. Livebetrieb je Verein, Vertrag und Zahlart offen.
 
 **Funktionsumfang** · Beiträge, allgemeine Rechnungen, Spenden und Buchungen je Zweck routen. TWINT und Karten je Vertrag erproben. Rückleitung, Storno, Erstattung und Klärfälle abbilden.
 
 **Daten und Schnittstellen** · Integration führt den Providerstatus, ERP den Bankeingang. Frappe Payments und Non Profit nur für belegte Lücken prüfen. Mitgliedschaft bleibt in ClubUnio.
 
-**Abnahme** · Bei Abbruch bleibt die Rechnung offen. Zwei identische Meldungen zählen einmal. Ein bestätigter Providererfolg ohne Bankbeleg wird getrennt angezeigt.
+**Ausbau · Integration P3–P6 · F2 · SHOP-03** · Spendenkampagnen mit Ziel, Zweckbindung, Einmal- und Dauerspende, Link, QR und vertraglich freigegebenem TWINT ergänzen. Historie, Dank und Jahresbestätigung aus bestätigten Eingängen bilden. Ticketing, Shop und Reservationen nutzen dasselbe Routing. Gebühren, Erstattungen und Nettoeingang je Anbieter in ERPNext abstimmen.
+
+**Abnahme** · Bei Abbruch bleibt die Rechnung offen. Zwei identische Meldungen zählen einmal. Ein bestätigter Providererfolg ohne Bankbeleg wird getrennt angezeigt. Wiederholte Meldung, gekündigte Dauerspende und Teilrückzahlung gegen Kampagnensaldo und Jahresbestätigung prüfen.
 
 **Katalog** · Onlinezahlungen · Zahlungsrouting · Spendenanbieter · Frappe Payments · Non Profit
 
@@ -426,7 +444,9 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Daten und Schnittstellen** · Frappe CRM für Akquise prüfen, ERP für Angebote und Rechnungen nutzen. ClubUnio führt Vereinsleistungen und Publikationsrechte. Betreiberkontakte bleiben getrennt.
 
-**Abnahme** · Partner A sieht keine Daten von B. Nach Ablauf verschwinden dynamische Anzeigen. Geplante Beiträge stoppen. Bereits verteilte Medien erscheinen auf einer Nachbearbeitungsliste.
+**Ausbau · B1 B2 · W4** · Einzel-, Spieler-, Team-, Platz- und Bandensponsoring in CRM und ERPNext abbilden. Exklusive Flächen, freie Plätze, Mehrjahresverträge, Raten und automatische Rechnungsentwürfe führen. Newsletter-Anzeigen und Website an Kanalrechte binden. Ertrag je Saison und Partner auswerten.
+
+**Abnahme** · Partner A sieht keine Daten von B. Nach Ablauf verschwinden dynamische Anzeigen. Geplante Beiträge stoppen. Bereits verteilte Medien erscheinen auf einer Nachbearbeitungsliste. Überlappende Exklusivrechte blockieren. Jede Rate erzeugt genau einen Entwurf. Nach Ablauf verschwindet die Anzeige.
 
 **Katalog** · Sponsorenlauf · Sponsorenabrechnung · CRM · Interessenten · CRM · Akquise · Sponsoringverträge · ERP-Portal · Frappe CRM
 
@@ -462,7 +482,9 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Daten und Schnittstellen** · ClubUnio führt Freigaben. Frappe Web Forms und Builder vorab auf Bedarf prüfen. Einbettungen und Matchcenter verwenden nur veröffentlichte Inhalte. Externe Zahlungen über die bestehende Integration.
 
-**Abnahme** · Nach Widerruf entfernen Widget und Cache die Daten. Eine doppelte Reservation überschreitet keine Kapazität. Ein Verein kann weder Vorlagen eines anderen Vereins noch Finanzfreigaben ändern. Anonymes Feedback bleibt ohne Kontobezug. Installation und Update im Pilot-CMS prüfen.
+**Ausbau · W1–W4 · LC-02/03** · Frappe Builder als optionalen Website-Baukasten mit Vereinsvorlagen prüfen. Bestehende CMS-Pakete und dieselben freigegebenen Daten für Kalender, Tickets, Buchungen, Spenden und Partnerflächen verwenden.
+
+**Abnahme** · Nach Widerruf entfernen Widget und Cache die Daten. Eine doppelte Reservation überschreitet keine Kapazität. Ein Verein kann weder Vorlagen eines anderen Vereins noch Finanzfreigaben ändern. Anonymes Feedback bleibt ohne Kontobezug. Installation und Update im Pilot-CMS prüfen. Vorschau und Rücknahme mit Baukasten und CMS-Pilot prüfen. Private Termine bleiben verborgen.
 
 **Katalog** · Clubhausbildschirm · Weitere Anzeigen · Website-API Organisation · Website-API Sport · W1 · Einbettung · W2 · Pilotpaket · W3 · WordPress · W3 · Joomla · W3 · TYPO3 · W3 · Formulare · W4 · Weitere Inhalte · Freier Formularbau · Frappe Builder
 
@@ -516,7 +538,9 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Daten und Schnittstellen** · API und Frappe-Werkzeuge nur im nötigen Umfang verwenden. ERPNext Issues für den Betreiber nutzen, Frappe Helpdesk zurückstellen. Drive, Print Designer, Raven, Telefonie und Datenaustausch auf Überschneidungen prüfen. Technische Kontrollen ab Etappe 1.
 
-**Abnahme** · Nur die freigegebene Antwort erreicht den richtigen Verein, auch nach erneutem Abruf. Ein abgebrochener Import lässt sich ohne Dubletten fortsetzen. Ein Verein wird mit Dateien, Rollen und ERP isoliert wiederhergestellt. Ein älterer App-Client bleibt funktionsfähig.
+**Ausbau · Q1 Q3 · LC-01** · Einrichtungsprofile Einfach, Standard und Erweitert anbieten. Für regelmässige Verbandsmeldungen eine zusätzliche Ansicht mit Modul 28 anbieten. Profile steuern Navigation und Hilfen.
+
+**Abnahme** · Nur die freigegebene Antwort erreicht den richtigen Verein, auch nach erneutem Abruf. Ein abgebrochener Import lässt sich ohne Dubletten fortsetzen. Ein Verein wird mit Dateien, Rollen und ERP isoliert wiederhergestellt. Ein älterer App-Client bleibt funktionsfähig. Beim Profilwechsel bleiben Rechte, Daten und laufende Aufgaben unverändert.
 
 **Katalog** · Vereinsdesign · Hilfebibliothek · Support · Dateischutz · Webschutz · Eigene API · Vereinsverwaltung der Plattform · Einführung und Migration · E-Mail-Einrichtung · Betriebsüberwachung · ERPNext-CRM des Betreibers · ERPNext-Support des Betreibers · Kundendienst · Kommunikation und Telefonie · Massenvorgänge und Hilfswerkzeuge · Integrationen und EDI · Frappe Framework · Ausgaben und Automatisierung · Frappe Helpdesk · Frappe Drive · Print Designer · Raven
 
@@ -534,7 +558,9 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Daten und Schnittstellen** · Für jede Option zuerst Bedarf, Datenverantwortung, Lizenz, Versionsverträglichkeit, Betriebskosten und Rückbau klären. Lohn, Freiwilligenstunden und sportliche Beurteilungen strikt trennen.
 
-**Abnahme** · Pilotkurs mit Ablaufdatum und Erinnerungsfrist durchspielen. Personalakten bleiben dem Trainerzugang entzogen. Für jede weitere Option gibt es einen begründeten Einsatz- oder Verzichtsentscheid.
+**Ausbau · B4 · S1 · VA-02** · Kursbescheinigungen und Zertifikate mit Aussteller, Gültigkeit und Verlängerung an das gemeinsame Nachweisregister übergeben.
+
+**Abnahme** · Pilotkurs mit Ablaufdatum und Erinnerungsfrist durchspielen. Personalakten bleiben dem Trainerzugang entzogen. Für jede weitere Option gibt es einen begründeten Einsatz- oder Verzichtsentscheid. Eine Teilnahme allein erzeugt keine bestätigte Verbandslizenz.
 
 **Katalog** · Produktion · Fremdfertigung · Qualitätsmanagement · Frappe HR · Personal · Frappe HR · Lohn · Frappe Learning · Frappe Education · Frappe Wiki · Frappe Lending
 
@@ -548,7 +574,7 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Ausgangslage** · Geplant. Vorhandene Dossiers, Saisonplanung, Trainings, SFV-Spiele und Präsenzlisten bilden die Grundlage. Die NDS-Anbindung ist nicht freigegeben.
 
-**Funktionsumfang** · Der Coach ordnet Kurse und Lager zu, prüft die bestätigte Teilnahme und bereitet die NDS-Dateien vor. JS-11 startet sofort als Vorabklärung. JS-01 bis JS-08 bilden den Kern in Etappe 2. JS-09 und JS-10 folgen nach fachlicher Abnahme. JS-12 bleibt vom BASPO-Entscheid abhängig.
+**Funktionsumfang** · Der Coach ordnet Kurse und Lager zu, prüft die bestätigte Teilnahme und bereitet die NDS-Dateien vor. CSV für Jugend- und Kaderbildung ist unabhängig von einer Partnerschaft möglich. JS-01 bis JS-08 bilden den Kern in Etappe 2. JS-09 und JS-10 folgen nach fachlicher Abnahme. JS-12 bleibt gesperrt.
 
 **Schnittstellen und Datenhoheit** · Das BASPO empfiehlt Mobile NDS oder die direkte Erfassung. Bei externer Administration nur ein führendes System verwenden. Der Aktivitätenimport ersetzt im Kurs Aktivitäten samt Anwesenheiten. Der AWK-Import ersetzt Anwesenheiten. Personenimport kann Adressen überschreiben. Erst nach Abschluss vollständig geprüfte Daten übertragen. Ein lokaler Versionsvergleich zeigt keine zwischenzeitlichen NDS-Änderungen.
 
@@ -563,13 +589,69 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 | JS-07 | Export und Abschluss | Zum Abschluss vollständig prüfen, letzte Exportversion vergleichen, betroffene Daten und Überschreibungswarnung anzeigen. J+S-Coach bestätigt Freigabe, Upload und Ergebnis getrennt. Kurzzeitig geschützter Download, Protokoll ohne Personeninhalte. Änderungen entwerten die Freigabe. Nacharbeiten wie Lagertage ohne J+S-Aktivitäten in der NDS dokumentieren. |
 | JS-08 | J+S-Cockpit | V1 zeigt aktive Kurse, Teilnehmende, Leitende, auslaufende Anerkennungen, fehlende Nummern, ungeklärte Präsenzen und exportbereite Kurse. Berechtigte gelangen zur gefilterten Prüfliste. Erinnerungen je Fall nur einmal auslösen. |
 | JS-09 | Förderbeiträge und ERPNext | Erst nach fachlicher Prüfung der gültigen Regeln eine versionierte, unverbindliche Prognose je Kurs, Mannschaft und Saison erstellen. Zusprache, Eingang und Differenz separat führen. F1/F2 nutzen bestehende Kostenstellen, Budgets und CAMT im ERP. Prognosen erzeugen keine Buchung. |
-| JS-10 | Reglementshilfe | KI-05/06 für freigegebene J+S-Reglemente und anonymisierte Fehlercodes verwenden. Antwort mit Version und Fundstelle oder Rückfrage. Keine Personendossiers, AHV, PEID oder Exportdateien ans Modell. Validierung und Berechnung bleiben regelbasiert. |
-| JS-11 | Partnerschaft und Zugang | Bereits in Etappe 1 bei der J+S-Helpline des BASPO klären, ob ClubUnio selbst oder eine berechtigte Partnerorganisation Antragsteller sein kann. Vertrag, Vereinsmandate, Datenrichtungen, Testumgebung und schriftliche Antwort je Anwendungsfall dokumentieren. CSV bleibt unabhängig umsetzbar. |
-| JS-12 | Direkte NDS-Anbindung | Erst nach schriftlicher Klärung, Vertrag und Freigabe die erlaubten Operationen in der Abnahmeumgebung testen. Lese- und Schreibrechte je Verein separat begrenzen. Bei reinem Lesezugriff bleibt der Upload manuell. Widerruf, Wiederholung, Fehler und Rückkehr zum CSV-Verfahren ohne parallele Pflege prüfen. |
+| JS-10 | Reglementshilfe | KI-05/06 für freigegebene J+S-Reglemente und anonymisierte Fehlercodes verwenden. Antwort mit Version und Fundstelle oder Rückfrage. FLOW-10 darf anonyme Prüfhinweise zu fehlenden Präsenzen, Leiterfristen und Kursabschluss erläutern. Keine Personendossiers, AHV, PEID oder Exportdateien ans Modell. Validierung und Berechnung bleiben regelbasiert. |
+| JS-11 | Partnerschaft und Zugang | BASPO, Ticket JS-106084 vom 28.12.2026. Die Standard-API liefert ausschliesslich Daten aus der NDS zur Kaderbildung für J+S- und esa-Partnerorganisationen mit gültigem Vertrag. Rückfragen zu direkter Partnerschaft, Dienstleisterrolle, Vereinsautorisierung, künftiger Jugendausbildung und Pilotprojekten versandt. Antwort darauf ausstehend. |
+| JS-12 | NDS-Export zur Kaderbildung | Nur optionaler Lesezugriff auf die Kaderbildung nach schriftlicher Zulassung, gültigem Vertrag und geklärtem Mandat. Umfang, Widerruf und Wiederholung in der Abnahmeumgebung testen. Keine API für Jugendausbildung und keine Schreibzugriffe auf die NDS. Der Coach lädt die offiziellen CSV-Dateien manuell in der NDS hoch. |
 
-**Abnahme** · Synthetischer Kurs mit 201 Personen ergibt zwei Personendateien. Eine verschobene Einheit bleibt einmal enthalten, eine abgesagte entfällt. Eine Zusage zählt nicht als Präsenz. Fehlende Leitende oder NDS-Nummern blockieren die AWK. Bei einem Lager ohne eigene Aktivitätsdatei den NDS-Bestand bestätigen. Nach Rollenentzug ist der Download gesperrt.
+**Abnahme** · Synthetischer Kurs mit 201 Personen ergibt zwei Personendateien. Eine verschobene Einheit bleibt einmal enthalten, eine abgesagte entfällt. Eine Zusage zählt nicht als Präsenz. Fehlende Leitende oder NDS-Nummern blockieren die AWK. Bei einem Lager ohne eigene Aktivitätsdatei den NDS-Bestand bestätigen. Nach Rollenentzug ist der Download gesperrt. Ohne Vertrag erfolgt kein API-Aufruf. Auch mit Testmandat bleiben Jugendausbildung und Schreiben gesperrt.
 
 [Anfrage zur Partnerschaft und Entscheidungsweg](CLUBUNIO-JS-BASPO-ANFRAGE.md) · [BASPO-Vorlagen und Importregeln](https://www.jugendundsport.ch/de/datenimport) · [Bestehender AHV-Zugriff](CLUBUNIO-MEMBER-AHV-20261203.md) · [Präsenzdaten](CLUBUNIO-MOBILE-PLANNING-STATISTICS.md)
+
+<a id="modul-28"></a>
+
+### 28. Verbandsanbindungen, Lizenzen und Qualifikationen
+
+**Etappe 2 · Sport** — VA-01 bis VA-06
+
+**Fachrollen** · Geschäftsstelle, Sportleitung, Kassier und mandatierte Partner
+
+**Ausgangslage** · Geplanter Ausbau der Vereinsfunktionen, SFV-Anbindung und Partnerzugänge.
+
+**Funktionsumfang** · Ein Verein verwaltet seine Verbandsbeziehungen, prüft die Spielberechtigung und reicht Meldungen ein. VA-01 bis VA-04 in Etappe 2, VA-05/06 mit Finanzen und Partnerportal in Etappe 3.
+
+**Daten und Schnittstellen** · ClubUnio führt das Dossier. Der Aussteller bestätigt die Lizenz. Datenübernahme nur mit zulässigem Format und Mandat. J+S bleibt in Modul 27.
+
+| Paket | Funktion | Umfang und Grenzen |
+| --- | --- | --- |
+| VA-01 | Partner und Mandat | V3 M1 B1 · Verein, Regional- oder Landesverband und Partner mit externer Kennung verbinden. Funktionen, Delegierte, Laufzeit, Zweck, Datenfelder und Widerruf je Beziehung festlegen. Eine Hierarchie vererbt keine Rechte. |
+| VA-02 | Lizenzen und Qualifikationen | S1 M1 JS-03 · Ein gemeinsames Register für Spieler- und Trainerlizenzen, Diplome, Anerkennungen und Weiterbildung mit Quelle, Beleg, Gültigkeit und Prüfstatus nutzen. Module 10, 26 und 27 referenzieren denselben Nachweis. |
+| VA-03 | Fristen und Verlängerung | V1 A2 KI-04 · Ablauf etwa 60 Tage vorher melden, fehlende Belege anfordern und Verlängerung verfolgen. KI darf einen Erinnerungstext entwerfen. Nur bestätigte Entscheide ändern die Spielberechtigung. |
+| VA-04 | Meldungen und Spielpläne | S2 S3 A2 · Bestehende SFV-Spielpläne nutzen. Meldelisten, Resultate und Mutationen mit Vorschau, Differenzen und Quittung je Verband über freigegebene Formate oder Schnittstellen austauschen. Unklare Zuordnungen zur Prüfung vorlegen. |
+| VA-05 | Beiträge und Abrechnung | F1 F2 · Mitgliedschaft, Saison, Lizenzgebühren und Verbandsbeiträge je Team abstimmen. Eingangsrechnung und Kostenstelle in ERPNext zuordnen. Rechnungsentwürfe für zulässige Weiterbelastungen separat freigeben. |
+| VA-06 | Partneraustausch | B1 A1 V3 · Freigegebene Dokumente, Nachrichten und aggregierte Saisonberichte über das Partnerportal teilen. Frappe Insights optional prüfen. Kleine Gruppen vor Rückschlüssen schützen. Freigaben protokollieren und befristen. |
+
+**Abnahme** · Zwei Vereine mit demselben Verband testen. Eine wiederholte Meldung erzeugt keine zweite Gebühr. Nach Widerruf scheitern auch alte Links und wartende Aufträge. Eine Spielverschiebung aktualisiert genau einen Termin.
+
+<a id="modul-29"></a>
+
+### 29. ClubUnio Automation mit Frappe Flow
+
+**Etappe 3 · Intelligenz** — FLOW-01 bis FLOW-12
+
+**Fachrollen** · Prozessverantwortliche im Verein, Fachprüfer, Plattformbetrieb und KI-Verantwortliche
+
+**Ausgangslage** · Geplanter Pilot auf Basis der Module 7, 17, 23 und 25. Eine installierte ERPNext-Site belegt keine aktive Agentenfunktion.
+
+**Funktionsumfang** · Vereine wählen Vorlagen, simulieren einen Ablauf und sehen ausstehende Entscheide, Fehler und Kosten. Ein Ablauf bleibt bei fehlender KI manuell bearbeitbar.
+
+**Daten und Schnittstellen** · Feste Regeln mit Automation Flow prüfen, Genehmigungen mit ERPNext Workflows. Frappe Flow unterstützt ausgewählte KI-Aufgaben. Ein Trigger ersetzt keine Bestätigung. ClubUnio prüft die Freigabe vor Versand, externem Zugriff oder verbindlicher Änderung.
+
+| Paket | Funktion | Umfang und Grenzen |
+| --- | --- | --- |
+| FLOW-01 | Bestand prüfen | Etappe 1 · KI-01 LC-01. Je Site Frappe-Version, Verfügbarkeit von Frappe Flow (Beta), Automation Flow, ERPNext Workflows und gemeinsamem Flow-Server erfassen. Isolation und Neustart prüfen. Bei fehlender Unterstützung den manuellen Weg erhalten. |
+| FLOW-02 | Lokaler DEV-Pilot | Etappe 1 · KI-02/03. Ollama über kompatiblen Endpunkt mit synthetischen DE/EN-Fällen testen. Werkzeugwahl, Argumente, Kontextgrenzen und Abbruch je Modell messen. Modelle ohne Werkzeugnachweis nur für Text verwenden. |
+| FLOW-03 | Hybride KI | Etappe 1 · KI-01/06/07. Bestehendes ClubUnio-Gateway erzwingen. Ollama lokal, OpenAI nur für ausdrücklich erlaubte Aufgaben, Datenklassen und Vereine mit Budget. Lokalmodus umfasst Hilfsmodelle und Suche. Bei Ausfall stoppen, kein automatischer externer Ersatz. |
+| FLOW-04 | Mandanten und Rollen | Etappe 1 · V3 Q2 KB-03/04. Quellen vor Abruf nach Verein und Rolle filtern. Keine ungeprüften Wissensbestände an Agenten geben. Zeitaufträge mit minimalen Dienstrechten ausführen. Entzug bei jedem Schritt erneut prüfen. |
+| FLOW-05 | Kontrollierte Werkzeuge | Etappe 1 · KI-08/09. Nur benannte ClubUnio-API-Aktionen mit validierten Parametern, Mandat und eindeutiger Vorgangs-ID zulassen. Keine freien Schreibwerkzeuge. Vorschlag und Ausführung trennen. Jede Änderung am Entwurf entwertet die Freigabe. |
+| FLOW-06 | Finanzen und Rechnungen | Etappe 2 · F1 F2 M3. Fehlende Belege und Abweichungen erklären, Beitragsrechnung entwerfen, bei Budgetüberschreitung zweite Freigabe verlangen. ERPNext rechnet und gleicht CAMT ab. Keine autonome Buchung oder Zahlung. |
+| FLOW-07 | Visueller Editor | Etappe 2 · LC-01–03. In ClubUnio Studio Auslöser, Zeitplan, Bedingungen, Rollen, mehrstufige Freigaben, Fristen und Fehlerpfad konfigurieren. Vor Veröffentlichung simulieren, Version speichern und Rückkehr zur Vorversion testen. |
+| FLOW-08 | Vereinsvorlagen | Etappe 2 · M1–M3 V2 V3. Aufnahme mit Begrüssungs- und Beitragsentwurf, Austritt mit Materialrückgabe und Rechteprüfung sowie überfällige Beschlüsse mit Wiedervorlage abbilden. Vorlagen je Verein kopieren und pausieren. |
+| FLOW-09 | Partner und Beschaffung | Etappe 3 · B1–B3 ERP P8. Sponsorvertrag 90 Tage vor Ende vorlegen. Bei Mindestbestand im Clubhaus Bestellvorschlag aus Lager und offenen Bestellungen bilden. Einkauf und Partnerkontakt bleiben Freigabeschritte. |
+| FLOW-10 | Sport, Vorstand und J+S | Etappe 3 · S1–S3 V2 VA-03 JS-07/10. Bei Spielverschiebung Platz, Bus und Kamera prüfen, bei Lizenzablauf erinnern und offene Beschlüsse zusammenfassen. Beim Kursabschluss regelbasierte Exportprüfung anstossen. Nur anonymisierte Fehler erklären, keine NDS-Übertragung. |
+| FLOW-11 | Betrieb und Qualität | Ab Etappe 1 · KI-07 Q2. Laufprotokoll ohne Personendaten mit Vorlage, Version, Ergebnis, Freigabe, Laufzeit, Kosten und Fehlergrund führen. Korrekturquote, p95-Laufzeit und Budget je Verein überwachen. Versuche begrenzen und Notstopp testen. |
+| FLOW-12 | Pilot und Freigabe | Etappe 3, Ausbau in 4 · KI-10 Q2 Q3. Nach DEV zwei isolierte Stage-Vereine, manipulierte Eingaben, Ausfall, Wiederanlauf und Doppelereignis prüfen. Verantwortliche nehmen jeden Ablauf separat ab. PROD erst nach eigenem Release-Gate mit dokumentiertem Rückweg. |
+
+**Abnahme** · Ein doppeltes Ereignis erzeugt einen Entwurf. Rollenentzug vor Ausführung sperrt die Aktion. Bei Ollama-Ausfall im Lokalmodus entstehen null externe KI-Aufrufe. Notstopp blockiert wartende Schritte. Nach Neustart bleibt eine erledigte Aktion erledigt.
 
 ## Entscheidungspunkte für Ollama und OpenAI
 
@@ -586,6 +668,8 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 Jede Freigabe braucht einen Prüffall für berechtigte und gesperrte Rollen, zwei getrennte Vereine, DE/EN, Fehlerbehandlung und Wiederholung. Für Oberflächen zusätzlich Desktop, Mobilgerät, Tastatur, Fokus und Screenreader prüfen. Ladezeit und Bedienaufwand vor und nach der Änderung vergleichen. Ergebnis, Rückweg und offene Grenzen im Katalog und im Migrationsplan dokumentieren.
 
 ## Nachweise
+
+[Fairgate · Sponsoring](https://fairgate.ch/sponsorenverwaltung/) · [Reservationen](https://fairgate.ch/availio/) · [Finanzen](https://fairgate.ch/finanzen/) · [Kurse und Events](https://fairgate.ch/kurs-und-eventmodul/) · [Verbände](https://fairgate.ch/verbandslosung/) · [ClubDesk · Kalender](https://www.clubdesk.ch/de/vereinskalender) · [Rechnungen](https://www.clubdesk.ch/de/rechnungen-und-vereinsbuchhaltung) · [PROD-Zahlungsinfrastruktur](CLUBUNIO-ACCOUNTING-PLATFORM-20261207.md) · [Frappe Flow](https://docs.frappe.io/framework/flow/introduction) · [Modellwahl](https://docs.frappe.io/framework/flow/setup) · [Berechtigungen](https://docs.frappe.io/framework/flow/permissions) · [Automation Flow](https://docs.frappe.io/framework/automations) · [ERPNext Workflows](https://docs.frappe.io/erpnext/workflows)
 
 - [Arbeits- und Migrationsplan](CLUBUNIO-ROADMAP.md)
 - [Funktionskatalog](CLUBUNIO-FUNKTIONSKATALOG.md)

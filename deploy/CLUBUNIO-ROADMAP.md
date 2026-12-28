@@ -8,7 +8,7 @@ Signage-Hardware und externe Gebühren ausgewiesen. Keine öffentlichen Preise.
 Bestehender Anfrageversand, CRM, Spamprüfung und Rechtsseiten erhalten.
 [Umsetzung und Releasebeleg](CLUBUNIO-WEBSITE-OFFER-20261226.md).
 
-**Produktplanung vom 26.12.2026** · [Roadmap und 27 Modulkonzepte](CLUBUNIO-PRODUKTROADMAP.md)
+**Produktplanung vom 28.12.2026** · [Roadmap und 29 Modulkonzepte](CLUBUNIO-PRODUKTROADMAP.md)
 · [Filter- und Druckansicht](CLUBUNIO-PRODUKTROADMAP.html)
 
 Die vier Etappen ordnen die bestehenden Arbeitspakete nach Vereinsablauf.
@@ -54,13 +54,55 @@ bleiben getrennt. Für den Support braucht der Verein kein eigenes ERP.
 - [ ] **SHOP-04 · Betreiber-Shop.** Später separat über Leistungen, Abonnemente,
   Zusatzmodule und deren Freischaltung entscheiden.
 
+## Ausbau für Vereine und ihre Partner (28.12.2026)
+
+Die Vorschläge aus dem Vergleich mit Fairgate und ClubDesk erweitern bestehende Pakete.
+Die verlinkten Konzepte enthalten Funktionsumfang und Abnahmefälle. Alle Erweiterungen sind geplant.
+
+| Etappe | Arbeitspakete | Ergänzung |
+| --- | --- | --- |
+| 1 | ERP P4–P7, F2, Integration P1–P6 | [Abacus und Infoniqa](CLUBUNIO-PRODUKTROADMAP.md#modul-4) und [eBill mit Versandalternativen](CLUBUNIO-PRODUKTROADMAP.md#modul-5) vorbereiten. Bestehendes CAMT verwenden. |
+| 2 | A2, A1, Q4, KI-04 | [Kalenderabos](CLUBUNIO-PRODUKTROADMAP.md#modul-15) vorziehen und [DE/EN-Dokumentvorlagen](CLUBUNIO-PRODUKTROADMAP.md#modul-16) abnehmen. |
+| 2–3 | B3, S3, H1, M3, W3 | [Öffentliche Reservationen und Zutritt](CLUBUNIO-PRODUKTROADMAP.md#modul-12) sowie [QR-Ticketverkauf](CLUBUNIO-PRODUKTROADMAP.md#modul-14) erst nach Zahlwegabnahme kostenpflichtig freigeben. |
+| 3 | Integration P3–P6, F2, SHOP-03 | [Spenden und Zahlungsabgleich](CLUBUNIO-PRODUKTROADMAP.md#modul-19) auf der vorhandenen PROD-Infrastruktur aufbauen. Livefreigabe je Zahlart bleibt offen. |
+| 3 | B1/B2, W1–W4, LC-02/03 | [Sponsoring und Werbeflächen](CLUBUNIO-PRODUKTROADMAP.md#modul-20) mit CRM, ERP und [Website-Baukasten](CLUBUNIO-PRODUKTROADMAP.md#modul-22) ergänzen. CMS-Pakete weiterführen. |
+| 4 | Q1/Q3, LC-01, B4 | [Einrichtungsprofile](CLUBUNIO-PRODUKTROADMAP.md#modul-25) und [Kursnachweise](CLUBUNIO-PRODUKTROADMAP.md#modul-26) mit dem gemeinsamen Lizenzregister prüfen. |
+
+## Modul 28 · [Verbandsanbindungen, Lizenzen und Qualifikationen](CLUBUNIO-PRODUKTROADMAP.md#modul-28)
+
+Vereine und ihre Partner bleiben die Zielgruppe. Keine zentrale Dachverbandsverwaltung. VA-01–04 mit S1–S3 und JS-03 in Etappe 2, VA-05/06 mit F1/F2 und B1 in Etappe 3.
+
+- [ ] **VA-01 · Partner und Mandat.** V3 M1 B1 · Verein, Regional- oder Landesverband und Partner mit externer Kennung verbinden. Funktionen, Delegierte, Laufzeit, Zweck, Datenfelder und Widerruf je Beziehung festlegen.
+- [ ] **VA-02 · Lizenzen und Qualifikationen.** S1 M1 JS-03 · Ein gemeinsames Register für Spieler- und Trainerlizenzen, Diplome, Anerkennungen und Weiterbildung mit Quelle, Beleg, Gültigkeit und Prüfstatus nutzen. Module 10, 26 und 27 referenzieren denselben Nachweis.
+- [ ] **VA-03 · Fristen und Verlängerung.** V1 A2 KI-04 · Ablauf etwa 60 Tage vorher melden, fehlende Belege anfordern und Verlängerung verfolgen. KI darf einen Erinnerungstext entwerfen.
+- [ ] **VA-04 · Meldungen und Spielpläne.** S2 S3 A2 · Bestehende SFV-Spielpläne nutzen. Meldelisten, Resultate und Mutationen mit Vorschau, Differenzen und Quittung je Verband über freigegebene Formate oder Schnittstellen austauschen.
+- [ ] **VA-05 · Beiträge und Abrechnung.** F1 F2 · Mitgliedschaft, Saison, Lizenzgebühren und Verbandsbeiträge je Team abstimmen. Eingangsrechnung und Kostenstelle in ERPNext zuordnen.
+- [ ] **VA-06 · Partneraustausch.** B1 A1 V3 · Freigegebene Dokumente, Nachrichten und aggregierte Saisonberichte über das Partnerportal teilen. Frappe Insights optional prüfen.
+
+## Modul 29 · [ClubUnio Automation mit Frappe Flow](CLUBUNIO-PRODUKTROADMAP.md#modul-29)
+
+KI-01–10 und Studio LC-01–03 wiederverwenden. Ollama lokal, OpenAI nur bei expliziter Freigabe. Keine automatische Ausweichroute aus dem Lokalmodus.
+
+- [ ] **FLOW-01 · Bestand prüfen.** Etappe 1 · KI-01 LC-01. Je Site Frappe-Version, Verfügbarkeit von Frappe Flow (Beta), Automation Flow, ERPNext Workflows und gemeinsamem Flow-Server erfassen.
+- [ ] **FLOW-02 · Lokaler DEV-Pilot.** Etappe 1 · KI-02/03. Ollama über kompatiblen Endpunkt mit synthetischen DE/EN-Fällen testen.
+- [ ] **FLOW-03 · Hybride KI.** Etappe 1 · KI-01/06/07. Bestehendes ClubUnio-Gateway erzwingen.
+- [ ] **FLOW-04 · Mandanten und Rollen.** Etappe 1 · V3 Q2 KB-03/04. Quellen vor Abruf nach Verein und Rolle filtern.
+- [ ] **FLOW-05 · Kontrollierte Werkzeuge.** Etappe 1 · KI-08/09. Nur benannte ClubUnio-API-Aktionen mit validierten Parametern, Mandat und eindeutiger Vorgangs-ID zulassen.
+- [ ] **FLOW-06 · Finanzen und Rechnungen.** Etappe 2 · F1 F2 M3. Fehlende Belege und Abweichungen erklären, Beitragsrechnung entwerfen, bei Budgetüberschreitung zweite Freigabe verlangen.
+- [ ] **FLOW-07 · Visueller Editor.** Etappe 2 · LC-01–03. In ClubUnio Studio Auslöser, Zeitplan, Bedingungen, Rollen, mehrstufige Freigaben, Fristen und Fehlerpfad konfigurieren.
+- [ ] **FLOW-08 · Vereinsvorlagen.** Etappe 2 · M1–M3 V2 V3. Aufnahme mit Begrüssungs- und Beitragsentwurf, Austritt mit Materialrückgabe und Rechteprüfung sowie überfällige Beschlüsse mit Wiedervorlage abbilden.
+- [ ] **FLOW-09 · Partner und Beschaffung.** Etappe 3 · B1–B3 ERP P8. Sponsorvertrag 90 Tage vor Ende vorlegen.
+- [ ] **FLOW-10 · Sport, Vorstand und J+S.** Etappe 3 · S1–S3 V2 VA-03 JS-07/10. Bei Spielverschiebung Platz, Bus und Kamera prüfen, bei Lizenzablauf erinnern und offene Beschlüsse zusammenfassen.
+- [ ] **FLOW-11 · Betrieb und Qualität.** Ab Etappe 1 · KI-07 Q2. Laufprotokoll ohne Personendaten mit Vorlage, Version, Ergebnis, Freigabe, Laufzeit, Kosten und Fehlergrund führen.
+- [ ] **FLOW-12 · Pilot und Freigabe.** Etappe 3, Ausbau in 4 · KI-10 Q2 Q3. Nach DEV zwei isolierte Stage-Vereine, manipulierte Eingaben, Ausfall, Wiederanlauf und Doppelereignis prüfen.
+
 ## Modul 27 · J+S und NDS
 
 [Modulkonzept mit Prüffällen](CLUBUNIO-PRODUKTROADMAP.md#modul-27) ·
 [BASPO-Anfrage und Entscheidungsweg](CLUBUNIO-JS-BASPO-ANFRAGE.md)
 
-- [ ] **JS-11 · Partnerschaft zuerst.** JS-11 vorziehen und beim BASPO den Zugang für Softwareanbieter sowie die erlaubten Datenrichtungen der Jugendausbildung klären.
-  Direktvertrag oder Einbindung über berechtigte Organisation prüfen.
+- [x] **JS-11 · Datenrichtungen geklärt.** BASPO, Ticket JS-106084 vom 28.12.2026. Die Standard-API liefert ausschliesslich Daten aus der NDS zur Kaderbildung für J+S- und esa-Partnerorganisationen mit gültigem Vertrag. Rückfragen zu direkter Partnerschaft, Dienstleisterrolle, Vereinsautorisierung, künftiger Jugendausbildung und Pilotprojekten versandt. Antwort darauf ausstehend.
+- [ ] **JS-11 · Nachverfolgung.** Zulassung und Dienstleisterrolle nach schriftlicher Antwort bewerten. CSV unabhängig umsetzen.
 - [ ] **JS-01 · Personen.** M1/M2 mit NDS-Identifikation und eigener Exportberechtigung verbinden.
 - [ ] **JS-02 · Kurse und Lager.** S1 mit Angeboten, Nutzergruppe, Zeiträumen und führendem System verknüpfen.
 - [ ] **JS-03 · Leitende.** Anerkennungen, Fortbildungen und Fristen an Vereinsfunktionen binden.
@@ -71,11 +113,9 @@ bleiben getrennt. Für den Support braucht der Verein kein eigenes ERP.
 - [ ] **JS-08 · Cockpit.** V1 um Vollständigkeit, Anerkennungen und Exportstatus ergänzen.
 - [ ] **JS-09 · Förderbeiträge.** Prognose, Zusprache und Zahlung über F1/F2 und ERPNext-CAMT getrennt auswerten.
 - [ ] **JS-10 · Reglementshilfe.** KI-05/06 mit Quellen ohne Personendaten einsetzen.
-- [ ] **JS-12 · API.** Erst nach bestätigtem Vertrag und vereinsspezifischer Freigabe die zulässigen Vorgänge in der Abnahmeumgebung prüfen. CSV bleibt eigenständig.
+- [ ] **JS-12 · API gesperrt.** Nur optionaler Lesezugriff auf die Kaderbildung nach schriftlicher Zulassung, gültigem Vertrag und geklärtem Mandat. Umfang, Widerruf und Wiederholung in der Abnahmeumgebung testen. Keine API für Jugendausbildung und keine Schreibzugriffe auf die NDS. Der Coach lädt die offiziellen CSV-Dateien manuell in der NDS hoch.
 
-JS-01 bis JS-08 gehören zur zweiten Etappe. Die BASPO-Klärung beginnt
-in Etappe 1. JS-09/10 folgen nach Regelprüfung und Freigabe der jeweiligen
-Fachfunktionen. Planungsstand ohne Versand, Datenübertragung oder Aktivierung.
+JS-01 bis JS-08 gehören zur zweiten Etappe. JS-09/10 folgen nach fachlicher Abnahme. Keine Aktivierung oder NDS-Datenübertragung.
 
 ## Keycloak-Standardmaske mit Vereinsdesign (25.12.2026)
 

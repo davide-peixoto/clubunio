@@ -1,32 +1,17 @@
 # ClubUnio und J+S · Zugang zur Nationalen Datenbank Sport
 
-**JS-11 · Vorabklärung vorbereitet, noch nicht versandt.** Erste Anlaufstelle ist
-die J+S-Helpline des Bundesamts für Sport (BASPO), info-js@baspo.admin.ch.
-Die Anfrage betrifft ClubUnio als Anbieter. Sie erfolgt ohne Vereinsmandat,
-Personendaten, Zugänge oder Verpflichtung zum Vertragsabschluss.
+**JS-11 · Auskunft erhalten, Rückfrage versandt.** BASPO, Ticket JS-106084 vom 28.12.2026. Die Standard-API liefert ausschliesslich Daten aus der NDS zur Kaderbildung für J+S- und esa-Partnerorganisationen mit gültigem Vertrag. Rückfragen zu direkter Partnerschaft, Dienstleisterrolle, Vereinsautorisierung, künftiger Jugendausbildung und Pilotprojekten versandt. Antwort darauf ausstehend.
 
 ## Entscheidungsweg
 
-1. Die Helpline um Prüfung der Antragsberechtigung und Weiterleitung an die
-   Fachstelle für die NDS-Standardschnittstelle bitten. Die öffentliche
-   Dokumentation belegt keine direkte Zulassung kommerzieller Softwareanbieter.
-2. Bei möglichem Direktvertrag das aktuelle Verfahren, Antragsunterlagen und
-   Bedingungen anfordern. Andernfalls beim BASPO nach einem zulässigen Weg
-   über einen Verband oder Kanton fragen. Erst nach deren Zustimmung gemeinsam
-   einen Pilot und die Rollen von Vertragspartner und technischem Dienstleister klären.
-3. Vor einem Antrag eine kurze Beschreibung der Datenflüsse, Zuständigkeiten,
-   Vereinsvollmachten, Trennung pro Verein, Hosting, Löschung und Zugriffskontrolle
-   vorbereiten. Keine echten Dossiers oder Beispiel-Exporte beilegen.
-4. Antwort je Vorgang festhalten. Für Jugendausbildung und Kaderbildung getrennt
-   prüfen, welche Daten gelesen oder geschrieben werden dürfen. Auch bei einem
-   Lesezugang bleibt eine Übertragung von Anwesenheiten ungeklärt, bis das BASPO
-   sie ausdrücklich bestätigt.
-5. Laut Leitfaden folgt auf eine Genehmigung die Registrierung durch das BASPO.
-   Vor JS-12 aktuellen Vertrag, technische Unterlagen und Abnahmezugang klären.
-   Zugangsdaten ausschliesslich im vorgesehenen geschützten Speicher verwalten.
-   Bei fehlender Zulassung bleibt der manuelle CSV-Weg bestehen.
+1. JS-01 bis JS-08 unabhängig weiterführen. Für Jugend- und Kaderbildung die jeweils gültigen CSV-Vorlagen verwenden. Ein automatisierter Import in die NDS ist gemäss BASPO aus Datenschutzgründen ausgeschlossen.
+2. Nur optionaler Lesezugriff auf die Kaderbildung nach schriftlicher Zulassung, gültigem Vertrag und geklärtem Mandat. Umfang, Widerruf und Wiederholung in der Abnahmeumgebung testen. Keine API für Jugendausbildung und keine Schreibzugriffe auf die NDS. Der Coach lädt die offiziellen CSV-Dateien manuell in der NDS hoch.
+3. Die Rückmeldung der J+S-Helpline je Anwendungsfall dokumentieren. Ein Vereinsauftrag allein eröffnet keinen Zugang. Vor einem Pilot Vertragspartner, Datenumfang, Zweck, Hosting, Löschung und Zugriffsrechte schriftlich festhalten. Keine Zugangsdaten oder Personendossiers in die Projektdokumentation aufnehmen.
+4. Falls kein Zugang zustande kommt, bleibt der manuelle CSV-Weg bestehen. Modul 28 erhält keine zusätzlichen NDS-Rechte. Modul 29 darf weder hochladen noch die Coach-Freigabe ersetzen.
 
-## E-Mail-Entwurf
+[Modul 27 und Abnahmekriterien](CLUBUNIO-PRODUKTROADMAP.md#modul-27)
+
+## Ursprünglicher Entwurf zur Dokumentation
 
 **An** · info-js@baspo.admin.ch
 
