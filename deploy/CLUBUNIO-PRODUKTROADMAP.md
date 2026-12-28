@@ -10,7 +10,7 @@ Der letzte dokumentierte Stand von Stage 253 umfasst den geprüften ERPNext-Eins
 
 Die Etappe bezeichnet den Schwerpunkt des Ausbaus. Bereits nutzbare Funktionen laufen weiter. Die Modulnummern dienen der Navigation. Für die Umsetzung gelten die bisherigen Paketkennungen und ihre Abnahmekriterien. Die Rollen sind vorgeschlagene fachliche Zuständigkeiten. Es gibt keine verbindlichen Kalendertermine oder Budgetzusagen.
 
-Die 182 Einträge des Funktionskatalogs vom 24.12.2026 sind jeweils einem Modul zugeordnet. Darunter sind auch Optionen und offene Lücken. Sitzungsverwaltung, J+S, Verbandsanbindungen und Automation ergänzen den damaligen Katalog. Bei abweichendem ERP-Stand gilt hier der neuere lokale Pilotnachtrag vom 25.12.2026. Die Bestandsangaben beruhen auf Projektdokumentation, ohne neue Liveprüfung.
+Der Funktionskatalog vom 28.12.2026 ordnet 256 Einträge den 29 Modulen zu. Er enthält die bisherigen 182 Einträge und ergänzt neuere Releasebelege, Piloten und geplante Abläufe. Die Bestandsangaben beruhen auf Projektdokumentation, ohne neue Liveprüfung.
 
 ## Nächste Schritte
 
@@ -134,7 +134,7 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Fachrollen** · Kassier, Revision, Plattformbetrieb
 
-**Ausgangslage** · bexio ist angebunden. ERPNext hat einen Stage-Pilot mit geprüftem Einstieg, Vorträgen und Vergleichsbuchungen.
+**Ausgangslage** · bexio ist angebunden. Die technische ERP-Verwaltung ist auf PROD ausgeliefert. Auf Stage sind Einstieg, Vorträge und Vergleichsbuchungen geprüft. Die Vereinsbuchhaltung benötigt eine eigene Freigabe.
 
 **Funktionsumfang** · Pro Verein ein führendes Buchhaltungssystem bestimmen. Kontakte, Kontenplan, Eröffnung, offene Posten und Belege abgleichen. Journal und Salden bis zum Originalbeleg auflösen. Wechsel erst nach Abnahme durch Kassier und Revision.
 
@@ -476,9 +476,9 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Fachrollen** · Webmaster, Redaktion, externe Gäste
 
-**Ausgangslage** · Website-Lesezugriffe und Signage sind belegt. Installierbare CMS-Erweiterungen und freier Formularbau sind geplant.
+**Ausgangslage** · Website-Lesezugriffe und Signage sind belegt. Geschützte Pakete 0.1.0 für WordPress, Joomla und TYPO3 (Beta) sind auf PROD ausgeliefert. Die Publikationsfreigabe je Verein und der freie Formularbau bleiben separat zu prüfen.
 
-**Funktionsumfang** · W1 veröffentlicht Spielplan, Teams, Trainings und Platzstatus. W2 liefert das erste Pilotpaket mit Vorschau, Farben und Filtern. W3 ergänzt WordPress, Joomla, TYPO3, Eintritt und Probetraining. W4 ergänzt Agenda und Sponsoren. Formulare für Buchung, Feedback und Bestellung vorsehen. Im Low-Code- und No-Code-Pilot «ClubUnio Studio» Helferanmeldung und Materialantrag aus geprüften Vereinsvorlagen erstellen (LC-02/03).
+**Funktionsumfang** · W1 je freigegebenem Spielplan, Team, Training und Platzstatus prüfen. W2 im Pilot-CMS mit Vorschau, Farben und Filtern abnehmen. W3 erweitert die vorhandenen Pakete um Eintritt und Probetraining. W4 ergänzt Agenda und Sponsoren. Formulare für Buchung, Feedback und Bestellung vorsehen. Im Low-Code- und No-Code-Pilot «ClubUnio Studio» Helferanmeldung und Materialantrag aus geprüften Vereinsvorlagen erstellen (LC-02/03).
 
 **Daten und Schnittstellen** · ClubUnio führt Freigaben. Frappe Web Forms und Builder vorab auf Bedarf prüfen. Einbettungen und Matchcenter verwenden nur veröffentlichte Inhalte. Externe Zahlungen über die bestehende Integration.
 
@@ -532,7 +532,7 @@ ERP P0–P8 regelt Vereinsbuchhaltung, Wechsel und Ausbau. Integration P0–P6 r
 
 **Fachrollen** · Plattformbetrieb, Vereinsadmin, Support
 
-**Ausgangslage** · Einrichtungscockpit, API, Hilfebibliothek, Rollen und Betreiber-Support bestehen. Die Einrichtung von ERPNext Support und zentraler Knowledge Base beginnt bereits in Etappe 1 auf DEV und Stage (SUP-01/02 und KB-01/02).
+**Ausgangslage** · Einrichtungscockpit, API, Hilfebibliothek, Rollen und Betreiber-Support bestehen. ERPNext Support und die Wiki-Redaktion sind auf DEV und Stage erprobt (SUP-01/02 und KB-01/02). Das Vereinswissen für SV Sissach ist separat auf PROD belegt.
 
 **Funktionsumfang** · Von Vereinsdaten und Design über Rollen, Importvorschau, Teams, Finanzen und App zur Abnahme führen. Fortschritt speichern. Hilfen, Support, Versand, Aufgabenwarteschlangen, Datenqualität und Anbieterfehler überwachen. SLA, Zuweisung, Dashboard und DE/EN-Vorlagen mit einem eskalierten Fall abnehmen (SUP-03/04). Low-Code und No-Code zuerst für internes Onboarding erproben (LC-01). FR und IT vorbereiten.
 
