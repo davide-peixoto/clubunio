@@ -1,5 +1,13 @@
 # ClubUnio migration work packages
 
+## 29.12.2026 – Gemeinsame Anbieterliste auf der Website
+
+DE/EN · Release `fa424a621a07477aa0d7bc56e2c73766` in `/root/clubunio-releases/website-providers-20261229`.
+Fünf Zahlungsanbieter ohne Zuordnung zu einzelnen Zwecken. Nur Zahlungsabschnitt
+der drei HTML-Startseiten. Keine Migration, Zahlungsfreigabe oder Änderung an
+Formular und CRM. Nachweise in apply.json, deployed.json und public-check.json.
+Rückweg über das PROD-Gate mit den Vorversionen aus before/.
+
 ## 28.12.2026 – Zahlungsanbieter nach Verwendungszweck
 
 Website DE/EN · Release `0a58e2dfbd1a46ae81afed56c9298623` in `/root/clubunio-releases/website-providers-20261228`.
