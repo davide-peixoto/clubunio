@@ -43,7 +43,12 @@ $worlds = ['teams' => 'planning', 'people' => 'members', 'organisation' => 'expe
 <section class="story-band" id="about"><div class="wrap story"><div><p class="eyebrow">{{ $t('refresh_eyebrow') }}</p><h2><span class="desktop-title">{{ $t('club_story_first') }}<br>{{ $t('club_story_end') }}</span><span class="mobile-title">{{ $t('club_story_mobile') }}</span></h2><p>{{ $t('club_story_body') }}</p></div><div class="story-proof" id="references"><dl><div><dt>25</dt><dd>{{ $t('club_years_club') }}</dd></div><div><dt>22</dt><dd>{{ $t('club_years_coach') }}</dd></div></dl><p>{{ $t('club_reference') }}</p></div></div></section>
 <section class="wrap section scope-section" id="scope" aria-labelledby="scope-title"><p class="eyebrow">{{ $t('club_scope_label') }}</p><h2 id="scope-title">{{ $t('club_scope_title') }}</h2><p class="scope-intro">{{ $t('club_scope_intro') }}</p><div class="scope-grid">
 @foreach(['erp', 'website'] as $area)<details><summary>{{ $t('club_scope_'.$area.'_title') }}</summary><p>{{ $t('club_scope_'.$area.'_intro') }}</p><dl>@foreach(['one', 'two', 'three', 'four'] as $item)<div><dt>{{ $t('club_scope_'.$area.'_'.$item.'_title') }}</dt><dd>{{ $t('club_scope_'.$area.'_'.$item.'_text') }}</dd></div>@endforeach</dl></details>@endforeach
-@foreach(['login', 'support'] as $topic)
+<details id="online-payments">
+<summary>{{ $t('club_payments_title') }}</summary>
+<p>{{ $t('club_payments_text') }}</p>
+<dl><div><dt>{{ $t('club_payments_providers') }}</dt><dd>Stripe · SumUp · Worldline Saferpay</dd></div></dl>
+</details>
+@foreach(['assistant', 'login', 'support'] as $topic)
 <details><summary>{{ $t('club_'.$topic.'_title') }}</summary><p>{{ $t('club_'.$topic.'_text') }}</p></details>
 @endforeach
 </div><p class="small-note">{{ $t('club_scope_offer') }}</p></section>

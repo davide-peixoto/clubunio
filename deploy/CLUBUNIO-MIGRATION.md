@@ -1,5 +1,16 @@
 # ClubUnio migration work packages
 
+## 28.12.2026 – Onlinezahlungen auf der Website
+
+Release `d5add0011a244bd1a33ef10f8cc3e3f7` in `/root/clubunio-releases/website-payments-20261228`.
+Abgleich mit den 29 Modulen des Funktionskatalogs, insbesondere 5–7, 11,
+17, 19, 23 und 25. DE/EN erklären Anbieteroptionen und Freischaltung,
+Terminhinweise, SFV-Abgleich, Spesenprüfung, KI und Hilfesuche. Keine
+Livezahlungen, Spendenzusage, Provideraktivierung oder Datenmigration.
+Nur drei HTML-Startseiten, bestehendes Formular bytegleich übernehmen.
+Gate-Belege in apply.json, deployed.json und public-check.json. Rückweg
+über das PROD-Gate mit gesicherten Vorversionen aus before/.
+
 ## 26.12.2026 – SSO auf der Website
 
 Release `71b0e199721f4773a2fd84a4b335405b` in `/root/clubunio-releases/website-sso-20261226`.
