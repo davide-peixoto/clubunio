@@ -46,7 +46,8 @@ $worlds = ['teams' => 'planning', 'people' => 'members', 'organisation' => 'expe
 <details id="online-payments">
 <summary>{{ $t('club_payments_title') }}</summary>
 <p>{{ $t('club_payments_text') }}</p>
-<dl><div><dt>{{ $t('club_payments_providers') }}</dt><dd>Stripe · SumUp · Worldline Saferpay</dd></div></dl>
+<dl><div><dt>{{ $t('club_payments_providers') }}</dt><dd>Stripe · SumUp · Worldline Saferpay</dd>
+<dd>{{ $t('club_payments_options') }}</dd></div></dl>
 </details>
 @foreach(['assistant', 'login', 'support'] as $topic)
 <details><summary>{{ $t('club_'.$topic.'_title') }}</summary><p>{{ $t('club_'.$topic.'_text') }}</p></details>

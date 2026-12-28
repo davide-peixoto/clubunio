@@ -62,6 +62,8 @@ final class MarketingWebsiteTest extends TestCase
                 ->assertSee(trans('marketing.club_payments_title', [], $locale))
                 ->assertSee(trans('marketing.club_payments_text', [], $locale))
                 ->assertSee(trans('marketing.club_payments_providers', [], $locale))
+                ->assertSee(trans('marketing.club_payments_options', [], $locale))
+                ->assertSee('Payrexx')->assertSee('RaiseNow')
                 ->assertSee(trans('marketing.club_assistant_text', [], $locale))
                 ->assertSee(trans('marketing.club_login_title', [], $locale))
                 ->assertSee(trans('marketing.club_login_text', [], $locale))

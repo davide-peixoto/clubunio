@@ -1,5 +1,14 @@
 # ClubUnio migration work packages
 
+## 28.12.2026 – Zahlungsanbieter nach Verwendungszweck
+
+Website DE/EN · Release `0a58e2dfbd1a46ae81afed56c9298623` in `/root/clubunio-releases/website-providers-20261228`.
+Anbieter je Zweck, Payrexx für Sponsorenläufe und RaiseNow für Spenden als
+zu prüfende Optionen. Nur drei HTML-Startseiten. Keine Kontoaktivierung,
+Livezahlung, Datenmigration oder Änderung an Formular und CRM. Nachweise
+in apply.json, deployed.json und public-check.json. Rückweg über das
+PROD-Gate mit gesicherten Vorversionen aus before/.
+
 ## 28.12.2026 – Onlinezahlungen auf der Website
 
 Release `d5add0011a244bd1a33ef10f8cc3e3f7` in `/root/clubunio-releases/website-payments-20261228`.
