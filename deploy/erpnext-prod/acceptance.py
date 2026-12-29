@@ -20,7 +20,7 @@ def main():
     def value(doctype,field):
         return run(['exec','-T','backend','bench','--site','erp.clubunio.com','execute','frappe.db.get_single_value','--args',json.dumps([doctype,field])])
     versions=run(['exec','-T','backend','bench','version'])
-    assert 'erpnext 16.62.0' in versions and 'frappe 16.62.1' in versions
+    assert 'erpnext 16.64.1' in versions and 'frappe 16.68.0' in versions
     assert value('Website Settings','disable_signup')=='1'
     assert json.loads(run(['exec','-T','backend','bench','--site','erp.clubunio.com','execute','frappe.db.sql','--args',json.dumps(['SELECT COUNT(*) FROM `tabCompany`'])]))==[[0]]
     site=json.loads(run(['exec','-T','backend','cat','sites/erp.clubunio.com/site_config.json']))

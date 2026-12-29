@@ -1,5 +1,12 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## 30.12.2026 – [Plattformupdates und OpenAI-Kosten](CLUBUNIO-PLATTFORM-20261230.md)
+
+Der PROD-Kostenabruf hat beide Monate erfolgreich geladen. Keycloak 26.8.4,
+Redis 8.6.10, ERPNext 16.64.1 und Frappe 16.68.0 sind aktiv. Kein Wechsel des
+ClubUnio-Schemas. ERP separat migriert und die Socket.IO-Verbindung korrigiert.
+Die Hostwartung um 03:00 Uhr Schweizer Zeit ist separat zu prüfen.
+
 ## 29.12.2026 – [Livewire-Sicherheitsrelease und Paketprüfung](CLUBUNIO-PATCHES-20261229.md)
 
 DEV, Stage und PROD laufen mit Livewire 4.4.14, Filament 5.12.7 und Laravel

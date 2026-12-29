@@ -39,7 +39,7 @@ def main():
             compile((BASE/f).read_text(),f,'exec')
     run('systemd-analyze','verify',*[str(BASE/f) for f in SERVICES])
     host,erp,db=PINS['prod']
-    for image in ['sha256:'+erp,'mariadb@sha256:'+db,'redis@sha256:91c71f9ea78fa3fe268ff832a985c48e592244f707993773f8b3e1b244ac1137']:
+    for image in ['sha256:'+erp,'mariadb@sha256:'+db,'redis@sha256:5624857f9a20b7d187dcf8d14b2aa7a5e4bf853ffb8658ceb83b6dfa74d6ab22']:
         run('docker','image','inspect',image)
     spec=json.loads(run('docker','compose','-f',str(BASE/'compose.yaml'),'config','--format','json',
         env=dict(os.environ,CLUBUNIO_ERP_POOL='cu-erp-prod-1',CLUBUNIO_DB_IMAGE='mariadb@sha256:'+db,
