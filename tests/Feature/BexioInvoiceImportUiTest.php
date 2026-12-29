@@ -98,7 +98,11 @@ class BexioInvoiceImportUiTest extends TestCase
             ->call('setPage', 2, 'importPage')
             ->assertSet('paginators.importPage', 2)
             ->assertSee('SOURCE-0021')->assertSee('SOURCE-0040')->assertDontSee('SOURCE-0001')
-            ->assertSeeHtml("nextPage('importPage')")
+            ->assertSeeHtml('wire:click="nextPage(&#039;importPage&#039;)"')
+            ->call('nextPage', 'importPage')
+            ->assertSet('paginators.importPage', 3)
+            ->assertSee('SOURCE-0041')->assertDontSee('SOURCE-0021')
+            ->call('previousPage', 'importPage')
             ->call('setPage', 2, 'page')
             ->assertSet('paginators.importPage', 2);
         $this->assertContains(2, $this->requestedPages);

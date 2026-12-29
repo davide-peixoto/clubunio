@@ -83,13 +83,18 @@ final class SandboxPublicEndpointTest extends TestCase
     public function test_public_notify_requires_nonce_and_expiry_but_no_session_or_csrf(): void
     {
         $base = $this->publicFixture();
-        $this->postJson($base.'/notify', ['status' => 'paid'])->assertStatus(202);
+        $this->postJson($base.'/notify', ['status' => 'paid'])->assertStatus(202)->assertHeaderMissing('Set-Cookie');
         $this->postJson(str_replace(str_repeat('d', 64), str_repeat('e', 64), $base).'/notify')->assertNotFound();
         DB::connection('clubunio')->table('clubora.integration_sandbox_checkouts')->update(['callback_expires_at' => now()->subSecond()]);
         config(['app.debug' => true]);
         $this->get($base.'/return')->assertNotFound()->assertExactJson(['error' => 'invalid_callback'])->assertDontSee(str_repeat('d', 64));
         $route = app('router')->getRoutes()->match(\Illuminate\Http\Request::create($base.'/notify', 'POST'));
-        $this->assertSame(['throttle:60,1'], $route->gatherMiddleware());
+        // Filament's global mailbox only runs when a session already exists.
+        $this->assertSame([
+            'throttle:60,1',
+            \Filament\Notifications\Http\Middleware\InitializeNotificationMailbox::class,
+        ], $route->gatherMiddleware());
+        $this->assertFalse(request()->hasSession());
         $this->assertSame('pending', DB::connection('clubunio')->table('clubora.integration_payment_transactions')->value('state'));
     }
 

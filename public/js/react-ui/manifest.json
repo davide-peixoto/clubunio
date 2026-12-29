@@ -1,20 +1,20 @@
 {
-  "navigation": "js/react-ui/navigation-AQPWAWA2.js",
-  "dashboard": "js/react-ui/dashboard-LURFFGQ5.js",
-  "facility": "js/react-ui/facility-W62XNHNG.js",
+  "navigation": "js/react-ui/navigation-D3D4P45S.js",
+  "dashboard": "js/react-ui/dashboard-JR4WTHFO.js",
+  "facility": "js/react-ui/facility-ROSYLXYB.js",
   "preloads": {
     "navigation": [
-      "js/react-ui/chunks/chunk-3SAZKM75.js",
-      "js/react-ui/chunks/chunk-PV73JN26.js"
+      "js/react-ui/chunks/chunk-7MX36ITR.js",
+      "js/react-ui/chunks/chunk-VK4J5WYX.js"
     ],
     "dashboard": [
-      "js/react-ui/chunks/chunk-3SAZKM75.js",
-      "js/react-ui/chunks/chunk-PV73JN26.js",
+      "js/react-ui/chunks/chunk-7MX36ITR.js",
+      "js/react-ui/chunks/chunk-VK4J5WYX.js",
       "js/react-ui/chunks/chunk-75HAMQIB.js"
     ],
     "facility": [
-      "js/react-ui/chunks/chunk-3SAZKM75.js",
-      "js/react-ui/chunks/chunk-PV73JN26.js"
+      "js/react-ui/chunks/chunk-7MX36ITR.js",
+      "js/react-ui/chunks/chunk-VK4J5WYX.js"
     ]
   }
 }

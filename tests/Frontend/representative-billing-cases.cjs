@@ -47,11 +47,11 @@ function fixture(birth = '2018-01-01') {
 
 test('adding a legal contact generates a stable UUID but never selects the first option', () => {
     const f = fixture();
-    assert.deepEqual(f.options(), ['']);
+    assert.deepEqual(f.options(), ['', 'self']);
     const row = f.add();
     assert.match(f.key(row), /^[a-f0-9-]{36}$/i);
-    assert.deepEqual(f.options(), ['', `representative:${f.key(row)}`]);
-    assert.equal(f.billing.value, '');
+    assert.deepEqual(f.options(), ['', 'self', `representative:${f.key(row)}`]);
+    assert.equal(f.billing.value, 'self');
     assert.equal(f.input(row, 'login_enabled').checked, false);
     const key = f.key(row);
     f.change(row, 'name', 'Renamed');
@@ -67,11 +67,11 @@ test('nonlegal, expired, future and emailless contacts are unavailable; validity
         ['valid_from', '2026-12-01', '2026-11-30'], ['email', '', 'guardian@example.invalid']]) {
         f.billing.value = selection;
         f.change(row, field, invalid);
-        assert.deepEqual(f.options(), ['']);
+        assert.deepEqual(f.options(), ['', 'self']);
         assert.equal(f.billing.value, '');
         f.change(row, field, valid);
-        assert.deepEqual(f.options(), ['', selection]);
-        assert.equal(f.billing.value, '');
+        assert.deepEqual(f.options(), ['', 'self', selection]);
+        assert.equal(f.billing.value, 'self');
     }
     f.dom.window.close();
 });
@@ -86,21 +86,31 @@ test('removing a selected contact clears nomination and newly added rows get dif
     assert.equal(f.rows.children.length, 0);
     const second = f.add();
     assert.notEqual(f.key(second), oldKey);
-    assert.equal(f.billing.value, '');
+    assert.equal(f.billing.value, 'self');
     assert.equal(f.key(second).length, 36);
     f.dom.window.close();
 });
 
-test('self is available on eighteenth birthday, not before, and is never auto-selected', () => {
+test('self is the default with no birth date and on either side of the eighteenth birthday', () => {
     const f = fixture('2008-11-30');
     assert.deepEqual(f.options(), ['', 'self']);
-    assert.equal(f.billing.value, '');
+    assert.equal(f.billing.value, 'self');
     f.billing.value = 'self';
     const birth = f.document.querySelector('[name=birth_date]');
     birth.value = '2008-12-01';
     f.emit(birth);
-    assert.deepEqual(f.options(), ['']);
-    assert.equal(f.billing.value, '');
+    assert.deepEqual(f.options(), ['', 'self']);
+    assert.equal(f.billing.value, 'self');
+    birth.value = '';
+    f.emit(birth);
+    assert.deepEqual(f.options(), ['', 'self']);
+    assert.equal(f.billing.value, 'self');
+    const row = f.add();
+    const selected = `representative:${f.key(row)}`;
+    f.billing.value = selected;
+    birth.value = '2008-11-29';
+    f.emit(birth);
+    assert.equal(f.billing.value, selected);
     f.dom.window.close();
 });
 
@@ -108,12 +118,12 @@ test('duplicate UUIDs fail closed and free-text names remain text, not markup', 
     const f = fixture();
     const first = f.add();
     f.change(first, 'name', '<img src=x onerror=alert(1)>');
-    assert.equal(f.billing.options[1].textContent, '<img src=x onerror=alert(1)>');
+    assert.equal(f.billing.options[2].textContent, '<img src=x onerror=alert(1)>');
     assert.equal(f.billing.querySelector('img'), null);
     const second = f.add();
     second.querySelector('[name$="[client_key]"]').value = f.key(first).toUpperCase();
     f.change(second, 'name', 'Other');
-    assert.deepEqual(f.options(), ['']);
+    assert.deepEqual(f.options(), ['', 'self']);
     f.dom.window.close();
 });
 
@@ -121,9 +131,9 @@ test('organisations require named personal contacts but no login mailbox for nom
     const f = fixture();
     const row = f.add();
     f.change(row, 'kind', 'organisation');
-    assert.deepEqual(f.options(), ['']);
+    assert.deepEqual(f.options(), ['', 'self']);
     f.change(row, 'contact_name', 'Named person');
-    assert.equal(f.options().length, 2);
+    assert.deepEqual(f.options(), ['', 'self', `representative:${f.key(row)}`]);
     assert.equal(f.input(row, 'login_email').value, '');
     assert.equal(f.input(row, 'login_enabled').checked, false);
     f.dom.window.close();
