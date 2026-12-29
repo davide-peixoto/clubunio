@@ -1,5 +1,12 @@
 # ClubUnio migration work packages
 
+## 29.12.2026 – [Livewire-Sicherheitsrelease und Paketprüfung](CLUBUNIO-PATCHES-20261229.md)
+
+DEV, Stage und PROD laufen mit Livewire 4.4.14, Filament 5.12.7 und Laravel
+12.78.0. Keine Daten- oder Schemaänderungen. Das PROD-Gate bestätigte Release
+`4c97ed95047a4835adaed691dc9194ef`. Weitere Dienste und Hostwartung sind
+im Releasebericht separat aufgeführt.
+
 ## 29.12.2026 – [Nummern im Mitgliederdossier](CLUBUNIO-MEMBER-IDS-20261229.md)
 
 DEV, Stage und PROD erlauben berechtigte Änderungen von SFV-PersonID,
