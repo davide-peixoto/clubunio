@@ -193,7 +193,7 @@ class MemberCampaigns extends Page
             ->fillForm(fn (\App\ClubUnio\Models\Member $record) => $record->attributesToArray() + ['_version' => \App\ClubUnio\Services\MemberService::version($record)])
             ->schema(fn (\Filament\Schemas\Schema $schema) => \App\ClubUnio\Resources\MemberResource::form($schema))
             ->action(fn (\App\ClubUnio\Models\Member $record, array $data) => \App\ClubUnio\Resources\FormMutation::run($this,
-                fn () => app(\App\ClubUnio\Services\MemberService::class)->update(Filament::auth()->user(), Filament::getTenant(), $record->id, $data)));
+                fn () => app(\App\ClubUnio\Services\MemberService::class)->updateDossier(Filament::auth()->user(), Filament::getTenant(), $record->id, $data)));
     }
 
     public static function getNavigationLabel(): string { return __('campaign.title'); }

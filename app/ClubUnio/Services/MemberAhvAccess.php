@@ -89,9 +89,14 @@ class MemberAhvAccess
 
     public static function decrypt(?string $encrypted): ?string
     {
-        if (trim((string) $encrypted) === '') return null;
-        try { $plain = trim(Crypt::decryptString($encrypted)); }
+        try { return self::number($encrypted); }
         catch (\Illuminate\Contracts\Encryption\DecryptException) { return trans('association.unreadable'); }
+    }
+
+    public static function number(?string $encrypted): ?string
+    {
+        if (trim((string) $encrypted) === '') return null;
+        $plain = trim(Crypt::decryptString($encrypted));
         $digits = preg_replace('/\D/', '', $plain);
         return preg_match('/^756[0-9]{10}$/D', $digits) ? substr($digits, 0, 3).'.'.substr($digits, 3, 4).'.'.substr($digits, 7, 4).'.'.substr($digits, 11) : $plain;
     }

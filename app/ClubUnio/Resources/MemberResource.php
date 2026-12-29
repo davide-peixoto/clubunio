@@ -8,6 +8,8 @@ use App\ClubUnio\Models\Gender;
 use App\ClubUnio\Models\Member;
 use App\ClubUnio\Models\MemberStatus;
 use App\ClubUnio\Models\MemberType;
+use App\ClubUnio\Services\MemberAhvAccess;
+use App\ClubUnio\Services\MemberIdentifiers;
 use App\ClubUnio\Services\MemberService;
 use App\ClubUnio\Services\{MemberBillingRecipientService, RepresentativeService};
 use Filament\Actions\CreateAction;
@@ -81,6 +83,38 @@ class MemberResource extends Resource
         return false;
     }
 
+    private static function identifierFields(?Member $record): array
+    {
+        if (! $record) return [];
+        $editable = app(MemberIdentifiers::class)->editable(Filament::auth()->user(), Filament::getTenant(), $record);
+        if (! $editable) return [];
+
+        $fields = [
+            Hidden::make('_identifiers_version')->afterStateHydrated(
+                fn (Hidden $component) => $component->state(MemberIdentifiers::version($record, $editable))
+            ),
+        ];
+        foreach (['sfv_person_id' => 'person_id', 'js_number' => 'js_number'] as $field => $key) {
+            if (! in_array($field, $editable, true)) continue;
+            $fields[] = TextInput::make($field)->label(trans('association.'.$key))->inputMode('numeric')->maxLength(30)
+                ->afterStateHydrated(fn (TextInput $component) => $component->state($record->$field));
+        }
+        if (in_array('ahv', $editable, true)) {
+            try {
+                $number = MemberAhvAccess::number($record->ahv_encrypted);
+                $hint = null;
+            } catch (\Illuminate\Contracts\Encryption\DecryptException) {
+                $number = null;
+                $hint = trans('association.unreadable');
+            }
+            $fields[] = TextInput::make('ahv')->label(trans('association.ahv'))->autocomplete('off')
+                ->placeholder(trans('association.ahv_format'))->helperText($hint)
+                ->afterStateHydrated(fn (TextInput $component) => $component->state($number));
+        }
+
+        return $fields;
+    }
+
     public static function form(Schema $schema): Schema
     {
         $lookup = fn (string $field, string $label, string $model) => Select::make($field)->label($label)->searchable()
@@ -129,6 +163,7 @@ class MemberResource extends Resource
                     $lookup('gender_id', 'Geschlecht', Gender::class),
                     $lookup('nationality_id', 'Nationalität', Country::class),
                     TextInput::make('pass_number')->label('Passnummer')->maxLength(30),
+                    ...static::identifierFields($schema->getRecord()),
                 ]),
                 Tab::make('Kontakt')->columns(2)->schema([
                     TextInput::make('street')->label('Strasse')->maxLength(255),
@@ -185,9 +220,9 @@ class MemberResource extends Resource
                 ->visible(fn () => app(\App\ClubUnio\Services\SfvMemberService::class)->allowed(Filament::auth()->user(), Filament::getTenant()));
         }
         $entries[] = TextEntry::make('association_ahv_status')->label(trans('association.ahv'))
-            ->state(fn (Member $record) => app(\App\ClubUnio\Services\MemberAhvAccess::class)->values(Filament::auth()->user(), Filament::getTenant(), [$record->id])[$record->id] ?? null)
+            ->state(fn (Member $record) => app(MemberAhvAccess::class)->values(Filament::auth()->user(), Filament::getTenant(), [$record->id])[$record->id] ?? null)
             ->placeholder(trans('association.missing'))->copyable()
-            ->visible(fn (Member $record) => in_array($record->id, app(\App\ClubUnio\Services\MemberAhvAccess::class)->readableIds(Filament::auth()->user(), Filament::getTenant(), [$record->id])));
+            ->visible(fn (Member $record) => in_array($record->id, app(MemberAhvAccess::class)->readableIds(Filament::auth()->user(), Filament::getTenant(), [$record->id])));
         $byField = collect($entries)->keyBy(fn ($entry) => $entry->getName());
         $groups = [
             'Person' => ['member_number', 'company', 'first_name', 'last_name', 'birth_date', 'gender.name', 'nationality.name', 'pass_number', 'sfv_person_id', 'js_number', 'association_ahv_status'],
@@ -226,6 +261,14 @@ class MemberResource extends Resource
                 ->select(['id', 'member_number', 'legacy_id', 'company', 'first_name', 'last_name'])->find($value)?->display_name);
     }
 
+    public static function editAction(): EditAction
+    {
+        return EditAction::make()->slideOver()
+            ->mutateRecordDataUsing(fn (array $data, Member $record) => array_merge($data, ['_version' => MemberService::version($record)]))
+            ->using(fn (Member $record, array $data, $livewire) => FormMutation::run($livewire,
+                fn () => app(MemberService::class)->updateDossier(Filament::auth()->user(), Filament::getTenant(), $record->id, $data)));
+    }
+
     public static function table(Table $table): Table
     {
         return $table->columns([
@@ -248,9 +291,7 @@ class MemberResource extends Resource
                 ->using(fn (array $data, $livewire) => FormMutation::run($livewire, fn () => app(MemberService::class)->create(Filament::auth()->user(), Filament::getTenant(), $data))),
         ])->recordActions([
             ViewAction::make()->iconButton()->tooltip(__('Mitgliederdossier'))->url(fn (Member $record) => static::getUrl('view', ['record' => $record])),
-            EditAction::make()->slideOver()->iconButton()->tooltip(__('Mitglied bearbeiten'))
-                ->mutateRecordDataUsing(fn (array $data, Member $record) => array_merge($data, ['_version' => MemberService::version($record)]))
-                ->using(fn (Member $record, array $data, $livewire) => FormMutation::run($livewire, fn () => app(MemberService::class)->update(Filament::auth()->user(), Filament::getTenant(), $record->id, $data))),
+            static::editAction()->iconButton()->tooltip(__('Mitglied bearbeiten')),
         ])->deferFilters(false)->persistFiltersInSession()->defaultSort('last_name')->paginated([25, 50, 100])->persistSearchInSession();
     }
 

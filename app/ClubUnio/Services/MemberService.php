@@ -41,6 +41,13 @@ class MemberService
         return $this->save($actor, $tenant, $id, $input);
     }
 
+    public function updateDossier(Account $actor, Tenant $tenant, int $id, array $input): Member
+    {
+        $identifiers = array_intersect_key($input, MemberIdentifiers::COLUMNS + ['_identifiers_version' => true]);
+
+        return $this->save($actor, $tenant, $id, array_diff_key($input, $identifiers), identifiers: $identifiers);
+    }
+
     public function fromRegistration(Account $actor, Tenant $tenant, Registration $registration, ?Member $existing, int $typeId): Member
     {
         abort_unless(app(RegistrationReviewService::class)->canReview($actor, $tenant, $registration), 403);
@@ -63,12 +70,12 @@ class MemberService
         return $this->save($actor, $tenant, $existing?->id, $input, $registration);
     }
 
-    private function save(Account $actor, Tenant $tenant, ?int $id, array $input, ?Registration $registration = null): Member
+    private function save(Account $actor, Tenant $tenant, ?int $id, array $input, ?Registration $registration = null, array $identifiers = []): Member
     {
         abort_unless(app(ModulePermissionService::class)->allows($actor, $tenant, 'members', $id ? 'update' : 'create') || ($registration && app(RegistrationReviewService::class)->canReview($actor, $tenant, $registration)), 403);
 
-        return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $input, $registration) {
-            if (app(RepresentativeService::class)->enabled($tenant)) Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
+        return DB::connection('clubunio')->transaction(function () use ($actor, $tenant, $id, $input, $registration, $identifiers) {
+            if ($identifiers || app(RepresentativeService::class)->enabled($tenant)) Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             abort_unless(app(ModulePermissionService::class)->allows($actor, $tenant, 'members', $id ? 'update' : 'create') || ($registration && app(RegistrationReviewService::class)->canReview($actor, $tenant, $registration)), 403);
             if ($id === null) {
                 // Serialize per-club number allocation, never reuse a legacy ID.
@@ -181,10 +188,15 @@ class MemberService
             }
             $before = $member->exists ? $member->only($canonical
                 ? [...self::FIELDS, 'billing_recipient_mode', 'billing_representative_id', 'billing_recipient_revision'] : self::FIELDS) : null;
-            $member->forceFill($data);
+            $changes = $identifiers ? app(MemberIdentifiers::class)->changes($actor, $tenant, $member, $identifiers) : [];
+            $member->forceFill($data + $changes);
             if (! $member->exists || $member->isDirty()) {
                 $member->save();
-                $this->audit($actor, $tenant, $member, $before, $member->only(self::FIELDS));
+                $after = $member->only(self::FIELDS);
+                if ($changes) {
+                    $after['changed_identifiers'] = array_keys(array_intersect(MemberIdentifiers::COLUMNS, array_keys($changes)));
+                }
+                $this->audit($actor, $tenant, $member, $before, $after);
             }
             if ($canonical && ! $registration) {
                 if ($newRepresentatives) {
