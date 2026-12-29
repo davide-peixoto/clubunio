@@ -168,6 +168,28 @@ final class PlatformOpenAiCostsTest extends TestCase
         $this->assertFalse(json_decode($row->snapshot,true)['complete_month']);
         $this->assertStatus(409,fn ()=>$this->service->allocation($this->actor,10,'2026-12',$row->id,0,0,'Reviewed provisional-only scope'));
     }
+    public function test_provisional_costs_record_actual_contiguous_coverage_without_filling_gaps(): void
+    {
+        $this->configure();
+        $page=$this->page(['0.75'],'2026-12');
+        array_pop($page['data']); array_pop($page['data']);
+        $this->fake($page);
+        $row=$this->service->fetch($this->actor,$this->tenant,'2026-12');
+        $snapshot=json_decode($row->snapshot,true);
+        $this->assertFalse($snapshot['complete_month']);
+        $this->assertSame($page['data'][7]['end_time'],$snapshot['end_time']);
+        $this->assertSame(now('UTC')->timestamp,$snapshot['requested_end_time']);
+        $this->assertSame(750000,$row->total_microusd);
+        $this->assertStatus(409,fn ()=>$this->service->allocation($this->actor,10,'2026-12',$row->id,0,0,'Provisional cost coverage'));
+        foreach ([0,4] as $index) {
+            $gap=$page;
+            array_splice($gap['data'],$index,1);
+            $this->fake($gap);
+            $this->assertStatus(502,fn ()=>$this->service->fetch($this->actor,$this->tenant,'2026-12'));
+        }
+        $this->assertSame(1,DB::connection('clubunio')->table('clubora.platform_openai_cost_statements')->count());
+    }
+
     public function test_foreign_currency_project_duplicate_rows_and_truncated_buckets_fail_closed(): void
     {
         $this->configure(); $base=$this->page(['1']); $cases=[];

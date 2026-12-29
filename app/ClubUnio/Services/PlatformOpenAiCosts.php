@@ -217,12 +217,18 @@ final class PlatformOpenAiCosts
             abort_unless($page<31 && count($data['data'])>0 && is_string($next) && preg_match('/\A[A-Za-z0-9_+\/.=~-]{1,2048}\z/D',$next) && !isset($cursors[$next]),502);
             $cursors[$next]=true; $query['page']=$next;
         }
+        // The current month may lag behind UTC. Only a contiguous prefix of
+        // whole days can be provisional. Never fill absent days with zero.
+        $requestedEnd=$end;
+        if (!$complete && $buckets && max($buckets)<$end) {
+            $end=max($buckets);
+        }
         $expected=(int)ceil(($end-$start)/86400);
         // Verified empty scoped response is distinct from an incomplete nonempty daily sequence.
         abort_unless(!$buckets || count($buckets)===$expected,502);
         ksort($rows); ksort($buckets);
         $snapshot=['source'=>'openai.organization.costs','month'=>$month,'project_id'=>$project->project_id,'currency'=>'USD',
-            'start_time'=>$start,'end_time'=>$end,'complete_month'=>$complete,'provider_project_verified'=>true,
+            'start_time'=>$start,'end_time'=>$end,'requested_end_time'=>$requestedEnd,'complete_month'=>$complete,'provider_project_verified'=>true,
             'group_by'=>['project_id','line_item'],'bucket_width'=>'1d',
             'bucket_coverage'=>$buckets,'provider_empty'=>$buckets===[],'line_items'=>array_values($rows),'total_usd'=>$total,
             'rounding'=>'aggregate USD rounded once to micro-USD, half away from zero','response_hashes'=>$hashes,
