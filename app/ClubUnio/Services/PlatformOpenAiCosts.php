@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\{Crypt, DB, Http, Schema, Validator};
 /** Organization accounting, never project inference credentials or estimated token costs. */
 final class PlatformOpenAiCosts
 {
+    // Keep provider precision until the final micro-USD rounding. The signed
+    // normalized total still fits the existing varchar(100) column.
+    private const USD_SCALE = 64;
     private const CONNECTION = 'clubora.platform_openai_costs_connection';
     private const STATEMENTS = 'clubora.platform_openai_cost_statements';
     private const ORIGIN = 'https://api.openai.com';
@@ -127,19 +130,23 @@ final class PlatformOpenAiCosts
     }
     private function usd(string $value): string
     {
-        abort_unless(strlen($value)<=100 && preg_match('/\A(-?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]{1,2}))?\z/D',$value,$m),502);
-        $digits=$m[2].($m[3]??''); $point=strlen($m[2])+(int)($m[4]??0);
+        abort_unless(strlen($value)<=100 && preg_match('/\A(-?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]{1,4}))?\z/D',$value,$m),502);
+        $digits=$m[2].($m[3]??'');
+        // A zero mantissa is exact at any scale, including e.g. 0E-1000.
+        if (trim($digits,'0')==='') return '0';
+        $point=strlen($m[2])+(int)($m[4]??0);
+        abort_unless($point>=1-self::USD_SCALE && $point<=strlen($digits)+10,502);
         if ($point<0) { $digits=str_repeat('0',-$point).$digits; $point=0; }
         if ($point>strlen($digits)) $digits.=str_repeat('0',$point-strlen($digits));
         $whole=ltrim(substr($digits,0,$point),'0')?:'0'; $fraction=rtrim(substr($digits,$point),'0');
-        abort_unless(strlen($whole)<=10 && strlen($fraction)<=30,502);
+        abort_unless(strlen($whole)<=10 && strlen($fraction)<=self::USD_SCALE,502);
         return (($whole!=='0'||$fraction!=='')?$m[1]:'').$whole.($fraction!==''?'.'.$fraction:'');
     }
     private function add(string $left,string $right): string
     {
         $parts=function (string $value): array {
             $negative=str_starts_with($value,'-'); [$whole,$fraction]=array_pad(explode('.',ltrim($value,'-'),2),2,'');
-            return [$negative,ltrim($whole.str_pad($fraction,30,'0'),'0')?:'0'];
+            return [$negative,ltrim($whole.str_pad($fraction,self::USD_SCALE,'0'),'0')?:'0'];
         };
         [$ln,$l]=$parts($left); [$rn,$r]=$parts($right);
         $same=$ln===$rn;
@@ -152,8 +159,8 @@ final class PlatformOpenAiCosts
             else { $carry=$value<0?-1:0; $result.=($value<0?$value+10:$value); }
         }
         if ($same && $carry) $result.=$carry;
-        $result=str_pad(strrev($result),31,'0',STR_PAD_LEFT);
-        return $this->usd(($ln?'-':'').substr($result,0,-30).'.'.substr($result,-30));
+        $result=str_pad(strrev($result),self::USD_SCALE+1,'0',STR_PAD_LEFT);
+        return $this->usd(($ln?'-':'').substr($result,0,-self::USD_SCALE).'.'.substr($result,-self::USD_SCALE));
     }
     private function micro(string $usd): int
     {

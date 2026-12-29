@@ -85,6 +85,24 @@ final class PlatformOpenAiCostsTest extends TestCase
         $rounded=$this->service->fetch($this->actor,$this->tenant,'2026-11');
         $this->assertSame('0.0000008',$rounded->total_usd); $this->assertSame(1,$rounded->total_microusd);
     }
+    public function test_provider_scientific_zero_and_full_precision_cancel_before_rounding(): void
+    {
+        $this->configure();
+        $amounts=['0E-1000','-0.000E+9999','1.000000500000000000000000000000000000001','-1','-2e-39'];
+        $raw=json_encode($this->page($amounts),JSON_THROW_ON_ERROR);
+        foreach ($amounts as $value) $raw=str_replace('"'.$value.'"',$value,$raw);
+        Http::fake(['https://api.openai.com/v1/organization/projects/proj_synthetic'=>Http::response(['id'=>'proj_synthetic']),
+            'https://api.openai.com/v1/organization/costs*'=>Http::response($raw,200,['Content-Type'=>'application/json'])]);
+        $statement=$this->service->fetch($this->actor,$this->tenant,'2026-11');
+        $this->assertSame('0.0000004'.str_repeat('9',32),$statement->total_usd);
+        $this->assertSame(0,$statement->total_microusd);
+        $this->assertSame(1,$statement->has_credits);
+        foreach (['1e-65','1e9999','1e-9999','-1e10'] as $bad) {
+            $this->fake($this->page([$bad]));
+            $this->assertStatus(502,fn ()=>$this->service->fetch($this->actor,$this->tenant,'2026-11'));
+        }
+    }
+
     public function test_immutable_statement_repeats_deduplicate_and_scope_is_not_token_allocated(): void
     {
         $this->configure(); $this->fake($this->page(['2.5','-0.8']));
