@@ -1,5 +1,11 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## 29.12.2026 – [Nummern im Mitgliederdossier](CLUBUNIO-MEMBER-IDS-20261229.md)
+
+DEV, Stage und PROD erlauben berechtigte Änderungen von SFV-PersonID,
+J&S-Nummer und AHV-Nummer im Reiter «Person». Keine Schema- oder Datenmigration.
+PROD-Release `dd96f4dc6e8d40ebbad452c207792727` über das geprüfte Gate.
+
 ## Website: Vereinsgrössen und Angebotsformular (26.12.2026)
 
 DE/EN-Angebote und Formular berücksichtigen bis 50, 150, 500 und 1’000

@@ -1,5 +1,11 @@
 # ClubUnio migration work packages
 
+## 29.12.2026 – [Nummern im Mitgliederdossier](CLUBUNIO-MEMBER-IDS-20261229.md)
+
+DEV, Stage und PROD erlauben berechtigte Änderungen von SFV-PersonID,
+J&S-Nummer und AHV-Nummer im Reiter «Person». Keine Schema- oder Datenmigration.
+PROD-Release `dd96f4dc6e8d40ebbad452c207792727` über das geprüfte Gate.
+
 ## 27.12.2026 – [Mobiles Backendmenü](CLUBUNIO-MENU-TOUCH-20261227.md)
 
 DEV, Stage und PROD haben das Touch-Scrolling und die schmale Kopfzeile
