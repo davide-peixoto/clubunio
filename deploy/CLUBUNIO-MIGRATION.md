@@ -1,5 +1,12 @@
 # ClubUnio migration work packages
 
+## 30.12.2026 um 03:00 Uhr - [Hostwartung und Paketfreigabe](CLUBUNIO-HOSTS-20261230.md)
+
+Beide Hosts aktualisiert, alle 59 Container wieder in Betrieb. CommonMark
+2.12.2 und Sabre URI 3.1.4 auf DEV, Stage und PROD. Der Wrapper hat die
+Baseline nach erfolgreichem Abgleich aktualisiert. Keine Datenmigration.
+Die beiden zugelassenen ERP-Aufgaben bestanden die neue Restore-Prüfung.
+
 ## 30.12.2026 – [Plattformupdates und OpenAI-Kosten](CLUBUNIO-PLATTFORM-20261230.md)
 
 Der PROD-Kostenabruf hat beide Monate erfolgreich geladen. Keycloak 26.8.4,
