@@ -1,5 +1,12 @@
 # ClubUnio migration work packages
 
+## 30.12.2026 – [Patchbetrieb und Neustartfreigaben](CLUBUNIO-PATCHBETRIEB-20261230.md)
+
+Dienst- und Containerneustarts für geprüfte Patches sind freigegeben.
+Hostneustarts und Migrationen bleiben separat freigabepflichtig. ODBC,
+Node in LibreChat, n8n, beide Tunnel und das ERP-Datenbankimage wurden
+aktualisiert. Keine Migration und kein weiterer Hostneustart.
+
 ## 30.12.2026 um 03:00 Uhr - [Hostwartung und Paketfreigabe](CLUBUNIO-HOSTS-20261230.md)
 
 Beide Hosts aktualisiert, alle 59 Container wieder in Betrieb. CommonMark

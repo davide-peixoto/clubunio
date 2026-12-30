@@ -1,5 +1,12 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## 30.12.2026 – [Patchbetrieb und Neustartfreigaben](CLUBUNIO-PATCHBETRIEB-20261230.md)
+
+Dienst- und Containerneustarts für geprüfte Patches sind freigegeben.
+Hostneustarts und Migrationen bleiben separat freigabepflichtig. ODBC,
+Node in LibreChat, n8n, beide Tunnel und das ERP-Datenbankimage wurden
+aktualisiert. Keine Migration und kein weiterer Hostneustart.
+
 ## 30.12.2026 – [Plattformupdates und OpenAI-Kosten](CLUBUNIO-PLATTFORM-20261230.md)
 
 Der PROD-Kostenabruf hat beide Monate erfolgreich geladen. Keycloak 26.8.4,
