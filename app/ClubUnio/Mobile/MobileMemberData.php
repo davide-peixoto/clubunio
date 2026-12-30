@@ -83,6 +83,13 @@ final class MobileMemberData
             'CanReadInvoices' => !$teamRestricted && (($own && $this->represented($actor, $tenant, $id, 'billing')) || app(MobileAccess::class)->canViewAllInvoices($actor, $tenant)), 'CanReadDocuments' => $documents, 'CanReadIdCard' => !$teamRestricted && (bool) config('clubunio-mobile.native_member_id_card_enabled', false)
                 && in_array('member-id-card-v1', $features, true)
                 && ($own || app(ModulePermissionService::class)->allows($actor, $tenant, 'members', 'view'))];
+        // The shipped app hides invoices for contact-only cards. Keep the minimal
+        // projection and all mutation flags unchanged even when showing the button.
+        if (($mode === 'lead' || $mode === null || $mode === 'full')
+            && app(MobileAccess::class)->leadPlayer($actor, $tenant, $id, $teamId)) {
+            $dto['ContactOnly'] = false;
+            $dto['CanReadInvoices'] = true;
+        }
         if (! $full) { return $dto; }
         if ($representativesEnabled) {
             $dto['Representatives'] = $this->representativeContacts($tenant, $id);

@@ -229,7 +229,7 @@ final class MobileController
 
     public function invoicePdf(Request $r)
     {
-        app(MobileAccess::class)->invoice($this->actor($r), $this->tenant($r), (int) $r->route('invoice'));
+        app(MobileAccess::class)->pdfInvoice($this->actor($r), $this->tenant($r), (int) $r->route('invoice'));
         return app(\App\ClubUnio\Services\InvoicePdfService::class)->open($this->actor($r), $this->tenant($r), (int) $r->route('invoice'), true);
     }
 

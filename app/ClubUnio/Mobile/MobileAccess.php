@@ -66,6 +66,49 @@ final class MobileAccess
         return app(ModulePermissionService::class)->allows($actor, $tenant, 'invoices', 'view');
     }
 
+    /** Current player roster only. A team staff assignment never grants invoice access. */
+    public function leadPlayer(Account $actor, Tenant $tenant, int $member, ?int $team = null): bool
+    {
+        $access = app(MemberAccessService::class);
+        if ($access->membership($actor, $tenant)?->role !== 'technical_lead'
+            || ! app(\App\ClubUnio\Services\ExpenseService::class)->portalAllowed($actor, $tenant)) {
+            return false;
+        }
+
+        $season = app(MobileSeasonScope::class)->current($tenant);
+        if (! $season) return false;
+
+        $players = DB::connection('clubunio')->table('clubora.team_players as p')
+            ->join('clubora.team_seasons as ts', fn ($j) => $j->on('ts.id', '=', 'p.team_season_id')
+                ->on('ts.tenant_id', '=', 'p.tenant_id'))
+            ->where('p.tenant_id', $tenant->id)->where('p.active', true)->where('ts.active', true)
+            ->where('ts.season_id', $season->id)->whereIn('ts.id', $access->responsibleTeams($actor, $tenant))
+            ->when($team !== null, fn ($q) => $q->where('ts.id', $team))
+            ->select('p.member_id');
+
+        return $access->activeMembers($tenant)->whereKey($member)->whereIn('clubora.members.id', $players)->exists();
+    }
+
+    /** Only the member-filtered list and PDF may use this additional read scope. */
+    public function leadReadOnly(Account $actor, Tenant $tenant, int $member): bool
+    {
+        return $this->leadPlayer($actor, $tenant, $member)
+            && ! $this->canViewAllInvoices($actor, $tenant)
+            && ! app(MemberAccessService::class)->represented($actor, $tenant, false, 'billing')->whereKey($member)->exists();
+    }
+
+    public function pdfInvoice(Account $actor, Tenant $tenant, int $id)
+    {
+        $this->enter($actor, $tenant);
+        $query = app(\App\ClubUnio\Services\InvoiceAccessService::class)->visible($actor, $tenant);
+        $member = (int) (clone $query)->whereKey($id)->value('member_id');
+        if ($member && $this->leadReadOnly($actor, $tenant, $member)) {
+            return app(MobileSeasonScope::class)->teams($query, $tenant)->where('member_id', $member)->findOrFail($id);
+        }
+
+        return $this->invoice($actor, $tenant, $id);
+    }
+
     public function invoice(Account $actor, Tenant $tenant, int $id)
     {
         $this->enter($actor, $tenant);
