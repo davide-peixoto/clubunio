@@ -7,6 +7,23 @@ APP=Path('/home/runcloud/webapps/ClubUnioProd')
 PHP='/RunCloud/Packages/php83rc/bin/php'
 GATE='/root/clubunio-svs-production/release-gate/prod-release-svs-gate.py'
 
+def current_credentials():
+    # Keep the deployed values on the owner host. Never pass them as CLI arguments.
+    env = Path('/home/runcloud/webapps/ClubUnioProd/.env')
+    values = {}
+    for line in env.read_text().splitlines():
+        key, sep, val = line.partition('=')
+        if sep and key in ('CLUBUNIO_OWNER_ERPNEXT_API_KEY', 'CLUBUNIO_OWNER_ERPNEXT_API_SECRET'):
+            field = key.removeprefix('CLUBUNIO_OWNER_ERPNEXT_').lower()
+            if field in values:
+                raise ValueError("Duplicate owner credential")
+            val = val.strip()
+            if len(val) >= 2 and val[0] in ("'", '"') and val[-1] == val[0]:
+                val = val[1:-1]
+            values[field] = val
+    return values
+
+
 def main():
  assert os.geteuid()==0;os.umask(0o077);home=Path(__file__).resolve().parent
  command=['/usr/bin/python3',str(Path(__file__).resolve())]
@@ -29,9 +46,9 @@ def main():
  run(['python3','/opt/clubunio-erpnext-prod/backup.py'],timeout=600)
  code="""import json,os,sys,frappe
 p=json.load(sys.stdin);os.chdir('/home/frappe/frappe-bench/sites');frappe.init(site='erp.clubunio.com',sites_path='.');frappe.connect();frappe.set_user('Administrator')
-exec(p['source']);result=configure(p['copy']);frappe.destroy();print('OWNER_PRIVATE_RESULT='+json.dumps(result))
+exec(p['source']);result=configure(p['copy'],p['supplied']);frappe.destroy();print('OWNER_PRIVATE_RESULT='+json.dumps(result))
 """
- data=json.dumps({'source':(home/'configure.py').read_text(),'copy':json.loads((home/'translations.json').read_text())}).encode()
+ data=json.dumps({'source':(home/'configure.py').read_text(),'copy':json.loads((home/'translations.json').read_text()),'supplied':current_credentials()}).encode()
  out=run(['docker','exec','-i','clubunio-erp-prod-backend-1','/home/frappe/frappe-bench/env/bin/python','-c',code],data)
  credentials=json.loads(next(line.split('=',1)[1]for line in out.decode().splitlines()if line.startswith('OWNER_PRIVATE_RESULT=')))
  assert credentials['support_only'] and not credentials['financial_permissions']

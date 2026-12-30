@@ -59,6 +59,15 @@ def new_credentials():
     return {"api_key": secrets.token_hex(12), "api_secret": secrets.token_hex(24)}
 
 
+def matches_api_secret(record, expected):
+    # Frappe 16.69 stores a one-way value. Only the older API is reversible.
+    from frappe.utils import password
+    check = getattr(password, "check_api_secret", None)
+    if check is not None:
+        return check(record.name, expected)
+    return secrets.compare_digest(record.get_password("api_secret"), expected)
+
+
 def create_connector(frappe, site, company, credentials):
     from frappe.permissions import add_user_permission
 
@@ -78,7 +87,7 @@ def create_connector(frappe, site, company, credentials):
     record = frappe.get_doc("User", user)
     if (
         record.api_key != credentials["api_key"]
-        or not secrets.compare_digest(record.get_password("api_secret"), credentials["api_secret"])
+        or not matches_api_secret(record, credentials["api_secret"])
         or not record.enabled
         or {role.role for role in record.roles} != {SERVICE_ROLE}
     ):

@@ -1,5 +1,12 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## 30.12.2026 – [Pi-Stilllegung und Frappe-Migration](CLUBUNIO-FRAPPE-16691.md)
+
+LibreChat, n8n und die zwei zugehörigen Datenbanken sind gesichert und
+auf dem Pi gestoppt. Ollama und MCP laufen weiter. Frappe 16.69.1 und
+pypdf 7.4.2 sind für das Wartungsfenster freigegeben. Die Umstellung
+der laufenden Systeme steht noch aus.
+
 ## 30.12.2026 – [Patchbetrieb und Neustartfreigaben](CLUBUNIO-PATCHBETRIEB-20261230.md)
 
 Dienst- und Containerneustarts für geprüfte Patches sind freigegeben.

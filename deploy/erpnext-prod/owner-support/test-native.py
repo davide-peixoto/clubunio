@@ -7,12 +7,12 @@ def acceptance(p):
     def facts():
         return {t:hashlib.sha256(json.dumps(sorted(json.dumps(dict(r),sort_keys=True,default=str)for r in frappe.db.sql(
             'SELECT '+','.join('`'+c+'`'for c in columns[t])+' FROM `tab'+t+'` WHERE name IN %s',(tuple(names[t])or ('__no_rows__',),),as_dict=True))).encode()).hexdigest()for t in tables}
-    before=facts();exec(p['configure'],globals());credentials=configure(p['copy']);assert facts()==before
+    before=facts();exec(p['configure'],globals());credentials=configure(p['copy'],p.get('supplied'));assert facts()==before
     for t in tables:
         if t!='Comment':assert frappe.db.count(t)==len(names[t]),t
     for row in frappe.db.sql('SELECT reference_doctype FROM `tabComment` WHERE name NOT IN %s',(tuple(names['Comment'])or ('__no_rows__',),),as_dict=True):
         assert row.reference_doctype in ['Role','User','DocType','Custom Field','Custom DocPerm','Translation','Client Script'],row.reference_doctype
-    again=configure(p['copy']);assert again['api_key']==credentials['api_key']and again['api_secret']==credentials['api_secret']
+    again=configure(p['copy'],credentials);assert again['api_key']==credentials['api_key']and again['api_secret']==credentials['api_secret']
     frappe.destroy()
     from frappe.app import application
     from werkzeug.test import Client

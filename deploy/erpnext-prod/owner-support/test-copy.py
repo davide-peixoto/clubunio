@@ -15,6 +15,23 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 ROOT=Path('/opt/clubunio-erpnext-prod')
 IMAGE='clubunio/erpnext-swiss:20261230-16.64.1'
 
+def current_credentials():
+    # Keep the deployed values on the owner host. Never pass them as CLI arguments.
+    env = Path('/home/runcloud/webapps/ClubUnioProd/.env')
+    values = {}
+    for line in env.read_text().splitlines():
+        key, sep, val = line.partition('=')
+        if sep and key in ('CLUBUNIO_OWNER_ERPNEXT_API_KEY', 'CLUBUNIO_OWNER_ERPNEXT_API_SECRET'):
+            field = key.removeprefix('CLUBUNIO_OWNER_ERPNEXT_').lower()
+            if field in values:
+                raise ValueError("Duplicate owner credential")
+            val = val.strip()
+            if len(val) >= 2 and val[0] in ("'", '"') and val[-1] == val[0]:
+                val = val[1:-1]
+            values[field] = val
+    return values
+
+
 def main():
     assert os.geteuid()==0;os.umask(0o077)
     home=Path(__file__).resolve().parent;log=(home/'qa-private.log').open('ab')
@@ -48,7 +65,7 @@ for name in ['logs','public','private']:(site/name).mkdir()
 os.chdir(str(base));frappe.init(site=p['site'],sites_path=str(base));frappe.connect()
 exec(p['test']);proof=acceptance(p);frappe.destroy();print('CLUBUNIO_QA_RESULT='+json.dumps(proof))
 """
-        payload=json.dumps({'site':site,'config':config,'configure':(home/'configure.py').read_text(),'copy':json.loads((home/'translations.json').read_text()),'test':(home/'test-native.py').read_text()}).encode()
+        payload=json.dumps({'site':site,'config':config,'configure':(home/'configure.py').read_text(),'copy':json.loads((home/'translations.json').read_text()),'supplied':current_credentials(),'test':(home/'test-native.py').read_text()}).encode()
         output=run(['docker','run','--rm','-i','--name',container,'--network',network,'--memory=1500m','--cpus=1.5','--mount','type=volume,source='+volume+',target=/home/frappe/frappe-bench/sites',IMAGE,'/home/frappe/frappe-bench/env/bin/python','-c',code],payload,1200)
         log.write(output);log.flush()
         proof=json.loads(next(x[len('CLUBUNIO_QA_RESULT='):]for x in output.decode().splitlines()if x.startswith('CLUBUNIO_QA_RESULT=')))

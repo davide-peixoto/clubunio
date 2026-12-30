@@ -4,7 +4,20 @@ import secrets
 USER='owner-interface@clubunio.com'
 ROLE='ClubUnio Owner Interface'
 
-def configure(copy):
+def existing_secret(user, supplied):
+    from frappe.utils import password
+    check = getattr(password, "check_api_secret", None)
+    if check is None:
+        return user.get_password("api_secret")
+    if not supplied or supplied.get("api_key") != user.api_key:
+        raise ValueError("Existing owner credentials required")
+    secret = supplied.get("api_secret")
+    if not secret or not check(user.name, secret):
+        raise ValueError("Owner secret does not match. No key rotated.")
+    return secret
+
+
+def configure(copy, supplied=None):
     import frappe
     from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
     frappe.set_user('Administrator')
@@ -39,7 +52,7 @@ def configure(copy):
     if not user.api_key:
         from frappe.core.doctype.user.user import generate_keys
         secret=generate_keys(USER)['api_secret'];user.reload()
-    else:secret=user.get_password('api_secret')
+    else:secret=existing_secret(user, supplied)
     for language,values in copy.items():
         for source,target in values.items():
             found=frappe.db.get_value('Translation',{'language':language,'source_text':source})

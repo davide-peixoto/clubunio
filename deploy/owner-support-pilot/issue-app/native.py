@@ -56,7 +56,13 @@ creds = {}
 for env in ("dev", "stage"):
     user = frappe.get_doc("User", f"owner-interface-{env}@example.invalid")
     check(user.user_type == "Website User" and user.enabled, "API privilege drift")
-    creds[env] = {"Authorization": "token " + user.api_key + ":" + user.get_password("api_secret")}
+    # This disposable DB has synthetic users. Capture the generated secret once.
+    check(frappe.conf.db_host == "qa-db" and frappe.conf.db_name.startswith("cu_owner_app_"), "Not a clone")
+    from frappe.core.doctype.user.user import generate_keys
+    keys = generate_keys(user.name)
+    user.reload()
+    creds[env] = {"Authorization": "token " + user.api_key + ":" + keys["api_secret"]}
+frappe.db.commit()
 frappe.destroy()
 
 
