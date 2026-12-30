@@ -10,7 +10,7 @@ import sys
 HOME = Path("/root/clubunio-releases/owner-jobs89-20261226")
 SITE = "erp-dev.clubunio.com"
 CONTAINER = "clubunio-erp-dev-backend-1"
-IMAGE = "sha256:768bac87428c5c54b290afde087fee889b1da432c34f3440febe72fe32a9f045"
+IMAGE = "sha256:634eca3efe63481e02b11e4b360dcd890858bd3b532a3cf8535160ad321193ff"
 SCHEDULE = {"counts":"*-*-* 05:41:00 Europe/Zurich", "preferences":"*-*-* *:17:00 Europe/Zurich"}
 UNITS = Path("/etc/systemd/system")
 BASE = "clubunio-owner-safe-"

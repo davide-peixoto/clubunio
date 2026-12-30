@@ -5,7 +5,7 @@
 Der PROD-Kostenabruf hat beide Monate erfolgreich geladen. Keycloak 26.8.4,
 Redis 8.6.10, ERPNext 16.64.1 und Frappe 16.68.0 sind aktiv. Kein Wechsel des
 ClubUnio-Schemas. ERP separat migriert und die Socket.IO-Verbindung korrigiert.
-Die Hostwartung um 03:00 Uhr Schweizer Zeit ist separat zu prüfen.
+Die [Hostwartung um 03:00 Uhr](deploy/CLUBUNIO-HOSTS-20261230.md) ist abgeschlossen.
 
 ## 29.12.2026 – [Livewire-Sicherheitsrelease und Paketprüfung](deploy/CLUBUNIO-PATCHES-20261229.md)
 

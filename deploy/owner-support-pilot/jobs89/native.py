@@ -27,7 +27,11 @@ frappe.connect()
 require(frappe.conf.db_host == "qa-db" and frappe.conf.mute_emails and frappe.conf.pause_scheduler)
 jobs = frappe.get_all("Scheduled Job Type", fields=["name","method","frequency","cron_format","stopped"],
                       order_by="method")
-require(len(jobs) == 89 and all(not j.stopped for j in jobs))
+require(len(jobs) == 91 and all(not j.stopped for j in jobs))
+schedule = {row.method: (row.frequency, row.cron_format or "") for row in jobs}
+require(len(schedule) == len(jobs))
+require(ctx["hashlib"].sha256(json.dumps(schedule, sort_keys=True).encode()).hexdigest()
+        == "3f845769cd8b0dd0e1b838c0b665e865c442545459c5e4ed808d381fa0ec7527")
 for j in jobs:
     try:
         j.due = bool(frappe.get_doc("Scheduled Job Type", j.name).is_event_due())

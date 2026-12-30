@@ -3481,16 +3481,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.12.1",
+            "version": "2.12.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "1cefa9bbe9a6776f00e7bfdd850ebbac6c8b6ab9"
+                "reference": "debac104e997bfb9b4fa1d259ad0017fa71df393"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/1cefa9bbe9a6776f00e7bfdd850ebbac6c8b6ab9",
-                "reference": "1cefa9bbe9a6776f00e7bfdd850ebbac6c8b6ab9",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/debac104e997bfb9b4fa1d259ad0017fa71df393",
+                "reference": "debac104e997bfb9b4fa1d259ad0017fa71df393",
                 "shasum": ""
             },
             "require": {
@@ -3580,8 +3580,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-29T05:16:52+00:00",
-            "published-time": "2026-12-29T05:23:37+00:00"
+            "time": "2026-12-30T00:21:53+00:00",
+            "published-time": "2026-12-30T00:29:10+00:00"
         },
         {
             "name": "league/config",
@@ -6593,16 +6593,16 @@
         },
         {
             "name": "sabre/uri",
-            "version": "3.1.3",
+            "version": "3.1.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sabre-io/uri.git",
-                "reference": "95a5a34f83b68163e99a0335f95106239eed6c61"
+                "reference": "f1ec853f2cca8981dc1031df455447083be11fce"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sabre-io/uri/zipball/95a5a34f83b68163e99a0335f95106239eed6c61",
-                "reference": "95a5a34f83b68163e99a0335f95106239eed6c61",
+                "url": "https://api.github.com/repos/sabre-io/uri/zipball/f1ec853f2cca8981dc1031df455447083be11fce",
+                "reference": "f1ec853f2cca8981dc1031df455447083be11fce",
                 "shasum": ""
             },
             "require": {
@@ -6650,8 +6650,8 @@
                 "issues": "https://github.com/sabre-io/uri/issues",
                 "source": "https://github.com/fruux/sabre-uri"
             },
-            "time": "2026-12-28T07:21:51+00:00",
-            "published-time": "2026-12-28T07:23:11+00:00"
+            "time": "2026-12-29T23:28:59+00:00",
+            "published-time": "2026-12-29T23:29:51+00:00"
         },
         {
             "name": "sabre/vobject",

@@ -1,7 +1,7 @@
 # Plattformwartung vom 30.12.2026
 
 Ergänzung zum [Livewire-Release vom 29.12.](CLUBUNIO-PATCHES-20261229.md).
-Der Stand betrifft die aktiven ClubUnio-Dienste. Hostpakete und Neustart folgen im separaten Wartungsfenster. Keine Zahlungen und keine Übernahme von Altdaten.
+Der Stand betrifft die aktiven ClubUnio-Dienste. Die [Hostwartung](CLUBUNIO-HOSTS-20261230.md) ist dokumentiert. Keine Zahlungen und keine Übernahme von Altdaten.
 
 ## OpenAI-Kosten
 
@@ -50,4 +50,4 @@ Für den zweiten Kostenfix bestanden 3’112 Offline-Tests mit 165’622 Asserti
 
 Bei der ergänzenden einstündigen Protokollstichprobe auf dem VPS gab es fehlgeschlagene SSH-Passwortversuche und keine erfolgreiche SSH-Passwortanmeldung. Keycloak protokollierte unter anderem ungültige Anfragen, Token und unbekannte Benutzer. Die Stichprobe und die [vorherige Protokollprüfung](CLUBUNIO-PATCHES-20261229.md) liefern keinen bestätigten Missbrauch. Sie schliessen einen früheren Zugriff nicht aus.
 
-**Hostwartung.** Einmalig am 30.12. um 03:00 Uhr Europe/Zurich, zuerst Pi, dann VPS. Für die zwei flüchtigen QA-Datenbanken ist vor dem Pi-Neustart die RAM-Sicherung des Wartungsprozesses erforderlich. Nach der neuen Boot-ID Wiederherstellung prüfen. Gestoppte Rückfallcontainer mit Suffix `-before-30dec` nicht starten. Laufende Dienste und manuell gestartete Container mit dem Ausgangsbestand vergleichen. Danach auch ERP-Synchronisation, Socket.IO, Keycloak, Datenbanken, pgAdmin, KI-Dienste und OpenAI-Timer prüfen. Die Ausführung und das Ergebnis der Hostwartung stehen separat aus.
+**Hostwartung.** Einmalig am 30.12. um 03:00 Uhr Europe/Zurich, zuerst Pi, dann VPS. Für die zwei flüchtigen QA-Datenbanken ist vor dem Pi-Neustart die RAM-Sicherung des Wartungsprozesses erforderlich. Nach der neuen Boot-ID Wiederherstellung prüfen. Gestoppte Rückfallcontainer mit Suffix `-before-30dec` nicht starten. Laufende Dienste und manuell gestartete Container mit dem Ausgangsbestand vergleichen. Danach auch ERP-Synchronisation, Socket.IO, Keycloak, Datenbanken, pgAdmin, KI-Dienste und OpenAI-Timer prüfen. Beide Hosts sind wieder online.

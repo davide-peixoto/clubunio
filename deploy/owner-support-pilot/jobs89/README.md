@@ -2,7 +2,28 @@
 
 26.12.2026 · [Einzelprüfung aller 89 Methoden](matrix.md) · [Voraussetzungen der Hintergrunddienste](../queue-fix/README.md)
 
-## Aktive Auswahl
+## Stand 30.12.2026 nach dem Imagewechsel
+
+Die Positivliste bleibt auf counts und preferences beschränkt. Der neue
+Restore prüft Anzahl, Eindeutigkeit und den SHA-256 der vollständigen
+Zuordnung von Methoden zu Frequenz und Cron-Ausdruck. 91 Registrierungen,
+davon 89 gesperrt. Die bisherige Matrix dokumentiert den 26.12.
+87 Methoden einschliesslich der beiden erlaubten haben unveränderte Takte.
+Entfallen sind rename_gle_sle_docs und repost_incorrect_valuation_entries.
+
+| Neue Methode | Takt | Grund der Sperre |
+| --- | --- | --- |
+| erpnext.stock.stock_ledger_audit.audit_stock_ledger_entries | Weekly | Lagerprüfungen einreihen |
+| frappe.flow.knowledge.ingest.sync_due_sources | Daily | Quellen importieren |
+| frappe.flow.triggers.dispatch_scheduled | 0/5 * * * * | Flows auslösen |
+| frappe.integrations.frappe_providers.trial_feedback.retry_pending_feedback | Hourly | Externe Zustellung wiederholen |
+
+Alle vier blieben im Restore und im Betrieb gesperrt. Der neue Nachweis
+stammt aus einer frischen verschlüsselten Sicherung. Die beiden zugelassenen
+Methoden bestanden je zwei Testläufe mit unveränderten Quelltextprüfungen
+sowie die anschliessenden systemd-Einzelläufe. [Wartungsbeleg](../../CLUBUNIO-HOSTS-20261230.md).
+
+## Historischer Stand vom 26.12.2026
 
 Die gemeinsame Test-Site `erp-dev.clubunio.com` nutzt je einen eigenen
 systemd-Timer für zwei native Frappe-Methoden. Die übrigen 87 bleiben gesperrt.

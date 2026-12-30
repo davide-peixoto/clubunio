@@ -13,8 +13,8 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 SITE = "erp-dev.clubunio.com"
 HOME = Path("/root/clubunio-releases/owner-jobs89-20261226")
-IMAGE = "clubunio-erp-dev:issue-1.0.0"
-PIN = "sha256:768bac87428c5c54b290afde087fee889b1da432c34f3440febe72fe32a9f045"
+IMAGE = "clubunio-erp-dev:patch-20261230"
+PIN = "sha256:634eca3efe63481e02b11e4b360dcd890858bd3b532a3cf8535160ad321193ff"
 
 
 def check(ok):
@@ -63,7 +63,7 @@ def main():
                "--env-file", str(envfile), "--tmpfs", "/var/lib/mysql:rw,size=1073741824", "--memory=1536m",
                "mariadb:11.8", "--innodb-buffer-pool-size=128M", "--skip-log-bin", "--innodb-flush-log-at-trx-commit=2")
         docker("run", "--rm", "-d", "--name", redis, "--network", name, "--network-alias", "qa-redis",
-               "--memory=128m", "redis:8.6-alpine", "redis-server", "--save", "", "--appendonly", "no")
+               "--memory=128m", "redis:8.6.10-alpine", "redis-server", "--save", "", "--appendonly", "no")
         for _ in range(90):
             if subprocess.run(["docker", "exec", db, "healthcheck.sh", "--connect", "--innodb_initialized"],
                               capture_output=True).returncode == 0:
@@ -80,7 +80,7 @@ def main():
                         data=json.dumps([config, (HOME / "execute.py").read_text()]).encode())
         check(b"CU_NATIVE_OK" in output)
         inventory = next(l[10:] for l in output.splitlines() if l.startswith(b"INVENTORY="))
-        check(len(json.loads(inventory)) == 89)
+        check(len(json.loads(inventory)) == 91)
         (HOME / "inventory.json").write_bytes(inventory)
         evidence = {"image": image, "backup_sha256": proof["sha256"], "site": SITE,
                     "execute": hashlib.sha256((HOME / "execute.py").read_bytes()).hexdigest()}
