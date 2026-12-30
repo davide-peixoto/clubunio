@@ -10,7 +10,7 @@ import subprocess
 ROOT = Path("/opt/clubunio-erp-stage-264")
 WEB = "clubunio-erp-stage-264-web-1"
 SITE = "club-6cb48bac5be54fec9156b7161920c40f.erp-stage.internal"
-ORIGINAL = "fa6e9858262c0e197b2b3a31561d12abd3df9d7c345227c10e2d11023ee8b03f"
+ORIGINAL = "045a792f864396475968a5462b80167f88a4b90f361e0c4352e991957d5c28a7"
 BEFORE = '''        OFFICE_ROLE: {
             **lookups, **drafts,
             **{doctype: {"read", "select", "create", "write", "print"} for doctype in INVOICE_DOCTYPES},
@@ -40,10 +40,10 @@ frappe.destroy()
 """ % SITE
 
 
-COMPOSE_SHA = "ac2ed49558a36b5d1a5ac45e7cc8a01eff95e180e38a1939ee90b67aac08f59e"
+COMPOSE_SHA = "70400c07ad7bd3f9676d4d31c497d605461393c7c0509c6bc42a546257a32284"
 PREPARE_SHA = {
-    "bd4d73ac59e5c588cea4b3e435037cab5c2224aca7e1062707d37b7e7777133d",
-    "5fcc0cb1d0aade0799d72d466b56ac6c1e66726cdbe210663eb2859387abffbc",
+    "c4990c5e197451275363f0aa62c97884adafb27ca634abe2a81e5996c1ed6f91",  # Pi
+    "31f747784ac7f0ca4f7e0ba56f0a1cf46a0b6aa24b9c87293249b252e2387ebe",  # portable import
 }
 OLD_ENV = "      PYTHONPATH: /opt/clubunio/frappe-app\n"
 NEW_ENV = OLD_ENV + "      FRAPPE_REDIS_CACHE: redis://redis:6379/14\n      FRAPPE_REDIS_QUEUE: redis://redis:6379/15\n"

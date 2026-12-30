@@ -38,14 +38,14 @@ def main():
         password = secrets.token_hex(32)
         admin = secrets.token_urlsafe(36)
         (ROOT/'credentials.json').write_text(json.dumps({'site': DOMAIN, 'user': 'Administrator', 'password': admin}))
-        (ROOT/'.env').write_text('ERPNEXT_VERSION=v16.64.1\nDB_PASSWORD='+password+'\nPULL_POLICY=missing\n')
+        (ROOT/'.env').write_text('ERPNEXT_VERSION=v16.64.2\nDB_PASSWORD='+password+'\nPULL_POLICY=missing\n')
         run(['apt-get','install','-y','--no-install-recommends','docker.io','docker-compose-v2','certbot'])
         run(['systemctl','enable','--now','docker'])
         compose = ['docker','compose','--project-name','clubunio-erp-prod']
         for name in FILES: compose += ['-f', name]
         run(compose+['config','--quiet'])
         images = json.loads((release/'images.expected.json').read_text())
-        lock = {'services':{name:{'image':images['frappe/erpnext:v16.64.1']} for name in ['configurator','backend','frontend','websocket','queue-short','queue-long','scheduler']}}
+        lock = {'services':{name:{'image':images['frappe/erpnext:v16.64.2']} for name in ['configurator','backend','frontend','websocket','queue-short','queue-long','scheduler']}}
         lock['services'].update({'db':{'image':images['mariadb:11.8']},'redis-cache':{'image':images['redis:8.6-alpine']},'redis-queue':{'image':images['redis:8.6-alpine']}})
         (ROOT/'images.lock.json').write_text(json.dumps(lock,indent=2))
         compose += ['-f','images.lock.json']
@@ -76,7 +76,7 @@ def main():
         images=json.loads((release/'images.expected.json').read_text())
         installed=json.loads((ROOT/'images.lock.json').read_text())
         assert installed['services']['db']['image']==images['mariadb:11.8']
-        assert installed['services']['backend']['image']==images['frappe/erpnext:v16.64.1']
+        assert installed['services']['backend']['image']==images['frappe/erpnext:v16.64.2']
         assert json.loads(run(['curl','-fsS','-H','Host: '+DOMAIN,'http://127.0.0.1:18080/api/method/ping']))['message']=='pong'
     acme=Path('/opt/clubunio-erpnext-acme');acme.mkdir(mode=0o755,exist_ok=True)
     acme.chmod(0o755)

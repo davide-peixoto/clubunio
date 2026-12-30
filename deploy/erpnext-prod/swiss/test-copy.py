@@ -13,7 +13,7 @@ import uuid
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 ROOT=Path('/opt/clubunio-erpnext-prod')
-IMAGE='clubunio/erpnext-swiss:20261230-16.64.1'
+IMAGE='clubunio-local/frappe-swiss:16.69.1-301226'
 
 def main():
     assert os.geteuid()==0;os.umask(0o077)

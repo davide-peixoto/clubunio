@@ -23,7 +23,7 @@ def probe(site, state):
         for x in files:assert len(archive.extractfile(x).read())==x.size
         print('file archive verified',len(files))
     image=e.run('docker','inspect','--format','{{.Image}}','clubunio-erp-prod-db-1').decode().strip()
-    assert image=='sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24'
+    assert image=='sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8'
     name='cu-erp-restore-'+uuid.uuid4().hex
     env=dict(os.environ,MARIADB_ROOT_PASSWORD=os.urandom(32).hex())
     cid=subprocess.check_output(['docker','run','--name',name,'-d','--network','none','--memory=1g','--memory-swap=1g','--cpus=1','--tmpfs','/var/lib/mysql:size=600m','-e','MARIADB_ROOT_PASSWORD','-e','MARIADB_DATABASE=qa',image,'--bind-address=127.0.0.1','--event-scheduler=OFF'],env=env).decode().strip()

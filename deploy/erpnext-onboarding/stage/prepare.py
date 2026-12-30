@@ -2,7 +2,7 @@
 import json, os, secrets, subprocess, sys, shutil, uuid
 from pathlib import Path
 
-IMAGE = "sha256:b1d6ea530584648368aa4bfeda933225e40ee44403f50002c464e753db5da454"
+IMAGE = "sha256:719b8776927168223d83d3e3e42e7253411abe7ea410c1f682354f94c6553b31"
 BASE = Path("/opt/clubunio-erp-stage-253/package")
 HERE = Path(__file__).resolve().parent
 
@@ -45,6 +45,15 @@ def prepare(job):
             content = content.replace("clubs.erp-dev.clubunio.com","erp-stage.internal")
         if name == "provision.py":
             content = content.replace('"environment": "dev"', '"environment": "stage"')
+        if tenant == 264 and name in ("compose.yaml", "permissions.py"):
+            import hashlib
+            sha, old, new = {
+                "compose.yaml": ('70400c07ad7bd3f9676d4d31c497d605461393c7c0509c6bc42a546257a32284', '      PYTHONPATH: /opt/clubunio/frappe-app\n', '      PYTHONPATH: /opt/clubunio/frappe-app\n      FRAPPE_REDIS_CACHE: redis://redis:6379/14\n      FRAPPE_REDIS_QUEUE: redis://redis:6379/15\n'),
+                "permissions.py": ('045a792f864396475968a5462b80167f88a4b90f361e0c4352e991957d5c28a7', '        OFFICE_ROLE: {\n            **lookups, **drafts,\n            **{doctype: {"read", "select", "create", "write", "print"} for doctype in INVOICE_DOCTYPES},\n            "Bank Account": {"read", "select"},\n        },', '        OFFICE_ROLE: {\n            **lookups,\n            **{doctype: {"read", "select"} for doctype in (*MASTER_DOCTYPES, *INVOICE_DOCTYPES)},\n            "Bank Account": {"read", "select"},\n        },'),
+            }[name]
+            if hashlib.sha256(content.encode()).hexdigest() != sha or content.count(old) != 1:
+                raise ValueError("Stage 264 operator template changed")
+            content = content.replace(old, new)
         (package/name).write_text(content)
     app = package/"frappe-app/clubunio_accounting"
     app.mkdir(parents=True,exist_ok=True)

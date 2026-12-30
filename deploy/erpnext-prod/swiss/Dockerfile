@@ -1,4 +1,4 @@
-FROM frappe/erpnext@sha256:2556493fff75a15476bd2f6c3bfd5d443bac28dbd7cee5b5aa91cf43a2e9fdc4
+FROM frappe/erpnext@sha256:fe348cace65fb7d28a0b774d7df57007cec03d2ab3056ffd6c9907af00fb7de6
 USER root
 COPY --chown=frappe:root vendor/ /home/frappe/frappe-bench/apps/swiss_accounting_software/
 COPY policy/ /opt/clubunio-swiss-policy/

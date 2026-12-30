@@ -4,8 +4,8 @@
 
 LibreChat, n8n und die zwei zugehörigen Datenbanken sind gesichert und
 auf dem Pi gestoppt. Ollama und MCP laufen weiter. Frappe 16.69.1 und
-pypdf 7.4.2 sind für das Wartungsfenster freigegeben. Die Umstellung
-der laufenden Systeme steht noch aus.
+pypdf 7.4.2 sind auf allen zehn Sites aktiv. Die acht ERP-Sites laufen
+mit ERPNext 16.64.2. Die einmalige Freigabe ist abgeschlossen.
 
 ## 30.12.2026 – [Patchbetrieb und Neustartfreigaben](deploy/CLUBUNIO-PATCHBETRIEB-20261230.md)
 
@@ -17,7 +17,7 @@ aktualisiert. Keine Migration und kein weiterer Hostneustart.
 ## 30.12.2026 – [Plattformupdates und OpenAI-Kosten](deploy/CLUBUNIO-PLATTFORM-20261230.md)
 
 Der PROD-Kostenabruf hat beide Monate erfolgreich geladen. Keycloak 26.8.4,
-Redis 8.6.10, ERPNext 16.64.1 und Frappe 16.68.0 sind aktiv. Kein Wechsel des
+Redis 8.6.10, ERPNext 16.64.1 und Frappe 16.68.0 waren der Zwischenstand. Kein Wechsel des
 ClubUnio-Schemas. ERP separat migriert und die Socket.IO-Verbindung korrigiert.
 Die [Hostwartung um 03:00 Uhr](deploy/CLUBUNIO-HOSTS-20261230.md) ist abgeschlossen.
 

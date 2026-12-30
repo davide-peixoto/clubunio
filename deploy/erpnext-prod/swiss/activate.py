@@ -10,7 +10,7 @@ import urllib.request
 
 ROOT=Path('/opt/clubunio-erpnext-prod')
 GATE='/root/clubunio-svs-production/release-gate/prod-release-svs-gate.py'
-IMAGE='clubunio/erpnext-swiss:20261230-16.64.1'
+IMAGE='clubunio-local/frappe-swiss:16.69.1-301226'
 SERVICES=['configurator','backend','frontend','websocket','queue-short','queue-long','scheduler']
 
 def main():
@@ -31,7 +31,7 @@ def main():
     assert image_id==proof['image_id']
     compose=json.loads((ROOT/'compose-command.json').read_text())
     lock_path=ROOT/'images.lock.json';old=lock_path.read_bytes();lock=json.loads(old)
-    assert all(lock['services'][s]['image'] == 'frappe/erpnext@sha256:2556493fff75a15476bd2f6c3bfd5d443bac28dbd7cee5b5aa91cf43a2e9fdc4' for s in SERVICES)
+    assert all(lock['services'][s]['image'] == 'frappe/erpnext@sha256:fe348cace65fb7d28a0b774d7df57007cec03d2ab3056ffd6c9907af00fb7de6' for s in SERVICES)
     before={s:json.loads(run(['docker','inspect','clubunio-erp-prod-'+s+'-1']))[0]['Image']for s in ['db','redis-cache','redis-queue']}
     run(['/usr/bin/python3',str(ROOT/'backup.py')])
     (home/'backup-before.json').write_bytes(Path('/root/clubunio-backups/erpnext-prod/latest.json').read_bytes())

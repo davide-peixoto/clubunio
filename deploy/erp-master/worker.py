@@ -4,10 +4,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PINS = {
-    "stage": ("svs-pi-server", "6d23699fcab361aa59572f06b684f2434351eb9af0c4ae2391fd73a22234cff8",
+    "stage": ("svs-pi-server", "719b8776927168223d83d3e3e42e7253411abe7ea410c1f682354f94c6553b31",
               "2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8"),
-    "prod": ("vps", "f5e17f32a4bd6a19543019fa3e5078c79ad8d8dd83bd42a2808ab5bcefa4a7b2",
-             "f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24"),
+    "prod": ("vps", "2a708debe69d63932f5217b8a9c63172f8e59b46312128be587cf1b9ef7576e0",
+             "2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8"),
 }
 
 

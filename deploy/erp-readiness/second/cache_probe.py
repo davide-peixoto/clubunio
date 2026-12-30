@@ -7,7 +7,7 @@ import subprocess
 
 ROOT=Path("/opt/clubunio-erp-stage-264")
 WEB=ROOT.name+"-web-1"
-IMAGE="sha256:b1d6ea530584648368aa4bfeda933225e40ee44403f50002c464e753db5da454"
+IMAGE="sha256:719b8776927168223d83d3e3e42e7253411abe7ea410c1f682354f94c6553b31"
 CHECK="""
 import os, sys
 import frappe
