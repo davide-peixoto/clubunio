@@ -90,6 +90,11 @@ Exporte über neue Schreibvorgänge spielen. Kein isolierter Image-Rückwechsel.
 
 ### Betriebsprüfung und Besonderheiten
 
+Die [beiden separaten Pi-Timer](owner-support-pilot/jobs89/README.md)
+prüften zunächst noch die frühere Image-ID. Die nachgezogene Korrektur
+bestand am 30.12. um 17:39 Uhr die Live-Prüfung. Diese Timer bei künftigen
+Imagewechseln zusammen mit den Workern prüfen.
+
 - DEV-Scheduler und Socket.IO reagierten zunächst nicht auf das reguläre
   Stoppsignal. Die Vorprüfungen stellten den Ausgangszustand vor jedem
   erneuten Anlauf wieder her. Nur der inaktive Scheduler wurde mit SIGINT

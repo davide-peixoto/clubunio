@@ -13,8 +13,8 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 SITE = "erp-dev.clubunio.com"
 HOME = Path("/root/clubunio-releases/owner-jobs89-20261226")
-IMAGE = "clubunio-erp-dev:patch-20261230"
-PIN = "sha256:634eca3efe63481e02b11e4b360dcd890858bd3b532a3cf8535160ad321193ff"
+IMAGE = "clubunio-local/frappe-cu-owner-issue:16.69.1-301226"
+PIN = "sha256:0e47b0d121a3755cef61bdd26b6fb6bf02650a7f6ae79d0ae66021e7faf048f4"
 
 
 def check(ok):
@@ -61,9 +61,9 @@ def main():
         docker("network", "create", "--internal", name)
         docker("run", "--rm", "-d", "--name", db, "--network", name, "--network-alias", "qa-db",
                "--env-file", str(envfile), "--tmpfs", "/var/lib/mysql:rw,size=1073741824", "--memory=1536m",
-               "mariadb:11.8", "--innodb-buffer-pool-size=128M", "--skip-log-bin", "--innodb-flush-log-at-trx-commit=2")
+               "mariadb@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8", "--innodb-buffer-pool-size=128M", "--skip-log-bin", "--innodb-flush-log-at-trx-commit=2")
         docker("run", "--rm", "-d", "--name", redis, "--network", name, "--network-alias", "qa-redis",
-               "--memory=128m", "redis:8.6.10-alpine", "redis-server", "--save", "", "--appendonly", "no")
+               "--memory=128m", "redis@sha256:5624857f9a20b7d187dcf8d14b2aa7a5e4bf853ffb8658ceb83b6dfa74d6ab22", "redis-server", "--save", "", "--appendonly", "no")
         for _ in range(90):
             if subprocess.run(["docker", "exec", db, "healthcheck.sh", "--connect", "--innodb_initialized"],
                               capture_output=True).returncode == 0:

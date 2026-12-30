@@ -1,5 +1,11 @@
 # ClubUnio migration work packages
 
+## 30.12.2026 – [ERP-Hintergrundaufgaben auf dem Pi](owner-support-pilot/jobs89/README.md)
+
+Nach dem Wechsel auf Frappe 16.69.1 sind die Anzeigezähler und
+Ansichtseinstellungen der gemeinsamen DEV- und Stage-Site erneut geprüft.
+Beide Jobs liefen erfolgreich. Die regulären Zeiten bleiben unverändert.
+
 ## 30.12.2026 – [Pi-Stilllegung und Frappe-Migration](CLUBUNIO-FRAPPE-16691.md)
 
 LibreChat, n8n und die zwei zugehörigen Datenbanken sind gesichert und

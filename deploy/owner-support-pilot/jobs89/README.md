@@ -2,7 +2,49 @@
 
 26.12.2026 · [Einzelprüfung aller 89 Methoden](matrix.md) · [Voraussetzungen der Hintergrunddienste](../queue-fix/README.md)
 
-## Stand 30.12.2026 nach dem Imagewechsel
+## 30.12.2026 um 17:39 Uhr – Freigabe für Frappe 16.69.1
+
+Nach der [Frappe-Migration](../../CLUBUNIO-FRAPPE-16691.md) erwarteten
+Timer und Wiederherstellungsprobe noch das vorherige Image. Die Prüfung
+stoppte `preferences` um 16:17 und 17:17 Uhr vor der Ausführung.
+`counts` verwendet dieselbe Prüfung und war erst am Folgetag wieder fällig.
+Auf Betreiberauftrag wurde die Korrektur einmalig vorgezogen.
+
+- Beide Skripte verwenden jetzt die geprüfte DEV-Image-ID
+  `sha256:0e47b0d121a3755cef61bdd26b6fb6bf02650a7f6ae79d0ae66021e7faf048f4`.
+  Die isolierte Probe verwendet die MariaDB- und Redis-Digests des Pi.
+- Eine frische, verschlüsselte Sicherung der DEV-Site wurde in einem
+  internen Docker-Netz wiederhergestellt. Alle 91 Zeitpläne und die
+  Quelltext-Hashes der beiden Methoden stimmten überein. Beide Methoden
+  bestanden je zwei Durchläufe mit Testdaten. Ein unbekannter Auftrag
+  wurde abgewiesen. Die anderen 89 Methoden bleiben gesperrt.
+- Bei pausierten Einzeltimern wurden Runner, Restore-Skript, Inventar und
+  Beleg gemeinsam erneuert. Die systemd-Units, `execute.py`, `native.py`
+  und die allgemeine Scheduler-Pause blieben unverändert.
+- Die beiden Einzelläufe auf dem Pi endeten mit Exit-Code 0. Das Journal
+  bestätigte `counts OK` um 17:39:45 und `preferences OK` um 17:39:49 CET.
+  Alle 31 Einstellungsdatensätze blieben erhalten. Beide Cachewerte stimmten
+  mit der Datenbank überein. Mailwarteschlange und Schedulerprotokoll blieben
+  leer. Beide Timer waren aktiv und für den Systemstart eingerichtet.
+  Alle 46 laufenden Container behielten ihre IDs. DEV, Stage, ERP-Ping
+  und Socket.IO antworteten über HTTPS mit Status 200.
+
+Der private Beleg und die Vorversionen liegen auf dem Pi unter
+`/root/clubunio-releases/cu-301226-1737-owner-jobs/`. Bei einem Rückwechsel
+die Einzeltimer anhalten und die vier zusammengehörigen Dateien aus
+`before/` wiederherstellen. Der alte Beleg sperrt das neue Image.
+Erst mit passendem Restore-Beleg die Timer wieder aktivieren.
+Keine Einstellungsdaten zurückspielen.
+
+Bei jedem Wechsel des ERP-DEV-Images die beiden Image-Bindungen und die
+Restore-Abhängigkeiten vorab abgleichen. Im Verzeichnis `jobs89` mit
+Python 3.11+ und `cryptography` zuerst `python3 -B -m unittest test_timer`
+ausführen. Auf dem Pi eine neue Sicherung isoliert prüfen, die Zeitpläne
+abgleichen und den neuen Beleg zusammen mit dem Runner übernehmen.
+Anschliessend `timer.py verify`, beide Einzelläufe und das Journal prüfen.
+Ein laufender Container allein belegt die Funktion der Timer nicht.
+
+## Frühere Prüfung vom 30.12.2026 vor Frappe 16.69.1
 
 Die Positivliste bleibt auf counts und preferences beschränkt. Der neue
 Restore prüft Anzahl, Eindeutigkeit und den SHA-256 der vollständigen
@@ -82,6 +124,6 @@ verworfen haben. Den letzten tatsächlichen Erfolg im Journal prüfen.
 Bei unveränderten Units deaktiviert und entfernt `python3 timer.py remove`
 ausschliesslich diese beiden Timer und Dienste. Bereits synchronisierte
 Benutzereinstellungen bleiben erhalten. Bei einem künftigen Wechsel zum
-allgemeinen Scheduler vorher die Einzeltimer stoppen und die 87 gesperrten
+allgemeinen Scheduler vorher die Einzeltimer stoppen und alle übrigen
 Methoden separat absichern. Ein Entfernen von `pause_scheduler` allein würde
 die Positivliste umgehen.
