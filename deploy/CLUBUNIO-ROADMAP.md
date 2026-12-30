@@ -1,5 +1,11 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## 30.12.2026 – [Spielerrechnungen im Ressort](CLUBUNIO-LEAD-INVOICES-20261230.md)
+
+DEV, Stage und PROD aktualisiert. Technische Leiter können in der bestehenden
+App Rechnungen der aktuellen Saison für Spieler im eigenen Ressort lesen.
+Keine Zahlungsrechte und keine Datenmigration. PROD-Gate `ea3659e868074e679032df3a7706c45a`.
+
 ## Website: Vereinsgrössen und Angebotsformular (26.12.2026)
 
 DE/EN-Angebote und Formular berücksichtigen bis 50, 150, 500 und 1’000
