@@ -10,7 +10,7 @@ import sys
 import time
 import uuid
 
-from verify import HOME, NGINX, SITE, rehearse, smoke, recovery
+from verify import HOME, NGINX, SITE, rehearse, smoke, recovery, request, check_redirect
 
 ROOT = Path('/root/clubunio-svs-production')
 GATE = ROOT / 'release-gate/prod-release-svs-gate.py'
@@ -65,7 +65,19 @@ def replace(candidate):
     tmp.replace(VHOST)
     subprocess.run([NGINX, '-t'], check=True)
     subprocess.run(['systemctl', 'reload', 'nginx-rc'], check=True)
-    time.sleep(2)
+    # A successful HUP only acknowledges the signal. Wait for a new worker
+    # to serve the actual vhost on a fresh local TLS connection.
+    deadline = time.monotonic() + 45
+    while time.monotonic() < deadline:
+        time.sleep(1)
+        response = request('/', loopback=True)
+        if candidate == AFTER and response[0] == 302:
+            check_redirect(response)
+            break
+        if candidate == BEFORE and response[0] == 200 and b'login_email' in response[2]:
+            break
+    else:
+        raise RuntimeError('ERP vhost reload did not converge')
     assert sha(VHOST) == sha(candidate)
 
 
