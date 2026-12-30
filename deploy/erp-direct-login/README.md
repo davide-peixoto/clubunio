@@ -38,3 +38,22 @@ Rücknahme einen neuen versiegelten Plan mit den geprüften Artefakten
 vhost.after und vhost.before erstellen, Ist-Hash vor Austausch vergleichen,
 nginx-rc -t ausführen, nginx-rc neu laden und Anmeldung sowie Owner prüfen.
 Keine Datenbankrücksicherung.
+
+## PROD-Abnahme am 30.12.2026
+
+- Release `312bb64fc389425e8f152f392ebd146e`, Quellcommit
+  `16eabae66a09b9426aa019790256f0cb9779fd57`.
+- SHA-256 des Plans `23fa378d59064a3bb79cc5e985d8a8794d97c23ab0b88c8593b7ccdcf119327a`.
+  Aktivierungsbeleg für proof.json
+  `305adbec2abf1ae92ae233270b24ede20da2315d85e17b8b222a38581ad27bdf`.
+- Inspect, check und apply jeweils 377 Prüfungen auf frischer Kopie.
+  Keine geänderten Tabellen, keine Schema- oder Runtime-Abweichung.
+  Aktive VHost-Datei bytegleich mit vhost.after.
+- Zwei frühere Versuche wurden automatisch zurückgenommen. Der Installer
+  wartet nun auf die lokale TLS-Antwort nach dem Reload. Die interne
+  Abfrage läuft ohne Proxy-Pufferung, damit die vollständige Antwort bei
+  Lua ankommt. HTTPS isoliert und auf PROD geprüft, Reload auf PROD bestätigt.
+- Externe GETs auf /, /login und /login mit Desk-Ziel führten mit HTTP 302
+  und getrennten Einmalwerten direkt zu Keycloak, Anmeldeseite HTTP 200.
+  Zwei native Owner-Starts, technischer Loopback-Login, Sitzungsweiterleitung,
+  Desk und Logout erfolgreich. Keine persönliche MFA-Eingabe getestet.

@@ -1,5 +1,11 @@
 # ClubUnio migration work packages
 
+## 30.12.2026 – [ERPNext direkt mit Keycloak öffnen](erp-direct-login/README.md)
+
+PROD-Release `312bb64fc389425e8f152f392ebd146e`. Auf erp.clubunio.com
+führen / und /login für Gäste direkt zu Keycloak. Der lokale Notfallzugang
+und die Plattformanmeldung wurden geprüft. Keine Schema- oder Datenmigration.
+
 ## 29.12.2026 – Gemeinsame Anbieterliste auf der Website
 
 DE/EN · Release `fa424a621a07477aa0d7bc56e2c73766` in `/root/clubunio-releases/website-providers-20261229`.
