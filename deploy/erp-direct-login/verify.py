@@ -20,13 +20,13 @@ OWNER = '/login?redirect-to=%2Fdesk%2Fsetup%2Fhome'
 
 
 def request(path, method='GET', headers=None, port=None, body=None, loopback=False):
-    if port:
+    if port == 18080:
         conn = http.client.HTTPConnection('127.0.0.1', port, timeout=12)
     else:
         conn = http.client.HTTPSConnection(SITE, timeout=15)
-        if loopback:
+        if loopback or port:
             # Keep TLS hostname validation while connecting only to the local vhost.
-            conn._create_connection = lambda addr, *a: socket.create_connection(('127.0.0.1', 443), 12)
+            conn._create_connection = lambda addr, *a: socket.create_connection(('127.0.0.1', port or 443), 12)
     try:
         conn.request(method, path, body=body, headers={'Host': SITE, **(headers or {})})
         response = conn.getresponse()
@@ -35,7 +35,7 @@ def request(path, method='GET', headers=None, port=None, body=None, loopback=Fal
         conn.close()
 
 
-def recovery():
+def recovery(port=None):
     """One technical session. Credentials never leave the host or follow redirects."""
     private = json.loads(Path('/opt/clubunio-erpnext-prod/credentials.json').read_text())
     assert private['user'] == 'Administrator'
@@ -48,11 +48,11 @@ def recovery():
         cookies.load(value)
     session = {'Cookie': 'sid=' + cookies['sid'].value}
     try:
-        status, headers, _ = request('/', headers=session, loopback=True)
+        status, headers, _ = request('/', headers=session, loopback=True, port=port)
         assert status == 302 and headers['Location'] == 'https://' + SITE + '/desk/setup/home'
-        status, _, body = request('/api/method/frappe.auth.get_logged_user', headers=session, loopback=True)
+        status, _, body = request('/api/method/frappe.auth.get_logged_user', headers=session, loopback=True, port=port)
         assert status == 200 and json.loads(body)['message'] == 'Administrator'
-        status, _, body = request('/desk/setup/home', headers=session, loopback=True)
+        status, _, body = request('/desk/setup/home', headers=session, loopback=True, port=port)
         token = re.search(rb'frappe\.csrf_token\s*=\s*"([^"]+)"', body)
         if token:
             session['X-Frappe-CSRF-Token'] = token.group(1).decode()
@@ -104,9 +104,16 @@ error_log {root}/error.log warn;
 events {{}}
 http {{
  access_log off;
+ sendfile on;
+ aio threads;
+ gzip on;
+ include /etc/nginx-rc/extra.d/ClubUnioProd.location.http.cloudflare.conf;
  server {{
-  listen 127.0.0.1:{port};
+  listen 127.0.0.1:{port} ssl;
   server_name {SITE};
+  include /etc/nginx-rc/extra.d/clubunio-erp.cloudflare.conf;
+  ssl_certificate /etc/letsencrypt/live/{SITE}/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/{SITE}/privkey.pem;
   {fragment}
   location / {{ {fallback} }}
  }}
@@ -131,7 +138,7 @@ http {{
             server.wait(timeout=8)
 
 
-def rehearse():
+def rehearse(test_recovery=False):
     fragment = (HOME / 'entry.conf').read_text()
     with sandbox(fragment.replace('@OWNER_SOURCE@', '127.0.0.1'),
                  'proxy_set_header Host erp.clubunio.com; proxy_pass http://127.0.0.1:18080;') as port:
@@ -139,6 +146,8 @@ def rehearse():
         status, _, body = request(OWNER, headers={'Cache-Control': 'no-store'}, port=port)
         assert status == 200 and body.startswith(b'<a href="https://auth.clubunio.com/') and b'form' not in body
         check_redirect(request(OWNER, port=port))
+        if test_recovery:
+            recovery(port)
 
     # Synthetic session responses only in this private test listener.
     fake = '''
