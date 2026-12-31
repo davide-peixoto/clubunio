@@ -1,0 +1,12 @@
+{
+  "leads": 3,
+  "existing_contacts_reused": 2,
+  "leads_preserved": true,
+  "existing_note_content_preserved": true,
+  "native_note_audit_updates": 2,
+  "protected_tables_preserved": 11,
+  "linked_leads": [
+    "CRM-LEAD-2026-00002",
+    "CRM-LEAD-2026-00003"
+  ]
+}

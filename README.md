@@ -1,5 +1,13 @@
 # ClubUnio
 
+## Meta-Demo-Anfragen automatisch im Betreiber-CRM (31.12.2026)
+
+Eigene ClubUnio-Seite und Demo-Formular alle fünf Minuten angebunden. Zwei
+Anfragen den vorhandenen Leads zugeordnet, Wiederholung ohne Dubletten.
+Verschlüsselte Queue, Sicherung und lokaler Gesundheitscheck; keine Anzeigen-,
+Budget- oder Vereinsdatenänderung. [Release und Betrieb](deploy/meta-leads/README.md).
+
+
 ## Website: Vereinsgrössen und Angebotsformular (26.12.2026)
 
 DE/EN-Angebote und Formular berücksichtigen bis 50, 150, 500 und 1’000

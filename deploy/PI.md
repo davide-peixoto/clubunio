@@ -1,5 +1,13 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Meta-Demo-Anfragen auf dem Betreiber-VPS (31.12.2026)
+
+Privater Fünf-Minuten-Import ins bestehende Betreiber-CRM auf dem VPS.
+Pi, DEV und Stage unverändert; kein Anschluss von Vereinsmandanten.
+PROD-Gate und native ERP-Kopie bestanden, beide bestehenden Leads erhalten.
+[Auslieferung, Sicherung und Kontrolle](meta-leads/README.md).
+
+
 ## Website: Vereinsgrössen und Angebotsformular (26.12.2026)
 
 DE/EN-Angebote und Formular berücksichtigen bis 50, 150, 500 und 1’000

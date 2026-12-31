@@ -1,0 +1,12 @@
+{
+  "release_id": "0683a05b5bd542049510780da5fba06a",
+  "source_commit": "80c2ff66613df2f3f93eafcb0b9606c78f1559dd",
+  "schema_sha256": "0a3f050c0c016c3a7078998f2489d3558c4869836abdc8b7b5201ee387b8e8ed",
+  "gate_apply_status": "activated",
+  "private_proof": "/root/clubunio-svs-production/release-checks/0683a05b5bd542049510780da5fba06a/apply-61a8e014227f4e1fb39594832cc93c67/proof.json",
+  "private_proof_sha256": "0cdaed92308137e5b41ab947bef59c72d8941875167803a9e62c9eab5853cc06",
+  "runtime_changes": "Meta service and encrypted CRM backup only",
+  "postgres_schema_changed": false,
+  "data_access_renewal_utc": "2027-03-31T21:32:32Z",
+  "native_note_audit_updates": 2
+}

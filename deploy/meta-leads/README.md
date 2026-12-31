@@ -1,8 +1,10 @@
 # Meta-Lead-Anbindung an das Betreiber-CRM
 
-Stand 31.12.2026: **Vier freigegebene Meta-Rechte erteilt; Formular und zwei
-vorhandene Anfragen erfolgreich gelesen. Importdienst noch nicht aktiviert.** Die native
-ERP-Kopieprobe wird separat dokumentiert. Kein Live-Erfolg wird behauptet.
+Stand 31.12.2026: **Import aktiv, alle fünf Minuten.** Vier genehmigte Meta-Rechte,
+fest gebundene ClubUnio-Seite und Demo-Formular. Zwei Anfragen den bestehenden
+CRM-Leads zugeordnet, Wiederholung ohne weitere Kontakte oder Notizen.
+[Releasebeleg](release-proof.json), [Live-Abnahme](live-proof.json),
+[Installation und Wiederholung](installation-proof.json), [Betrieb](OPERATIONS.md).
 
 ## Fachlicher Vertrag
 
@@ -53,8 +55,8 @@ Root-private Laufzeit `/opt/clubunio-meta-leads`, Zustand
 `credentials.json` mit `page_id` und `page_access_token` sowie separater
 32-Byte-`queue.key`. Keine realen Zugangsdaten in diesem Repository. Das
 ausgelieferte `config.example.json` ist deaktiviert und enthält absichtlich
-gesperrte Frage-Key-Platzhalter. Echte Meta-Frageschlüssel müssen aus dem
-genehmigten Formular gelesen und mit Originalantworten verglichen werden.
+gesperrte Frage-Key-Platzhalter. Die installierte `config.verified.json` enthält
+die tatsächlich mit der Graph API und beiden Antworten abgeglichenen Schlüssel.
 
 Der Host-Worker verwendet für den nativen ERP-Schritt die bestehende
 CRM-Leser-/Schreiberrolle `website-crm@clubunio.com`, ohne ERP-API-Key im
@@ -62,8 +64,14 @@ Webprozess. `configure.py` legt beim späteren Owner-Release nur die neue
 UTM-Quelle an und prüft die vorhandene eindeutige Notiz-ID und begrenzte Rolle.
 Keine Schemaänderung ist vorgesehen. Der Worker druckt ausschliesslich feste
 Fehlercodes und Zähler. `health.json` enthält keine Kontaktantworten. Die
-Service-Templates sind noch nicht installiert. Wiederanlauf alle fünf Minuten;
+Service-Templates sind installiert und der Timer ist aktiviert. Wiederanlauf alle fünf Minuten;
 anhalten mit Timer-Stopp, Queue und ERP-Notizen erhalten.
+
+Die stündliche Website-CRM-Sicherung enthält jetzt zusätzlich die private
+Meta-Laufzeit, Zugang, Queue-Schlüssel und Zustellbelege. Der synthetische
+Wiederherstellungstest und die Entschlüsselung des ersten echten erweiterten
+Archivs sind bestanden. Die vorhandene tägliche verschlüsselte Offsite-Sicherung
+übernimmt dieses Archiv vollständig. Keine neue Versand-/Newsletter-Automation.
 
 ## Tatsächlicher Meta-Stand und notwendige Freigabe
 
@@ -142,7 +150,7 @@ bestanden, keine Skips, keine echten Kontakte oder Produktivtabellen verändert.
 Die temporären synthetischen Testdateien wurden beim Abschluss entfernt.
 
 Zusätzlich ist die [native ERP-Kopieprobe](native-proof.json) mit frischem
-Backup vom 31.12.2026, 21:24:59 UTC, bestanden. Sie verwendet das tatsächliche
+Backup vom 31.12.2026, 22:39:47 UTC, bestanden. Sie verwendet das tatsächliche
 ERP-Image, ein internes Netz und eine eigene Datenbank. Neue/mehrfach zugestellte
 Anfragen, manuelle Bestandskontakte, DE/EN-Notizen und `Do Not Contact` sind
 geprüft. Zur Modellierung eines historischen Dublettenfalls wird ausschliesslich
@@ -153,31 +161,43 @@ Beide Probeläufe haben ihre Docker-Testressourcen entfernt. Die produktive
 ERP-Konfiguration und die Leads wurden nicht verändert. Der anfängliche
 Fixture-Aufbau wurde an die tatsächliche ERP-Dublettenvalidierung angepasst;
 keine Assertion wurde abgeschwächt. Dieser Nachweis ist noch kein Live-Abruf
-bei Meta und keine Aktivierung des Timers.
+bei Meta; der echte Abruf und die anschliessende Aktivierung sind zusätzlich in
+den oben verlinkten Installations- und Live-Belegen dokumentiert.
 
 ```sh
-python3 -B -m unittest -v test_bridge
+python3 -B -m unittest -v test_bridge test_health test_backup
 ```
 
-Vor Aktivierung sind noch erforderlich:
+## Auslieferung und Bestandsprüfung
 
-1. Auf genau die eigene Seite begrenzten Lead-Zugang nach der konkreten
-   Berechtigungsbestätigung einrichten. Langfristige Token-Laufzeit,
-   Ablauf/Entzug und erforderliche Scopes tatsächlich prüfen.
-2. Echten Formularaufbau und die zwei vorhandenen Leads nur lesend abrufen.
-   Zuordnungsschlüssel bestätigen. Keine Testanfrage an echte Personen senden.
-3. Frisches ERP-Backup isoliert wiederherstellen; Quelle einrichten und native
-   Intake-Kopieprobe samt Wiederholung und Bestandsdatenerhaltung durchführen.
-   Die bereits vorhandenen drei Lead-Datensätze dürfen nicht dupliziert werden.
-4. Installations-Ownerkommando, konkrete Runtime-/Konfigurationsartefakte,
-   Rückweg und Schlüssel-/Queue-Backup vorbereiten und versiegeln. Das bestehende
-   Website-CRM-Backup erfasst dieses neue Verzeichnis **noch nicht**. Die
-   Backup-Erweiterung braucht ihre eigene geprüfte Aufnahme in den Releaseplan.
-5. Verbindliches [PROD-Gate](../CLUBUNIO-PROD-RELEASE-GATE.md) mit frischer
-   ClubUnio-PROD-Kopie, danach gezielte Aktivierung und CRM-Live-Readback.
-   Gesundheitsprüfung/Stale- und Fehleralarm an vorhandenes Monitoring anbinden.
-6. Vor jedem Push die komplette Backend-Suite und Sprachprüfung des exakten
-   Commits; fremde lokale Arbeiten erhalten. Dieser Entwurf wurde nicht gepusht.
+Das versiegelte [PROD-Gate](../CLUBUNIO-PROD-RELEASE-GATE.md) hat `inspect`,
+`check` und `apply` mit jeweils frischer ClubUnio-PROD-Kopie bestanden.
+Release `0683a05b5bd542049510780da5fba06a`, keine PostgreSQL-DDL und unveränderte
+geschützte App-Runtime. ERP-Einrichtung: idempotente Quelle `Meta Lead Ads`.
+
+Der erste Live-Zyklus hat zwei Anfragen übernommen. Der zweite hat keine
+weiteren Datensätze angelegt. Drei vorhandene Leads bleiben erhalten; die beiden
+echten Kontakte wurden wiederverwendet, Kernfelder und Kontaktstatus unverändert.
+Die zwei neuen CRM-Notizen sind über eindeutige technische Kennungen gebunden.
+Elf geschützte Geschäfts-/Mailtabellen sind unverändert.
+
+Die anfängliche vollständige Zeilenprüfung meldete eine Abweichung bei zwei
+alten CRM-Notizen. Zur Klärung wurde die Sicherung vor dem Release noch einmal
+isoliert wiederhergestellt; deren Notizen-Hash entspricht exakt dem separat
+aufgenommenen Vorher-Hash. Der vollständige Feldvergleich zeigt ausschliesslich
+ERPNext-übliche Änderungen von `modified`/`modified_by` durch das Speichern des
+übergeordneten Leads. Notizinhalt, Autor-/Erfassungsangaben, Zuordnung und alle
+anderen Felder sind erhalten. `verify_live.py after` behält den strikten
+Zeilenvergleich; `after_native` prüft zusätzlich den wiederhergestellten
+Originalbestand und erlaubt ausschliesslich diese nachgewiesenen Auditfelder
+mit der erwarteten technischen Identität. Keine bestehenden Regressionstests
+oder Assertions wurden entfernt.
+
+Die Gesundheit wird nach jedem Zyklus lokal geprüft; Queue-Fehler und fällige
+Erneuerung machen den Dienststatus fehlerhaft. Eine neue externe E-Mail-
+Alarmierung wurde nicht eingerichtet. Siehe Betriebsanleitung zur Kontrolle.
+Vor jedem Push bleibt die vollständige Offline-Suite samt Sprachprüfung des
+exakten Commits verbindlich; fremde lokale Arbeiten bleiben erhalten.
 
 ## Quellen
 

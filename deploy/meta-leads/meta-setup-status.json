@@ -23,8 +23,13 @@
   "privacy_policy_url_saved": "https://www.clubunio.com/de/privacy/",
   "deletion_instructions_url_saved": "https://www.clubunio.com/de/privacy/",
   "app_settings_complete_verified": true,
-  "page_scoped_runtime_credential_installed": false,
+  "page_scoped_runtime_credential_installed": true,
   "live_retrieval_verified": true,
-  "service_installed": false,
-  "service_enabled": false
+  "service_installed": true,
+  "service_enabled": true,
+  "release_id": "0683a05b5bd542049510780da5fba06a",
+  "crm_existing_contacts_reused": 2,
+  "crm_contacts_created_by_catchup": 0,
+  "crm_notes_added_by_catchup": 2,
+  "replay_additional_contacts_or_notes": 0
 }

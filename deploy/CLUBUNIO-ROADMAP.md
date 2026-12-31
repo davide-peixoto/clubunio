@@ -1,5 +1,14 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Meta-Demo-Anfragen im Betreiber-CRM ausgeliefert (31.12.2026)
+
+Auf die eigene Seite und das Demo-Formular begrenzter Import alle fünf Minuten.
+Zwei vorhandene Kontakte wiederverwendet; 13 Offline-Checks, native ERP-Kopie
+und PROD-Gate bestanden. Keine PostgreSQL-DDL oder Vereinsdatenmigration.
+Verschlüsselte lokale und Offsite-Sicherung sowie Token-Erneuerungsprüfung.
+[Release, Bestandsabnahme und Rückweg](meta-leads/README.md).
+
+
 ## 31.12.2026 – [Mitglieder im eigenen Ressort](CLUBUNIO-LEAD-DIRECTORY-20261231.md)
 
 DEV, Stage und PROD zeigen technischen Leitern in der App auch Spieler und

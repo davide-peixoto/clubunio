@@ -1,0 +1,34 @@
+{
+  "installed": true,
+  "first": {
+    "fetched": 2,
+    "queued": 2,
+    "delivered": 2,
+    "duplicate": 0,
+    "review": 0,
+    "pending": 0,
+    "errors": [],
+    "checked_at": 1798757119
+  },
+  "replay": {
+    "fetched": 2,
+    "queued": 0,
+    "delivered": 0,
+    "duplicate": 0,
+    "review": 0,
+    "pending": 0,
+    "errors": [],
+    "checked_at": 1798757120
+  },
+  "health": {
+    "healthy": true,
+    "errors": [],
+    "renewal_days": 89.9,
+    "pending": 0,
+    "checked_at": 1798757120
+  },
+  "backup_verified": true,
+  "backup_file": "20261231T224520Z.aesgcm",
+  "page": "1519240217937708",
+  "form": "1172330568829986"
+}
