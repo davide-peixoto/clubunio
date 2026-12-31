@@ -1,0 +1,15 @@
+{
+  "checked_at": "2026-12-31T22:37:17.153Z",
+  "app_id": "1463864755828833",
+  "page_id": "1519240217937708",
+  "token_type": "PAGE",
+  "expires_at": 0,
+  "data_access_expires_at": 1806528752,
+  "scopes": [
+    "pages_show_list",
+    "leads_retrieval",
+    "pages_read_engagement",
+    "pages_manage_ads",
+    "public_profile"
+  ]
+}

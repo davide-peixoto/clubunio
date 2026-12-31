@@ -1,0 +1,27 @@
+{
+  "native_erp": true,
+  "setup_idempotent": true,
+  "replay_idempotent": true,
+  "existing_contact_reused": true,
+  "existing_source_preserved": true,
+  "ambiguous_email_held": true,
+  "do_not_contact_preserved": true,
+  "de_en_notes": true,
+  "html_escaped": true,
+  "original_phone_preserved": true,
+  "original_leads_unchanged": 3,
+  "original_notes_unchanged": 3,
+  "protected_tables_unchanged": 11,
+  "no_mail_or_financial_writes": true,
+  "image": "sha256:2a708debe69d63932f5217b8a9c63172f8e59b46312128be587cf1b9ef7576e0",
+  "backup": "20261231T223947Z.aesgcm",
+  "internal_network": true,
+  "private_database": true,
+  "source_hashes": {
+    "meta_model.py": "3c16940eaa73c101df85c8203b1358efb0d22cdae030482c1a8cacf6e061b1c5",
+    "intake.py": "0eb161704b714534d3f35bcba714ad947c6e56e2f7e29d3619ba5b14f1886adc",
+    "configure.py": "125d5ec8ca01f60f31e3561d8f2e288073c299fbf2bccefdac693edd568d711a",
+    "copy.json": "47c3eb5301fcbd6fb32743a08adb5cdfb9f64ce2d61918c4d17514a89a89be13",
+    "test_native.py": "d0d0b7f817df3fe4f273e2fd6ae9366ad91148836f612c0133dfdafe695454e5"
+  }
+}

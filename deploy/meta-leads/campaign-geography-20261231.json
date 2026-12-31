@@ -1,0 +1,29 @@
+{
+  "checked_date": "2026-12-31",
+  "source": "Visible Meta Ads Manager ad set editor and campaign region breakdown",
+  "campaign_id": "120250234883440080",
+  "adset_id": "120250234883460080",
+  "name": "DE-CH | Vereinsverantwortliche | Facebook + Instagram",
+  "included_location": "Switzerland",
+  "language": "German",
+  "sissach_radius_restriction": false,
+  "canton_only_restriction": false,
+  "advantage_audience": true,
+  "location_and_language_shown_as_controls": true,
+  "settings_changed": false,
+  "report_period": {"from": "2026-12-27", "through": "2026-12-31"},
+  "selected_observed_region_reach": {
+    "Zurich": 350,
+    "Bern": 260,
+    "Aargau": 198,
+    "St. Gallen": 148,
+    "Lucerne": 115,
+    "Basel-Landschaft": 93
+  },
+  "reported_leads_by_region": {"Basel-Landschaft": 1, "St. Gallen": 1},
+  "caveats": [
+    "The country plus German language setting also permits German-speaking people elsewhere in Switzerland.",
+    "Broad eligibility does not guarantee delivery to every person or equal delivery across cantons.",
+    "Reach is not additive across geographic breakdown rows."
+  ]
+}

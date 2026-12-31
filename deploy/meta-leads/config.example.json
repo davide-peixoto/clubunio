@@ -1,0 +1,13 @@
+{
+  "enabled": false,
+  "page_id": "1519240217937708",
+  "form_id": "1172330568829986",
+  "locale": "de",
+  "fields": {
+    "name": "full_name",
+    "email": "email",
+    "phone": "phone_number",
+    "club": "REPLACE_WITH_VERIFIED_META_QUESTION_KEY",
+    "role": "REPLACE_WITH_VERIFIED_META_ROLE_KEY"
+  }
+}

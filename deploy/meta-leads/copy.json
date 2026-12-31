@@ -1,0 +1,22 @@
+{
+  "de": {
+    "intro": "ClubUnio-Demo-Anfrage über Meta",
+    "source": "Quelle",
+    "page": "Facebook-Seiten-ID",
+    "form": "Meta-Formular-ID",
+    "lead": "Meta-Lead-ID",
+    "date": "Eingegangen (UTC)",
+    "answers": "Formularantworten im Original:",
+    "purpose": "Zur individuellen Bearbeitung dieser Anfrage. Kein Nachweis einer Newsletter-Einwilligung, Qualifizierung oder eines Kundenabschlusses."
+  },
+  "en": {
+    "intro": "ClubUnio demo inquiry via Meta",
+    "source": "Source",
+    "page": "Facebook Page ID",
+    "form": "Meta form ID",
+    "lead": "Meta lead ID",
+    "date": "Received (UTC)",
+    "answers": "Original form responses:",
+    "purpose": "For individual follow-up on this inquiry. Does not establish newsletter consent, qualification or a customer conversion."
+  }
+}
