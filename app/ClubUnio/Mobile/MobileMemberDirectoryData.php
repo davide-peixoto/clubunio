@@ -3,8 +3,9 @@
 namespace App\ClubUnio\Mobile;
 
 use App\ClubUnio\Models\{Account, Member, MemberChangeRequest, Tenant};
-use App\ClubUnio\Services\{MemberAccessService, MemberChangeService, ModulePermissionService};
+use App\ClubUnio\Services\{MemberAccessService, MemberChangeService, MobileModuleSettings, ModulePermissionService};
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 final class MobileMemberDirectoryData
 {
@@ -12,16 +13,38 @@ final class MobileMemberDirectoryData
     {
         $data = $request->validate(['q' => 'nullable|string|max:120', 'start' => 'nullable|integer|min:0|max:100000', 'recperpage' => 'nullable|integer|min:1|max:50']);
         app(MobileAccess::class)->enter($actor, $tenant);
-        // The original personal directory lists self/represented children.
-        // Trainer roster contact visibility belongs to the team detail route.
-        $query = app(ModulePermissionService::class)->allows($actor, $tenant, 'members', 'view')
-            ? Member::withoutGlobalScopes()->where('tenant_id', $tenant->id)
-            : app(MemberAccessService::class)->represented($actor, $tenant, false, 'view');
+        $access = app(MemberAccessService::class);
+        $personalIds = null;
+        if (app(ModulePermissionService::class)->allows($actor, $tenant, 'members', 'view')) {
+            $query = Member::withoutGlobalScopes()->where('tenant_id', $tenant->id);
+        } else {
+            $query = $access->represented($actor, $tenant, false, 'view');
+            if ($access->membership($actor, $tenant)?->role === 'technical_lead'
+                && in_array('Teams', app(MobileModuleSettings::class)->visibleKeys($actor, $tenant), true)) {
+                $teams = DB::connection('clubunio')->table('clubora.team_seasons')
+                    ->where('tenant_id', $tenant->id)->whereIn('id', $access->responsibleTeams($actor, $tenant));
+                $teamIds = app(MobileSeasonScope::class)->teams($teams, $tenant)->pluck('id');
+                if ($teamIds->isNotEmpty()) {
+                    $personalIds = $query->pluck('id')->flip();
+                    // Start from members so that multiple assignments never duplicate rows or counts.
+                    $query = $access->activeMembers($tenant)->where(function ($scope) use ($tenant, $personalIds, $teamIds) {
+                        $scope->whereIn('id', $personalIds->keys());
+                        foreach (['team_players', 'team_staff'] as $table) {
+                            $scope->orWhereIn('id', DB::connection('clubunio')->table('clubora.'.$table)
+                                ->where('tenant_id', $tenant->id)->where('active', true)
+                                ->whereIn('team_season_id', $teamIds)->select('member_id'));
+                        }
+                    });
+                }
+            }
+        }
         $search = trim($data['q'] ?? '');
         if ($search !== '') {
             // Literal search: wildcard characters must not broaden the requested name.
             $pattern = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search).'%';
-            $query->where(fn ($q) => $q->where('first_name', 'ilike', $pattern)->orWhere('last_name', 'ilike', $pattern));
+            $query->where(fn ($q) => $q->where('first_name', 'ilike', $pattern)->orWhere('last_name', 'ilike', $pattern)
+                ->orWhereRaw("concat_ws(' ', first_name, last_name) ilike ?", [$pattern])
+                ->orWhereRaw("concat_ws(' ', last_name, first_name) ilike ?", [$pattern]));
         }
         $total = (clone $query)->count();
         $rows = $query->with(['status' => fn ($q) => $q->where('tenant_id', $tenant->id),
@@ -29,7 +52,10 @@ final class MobileMemberDirectoryData
             ->offset($data['start'] ?? 0)->limit($data['recperpage'] ?? 20)->get(['id', 'first_name', 'last_name', 'email', 'mobile', 'city', 'status_id', 'type_id']);
         $pending=\Illuminate\Support\Facades\DB::connection('clubunio')->table('clubora.account_member_links')->where('tenant_id',$tenant->id)
             ->where('account_id',$actor->id)->where('state','pending')->where('kind','parent')->count();
-        return ['Members' => $rows->map(fn ($member) => ['MitgliederID' => (int) $member->id,
+        return ['Members' => $rows->map(fn ($member) => $personalIds !== null && !$personalIds->has($member->id)
+            ? ['MitgliederID' => (int) $member->id, 'Vorname' => $member->first_name,
+                'Nachname' => $member->last_name, 'CanOpenDossier' => true]
+            : ['MitgliederID' => (int) $member->id,
             'Vorname' => $member->first_name, 'Nachname' => $member->last_name, 'Email' => $member->email,
                 'Mobile' => $member->mobile, 'Ort' => $member->city,
                 'Status' => $member->status?->id, 'StatusText' => $member->status?->name,
