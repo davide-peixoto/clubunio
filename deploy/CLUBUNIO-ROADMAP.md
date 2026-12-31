@@ -1,5 +1,11 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## 31.12.2026 – [Mitglieder im eigenen Ressort](CLUBUNIO-LEAD-DIRECTORY-20261231.md)
+
+DEV, Stage und PROD zeigen technischen Leitern in der App auch Spieler und
+Staff ihrer aktuellen Mannschaften. Bestehende Dossierrechte bleiben
+unverändert. Keine Datenmigration. PROD-Gate `87058ccf69fe4f9e8a9b939804d27a51`.
+
 ## 30.12.2026 – [Spielerrechnungen im Ressort](CLUBUNIO-LEAD-INVOICES-20261230.md)
 
 DEV, Stage und PROD aktualisiert. Technische Leiter können in der bestehenden
