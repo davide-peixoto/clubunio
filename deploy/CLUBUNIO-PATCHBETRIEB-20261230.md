@@ -1,5 +1,13 @@
 # Wartung vom 30.12.2026 nach der Mittagsfreigabe
 
+## 01.01.2027 – [Keycloak-Mailversand](CLUBUNIO-KEYCLOAK-MAIL-20270101.md)
+
+Bei jedem Keycloak-Update den Provider explizit mit
+`--spi-email-template--provider=clubunio` auswählen. Vor und nach dem Wechsel
+`tools/keycloak-mail-smoke.py` mit dem jeweiligen optimierten Build ausführen.
+Alle zwölf isolierten Mailtests müssen bestehen. Automatischer Echtversand
+an Benutzer ist ausgeschlossen.
+
 ## Geltende Regeln
 
 Die stündliche Prüfung wertet Meldungen gegen den tatsächlichen Bestand aus.

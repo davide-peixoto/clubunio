@@ -1,5 +1,13 @@
 # ClubUnio Keycloak
 
+## 01.01.2027 – [Keycloak-Mailversand](CLUBUNIO-KEYCLOAK-MAIL-20270101.md)
+
+Bei jedem Keycloak-Update den Provider explizit mit
+`--spi-email-template--provider=clubunio` auswählen. Vor und nach dem Wechsel
+`tools/keycloak-mail-smoke.py` mit dem jeweiligen optimierten Build ausführen.
+Alle zwölf isolierten Mailtests müssen bestehen. Automatischer Echtversand
+an Benutzer ist ausgeschlossen.
+
 ## DEV-Plattform-Gate und Rollenpolicy abgeschlossen (01.12.2026)
 
 Zusaetzlich zu den zwei Vereinsclients nur den DEV-Plattformclient auf den
@@ -61,8 +69,8 @@ Stand 16.11.2026. Keycloak läuft als eigenständiger Identitätsdienst. Die OID
 | Komponente | Bereitstellung |
 | --- | --- |
 | VPS | `vps.clubunio.com`, Ubuntu 24.04, OpenJDK 21 |
-| Keycloak | 26.8.2 aus dem offiziellen Release-Archiv, nativ installiert |
-| Installation | `/opt/keycloak-26.8.2`, Symlink `/opt/keycloak` |
+| Keycloak | 26.8.4, nativ installiert |
+| Installation | `/opt/keycloak-26.8.4`, Symlink `/opt/keycloak` |
 | Dienst | `keycloak.service`, Systembenutzer `keycloak`, Autostart aktiviert |
 | Konfiguration | `/opt/keycloak/conf/keycloak.conf` und geschützte `/etc/keycloak/keycloak.env` |
 | PostgreSQL | Lokale Instanz auf `127.0.0.1:5432`, separate Datenbank und Rolle `keycloak` |

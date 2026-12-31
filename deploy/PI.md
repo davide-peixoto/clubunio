@@ -1,5 +1,10 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## 01.01.2027 – [Keycloak-Mailversand](CLUBUNIO-KEYCLOAK-MAIL-20270101.md)
+
+Der gemeinsame Keycloak auf dem VPS verwendet wieder den ClubUnio-Mailprovider.
+DEV, Stage und PROD wurden geprüft. Auf dem Pi war kein Eingriff erforderlich.
+
 ## 30.12.2026 – [ERP-Hintergrundaufgaben auf dem Pi](owner-support-pilot/jobs89/README.md)
 
 Nach dem Wechsel auf Frappe 16.69.1 sind die Anzeigezähler und

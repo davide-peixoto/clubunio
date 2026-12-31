@@ -1,5 +1,11 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## 01.01.2027 – [Keycloak-Mailversand](CLUBUNIO-KEYCLOAK-MAIL-20270101.md)
+
+Der gemeinsame Keycloak-Dienst versendet wieder Bestätigungsmails.
+Beide betroffenen Registrierungen erhielten einen neuen Versandauftrag.
+Der Patch-Agent prüft künftig zwölf Mailfälle vor und nach jedem Update.
+
 ## 30.12.2026 – [ERP-Hintergrundaufgaben auf dem Pi](owner-support-pilot/jobs89/README.md)
 
 Nach dem Wechsel auf Frappe 16.69.1 sind die Anzeigezähler und
