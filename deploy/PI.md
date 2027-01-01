@@ -1,5 +1,11 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Produktübersicht auf DEV (01.01.2027)
+
+Vier geschützte Ansichten in DE und EN mit Testpendenzen geprüft.
+Die echte Planung wird ausschliesslich auf PROD aktualisiert.
+[Abnahme und Betrieb](CLUBUNIO-PRODUCT-20270101.md)
+
 ## Vertriebsablauf nur im Betreiber-ERP ergänzt (01.01.2027)
 
 Auf dem VPS laufen ClubUnio-Vertriebsvorgänge, Aufgaben und persönlich

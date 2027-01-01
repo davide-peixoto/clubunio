@@ -1,5 +1,11 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Produktübersicht im Betreiberportal (01.01.2027)
+
+Auf PROD können aktive Plattformadministratoren Pendenzen, Module,
+Entwicklungsstand, Roadmap und Lizenzen auf dem Handy einsehen.
+[Bedienung, Datenquellen und Releaseprüfung](CLUBUNIO-PRODUCT-20270101.md)
+
 ## Betreiber-Vertrieb vom Lead bis zur Bestätigung aktiv (01.01.2027)
 
 Nur `erp.clubunio.com`, Gesellschaft `Clubunio`: eigene Vertriebsvorgänge,

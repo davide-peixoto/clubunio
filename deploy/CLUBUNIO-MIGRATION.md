@@ -1,5 +1,11 @@
 # ClubUnio migration work packages
 
+## 01.01.2027 – [Produktübersicht für Plattformadministratoren](CLUBUNIO-PRODUCT-20270101.md)
+
+GET-Route, Navigation und privater Planungsstand. Keine DDL und keine Änderung
+an Vertragsdaten. PROD-Gate `1afdcd1714d5435da8227eeb46a4d09e`.
+Datenübertragung nach erfolgreichem Chatabgleich um 07.00 und 18.00 Uhr.
+
 ## 30.12.2026 – [ERPNext direkt mit Keycloak öffnen](erp-direct-login/README.md)
 
 PROD-Release `312bb64fc389425e8f152f392ebd146e`. Auf erp.clubunio.com
