@@ -1,5 +1,10 @@
 # Produktübersicht im ClubUnio-Betreiberportal
 
+**Ergänzung vom 01.01.2027** · Für Pendenzen auf PROD gilt neu der
+[Ablauf mit ERPNext Projects](owner-projects/ROLLOUT.md). Das verknüpfte
+Board erlaubt Änderungen. Die nachfolgende Beschreibung dokumentiert
+den ursprünglichen Lesestand.
+
 Stand 01.01.2027 · Code `d8740aad` · [Produktübersicht öffnen](https://app.clubunio.com/platform/product)
 
 ## Auf dem Handy

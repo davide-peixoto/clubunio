@@ -1,5 +1,11 @@
 # ClubUnio migration work packages
 
+## 01.01.2027 – [Pendenzenboard im Betreiberportal](owner-projects/ROLLOUT.md)
+
+ERPNext Projects führt die Pendenzen im ClubUnio-Betreibermandanten.
+143 bestehende Pendenzen übernommen. Keine PostgreSQL-Migration.
+PROD-Gate `1d71e7f38f804b35b040c9874c5d49a9`.
+
 ## 01.01.2027 – [Produktübersicht für Plattformadministratoren](CLUBUNIO-PRODUCT-20270101.md)
 
 GET-Route, Navigation und privater Planungsstand. Keine DDL und keine Änderung

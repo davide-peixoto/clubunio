@@ -1,5 +1,11 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## ClubUnio-Planung im Betreiberportal (01.01.2027)
+
+Das [ERP-Pendenzenboard](owner-projects/ROLLOUT.md) läuft ausschliesslich
+auf PROD. DEV und Stage bleiben bei ihren separaten Testdaten.
+Keine Verbindung vom Pi zum produktiven Projekt.
+
 ## Produktübersicht auf DEV (01.01.2027)
 
 Vier geschützte Ansichten in DE und EN mit Testpendenzen geprüft.

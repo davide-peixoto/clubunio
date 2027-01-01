@@ -1,5 +1,11 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Pendenzen in ERPNext Projects (01.01.2027)
+
+[Board und Ablauf des Chatabgleichs](owner-projects/ROLLOUT.md) für aktive
+Plattformadministratoren. Bearbeitung, Kanban, Abnahmen, Termine, Sprints
+und Zielreleases sind im Betreiberportal auf PROD verfügbar.
+
 ## Produktübersicht im Betreiberportal (01.01.2027)
 
 Auf PROD können aktive Plattformadministratoren Pendenzen, Module,
