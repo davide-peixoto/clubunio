@@ -94,6 +94,8 @@ final class PlatformReactPresentation
                 $url = preg_replace('/[\x00-\x20\x7f]+/','',$attribute->value);
                 if (preg_match('/^([a-z][a-z0-9+.-]*):/i',$url,$protocol)
                     && !in_array(strtolower($protocol[1]),['http','https','mailto','tel'],true)
+                    && !($tag==='a' && $name==='href' && $this->request?->routeIs('clubunio.platform.product')
+                        && preg_match('~^codex://threads/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$~D',$attribute->value))
                     && !($tag==='img' && $name==='src' && preg_match('~^data:image/(?:png|jpeg|gif|webp);base64,~i',$url))) continue;
             }
             if ($tag === 'input' && strtolower($node->getAttribute('type')) === 'password' && $name === 'value') continue;
