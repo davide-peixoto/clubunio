@@ -1,5 +1,17 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Betreiber-Vertrieb vom Lead bis zur Bestätigung aktiv (01.01.2027)
+
+Nur `erp.clubunio.com`, Gesellschaft `Clubunio`: eigene Vertriebsvorgänge,
+Aufgaben, Pipeline, 18 DE/EN-Mails, Angebots-PDF und interne Jahrespreisliste.
+Persönliche Versandfreigabe; keine automatische Rechnung oder Zahlung.
+Frische native ERP-Kopie, Datenerhaltung, verschlüsselte Sicherung und
+versiegeltes PROD-Gate geprüft. Drei bestehende Leads und fünf Notizen
+erhalten; beide Meta-Formulare und Website-Import weiter aktiv.
+Bookings ab 04.01.2027, Terminübernahme ins ERP vorerst manuell. Grafisches
+Bookings-Branding durch Microsoft blockiert; Text-CI öffentlich aktualisiert.
+[Release-/Migrationsplan und Rückweg](owner-sales/ROLLOUT.md).
+
 ## My SV Sissach – Update-Hinweis auf PROD (01.01.2027)
 
 iOS und Android verweisen auf 2.0.2 (58). Keine Datenmigration.

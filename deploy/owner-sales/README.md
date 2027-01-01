@@ -18,6 +18,11 @@ ClubUnio-Vorgänge verwendet; andere Dokumente werden nicht geändert.
 
 ## Ablauf im ERP
 
+Einstieg: **CRM → ClubUnio Vertrieb**. Unter „Vertriebsvorgang“ lässt sich
+über das Ansichtsmenü **Kanban → ClubUnio Sales Pipeline** öffnen. Die
+Spaltenüberschriften werden über die native Kanban-Erweiterung pro DocType
+übersetzt; gespeicherte Statuswerte und andere Boards bleiben unverändert.
+
 1. **Neue Anfrage.** Der bestehende Website-/Meta-Import legt den Lead an.
    Der private Vertriebsdienst ergänzt innerhalb etwa einer Minute genau
    einen Vertriebsvorgang, eine persönliche Aufgabe und einen E-Mail-Entwurf.
@@ -161,3 +166,5 @@ Vorhandene Lead-/Notiz-/Geschäftszeilen erhalten. Erst danach versiegeltes
 ClubUnio-PROD-Gate `inspect`, `check`, `apply`, Live-Bestandsabnahme,
 Entwurf-Wiederholung, Sicherungsprobe und Sichtprüfung. Vor jedem Push die
 vollständige Offline-Regression des finalen Commits ausführen.
+Zusätzlich: `node --test deploy/owner-sales/test_kanban.cjs` prüft DE/EN-
+Beschriftungen und unveränderte Statuskennungen bei den Kanban-Aktionen.

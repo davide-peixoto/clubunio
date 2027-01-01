@@ -1,0 +1,124 @@
+{
+  "release_id": "1a25596f8d014d838ba52e6881824c85",
+  "source_commit": "ecb19e248259dd5e42d3188e955c1f1c0d43ca76",
+  "activated": true,
+  "private_release": "/root/clubunio-releases/owner-sales-20270101-3e775eba5d",
+  "private_gate_proof": "/root/clubunio-svs-production/release-checks/1a25596f8d014d838ba52e6881824c85/apply-f798d97033604ecbb482a7417778cfcb/proof.json",
+  "checked_at": "2027-01-01T14:33:20.162702+00:00",
+  "native": {
+    "native_erp": true,
+    "setup_idempotent": true,
+    "company_isolation": true,
+    "existing_data_preserved": true,
+    "original_leads_preserved": 3,
+    "original_notes_preserved": 5,
+    "draft_only_initialisation": true,
+    "explicit_approval": true,
+    "immutable_approval": true,
+    "real_smtp_calls": 0,
+    "native_pdf": true,
+    "de_en_templates": true,
+    "no_native_mail_queue": true,
+    "two_followups_only": true,
+    "replied_and_dnc_suppression": true,
+    "ambiguous_delivery_not_retried": true,
+    "unproven_booking_rejected": true,
+    "positive_customer_order_confirmation": true,
+    "existing_mail_and_scheduler_flags_preserved": true,
+    "preview_hashes": {
+      "Offer-QA.pdf": "6cc70ce7e278b9844558229d6581d6f25f5970f8bb665040cdb510e2d976ea3c",
+      "Email-DE-QA.html": "d15252e1b917ecc4e36204738623dedd6272f3c0aa20d18d72cda5fc562907f5",
+      "Email-EN-QA.html": "b2fae71914f7c059f042b7063395e11dee1ab6e988c11d901f5887197dca564e"
+    },
+    "image": "sha256:2a708debe69d63932f5217b8a9c63172f8e59b46312128be587cf1b9ef7576e0",
+    "backup": "20270101T142848Z.aesgcm",
+    "internal_network": true,
+    "private_database": true,
+    "source_hashes": {
+      "lead.js": "712c5c93781524ae37202c95175ad9fbbf6d0efc8b797dd453079035aef5aa5a",
+      "policy.py": "38358a4f867ba78c2ae8c1529600636c1150df8bcf7b4c5b5a3a9ce7e172e82d",
+      "configure.py": "1d128dfb6dbed0c0102461d00e98b966340667b864df52564963398c867cecd5",
+      "test_native.py": "1e46f74bd847580166f5987e3f8fbe0fdc5358b9134719752862a71d1f4a8d2f",
+      "case.js": "5a44ed760132c197f9451d9a911c3865de3e68d85e0d51d5bd15bdffaf88050f",
+      "mail.js": "721c86ea0171104e6b21f0e6067daa5885b9f1d768d35ca85a92663ed375c696",
+      "api.py": "2ff2db9f6cc01f1c7cf8203c082628841bc28179c156c9a1b0d1ba2c45b568c3",
+      "bookings.json": "957309c4e1a2bfe1bdee33f30904756099a28a22425533ebdee4a8d2d5873616",
+      "Email-EN-QA.html": "b2fae71914f7c059f042b7063395e11dee1ab6e988c11d901f5887197dca564e",
+      "test_backup.py": "90ba95e5b99723054fb8a4c68aeb562018ecd8deae3706804877a2186820c910",
+      "Email-DE-QA.html": "d15252e1b917ecc4e36204738623dedd6272f3c0aa20d18d72cda5fc562907f5",
+      "website_backup.py": "05e922acc61eb84c9d735b34e6058aa918004cc1231939a10317a4496a38a132",
+      "copy.json": "7dab296312f049ef94d534f032926e4315e07212c6250af09c9bcc91c497cfed",
+      "test_copy.py": "336fcb4b3e381e3bfa7f3ed9d9576f90a0200797dab426f6d18cd9f8047f09b3",
+      "guards.py": "8eeb0ef3f7cb1e9aec1fb52fd1f0f9691edd4b052526e70aae518683f4fcc981",
+      "install.py": "6709a4a371f5ed7888706a0f858a3a7ba151aafa330dfd3cdb885fc4753204a2",
+      "test_policy.py": "07440aa08d27a9058d5b677eeaa868ca07bd90eff7e8180d95f5811f975d63ba",
+      "verify.py": "c21dee6bb274844e939a08e2c8565967e0eb543ca84f24c2be3ebb8d841627f6",
+      "quotation.html": "4165dc8635d37a5da2d5cdeb7a850ed7f577fc2048b268483cd6a37007f2671b",
+      "logo.base64": "c6754be17f04919e0e3a72cbda550d2ec8ae7a3f5e068ee339e681b619d14a06",
+      "list.js": "0791aa32e69b8dc95ab33c765b02b2a736f8fc78855ad04d3b3a95acf9384989",
+      "engine.py": "3ba3140bca9707309c30ec9eebedc338fac79105733f8982bebb9c7cacfd58bd",
+      "release-proof.json": "88f9dd1454bc9c57777532083c60cf7f4cf98219a55489ad78f54e3fd37906ea",
+      "email.html": "92da7897ffb24a78a4b9f7e020c017bc5637a92dcedcfc987ef1aa08ccca2cf2",
+      "update_ui.py": "6319229b26cf61aba96f6d9c391ed1395119768fcbcb79631b9c1b58f850915d",
+      "worker.py": "fbf21132b15dd10861e4429ce29e25addd78ee5dc311e78e81cffa8e7816e786",
+      "host.py": "888ecee471956249f4391273d996f4e3556801f2151eef4816e86a857cdce0e0"
+    }
+  },
+  "update": {
+    "updated": true,
+    "configuration": {
+      "configured": true,
+      "created": 1,
+      "company": "Clubunio",
+      "email_templates": 18,
+      "financial_transactions_created": 0,
+      "outbound_messages_sent": 0
+    },
+    "repeat": {
+      "configured": true,
+      "created": 0,
+      "company": "Clubunio",
+      "email_templates": 18,
+      "financial_transactions_created": 0,
+      "outbound_messages_sent": 0
+    },
+    "preservation": {
+      "existing_tables_preserved": 15,
+      "existing_leads_preserved": 3,
+      "existing_notes_preserved": 5,
+      "existing_roles_preserved": true,
+      "company_boundary": true,
+      "cases": 2,
+      "drafts": 2,
+      "outbound_messages_sent": 0,
+      "native_mail_queue_unchanged": true,
+      "global_mail_and_scheduler_flags_preserved": true
+    },
+    "health": {
+      "healthy": true,
+      "counters": {
+        "cases_created": 0,
+        "drafts_created": 0,
+        "tasks_created": 0,
+        "demos_created": 0,
+        "sent": 0,
+        "review": 0,
+        "delivery_paused": false
+      },
+      "checked_at": 1798813988
+    }
+  },
+  "live": {
+    "script_sha256": "0791aa32e69b8dc95ab33c765b02b2a736f8fc78855ad04d3b3a95acf9384989",
+    "drafts": 2,
+    "approved": 0,
+    "communications": 0
+  },
+  "timers": {
+    "clubunio-owner-sales.timer": true,
+    "clubunio-meta-leads.timer": true,
+    "clubunio-website-crm.timer": true
+  },
+  "browser_de_labels_verified": true,
+  "node_language_and_action_test_passed": true
+}

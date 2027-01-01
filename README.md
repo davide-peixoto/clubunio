@@ -1,5 +1,13 @@
 # ClubUnio
 
+## Interessentenprozess im Betreiber-ERP (01.01.2027)
+
+ClubUnio Vertrieb führt vom Lead über Demo, Angebot und Nachfassen bis zur
+Auftragsbestätigung. 18 DE/EN-Mailvorlagen mit Logo, Bookings-Link und
+persönlicher Versandfreigabe; interne Jahrespreise und Pilotplätze. Bestehende
+Kontakte und Website-/Meta-Importe erhalten. Demo-Termine ab 04.01.2027.
+[Bedienung](deploy/owner-sales/README.md) · [Release, Abnahmen und Rückweg](deploy/owner-sales/ROLLOUT.md).
+
 ## Pilotanfragen automatisch im CRM (01.01.2027)
 
 Demo- und neues Pilotformular werden alle fünf Minuten ins Betreiber-CRM

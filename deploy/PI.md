@@ -1,5 +1,13 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Vertriebsablauf nur im Betreiber-ERP ergänzt (01.01.2027)
+
+Auf dem VPS laufen ClubUnio-Vertriebsvorgänge, Aufgaben und persönlich
+freizugebende E-Mail-Entwürfe. Bestehende CRM-Importe und Sicherungen erhalten,
+neue Runtime und Zustelljournal zusätzlich verschlüsselt gesichert. Keine
+Umstellung von Pi, DEV, Stage oder Vereins-Sites. Keine Testmails an Kunden.
+[Bedienung, Abnahmen und Migrationsplan](owner-sales/ROLLOUT.md).
+
 ## Pilotformular im Betreiber-CRM aktiv (01.01.2027)
 
 Die VPS-Anbindung importiert zusätzlich das neue Pilotformular. Beide Abrufe
