@@ -1,5 +1,11 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## My SV Sissach – Update-Hinweis auf PROD (01.01.2027)
+
+iOS und Android verweisen auf 2.0.2 (58). Keine Datenmigration.
+ClubUnio wartet auf den Firmeneintrag und die Produktionsfreigabe.
+[Releasebeleg und Tests](CLUBUNIO-SVS-UPDATE-58-20270101.md)
+
 ## Pilotformular im CRM-Import ausgeliefert (01.01.2027)
 
 Zusätzlich zum Demoformular wird das neue Pilotformular alle fünf Minuten
