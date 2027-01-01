@@ -1,0 +1,15 @@
+[Unit]
+Description=ClubUnio operator sales drafts, tasks and explicitly approved delivery
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/clubunio-owner-sales/worker.py
+UMask=0077
+TimeoutStartSec=210
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/clubunio-owner-sales

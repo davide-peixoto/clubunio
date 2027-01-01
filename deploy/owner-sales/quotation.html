@@ -1,0 +1,16 @@
+{% set en = doc.language == 'en' %}
+<style>.cu{font:10pt Arial,sans-serif;color:#202C3B}.cu h1,.cu h2{color:#164B8A}.cu table{width:100%;border-collapse:collapse}.cu th{background:#164B8A;color:white;text-align:left}.cu td,.cu th{padding:9px;border-bottom:1px solid #dce7f4}.cu .num{text-align:right}.cu footer{font-size:8pt;border-top:3px solid #48A9E8;padding-top:10px;margin-top:30px}</style>
+<div class="cu"><img src="@@logo_url@@" width="180" alt="ClubUnio">
+<h1>{{ 'Your ClubUnio offer' if en else 'Euer ClubUnio-Angebot' }}</h1>
+<p><strong>{{ (doc.customer_name or doc.party_name) | e }}</strong><br>{{ doc.name | e }} · {{ frappe.utils.formatdate(doc.transaction_date) }}</p>
+<p>{{ 'Valid until' if en else 'Gültig bis' }} {{ frappe.utils.formatdate(doc.valid_till) }} · {{ doc.currency | e }}</p>
+<table><thead><tr><th>{{ 'Service' if en else 'Leistung' }}</th><th class="num">{{ 'Qty' if en else 'Menge' }}</th><th class="num">{{ 'Rate' if en else 'Preis' }}</th><th class="num">{{ 'Amount' if en else 'Betrag' }}</th></tr></thead><tbody>
+{% for item in doc.items %}<tr><td><strong>{{ item.item_name | e }}</strong><br>{{ item.description }}</td><td class="num">{{ item.qty }}</td><td class="num">{{ item.get_formatted('rate', doc) }}</td><td class="num">{{ item.get_formatted('amount', doc) }}</td></tr>{% endfor %}
+</tbody></table>
+<p style="text-align:right"><strong>{{ 'Total' if en else 'Gesamtbetrag' }}: {{ doc.get_formatted('grand_total') }}</strong></p>
+{% if doc.total_taxes_and_charges %}<p style="text-align:right">{{ 'Taxes / charges' if en else 'Steuern / Abgaben' }}: {{ doc.get_formatted('total_taxes_and_charges') }}</p>{% endif %}
+<h2>{{ 'Scope and contract terms' if en else 'Leistungsumfang und Vertragsgrundlagen' }}</h2>
+{{ doc.terms or '' }}
+<p>{{ 'The annual subscription remains payable. Third-party subscriptions, interfaces, hardware and separately agreed developments are not included unless explicitly listed.' if en else 'Das Jahresabo bleibt kostenpflichtig. Abonnemente und Gebühren Dritter, Schnittstellen, Hardware und separat vereinbarte Entwicklungen sind nur enthalten, wenn sie ausdrücklich aufgeführt sind.' }}</p>
+{% if doc.docstatus == 0 %}<h2>{{ 'DRAFT — not released' if en else 'ENTWURF — nicht freigegeben' }}</h2>{% endif %}
+<footer><strong>ClubUnio Teixeira Peixoto</strong><br>Davide Jose Teixeira Peixoto · Hofstettenweg 13 · 4450 Sissach<br>info@clubunio.com · www.clubunio.com</footer></div>

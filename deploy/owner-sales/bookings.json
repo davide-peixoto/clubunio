@@ -1,0 +1,38 @@
+{
+  "url": "https://bookings.cloud.microsoft/bookwithme/user/ac3c250c89d647b8bf47dc4b7ef88a8f@clubunio.com/meetingtype/-FN7m7GG2kuUa0ufQh9JJA2?anonymous&ismsaljsauthenabled&ep=mlink",
+  "duration_minutes": 30,
+  "timezone": "Europe/Zurich",
+  "meeting_provider": "Microsoft Teams",
+  "verified_date": "2027-01-01",
+  "verified_title": "ClubUnio kennenlernen – persönliche Demo",
+  "first_bookable_date": "2027-01-04",
+  "first_bookable_time": "17:00",
+  "availability": {
+    "monday": [
+      "17:00",
+      "20:00"
+    ],
+    "tuesday": [
+      "17:00",
+      "19:00"
+    ],
+    "wednesday": [
+      "17:00",
+      "20:00"
+    ],
+    "thursday": [
+      "17:00",
+      "19:00"
+    ],
+    "friday": [
+      "17:00",
+      "20:00"
+    ],
+    "saturday": [],
+    "sunday": []
+  },
+  "branding_status": "shared_page_creation_blocked_by_Microsoft_UpdateBookingService_NotImplemented",
+  "start_date_verified_on_public_page": true,
+  "description_ci_verified_on_public_page": true,
+  "calendar_block": "Private busy all-day event on 2027-01-01; weekend already unavailable; no attendees or reminders"
+}

@@ -18,6 +18,18 @@ target=Path('/root/clubunio-backups/website-crm');target.mkdir(mode=0o700,exist_
 meta_home=Path('/opt/clubunio-meta-leads');meta_state=Path('/var/lib/clubunio-meta-leads')
 assert meta_home.is_dir()==meta_state.is_dir()
 meta_present=meta_home.is_dir()
+sales_home=Path('/opt/clubunio-owner-sales');sales_state=Path('/var/lib/clubunio-owner-sales')
+assert sales_home.is_dir()==sales_state.is_dir()
+sales_present=sales_home.is_dir()
+sales_stream=io.BytesIO()
+if sales_present:
+    assert not sales_home.is_symlink() and not sales_state.is_symlink()
+    with (sales_state/'.lock').open('a')as sales_lock:
+        fcntl.flock(sales_lock,fcntl.LOCK_EX)
+        with tarfile.open(fileobj=sales_stream,mode='w')as sales_archive:
+            sales_archive.add(sales_home,arcname='owner-sales-runtime')
+            sales_archive.add(sales_state,arcname='owner-sales-state')
+sales_raw=sales_stream.getvalue()
 if meta_present:
     assert not meta_home.is_symlink() and not meta_state.is_symlink()
 # Acquire Meta first: never hold the website submission lock while waiting
@@ -43,6 +55,10 @@ with (home/'.worker-lock').open('a')as worker:
                 with tarfile.open(fileobj=io.BytesIO(meta_raw),mode='r:')as meta_archive:
                     for member in meta_archive.getmembers():
                         archive.addfile(member,meta_archive.extractfile(member) if member.isfile() else None)
+            if sales_present:
+                with tarfile.open(fileobj=io.BytesIO(sales_raw),mode='r:')as sales_archive:
+                    for member in sales_archive.getmembers():
+                        archive.addfile(member,sales_archive.extractfile(member) if member.isfile() else None)
         plain=stream.getvalue()
 key=Path('/root/clubunio-backups/erpnext-prod/backup.key').read_bytes();nonce=os.urandom(12)
 encrypted=AESGCM(key).encrypt(nonce,plain,b'clubunio-website-crm-backup-v1')
