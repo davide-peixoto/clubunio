@@ -57,5 +57,27 @@ den privaten Beleg auswerten und keine Baseline manuell umschreiben.
 
 ## Ergebnis
 
-Vorbereitung: 15 Offline-Tests bestanden; reale Formularmetadaten geprüft.
-Native Abnahme und Live-Auslieferung werden im Releasebeleg ergänzt.
+Aktiv seit 01.01.2027, ca. 13:38 Uhr Europe/Zurich. Gate-Release
+`49fe4a313b724c1c81bf95ee0c7ea9a7`, Code-Commit `1ee8d312`.
+`inspect`, `check`, `apply` bestanden; keine Schema-/Bestandsdatenänderung.
+[Maschinenlesbarer Releasebeleg](pilot-release-proof.json).
+
+15 Offline-Tests auf Linux bestanden. Native ERP-Kopie aus frischer Sicherung:
+Pilotfälle DE/EN, neue Anfrage, Wiederholung und Demo-Kontakt-Wiederverwendung
+bestanden; drei ursprüngliche Leads, fünf ursprüngliche Notizen und elf
+Geschäfts-/Mailtabellen erhalten. Keine Testanfrage in Meta oder PROD erzeugt.
+
+Live: Demoformular zweimal mit je zwei bereits verarbeiteten Anfragen gelesen,
+Pilotformular zweimal erfolgreich mit null Anfragen gelesen. Keine neue
+CRM-Zustellung oder Dublette. Drei vorhandene CRM-Kontakte und Notizinhalte
+unverändert, zwei Zustellbelege unverändert. Telefon, Status, Quelle und
+Stammdaten erhalten. Privater Zugang und Queue-Schlüssel unverändert.
+Neue Laufzeit bytegenau gegen die versiegelten Artefakte geprüft.
+Erweitertes verschlüsseltes Archiv erzeugt und dessen Laufzeit/Schlüssel
+gegen die installierten Dateien geprüft. Timer aktiv und aktiviert,
+Gesundheitscheck ohne Fehler oder offene Zustellungen.
+
+Die erste Live-Probe hat den gestoppten Timer im vorhandenen
+`ExecStartPost`-Gesundheitscheck erkannt; die automatische Code-Rücknahme
+funktionierte. Die korrigierte Reihenfolge startet den Timer vor der
+Service-Abnahme. Der anschliessende neue Gate-Lauf ist vollständig bestanden.

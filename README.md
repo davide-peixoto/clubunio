@@ -1,5 +1,12 @@
 # ClubUnio
 
+## Pilotanfragen automatisch im CRM (01.01.2027)
+
+Demo- und neues Pilotformular werden alle fünf Minuten ins Betreiber-CRM
+übernommen. Bestehende Kontakte, Notizen und bisherige Anbindung bleiben
+unverändert; keine Dubletten bei Wiederholung. Native ERP-Kopie, Live-Abnahme
+und PROD-Gate bestanden. [Release und Migrationsplan](deploy/meta-leads/PILOT-ROLLOUT.md).
+
 ## Meta-Demo-Anfragen automatisch im Betreiber-CRM (31.12.2026)
 
 Eigene ClubUnio-Seite und Demo-Formular alle fünf Minuten angebunden. Zwei

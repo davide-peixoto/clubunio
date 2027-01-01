@@ -1,5 +1,13 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## Pilotformular im Betreiber-CRM aktiv (01.01.2027)
+
+Die VPS-Anbindung importiert zusätzlich das neue Pilotformular. Beide Abrufe
+und Wiederholungen fehlerfrei, bestehende Kontakte/Notizen und Zustellbelege
+erhalten. Zugang, Queue-Schlüssel, Fünf-Minuten-Timer und Sicherungsweg
+weiterverwendet. Pi, DEV und Stage unverändert.
+[PROD-Gate, native Abnahme und Rückweg](meta-leads/PILOT-ROLLOUT.md).
+
 ## Meta-Demo-Anfragen auf dem Betreiber-VPS (31.12.2026)
 
 Privater Fünf-Minuten-Import ins bestehende Betreiber-CRM auf dem VPS.

@@ -3,8 +3,16 @@
 ## Geltungsbereich
 
 Nur ClubUnio-Seite `1519240217937708`, Demo-Formular `1172330568829986`,
+Pilotformular `921305237728072`,
 Betreiber-CRM `erp.clubunio.com`. Kein Anschluss von Vereinsmandanten und
 keine Kampagnen-, Budget-, Newsletter- oder Zahlungsaktionen.
+
+Seit der Pilot-Erweiterung enthält `health.json` zusätzlich `forms` mit
+Abrufzahl, Vollständigkeit und festen Fehlercodes je Formular. Beide IDs
+müssen vorhanden sein und `complete: true` zeigen. Null Pilotanfragen ist
+kein Fehler. Telefon/Funktion fehlen im Pilotformular absichtlich; bestehende
+Kontaktdaten bleiben erhalten. Die bisherigen fünfminütigen Abrufe und die
+Sicherung laufen weiter. [Umstellung und Rückweg](PILOT-ROLLOUT.md).
 
 Der Dienst ist ein privater, serverseitiger Poller. Er verwendet nur ein
 Page-Token der eigenen Seite. Das weiterreichende Bootstrap-Nutzer-Token

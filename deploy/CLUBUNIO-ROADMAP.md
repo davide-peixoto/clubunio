@@ -1,5 +1,14 @@
 # ClubUnio: fortlaufender Aufbau- und Migrationsplan
 
+## Pilotformular im CRM-Import ausgeliefert (01.01.2027)
+
+Zusätzlich zum Demoformular wird das neue Pilotformular alle fünf Minuten
+abgerufen. Alte Importkennungen und bestehende Kontakte/Notizen erhalten;
+getrennte Feldzuordnungen und DE/EN-Pilotnotizen. 15 Offline-Checks,
+isolierte native ERP-Kopie und Live-Wiederholung bestanden. Gate-Release
+`49fe4a313b724c1c81bf95ee0c7ea9a7`, keine Schema-/Vereinsdatenmigration.
+[Migrationsplan, Beleg, Sicherung und Rückweg](meta-leads/PILOT-ROLLOUT.md).
+
 ## Meta-Demo-Anfragen im Betreiber-CRM ausgeliefert (31.12.2026)
 
 Auf die eigene Seite und das Demo-Formular begrenzter Import alle fünf Minuten.

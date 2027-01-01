@@ -1,6 +1,13 @@
 # Meta-Lead-Anbindung an das Betreiber-CRM
 
-Stand 31.12.2026: **Import aktiv, alle fünf Minuten.** Vier genehmigte Meta-Rechte,
+Stand 01.01.2027: **Beide Formulare aktiv, Import alle fünf Minuten.**
+Das neue Pilotformular `921305237728072` ist zusätzlich zum bestehenden
+Demoformular angebunden. Getrennte Feldzuordnungen,
+unveränderte Alt-Kennungen und DE/EN-Pilotnotizen; keine Kontaktbereinigung.
+[Migrationsplan, Abnahme und Rückweg](PILOT-ROLLOUT.md).
+[Releasebeleg der Erweiterung](pilot-release-proof.json).
+
+Erstinstallation 31.12.2026: Vier genehmigte Meta-Rechte,
 fest gebundene ClubUnio-Seite und Demo-Formular. Zwei Anfragen den bestehenden
 CRM-Leads zugeordnet, Wiederholung ohne weitere Kontakte oder Notizen.
 [Releasebeleg](release-proof.json), [Live-Abnahme](live-proof.json),
@@ -8,9 +15,10 @@ CRM-Leads zugeordnet, Wiederholung ohne weitere Kontakte oder Notizen.
 
 ## Fachlicher Vertrag
 
-Nur die eigene ClubUnio-Seite `1519240217937708` und das bestehende
-Demo-Formular `1172330568829986` abrufen. Beide erlaubten IDs sind zusätzlich
-im Code gebunden. Ziel ist ausschliesslich `erp.clubunio.com`, DocType `Lead`
+Nur die eigene ClubUnio-Seite `1519240217937708`, das bestehende
+Demo-Formular `1172330568829986` und das Pilotformular `921305237728072`
+abrufen. Seite und beide Formulare sind zusätzlich im Code gebunden.
+Ziel ist ausschliesslich `erp.clubunio.com`, DocType `Lead`
 mit CRM-Notiz. Keine Vereinsdatenbank, Kundenanlage, Rechnung, Zahlung,
 Newsletter-Anmeldung, ausgehende Nachricht oder Conversions-API-Rückmeldung.
 
@@ -32,11 +40,11 @@ kann in mehreren Anzeigen/Kampagnen verwendet werden.
 ## Vorbereiteter Betriebsweg
 
 `bridge.py` ruft alle fünf Minuten die Graph API v27.0 ausschliesslich per GET
-für das festgelegte Formular auf. Keine Webhooks, kein neuer öffentlicher
+für die festgelegten Formulare auf. Keine Webhooks, kein neuer öffentlicher
 Endpunkt und keine zusätzliche externe Automationsplattform. Der Page Token
 steht nur im Authorization-Header. Weiterleitungs- und Paging-URLs werden
 nie aufgerufen; nur der begrenzte Cursor wird zum festen Endpunkt übernommen.
-Maximal zehn Seiten mit je 100 Datensätzen und begrenzte Laufzeit. Ein
+Maximal zehn Seiten pro Formular mit je 100 Datensätzen und begrenzte Gesamtlaufzeit. Ein
 Erreichen der Grenze gilt als Fehler, nicht als vollständiger Import.
 
 Jeder gelesene Datensatz wird vor dem CRM-Schritt AES-GCM-verschlüsselt und

@@ -1,0 +1,109 @@
+{
+  "release_id": "49fe4a313b724c1c81bf95ee0c7ea9a7",
+  "source_commit": "1ee8d31209fab69741208345cdfd343e733f7f1f",
+  "activated": true,
+  "private_release": "/root/clubunio-releases/meta-pilot-20270101-r2-c898ee0ef8",
+  "private_gate_proof": "/root/clubunio-svs-production/release-checks/49fe4a313b724c1c81bf95ee0c7ea9a7/apply-2acd687ca6054baea850aef96c696b10/proof.json",
+  "checked_at": "2027-01-01T12:38:42.223382+00:00",
+  "offline_tests": 15,
+  "native": {
+    "native_erp": true,
+    "setup_idempotent": true,
+    "replay_idempotent": true,
+    "pilot_form": true,
+    "existing_contact_reused": true,
+    "existing_source_preserved": true,
+    "ambiguous_email_held": true,
+    "do_not_contact_preserved": true,
+    "de_en_notes": true,
+    "html_escaped": true,
+    "original_phone_preserved": true,
+    "original_leads_unchanged": 3,
+    "original_notes_unchanged": 5,
+    "protected_tables_unchanged": 11,
+    "no_mail_or_financial_writes": true,
+    "image": "sha256:2a708debe69d63932f5217b8a9c63172f8e59b46312128be587cf1b9ef7576e0",
+    "backup": "20270101T123011Z.aesgcm",
+    "internal_network": true,
+    "private_database": true,
+    "source_hashes": {
+      "meta_model.py": "2ba7824998fb919c75b8c9e23d39f9c9eb4ba8da815ad220cff8dbbf00f18d6d",
+      "intake.py": "d8936cd80984d5a02466178f7574e7a9860b75d33d88ba0c572215d27c284e47",
+      "configure.py": "125d5ec8ca01f60f31e3561d8f2e288073c299fbf2bccefdac693edd568d711a",
+      "copy.json": "a57c2d394e7166818b31bba6fd4b7343df1022b29ccac1adde4b2e9c81891372",
+      "test_native.py": "9deb620f1182845294b710cb188318628a06bc99de073327ef7da9726b8bb6dd",
+      "bridge.py": "4a7492ac58c788829a74b4adabfea1725d68e64cb03bd8805ad01b1d958bf449",
+      "config.verified.json": "39050578bcaa0259f3c78c3a7ac1e6d14801eedb835d6d7cc9e0e0b6466eabb3"
+    }
+  },
+  "live": {
+    "leads": 3,
+    "existing_contacts_reused": 0,
+    "leads_preserved": true,
+    "existing_note_content_preserved": true,
+    "native_note_audit_updates": 0,
+    "protected_tables_preserved": 11
+  },
+  "installation": {
+    "updated": true,
+    "forms": [
+      "1172330568829986",
+      "921305237728072"
+    ],
+    "first": {
+      "fetched": 2,
+      "queued": 0,
+      "delivered": 0,
+      "duplicate": 0,
+      "review": 0,
+      "pending": 0,
+      "errors": [],
+      "forms": {
+        "1172330568829986": {
+          "fetched": 2,
+          "complete": true,
+          "errors": []
+        },
+        "921305237728072": {
+          "fetched": 0,
+          "complete": true,
+          "errors": []
+        }
+      },
+      "checked_at": 1798807091
+    },
+    "replay": {
+      "fetched": 2,
+      "queued": 0,
+      "delivered": 0,
+      "duplicate": 0,
+      "review": 0,
+      "pending": 0,
+      "errors": [],
+      "forms": {
+        "1172330568829986": {
+          "fetched": 2,
+          "complete": true,
+          "errors": []
+        },
+        "921305237728072": {
+          "fetched": 0,
+          "complete": true,
+          "errors": []
+        }
+      },
+      "checked_at": 1798807092
+    },
+    "protected_runtime_preserved": true,
+    "old_receipts_preserved": 2,
+    "backup_verified": true
+  },
+  "health": {
+    "healthy": true,
+    "errors": [],
+    "renewal_days": 89.4,
+    "pending": 0,
+    "checked_at": 1798807122
+  },
+  "runtime_matches_sealed_artifacts": true
+}
