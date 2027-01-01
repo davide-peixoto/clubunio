@@ -28,6 +28,9 @@
 ])
 @foreach($navigation as [$route, $label, $icon, $active])
 @if(\Illuminate\Support\Facades\Route::has($route))<a href="{{ route($route) }}" @if($active) aria-current="page" @endif>@svg($icon)<span>{{ trans($label) }}</span>@if($active)<i aria-hidden="true"></i>@endif</a>@endif
+@if($route === 'clubunio.platform.owner' && \Illuminate\Support\Facades\Route::has('clubunio.platform.product'))
+<a href="{{ route('clubunio.platform.product') }}" @if(request()->routeIs('clubunio.platform.product')) aria-current="page" @endif>@svg('heroicon-o-rectangle-stack')<span>{{ trans('platform_product.title') }}</span></a>
+@endif
 @endforeach
 @if(config('clubunio-support.enabled'))<a href="{{ route('clubunio.platform.support') }}" @if(request()->routeIs('clubunio.platform.support*')) aria-current="page" @endif>@svg('heroicon-o-lifebuoy')<span>{{ trans('support.title') }}</span></a>@endif
 <a href="{{ route('clubunio.platform.users') }}" @if(request()->routeIs('clubunio.platform.users*')) aria-current="page" @endif>@svg('heroicon-o-users')<span>{{ trans('platform_redesign.accounts') }}</span></a>
