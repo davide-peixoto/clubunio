@@ -100,7 +100,8 @@ finally:frappe.db.rollback();frappe.destroy()
             raise RuntimeError('Runtime changed during rehearsal')
         proof.update(image=image, backup=metadata['file'], internal_network=True, private_database=True,
                      source_hashes={n: hashlib.sha256((home / n).read_bytes()).hexdigest() for n in
-                                    ['meta_model.py', 'intake.py', 'configure.py', 'copy.json', 'test_native.py']})
+                                    ['meta_model.py', 'intake.py', 'configure.py', 'copy.json', 'test_native.py',
+                                     'bridge.py', 'config.verified.json']})
         (home / 'native-proof.json').write_text(json.dumps(proof, indent=2))
         print(json.dumps(proof))
     finally:

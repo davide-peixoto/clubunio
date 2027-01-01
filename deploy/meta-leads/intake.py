@@ -1,9 +1,9 @@
 """Native ERPNext intake, called with JSON over stdin by the private worker."""
 def ingest(payload, copy):
     import frappe
-    from meta_model import note, PAGE, FORM, request_id, require
-    require(payload['page_id'] == PAGE and payload['form_id'] == FORM, 'unapproved_scope')
-    require(payload['request_id'] == request_id(payload['meta_id']), 'invalid_pending_identity')
+    from meta_model import note, PAGE, FORMS, request_id, require
+    require(payload['page_id'] == PAGE and payload['form_id'] in FORMS, 'unapproved_scope')
+    require(payload['request_id'] == request_id(payload['meta_id'], payload['form_id']), 'invalid_pending_identity')
     frappe.set_user('website-crm@clubunio.com')
     old = frappe.db.get_value('CRM Note', {'custom_clubunio_request_id': payload['request_id']},
                               ['parent', 'parenttype'], as_dict=True)

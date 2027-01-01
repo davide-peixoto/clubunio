@@ -15,7 +15,7 @@ import urllib.request
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from meta_model import BridgeError, require, request_id, validate_config, normalise, PAGE, FORM
+from meta_model import BridgeError, require, request_id, validate_config, form_configs, normalise, PAGE, FORM, FORMS
 
 ORIGIN = 'https://graph.facebook.com/v27.0/'
 AAD = b'clubunio-meta-lead-v1'
@@ -36,12 +36,13 @@ class Graph:
         self.token = token
         self.open_url = open_url or urllib.request.build_opener(NoRedirect()).open
 
-    def page(self, after=None):
+    def page(self, after=None, form_id=FORM):
+        require(form_id in FORMS, 'unapproved_scope')
         query = {'fields': 'id,created_time,form_id,field_data', 'limit': '100'}
         if after is not None:
             require(isinstance(after, str) and 0 < len(after) <= 4096, 'invalid_cursor')
             query['after'] = after
-        request = urllib.request.Request(ORIGIN + FORM + '/leads?' + urllib.parse.urlencode(query),
+        request = urllib.request.Request(ORIGIN + form_id + '/leads?' + urllib.parse.urlencode(query),
                                          headers={'Authorization': 'Bearer ' + self.token, 'Accept': 'application/json'},
                                          method='GET')
         try:
@@ -95,7 +96,7 @@ class Queue:
 
     def store(self, record):
         require(isinstance(record, dict), 'invalid_record')
-        identity = request_id(record.get('id'))
+        identity = request_id(record.get('id'), record.get('form_id', FORM))
         pending = self.directory / (identity + '.pending')
         receipt = pending.with_suffix('.sent')
         require(not pending.is_symlink() and not receipt.is_symlink(), 'unsafe_state')
@@ -114,7 +115,7 @@ class Queue:
             record = json.loads(AESGCM(self.key).decrypt(raw[:12], raw[12:], AAD))
         except Exception:
             raise BridgeError('unreadable_pending') from None
-        require(request_id(record.get('id')) == path.stem, 'invalid_pending_identity')
+        require(request_id(record.get('id'), record.get('form_id', FORM)) == path.stem, 'invalid_pending_identity')
         return record
 
     def complete(self, path, result):
@@ -146,22 +147,31 @@ def cycle(config, graph, queue, deliver, deadline=None):
                 stats['review'] += 1
                 stats['errors'].append('crm_unavailable')
     process_pending()
-    after, cursors = None, set()
-    try:
-        for _ in range(10):
-            require(time.monotonic() < deadline, 'time_budget')
-            rows, after = graph.page(after)
-            for record in rows:
-                stats['fetched'] += 1
-                stats['queued'] += int(queue.store(record))
-            if not after:
-                break
-            require(after not in cursors, 'repeated_cursor')
-            cursors.add(after)
-        else:
-            raise BridgeError('page_limit')
-    except BridgeError as error:
-        stats['errors'].append(str(error))
+    stats['forms'] = {}
+    for form in form_configs(config):
+        form_id = form['form_id']
+        after, cursors = None, set()
+        status = stats['forms'][form_id] = dict(fetched=0, complete=False, errors=[])
+        try:
+            for _ in range(10):
+                require(time.monotonic() < deadline, 'time_budget')
+                rows, after = graph.page(after, form_id=form_id)
+                for record in rows:
+                    require(isinstance(record, dict) and record.get('form_id', form_id) == form_id, 'unapproved_scope')
+                    record = dict(record, form_id=form_id)
+                    stats['fetched'] += 1
+                    status['fetched'] += 1
+                    stats['queued'] += int(queue.store(record))
+                if not after:
+                    status['complete'] = True
+                    break
+                require(after not in cursors, 'repeated_cursor')
+                cursors.add(after)
+            else:
+                raise BridgeError('page_limit')
+        except BridgeError as error:
+            status['errors'].append(str(error))
+            stats['errors'].append(str(error))
     process_pending()
     stats['pending'] = len(list(queue.directory.glob('*.pending')))
     stats['errors'] = sorted(set(stats['errors']))

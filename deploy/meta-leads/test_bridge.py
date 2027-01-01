@@ -40,11 +40,68 @@ class Response(io.BytesIO):
 class FakeGraph:
     def __init__(self, rows):
         self.rows = rows
-    def page(self, after):
+    def page(self, after, form_id=m.FORM):
         return self.rows, None
 
 
 class Tests(unittest.TestCase):
+    def test_two_forms_preserve_legacy_receipts_and_optional_fields(self):
+        pilot = dict(CONFIG, form_id=m.PILOT_FORM,
+                     fields={k:v for k,v in CONFIG['fields'].items() if k in ('name','email','club')})
+        config = dict(page_id=m.PAGE, forms=[CONFIG, pilot])
+        old = record()
+        new = record()  # Same numeric ID across forms still has separate identity.
+        new['form_id'] = m.PILOT_FORM
+        new['field_data'] = new['field_data'][:3]
+        legacy = m.request_id(old['id'])
+        self.assertEqual(m.normalise(old, config)['request_id'], legacy)
+        payload = m.normalise(new, config)
+        self.assertNotEqual(payload['request_id'], legacy)
+        self.assertEqual((payload['phone'], payload['role']), ('', ''))
+        for locale in ('de', 'en'):
+            self.assertIn(COPY[locale]['pilot_intro'], m.note(dict(payload, locale=locale), COPY))
+        with tempfile.TemporaryDirectory() as temp:
+            queue = b.Queue(temp, os.urandom(32))
+            queue.store(old)  # Encrypted pre-upgrade pending entry.
+            class Both:
+                def page(self, after, form_id=m.FORM):
+                    return [old if form_id == m.FORM else new], None
+            deliveries = []
+            def deliver(p):
+                deliveries.append(p)
+                return dict(lead='CRM-LEAD-2026-90001')
+            first = b.cycle(config, Both(), queue, deliver)
+            second = b.cycle(config, Both(), queue, deliver)
+            self.assertEqual(len(deliveries), 2)
+            self.assertEqual(first['pending'], 0)
+            self.assertEqual(second['queued'], 0)
+            self.assertTrue(all(f['complete'] for f in first['forms'].values()))
+            self.assertTrue((Path(temp) / (legacy + '.sent')).exists())
+
+    def test_form_failure_isolated_and_cross_form_response_rejected(self):
+        pilot = dict(CONFIG, form_id=m.PILOT_FORM,
+                     fields={k:v for k,v in CONFIG['fields'].items() if k in ('name','email','club')})
+        config = dict(page_id=m.PAGE, forms=[CONFIG, pilot])
+        class FailedDemo:
+            def page(self, after, form_id=m.FORM):
+                if form_id == m.FORM:
+                    raise m.BridgeError('access_denied')
+                return [dict(record(), form_id=m.PILOT_FORM)], None
+        with tempfile.TemporaryDirectory() as temp:
+            result = b.cycle(config, FailedDemo(), b.Queue(temp, os.urandom(32)),
+                             lambda p: dict(lead='CRM-LEAD-2026-90001'))
+            self.assertEqual(result['delivered'], 1)
+            self.assertIn('access_denied', result['errors'])
+            self.assertTrue(result['forms'][m.PILOT_FORM]['complete'])
+        with tempfile.TemporaryDirectory() as temp:
+            result = b.cycle(config, FakeGraph([record()]), b.Queue(temp, os.urandom(32)),
+                             lambda p: dict(lead='CRM-LEAD-2026-90001'))
+            self.assertIn('unapproved_scope', result['forms'][m.PILOT_FORM]['errors'])
+        with self.assertRaisesRegex(m.BridgeError, 'unapproved_scope'):
+            b.Graph('synthetic-secret-token-for-offline-test').page(form_id='999')
+        with self.assertRaisesRegex(m.BridgeError, 'unapproved_scope'):
+            m.validate_config(dict(page_id=m.PAGE, forms=[CONFIG, CONFIG]))
+
     def test_original_answers_and_both_languages(self):
         for lang in ['de', 'en']:
             config = dict(CONFIG, locale=lang)
@@ -148,7 +205,7 @@ class Tests(unittest.TestCase):
     def test_pagination_is_bounded_and_loop_reported(self):
         with tempfile.TemporaryDirectory() as temp:
             class Loop:
-                def page(self, after):
+                def page(self, after, form_id=m.FORM):
                     return [], 'same-cursor'
             result = b.cycle(CONFIG, Loop(), b.Queue(temp, os.urandom(32)), lambda p: None)
             self.assertIn('repeated_cursor', result['errors'])

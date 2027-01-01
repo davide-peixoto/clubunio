@@ -1,13 +1,26 @@
 {
   "enabled": true,
   "page_id": "1519240217937708",
-  "form_id": "1172330568829986",
-  "locale": "de",
-  "fields": {
-    "name": "vollständiger_name",
-    "email": "e-mail-adresse",
-    "phone": "telefonnummer",
-    "club": "wie_heisst_euer_verein?",
-    "role": "welche_aufgabe_hast_du_im_verein?"
-  }
+  "forms": [
+    {
+      "form_id": "1172330568829986",
+      "locale": "de",
+      "fields": {
+        "name": "vollständiger_name",
+        "email": "e-mail-adresse",
+        "phone": "telefonnummer",
+        "club": "wie_heisst_euer_verein?",
+        "role": "welche_aufgabe_hast_du_im_verein?"
+      }
+    },
+    {
+      "form_id": "921305237728072",
+      "locale": "de",
+      "fields": {
+        "name": "vollständiger_name",
+        "email": "e-mail-adresse",
+        "club": "wie_heisst_euer_verein?"
+      }
+    }
+  ]
 }

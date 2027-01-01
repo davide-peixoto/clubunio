@@ -106,10 +106,34 @@ def acceptance(package):
     else:
         raise AssertionError('Ambiguous email was silently accepted')
 
+    # Pilot inquiries reuse the demo contact without overwriting contact details.
+    pilot_config = dict(config, form_id=model.PILOT_FORM,
+                        fields={k:v for k,v in config['fields'].items() if k in ('name','email','club')})
+    for locale in ('de', 'en'):
+        raw = dict(id='9999990010' + str(len(lead.notes)), form_id=model.PILOT_FORM,
+                   created_time='2027-01-01T12:00:00Z', field_data=[
+                       dict(name='full_name', values=['Pilot must not overwrite']),
+                       dict(name='email', values=['meta-qa@example.invalid']),
+                       dict(name='club', values=['Pilot must not overwrite'])])
+        pilot_payload = model.normalise(raw, dict(pilot_config, locale=locale))
+        result = ingest(pilot_payload, package['copy'])
+        assert result['lead'] == first['lead']
+        assert ingest(pilot_payload, package['copy'])['duplicate']
+        lead.reload()
+        assert lead.status == 'Do Not Contact' and lead.mobile_no == '+410123456789'
+        assert lead.first_name == 'Synthetic Meta Contact' and lead.company_name == 'Synthetic Meta Club'
+        assert package['copy'][locale]['pilot_intro'] in lead.notes[-1].note
+    pilot_payload.update(meta_id='99999900201', request_id=model.request_id('99999900201', model.PILOT_FORM),
+                         email='pilot-new@example.invalid')
+    result = ingest(pilot_payload, package['copy'])
+    new_pilot = frappe.get_doc('Lead', result['lead'])
+    assert not new_pilot.mobile_no and not new_pilot.job_title and len(new_pilot.notes) == 1
+    assert ingest(pilot_payload, package['copy'])['duplicate']
+
     assert rows('Lead', original_leads) == lead_before
     assert rows('CRM Note', original_notes) == notes_before
     assert all(rows(table) == before[table] for table in unchanged)
-    return dict(native_erp=True, setup_idempotent=True, replay_idempotent=True,
+    return dict(native_erp=True, setup_idempotent=True, replay_idempotent=True, pilot_form=True,
                 existing_contact_reused=True, existing_source_preserved=True,
                 ambiguous_email_held=True, do_not_contact_preserved=True, de_en_notes=True,
                 html_escaped=True, original_phone_preserved=True, original_leads_unchanged=len(original_leads),
