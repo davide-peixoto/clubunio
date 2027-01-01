@@ -72,6 +72,9 @@ def main():
             shutil.copyfile(home / source, temporary); temporary.chmod(0o600)
             os.replace(temporary, BASE / target)
         fcntl.flock(lock, fcntl.LOCK_UN)
+        # ExecStartPost checks the timer as well as delivery health. Restore the
+        # enabled timer before starting the unchanged service, not afterwards.
+        run(['systemctl', 'start', 'clubunio-meta-leads.timer'])
         run(['systemctl', 'start', 'clubunio-meta-leads.service'])
         first = json.loads((STATE / 'health.json').read_text())
         require(not first.get('errors') and not first.get('pending'), 'live_delivery_failed')
@@ -103,6 +106,7 @@ def main():
         (home / 'updated.json').write_text(json.dumps(result, indent=2))
         print(json.dumps(result))
     except Exception:
+        run(['systemctl', 'stop', 'clubunio-meta-leads.timer'])
         run(['systemctl', 'stop', 'clubunio-meta-leads.service'])
         # A rollback restores only code/configuration. Never delete delivery state or CRM data.
         if replaced:
