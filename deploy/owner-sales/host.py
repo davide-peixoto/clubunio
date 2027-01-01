@@ -7,7 +7,7 @@ import subprocess
 def package(home):
     mapping = {'policy': 'policy.py', 'configure': 'configure.py', 'guards': 'guards.py',
         'api': 'api.py', 'engine': 'engine.py', 'case_js': 'case.js', 'mail_js': 'mail.js',
-        'lead_js': 'lead.js', 'email_html': 'email.html', 'quotation_html': 'quotation.html', 'verify': 'verify.py'}
+        'lead_js': 'lead.js', 'list_js': 'list.js', 'email_html': 'email.html', 'quotation_html': 'quotation.html', 'verify': 'verify.py'}
     data = {k: (home / name).read_text() for k, name in mapping.items()}
     data.update(copy=json.loads((home / 'copy.json').read_text()), logo=(home / 'logo.base64').read_text(),bookings=json.loads((home/'bookings.json').read_text()))
     return data

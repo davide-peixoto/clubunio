@@ -41,7 +41,7 @@ class Tests(unittest.TestCase):
         for name in ['guards.py', 'api.py']:
             for message in re.findall(r"(?:frappe\.)?_\('([^']+)'", (root / name).read_text()):
                 self.assertIn(message, copy['translations'], (name, message))
-        for name in ['case.js', 'mail.js', 'lead.js']:
+        for name in ['case.js', 'mail.js', 'lead.js', 'list.js']:
             for message in re.findall(r"__\('([^']+)'", (root / name).read_text()):
                 self.assertIn(message, copy['translations'], (name, message))
         for key, value in copy['translations'].items():

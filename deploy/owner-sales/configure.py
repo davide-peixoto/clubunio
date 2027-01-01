@@ -189,6 +189,7 @@ def setup(package):
                              (MAIL, 'ClubUnio Sales Mail UI', package['mail_js']),
                              ('Lead', 'ClubUnio Sales Lead UI', package['lead_js'])]:
         ensure('Client Script', name, dict(dt=dt, view='Form', enabled=1, script=script))
+    ensure('Client Script', 'ClubUnio Sales Pipeline UI', dict(dt=CASE, view='List', enabled=1, script=package['list_js']))
 
     copy = package['copy']
     for source, german in copy['translations'].items():
