@@ -29,6 +29,15 @@
             @endforeach
         </nav>
     </header>
+    @if(isset($project))
+        <div class="pt-links">
+            <a target="_self" href="{{ route('clubunio.platform.product.board') }}">@svg('heroicon-o-view-columns') {{ trans('platform_board.title') }} @svg('heroicon-o-arrow-right')</a>
+            <a target="_self" href="{{ route('clubunio.platform.product.board',['focus'=>'decision']) }}">{{ trans('platform_board.decisions') }}</a>
+            <a target="_self" href="{{ route('clubunio.platform.product.board',['focus'=>'overdue']) }}">{{ trans('platform_board.overdue') }}</a>
+        </div>
+    @elseif(!empty($boardOffline))
+        <p class="pt-warning" role="alert">{{ trans('platform_board.snapshot') }}</p>
+    @endif
     @if(!$checked || $checked < now()->subDay()->timestamp)
         <p class="pt-warning">{{ $copy['stale'] }}</p>
     @endif
@@ -45,7 +54,7 @@
                     </a>
                 @endforeach
                 <a href="{{ $link(['state'=>$state==='done' ? 'open':'done']) }}" aria-pressed="{{ $state==='done' ? 'true':'false' }}">
-                    @svg('heroicon-o-check-circle') {{ $copy['states']['done'] }} <b>{{ count($tasks)-$stats['tasks'] }}</b>
+                    @svg('heroicon-o-check-circle') {{ $copy['states']['done'] }} <b>{{ $doneCount }}</b>
                 </a>
             </div>
         @elseif($tab==='modules')

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\ClubUnio\Models\Account;
 use App\ClubUnio\Services\ProductLicenses;
 use App\ClubUnio\Services\ProductPlan;
+use App\ClubUnio\Services\ProductBoard;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -115,6 +116,53 @@ MD);
         }
         $this->getJson('/platform/product?tab=../../invalid')->assertUnprocessable();
         $this->post('/platform/product')->assertStatus(405);
+    }
+
+    public function test_board_requires_owner_host_and_active_admin_and_checks_the_session_actor(): void
+    {
+        $url='https://app.clubunio.com/platform/product/board';
+        config(['app.url'=>'https://app.clubunio.com']);
+        $this->assertFalse(app(ProductBoard::class)->enabled());
+        $this->actingAs(Account::findOrFail(2),'clubunio')->get($url)->assertNotFound();
+        $board = new class extends ProductBoard {
+            public array $received=[];
+            public bool $fail=false;
+            public function enabled(): bool {return true;}
+            public function request(array $message): array
+            {
+                $this->received=$message;
+                if ($this->fail) throw new \RuntimeException('offline');
+                if ($message['op']==='list') {
+                    $tasks=app(ProductPlan::class)->read()['tasks'];
+                    foreach ($tasks as &$t) $t['status']='working';
+                    return ['project'=>'PROJ-0001','tasks'=>$tasks];
+                }
+                if (($message['rev']??null)==='old') throw new \RuntimeException('stale');
+                return ['id'=>'XX-01'];
+            }
+        };
+        $this->app->instance(ProductBoard::class,$board);
+        $this->get('http://app.clubunio.com/platform/product/board')->assertNotFound();
+        $this->actingAs(Account::findOrFail(3),'clubunio')->get($url)->assertForbidden();
+        $this->postJson($url,['op'=>'history','id'=>'XX-01'])->assertForbidden();
+        $this->assertSame([],$board->received);
+        $this->actingAs(Account::findOrFail(2),'clubunio');
+        foreach (['de','en'] as $lang) {
+            $page=$this->withSession(['clubunio.locale'=>$lang])->get($url)->assertOk()
+                ->assertSee('id="initial"',false)->assertSee('clubunio-board.js')->assertDontSee('<script>unsafe',false)
+                ->assertSee(trans('platform_board.title',[],$lang));
+            $this->assertTrue($page->headers->hasCacheControlDirective('no-store'));
+        }
+        $this->get('https://app.clubunio.com/platform/product?state=working')->assertOk()->assertSee('Completed task');
+        $this->postJson($url,['op'=>'sync'])->assertUnprocessable();
+        $this->postJson($url,['op'=>'edit','id'=>'XX-01','rev'=>'old'])->assertStatus(409);
+        $this->postJson($url,['op'=>'edit','id'=>'XX-01','actor'=>'Portal #1','values'=>['owner'=>'Role','due'=>null]])
+            ->assertOk()->assertJson(['id'=>'XX-01']);
+        $this->assertSame('Portal #2',$board->received['actor']);
+        $this->assertSame(['owner'=>'Role','due'=>''],(array)$board->received['values']);
+        $board->fail=true;
+        $this->get($url)->assertStatus(503)->assertDontSee('Open task');
+        $this->get('https://app.clubunio.com/platform/product')->assertOk()->assertSee('Open task');
     }
 
     public function test_missing_or_unsafe_plan_never_renders_a_partial_list(): void

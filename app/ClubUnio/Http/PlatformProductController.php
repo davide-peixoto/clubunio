@@ -15,6 +15,14 @@ final class PlatformProductController
         $actor = $request->user(PlatformOidcController::guard($request));
         try {
             $data = $plan->read();
+            $board = app(\App\ClubUnio\Services\ProductBoard::class);
+            if ($board->enabled() && $request->getSchemeAndHttpHost()==='https://app.clubunio.com') {
+                try {
+                    $data = $board->live($data);
+                } catch (\RuntimeException) {
+                    $data['boardOffline'] = true;
+                }
+            }
         } catch (UnexpectedValueException) {
             return response()->view('clubunio.platform.product', ['actor'=>$actor, 'unavailable'=>true], 503);
         }
@@ -40,7 +48,8 @@ final class PlatformProductController
         $phase = (string) ($filters['phase'] ?? '');
         $package = $filters['plan'] ?? '';
         $matches = static fn (...$parts) => $q === '' || mb_stripos(implode(' ', $parts), $q) !== false;
-        $open = array_filter($data['tasks'], fn ($t) => $t['status'] !== 'done');
+        $open = array_filter($data['tasks'], fn ($t) => !in_array($t['status'],['done','cancelled'],true));
+        $data['doneCount'] = count(array_filter($data['tasks'], fn ($t) => $t['status'] === 'done'));
         $priorities = array_count_values(array_column($open, 'priority'));
         $stats = ['tasks'=>count($open), 'modules'=>count($data['modules']),
             'roadmap'=>count($data['phases']), 'licenses'=>null];
@@ -48,7 +57,7 @@ final class PlatformProductController
         $licenseData = [];
         if ($tab === 'tasks') {
             foreach ($data['tasks'] as $t) {
-                if ($state === 'open' ? $t['status'] === 'done' : ($state !== 'all' && $state !== $t['status'])) continue;
+                if ($state === 'open' ? !isset($open[$t['id']]) : ($state !== 'all' && $state !== $t['status'])) continue;
                 if ($priority && $t['priority'] !== $priority) continue;
                 if ($group && $t['group'] !== $data['groups'][$group]) continue;
                 if ($module && !in_array($module, $t['ids'], true)) continue;

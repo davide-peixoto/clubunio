@@ -63,6 +63,8 @@ return [
     'contract' => 'Subscription',
     'states' => [
         'open' => 'All open',
+        'working' => 'In progress',
+        'cancelled' => 'Cancelled',
         'all' => 'All',
         'review' => 'Review',
         'accept' => 'Acceptance',

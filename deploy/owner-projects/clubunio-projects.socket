@@ -1,0 +1,13 @@
+[Unit]
+Description=ClubUnio owner planning socket
+
+[Socket]
+ListenStream=/run/clubunio-projects.sock
+SocketUser=clubunio-prod
+SocketMode=0600
+Accept=yes
+MaxConnections=8
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

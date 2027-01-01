@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / 'outputs/ClubUnio-Planung'
@@ -22,19 +23,28 @@ def snapshot():
     return json.dumps(data, ensure_ascii=False).encode('utf-8')
 
 
-def publish():
-    payload = snapshot()
+def publish(review=False):
+    payload = b'' if review else snapshot()
     result = subprocess.run([
         'ssh', '-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
         '-o', 'ConnectTimeout=12', 'root@vps.clubunio.com',
         'cd /home/runcloud/webapps/ClubUnioProd && exec runuser -u clubunio-prod -- '
-        '/RunCloud/Packages/php83rc/bin/php tools/product-plan-import.php',
-    ], input=payload, check=True, capture_output=True, timeout=60)
+        '/RunCloud/Packages/php83rc/bin/php tools/product-plan-import.php'+(' --review' if review else ''),
+    ], input=payload, check=True, capture_output=True, timeout=190)
     receipt = json.loads(result.stdout)
+    if review:
+        if not receipt or not all('proposals' in v for v in receipt.values()):
+            raise ValueError('Invalid ERP review')
+        print(json.dumps(receipt))
+        return
     if receipt['sha256'] != hashlib.sha256(payload).hexdigest():
         raise ValueError('Snapshot receipt mismatch')
+    if receipt['erp']['count'] != receipt['tasks'] or not receipt['tasks']:
+        raise ValueError('ERP receipt mismatch')
     print(json.dumps(receipt))
 
 
 if __name__ == '__main__':
-    publish()
+    if sys.argv[1:] not in ([], ['--review']):
+        raise SystemExit('Usage: publish-product-plan.py [--review]')
+    publish(bool(sys.argv[1:]))

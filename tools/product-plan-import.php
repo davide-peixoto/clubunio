@@ -9,6 +9,17 @@ $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
 umask(0077);
 try {
+    $board = app(\App\ClubUnio\Services\ProductBoard::class);
+    if (($argv[1] ?? '') === '--review') {
+        $review = [];
+        foreach ($board->live((new ProductPlan())->read())['tasks'] as $key=>$task) {
+            $review[$key] = ['status'=>$task['status'], 'priority'=>$task['priority'],
+                'proposals'=>array_keys($task['pending'])];
+            if (preg_match('/^(CU|ERP)-/', $key)) $review[$key]['title'] = $task['title'];
+        }
+        echo json_encode($review, JSON_THROW_ON_ERROR).PHP_EOL;
+        exit(0);
+    }
     $json = stream_get_contents(STDIN, 4_000_001);
     $plan = new ProductPlan();
     $data = $plan->decode($json);
@@ -25,13 +36,14 @@ try {
     }
     $tmp = $dir.'/'.bin2hex(random_bytes(16)).'.tmp';
     try {
-        if (file_put_contents($tmp, $json) !== strlen($json) || file_get_contents($tmp) !== $json
-            || !rename($tmp, $file)) throw new RuntimeException();
+        if (file_put_contents($tmp, $json) !== strlen($json) || file_get_contents($tmp) !== $json) throw new RuntimeException();
+        $sync = $board->sync($data);
+        if (!rename($tmp, $file)) throw new RuntimeException();
     } finally {
         if (is_file($tmp)) unlink($tmp);
     }
     echo json_encode(['sha256'=>hash_file('sha256', $file), 'tasks'=>count($data['tasks']),
-        'modules'=>count($data['modules']), 'checked'=>$data['checked']], JSON_THROW_ON_ERROR).PHP_EOL;
+        'modules'=>count($data['modules']), 'checked'=>$data['checked'], 'erp'=>$sync], JSON_THROW_ON_ERROR).PHP_EOL;
 } catch (Throwable) {
     fwrite(STDERR, "Planning snapshot rejected.\n");
     exit(1);

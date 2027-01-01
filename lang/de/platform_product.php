@@ -72,6 +72,8 @@ return [
         'proposal' => 'Empfehlung',
         'blocked' => 'Gesperrt',
         'done' => 'Erledigt',
+        'working' => 'In Arbeit',
+        'cancelled' => 'Abgebrochen',
     ],
     'stages' => [
         'prod' => 'PROD',

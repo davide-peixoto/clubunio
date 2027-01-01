@@ -50,6 +50,7 @@ Route::prefix('platform')->middleware(RequirePlatformAdministrator::class)->grou
     Route::post('/language', [\App\ClubUnio\Http\PlatformOwnerController::class, 'language'])->middleware('throttle:30,1')->name('clubunio.platform.language');
     Route::get('/owner', [\App\ClubUnio\Http\PlatformOwnerController::class, 'dashboard'])->name('clubunio.platform.owner');
     Route::get('/product', \App\ClubUnio\Http\PlatformProductController::class)->name('clubunio.platform.product');
+    Route::match(['get','post'],'/product/board', \App\ClubUnio\Http\PlatformBoardController::class)->middleware('throttle:60,1')->name('clubunio.platform.product.board');
     Route::get('/operations', [\App\ClubUnio\Http\PlatformOwnerController::class, 'operations'])->name('clubunio.platform.operations');
     Route::post('/operations', [\App\ClubUnio\Http\PlatformOwnerController::class, 'record'])->middleware('throttle:20,1')->name('clubunio.platform.operations.record');
     Route::get('/profile', [\App\ClubUnio\Http\PersonalProfileController::class, 'platform'])->name('clubunio.platform.profile');
