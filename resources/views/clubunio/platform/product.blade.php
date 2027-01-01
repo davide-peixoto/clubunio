@@ -67,7 +67,7 @@
                     @foreach(['open','all',...$states] as $key)<option value="{{ $key }}" @selected($key===$state)>{{ $copy['states'][$key] }}</option>@endforeach
                 </select></label>
                 <label>{{ $copy['priority'] }}<select name="priority"><option value="">{{ $copy['all'] }}</option>
-                    @foreach(['P0','P1','P2','P3'] as $p)<option @selected($priority===$p)>{{ $p }}</option>@endforeach
+                    @foreach(['P0','P1','P2','P3'] as $p)<option value="{{ $p }}" @selected($priority===$p)>{{ $p }}</option>@endforeach
                 </select></label>
                 <label>{{ $copy['area'] }}<select name="group"><option value="">{{ $copy['all'] }}</option>
                     @foreach($groups as $slug=>$name)<option value="{{ $slug }}" @selected($group===$slug)>{{ $name }}</option>@endforeach
