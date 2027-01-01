@@ -1,5 +1,11 @@
 # ClubUnio
 
+## 01.01.2027 – [Paketwartung und Pi-Ausfall](deploy/CLUBUNIO-PATCHES-20270101.md)
+
+Der Paketwechsel auf DEV bestand die lokalen Prüfungen. Danach war der Pi
+nicht mehr erreichbar. Die externe Abnahme und die ERP-Verbindung von Stage
+sind offen. Stage und PROD wurden nicht aktualisiert. Keine Migration.
+
 ## 01.01.2027 – [Keycloak-Mailversand](deploy/CLUBUNIO-KEYCLOAK-MAIL-20270101.md)
 
 Der gemeinsame Keycloak-Dienst versendet wieder Bestätigungsmails.

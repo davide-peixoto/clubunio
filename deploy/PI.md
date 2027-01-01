@@ -1,5 +1,11 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## 01.01.2027 – [Paketwartung und Pi-Ausfall](CLUBUNIO-PATCHES-20270101.md)
+
+Der Paketwechsel auf DEV bestand die lokalen Prüfungen. Danach war der Pi
+nicht mehr erreichbar. Die externe Abnahme und die ERP-Verbindung von Stage
+sind offen. Stage und PROD wurden nicht aktualisiert. Keine Migration.
+
 ## 01.01.2027 – [Keycloak-Mailversand](CLUBUNIO-KEYCLOAK-MAIL-20270101.md)
 
 Der gemeinsame Keycloak auf dem VPS verwendet wieder den ClubUnio-Mailprovider.
