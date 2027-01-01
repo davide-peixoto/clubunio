@@ -16,7 +16,8 @@ def acceptance(payload):
     old=current()
     change=dict(op='edit',id=key,rev=old['rev'],actor='Portal #7',
         values=dict(owner='QA',title='Manual',priority='P2',status='working',hours=3.5,
-            sprint='QA Sprint',points=5,release='v1',due='2030-01-01',comment='QA only',stage='test'))
+            sprint='QA Sprint',points=5,release='v1',due='2030-01-01',comment='QA only',stage='test',
+            technical='accepted',business='submitted'))
     call(**change)
     for bad in [change,dict(change,id='XX-404'),dict(change,rev=current()['rev'],values={'company':'other'}),
                 dict(change,rev=current()['rev'],values={'github':'https://example.org/'})]:
@@ -29,6 +30,7 @@ def acceptance(payload):
     item=current()
     assert item['owner']=='QA' and item['title']=='Manual' and item['action']=='Next action'
     assert item['status']=='working' and item['pending']=={'title':'Incoming'}
+    assert item['technical']=='accepted' and item['business']=='submitted'
     call(op='edit',id=key,rev=item['rev'],actor='Portal #7',resolve={'title':'chat'},values={})
     assert current()['title']=='Incoming' and not current()['pending']
     assert any('delta' in e for e in call(op='history',id=key)['events'])

@@ -40,6 +40,8 @@ def setup(frappe,test=False):
     field('fact','Current evidence','Aktueller Nachweis','Small Text')
     field('next','Next action','Nächster Schritt','Small Text')
     field('criteria','Acceptance criteria','Abnahmekriterien','Small Text')
+    for key,en,de in [('technical','Technical acceptance','Technische Abnahme'),('business','Business acceptance','Fachliche Abnahme')]:
+        field(key,en,de,'Select',options='\n'+'\n'.join(APPROVALS),in_standard_filter=1)
     for key in ['dev','stage','prod']:
         field(key,key.upper()+' verification',key.upper()+'-Prüfung','Select',options='\n'+'\n'.join(STEPS))
     field('github','GitHub reference','GitHub-Verweis')
@@ -54,7 +56,7 @@ def setup(frappe,test=False):
     frappe.clear_cache(doctype='Task')
     translations.update(task='Aufgabe',feature='Funktion',bug='Fehler',decision='Entscheid',operation='Betrieb',
         epic='Epic',unknown='Unbestätigt',planned='Geplant',working='In Arbeit',test='Test',accepted='Abgenommen',
-        live='Produktiv',blocked='Gesperrt')
+        live='Produktiv',blocked='Gesperrt',submitted='Vorgelegt',rejected='Abgelehnt',exempt='Entfällt')
     translations['This task belongs to the ClubUnio planning project.']='Diese Aufgabe gehört zur ClubUnio-Planung.'
     for source,translated in translations.items():
         if source!=translated and frappe._(source,lang='de')==source and not frappe.db.exists('Translation',{'language':'de','source_text':source}):

@@ -14,6 +14,8 @@ const conflict=t=>Object.keys(t.pending||{}).length>0;
 const number=(list,k)=>Math.round(list.reduce((s,t)=>s+(+t[k]||0),0)*100)/100;
 const unique=a=>[...new Set(a.filter(Boolean))].sort((a,b)=>a.localeCompare(b,lang,{numeric:true}));
 const stages=['unknown','planned','working','test','accepted','live','blocked'];
+const approvals=['unknown','submitted','accepted','rejected','exempt'];
+const dueFilters={overdue,today:t=>t.due===today,week:t=>t.due>=today&&t.due<=date(Date.parse(today)+6*day),noDate:t=>!t.due};
 const kinds=['task','feature','bug','operation','decision','epic'];
 const priorities=['P0','P1','P2','P3'];
 const envs=['dev','stage','prod'];
@@ -24,7 +26,7 @@ const lanes=[
  ['deferred',['waiting','blocked']],['review',['accept']],['closed',['done','cancelled']]
 ];
 const focuses={open,decision:t=>t.status==='decision',overdue,conflicts:conflict,done:t=>t.status==='done'};
-const filters=Object.fromEntries([...params].filter(([k])=>['q','priority','owner','module','sprint','release','epic','env','status','kind','group'].includes(k)));
+const filters=Object.fromEntries([...params].filter(([k])=>['q','priority','owner','module','sprint','release','epic','env','status','kind','group','dueFilter','technical','business'].includes(k)));
 let focus=params.get('focus')||'',view=params.get('view')||'board',busy=false,drag=null;
 function el(tag,cls='',...children){
  const node=document.createElement(tag);
@@ -85,8 +87,9 @@ function renderFilters(){
  };
  root.replaceChildren(input,filter('module',modules,c.ids),filter('priority',options(priorities),c.priority),more,
   button(c.clear,()=>{for(const k in filters)delete filters[k];focus='';renderFilters();render()},'clear'));
- for(const k of ['owner','group','sprint','release','epic','kind','env','status']){
-  const values=k==='kind'?options(kinds):k==='env'?options(envs):k==='status'?status:
+ for(const k of ['owner','group','sprint','release','epic','kind','env','status','dueFilter','technical','business']){
+  const values=k==='dueFilter'?options(Object.keys(dueFilters)):['technical','business'].includes(k)?options(approvals):
+   k==='kind'?options(kinds):k==='env'?options(envs):k==='status'?status:
    Object.fromEntries(unique(tasks.map(t=>t[k])).map(v=>[v,v]));
   group.append(filter(k,values,c[k]));
   if(filters[k])more.open=true;
@@ -100,6 +103,7 @@ function matching(t){
    if(![t.id,t.title,t.fact,t.action,t.owner,t.epic,t.release,...t.ids.map(n=>modules[n])].join(' ').toLocaleLowerCase().includes(value.toLocaleLowerCase().trim()))return false;
   }else if(key==='module'){if(!t.ids.includes(value))return false}
   else if(key==='env'){if(!envs.includes(value)||t[value]==='unknown')return false}
+  else if(key==='dueFilter'){if(!Object.hasOwn(dueFilters,value)||!dueFilters[value](t))return false}
   else if(t[key]!==value)return false;
  }
  return true;
@@ -192,7 +196,7 @@ const label=k=>labels[k]||c[k.replace(/^cu_/,'')]||k;
 function readable(key,v){
  if(Array.isArray(v))return v.join(', ');
  if(key==='status'||key==='cu_phase')return states[v]||v;
- if(envs.includes(key)||/^cu_(dev|stage|prod|kind)$/.test(key))return c[v]||v;
+ if(envs.includes(key)||/^cu_(dev|stage|prod|kind|technical|business)$/.test(key))return c[v]||v;
  return String(v??'');
 }
 async function historyPanel(id,section){
@@ -211,7 +215,7 @@ async function historyPanel(id,section){
 function edit(t,move){
  const dialog=$('ticket'),create=!t;
  t=t||{title:'',owner:'',group:'ClubUnio',status:'review',priority:'P2',kind:'task',ids:filters.module?[filters.module]:[],
-  dev:'unknown',stage:'unknown',prod:'unknown',hours:0,points:0,sprint:filters.sprint||'',release:filters.release||'',epic:filters.epic||''};
+  dev:'unknown',stage:'unknown',prod:'unknown',technical:'unknown',business:'unknown',hours:0,points:0,sprint:filters.sprint||'',release:filters.release||'',epic:filters.epic||''};
  const form=el('form'), fields={}, resolve={}, values=el('div','ticket-body');
  const heading=el('h2','',create?c.create:t.id+' · '+c.edit);heading.id='dialog-title';
  const error=el('div');error.id='error';error.setAttribute('role','alert');
@@ -264,6 +268,7 @@ function edit(t,move){
  field(plan,'depends','text',true).placeholder=c.mention;
  const proof=area(c.evidence);
  for(const k of envs)field(proof,k,options(stages));
+ for(const k of ['technical','business'])field(proof,k,options(approvals));
  field(proof,'criteria','textarea',true);
  const refs=area(c.links);refs.append(el('p','hint full',c.linksHint));field(refs,'github','url',true);field(refs,'wiki','url',true);
  const links=el('div','links full');refs.append(links);

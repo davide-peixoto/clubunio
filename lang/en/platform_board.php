@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'technical' => 'Technical acceptance',
+    'business' => 'Business acceptance',
+    'submitted' => 'Submitted',
+    'rejected' => 'Rejected',
+    'exempt' => 'Not applicable',
+    'dueFilter' => 'Due date',
+    'today' => 'Today',
+    'week' => 'Next 7 days',
     'title' => 'Task board',
     'back' => 'Product overview',
     'work' => 'Product and operations',

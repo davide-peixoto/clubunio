@@ -16,11 +16,13 @@ STATUS = {'review':'Open','decision':'Open','proposal':'Open','planned':'Open',
 NATIVE = {'Open':'review','Working':'working','Pending Review':'accept','Completed':'done',
           'Cancelled':'cancelled','Overdue':'working'}
 STEPS = ('unknown','planned','working','test','accepted','live','blocked')
+APPROVALS = ('unknown','submitted','accepted','rejected','exempt')
 FIELDS = {'title':'subject','owner':'cu_responsible','fact':'cu_fact','action':'cu_next',
           'group':'cu_area','ids':'cu_modules','epic':'cu_epic','sprint':'cu_sprint',
           'release':'cu_release','criteria':'cu_criteria','github':'cu_github','wiki':'cu_wiki',
           'dev':'cu_dev','stage':'cu_stage','prod':'cu_prod','kind':'cu_kind',
-          'points':'cu_points','hours':'expected_time','license':'cu_license'}
+          'points':'cu_points','hours':'expected_time','license':'cu_license',
+          'technical':'cu_technical','business':'cu_business'}
 CORE = ('title','owner','fact','action','group','ids','status','priority')
 EDIT = set(FIELDS) | {'status','priority','due','start','depends','comment'}
 def require(ok, code='invalid'):
@@ -56,6 +58,7 @@ def validate(values):
             if k=='priority': require(v in PRIORITY)
             if k=='status': require(v in STATUS)
             if k in ('dev','stage','prod'): require(v in STEPS)
+            if k in ('technical','business'): require(v in APPROVALS)
             if k=='kind': require(v in ('task','feature','bug','decision','operation','epic'))
             if k=='github' and v:
                 require(re.fullmatch(r'https://github\.com/davide-peixoto/clubunio(?:_mobile)?/(?:commit/[a-f0-9]{7,40}|(?:issues|pull|actions/runs)/[1-9]\d*)',v))
@@ -84,7 +87,7 @@ def extract(row):
     data['points']=int(data['points'] or 0)
     data['hours']=float(data['hours'] or 0)
     data['kind']=data['kind'] or 'task'
-    for k in ('dev','stage','prod'):data[k]=data[k] or 'unknown'
+    for k in ('dev','stage','prod','technical','business'):data[k]=data[k] or 'unknown'
     phase=row.cu_phase
     state=phase if phase in STATUS and STATUS[phase]==row.status else NATIVE[row.status]
     return dict(data,id=task_id(row),name=row.name,rev=str(row.modified),status=state,
@@ -189,7 +192,12 @@ def execute(frappe,p,test=False):
                     events.append(dict(at=str(x.creation)[:19],text=html.unescape(strip_html(x.content or ''))))
                 else:
                     changes=json.loads(x.data or '{}')
-                    delta=[(c[0],str(c[1] or ''),str(c[2] or '')) for c in changes.get('changed',[]) if c[0] in set(FIELDS.values())|{'status','priority','exp_start_date','exp_end_date','cu_phase','cu_actor'}]
+                    delta=[(c[0],str(c[1] if c[1] is not None else ''),str(c[2] if c[2] is not None else '')) for c in changes.get('changed',[]) if c[0] in set(FIELDS.values())|{'status','priority','exp_start_date','exp_end_date','cu_phase','cu_actor'}]
+                    for change in ('added','removed'):
+                        for table,dep in changes.get(change,[]):
+                            if table=='depends_on':
+                                ref=next((k for k,v in names.items() if v==dep.get('task')),None)
+                                if ref:delta.append(('depends','',ref) if change=='added' else ('depends',ref,''))
                     if delta:events.append(dict(at=str(x.creation)[:19],delta=delta))
         return dict(events=sorted(events,key=lambda x:x['at'],reverse=True))
     actor=p['actor']
