@@ -96,6 +96,10 @@ MD);
                 ->assertDontSee('Completed task')->assertSee('&lt;script&gt;unsafe',false)
                 ->assertSee('codex://threads/00000000-0000-4000-8000-000000000001',false);
             $this->assertTrue($page->headers->hasCacheControlDirective('no-store'));
+            $this->assertSame(1, preg_match('~<script[^>]+id="cu-platform-boot"[^>]*>(.*?)</script>~s', $page->getContent(), $boot));
+            $tree = json_decode($boot[1], true, 512, JSON_THROW_ON_ERROR)['tree'];
+            $this->assertStringContainsString('"href":"codex://threads/00000000-0000-4000-8000-000000000001"',
+                json_encode($tree, JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
             $this->get('/platform/product?module=2&priority=P0')->assertOk()->assertSee('Open task')->assertDontSee('Waiting task');
             $this->get('/platform/product?state=done&q=XX-01')->assertOk()->assertSee('Completed task')->assertDontSee('Open task');
             $this->get('/platform/product?tab=roadmap')->assertOk()->assertSee('Morgen')->assertSee('Nachweis');
