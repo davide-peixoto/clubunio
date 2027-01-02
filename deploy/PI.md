@@ -1,5 +1,12 @@
 # ClubUnio DEV auf dem Pi: dev.clubunio.ch
 
+## 02.01.2027 – [DEV-Abnahme und Rückweg für ERP DEV](CLUBUNIO-PATCHES-20270102.md)
+
+Die Composer-Pakete auf DEV sind abgenommen. Der Frontend-Lock enthält
+lru-cache 11.6.9. Der neue WebSocket-Container lief bei der Prüfung nicht.
+Der Rückweg auf ws 8.23.1 und die externe Abnahme waren erfolgreich.
+Stage und PROD blieben unverändert. Keine Migration.
+
 ## 01.01.2027 – [Paketwartung und Pi-Ausfall](CLUBUNIO-PATCHES-20270101.md)
 
 Der Paketwechsel auf DEV bestand die lokalen Prüfungen. Danach war der Pi
