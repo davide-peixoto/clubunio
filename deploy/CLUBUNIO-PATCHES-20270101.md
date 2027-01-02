@@ -17,7 +17,7 @@ auf [7.4.28](https://github.com/symfony/symfony/releases/tag/v7.4.28),
 das AWS SDK für PHP von 3.416.1 auf
 [3.416.2](https://github.com/aws/aws-sdk-php/releases/tag/3.416.2)
 und OpenSpout von 4.33.2 auf 4.33.3. Letzteres behebt
-[GHSA-2fvc-2hc6-3v92](https://github.com/advisories/GHSA-2fvc-2hc6-3v92)
+[GHSA-2fvc-2hc6-3v92](https://github.com/openspout/openspout/security/advisories/GHSA-2fvc-2hc6-3v92)
 beim Lesen von XLSX-Dateien. Das zusätzliche WebAuthn-Paket 2.2.0 bleibt
 im separaten VPS-Paketsatz erhalten.
 

@@ -59,6 +59,16 @@ Die Ursache ist offen. Isolierte Tests mit dem tatsächlichen Frappe-Startskript
 separatem Redis und beiden Image-Varianten sowie ein eigener Compose-Wechsel
 konnten das Verhalten nicht reproduzieren.
 
+Um 03:20 Uhr bestand auf dem Pi zusätzlich der isolierte Wechsel von
+8.23.1 auf 8.23.4 und zurück. Dazu dienten ein internes Testnetz, ein
+eigener Redis, synthetische Einstellungen und ein neues Testvolume.
+Mit `--wait --wait-timeout 20` meldete Compose alle drei Starts als
+erfolgreich. Jeweils danach wurden Image, Laufzustand und WebSocket-Handshake
+geprüft. Container, Volume und Testnetz wurden wieder entfernt.
+Dieser Test klärt die Ursache auf DEV noch nicht. Für den nächsten
+Versuch die Startprüfung und die getrennte Handshake-Prüfung beibehalten,
+vor dem Rückweg die Zustandsdaten sichern und keine Nutzdaten protokollieren.
+
 Bei der Nachkontrolle waren 46 Container auf dem Pi und neun auf dem VPS
 aktiv. Alle fünf internen Handshakes und elf Redis-Pings bestanden. DEV,
 Stage und PROD lieferten HTTP 200, die Weiterleitungen führten zur
@@ -76,7 +86,7 @@ Container blieben aus. Der Pi lief über WLAN. eth0 meldete kein Trägersignal.
    Wiederholung auf DEV. Erst nach erfolgreicher DEV-Abnahme weitergehen.
 2. Vor dem nächsten 03:00-Lauf die ausstehenden Pakete separat bewerten.
    Für Stage und PROD bleiben unter anderem die
-   [OpenSpout-Korrektur](https://github.com/advisories/GHSA-2fvc-2hc6-3v92)
+   [OpenSpout-Korrektur](https://github.com/openspout/openspout/security/advisories/GHSA-2fvc-2hc6-3v92)
    und der Frontend-Lock offen. Sicherungen erneuern, Stage prüfen und vor PROD
    [inspect, check und apply](CLUBUNIO-PROD-RELEASE-GATE.md) durchführen.
    Der aktuelle PROD-Stand mit den getrennten Produktänderungen bleibt geschützt.
